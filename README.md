@@ -4,7 +4,7 @@ A Rust and React control plane for OPNsense. It loads model XML, reads and write
 
 ## On the test VM
 
-The guest is OPNsense 26.7 installed on a 20 GB virtual disk (UFS) in the `opn-qemu` container: QEMU with 8 GB RAM and 4 CPUs, launch script `/work/boot-opnsense.sh` inside the container (`/work` is a host bind mount, `/tmp/grok-goal-a6f2b3417f0d/implementer`, disk `opn-disk.qcow2`). From this machine the Rust UI is http://127.0.0.1:10443 (plain HTTP, forwarded to guest port 443) and SSH is `-p 10022 root@127.0.0.1`. Sign in as `root` / `opnsense`.
+The guest is OPNsense 26.7 installed on a 20 GB virtual disk (UFS) in the `opn-qemu` container: QEMU with 8 GB RAM and 4 CPUs, launch script `/work/boot-opnsense.sh` inside the container (`/work` is the host directory `~/vm/opn-26.7`, disk `opn-disk.qcow2`, with a read-only `golden-2026-11-16.qcow2` copy and its checksums; the container restarts with the host). The FreeBSD cross-linker is `~/vm/bin/freebsd-cc` with the sysroot in `~/vm/freebsd-sysroot`. From this machine the Rust UI is http://127.0.0.1:10443 (plain HTTP, forwarded to guest port 443) and SSH is `-p 10022 root@127.0.0.1`. Sign in as `root` / `opnsense`.
 
 The stock PHP GUI is OPNsense's own web GUI, moved to plain HTTP port 8441 so the Rust API can have 443. Reach it through an SSH tunnel: `ssh -f -N -L 127.0.0.1:10440:127.0.0.1:8441 -p 10022 root@127.0.0.1`, then http://127.0.0.1:10440. configd stays up. The Rust API uses `/conf/config.xml` and `/var/run/configd.socket`, and runs from `/usr/local/opn-rs` (binary `opn-api`, UI in `ui/`). This is not a package and not a drop-in replacement of the PHP GUI.
 

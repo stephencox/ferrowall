@@ -28,4 +28,4 @@ to `$WORK` (default `/tmp/opn-compare`).
   `/conf/config.xml` against a verified copy afterwards, ignoring `revision` and `persisted_at`.
 - `deploy-installed.sh` copies `target/x86_64-unknown-freebsd/release/opn-api` and `ui/dist` to
   `/usr/local/opn-rs` on the guest and restarts it. Build the binary with
-  `CARGO_TARGET_X86_64_UNKNOWN_FREEBSD_LINKER=<freebsd cc wrapper> cargo build --release --target x86_64-unknown-freebsd -p opn-api`.
+  `CARGO_TARGET_X86_64_UNKNOWN_FREEBSD_LINKER=~/vm/bin/freebsd-cc cargo build --release --target x86_64-unknown-freebsd -p opn-api`.

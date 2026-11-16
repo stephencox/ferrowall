@@ -1,0 +1,4159 @@
+{
+ "OpenVPN/dialogCSO": {
+  "fields": [
+   {
+    "type": "header",
+    "label": "General Settings"
+   },
+   {
+    "id": "cso.enabled",
+    "label": "Enabled",
+    "type": "checkbox",
+    "grid_view": {
+     "width": "6em",
+     "type": "boolean",
+     "formatter": "rowtoggle"
+    }
+   },
+   {
+    "id": "cso.servers",
+    "label": "Servers",
+    "type": "select_multiple",
+    "help": "Select the OpenVPN servers where this override applies to, leave empty for all",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.description",
+    "label": "Description",
+    "type": "text",
+    "help": "You may enter a description here for your reference (not parsed)."
+   },
+   {
+    "id": "cso.common_name",
+    "label": "Common name",
+    "type": "text",
+    "help": "Enter the client's X.509 common name here."
+   },
+   {
+    "id": "cso.block",
+    "label": "Connection blocking",
+    "type": "checkbox",
+    "help": "Block this client connection based on its common name.\n            Don't use this option to permanently disable a client due to a compromised key or password. Use a CRL (certificate revocation list) instead.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "cso.push_reset",
+    "label": "Push reset",
+    "type": "checkbox",
+    "help": "Don't inherit the global push list for a specific client instance.\n            NOTE: --push-reset is very thorough: it will remove almost all options from the list of to-be-pushed options.\n            In many cases, some of these options will need to be re-configured afterwards - specifically, --topology subnet\n            and --route-gateway will get lost and this will break client configs in many cases.",
+    "advanced": "true",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "type": "header",
+    "label": "Tunnel Settings"
+   },
+   {
+    "id": "cso.tunnel_network",
+    "label": "IPv4 Tunnel Network",
+    "type": "text",
+    "help": "Push virtual IP endpoints for client tunnel, overriding dynamic allocation.",
+    "grid_view": {
+     "formatter": "tunnel"
+    }
+   },
+   {
+    "id": "cso.tunnel_networkv6",
+    "label": "IPv6 Tunnel Network",
+    "type": "text",
+    "help": "Push virtual IP endpoints for client tunnel, overriding dynamic allocation.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.local_networks",
+    "label": "Local Network",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "These are the networks accessible by the client, these are pushed via route{-ipv6} clauses in OpenVPN to the client.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.remote_networks",
+    "label": "Remote Network",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "Remote networks for the server, these are configured via iroute{-ipv6} clauses in OpenVPN and inform the server to send these networks to this specific client.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.route_gateway",
+    "label": "Route gateway",
+    "type": "text",
+    "advanced": "true",
+    "help": "Specify a default gateway to use for the connected client.\n            Without one set the first address in the netblock is being offered. When segmenting the tunnel (server) network,\n            this one might not be accessible from the client.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.redirect_gateway",
+    "label": "Redirect gateway",
+    "type": "select_multiple",
+    "help": "Automatically execute routing commands to cause all outgoing IP traffic to be redirected over the VPN.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "type": "header",
+    "label": "Client Settings",
+    "collapse": "true"
+   },
+   {
+    "id": "cso.register_dns",
+    "label": "Register DNS",
+    "type": "checkbox",
+    "help": "Run ipconfig /flushdns and ipconfig /registerdns on connection initiation. This is known to kick Windows into recognizing pushed DNS servers.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "cso.dns_domain",
+    "label": "DNS Domain List",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "Set Connection-specific DNS Suffixes.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.dns_domain_search",
+    "label": "DNS Domain search list",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "Add name to the domain search list. Repeat this option to add more entries. Up to 10 domains are supported.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.dns_servers",
+    "label": "DNS Servers",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "Set primary domain name server IPv4 or IPv6 address. Repeat this option to set secondary DNS server addresses.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.ntp_servers",
+    "label": "NTP Servers",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "Set primary NTP server address (Network Time Protocol). Repeat this option to set secondary NTP server addresses.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "cso.wins_servers",
+    "label": "WINS Servers",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "advanced": "true",
+    "help": "Set primary WINS server address (NetBIOS over TCP/IP Name Server). Repeat this option to set secondary WINS server addresses.",
+    "grid_view": {
+     "visible": "false"
+    }
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "width": "6em",
+    "formatter": "rowtoggle"
+   },
+   {
+    "column-id": "servers",
+    "label": "Servers",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "common_name",
+    "label": "Common name",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "block",
+    "label": "Connection blocking",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "push_reset",
+    "label": "Push reset",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "tunnel_network",
+    "label": "IPv4 Tunnel Network",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string",
+    "formatter": "tunnel"
+   },
+   {
+    "column-id": "tunnel_networkv6",
+    "label": "IPv6 Tunnel Network",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "local_networks",
+    "label": "Local Network",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "remote_networks",
+    "label": "Remote Network",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "route_gateway",
+    "label": "Route gateway",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "redirect_gateway",
+    "label": "Redirect gateway",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "register_dns",
+    "label": "Register DNS",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "dns_domain",
+    "label": "DNS Domain List",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dns_domain_search",
+    "label": "DNS Domain search list",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dns_servers",
+    "label": "DNS Servers",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "ntp_servers",
+    "label": "NTP Servers",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "wins_servers",
+    "label": "WINS Servers",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "OpenVPN/dialogInstance": {
+  "fields": [
+   {
+    "type": "header",
+    "label": "General Settings"
+   },
+   {
+    "id": "instance.vpnid",
+    "label": "VPN ID",
+    "style": "role",
+    "type": "text",
+    "grid_view": {
+     "ignore": "true"
+    }
+   },
+   {
+    "id": "instance.role",
+    "label": "Role",
+    "type": "dropdown",
+    "help": "Define the role of this instance.",
+    "grid_view": {
+     "sequence": "3"
+    }
+   },
+   {
+    "id": "instance.description",
+    "label": "Description",
+    "type": "text",
+    "help": "You may enter a description here for your reference (not parsed).",
+    "grid_view": {
+     "sequence": "2"
+    }
+   },
+   {
+    "id": "instance.enabled",
+    "label": "Enabled",
+    "type": "checkbox",
+    "grid_view": {
+     "width": "6em",
+     "type": "boolean",
+     "formatter": "rowtoggle",
+     "sequence": "1"
+    }
+   },
+   {
+    "id": "instance.proto",
+    "label": "Protocol",
+    "type": "dropdown",
+    "help": "Use protocol for communicating with remote host.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.port",
+    "label": "Port number",
+    "type": "text",
+    "help": "Port number to use. Defaults to 1194 when in server role or when client mode specifies a bind address, or nobind when client does not have a specific bind address.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.local",
+    "label": "Bind address",
+    "type": "text",
+    "help": "Optional IP address for bind. If specified, OpenVPN will bind to this address only.\n            If unspecified, OpenVPN will bind to all interfaces.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.port-share",
+    "label": "Port share",
+    "type": "text",
+    "advanced": "true",
+    "style": "role role_server",
+    "help": "Share OpenVPN TCP with another service. If OpenVPN senses a connection to its port which is using a non-OpenVPN protocol, it will proxy the connection to the server at host:port. Currently only designed to work with HTTP/HTTPS. Specified as address:port",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.dev_type",
+    "label": "Type",
+    "type": "dropdown",
+    "help": "Choose the type of tunnel, OSI Layer 3 [tun] is the most common option to route IPv4 or IPv6 traffic,\n            [tap] offers Ethernet 802.3 (OSI Layer 2) connectivity between hosts and is usually combined with a bridge.\n            DCO is a faster Layer 3 implementation, but has some additional constraints.",
+    "grid_view": {
+     "sequence": "4"
+    }
+   },
+   {
+    "id": "instance.verb",
+    "label": "Verbosity",
+    "type": "dropdown",
+    "advanced": "true",
+    "help": "Output verbosity level (0..9)",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.maxclients",
+    "label": "Concurrent connections",
+    "advanced": "true",
+    "style": "role role_server",
+    "type": "text",
+    "help": "Specify the maximum number of clients allowed to concurrently connect to this server.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.keepalive_interval",
+    "label": "Keep alive interval",
+    "advanced": "true",
+    "type": "text",
+    "help": "Ping interval in seconds. 0 to disable keep alive",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.keepalive_timeout",
+    "label": "Keep alive timeout",
+    "advanced": "true",
+    "type": "text",
+    "help": "Causes OpenVPN to restart after n seconds pass without reception of a ping or other packet from remote.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.server",
+    "label": "Server (IPv4)",
+    "type": "text",
+    "style": "role role_server_tun role_server_ovpn",
+    "help": "This directive will set up an OpenVPN server which will allocate addresses to clients out of the given network/netmask.\n            The server itself will take the .1 address of the given network for use as the server-side endpoint of the local TUN/TAP interface",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.server_ipv6",
+    "label": "Server (IPv6)",
+    "type": "text",
+    "style": "role role_server_tun role_server_ovpn",
+    "help": "This directive will set up an OpenVPN server which will allocate addresses to clients out of the given network/netmask.\n            The server itself will take the next base address (+1) of the given network for use as the server-side endpoint of the local TUN/TAP interface",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.nopool",
+    "label": "No Pool",
+    "type": "checkbox",
+    "style": "role role_server_tun role_server_ovpn",
+    "help": "Do not set up a dynamic pool for the server directive. IP addresses will only be pushed to a client if specified in a CSO, or they can be statically set in the client configuration.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.bridge_gateway",
+    "label": "Bridge gateway",
+    "type": "text",
+    "style": "role role_server_tap",
+    "help": "This directive will set up an OpenVPN server which will allocate addresses to clients out of the given network pool.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.bridge_pool",
+    "label": "Bridge DHCP pool",
+    "type": "text",
+    "style": "role role_server_tap",
+    "help": "Specify an ip range which should be used to offer IPv4 addresses to the client.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.topology",
+    "label": "Topology",
+    "type": "dropdown",
+    "style": "selectpicker role role_server",
+    "help": "Configure virtual addressing topology when running in --dev tun mode.\n            This directive has no meaning in --dev tap mode, which always uses a subnet topology.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.remote",
+    "label": "Remote",
+    "type": "select_multiple",
+    "allownew": "true",
+    "style": "tokenize role role_client",
+    "help": "Remote host name or IP address with optional port, examples: my.remote.local dead:beaf:: my.remote.local:1494 [dead:beaf::]:1494 192.168.1.1:1494",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.carp_depend_on",
+    "label": "Depend on (CARP)",
+    "type": "dropdown",
+    "style": "role role_client selectpicker",
+    "help": "The CARP VHID to depend on. When this virtual address is not in master state, then the instance will be shutdown.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "type": "header",
+    "label": "Trust"
+   },
+   {
+    "id": "instance.cert",
+    "label": "Certificate",
+    "type": "dropdown",
+    "help": "Select a certificate to use for this service.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.remote_cert_tls",
+    "label": "Verify Remote Certificate",
+    "type": "checkbox",
+    "help": "Require that the peer certificate was signed with an explicit \"key usage\" and \"extended key usage\" based on RFC 3280 rules.\n            This is a useful security option for both servers and clients. For clients, to ensure that the host they connect to is a designated server;\n            and for servers, to prevent man-in-the-middle attacks where an authorized client attempts to connect to another client by impersonating\n            the server.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.ca",
+    "label": "Certificate Authority",
+    "type": "dropdown",
+    "advanced": "true",
+    "help": "Select a certificate authority when it differs from the attached certificate.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.crl",
+    "label": "Certificate Revocation List",
+    "type": "dropdown",
+    "style": "selectpicker role role_server",
+    "help": "Select a certificate revocation list to use for this service.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.verify_client_cert",
+    "label": "Verify Client Certificate",
+    "type": "dropdown",
+    "style": "selectpicker role role_server",
+    "help": "Specify if the client is required to offer a certificate.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.use_ocsp",
+    "label": "Use OCSP (when available)",
+    "style": "role role_server",
+    "type": "checkbox",
+    "help": "When the CA used supplies an authorityInfoAccess OCSP URI extension, it will be used to validate the client certificate.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "instance.cert_depth",
+    "label": "Certificate Depth",
+    "type": "dropdown",
+    "style": "selectpicker role role_server",
+    "help": "When a certificate-based client logs in, do not accept certificates below this depth. Useful for denying certificates made with intermediate CAs generated from the same CA as the server.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.tls_key",
+    "label": "TLS static key",
+    "type": "dropdown",
+    "help": "Add an additional layer of HMAC authentication on top of the TLS control channel to mitigate DoS attacks and attacks on the TLS stack.\n            The prefixed mode determines if this measurement is only used for authentication (--tls-auth) or includes encryption (--tls-crypt).",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.auth",
+    "label": "Auth",
+    "advanced": "true",
+    "type": "dropdown",
+    "help": "Authenticate data channel packets and (if enabled) tls-auth control channel packets with HMAC using message digest algorithm alg.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.data-ciphers",
+    "label": "Data Ciphers",
+    "type": "select_multiple",
+    "advanced": "true",
+    "help": "Restrict the allowed ciphers to be negotiated to the ciphers in this list.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.data-ciphers-fallback",
+    "label": "Data Ciphers Fallback",
+    "type": "dropdown",
+    "advanced": "true",
+    "help": "Configure a cipher that is used to fall back to if we could not determine which cipher the peer is willing to use.\n            This option should only be needed to connect to peers that are running OpenVPN 2.3 or older versions,\n            and have been configured with --enable-small (typically used on routers or other embedded devices).",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "type": "header",
+    "label": "Authentication"
+   },
+   {
+    "id": "instance.authmode",
+    "label": "Authentication",
+    "type": "select_multiple",
+    "style": "selectpicker role role_server",
+    "help": "Select authentication methods to use, leave empty if no challenge response authentication is needed.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.local_group",
+    "label": "Enforce local group",
+    "type": "dropdown",
+    "style": "selectpicker role role_server",
+    "help": "Restrict access to users in the selected local group. Please be aware that other authentication backends will refuse to authenticate when using this option.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.username_as_common_name",
+    "label": "Username as CN",
+    "type": "checkbox",
+    "advanced": "true",
+    "style": "role role_server",
+    "help": "Use the authenticated username as the common-name, rather than the common-name from the client certificate.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "instance.strictusercn",
+    "label": "Strict User/CN Matching",
+    "type": "dropdown",
+    "style": "selectpicker role role_server",
+    "help": "When authenticating users, enforce a match between the Common Name of the client certificate and the username given at login.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.username",
+    "label": "Username",
+    "type": "text",
+    "style": "role role_client",
+    "help": "(optional) Username to send to the server for authentication when required.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.password",
+    "label": "Password",
+    "type": "password",
+    "style": "role role_client",
+    "help": "Password belonging to the user specified above",
+    "grid_view": {
+     "ignore": "true"
+    }
+   },
+   {
+    "id": "instance.reneg-sec",
+    "label": "Renegotiate time",
+    "type": "text",
+    "help": "Renegotiate data channel key after n seconds (default=3600).\nWhen using a one time password, be advised that your connection will automatically drop because your password is not valid anymore.\nSet to 0 to disable, remember to change your client as well.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.auth-gen-token",
+    "label": "Auth Token Lifetime",
+    "type": "text",
+    "style": "role role_server",
+    "help": "After successful user/password authentication,\n        the OpenVPN server will with this option generate a temporary authentication token and push that to the client.\n        On the following renegotiations, the OpenVPN client will pass this token instead of the users password.\n        On the server side the server will do the token authentication internally and it will\n        NOT do any additional authentications against configured external user/password authentication mechanisms.\n        When set to 0, the token will never expire, any other value specifies the lifetime in seconds.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.auth-gen-token-renewal",
+    "label": "Auth Token Renewal",
+    "type": "text",
+    "advanced": "true",
+    "style": "role role_server",
+    "help": "How often the auth token will be renewed, token expire after 2 * renewal time.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.auth-gen-token-secret",
+    "label": "Auth Token secret",
+    "type": "textbox",
+    "advanced": "true",
+    "style": "role role_server",
+    "help": "Optional secret for use with auth-gen-token. This is useful to allow failover between multiple servers without user interaction.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.provision_exclusive",
+    "label": "Require Client Provisioning",
+    "type": "checkbox",
+    "style": "role role_server",
+    "advanced": "true",
+    "help": "Require, as a condition for authentication, that a tunnel address will be provisioned either from a local defined client-specific override or offered by an authenticator (such as RADIUS) .\n        This is similar to OpenVPN's 'ccd-exclusive' option, but stricter as we expect the client to receive a tunnel address for the protocol used.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "type": "header",
+    "label": "Routing"
+   },
+   {
+    "id": "instance.push_route",
+    "label": "Local Network",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "These are the networks accessible on this host, these are pushed via route{-ipv6} clauses in OpenVPN to the client.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.route",
+    "label": "Remote Network",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "Remote networks for the server, add route to routing table after connection is established",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.push_excluded_routes",
+    "label": "Excluded routes",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "advanced": "true",
+    "help": "Specify routes to be excluded from the VPN tunnel. Traffic to these destinations will use the client\u2019s existing default IP gateway (net_gateway) instead. Concretely, new routes will be added on the client system so that these destinations are sent via the user\u2019s usual default gateway. Note: this feature is not supported on all client systems.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "type": "header",
+    "label": "Miscellaneous"
+   },
+   {
+    "id": "instance.various_flags",
+    "label": "Options",
+    "type": "select_multiple",
+    "help": "Various less frequently used yes/no options which can be set for this instance.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.various_push_flags",
+    "label": "Push Options",
+    "style": "selectpicker role role_server",
+    "type": "select_multiple",
+    "help": "Various less frequently used yes/no options which can be pushed to the client for this instance.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.push_inactive",
+    "label": "Push inactivity timeout",
+    "style": "role role_server",
+    "type": "text",
+    "advanced": "true",
+    "help": "Push an inactivity timeout to client connecting. Number of seconds with inactivity before the client should exit.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.redirect_gateway",
+    "label": "Redirect gateway",
+    "type": "select_multiple",
+    "style": "selectpicker role role_server",
+    "help": "Automatically execute routing commands to cause all outgoing IP traffic to be redirected over the VPN.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.route_metric",
+    "style": "role role_server",
+    "label": "Route-metric (client)",
+    "type": "text",
+    "advanced": "true",
+    "help": "Specify a default metric m for use with --route on the connecting client (push option).",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.register_dns",
+    "label": "Register DNS",
+    "type": "checkbox",
+    "style": "role role_server",
+    "help": "Run ipconfig /flushdns and ipconfig /registerdns on connection initiation. This is known to kick Windows into recognizing pushed DNS servers.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "instance.dns_domain",
+    "label": "DNS Domain list",
+    "type": "select_multiple",
+    "style": "tokenize role role_server",
+    "allownew": "true",
+    "help": "Set Connection-specific DNS Suffixes.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.dns_domain_search",
+    "label": "DNS Domain search list",
+    "type": "select_multiple",
+    "style": "tokenize role role_server",
+    "allownew": "true",
+    "help": "Add name to the domain search list. Repeat this option to add more entries. Up to 10 domains are supported",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.dns_servers",
+    "label": "DNS Servers",
+    "type": "select_multiple",
+    "style": "tokenize role role_server",
+    "allownew": "true",
+    "help": "Set primary domain name server IPv4 or IPv6 address. Repeat this option to set secondary DNS server addresses.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.ntp_servers",
+    "label": "NTP Servers",
+    "type": "select_multiple",
+    "style": "tokenize role role_server",
+    "allownew": "true",
+    "help": "Set primary NTP server address (Network Time Protocol). Repeat this option to set secondary NTP server addresses.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.tun_mtu",
+    "label": "TUN device MTU",
+    "type": "text",
+    "advanced": "true",
+    "help": "Take the TUN device MTU to be tun-mtu and derive the link MTU from it.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.fragment",
+    "label": "Fragment size",
+    "type": "text",
+    "advanced": "true",
+    "help": "Enable internal datagram fragmentation so that no UDP datagrams are sent which are larger than the specified byte size.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.mssfix",
+    "label": "MSS fix",
+    "type": "checkbox",
+    "advanced": "true",
+    "help": "Announce to TCP sessions running over the tunnel that they should limit their send packet sizes such that after OpenVPN has encapsulated them, the resulting UDP packet size that OpenVPN sends to its peer will not exceed the recommended size.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "instance.compress_migrate",
+    "label": "Compression migrate",
+    "type": "checkbox",
+    "advanced": "true",
+    "style": "role role_server",
+    "help": "Conditionally use stub compression for clients configured with compression. This functionality is deprecated in OpenVPN.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "instance.ifconfig-pool-persist",
+    "label": "Persist address pool",
+    "type": "checkbox",
+    "advanced": "true",
+    "style": "role role_server",
+    "help": "Save ip address pool to disk",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "instance.http-proxy",
+    "label": "HTTP Proxy",
+    "type": "text",
+    "style": "role role_client",
+    "help": "Use a http proxy to connect to the selected server, define as host:port.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "instance.verify-x509-name",
+    "label": "Verify X.509 name",
+    "type": "text",
+    "advanced": "true",
+    "help": "Accept connections only if a host's X.509 name is equal to name.",
+    "grid_view": {
+     "visible": "false"
+    }
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "width": "6em",
+    "formatter": "rowtoggle"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "role",
+    "label": "Role",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dev_type",
+    "label": "Type",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "proto",
+    "label": "Protocol",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "port",
+    "label": "Port number",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "local",
+    "label": "Bind address",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "port-share",
+    "label": "Port share",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "verb",
+    "label": "Verbosity",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "maxclients",
+    "label": "Concurrent connections",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "keepalive_interval",
+    "label": "Keep alive interval",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "keepalive_timeout",
+    "label": "Keep alive timeout",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "server",
+    "label": "Server (IPv4)",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "server_ipv6",
+    "label": "Server (IPv6)",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "nopool",
+    "label": "No Pool",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "bridge_gateway",
+    "label": "Bridge gateway",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "bridge_pool",
+    "label": "Bridge DHCP pool",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "topology",
+    "label": "Topology",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "remote",
+    "label": "Remote",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "carp_depend_on",
+    "label": "Depend on (CARP)",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "cert",
+    "label": "Certificate",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "remote_cert_tls",
+    "label": "Verify Remote Certificate",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "ca",
+    "label": "Certificate Authority",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "crl",
+    "label": "Certificate Revocation List",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "verify_client_cert",
+    "label": "Verify Client Certificate",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "use_ocsp",
+    "label": "Use OCSP (when available)",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "cert_depth",
+    "label": "Certificate Depth",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tls_key",
+    "label": "TLS static key",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "auth",
+    "label": "Auth",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "data-ciphers",
+    "label": "Data Ciphers",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "data-ciphers-fallback",
+    "label": "Data Ciphers Fallback",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "authmode",
+    "label": "Authentication",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "local_group",
+    "label": "Enforce local group",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "username_as_common_name",
+    "label": "Username as CN",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "strictusercn",
+    "label": "Strict User/CN Matching",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "username",
+    "label": "Username",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "reneg-sec",
+    "label": "Renegotiate time",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "auth-gen-token",
+    "label": "Auth Token Lifetime",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "auth-gen-token-renewal",
+    "label": "Auth Token Renewal",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "auth-gen-token-secret",
+    "label": "Auth Token secret",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "provision_exclusive",
+    "label": "Require Client Provisioning",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "push_route",
+    "label": "Local Network",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "route",
+    "label": "Remote Network",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "push_excluded_routes",
+    "label": "Excluded routes",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "various_flags",
+    "label": "Options",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "various_push_flags",
+    "label": "Push Options",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "push_inactive",
+    "label": "Push inactivity timeout",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "redirect_gateway",
+    "label": "Redirect gateway",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "route_metric",
+    "label": "Route-metric (client)",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "register_dns",
+    "label": "Register DNS",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "dns_domain",
+    "label": "DNS Domain list",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dns_domain_search",
+    "label": "DNS Domain search list",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dns_servers",
+    "label": "DNS Servers",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "ntp_servers",
+    "label": "NTP Servers",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tun_mtu",
+    "label": "TUN device MTU",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "fragment",
+    "label": "Fragment size",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "mssfix",
+    "label": "MSS fix",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "compress_migrate",
+    "label": "Compression migrate",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "ifconfig-pool-persist",
+    "label": "Persist address pool",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "http-proxy",
+    "label": "HTTP Proxy",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "verify-x509-name",
+    "label": "Verify X.509 name",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "OpenVPN/dialogStaticKey": {
+  "fields": [
+   {
+    "id": "statickey.description",
+    "label": "Description",
+    "type": "text",
+    "help": "You may enter a description here for your reference (not parsed)."
+   },
+   {
+    "id": "statickey.mode",
+    "label": "Mode",
+    "width": "220px",
+    "type": "dropdown",
+    "help": "Define the use of this key, authentication (--tls-auth) or authentication and encryption (--tls-crypt)"
+   },
+   {
+    "id": "statickey.key",
+    "label": "Static Key",
+    "type": "textbox",
+    "help": "Paste an OpenVPN Static key. Or generate one with the button.",
+    "grid_view": {
+     "ignore": "true"
+    }
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "mode",
+    "label": "Mode",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "OpenVPN/export_options": {
+  "fields": [
+   {
+    "id": "openvpn_export.servers",
+    "label": "Remote Access Server",
+    "type": "dropdown",
+    "help": "Select an OpenVPN server to export profiles for."
+   },
+   {
+    "id": "openvpn_export.template",
+    "label": "Export type",
+    "type": "dropdown",
+    "help": "File format to export."
+   },
+   {
+    "id": "openvpn_export.hostname",
+    "label": "Hostname",
+    "type": "text",
+    "help": "Address(es) or hostname(s) to which this client should connect to separated by comma for multiple entries"
+   },
+   {
+    "id": "openvpn_export.local_port",
+    "label": "Port",
+    "type": "text",
+    "help": "Port on which OpenVPN listens"
+   },
+   {
+    "id": "openvpn_export.random_local_port",
+    "label": "Use random local port",
+    "style": "export_option",
+    "type": "checkbox",
+    "help": "Use a random local source port (lport) for traffic from the client. Without this set, two clients may not run concurrently."
+   },
+   {
+    "id": "openvpn_export.p12_password",
+    "label": "P12 Password/confirm",
+    "style": "password_field export_option",
+    "type": "password",
+    "help": "Use a password to protect the pkcs12 file contents"
+   },
+   {
+    "id": "openvpn_export.validate_server_cn",
+    "label": "Validate server subject",
+    "type": "checkbox",
+    "help": "Verify the server certificate name when the client connects"
+   },
+   {
+    "id": "openvpn_export.cryptoapi",
+    "label": "Windows Certificate System Store",
+    "type": "checkbox",
+    "style": "export_option",
+    "help": "Load the certificate and private key from the Windows Certificate System Store (Windows/OpenSSL Only)."
+   },
+   {
+    "id": "openvpn_export.auth_nocache",
+    "label": "Disable password save",
+    "type": "checkbox",
+    "style": "export_option",
+    "help": "Sets auth-nocache in the exported configuration when password authentication is used. This prevents OpenVPN from caching passwords in memory."
+   },
+   {
+    "id": "openvpn_export.static_challenge",
+    "label": "Enable static challenge (OTP)",
+    "type": "checkbox",
+    "style": "export_option",
+    "help": "Ask the user for its one time password token separately (instead of as part the password)."
+   },
+   {
+    "id": "openvpn_export.plain_config",
+    "label": "Custom config",
+    "style": "export_option",
+    "type": "textbox",
+    "help": "Custom configuration, which will be returned in the output file without modifications"
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "servers",
+    "label": "Remote Access Server",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "template",
+    "label": "Export type",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "hostname",
+    "label": "Hostname",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "local_port",
+    "label": "Port",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "random_local_port",
+    "label": "Use random local port",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "p12_password",
+    "label": "P12 Password/confirm",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "validate_server_cn",
+    "label": "Validate server subject",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "cryptoapi",
+    "label": "Windows Certificate System Store",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "auth_nocache",
+    "label": "Disable password save",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "static_challenge",
+    "label": "Enable static challenge (OTP)",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "plain_config",
+    "label": "Custom config",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogChild": {
+  "fields": [
+   {
+    "id": "child.enabled",
+    "label": "Enabled",
+    "type": "checkbox"
+   },
+   {
+    "id": "child.connection",
+    "label": "Connection",
+    "type": "dropdown"
+   },
+   {
+    "id": "child.sha256_96",
+    "label": "Use sha256_96",
+    "type": "checkbox",
+    "help": "HMAC-SHA-256 is used with 128-bit truncation with IPsec.\n          For compatibility with implementations that incorrectly use 96-bit truncation this option may be enabled to\n          configure the shorter truncation length in the kernel.\n          This is not negotiated, so this only works with peers that use the incorrect truncation length (or have this option enabled)",
+    "advanced": "true"
+   },
+   {
+    "id": "child.mode",
+    "label": "Mode",
+    "type": "dropdown",
+    "help": "IPsec Mode to establish CHILD_SA with.\n          tunnel negotiates the CHILD_SA in IPsec Tunnel Mode whereas transport uses IPsec Transport Mode.\n          pass and drop are used to install shunt policies which explicitly bypass the defined traffic from IPsec processing or drop it, respectively."
+   },
+   {
+    "id": "child.policies",
+    "label": "Policies",
+    "type": "checkbox",
+    "help": "Whether to install IPsec policies or not.\n          Disabling this can be useful in some scenarios e.g. VTI where policies are not managed by the IKE daemon"
+   },
+   {
+    "id": "child.start_action",
+    "label": "Start action",
+    "type": "dropdown",
+    "help": "Action to perform after loading the configuration.\n          The default of none loads the connection only, which then can be manually initiated or used as a responder configuration.\n          The value trap installs a trap policy which triggers the tunnel as soon as matching traffic has been detected.\n          The value start initiates the connection actively.\n          To immediately initiate a connection for which trap policies have been installed, user Trap+start."
+   },
+   {
+    "id": "child.close_action",
+    "label": "Close action",
+    "type": "dropdown",
+    "advanced": "true",
+    "help": "Action to perform after a CHILD_SA gets closed by the peer.\n          The default of none does not take any action.\n          trap installs a trap policy for the CHILD_SA (note that this is redundant if start_action includes trap).\n          start tries to immediately re-create the CHILD_SA.\n\n          close_action does not provide any guarantee that the CHILD_SA is kept alive.\n          It acts on explicit close messages only but not on negotiation failures.\n          Use trap policies to reliably re-create failed CHILD_SAs"
+   },
+   {
+    "id": "child.dpd_action",
+    "label": "DPD action",
+    "type": "dropdown",
+    "help": "Action to perform for this CHILD_SA on DPD timeout.\n          The default clear closes the CHILD_SA and does not take further action.\n          trap installs a trap policy, which will catch matching traffic and tries to re-negotiate the tunnel on-demand\n          (note that this is redundant if start_action includes trap.\n          restart immediately tries to re-negotiate the CHILD_SA under a fresh IKE_SA."
+   },
+   {
+    "id": "child.reqid",
+    "label": "Reqid",
+    "type": "text",
+    "help": "This might be helpful in some scenarios, like route based tunnels (VTI), but works only if each CHILD_SA configuration is instantiated not more than once.\n          The default uses dynamic reqids, allocated incrementally"
+   },
+   {
+    "id": "child.esp_proposals",
+    "label": "ESP proposals",
+    "type": "select_multiple",
+    "style": "selectpicker cipher_tooltip",
+    "size": "10"
+   },
+   {
+    "id": "child.local_ts",
+    "label": "Local",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "List of local traffic selectors to include in CHILD_SA. Each selector is a CIDR subnet definition.\n              When left empty the address will be replaced by the tunnel outer address or the virtual IP if negotiated ([dynamic])."
+   },
+   {
+    "id": "child.remote_ts",
+    "label": "Remote",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "List of remote traffic selectors to include in CHILD_SA. Each selector is a CIDR subnet definition.\n              When left empty the address will be replaced by the tunnel outer address or the virtual IP if negotiated ([dynamic])"
+   },
+   {
+    "id": "child.rekey_time",
+    "label": "Rekey time (s)",
+    "type": "text",
+    "help": "Time to schedule CHILD_SA rekeying.\n          CHILD_SA rekeying refreshes key material, optionally using a Diffie-Hellman exchange if a group is specified in the proposal.\n          To avoid rekey collisions initiated by both ends simultaneously, a value in the range of rand_time\n          gets subtracted to form the effective soft lifetime.\n          By default CHILD_SA rekeying is scheduled every hour, minus rand_time",
+    "advanced": "true"
+   },
+   {
+    "id": "child.description",
+    "label": "Description",
+    "type": "text"
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "connection",
+    "label": "Connection",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "sha256_96",
+    "label": "Use sha256_96",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "mode",
+    "label": "Mode",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "policies",
+    "label": "Policies",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "start_action",
+    "label": "Start action",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "close_action",
+    "label": "Close action",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dpd_action",
+    "label": "DPD action",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "reqid",
+    "label": "Reqid",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "esp_proposals",
+    "label": "ESP proposals",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "local_ts",
+    "label": "Local",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "remote_ts",
+    "label": "Remote",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "rekey_time",
+    "label": "Rekey time (s)",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogConnection": {
+  "fields": [
+   {
+    "label": "General settings",
+    "type": "header",
+    "static": "true"
+   },
+   {
+    "id": "connection.uuid",
+    "label": "UUID",
+    "type": "text",
+    "style": "hidden_attr"
+   },
+   {
+    "id": "connection.org_uuid",
+    "label": "Original UUID",
+    "type": "text",
+    "style": "hidden_attr"
+   },
+   {
+    "id": "connection.enabled",
+    "label": "Enabled",
+    "type": "checkbox"
+   },
+   {
+    "id": "connection.proposals",
+    "label": "Proposals",
+    "type": "select_multiple",
+    "style": "selectpicker cipher_tooltip",
+    "size": "10",
+    "help": "A proposal is a set of algorithms.\n          For non-AEAD algorithms this includes IKE an encryption algorithm, an integrity algorithm,\n          a pseudo random function (PRF) and a Diffie-Hellman key exchange group.\n          For AEAD algorithms, instead of encryption and integrity algorithms a combined algorithm is used.\n          With IKEv2 multiple algorithms of the same kind can be specified in a single proposal, from which one gets selected.\n          For IKEv1 only one algorithm per kind is allowed per proposal, more algorithms get implicitly stripped.\n          Use multiple proposals to offer different algorithm combinations with IKEv1. Algorithm keywords get separated using dashes.\n          Multiple proposals may be separated by commas.\n          The special value default adds a default proposal of supported algorithms considered safe and is usually a good choice for interoperability."
+   },
+   {
+    "id": "connection.unique",
+    "label": "Unique",
+    "type": "dropdown",
+    "help": "Connection uniqueness policy to enforce.\n          To avoid multiple connections from the same user, a uniqueness policy can be enforced.",
+    "advanced": "true"
+   },
+   {
+    "id": "connection.aggressive",
+    "label": "Aggressive",
+    "type": "checkbox",
+    "advanced": "true",
+    "help": "Enables IKEv1 Aggressive Mode instead of IKEv1 Main Mode with Identity Protection.\n          Aggressive Mode is considered less secure because the ID and HASH payloads are exchanged unprotected.\n          This allows a passive attacker to snoop peer identities and even worse, start dictionary attacks on the Preshared Key"
+   },
+   {
+    "id": "connection.version",
+    "label": "Version",
+    "type": "dropdown",
+    "help": "IKE major version to use for connection. 1 uses IKEv1 aka ISAKMP, 2 uses IKEv2.\n          A connection using IKEv1+IKEv2 accepts both IKEv1 and IKEv2 as a responder\n          and initiates the connection actively with IKEv2"
+   },
+   {
+    "id": "connection.mobike",
+    "label": "MOBIKE",
+    "type": "checkbox",
+    "help": "Enables MOBIKE on IKEv2 connections.\n          MOBIKE is enabled by default on IKEv2 connections and allows mobility of clients and multi-homing on servers\n          by migrating active IPsec tunnels.\n          Usually keeping MOBIKE enabled is unproblematic, as it is not used if the peer does not indicate support for it.\n          However, due to the design of MOBIKE, IKEv2 always floats to UDP port 4500 starting from the second exchange.\n          Some implementations don\u2019t like this behavior, hence it can be disabled"
+   },
+   {
+    "id": "connection.local_addrs",
+    "label": "Local addresses",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "Local address[es] to use for IKE communication.\n          Accepts single IPv4/IPv6 addresses, DNS names, CIDR subnets or IP address ranges.\n          As an initiator, the first non-range/non-subnet is used to initiate the connection from.\n          As a responder the local destination address must match at least to one of the specified addresses, subnets or ranges.\n          If FQDNs are assigned, they are resolved every time a configuration lookup is done.\n          If DNS resolution times out, the lookup is delayed for that time. When left empty %any is chosen as default."
+   },
+   {
+    "id": "connection.local_port",
+    "label": "Local port",
+    "type": "dropdown",
+    "advanced": "true",
+    "help": "UDP port for IKE communication. If the default of port 500 is used, automatic IKE port floating to port 4500 is used to work around NAT issues."
+   },
+   {
+    "id": "connection.remote_addrs",
+    "label": "Remote addresses",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "Remote address[es] to use for IKE communication.\n          Accepts single IPv4/IPv6 addresses, DNS names, CIDR subnets or IP address ranges.\n          As an initiator, the first non-range/non-subnet is used to initiate the connection to.\n          As a responder, the initiator source address must match at least to one of the specified addresses, subnets or ranges.\n          If FQDNs are assigned they are resolved every time a configuration lookup is done.\n          If DNS resolution times out, the lookup is delayed for that time.\n          To initiate a connection, at least one specific address or DNS name must be specified."
+   },
+   {
+    "id": "connection.remote_port",
+    "label": "Remote port",
+    "type": "dropdown",
+    "advanced": "true",
+    "help": "UDP port for IKE communication. If the default of port 500 is used, automatic IKE port floating to port 4500 is used to work around NAT issues."
+   },
+   {
+    "id": "connection.encap",
+    "label": "UDP encapsulation",
+    "type": "checkbox",
+    "advanced": "true",
+    "help": "To enforce UDP encapsulation of ESP packets, the IKE daemon can manipulate the NAT detection payloads.\n          This makes the peer believe that a NAT situation exist on the transmission path, forcing it to encapsulate ESP packets in UDP.\n          Usually this is not required but it can help to work around connectivity issues with too restrictive intermediary\n          firewalls that block ESP packets"
+   },
+   {
+    "id": "connection.reauth_time",
+    "label": "Re-auth time (s)",
+    "type": "text",
+    "advanced": "true",
+    "help": "Time to schedule IKE reauthentication.\n            IKE reauthentication recreates the IKE/ISAKMP SA from scratch and re-evaluates the credentials.\n            In asymmetric configurations (with EAP or configuration payloads) it might not be possible to actively reauthenticate as responder.\n            The IKEv2 reauthentication lifetime negotiation can instruct the client to perform reauthentication.\n            Reauthentication is disabled by default (0).\n            Enabling it usually may lead to small connection interruptions as strongSwan uses a break-before-make policy with IKEv2 by default."
+   },
+   {
+    "id": "connection.rekey_time",
+    "label": "Rekey time (s)",
+    "type": "text",
+    "advanced": "true",
+    "help": "IKE rekeying refreshes key material using a Diffie-Hellman key exchange, but does not re-check associated credentials.\n          It is supported with IKEv2 only. IKEv1 performs a reauthentication procedure instead.\n          With the default value, IKE rekeying is scheduled every 4 hours minus the configured rand_time.\n          If a reauth_time is configured, rekey_time defaults to zero, disabling rekeying.\n          In that case set rekey_time explicitly to both enforce rekeying and reauthentication"
+   },
+   {
+    "id": "connection.over_time",
+    "label": "Over time (s)",
+    "type": "text",
+    "advanced": "true",
+    "help": "Hard IKE_SA lifetime if rekey/reauth does not complete, as time.\n          To avoid having an IKE or ISAKMP connection kept alive if IKE reauthentication or rekeying fails perpetually,\n          a maximum hard lifetime may be specified.\n          If the IKE_SA fails to rekey or reauthenticate within the specified time, the IKE_SA gets closed.\n          In contrast to CHILD_SA rekeying, over_time is relative in time to the rekey_time and reauth_time values, as it applies to both.\n          The default is 10% of either rekey_time or reauth_time, whichever value is larger. [0.1 * max(rekey_time, reauth_time)]"
+   },
+   {
+    "id": "connection.dpd_delay",
+    "label": "DPD delay (s)",
+    "type": "text",
+    "help": "Interval to check the liveness of a peer actively using IKEv2 INFORMATIONAL exchanges or IKEv1 R_U_THERE messages.\n            Active DPD checking is only enforced if no IKE or ESP/AH packet has been received for the configured DPD delay. Defaults to 0s"
+   },
+   {
+    "id": "connection.dpd_timeout",
+    "label": "DPD timeout (s)",
+    "type": "text",
+    "advanced": "true",
+    "help": "Charon by default uses the normal retransmission mechanism and timeouts to check the liveness of a peer,\n          as all messages are used for liveness checking.\n          For compatibility reasons, with IKEv1 a custom interval may be specified.\n          This option has no effect on IKEv2 connections"
+   },
+   {
+    "id": "connection.pools",
+    "label": "Pools",
+    "type": "select_multiple",
+    "size": "5",
+    "help": "List of named IP pools to allocate virtual IP addresses and other configuration attributes from.\n            Each name references a pool by name from either the pools section or an external pool.\n            Note that the order in which they are queried primarily depends on the plugin order."
+   },
+   {
+    "id": "connection.send_certreq",
+    "label": "Send cert req",
+    "type": "checkbox",
+    "advanced": "true",
+    "help": "Send certificate request payloads to offer trusted root CA certificates to the peer.\n          Certificate requests help the peer to choose an appropriate certificate/private key for authentication and are enabled by default.\n          Disabling certificate requests can be useful if too many trusted root CA certificates are installed,\n          as each certificate request increases the size of the initial IKE packets"
+   },
+   {
+    "id": "connection.send_cert",
+    "label": "Send certificate",
+    "type": "dropdown",
+    "advanced": "true",
+    "help": "Send certificate payloads when using certificate authentication.\n            With the default of [ifasked] the daemon sends certificate payloads only if certificate requests have been received.\n            [never] disables sending of certificate payloads altogether whereas [always] causes certificate payloads to be sent unconditionally\n            whenever certificate-based authentication is used."
+   },
+   {
+    "id": "connection.keyingtries",
+    "label": "Keyingtries",
+    "type": "text",
+    "advanced": "true",
+    "help": "Number of retransmission sequences to perform during initial connect.\n          Instead of giving up initiation after the first retransmission sequence with the default value of 1,\n          additional sequences may be started according to the configured value.\n          A value of 0 initiates a new sequence until the connection establishes or fails with a permanent error"
+   },
+   {
+    "id": "connection.description",
+    "label": "Description",
+    "type": "text"
+   },
+   {
+    "type": "buttons",
+    "parent": "ConnectionDialog",
+    "cancel": "true"
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "uuid",
+    "label": "UUID",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "org_uuid",
+    "label": "Original UUID",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "proposals",
+    "label": "Proposals",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "unique",
+    "label": "Unique",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "aggressive",
+    "label": "Aggressive",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "version",
+    "label": "Version",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "mobike",
+    "label": "MOBIKE",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "local_addrs",
+    "label": "Local addresses",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "local_port",
+    "label": "Local port",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "remote_addrs",
+    "label": "Remote addresses",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "remote_port",
+    "label": "Remote port",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "encap",
+    "label": "UDP encapsulation",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "reauth_time",
+    "label": "Re-auth time (s)",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "rekey_time",
+    "label": "Rekey time (s)",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "over_time",
+    "label": "Over time (s)",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dpd_delay",
+    "label": "DPD delay (s)",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dpd_timeout",
+    "label": "DPD timeout (s)",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "pools",
+    "label": "Pools",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "send_certreq",
+    "label": "Send cert req",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "send_cert",
+    "label": "Send certificate",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "keyingtries",
+    "label": "Keyingtries",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogKeyPair": {
+  "fields": [
+   {
+    "id": "keyPair.name",
+    "label": "Name",
+    "type": "text",
+    "help": "Enter a name for this key pair. The name should help you to identify this key pair."
+   },
+   {
+    "id": "keyPair.keyType",
+    "label": "Key Type",
+    "type": "dropdown",
+    "width": "100px",
+    "help": "Select the type of the key pair.\n          To generate a new one, select the number of bit and press the button next to the size selector."
+   },
+   {
+    "id": "keyPair.publicKey",
+    "label": "Public Key",
+    "type": "textbox",
+    "help": "Paste a public key of the selected type in X.509 format.\n            Must be pasted including the '-----BEGIN ...-----' and '-----END [...]-----' headers."
+   },
+   {
+    "id": "keyPair.privateKey",
+    "label": "Private Key",
+    "type": "textbox",
+    "help": "Paste an optional private key of the selected type in X.509 format which belongs to the public key specified above.\n            When adding the public key of a peer, this field should not be specified as the private key remains solely with the peer.\n            Must be pasted including the '-----BEGIN ...-----' and '-----END [...]-----' headers."
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "name",
+    "label": "Name",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "keyType",
+    "label": "Key Type",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "publicKey",
+    "label": "Public Key",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "privateKey",
+    "label": "Private Key",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogLocal": {
+  "fields": [
+   {
+    "id": "local.enabled",
+    "label": "Enabled",
+    "type": "checkbox"
+   },
+   {
+    "id": "local.connection",
+    "label": "Connection",
+    "type": "dropdown"
+   },
+   {
+    "id": "local.round",
+    "label": "Round",
+    "type": "text",
+    "help": "Numeric identifier by which authentication rounds are sorted."
+   },
+   {
+    "id": "local.auth",
+    "label": "Authentication",
+    "type": "dropdown",
+    "help": "Authentication to perform for this round, when using Pre-Shared key make sure to define one under \"VPN->IPsec->Pre-Shared Keys\""
+   },
+   {
+    "id": "local.id",
+    "label": "ID",
+    "type": "text",
+    "help": "IKE identity to use for authentication round.\n          When using certificate authentication\n          the IKE identity must be contained in the certificate;\n          either as the subject DN or as a subjectAltName\n          (the identity will default to the certificate\u2019s subject DN if not specified).\n          Refer to https://docs.strongswan.org/docs/5.9/config/identityParsing.html for details on how\n          identities are parsed and may be configured."
+   },
+   {
+    "id": "local.eap_id",
+    "label": "EAP ID",
+    "type": "text",
+    "help": "Client EAP-Identity to use in EAP-Identity exchange and the EAP method. If set to %any the EAP-Identity method will be used to ask the client for an EAP identity.",
+    "style": "local_auth local_auth_eap-mschapv2 local_auth_eap-tls local_auth_eap-radius"
+   },
+   {
+    "id": "local.certs",
+    "label": "Certificates",
+    "type": "select_multiple",
+    "help": "List of certificate candidates to use for authentication."
+   },
+   {
+    "id": "local.pubkeys",
+    "label": "Public Keys",
+    "type": "select_multiple",
+    "help": "List of raw public key candidates to use for authentication.",
+    "style": "local_auth selectpicker local_auth_pubkey"
+   },
+   {
+    "id": "local.description",
+    "label": "Description",
+    "type": "text"
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "connection",
+    "label": "Connection",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "round",
+    "label": "Round",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "auth",
+    "label": "Authentication",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "id",
+    "label": "ID",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "eap_id",
+    "label": "EAP ID",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "certs",
+    "label": "Certificates",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "pubkeys",
+    "label": "Public Keys",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogPSK": {
+  "fields": [
+   {
+    "id": "preSharedKey.ident",
+    "label": "Local Identifier",
+    "type": "text",
+    "help": "This can be either an IP address, fully qualified domain name or an email address."
+   },
+   {
+    "id": "preSharedKey.remote_ident",
+    "label": "Remote Identifier",
+    "type": "text",
+    "help": "(optional) This can be either an IP address, fully qualified domain name or an email address to identify the remote host."
+   },
+   {
+    "id": "preSharedKey.Key",
+    "label": "Pre-Shared Key",
+    "type": "text",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "preSharedKey.keyType",
+    "label": "Type",
+    "type": "dropdown"
+   },
+   {
+    "id": "preSharedKey.description",
+    "label": "Description",
+    "type": "text"
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "ident",
+    "label": "Local Identifier",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "remote_ident",
+    "label": "Remote Identifier",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "Key",
+    "label": "Pre-Shared Key",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "keyType",
+    "label": "Type",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogPool": {
+  "fields": [
+   {
+    "id": "pool.enabled",
+    "label": "Enabled",
+    "type": "checkbox"
+   },
+   {
+    "id": "pool.name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "id": "pool.addrs",
+    "label": "Network",
+    "type": "text",
+    "help": "Subnet or range defining addresses allocated in pool. Accepts a single CIDR subnet defining the pool to allocate addresses from."
+   },
+   {
+    "id": "pool.dns",
+    "label": "DNS",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "help": "DNS servers to push as configuration payload (RFC4306 3.15 - Value 3 and 10). Accepts multiple IPv4/IPv6 addresses."
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "name",
+    "label": "Name",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "addrs",
+    "label": "Network",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dns",
+    "label": "DNS",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogRemote": {
+  "fields": [
+   {
+    "id": "remote.enabled",
+    "label": "Enabled",
+    "type": "checkbox"
+   },
+   {
+    "id": "remote.connection",
+    "label": "Connection",
+    "type": "dropdown"
+   },
+   {
+    "id": "remote.round",
+    "label": "Round",
+    "type": "text",
+    "help": "Numeric identifier by which authentication rounds are sorted."
+   },
+   {
+    "id": "remote.auth",
+    "label": "Authentication",
+    "type": "dropdown",
+    "help": "Authentication to perform for this round"
+   },
+   {
+    "id": "remote.id",
+    "label": "Id",
+    "type": "text",
+    "help": "IKE identity to use for authentication round.\n          When using certificate authentication.\n          The IKE identity must be contained in the certificate,\n          either as the subject DN or as a subjectAltName\n          (the identity will default to the certificate\u2019s subject DN if not specified).\n          Refer to https://docs.strongswan.org/docs/5.9/config/identityParsing.html for details on how\n          identities are parsed and may be configured."
+   },
+   {
+    "id": "remote.eap_id",
+    "label": "EAP Id",
+    "type": "text",
+    "help": "Client EAP-Identity to use in EAP-Identity exchange and the EAP method. If set to %any the EAP-Identity method will be used to ask the client for an EAP identity.",
+    "style": "remote_auth remote_auth_eap-mschapv2 remote_auth_eap-tls remote_auth_eap-radius"
+   },
+   {
+    "id": "remote.groups",
+    "label": "Groups",
+    "type": "select_multiple",
+    "help": "List of group memberships to require. The client must prove membership to at least one of the specified groups.",
+    "style": "selectpicker remote_auth remote_auth_eap-radius"
+   },
+   {
+    "id": "remote.certs",
+    "label": "Certificates",
+    "type": "select_multiple",
+    "help": "List of certificate candidates to use for authentication."
+   },
+   {
+    "id": "remote.cacerts",
+    "label": "Certificate Authorities",
+    "type": "select_multiple",
+    "help": "List of certificate authority candidates to use for authentication."
+   },
+   {
+    "id": "remote.pubkeys",
+    "label": "Public Keys",
+    "type": "select_multiple",
+    "help": "List of raw public key candidates to use for authentication.",
+    "style": "remote_auth selectpicker remote_auth_pubkey"
+   },
+   {
+    "id": "remote.description",
+    "label": "Description",
+    "type": "text"
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "connection",
+    "label": "Connection",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "round",
+    "label": "Round",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "auth",
+    "label": "Authentication",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "id",
+    "label": "Id",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "eap_id",
+    "label": "EAP Id",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "groups",
+    "label": "Groups",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "certs",
+    "label": "Certificates",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "cacerts",
+    "label": "Certificate Authorities",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "pubkeys",
+    "label": "Public Keys",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogSPD": {
+  "fields": [
+   {
+    "id": "spd.enabled",
+    "label": "Enabled",
+    "type": "checkbox",
+    "grid_view": {
+     "type": "boolean",
+     "formatter": "rowtoggle"
+    }
+   },
+   {
+    "id": "spd.origin",
+    "label": "Origin",
+    "type": "ignore",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "spd.reqid",
+    "label": "Reqid",
+    "type": "text",
+    "help": "Reqid to register this manual item on. Please note that an established tunnel needs\n            to reconnect in order to add the entry as we use an updown event."
+   },
+   {
+    "id": "spd.connection_child",
+    "label": "Connection child",
+    "type": "dropdown",
+    "help": "Connection child to register this manual item on. Please note that an established tunnel needs\n            to reconnect in order to add the entry as we use an updown event."
+   },
+   {
+    "id": "spd.source",
+    "label": "Source network",
+    "type": "text",
+    "help": "source network, usually the networks you would like to accept using network address translation."
+   },
+   {
+    "id": "spd.destination",
+    "label": "Destination network",
+    "type": "text",
+    "help": "destination network, leave empty to use the networks propagated in the child sa"
+   },
+   {
+    "id": "spd.description",
+    "label": "Description",
+    "type": "text"
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "rowtoggle"
+   },
+   {
+    "column-id": "origin",
+    "label": "Origin",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "reqid",
+    "label": "Reqid",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "connection_child",
+    "label": "Connection child",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "source",
+    "label": "Source network",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "destination",
+    "label": "Destination network",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "description",
+    "label": "Description",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/dialogVTI": {
+  "fields": [
+   {
+    "id": "vti.enabled",
+    "label": "Enabled",
+    "type": "checkbox",
+    "grid_view": {
+     "type": "boolean",
+     "formatter": "rowtoggle"
+    }
+   },
+   {
+    "id": "vti.origin",
+    "label": "Origin",
+    "type": "ignore",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "vti.reqid",
+    "label": "Reqid",
+    "type": "text",
+    "help": "This ID is used to distinguish traffic and security policies between several if_ipsec interfaces."
+   },
+   {
+    "id": "vti.local",
+    "label": "Local address",
+    "type": "text",
+    "help": "Local tunnel address used for the outer IP header of ESP packets"
+   },
+   {
+    "id": "vti.remote",
+    "label": "Remote address",
+    "type": "text",
+    "help": "Remote tunnel address used for the outer IP header of ESP packets"
+   },
+   {
+    "id": "vti.tunnel_local",
+    "label": "Tunnel local address",
+    "type": "text",
+    "help": "Inner tunnel local address to be used for routing purposes."
+   },
+   {
+    "id": "vti.tunnel_remote",
+    "label": "Tunnel remote address",
+    "type": "text",
+    "help": "Inner tunnel remote address to be used for routing purposes.\n          The size of the subnet containing local and remote will be calculated automatically",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "vti.tunnel_local2",
+    "label": "Tunnel secondary local address",
+    "type": "text",
+    "help": "Inner tunnel local address to be used for routing purposes.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "vti.tunnel_remote2",
+    "label": "Tunnel secondary remote address",
+    "type": "text",
+    "help": "Inner tunnel remote address to be used for routing purposes.\n          The size of the subnet containing local and remote will be calculated automatically",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "vti.skip_fw",
+    "label": "Skip firewall rules",
+    "type": "checkbox",
+    "help": "By default inbound firewall rules only apply on the IPsec interface, outbound however passes both the virtual\n        interface and the IPsec (enc0) interface, which makes the use of source NAT impossible. This toggle offers\n        the option to skip the selected interface in our firewall rules which removes this inconsistency.",
+    "grid_view": {
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "vti.description",
+    "label": "Name",
+    "type": "text"
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "rowtoggle"
+   },
+   {
+    "column-id": "origin",
+    "label": "Origin",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "reqid",
+    "label": "Reqid",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "local",
+    "label": "Local address",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "remote",
+    "label": "Remote address",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tunnel_local",
+    "label": "Tunnel local address",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tunnel_remote",
+    "label": "Tunnel remote address",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tunnel_local2",
+    "label": "Tunnel secondary local address",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tunnel_remote2",
+    "label": "Tunnel secondary remote address",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "skip_fw",
+    "label": "Skip firewall rules",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "description",
+    "label": "Name",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "IPsec/settings": {
+  "tabs": [
+   {
+    "id": "ipsec-general",
+    "description": "General",
+    "fields": [
+     {
+      "id": "ipsec.general.preferred_oldsa",
+      "label": "Prefer older IPsec SAs",
+      "type": "checkbox",
+      "help": "By default, if several SAs match, the newest one is preferred if it's at least 30 seconds old.\n                Select this option to always prefer old SAs over new ones."
+     },
+     {
+      "id": "ipsec.general.disablevpnrules",
+      "label": "Disable legacy auto-added VPN rules.",
+      "type": "checkbox",
+      "help": "This option only applies to legacy tunnel configurations, connections do require manual firewall\n                rules being setup."
+     },
+     {
+      "id": "ipsec.general.passthrough_networks",
+      "label": "Passthrough networks",
+      "type": "select_multiple",
+      "style": "tokenize",
+      "allownew": "true",
+      "help": "This exempts traffic for one or more subnets from getting processed by the IPsec stack in the kernel.\n                When sending all traffic to the remote location, you probably want to add your lan network(s) here."
+     },
+     {
+      "id": "ipsec.general.user_source",
+      "label": "Authentication (Xauth)",
+      "type": "select_multiple",
+      "style": "selectpicker",
+      "help": "Select authentication methods to use, leave empty if no challenge response authentication is needed."
+     },
+     {
+      "id": "ipsec.general.local_group",
+      "label": "Enforce local group (Xauth)",
+      "type": "dropdown",
+      "style": "selectpicker",
+      "help": "Restrict access to users in the selected local group. Please be aware that other authentication backends will refuse to authenticate when using this option."
+     }
+    ]
+   },
+   {
+    "id": "ipsec-eap-radius",
+    "description": "eap-radius",
+    "fields": [
+     {
+      "id": "ipsec.charon.plugins.eap-radius.servers",
+      "label": "Servers",
+      "type": "select_multiple",
+      "help": "RADIUS servers to configure"
+     },
+     {
+      "id": "ipsec.charon.plugins.eap-radius.accounting",
+      "label": "Accounting",
+      "type": "checkbox",
+      "help": "Enable RADIUS accounting"
+     },
+     {
+      "id": "ipsec.charon.plugins.eap-radius.class_group",
+      "label": "Group selection (class_group)",
+      "type": "checkbox"
+     }
+    ]
+   },
+   {
+    "id": "ipsec-xauth-pam",
+    "description": "xauth-pam",
+    "fields": [
+     {
+      "id": "ipsec.charon.plugins.xauth-pam.pam_service",
+      "label": "Pam_service",
+      "type": "text",
+      "help": "PAM service to use for authentication."
+     },
+     {
+      "id": "ipsec.charon.plugins.xauth-pam.session",
+      "label": "Session",
+      "type": "checkbox",
+      "help": "Open/close a PAM session for each active IKE_SA"
+     },
+     {
+      "id": "ipsec.charon.plugins.xauth-pam.trim_email",
+      "label": "Trim_email",
+      "type": "checkbox",
+      "help": "If an email address is received as an XAuth username, trim it to just the username part"
+     }
+    ]
+   },
+   {
+    "id": "ipsec-charon",
+    "description": "Charon",
+    "fields": [
+     {
+      "id": "ipsec.charon.max_ikev1_exchanges",
+      "label": "Maximum IKEv1 phase 2 exchanges",
+      "type": "text",
+      "help": "Maximum number of IKEv1 phase 2 exchanges per IKE_SA to keep state about and track concurrently.\n                When using multiple phase 2 definitions a higher value than the default (3) would be advisable to prevent re-keying issues"
+     },
+     {
+      "id": "ipsec.charon.ignore_acquire_ts",
+      "label": "Ignore acquire ts",
+      "type": "checkbox",
+      "help": "If this is disabled the traffic selectors from the kernel\u2019s acquire events,\n                    which are derived from the triggering packet, are prepended to the traffic selectors from the\n                    configuration for IKEv2 connection. By enabling this, such specific traffic selectors will be ignored and\n                    only the ones in the config will be sent.\n                    This always happens for IKEv1 connections as the protocol only supports one set of traffic selectors per CHILD SA"
+     },
+     {
+      "id": "ipsec.charon.threads",
+      "label": "Threads",
+      "type": "text",
+      "help": "Number of worker threads in Several of these are reserved for long running tasks in internal modules and plugins.\n                Therefore, make sure you don\u2019t set this value too low."
+     },
+     {
+      "id": "ipsec.charon.ikesa_table_size",
+      "label": "IKESA table size",
+      "type": "text",
+      "help": "Size of the IKE SA hash table"
+     },
+     {
+      "id": "ipsec.charon.ikesa_table_segments",
+      "label": "IKESA table segments",
+      "type": "text",
+      "help": "Number of exclusively locked segments in the hash table."
+     },
+     {
+      "id": "ipsec.charon.init_limit_half_open",
+      "label": "Init limit half open",
+      "type": "text",
+      "help": "Limit new connections based on the current number of half open IKE_SAs."
+     },
+     {
+      "id": "ipsec.charon.make_before_break",
+      "label": "Make Before Break",
+      "type": "checkbox",
+      "help": "Initiate IKEv2 reauthentication with a make-before-break instead of a break-before-make scheme. Make-before-break uses overlapping IKE and CHILD SA during reauthentication by first recreating all new SAs before deleting the old ones. This behavior can be beneficial to avoid connectivity gaps during reauthentication, but requires support for overlapping SAs by the peer."
+     },
+     {
+      "id": "ipsec.charon.install_routes",
+      "label": "Install routes",
+      "type": "checkbox",
+      "help": "Install routes into a separate routing table for established IPsec tunnels. If disabled a more efficient lookup for source and next-hop addresses is used."
+     },
+     {
+      "id": "ipsec.charon.cisco_unity",
+      "label": "Cisco Unity",
+      "type": "checkbox",
+      "help": "Send Cisco Unity vendor ID payload (IKEv1 only)."
+     },
+     {
+      "id": "ipsec.charon.reqid_base",
+      "label": "Reqid base",
+      "type": "text",
+      "hint": "1",
+      "help": "Value of the first reqid to be automatically assigned to a CHILD_SA."
+     },
+     {
+      "type": "header",
+      "label": "Retransmission"
+     },
+     {
+      "id": "ipsec.charon.retransmit_tries",
+      "label": "Tries",
+      "type": "text",
+      "help": "Number of retransmissions to send before giving up."
+     },
+     {
+      "id": "ipsec.charon.retransmit_timeout",
+      "label": "Timeout",
+      "type": "text",
+      "help": "Timeout in seconds."
+     },
+     {
+      "id": "ipsec.charon.retransmit_base",
+      "label": "Base",
+      "type": "text",
+      "help": "Base of exponential backoff"
+     },
+     {
+      "id": "ipsec.charon.retransmit_jitter",
+      "label": "Jitter",
+      "type": "text",
+      "help": "Maximum jitter in percent to apply randomly to calculated retransmission timeout (0 to disable)"
+     },
+     {
+      "id": "ipsec.charon.retransmit_limit",
+      "label": "Limit",
+      "type": "text",
+      "help": "Upper limit in seconds for calculated retransmission timeout (0 to disable)"
+     }
+    ]
+   },
+   {
+    "id": "ipsec-syslog",
+    "description": "Syslog",
+    "fields": [
+     {
+      "type": "header",
+      "label": "Generic settings"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.ike_name",
+      "label": "Ike Name",
+      "type": "checkbox",
+      "help": "Prefix each log entry with the connection name and a unique numerical identifier for each IKE_SA."
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.log_level",
+      "label": "Log Level",
+      "type": "checkbox",
+      "help": "Add the log level of each message after the subsystem (e.g. [IKE2])."
+     },
+     {
+      "type": "header",
+      "label": "Loglevel"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.app",
+      "label": "Applications other than daemons",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.asn",
+      "label": "Low-level encoding/decoding (ASN.1, X.509 etc.)",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.cfg",
+      "label": "Configuration management and plugins",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.chd",
+      "label": "CHILD_SA/IPsec SA",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.dmn",
+      "label": "Main daemon setup/cleanup/signal handling",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.enc",
+      "label": "Packet encoding/decoding encryption/decryption operations",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.esp",
+      "label": "Libipsec library messages",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.ike",
+      "label": "IKE_SA/ISAKMP SA",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.imc",
+      "label": "Integrity Measurement Collector",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.imv",
+      "label": "Integrity Measurement Verifier",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.job",
+      "label": "Jobs queuing/processing and thread pool management",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.knl",
+      "label": "IPsec/Networking kernel interface",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.lib",
+      "label": "Libstrongswan library messages",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.mgr",
+      "label": "IKE_SA manager, handling synchronization for IKE_SA access",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.net",
+      "label": "IKE network communication",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.pts",
+      "label": "Platform Trust Service",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.tls",
+      "label": "Libtls library messages",
+      "type": "dropdown"
+     },
+     {
+      "id": "ipsec.charon.syslog.daemon.tnc",
+      "label": "Trusted Network Connect",
+      "type": "dropdown"
+     }
+    ]
+   },
+   {
+    "id": "ipsec-attr",
+    "description": "Attr",
+    "fields": [
+     {
+      "id": "ipsec.charon.plugins.attr.subnet",
+      "label": "Subnet",
+      "type": "select_multiple",
+      "style": "tokenize",
+      "allownew": "true",
+      "help": "The protected sub-networks that this edge-device protects (in CIDR notation). Usually ignored in deference to local_ts, though macOS clients will use this for routes"
+     },
+     {
+      "id": "ipsec.charon.plugins.attr.dns",
+      "label": "DNS",
+      "type": "select_multiple",
+      "style": "tokenize",
+      "allownew": "true",
+      "help": "DNS server"
+     },
+     {
+      "id": "ipsec.charon.plugins.attr.nbns",
+      "label": "NBNS",
+      "type": "select_multiple",
+      "style": "tokenize",
+      "allownew": "true",
+      "help": "WINS server"
+     },
+     {
+      "type": "header",
+      "label": "Cisco Unity"
+     },
+     {
+      "id": "ipsec.charon.plugins.attr.split-include",
+      "label": "Split-include",
+      "type": "select_multiple",
+      "style": "tokenize",
+      "allownew": "true",
+      "help": "Comma-separated list of subnets to tunnel. The unity plugin provides a connection specific approach to assign this attribute."
+     },
+     {
+      "id": "ipsec.charon.plugins.attr.x_28674",
+      "label": "Default search",
+      "type": "text",
+      "help": "Default search domain used when resolving host names via the assigned DNS servers"
+     },
+     {
+      "id": "ipsec.charon.plugins.attr.x_28675",
+      "label": "Split DNS name",
+      "type": "text",
+      "help": "If split tunneling is used clients might not install the assigned DNS servers globally. This space-separated list of domain names allows clients, such as macOS, to selectively query the assigned DNS servers. Seems Mac OS X uses only the first item in the list"
+     },
+     {
+      "id": "ipsec.charon.plugins.attr.x_28672",
+      "label": "Login banner",
+      "type": "textbox",
+      "help": "Message displayed on certain clients after login"
+     },
+     {
+      "id": "ipsec.charon.plugins.attr.x_28673",
+      "label": "Save password",
+      "type": "checkbox",
+      "help": "Allow client to save Xauth password in local storage"
+     },
+     {
+      "id": "ipsec.charon.plugins.attr.x_28679",
+      "label": "PFS group",
+      "type": "dropdown"
+     }
+    ]
+   }
+  ]
+ },
+ "Wireguard/dialogConfigBuilder": {
+  "fields": [
+   {
+    "id": "configbuilder.servers",
+    "label": "Instance",
+    "type": "dropdown",
+    "help": "Choose an instance to create a new peer for."
+   },
+   {
+    "id": "configbuilder.endpoint",
+    "label": "Endpoint",
+    "type": "text",
+    "help": "Specify how to reach the instance, usually the public address of this firewall. (e.g. my.endpoint.local:51820)"
+   },
+   {
+    "id": "configbuilder.name",
+    "label": "Name",
+    "type": "text",
+    "help": "Set the name for this peer."
+   },
+   {
+    "id": "configbuilder.pubkey",
+    "label": "Public key",
+    "type": "text",
+    "help": "Public key of this peer. You can generate the key using the private key piped to \"wg pubkey\"."
+   },
+   {
+    "id": "configbuilder.privkey",
+    "label": "Private key",
+    "type": "text",
+    "help": "Private key of this peer, not stored on this host, only used for the configuration below."
+   },
+   {
+    "id": "configbuilder.address",
+    "label": "Address",
+    "type": "text",
+    "help": "List of addresses to use on the remote peer, these will be allowed (and optionally routed) from this instance."
+   },
+   {
+    "id": "configbuilder.psk",
+    "label": "Pre-shared key",
+    "type": "text",
+    "help": "Optional shared secret (PSK) for this peer."
+   },
+   {
+    "id": "configbuilder.tunneladdress",
+    "label": "Allowed IPs",
+    "type": "text",
+    "help": "List of networks allowed to pass through the tunnel adapter. Use CIDR notation like 10.0.0.0/24."
+   },
+   {
+    "id": "configbuilder.keepalive",
+    "label": "Keepalive interval",
+    "type": "text",
+    "help": "Set persistent keepalive interval in seconds."
+   },
+   {
+    "id": "configbuilder.peer_dns",
+    "label": "DNS Servers",
+    "type": "text",
+    "help": "Comma-separated list of DNS servers to use on the peer."
+   },
+   {
+    "id": "configbuilder.output",
+    "label": "Config",
+    "type": "textbox"
+   },
+   {
+    "label": "Store and generate next",
+    "id": "configbuilder.store_btn",
+    "type": "info",
+    "help": "Store the public parts of this peer and generate a keypair for the next."
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "servers",
+    "label": "Instance",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "endpoint",
+    "label": "Endpoint",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "name",
+    "label": "Name",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "pubkey",
+    "label": "Public key",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "privkey",
+    "label": "Private key",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "address",
+    "label": "Address",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "psk",
+    "label": "Pre-shared key",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tunneladdress",
+    "label": "Allowed IPs",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "keepalive",
+    "label": "Keepalive interval",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "peer_dns",
+    "label": "DNS Servers",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "output",
+    "label": "Config",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "store_btn",
+    "label": "Store and generate next",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "Wireguard/dialogEditWireguardClient": {
+  "fields": [
+   {
+    "id": "client.enabled",
+    "label": "Enabled",
+    "type": "checkbox",
+    "help": "This will enable or disable the peer.",
+    "grid_view": {
+     "width": "6em",
+     "type": "boolean",
+     "formatter": "rowtoggle"
+    }
+   },
+   {
+    "id": "client.name",
+    "label": "Name",
+    "type": "text",
+    "help": "Set the name for this peer."
+   },
+   {
+    "id": "client.pubkey",
+    "label": "Public key",
+    "type": "text",
+    "help": "Public key of this peer. You can generate the key using the private key piped to \"wg pubkey\".",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "client.psk",
+    "label": "Pre-shared key",
+    "type": "text",
+    "help": "Shared secret (PSK) for this peer. You can generate a key using \"wg genpsk\".",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "client.tunneladdress",
+    "label": "Allowed IPs",
+    "style": "tokenize",
+    "type": "select_multiple",
+    "allownew": "true",
+    "help": "List of networks allowed to pass through the tunnel adapter. Use CIDR notation like 10.0.0.0/24."
+   },
+   {
+    "id": "client.serveraddress",
+    "label": "Endpoint address",
+    "type": "text",
+    "help": "Set public IP address the endpoint listens to."
+   },
+   {
+    "id": "client.serverport",
+    "label": "Endpoint port",
+    "type": "text",
+    "help": "Set port the endpoint listens to."
+   },
+   {
+    "id": "client.servers",
+    "label": "Instances",
+    "type": "select_multiple",
+    "help": "List of instances this peer belongs to."
+   },
+   {
+    "id": "client.keepalive",
+    "label": "Keepalive interval",
+    "type": "text",
+    "help": "Set persistent keepalive interval in seconds.",
+    "grid_view": {
+     "visible": "false"
+    }
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "width": "6em",
+    "formatter": "rowtoggle"
+   },
+   {
+    "column-id": "name",
+    "label": "Name",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "pubkey",
+    "label": "Public key",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "psk",
+    "label": "Pre-shared key",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tunneladdress",
+    "label": "Allowed IPs",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "serveraddress",
+    "label": "Endpoint address",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "serverport",
+    "label": "Endpoint port",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "servers",
+    "label": "Instances",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "keepalive",
+    "label": "Keepalive interval",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ },
+ "Wireguard/dialogEditWireguardServer": {
+  "fields": [
+   {
+    "id": "server.enabled",
+    "label": "Enabled",
+    "type": "checkbox",
+    "help": "This will enable or disable the instance.",
+    "grid_view": {
+     "width": "6em",
+     "type": "boolean",
+     "formatter": "rowtoggle"
+    }
+   },
+   {
+    "id": "server.name",
+    "label": "Name",
+    "type": "text",
+    "help": "Set the name for this instance."
+   },
+   {
+    "id": "server.instance",
+    "label": "Instance",
+    "type": "info",
+    "help": "This is the instance number to give the WireGuard device a unique name (wgX).",
+    "grid_view": {
+     "column-id": "interface"
+    }
+   },
+   {
+    "id": "server.pubkey",
+    "label": "Public key",
+    "type": "text",
+    "help": "Public key of this instance. You can specify your own one, or generate one with the gear button.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "server.privkey",
+    "label": "Private key",
+    "type": "text",
+    "help": "Private key of this instance. You can specify your own one, or generate one with the gear button. Please keep this key safe.",
+    "grid_view": {
+     "ignore": "true"
+    }
+   },
+   {
+    "id": "server.port",
+    "label": "Listen port",
+    "type": "text",
+    "help": "Optionally set a fixed port for this instance to listen on. The standard port range starts at 51820."
+   },
+   {
+    "id": "server.mtu",
+    "label": "MTU",
+    "type": "text",
+    "advanced": "true",
+    "help": "Set a specific device MTU for this instance.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "server.dns",
+    "label": "DNS servers",
+    "type": "select_multiple",
+    "style": "tokenize",
+    "allownew": "true",
+    "advanced": "true",
+    "help": "Set specific DNS servers for this instance. Use with care.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "server.tunneladdress",
+    "label": "Tunnel address",
+    "style": "tokenize",
+    "type": "select_multiple",
+    "allownew": "true",
+    "help": "List of addresses to configure on the device. Please use CIDR notation like 10.0.0.1/24."
+   },
+   {
+    "id": "server.carp_depend_on",
+    "label": "Depend on (CARP)",
+    "type": "dropdown",
+    "help": "The CARP VHID to depend on. When this virtual address is not in master state, then the instance will be shutdown.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "server.peers",
+    "label": "Peers",
+    "type": "select_multiple",
+    "help": "List of peers for this instance."
+   },
+   {
+    "id": "server.disableroutes",
+    "label": "Disable routes",
+    "type": "checkbox",
+    "help": "This will prevent installing routes. Usually you only enable this to do own routing decisions via a local gateway and gateway rules.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   },
+   {
+    "id": "server.gateway",
+    "label": "Gateway",
+    "type": "text",
+    "advanced": "true",
+    "help": "Set the gateway IP here when using \"Disable routes\" feature. You also have to add this as a system gateway.",
+    "grid_view": {
+     "visible": "false"
+    }
+   },
+   {
+    "id": "server.debug",
+    "label": "Debug Log",
+    "type": "checkbox",
+    "help": "Enable the debug flag on this instance for enhanced error logging.",
+    "grid_view": {
+     "visible": "false",
+     "type": "boolean",
+     "formatter": "boolean"
+    }
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enabled",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "width": "6em",
+    "formatter": "rowtoggle"
+   },
+   {
+    "column-id": "name",
+    "label": "Name",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "interface",
+    "label": "Instance",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "pubkey",
+    "label": "Public key",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "port",
+    "label": "Listen port",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "mtu",
+    "label": "MTU",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "dns",
+    "label": "DNS servers",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "tunneladdress",
+    "label": "Tunnel address",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "carp_depend_on",
+    "label": "Depend on (CARP)",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "peers",
+    "label": "Peers",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "disableroutes",
+    "label": "Disable routes",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   },
+   {
+    "column-id": "gateway",
+    "label": "Gateway",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   },
+   {
+    "column-id": "debug",
+    "label": "Debug Log",
+    "visible": "false",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  ]
+ },
+ "Wireguard/general": {
+  "fields": [
+   {
+    "id": "general.enabled",
+    "label": "Enable WireGuard",
+    "type": "checkbox",
+    "help": "This will activate WireGuard and start all enabled instances."
+   }
+  ],
+  "grid": [
+   {
+    "column-id": "uuid",
+    "label": "ID",
+    "type": "string",
+    "identifier": "true",
+    "visible": "false"
+   },
+   {
+    "column-id": "enabled",
+    "label": "Enable WireGuard",
+    "visible": "true",
+    "sortable": "true",
+    "identifier": "false",
+    "type": "string"
+   }
+  ]
+ }
+}

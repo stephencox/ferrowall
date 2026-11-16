@@ -1,0 +1,1 @@
+{"preSharedKey":{"ident":"agent-vpn-test","remote_ident":"agent-remote","keyType":{"PSK":{"value":"PSK","selected":1},"EAP":{"value":"EAP","selected":0}},"Key":"agent-secret-1234","description":"agent-vpn-test psk"}}

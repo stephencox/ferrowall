@@ -1,0 +1,74 @@
+<!-- nat/outbound as the 26.7 firewall_nat_out_edit.php wrote it on the guest (2026-11-15) for the two
+     forms in natout/tests.rs (POSTed to the stock GUI), before any toggle or move. -->
+<outbound>
+      <mode>automatic</mode>
+      <rule>
+        <source>
+          <network>192.168.5.0/24</network>
+        </source>
+        <destination>
+          <any>1</any>
+        </destination>
+        <descr>agent-g1-test one</descr>
+        <category>agent-g1-cat</category>
+        <interface>lan</interface>
+        <tag/>
+        <tagged/>
+        <poolopts/>
+        <poolopts_sourcehashkey/>
+        <ipprotocol>inet</ipprotocol>
+        <target/>
+        <targetip_subnet>0</targetip_subnet>
+        <sourceport/>
+        <dstport>443</dstport>
+        <protocol>tcp</protocol>
+        <updated>
+          <username>root@127.0.0.1</username>
+          <time>1794732040.47</time>
+          <description>/firewall_nat_out_edit.php made changes</description>
+        </updated>
+        <created>
+          <username>root@127.0.0.1</username>
+          <time>1794732040.47</time>
+          <description>/firewall_nat_out_edit.php made changes</description>
+        </created>
+      </rule>
+      <rule>
+        <source>
+          <network>lan</network>
+          <not>1</not>
+        </source>
+        <destination>
+          <address>10.1.2.3/32</address>
+          <not>1</not>
+        </destination>
+        <descr>agent-g1-test two</descr>
+        <category/>
+        <interface>lan</interface>
+        <tag>t1</tag>
+        <tagged>t2</tagged>
+        <poolopts>round-robin</poolopts>
+        <poolopts_sourcehashkey/>
+        <ipprotocol>inet</ipprotocol>
+        <target>other-subnet</target>
+        <targetip>10.9.9.9</targetip>
+        <targetip_subnet>32</targetip_subnet>
+        <staticnatport>1</staticnatport>
+        <sourceport>1000:2000</sourceport>
+        <natport>5000</natport>
+        <dstport>domain</dstport>
+        <protocol>udp</protocol>
+        <log>1</log>
+        <nosync>1</nosync>
+        <updated>
+          <username>root@127.0.0.1</username>
+          <time>1794732040.53</time>
+          <description>/firewall_nat_out_edit.php made changes</description>
+        </updated>
+        <created>
+          <username>root@127.0.0.1</username>
+          <time>1794732040.53</time>
+          <description>/firewall_nat_out_edit.php made changes</description>
+        </created>
+      </rule>
+    </outbound>

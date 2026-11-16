@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<opnsense>
+  <system><hostname>labgate</hostname><domain>internal</domain><marker>keep-me</marker></system>
+  <interfaces>
+    <lan><enable>1</enable><if>vtnet0</if><descr>LAN</descr><ipaddr>10.0.2.15</ipaddr><subnet>24</subnet></lan>
+    <opt1><enable>1</enable><if>vtnet1</if><descr>guest</descr></opt1>
+    <lo0><internal_dynamic>1</internal_dynamic><if>lo0</if><descr>Loopback</descr><enable>1</enable><virtual>1</virtual><type>none</type></lo0>
+  </interfaces>
+  <OPNsense>
+    <unboundplus version="1.0.15"><general><enabled>1</enabled><port>53</port></general></unboundplus>
+  </OPNsense>
+</opnsense>

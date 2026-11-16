@@ -1,0 +1,3 @@
+[["POST","/api/firewall/d_nat/add_rule",{"rule":{"interface":"lan","ipprotocol":"inet","protocol":"icmp","source":{"network":"any","port":"80"},"destination":{"network":"2001:db8::1","port":"443"},"target":"10.0.0.1","local-port":"8080","nordr":"1","descr":"agent-w0-test"}}],
+ ["POST","/api/firewall/source_nat/add_rule",{"rule":{"interface":"lan","ipprotocol":"inet","protocol":"ICMP","source_net":"10.0.0.0/24,any","source_port":"80","destination_net":"any","target":"any","target_port":"53","description":"agent-w0-test"}}],
+ ["POST","/api/firewall/source_nat/add_rule",{"rule":{"interface":"lan","ipprotocol":"inet6","protocol":"TCP","source_net":"10.0.0.0/24","target":"192.0.2.1","description":"agent-w0-test"}}]]

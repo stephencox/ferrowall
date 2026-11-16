@@ -1,0 +1,6 @@
+[["POST","/api/firewall/filter/set",{"filter":{}}],
+ ["POST","/api/firewall/npt/set",{"filter":{}}],
+ ["POST","/api/firewall/one_to_one/set",{}],
+ ["POST","/api/firewall/d_nat/set",{"DNat":{}}],
+ ["POST","/api/firewall/filter/set",{"filter":{"rules":{"rule":{"3151ef82-349c-4581-b1fb-793e7e660ee2":{"protocol":"ICMP","source_port":"80","icmptype":""}}}}}],
+ ["GET","/api/firewall/d_nat/set"]]

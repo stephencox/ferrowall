@@ -1,0 +1,3 @@
+{"vtnet0":{"records":[{"address":"10.0.2.2","rate_bits_in":160,"rate_bits_out":2610,"rate_bits":2770,"cumulative_bytes_in":40,"cumulative_bytes_out":667,"cumulative_bytes":707,"tags":["private"],"details":[{"address":"10.0.2.15","rate":"160b","rate_bits":160,"cumulative":"40B","cumulative_bytes":40,"tags":["local","private"]}],"rname":"","rate_in":"160.0 b","rate_out":"2.61 kb","rate":"2.77 kb","cumulative_in":"40.0 b","cumulative_out":"667.0 b","cumulative":"707.0 b"}],"status":"ok"}}
+
+

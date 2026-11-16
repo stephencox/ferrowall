@@ -1,0 +1,5 @@
+XT mobile (WAP):wap.telecom.co.nz
+XT mobile (Internet with Firewall):internet.telecom.co.nz
+XT mobile (Direct Internet):direct.telecom.co.nz
+XT mobile (One Office/Remote Office):oa.telecom.co.nz
+

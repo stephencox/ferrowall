@@ -1,0 +1,1 @@
+{"hostdiscovery":{"general":{"enabled":"1","promisc":"0","verbose":"0","skip_nets":{"":{"value":"","selected":1}},"expire4_interval":"","expire6_interval":"","interface":{"lan":{"value":"LAN","selected":0}}}}}

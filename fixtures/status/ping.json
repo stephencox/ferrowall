@@ -1,0 +1,6 @@
+{
+  "rows": [{ "hostname": "192.0.2.1", "status": "stopped" }],
+  "rowCount": 1,
+  "total": 1,
+  "current": 1
+}

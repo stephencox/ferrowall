@@ -1,0 +1,7 @@
+<opnsense>
+  <interfaces>
+    <lan>
+      <ipaddr>192.168.1.1</ipaddr>
+    </lan>
+  </interfaces>
+</opnsense>

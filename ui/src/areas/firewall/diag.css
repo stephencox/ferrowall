@@ -1,0 +1,51 @@
+/* Firewall diagnostics and log pages (fw-diag- prefix). */
+.fw-diag-dir { vertical-align: middle; color: var(--muted); }
+.fw-diag-rule { border-bottom: 1px dotted var(--muted); }
+.fw-diag-rulepick { min-height: 32px; max-width: 320px; }
+.fw-diag-confirm p { margin: 0 0 10px; }
+.fw-diag-tree { padding: 8px 18px 16px; max-height: 70vh; overflow: auto; font-size: 14px; }
+.fw-diag-tree ul { list-style: none; margin: 0; padding-left: 18px; }
+.fw-diag-tree > ul { padding-left: 0; }
+.fw-diag-node { border: 0; background: none; padding: 2px 0; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.fw-diag-node svg { transition: transform 0.15s; }
+.fw-diag-open { transform: rotate(90deg); }
+.fw-diag-leaf { padding: 2px 0 2px 18px; }
+.fw-diag-key { color: var(--muted); }
+.fw-diag-key::after { content: ":"; }
+.fw-diag-value { font-family: var(--mono); font-size: 13px; }
+.fw-diag-treesearch { min-height: 32px; width: 240px; }
+.fw-log-bar { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--line); align-items: flex-start; }
+.fw-log-bar > div { display: flex; flex-direction: column; gap: 6px; }
+.fw-log-bar .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.fw-log-bar select, .fw-log-bar input[type="text"], .fw-log-bar input:not([type]) { min-height: 32px; }
+.fw-log-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; align-items: center; }
+.fw-log-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 1px 9px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; }
+.fw-log-chip button { border: 0; background: none; color: var(--muted); padding: 2px; display: grid; place-items: center; }
+.fw-log-sep { font-size: 12px; color: var(--muted); font-weight: 600; }
+.fw-log-pass td:first-child { box-shadow: inset 3px 0 0 var(--ok); }
+.fw-log-block td:first-child { box-shadow: inset 3px 0 0 var(--bad); }
+.fw-log-nat td:first-child { box-shadow: inset 3px 0 0 var(--series-1); }
+.fw-log-table td { font-size: 13.5px; white-space: nowrap; }
+.fw-log-table td.wrap { white-space: normal; word-break: break-all; overflow: visible; text-overflow: clip; max-width: none; }
+.fw-log-muted { color: var(--muted); font-size: 12.5px; }
+.fw-log-toggles { display: flex; flex-direction: column; gap: 6px; }
+.fw-ov { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 24px; padding: 16px 18px; align-items: start; }
+@media (max-width: 760px) { .fw-ov { grid-template-columns: 1fr; } }
+.fw-ov svg { width: 100%; height: auto; max-width: 360px; }
+.fw-ov-legend { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
+.fw-ov table td.num, .fw-ov table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.fw-ov-slice { cursor: default; transition: opacity 0.15s; }
+.fw-ov-slice.dim { opacity: 0.35; }
+
+/* Live view: resizable columns and the column picker. */
+.fw-live-table { table-layout: fixed; width: 100%; }
+.fw-live-table th { position: relative; overflow: hidden; text-overflow: ellipsis; }
+.fw-live-table td { overflow: hidden; text-overflow: ellipsis; }
+.fw-col-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; touch-action: none; }
+.fw-col-resize:hover { background: var(--line, rgba(127, 127, 127, 0.35)); }
+.fw-col-picker { position: relative; }
+.fw-col-picker > summary { list-style: none; cursor: pointer; }
+.fw-col-picker > summary::-webkit-details-marker { display: none; }
+.fw-col-menu { position: absolute; right: 0; z-index: 20; display: grid; gap: 4px; min-width: 200px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line, rgba(127, 127, 127, 0.35)); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+.fw-col-item { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.fw-live-table td:last-child { overflow: visible; text-overflow: clip; }

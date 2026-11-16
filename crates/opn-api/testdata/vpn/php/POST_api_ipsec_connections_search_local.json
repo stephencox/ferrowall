@@ -1,0 +1,1 @@
+{"rows":[{"uuid":"96c6134b-8a4f-4529-a966-a3233bd9a7a6","enabled":"1","connection":"da84a43f-7b94-4ce0-b6e4-6048a5d4dd55","%connection":"agent-vpn-test conn","round":"0","auth":"psk","%auth":"Pre-Shared Key","id":"agent-local","eap_id":"","certs":"","pubkeys":"","description":"agent-vpn-test local"}],"rowCount":1,"total":1,"current":1}

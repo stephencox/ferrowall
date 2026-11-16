@@ -1,0 +1,3 @@
+event: message
+data: {"interfaces":{"lan":{"inbytes":0,"outbytes":0,"inpkts":0,"outpkts":0,"inerrs":0,"outerrs":0,"collisions":0,"name":"LAN"}},"time":1794712285.742729}
+

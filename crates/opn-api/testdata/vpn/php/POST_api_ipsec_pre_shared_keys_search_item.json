@@ -1,0 +1,1 @@
+{"rows":[{"uuid":"e7965d92-50f4-4f79-8cd0-34ae360267f2","ident":"agent-vpn-test","remote_ident":"agent-remote","keyType":"PSK","Key":"agent-secret-1234","description":"agent-vpn-test psk"}],"rowCount":1,"total":1,"current":1}

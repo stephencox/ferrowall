@@ -1,0 +1,36 @@
+/* Firewall: Rules page (fw-r- prefix). */
+.fw-r-toolbar { gap: 8px; }
+.fw-r-select { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.fw-r-select select { min-height: 32px; max-width: 260px; }
+.fw-r-catfilter { position: relative; }
+.fw-r-menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 220px; max-height: 320px; overflow: auto; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow); padding: 6px; display: grid; gap: 2px; }
+.fw-r-menu-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; cursor: pointer; }
+.fw-r-menu-item:hover { background: var(--panel-2); }
+.fw-r-count { margin-left: auto; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; background: var(--muted); }
+.fw-r-table td { vertical-align: top; }
+.fw-r-bucket td { background: var(--panel-2); padding: 4px 8px; }
+.fw-r-bucket-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink); cursor: pointer; padding: 2px 0; font: inherit; }
+.fw-r-disabled td { opacity: 0.45; }
+.fw-r-icons { display: inline-flex; gap: 3px; align-items: center; }
+.fw-r-tip { display: inline-flex; align-items: center; }
+.fw-r-cat { white-space: nowrap; }
+.fw-r-descr { min-width: 140px; }
+.fw-r-sched { color: var(--muted); font-size: 13px; }
+.fw-r-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
+.fw-r-stats > span { white-space: nowrap; }
+.fw-r-success { color: var(--ok); }
+.fw-r-danger { color: var(--bad); }
+.fw-r-warning { color: var(--warn); }
+.fw-r-info { color: var(--series-1); }
+.fw-r-primary { color: var(--series-7); }
+.fw-r-muted { color: var(--muted); }
+.fw-r-banner { margin: 12px 18px 0; padding: 10px 14px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--series-1) 12%, transparent); text-align: center; }
+.fw-r-netsel { display: grid; gap: 6px; }
+.fw-r-single { display: flex; gap: 6px; align-items: center; }
+.fw-r-single input { flex: 1; }
+.fw-r-portsel { display: grid; gap: 6px; }
+.fw-r-subheader { margin: 10px 20px 2px; font-size: 14px; color: var(--muted); }
+.fw-r-confirm { margin: 14px 20px; }
+.fw-r-import { display: grid; gap: 10px; padding: 12px 20px; }
+.fw-r-import textarea { font-family: var(--mono); font-size: 12.5px; }
+.fw-r-import-result table { font-size: 13px; }

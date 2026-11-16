@@ -1,0 +1,3 @@
+'@uuid;enabled;nonat;nosync;sequence;interface;ipprotocol;protocol;source_net;source_not;source_port;destination_net;destination_not;destination_port;target;target_port;staticnatport;log;categories;tag;tagged;description\n;0;0;1;1;lan;inet;UDP;lan;1;1000:2000;10.1.2.3/32;1;domain;10.9.9.9;5000;1;1;;t1;t2;"agent-g1-test two"\n;0;0;0;11;lan;inet;TCP;192.168.5.0/24;0;;any;0;443;;;0;0;agent-g1-cat;;;"agent-g1-test one"\n'
+{"status":"ok","count":2}
+{"status":"ok","count":0}

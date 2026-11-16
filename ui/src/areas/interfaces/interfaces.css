@@ -1,0 +1,49 @@
+/* Interfaces area. Every class is prefixed ifc- (the area name). */
+.ifc-apply { display: flex; align-items: center; gap: 12px; padding: 10px 18px; justify-content: space-between; }
+.ifc-apply.dirty { background: color-mix(in srgb, var(--ember) 10%, transparent); border-radius: var(--radius-sm); }
+.ifc-apply span { color: var(--ink); font-size: 14px; }
+.ifc-pre { white-space: pre-wrap; }
+.ifc-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ifc-toolbar select { min-height: 32px; }
+.ifc-cmds { display: inline-flex; gap: 2px; }
+.ifc-pager { display: inline-flex; gap: 2px; align-items: center; }
+.ifc-pager button[aria-current="page"] { font-weight: 700; color: var(--ember-ink); }
+.ifc-status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.ifc-status-dot.up { background: var(--ok); }
+.ifc-status-dot.down { background: var(--bad); }
+.ifc-kv { display: grid; grid-template-columns: minmax(160px, 260px) 1fr; gap: 0; margin: 0; }
+.ifc-kv dt, .ifc-kv dd { padding: 7px 18px; border-bottom: 1px solid var(--line); margin: 0; }
+.ifc-kv dt { color: var(--muted); font-weight: 600; font-size: 13.5px; }
+.ifc-kv dd { overflow-wrap: anywhere; }
+.ifc-tree { font-size: 14px; padding: 6px 18px 12px; }
+.ifc-tree details { margin-left: 14px; }
+.ifc-tree summary { cursor: pointer; padding: 3px 0; font-weight: 600; }
+.ifc-tree .ifc-leaf { display: flex; gap: 10px; padding: 2px 0 2px 14px; }
+.ifc-tree .ifc-leaf b { font-weight: 600; color: var(--muted); min-width: 220px; }
+.ifc-output { margin: 12px 18px; padding: 10px 12px; background: var(--panel-2); border-radius: var(--radius-sm); max-height: 520px; overflow: auto; white-space: pre; font-family: var(--mono); font-size: 13px; }
+.ifc-row-actions { display: flex; gap: 8px; padding: 10px 18px; flex-wrap: wrap; align-items: center; }
+.ifc-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.ifc-detail td { background: var(--panel-2); }
+.ifc-badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); }
+.ifc-badge.ok { color: var(--ok); }
+.ifc-badge.bad { color: var(--bad); }
+@media (max-width: 720px) {
+  .ifc-kv { grid-template-columns: 1fr; }
+  .ifc-kv dt { border-bottom: 0; padding-bottom: 0; }
+  .ifc-tree .ifc-leaf b { min-width: 0; }
+}
+.ifc-plug.up { color: var(--ok); }
+.ifc-plug.down { color: var(--bad); }
+.ifc-provider { display: grid; gap: 6px; }
+.ifc-provider label { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; }
+.ifc-provider span { color: var(--muted); font-size: 13.5px; }
+.ifc-section { border: 0; margin: 0; padding: 0 0 6px; }
+.ifc-section legend { font-weight: 700; padding: 12px 18px 4px; }
+.ifc-radios { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 4px 0; }
+.ifc-radios label { display: inline-flex; gap: 6px; align-items: center; }
+.ifc-grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 14px; margin: 4px 0; }
+.ifc-grid2 label, .ifc-stack label { display: grid; gap: 3px; }
+.ifc-grid2 span, .ifc-stack span { color: var(--muted); font-size: 13px; }
+.ifc-stack { display: grid; gap: 8px; }
+.ifc-wep { margin-top: 8px; border-collapse: collapse; }
+.ifc-wep td, .ifc-wep th { padding: 2px 8px 2px 0; text-align: left; font-weight: normal; }

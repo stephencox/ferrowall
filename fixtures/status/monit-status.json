@@ -1,0 +1,8 @@
+{
+  "result": "ok",
+  "status": {
+    "service": [
+      { "name": "lab", "status": "OK", "type": "System" }
+    ]
+  }
+}

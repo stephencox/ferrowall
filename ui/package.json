@@ -1,0 +1,23 @@
+{
+  "name": "opnsense-rs-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "meta": "node scripts/extract-meta.mjs ../core-26.7",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/source-sans-3": "^5.3.1",
+    "lucide-react": "^1.73.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.1.0",
+    "fast-xml-parser": "^5.12.1",
+    "vite": "^7.2.0"
+  }
+}

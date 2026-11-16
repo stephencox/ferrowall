@@ -1,0 +1,1 @@
+{"total":3,"rowCount":1,"current":2,"rows":[{"id":1,"seqid":0,"enabled":"1","protocol":"IPv4","iketype":"IKEv2","interface":"LAN","remote_gateway":"198.51.100.7","mobile":false,"mode":"main","proposal":"AES (256 bits) + SHA256 + DH Group 14","authentication":"Mutual PSK","description":"agent-w1-test","type":"IPv4 IKEv2"}]}

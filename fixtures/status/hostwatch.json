@@ -1,0 +1,6 @@
+{
+  "source": "hostwatch",
+  "rows": [
+    ["igb1", "aa:bb:cc:dd:ee:ff", "192.0.2.40", "Example Org", "1700000000", "1700000100"]
+  ]
+}

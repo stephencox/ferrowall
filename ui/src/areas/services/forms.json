@@ -1,0 +1,4006 @@
+{
+"CaptivePortal/dialogZone": [
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean"
+},
+"help": "Enable this zone",
+"id": "zone.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Internal number used for this zone",
+"id": "zone.zoneid",
+"label": "Zone number",
+"type": "info"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Select interface(s) to enable for captive portal.",
+"id": "zone.interfaces",
+"label": "Interfaces",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "If this option is set, no automatic firewall rules for portal redirection and traffic blocking will be generated. This option allows you to override the default portal behavior for advanced use cases, such as redirections for DNS. See the documentation to see which rules you should implement in this scenario.",
+"id": "zone.disableRules",
+"label": "Disable firewall rules",
+"type": "checkbox"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean"
+},
+"help": "Allow a connecting client to use multiple IPs (bound to the same MAC) over the course of its session. This option is needed for maximum IPv6 compatibility and also affects IPv4 clients.",
+"id": "zone.roaming",
+"label": "Client roaming",
+"type": "checkbox"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Select authentication methods to use, leave empty for no authentication needed.",
+"id": "zone.authservers",
+"label": "Authenticate using",
+"type": "select_multiple"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "This will make the captive portal always send accounting requests, rather than just when there is a need for accounting (e.g. when there is a daily session limit).",
+"id": "zone.alwaysSendAccountingReqs",
+"label": "Always send accounting requests",
+"type": "checkbox"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Restrict access to users in the selected (local)group. <br/> <b>NOTE:</b> please be aware that users (or vouchers) which aren't administered locally will be denied when using this option.",
+"id": "zone.authEnforceGroup",
+"label": "Enforce local group",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Clients will be disconnected after this amount of inactivity. They may log in again immediately, though. Enter 0 to disable idle timeout.",
+"id": "zone.idletimeout",
+"label": "Idle timeout (minutes)",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Clients will be disconnected after this amount of time, regardless of activity. They may log in again immediately, though. Enter 0 to disable hard timeout (not recommended unless an idle timeout is set).",
+"id": "zone.hardtimeout",
+"label": "Hard timeout (minutes)",
+"type": "text"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "If this option is set, users can login on multiple machines at once. If disabled subsequent logins will cause machines previously logged in with the same username to be disconnected.",
+"id": "zone.concurrentlogins",
+"label": "Concurrent user logins",
+"type": "checkbox"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "If provided, all traffic will be transmitted over an HTTPS connection to protect against eavesdroppers.",
+"id": "zone.certificate",
+"label": "SSL certificate",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Hostname (of this machine) to redirect login page to, leave blank to use this interface IP address, otherwise make sure the client can access DNS to resolve this location. When using a SSL certificate, make sure both this name and the cert name are equal.",
+"id": "zone.servername",
+"label": "Hostname",
+"type": "text"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Avoid authentication for addresses and subnets in this list",
+"id": "zone.allowedAddresses",
+"label": "Allowed addresses",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Avoid authentication for physical addresses in this list",
+"id": "zone.allowedMACAddresses",
+"label": "Allowed MAC addresses",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Offer extended data to the login template before authentication (mac addresses for upstream use).",
+"id": "zone.extendedPreAuthData",
+"label": "Extended pre auth data",
+"type": "checkbox"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Use custom template package for user login",
+"id": "zone.template",
+"label": "Custom template",
+"type": "dropdown"
+},
+{
+"help": "Description to identify this zone.",
+"id": "zone.description",
+"label": "Description",
+"type": "text"
+}
+],
+"DHCRelay/dialogDest": [
+{
+"help": "Enter a unique name for this relay destination.",
+"id": "destination.name",
+"label": "Name",
+"type": "text"
+},
+{
+"allownew": "true",
+"help": "A list of server IP addresses to relay DHCP requests to.",
+"id": "destination.server",
+"label": "Server",
+"style": "tokenize",
+"type": "select_multiple"
+}
+],
+"DHCRelay/dialogRelay": [
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "6em"
+},
+"help": "Enable or disable this relay.",
+"id": "relay.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "The interface to relay DHCP requests from.",
+"id": "relay.interface",
+"label": "Interface",
+"type": "dropdown"
+},
+{
+"help": "The destination server group to relay DHCP requests to.",
+"id": "relay.destination",
+"label": "Destination",
+"type": "dropdown"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean"
+},
+"help": "Add the relay agent information option.",
+"id": "relay.agent_info",
+"label": "Agent Information",
+"type": "checkbox"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "The CARP VHID to depend on. When this virtual address is not in master state, then the instance will be shutdown.",
+"id": "relay.carp_depend_on",
+"label": "Depend on (CARP)",
+"style": "role role_client selectpicker",
+"type": "dropdown"
+}
+],
+"Dnsmasq/dialogDHCPboot": [
+{
+"help": "This adds a single interface as tag so this DHCP boot option can match the interface of a DHCP range.",
+"id": "boot.interface",
+"label": "Interface",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "If the optional tags are given then this option is only sent when all the tags are matched. Can be optionally combined with an interface tag.",
+"id": "boot.tag",
+"label": "Tag",
+"type": "select_multiple"
+},
+{
+"id": "boot.filename",
+"label": "Filename",
+"type": "text"
+},
+{
+"id": "boot.servername",
+"label": "Servername",
+"type": "text"
+},
+{
+"id": "boot.address",
+"label": "Server address",
+"type": "text"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "boot.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Dnsmasq/dialogDHCPoption": [
+{
+"grid": {
+"sequence": "10"
+},
+"help": "This adds a single interface as tag so this DHCP option can match the interface of a DHCP range.",
+"id": "option.interface",
+"label": "Interface",
+"style": "selectpicker style_set",
+"type": "dropdown"
+},
+{
+"help": "\"Set\" option to send it to a client in a DHCP offer or \"Match\" option to dynamically tag clients that send it in the initial DHCP request.",
+"id": "option.type",
+"label": "Type",
+"type": "dropdown"
+},
+{
+"help": "DHCPv4 option to offer to the client.",
+"id": "option.option",
+"label": "Option",
+"type": "dropdown"
+},
+{
+"help": "DHCPv6 option to offer to the client.",
+"id": "option.option6",
+"label": "Option6",
+"type": "dropdown"
+},
+{
+"grid": {
+"sequence": "20",
+"visible": "false"
+},
+"help": "If the optional tags are given then this option is only sent when all the tags are matched. Can be optionally combined with an interface tag.",
+"id": "option.tag",
+"label": "Tag",
+"style": "selectpicker style_set",
+"type": "select_multiple"
+},
+{
+"grid": {
+"sequence": "30",
+"visible": "false"
+},
+"help": "Tag to set for requests matching this range which can be used to selectively match DHCP options",
+"id": "option.set_tag",
+"label": "Tag [set]",
+"style": "selectpicker style_match",
+"type": "dropdown"
+},
+{
+"help": "Value (or values) to send to the client. The special address 0.0.0.0 or [::] is taken to mean \"the address of the machine running Dnsmasq\". When using \"Match\", leave empty to match on the option only.",
+"id": "option.value",
+"label": "Value",
+"type": "text"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Always send the option, also when the client does not ask for it in the parameter request list.",
+"id": "option.force",
+"label": "Force",
+"style": "style_set",
+"type": "checkbox"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "option.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Dnsmasq/dialogDHCPrange": [
+{
+"help": "Interface to serve this range",
+"id": "range.interface",
+"label": "Interface",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Optional tag to set for requests matching this range which can be used to selectively match DHCP options",
+"id": "range.set_tag",
+"label": "Tag [set]",
+"type": "dropdown"
+},
+{
+"help": "Start of the range, e.g. 192.168.1.100 for DHCPv4, 2000::1 for DHCPv6 or when a constructor is using a suffix like ::1. To reveal IPv6 related options, enter a IPv6 address. When using router advertisements, it is possible to use a constructor with :: as the start address and no end address.",
+"id": "range.start_addr",
+"label": "Start address",
+"type": "text"
+},
+{
+"help": "End of the range.",
+"id": "range.end_addr",
+"label": "End address",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Leave empty to auto-calculate the subnet mask from the interface or the network class of the start address. If a DHCP relay forwards IPv4 DHCP Discovers to Dnsmasq, setting a subnet mask is required in most cases.",
+"hint": "automatic",
+"id": "range.subnet_mask",
+"label": "Subnet mask",
+"style": "style_dhcpv4",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Interface to use to calculate a DHCPv6 or RA range. Start address can then be specified as a suffix (e.g. ::, ::1 or ::400).",
+"id": "range.constructor",
+"label": "Constructor",
+"style": "selectpicker",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Prefix length offered to the client. Custom values in this field will be ignored if Router Advertisements are enabled, as SLAAC will only work with a prefix length of 64.",
+"hint": "64",
+"id": "range.prefix_len",
+"label": "Prefix length (ipv6)",
+"style": "style_dhcpv6",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Control how IPv6 clients receive their addresses. Enabling Router Advertisements in general settings will enable it for all configured DHCPv6 ranges with the managed address bits set, and the use SLAAC bit reset. To change this default, select a combination of the possible options here. \"slaac\", \"ra-stateless\" and \"ra-names\" can be freely combined, all other options shall remain single selections.",
+"hint": "Default",
+"id": "range.ra_mode",
+"label": "RA mode",
+"style": "selectpicker style_dhcpv6",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Priority of the RA announcements.",
+"id": "range.ra_priority",
+"label": "RA priority",
+"style": "selectpicker style_ra",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Optional MTU to send to clients via Router Advertisements. If unsure leave empty.",
+"id": "range.ra_mtu",
+"label": "RA MTU",
+"style": "style_ra",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Time (seconds) between Router Advertisements.",
+"hint": "60",
+"id": "range.ra_interval",
+"label": "RA interval",
+"style": "style_ra",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "The lifetime of the route may be changed or set to zero, which allows a router to advertise prefixes but not a route via itself. When using HA, setting a short timespan here is adviced for faster IPv6 failover. A good combination could be 10 seconds RA interval and 30 seconds RA router lifetime. Going lower than that can pose issues in busy networks.",
+"hint": "1200",
+"id": "range.ra_router_lifetime",
+"label": "RA router lifetime",
+"style": "style_ra",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Mode flags to set for this range, 'static' means no addresses will be automatically assigned.",
+"id": "range.mode",
+"label": "Mode",
+"style": "selectpicker",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Defines how long the addresses (leases) given out by the server are valid (in seconds). Set 0 for infinite.",
+"hint": "86400",
+"id": "range.lease_time",
+"label": "Lease time",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Choose if the domain will only match clients in this range, or all clients in any subnets on the selected interface. If you create both IPv4 and IPv6 ranges, setting this to \"Interface\" on both ranges is recommended.",
+"id": "range.domain_type",
+"label": "Domain type",
+"style": "selectpicker",
+"type": "dropdown"
+},
+{
+"help": "Offer this domain to DHCP clients.",
+"id": "range.domain",
+"label": "Domain",
+"type": "text"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Ignore this range from being transfered or updated by ha sync.",
+"id": "range.nosync",
+"label": "Disable HA sync",
+"type": "checkbox"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "range.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Dnsmasq/dialogDHCPtag": [
+{
+"help": "An alphanumeric label which marks a network so that DHCP options may be specified on a per-network basis.",
+"id": "tag.tag",
+"label": "Tag",
+"type": "text"
+}
+],
+"Dnsmasq/dialogDomainOverride": [
+{
+"grid": {
+"order": "asc",
+"width": "6em"
+},
+"help": "Sort with a sequence number, e.g., for strict processing order when using the \"Query DNS servers sequentially\" option in general settings.",
+"id": "domainoverride.sequence",
+"label": "Sequence",
+"type": "text"
+},
+{
+"help": "Domain to override (NOTE: this does not have to be a valid TLD!)",
+"id": "domainoverride.domain",
+"label": "Domain",
+"type": "text"
+},
+{
+"help": "IP address of the authoritative DNS server for this domain, leave empty to prevent lookups for this domain",
+"id": "domainoverride.ip",
+"label": "IP address",
+"type": "text"
+},
+{
+"help": "Specify a non standard port number here, leave blank for default",
+"id": "domainoverride.port",
+"label": "Port",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Source IP address for queries to the DNS server for the override domain. Best to leave empty",
+"id": "domainoverride.srcip",
+"label": "Source IP",
+"type": "text"
+},
+{
+"help": "Choose an \"external (advanced)\" type alias from \"Firewall - Aliases\". Whenever a client successfully resolves the domain, the resolved IP addresses will be automatically added to the chosen alias. Adding a domain will also add all IP addresses of resolved subdomains. Please note that DNS record TTL is not evaluated; once an IP address is added, it will stay permanently, or until manually flushed in \"Firewall - Diagnostics - Aliases\", or until removed automatically when setting an expiration on the alias.",
+"id": "domainoverride.ipset",
+"label": "Firewall alias",
+"type": "dropdown"
+},
+{
+"help": "You may enter a description here for your reference (not parsed)",
+"id": "domainoverride.descr",
+"label": "Description",
+"type": "text"
+}
+],
+"Dnsmasq/dialogHostOverride": [
+{
+"header": "DNS"
+},
+{
+"help": "Name of the host, without the domain part. Use \"*\" to create a wildcard entry.",
+"id": "host.host",
+"label": "Host",
+"type": "text"
+},
+{
+"help": "Domain of the host, e.g. example.com",
+"id": "host.domain",
+"label": "Domain",
+"type": "text"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Set the above domain as local. This will configure this DNS server as authoritative; it will not forward queries to any upstream servers for this domain.",
+"id": "host.local",
+"label": "Local",
+"type": "checkbox"
+},
+{
+"allownew": "true",
+"help": "IP addresses of the host, e.g. 192.168.100.100 or fd00:abcd::1. Can be multiple IPv4 and IPv6 addresses for dual stack configurations. Setting multiple addresses will automatically assign the best match based on the subnet of the interface receiving the DHCP Discover.",
+"id": "host.ip",
+"label": "IP addresses",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Adds additional static A, AAAA and PTR records for the given alternative names (FQDN). Please note that these records are only created if IP addresses are configured in this host entry.",
+"id": "host.aliases",
+"label": "Alias records",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Adds additional CNAME records for the given alternative names (FQDN). Useful if this host entry has dynamic IPv4 and partial IPv6 addresses, as the CNAME record will point to the name instead of static IP addresses.",
+"id": "host.cnames",
+"label": "CNAME records",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"header": "DHCP"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Match the identifier of the client, e.g., DUID for DHCPv6. Setting the special character \"*\" will ignore the client identifier for DHCPv4 leases if a client offers both as choice.",
+"id": "host.client_id",
+"label": "Client identifier",
+"type": "text"
+},
+{
+"allownew": "true",
+"help": "Match the hardware address of the client. Can be multiple addresses, e.g., if the client has multiple network cards. Though keep in mind that Dnsmasq cannot assume which address is the correct one when multiple send DHCP Discover at the same time.",
+"id": "host.hwaddr",
+"label": "Hardware addresses",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Defines how long the addresses (leases) given out by the server are valid (in seconds). Set 0 for infinite.",
+"hint": "default",
+"id": "host.lease_time",
+"label": "Lease time",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Optional tag to set for requests matching this range which can be used to selectively match DHCP options. Can be left empty if options with an interface tag exist, since the client automatically receives this tag based on the interface receiving the DHCP Discover.",
+"id": "host.set_tag",
+"label": "Tag [set]",
+"type": "dropdown"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Ignore any DHCP packets of this host. Useful if it should get served by a different DHCP server.",
+"id": "host.ignore",
+"label": "Ignore",
+"type": "checkbox"
+},
+{
+"header": "Informational"
+},
+{
+"help": "You may enter a description here for your reference (not parsed)",
+"id": "host.descr",
+"label": "Description",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "You may enter a description here for your reference (not parsed)",
+"id": "host.comments",
+"label": "Comments",
+"type": "textbox"
+}
+],
+"Dnsmasq/general": [
+{
+"header": "Default"
+},
+{
+"help": "Enable Dnsmasq.",
+"id": "dnsmasq.enable",
+"label": "Enable",
+"type": "checkbox"
+},
+{
+"help": "Interface IPs used to respond to queries from clients. If no interfaces are selected, Dnsmasq will listen on all available IPv4 and IPv6 addresses by default. However, DHCP related firewall rules will only be added for explicitly selected interfaces, never for all interfaces.",
+"hint": "All",
+"id": "dnsmasq.interface",
+"label": "Interface",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"help": "By default we bind the wildcard address, even when listening on some interfaces. Requests that should not be handled are discarded, this has the advantage of working even when interfaces come and go and change address. This option forces binding to only the interfaces we are listening on, which is less stable in non static environments.",
+"id": "dnsmasq.strictbind",
+"label": "Strict interface binding",
+"type": "checkbox"
+},
+{
+"header": "DNS"
+},
+{
+"help": "The port used for responding to DNS queries. It should normally be left blank unless another service needs to bind to TCP/UDP port 53. Setting this to zero (0) completely disables DNS function",
+"hint": "53",
+"id": "dnsmasq.port",
+"label": "Listen port",
+"type": "text"
+},
+{
+"id": "dnsmasq.dnssec",
+"label": "DNSSEC",
+"type": "checkbox"
+},
+{
+"help": "Do not read hostnames in /etc/hosts",
+"id": "dnsmasq.no_hosts",
+"label": "No hosts lookup",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"id": "dnsmasq.log_queries",
+"label": "Log the results of DNS queries",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Set the maximum number of concurrent DNS queries. On configurations with tight resources, this value may need to be reduced.",
+"hint": "5000",
+"id": "dnsmasq.dns_forward_max",
+"label": "Maximum concurrent queries",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Set the size of the cache. Setting the cache size to zero disables caching. Please note that huge cache size impacts performance.",
+"hint": "10000",
+"id": "dnsmasq.cache_size",
+"label": "Cache size",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "This option allows a time-to-live (in seconds) to be given for local DNS entries, i.e. /etc/hosts or DHCP leases. This will reduce the load on the server at the expense of clients using stale data under some circumstances. A value of zero will disable client-side caching.",
+"hint": "1",
+"id": "dnsmasq.local_ttl",
+"label": "Local DNS entry TTL",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Do not respond to class CHAOS and type TXT in domain bind queries. Without this option being set, the cache statistics are also available in the DNS as answers to queries of class CHAOS and type TXT in domain bind.",
+"id": "dnsmasq.no_ident",
+"label": "No ident",
+"type": "checkbox"
+},
+{
+"header": "DNS Query Forwarding"
+},
+{
+"help": "If this option is set, we will query the DNS servers sequentially in the order specified (System: General Setup: DNS Servers), rather than all at once in parallel.",
+"id": "dnsmasq.strict_order",
+"label": "Query DNS servers sequentially",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, we will not forward A or AAAA queries for plain names, without dots or domain parts, to upstream name servers. If the name is not known from /etc/hosts or DHCP then a \"not found\" answer is returned.",
+"id": "dnsmasq.domain_needed",
+"label": "Require domain",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, DNS forwarding to system nameservers (defined in System: General Setup: DNS Servers) will be disabled. Upstream servers defined in Services: Dnsmasq DNS & DHCP: Domains will still be used. This option is recommended when Unbound forwards local domain queries to Dnsmasq, so that all queries terminate without further lookups if they are unknown.",
+"id": "dnsmasq.no_resolv",
+"label": "Do not forward to system defined DNS servers",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, we will not forward reverse DNS lookups (PTR) for private addresses (RFC 1918) to upstream name servers. Any entries in the Domain Overrides section forwarding private \"n.n.n.in-addr.arpa\" names to a specific server are still forwarded. If the IP to name is not known from /etc/hosts, DHCP or a specific domain override then a \"not found\" answer is immediately returned.",
+"id": "dnsmasq.no_private_reverse",
+"label": "Do not forward private reverse lookups",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Add the MAC address of the requestor to DNS queries which are forwarded upstream. The MAC address will only be added if the upstream DNS Server is in the same subnet as the requestor. Since this is not standardized, it should be considered experimental. This is useful for selective DNS filtering on the upstream DNS server.",
+"id": "dnsmasq.add_mac",
+"label": "Add MAC",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"help": "Add the real client IPv4 and IPv6 addresses (add-subnet=32,128) to DNS queries which are forwarded upstream. Be careful setting this option as it can undermine privacy. This is useful for selective DNS filtering on the upstream DNS server.",
+"id": "dnsmasq.add_subnet",
+"label": "Add subnet",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Strip the subnet received by a downstream DNS server. If \"Add subnet\" is used and the downstream DNS server already added a subnet, Dnsmasq will not replace it without setting \"Strip subnet\".",
+"id": "dnsmasq.strip_subnet",
+"label": "Strip subnet",
+"type": "checkbox"
+},
+{
+"header": "DHCP"
+},
+{
+"advanced": true,
+"help": "Do not provide DHCP, TFTP or router advertisement on the specified interfaces, but do provide DNS service. Please note that Dnsmasq continues to listen on the default DHCP ports as long as any DHCP ranges are configured; setting this option only ignores these packets on the selected interfaces.",
+"id": "dnsmasq.dhcp.no_interface",
+"label": "Interface [no DHCP]",
+"type": "select_multiple"
+},
+{
+"help": "If disabled, registers the unqualified names of DHCP clients into the DNS (e.g. 'smartphone'), in which case they should be unique. If enabled, the qualified name (e.g. 'smartphone.lan.internal') is registered. This option must be enabled if you are forwarding from Unbound to Dnsmasq for specific local domains.",
+"id": "dnsmasq.dhcp.fqdn",
+"label": "DHCP FQDN",
+"type": "checkbox"
+},
+{
+"help": "To ensure that all names have a domain part, there must be a default domain specified when DHCP FQDN is set. Leave empty to use the system domain.",
+"id": "dnsmasq.dhcp.domain",
+"label": "DHCP default domain",
+"type": "text"
+},
+{
+"help": "Sets all DHCP domains as local. This will configure this DNS server as authoritative; it will not forward queries to any upstream servers for these domains.",
+"id": "dnsmasq.dhcp.local",
+"label": "DHCP local domain",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Limits Dnsmasq to the specified maximum number of DHCP leases. This limit is to prevent DoS attacks from hosts which create thousands of leases and use lots of memory in the Dnsmasq process.",
+"hint": "1000",
+"id": "dnsmasq.dhcp.lease_max",
+"label": "DHCP max leases",
+"type": "text"
+},
+{
+"help": "Should be set when Dnsmasq is definitely the only DHCP server on a network. For DHCPv4, it changes the behaviour from strict RFC compliance so that DHCP requests on unknown leases from unknown hosts are not ignored.",
+"id": "dnsmasq.dhcp.authoritative",
+"label": "DHCP authoritative",
+"type": "checkbox"
+},
+{
+"help": "Delays sending DHCPOFFER and PROXYDHCP replies for at least the specified number of seconds. This can be practical for split DHCP solutions, to make sure the secondary server answers slower than the primary.",
+"id": "dnsmasq.dhcp.reply_delay",
+"label": "DHCP reply delay",
+"type": "text"
+},
+{
+"help": "Automatically register firewall rules to allow DHCP traffic for all explicitly selected interfaces, can be disabled for more fine grained control if needed.",
+"id": "dnsmasq.dhcp.default_fw_rules",
+"label": "DHCP register firewall rules",
+"type": "checkbox"
+},
+{
+"help": "Setting this will enable Router Advertisements for all configured DHCPv6 ranges with the managed address bits set, and the use SLAAC bit reset. To change this default, select a combination of the possible options in the individual DHCPv6 ranges. Keep in mind that this is a global option; if there are configured DHCPv6 ranges, RAs will be sent unconditionally and cannot be deactivated selectively. Setting Router Advertisement modes in DHCPv6 ranges will have no effect without this global option enabled.",
+"id": "dnsmasq.dhcp.enable_ra",
+"label": "Router advertisements",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "By default, the DHCP server will use a ping to ensure that an address is not in use before allocating it to a host.",
+"id": "dnsmasq.dhcp.host_ping",
+"label": "ICMP ping",
+"type": "checkbox"
+},
+{
+"help": "Ignore the DHCP general settings from being updated using HA sync.",
+"id": "dnsmasq.dhcp.nosync",
+"label": "Disable HA sync",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Extra logging for DHCP, log all the options sent to DHCP clients and the tags used to determine them.",
+"id": "dnsmasq.dhcp.log_dhcp",
+"label": "Log DHCP options and tags",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Suppress logging of the routine operation of DHCP, RA and TFTP. Errors and problems will still be logged.",
+"id": "dnsmasq.dhcp.log_quiet",
+"label": "Quiet log messages",
+"type": "checkbox"
+},
+{
+"header": "ISC / KEA DHCP (legacy)"
+},
+{
+"help": "If this option is set, then machines that specify their hostname when requesting a DHCP lease will be registered, so that their name can be resolved.",
+"id": "dnsmasq.regdhcp",
+"label": "Register ISC DHCP4 leases",
+"type": "checkbox"
+},
+{
+"help": "The domain name to use for DHCP hostname registration. If empty, the default system domain is used. Note that all DHCP leases will be assigned to the same domain. If this is undesired, static DHCP lease registration is able to provide coherent mappings.",
+"id": "dnsmasq.regdhcpdomain",
+"label": "DHCP domain override",
+"type": "text"
+},
+{
+"help": "If this option is set, then DHCP static mappings will be registered, so that their name can be resolved.",
+"id": "dnsmasq.regdhcpstatic",
+"label": "Register DHCP static mappings",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, then DHCP mappings will be resolved before the manual list of names below. This only affects the name given for a reverse lookup (PTR).",
+"id": "dnsmasq.dhcpfirst",
+"label": "Prefer DHCP",
+"type": "checkbox"
+}
+],
+"IDS/dialogPolicy": [
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "100"
+},
+"help": "Enable this policy.",
+"id": "policy.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Policies are processed on a first match basis a lower number means more important.",
+"id": "policy.prio",
+"label": "Priority",
+"type": "text"
+},
+{
+"help": "rulesets this policy applies to (all when none selected)",
+"id": "policy.rulesets",
+"label": "Rulesets",
+"type": "select_multiple"
+},
+{
+"help": "Rule configured action",
+"id": "policy.action",
+"label": "Action",
+"type": "select_multiple"
+},
+{
+"grid": {
+"ignore": "true"
+},
+"help": "metadata rules per category",
+"id": "policy.content",
+"label": "Rules",
+"style": "json-data",
+"type": "hidden"
+},
+{
+"help": "Action to perform when filter policy applies",
+"id": "policy.new_action",
+"label": "New action",
+"type": "dropdown"
+},
+{
+"id": "policy.description",
+"label": "Description",
+"type": "text"
+}
+],
+"IDS/dialogPolicyRule": [
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "100"
+},
+"help": "Enable this rule.",
+"id": "rule.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"id": "rule.sid",
+"label": "SID",
+"type": "text"
+},
+{
+"help": "Rule configured action",
+"id": "rule.action",
+"label": "Action",
+"type": "dropdown"
+},
+{
+"id": "rule.msg",
+"label": "Message",
+"type": "ignore"
+},
+{
+"id": "rule.source",
+"label": "Source",
+"type": "ignore"
+}
+],
+"IDS/dialogRule": [
+{
+"id": "sid",
+"label": "Signature Id",
+"type": "info"
+},
+{
+"id": "rev",
+"label": "Revision",
+"type": "info"
+},
+{
+"id": "msg",
+"label": "Message",
+"type": "info"
+},
+{
+"id": "__template__",
+"label": "__template__label__",
+"style": "rule_template",
+"type": "info"
+},
+{
+"help": "Set action to perform here, only used when in IPS mode.",
+"id": "action",
+"label": "Action",
+"type": "dropdown"
+}
+],
+"IDS/dialogRuleset": [
+{
+"help": "Enable ruleset",
+"id": "enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"id": "filename",
+"label": "Filename",
+"type": "info"
+},
+{
+"id": "documentation",
+"label": "Source",
+"type": "info"
+}
+],
+"IDS/dialogUserDefined": [
+{
+"help": "Enable this fingerprint rule.",
+"id": "rule.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Set the source IP or network to match. Leave this field empty for using \"any\".",
+"id": "rule.source",
+"label": "Source IP",
+"type": "text"
+},
+{
+"help": "Set the destination IP or network to match. Leave this field empty for using \"any\".",
+"id": "rule.destination",
+"label": "Destination IP",
+"type": "text"
+},
+{
+"help": "The SSL fingerprint, for example \"B5:E1:B3:70:5E:7C:FF:EB:92:C4:29:E5:5B:AC:2F:AE:70:17:E9:9E\".",
+"id": "rule.fingerprint",
+"label": "SSL/Fingerprint",
+"type": "text"
+},
+{
+"help": "Set action to perform here, only used when in IPS mode.",
+"id": "rule.action",
+"label": "Action",
+"type": "dropdown"
+},
+{
+"help": "Set bypass keyword. Increases traffic throughput. Suricata reads a packet, decodes it, checks it in the flow table. If the corresponding flow is local bypassed then it simply skips all streaming, detection and output and the packet goes directly out in IDS mode and to verdict in IPS mode.",
+"id": "rule.bypass",
+"label": "Bypass",
+"type": "checkbox"
+},
+{
+"id": "rule.description",
+"label": "Description",
+"type": "text"
+}
+],
+"IDS/generalSettings": [
+{
+"header": "General Settings"
+},
+{
+"help": "Enable intrusion detection system.",
+"id": "ids.general.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Choose PCAP live capture mode for inspection only (IDS), Netmap to filter all traffic on the selected interfaces in IPS mode and Divert to integrate IPS in firewall rules.",
+"id": "ids.general.mode",
+"label": "Capture mode",
+"type": "dropdown"
+},
+{
+"help": "Enable promiscuous mode, for certain setups (like IPS with vlans), this is required to actually capture data on the physical interface.",
+"id": "ids.general.promisc",
+"label": "Promiscuous mode",
+"style": "selectpicker ids_mode ids_mode_pcap ids_mode_netmap",
+"type": "checkbox"
+},
+{
+"help": "Select interface(s) to use. When enabling IPS, make sure the (virtual) driver supports this feature.",
+"id": "ids.general.interfaces",
+"label": "Interfaces",
+"style": "selectpicker ids_mode ids_mode_pcap ids_mode_netmap",
+"type": "select_multiple"
+},
+{
+"help": "Specify the number of listeners to initiate, usually this equals the number of CPUs in your system.",
+"id": "ids.general.divert_listeners",
+"label": "Listeners",
+"style": "ids_mode ids_mode_divert",
+"type": "text"
+},
+{
+"header": "Detection"
+},
+{
+"help": "Select the multi-pattern matcher algorithm to use.",
+"id": "ids.general.MPMAlgo",
+"label": "Pattern matcher",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"help": "The detection engine builds internal groups of signatures. The engine allow us to specify the profile to use for them, to manage memory on an efficient way keeping a good performance.",
+"id": "ids.general.detect.Profile",
+"label": "Detect Profile",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"help": "If Custom is specified. The detection engine tries to split out separate signatures into groups so that a packet is only inspected against signatures that can actually match. As in large rule set this would result in way too many groups and memory usage similar groups are merged together.",
+"id": "ids.general.detect.toclient_groups",
+"label": "ToClient",
+"style": "detect_custom",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "If Custom is specified. The detection engine tries to split out separate signatures into groups so that a packet is only inspected against signatures that can actually match. As in large rule set this would result in way too many groups and memory usage similar groups are merged together.",
+"id": "ids.general.detect.toserver_groups",
+"label": "ToServer",
+"style": "detect_custom",
+"type": "text"
+},
+{
+"advanced": true,
+"allownew": "true",
+"help": "Networks to interpret as local",
+"id": "ids.general.homenet",
+"label": "Home networks",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"help": "With this option, you can set the size of the packets on your network. It is possible that bigger packets have to be processed sometimes. The engine can still process these bigger packets, but processing it will lower the performance.",
+"id": "ids.general.defaultPacketSize",
+"label": "Default packet size",
+"type": "text"
+},
+{
+"header": "Logging"
+},
+{
+"help": "Send alerts to system log in fast log format. This will not change the alert logging used by the product itself.",
+"id": "ids.general.syslog",
+"label": "Enable syslog alerts",
+"type": "checkbox"
+},
+{
+"help": "Send alerts in eve format to syslog, using log level info. This will not change the alert logging used by the product itself. Drop logs will only be send to the internal logger, due to restrictions in suricata.",
+"id": "ids.general.syslog_eve",
+"label": "Enable eve syslog output",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Increase the verbosity of the Suricata application logging by increasing the log level from the default.",
+"id": "ids.general.verbosity",
+"label": "Syslog verbosity",
+"type": "dropdown"
+},
+{
+"help": "Rotate alert logs at provided interval.",
+"id": "ids.general.AlertLogrotate",
+"label": "Rotate log",
+"type": "dropdown"
+},
+{
+"help": "Number of logs to keep.",
+"id": "ids.general.AlertSaveLogs",
+"label": "Save logs",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Send package payload to the log for further analyses.",
+"id": "ids.general.LogPayload",
+"label": "Log package payload",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Send HTTP metadata to eve-log for further analyses.",
+"id": "ids.general.eveLog.http.enable",
+"label": "Enable eve HTTP logging",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Add extended information to eve HTTP logging.",
+"id": "ids.general.eveLog.http.extended",
+"label": "Eve HTTP extended logging",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Make eve HTTP logging dump all HTTP headers. You may choose to dump headers for requests or responses or both.",
+"id": "ids.general.eveLog.http.dumpAllHeaders",
+"label": "Eve HTTP dump all headers",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"help": "Send TLS metadata to eve-log for further analyses.",
+"id": "ids.general.eveLog.tls.enable",
+"label": "Enable eve TLS logging",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Add extended information to eve TLS logging. For example, SNI field.",
+"id": "ids.general.eveLog.tls.extended",
+"label": "Eve TLS extended logging",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Output TLS transaction where the session is resumed using a session id",
+"id": "ids.general.eveLog.tls.sessionResumption",
+"label": "Eve TLS log session resumption",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Custom TLS fields to include in eve-log for TLS. (Overrides extended if non-empty).",
+"id": "ids.general.eveLog.tls.custom",
+"label": "Eve TLS custom logging",
+"type": "select_multiple"
+}
+],
+"Kea/agentSettings": [
+{
+"help": "Enable control agent.",
+"id": "ctrlagent.general.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Address on which the RESTful interface should be available",
+"id": "ctrlagent.general.http_host",
+"label": "Bind address",
+"type": "text"
+},
+{
+"help": "Portnumber to use for the RESTful interface",
+"id": "ctrlagent.general.http_port",
+"label": "Bind port",
+"type": "text"
+}
+],
+"Kea/ddnsSettings": [
+{
+"header": "Service"
+},
+{
+"help": "Enable DDNS server. To send updates to an authoritative nameserver, configure Dynamic DNS inside the DHCPv4 and DHCPv6 subnets.",
+"id": "ddns.general.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Disable configuration file generation and manage the file (/usr/local/etc/kea/kea-dhcp-ddns.conf) manually.",
+"id": "ddns.general.manual_config",
+"label": "Manual config",
+"type": "checkbox"
+},
+{
+"header": "General settings"
+},
+{
+"help": "Address on which the DHCP DDNS server interface should be available.",
+"id": "ddns.general.server_ip",
+"label": "Bind address",
+"type": "text"
+},
+{
+"help": "Portnumber to use for the DHCP DDNS server interface.",
+"id": "ddns.general.server_port",
+"label": "Bind port",
+"type": "text"
+}
+],
+"Kea/dialogOption4": [
+{
+"help": "You must enter a description here. It is used to reference this option inside reservations and subnets.",
+"id": "option.description",
+"label": "Description",
+"type": "text"
+},
+{
+"collapse": true,
+"header": "Match DHCP option"
+},
+{
+"help": "The server will only send the option defined in \"Set DHCP option\" if a client first sends the option defined in \"Match DHCP option\". Leave empty to always send the option.",
+"id": "option.match_code",
+"label": "Match Code",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Encoding used to evaluate the match condition. \"Hex\" supports all encapsulated and structured options generically via payload in hexadecimal byte pairs.",
+"id": "option.match_encoding",
+"label": "Match Encoding",
+"type": "dropdown"
+},
+{
+"help": "Data to match against the selected DHCP option.",
+"id": "option.match_data",
+"label": "Match Data",
+"type": "text"
+},
+{
+"header": "Set DHCP option"
+},
+{
+"help": "DHCPv4 option to offer to the client.",
+"id": "option.code",
+"label": "Set Code",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Choose the encoding type. \"Hex\" supports all encapsulated and structured options generically via payload in hexadecimal byte pairs.",
+"id": "option.encoding",
+"label": "Set Encoding",
+"type": "dropdown"
+},
+{
+"help": "Payload to send to a client.",
+"id": "option.data",
+"label": "Set Data",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Always send the option, also when the client does not ask for it in the parameter request list.",
+"id": "option.force",
+"label": "Force",
+"type": "checkbox"
+}
+],
+"Kea/dialogOption6": [
+{
+"help": "You must enter a description here. It is used to reference this option inside reservations and subnets.",
+"id": "option.description",
+"label": "Description",
+"type": "text"
+},
+{
+"collapse": true,
+"header": "Match DHCP option"
+},
+{
+"help": "The server will only send the option defined in \"Set DHCP option\" if a client first sends the option defined in \"Match DHCP option\". Leave empty to always send the option.",
+"id": "option.match_code",
+"label": "Match Code",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Encoding used to evaluate the match condition. \"Hex\" supports all encapsulated and structured options generically via payload in hexadecimal byte pairs.",
+"id": "option.match_encoding",
+"label": "Match Encoding",
+"type": "dropdown"
+},
+{
+"help": "Data to match against the selected DHCP option.",
+"id": "option.match_data",
+"label": "Match Data",
+"type": "text"
+},
+{
+"header": "Set DHCP option"
+},
+{
+"help": "DHCPv6 option to offer to the client.",
+"id": "option.code",
+"label": "Set Code",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Choose the encoding type. \"Hex\" supports all encapsulated and structured options generically via payload in hexadecimal byte pairs.",
+"id": "option.encoding",
+"label": "Set Encoding",
+"type": "dropdown"
+},
+{
+"help": "Payload to send to a client.",
+"id": "option.data",
+"label": "Set Data",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Always send the option, also when the client does not ask for it in the parameter request list.",
+"id": "option.force",
+"label": "Force",
+"type": "checkbox"
+}
+],
+"Kea/dialogPDPool6": [
+{
+"help": "Subnet this reservation belongs to",
+"id": "pd_pool.subnet",
+"label": "Subnet",
+"type": "dropdown"
+},
+{
+"grid": {
+"formatter": "pd_pool"
+},
+"id": "pd_pool.prefix",
+"label": "Prefix",
+"style": "static_prefix",
+"type": "text"
+},
+{
+"grid": {
+"formatter": "pd_pool"
+},
+"id": "pd_pool.prefix_len",
+"label": "Prefix length",
+"style": "static_prefix",
+"type": "text"
+},
+{
+"id": "pd_pool.delegated_len",
+"label": "Delegated Length",
+"type": "text"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "pd_pool.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Kea/dialogPeer4": [
+{
+"help": "Peer name, there should be one entry matching this machines \"This server name\"",
+"id": "peer.name",
+"label": "Name",
+"type": "text"
+},
+{
+"help": "This peers role",
+"id": "peer.role",
+"label": "Role",
+"type": "dropdown"
+},
+{
+"help": "This specifies the URL of our server instance, which should use a different port than the control agent. For example http://192.0.2.1:8001/",
+"id": "peer.url",
+"label": "Url",
+"type": "text"
+}
+],
+"Kea/dialogPeer6": [
+{
+"help": "Peer name, there should be one entry matching this machines \"This server name\"",
+"id": "peer.name",
+"label": "Name",
+"type": "text"
+},
+{
+"help": "This peers role",
+"id": "peer.role",
+"label": "Role",
+"type": "dropdown"
+},
+{
+"help": "This specifies the URL of our server instance, which should use a different port than the control agent. For example http://my.host:8001/",
+"id": "peer.url",
+"label": "Url",
+"type": "text"
+}
+],
+"Kea/dialogReservation4": [
+{
+"help": "Subnet this reservation belongs to",
+"id": "reservation.subnet",
+"label": "Subnet",
+"type": "dropdown"
+},
+{
+"help": "IP address to offer to the client",
+"id": "reservation.ip_address",
+"label": "IP address",
+"type": "text"
+},
+{
+"help": "MAC/Ether address of the client in question",
+"id": "reservation.hw_address",
+"label": "MAC address",
+"type": "text"
+},
+{
+"help": "ID of the client in question",
+"id": "reservation.client_id",
+"label": "Client ID",
+"type": "text"
+},
+{
+"help": "Offer a hostname to the client",
+"id": "reservation.hostname",
+"label": "Hostname",
+"type": "text"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "reservation.description",
+"label": "Description",
+"type": "text"
+},
+{
+"header": "DHCP option data"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Default gateways to offer to the clients",
+"id": "reservation.option_data.routers",
+"label": "Routers (gateway)",
+"style": "tokenize option_data_autocollect",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Static routes that the client should install in its routing cache, defined as dest-ip1,router-ip1,dest-ip2,router-ip2",
+"id": "reservation.option_data.static_routes",
+"label": "Static routes",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Classless static routes (option 121) that the client should install in its routing cache, defined as dest_net1 - router_ip1,dest_net2 - router_ip2",
+"id": "reservation.option_data.classless_static_route",
+"label": "Classless static routes",
+"type": "text"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "DNS servers to offer to the clients",
+"id": "reservation.option_data.domain_name_servers",
+"label": "DNS servers",
+"style": "tokenize option_data_autocollect",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "A custom domain name to offer to the client.",
+"id": "reservation.option_data.domain_name",
+"label": "Domain name",
+"type": "text"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Specifies a \u00b4search list\u00b4 of Domain Names to be used by the client to locate not-fully-qualified domain names.",
+"id": "reservation.option_data.domain_search",
+"label": "Domain search",
+"separator": ",",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Specifies a list of IP addresses indicating NTP (RFC 5905) servers available to the client.",
+"id": "reservation.option_data.ntp_servers",
+"label": "NTP servers",
+"style": "tokenize option_data_autocollect",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Specifies a list of RFC 868 time servers available to the client.",
+"id": "reservation.option_data.time_servers",
+"label": "Time servers",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Next server IP address",
+"id": "reservation.next_server",
+"label": "Next server",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "TFTP server address or fqdn",
+"id": "reservation.option_data.tftp_server_name",
+"label": "TFTP server",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Boot filename to request",
+"id": "reservation.option_data.boot_file_name",
+"label": "TFTP bootfile name",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Select custom DHCPv4 options that were created in the options tab.",
+"id": "reservation.option",
+"label": "Options",
+"type": "select_multiple"
+}
+],
+"Kea/dialogReservation6": [
+{
+"help": "Subnet this reservation belongs to",
+"id": "reservation.subnet",
+"label": "Subnet",
+"type": "dropdown"
+},
+{
+"help": "IP address to offer to the client",
+"id": "reservation.ip_address",
+"label": "IP address",
+"type": "text"
+},
+{
+"help": "Prefix to offer to the client. This is relevant for reserving a prefix delegation, for a simple IP address reservation this is not used.",
+"id": "reservation.prefix",
+"label": "Prefix",
+"type": "text"
+},
+{
+"help": "duid of the client in question",
+"id": "reservation.duid",
+"label": "DUID",
+"type": "text"
+},
+{
+"help": "MAC/Ether address of the client in question, although for IPv6 usually a DUID is used, we can specify an ether address instead.",
+"id": "reservation.hw_address",
+"label": "MAC address",
+"type": "text"
+},
+{
+"help": "Offer a hostname to the client",
+"id": "reservation.hostname",
+"label": "Hostname",
+"type": "text"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Specifies a \u00b4search list\u00b4 of Domain Names to be used by the client to locate not-fully-qualified domain names.",
+"id": "reservation.domain_search",
+"label": "Domain search",
+"separator": ",",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Select custom DHCPv6 options that were created in the options tab.",
+"id": "reservation.option",
+"label": "Options",
+"type": "select_multiple"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "reservation.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Kea/dialogSubnet4": [
+{
+"help": "Subnet to use, should be large enough to hold the specified pools and reservations",
+"id": "subnet4.subnet",
+"label": "Subnet",
+"type": "text"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "subnet4.description",
+"label": "Description",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Select allocator method to use when offering leases to clients.",
+"id": "subnet4.allocator",
+"label": "Allocator",
+"type": "dropdown"
+},
+{
+"help": "List of pools, one per line in range or subnet format (e.g. 192.168.0.100 - 192.168.0.200 , 192.0.2.64/26",
+"id": "subnet4.pools",
+"label": "Pools",
+"type": "textbox"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Valid lifetime for this subnet scope.",
+"id": "subnet4.valid_lifetime",
+"label": "Valid lifetime",
+"type": "text"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "By default, KEA uses client-identifiers instead of MAC addresses to locate clients, disabling this option changes back to matching on MAC address which is used by most dhcp implementations.",
+"id": "subnet4.match-client-id",
+"label": "Match client-id",
+"type": "checkbox"
+},
+{
+"header": "DHCP option data"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Automatically update option data for relevant attributes as routers, dns servers and ntp servers when applying settings from the gui.",
+"id": "subnet4.option_data_autocollect",
+"label": "Auto collect option data",
+"type": "checkbox"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Default gateways to offer to the clients",
+"id": "subnet4.option_data.routers",
+"label": "Routers (gateway)",
+"style": "tokenize option_data_autocollect",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Static routes that the client should install in its routing cache, defined as dest-ip1,router-ip1,dest-ip2,router-ip2",
+"id": "subnet4.option_data.static_routes",
+"label": "Static routes",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Classless static routes (option 121) that the client should install in its routing cache, defined as dest_net1 - router_ip1,dest_net2 - router_ip2",
+"id": "subnet4.option_data.classless_static_route",
+"label": "Classless static routes",
+"type": "text"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "DNS servers to offer to the clients",
+"id": "subnet4.option_data.domain_name_servers",
+"label": "DNS servers",
+"style": "tokenize option_data_autocollect",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "A custom domain name to offer to the clients.",
+"id": "subnet4.option_data.domain_name",
+"label": "Domain name",
+"type": "text"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Specifies a \u00b4search list\u00b4 of Domain Names to be used by the client to locate not-fully-qualified domain names.",
+"id": "subnet4.option_data.domain_search",
+"label": "Domain search",
+"separator": ",",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Specifies a list of IP addresses indicating NTP (RFC 5905) servers available to the client.",
+"id": "subnet4.option_data.ntp_servers",
+"label": "NTP servers",
+"style": "tokenize option_data_autocollect",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Specifies a list of RFC 868 time servers available to the client.",
+"id": "subnet4.option_data.time_servers",
+"label": "Time servers",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Next server IP address",
+"id": "subnet4.next_server",
+"label": "Next server",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "TFTP server address or fqdn",
+"id": "subnet4.option_data.tftp_server_name",
+"label": "TFTP server",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Boot filename to request",
+"id": "subnet4.option_data.boot_file_name",
+"label": "TFTP bootfile name",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "The number of seconds for which the client should disable DHCPv4. The minimum value is 300 seconds.",
+"id": "subnet4.option_data.v6_only_preferred",
+"label": "IPv6-only Preferred (Option 108)",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "DNR (Discovery of Network-designated Resolvers) Option, only single backslashes required! See Kea documentation for option \"v4-dnr\" to understand the syntax.",
+"id": "subnet4.option_data.v4_dnr",
+"label": "DNR option content",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Select custom DHCPv4 options that were created in the options tab.",
+"id": "subnet4.option",
+"label": "Options",
+"type": "select_multiple"
+},
+{
+"collapse": true,
+"header": "Dynamic DNS"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "DNS zone where DHCP clients should be registered (e.g. \"home.arpa.\").",
+"id": "subnet4.ddns_forward_zone",
+"label": "DNS forward zone",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Full reverse DNS zone receiving PTR updates (e.g. \"200.10.10.in-addr.arpa.\").",
+"id": "subnet4.ddns_reverse_zone",
+"label": "DNS reverse zone",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "If a DHCP client only sends a hostname in option 81, append this suffix to create an FQDN (e.g. \"home.arpa.\").",
+"id": "subnet4.ddns_qualifying_suffix",
+"label": "DNS qualifying suffix",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Authoritative DNS server receiving dynamic updates.",
+"id": "subnet4.ddns_dns_server",
+"label": "DNS server address",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Port of the authoritative DNS server receiving dynamic updates. Leave empty to use default.",
+"hint": "53",
+"id": "subnet4.ddns_dns_port",
+"label": "DNS server port",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "TSIG key name used for secure DNS updates.",
+"id": "subnet4.ddns_domain_key_name",
+"label": "TSIG key name",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Base64 encoded TSIG key secret.",
+"id": "subnet4.ddns_domain_key_secret",
+"label": "TSIG secret",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Algorithm used for TSIG authentication with the DNS server.",
+"id": "subnet4.ddns_domain_key_algorithm",
+"label": "TSIG algorithm",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Ignores the client's wishes for no DDNS updates to be performed.",
+"id": "subnet4.ddns_override_no_update",
+"label": "Override no update",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Ignores the client's delegation requests. Causes Kea to perform Dynamic DNS updates even though the client indicated its intention to perform the updates itself.",
+"id": "subnet4.ddns_override_client_update",
+"label": "Override client update",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Instructs the server to always update the DNS information when a lease is renewed, even if its DNS information has not changed. This allows Kea to self-heal if it was previously unable to add DNS entries or they were somehow lost by the DNS server. May impact performance, especially for servers with numerous clients that renew often.",
+"id": "subnet4.ddns_update_on_renew",
+"label": "Update on renew",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Controls how DDNS conflicts with DHCID records are handled. The default enforces client ownership via DHCID.",
+"id": "subnet4.ddns_conflict_resolution_mode",
+"label": "Conflict resolution mode",
+"type": "dropdown"
+}
+],
+"Kea/dialogSubnet6": [
+{
+"help": "Select which interface this subnet belongs too.",
+"id": "subnet6.interface",
+"label": "Interface",
+"type": "dropdown"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Use the identity association prefix allocated to this interface and generate subnet and pools automatically. DHCP options that are not auto collected are unaffected by prefix changes and remain static.",
+"id": "subnet6.dynamic_prefix",
+"label": "Dynamic Prefix",
+"type": "checkbox"
+},
+{
+"grid": {
+"formatter": "subnet"
+},
+"help": "Subnet to use, should be large enough to hold the specified pools and reservations",
+"id": "subnet6.subnet",
+"label": "Subnet",
+"style": "static_prefix",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Select allocator method to use when offering leases to clients.",
+"id": "subnet6.allocator",
+"label": "Allocator",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Select allocator method to use when offering prefix delegations to clients",
+"id": "subnet6.pd-allocator",
+"label": "PD Allocator",
+"type": "dropdown"
+},
+{
+"grid": {
+"formatter": "subnet"
+},
+"help": "List of pools, one per line in range or subnet format (e.g. 2001:db8:1::-2001:db8:1::100, 2001:db8:1::/80",
+"id": "subnet6.pools",
+"label": "Pools",
+"style": "static_prefix",
+"type": "textbox"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Valid lifetime for this subnet scope.",
+"id": "subnet6.valid_lifetime",
+"label": "Valid lifetime",
+"type": "text"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "subnet6.description",
+"label": "Description",
+"type": "text"
+},
+{
+"header": "DHCP option data"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Automatically update option data for relevant attributes such as dns servers when applying settings from the gui. When using a dynamic prefix in a subnet, this will set the correct primary IP address automatically.",
+"id": "subnet6.option_data_autocollect",
+"label": "Auto collect option data",
+"type": "checkbox"
+},
+{
+"allownew": "true",
+"grid": {
+"formatter": "option_data_autocollect",
+"visible": "false"
+},
+"help": "DNS servers to offer to the clients",
+"id": "subnet6.option_data.dns_servers",
+"label": "DNS servers",
+"style": "tokenize option_data_autocollect",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"formatter": "option_data_autocollect",
+"visible": "false"
+},
+"help": "Specifies a search list of Domain Names to be used by the client to locate not-fully-qualified domain names.",
+"id": "subnet6.option_data.domain_search",
+"label": "Domain search",
+"style": "tokenize option_data_autocollect",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "DNR (Discovery of Network-designated Resolvers) Option, only single backslashes required! See Kea documentation for option \"v6-dnr\" to understand the syntax.",
+"id": "subnet6.option_data.v6_dnr",
+"label": "DNR option content",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Select custom DHCPv6 options that were created in the options tab.",
+"id": "subnet6.option",
+"label": "Options",
+"type": "select_multiple"
+},
+{
+"collapse": true,
+"header": "Dynamic DNS"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "DNS zone where DHCP clients should be registered (e.g. \"home.arpa.\").",
+"id": "subnet6.ddns_forward_zone",
+"label": "DNS forward zone",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Full reverse DNS zone receiving PTR updates (e.g. \"8.b.d.0.1.0.0.2.ip6.arpa.\"). This will not be dynamically adjusted if the subnet is configured with a dynamic prefix.",
+"id": "subnet6.ddns_reverse_zone",
+"label": "DNS reverse zone",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "If a DHCP client only sends a hostname in option 81, append this suffix to create an FQDN (e.g. \"home.arpa.\").",
+"id": "subnet6.ddns_qualifying_suffix",
+"label": "DNS qualifying suffix",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Authoritative DNS server receiving dynamic updates.",
+"id": "subnet6.ddns_dns_server",
+"label": "DNS server address",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Port of the authoritative DNS server receiving dynamic updates. Leave empty to use default.",
+"hint": "53",
+"id": "subnet6.ddns_dns_port",
+"label": "DNS server port",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "TSIG key name used for secure DNS updates.",
+"id": "subnet6.ddns_domain_key_name",
+"label": "TSIG key name",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Base64 encoded TSIG key secret.",
+"id": "subnet6.ddns_domain_key_secret",
+"label": "TSIG key secret",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Algorithm used for TSIG authentication with the DNS server.",
+"id": "subnet6.ddns_domain_key_algorithm",
+"label": "TSIG key algorithm",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Ignores the client's wishes for no DDNS updates to be performed.",
+"id": "subnet6.ddns_override_no_update",
+"label": "Override no update",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Ignores the client's delegation requests. Causes Kea to perform Dynamic DNS updates even though the client indicated its intention to perform the updates itself.",
+"id": "subnet6.ddns_override_client_update",
+"label": "Override client update",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Instructs the server to always update the DNS information when a lease is renewed, even if its DNS information has not changed. This allows Kea to self-heal if it was previously unable to add DNS entries or they were somehow lost by the DNS server. May impact performance, especially for servers with numerous clients that renew often.",
+"id": "subnet6.ddns_update_on_renew",
+"label": "Update on renew",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Controls how DDNS conflicts with DHCID records are handled. The default enforces client ownership via DHCID.",
+"id": "subnet6.ddns_conflict_resolution_mode",
+"label": "Conflict resolution mode",
+"type": "dropdown"
+}
+],
+"Kea/generalSettings4": [
+{
+"header": "Service"
+},
+{
+"help": "Enable DHCPv4 server.",
+"id": "dhcpv4.general.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Disable configuration file generation and manage the file (/usr/local/etc/kea/kea-dhcp4.conf) manually.",
+"id": "dhcpv4.general.manual_config",
+"label": "Manual config",
+"type": "checkbox"
+},
+{
+"header": "General settings"
+},
+{
+"help": "Select interfaces to listen on.",
+"id": "dhcpv4.general.interfaces",
+"label": "Interfaces",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"help": "Sometimes interfaces can be slow to come up or be unavailable temporarily. This option defines how many times KEA should retry the socket binding.",
+"hint": "5",
+"id": "dhcpv4.general.service_sockets_max_retries",
+"label": "Socket retries",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Defines the wait time in milliseconds between socket retry attempts.",
+"hint": "5000",
+"id": "dhcpv4.general.service_sockets_retry_wait_time",
+"label": "Socket retry wait time",
+"type": "text"
+},
+{
+"help": "The valid life time of the leases given out by the server in seconds.",
+"id": "dhcpv4.general.valid_lifetime",
+"label": "Valid lifetime",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Defines how long an address that has been detected as duplicate via DHCPDECLINE will be prevented to be given out to other clients.",
+"hint": "600",
+"id": "dhcpv4.general.decline_probation_period",
+"label": "Decline Probation Period",
+"type": "text"
+},
+{
+"help": "Automatically add a basic set of firewall rules to allow dhcp traffic, more fine grained controls can be offered manually when disabling this option.",
+"id": "dhcpv4.general.fwrules",
+"label": "Firewall rules",
+"type": "checkbox"
+},
+{
+"help": "Socket type used for DHCP communication",
+"id": "dhcpv4.general.dhcp_socket_type",
+"label": "Socket Type",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Enable optional Kea DHCPv4 compatibility flags for non-standard client environments. See Kea ARM \u00a7 DHCPv4 Compatibility.",
+"id": "dhcpv4.general.compatibility",
+"label": "Compatibility Options",
+"type": "select_multiple"
+},
+{
+"collapse": true,
+"header": "Lease Expiration"
+},
+{
+"help": "Defines in seconds for how long a returning client will be able to retrieve the same lease.",
+"id": "dhcpv4.lexpire.hold_reclaimed_time",
+"label": "Affinity lifetime",
+"type": "text"
+},
+{
+"help": "The interval in seconds between the completion of the previous reclamation cycle and the start of the next one.",
+"hint": "10",
+"id": "dhcpv4.lexpire.reclaim_timer_wait_time",
+"label": "Reclamation delay",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "This parameter controls the server wait time in seconds between each lease reclamation procedure.",
+"hint": "25",
+"id": "dhcpv4.lexpire.flush_reclaimed_timer_wait_time",
+"label": "Reclamation initiation",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Defines an upper limit in milliseconds to the length of time a lease reclamation procedure may take. Use \"0\" to disable the time limit.",
+"hint": "10",
+"id": "dhcpv4.lexpire.max_reclaim_time",
+"label": "Maximum Reclamation time",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Defines the maximum number of reclaimed leases that can be processed at one time. Use \"0\" to set it to unlimited.",
+"hint": "100",
+"id": "dhcpv4.lexpire.max_reclaim_leases",
+"label": "Maximum reclamation leases",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "This parameter specifies how many consecutive clean-up cycles must end with remaining leases to be processed before a warning is printed.",
+"hint": "5",
+"id": "dhcpv4.lexpire.unwarned_reclaim_cycles",
+"label": "Cleanup circles",
+"type": "text"
+},
+{
+"collapse": true,
+"header": "High Availability"
+},
+{
+"help": "Enable High availability hook, requires the Control Agent to be enabled as well.",
+"id": "dhcpv4.ha.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "The name of this server, should match with one of the entries in the HA peers. Leave empty to use this machines hostname",
+"id": "dhcpv4.ha.this_server_name",
+"label": "This server name",
+"type": "text"
+},
+{
+"help": "This specifies the number of clients which send messages to the partner but appear to not receive any response. A higher value needs a busier environment in order to consider a member down, when set to 0, any network disruption will cause a failover to happen.",
+"id": "dhcpv4.ha.max_unacked_clients",
+"label": "Max Unacked clients",
+"type": "text"
+}
+],
+"Kea/generalSettings6": [
+{
+"header": "Service"
+},
+{
+"help": "Enable DHCPv6 server.",
+"id": "dhcpv6.general.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Disable configuration file generation and manage the file (/usr/local/etc/kea/kea-dhcp6.conf) manually.",
+"id": "dhcpv6.general.manual_config",
+"label": "Manual config",
+"type": "checkbox"
+},
+{
+"header": "General settings"
+},
+{
+"help": "Select interfaces to listen on.",
+"id": "dhcpv6.general.interfaces",
+"label": "Interfaces",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"help": "Sometimes interfaces can be slow to come up or be unavailable temporarily. This option defines how many times KEA should retry the socket binding.",
+"hint": "5",
+"id": "dhcpv6.general.service_sockets_max_retries",
+"label": "Socket retries",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Defines the wait time in milliseconds between socket retry attempts.",
+"hint": "5000",
+"id": "dhcpv6.general.service_sockets_retry_wait_time",
+"label": "Socket retry wait time",
+"type": "text"
+},
+{
+"help": "The valid life time of the leases given out by the server in seconds.",
+"id": "dhcpv6.general.valid_lifetime",
+"label": "Valid lifetime",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Defines how long an address that has been detected as duplicate via DHCPDECLINE will be prevented to be given out to other clients.",
+"hint": "600",
+"id": "dhcpv6.general.decline_probation_period",
+"label": "Decline Probation Period",
+"type": "text"
+},
+{
+"help": "The DHCPv6 protocol does not provide any completely reliable way to retrieve hardware addresses of clients. To mitigate that issue, a number of mechanisms are available. Each of these mechanisms works in certain cases, but may not in others. Whether the mechanism works in a particular deployment is somewhat dependent on the network topology and the technologies used. Please note that this influences PD route installation, since the source MAC address of the client is required to target the link-local route. It also influences MAC based reservations.",
+"id": "dhcpv6.general.mac_sources",
+"label": "MAC sources",
+"type": "select_multiple"
+},
+{
+"help": "Automatically add a basic set of firewall rules to allow dhcp traffic, more fine grained controls can be offered manually when disabling this option.",
+"id": "dhcpv6.general.fwrules",
+"label": "Firewall rules",
+"type": "checkbox"
+},
+{
+"collapse": true,
+"header": "Lease Expiration"
+},
+{
+"help": "Defines in seconds for how long a returning client will be able to keep the same lease.",
+"id": "dhcpv6.lexpire.hold_reclaimed_time",
+"label": "Affinity lifetime",
+"type": "text"
+},
+{
+"help": "The interval in seconds between the completion of the previous reclamation cycle and the start of the next one.",
+"hint": "10",
+"id": "dhcpv6.lexpire.reclaim_timer_wait_time",
+"label": "Reclamation delay",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "This parameter controls the server wait time in seconds between each lease reclamation procedure.",
+"hint": "25",
+"id": "dhcpv6.lexpire.flush_reclaimed_timer_wait_time",
+"label": "Reclamation initiation",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Defines an upper limit in milliseconds to the length of time a lease reclamation procedure may take. Use \"0\" to disable the time limit.",
+"hint": "10",
+"id": "dhcpv6.lexpire.max_reclaim_time",
+"label": "Maximum Reclamation time",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Defines the maximum number of reclaimed leases that can be processed at one time. Use \"0\" to set it to unlimited",
+"hint": "100",
+"id": "dhcpv6.lexpire.max_reclaim_leases",
+"label": "Maximum reclamation leases",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "This parameter specifies how many consecutive clean-up cycles must end with remaining leases to be processed before a warning is printed.",
+"hint": "5",
+"id": "dhcpv6.lexpire.unwarned_reclaim_cycles",
+"label": "Cleanup circles",
+"type": "text"
+},
+{
+"collapse": true,
+"header": "High Availability"
+},
+{
+"help": "Enable High availability hook, requires the Control Agent to be enabled as well.",
+"id": "dhcpv6.ha.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "The name of this server, should match with one of the entries in the HA peers. Leave empty to use this machines hostname",
+"id": "dhcpv6.ha.this_server_name",
+"label": "This server name",
+"type": "text"
+},
+{
+"help": "This specifies the number of clients which send messages to the partner but appear to not receive any response. A higher value needs a busier environment in order to consider a member down, when set to 0, any network disruption will cause a failover to happen.",
+"id": "dhcpv6.ha.max_unacked_clients",
+"label": "Max Unacked clients",
+"type": "text"
+}
+],
+"Monit/alerts": [
+{
+"help": "Enable or disable alert.",
+"id": "alert.enabled",
+"label": "Enable alert",
+"type": "checkbox"
+},
+{
+"help": "The email address to send alerts to.",
+"id": "alert.recipient",
+"label": "Recipient",
+"type": "text"
+},
+{
+"help": "Do not send alerts for the following events but on all others.",
+"id": "alert.noton",
+"label": "Not on",
+"type": "checkbox"
+},
+{
+"help": "List with events. Leave it empty for all events.",
+"id": "alert.events",
+"label": "Events",
+"type": "select_multiple"
+},
+{
+"help": "The email format for alerts.<br><i>Subject: $SERVICE on $HOST failed</i>",
+"id": "alert.format",
+"label": "Mail format",
+"type": "textbox"
+},
+{
+"help": "Send a reminder after some cycles",
+"id": "alert.reminder",
+"label": "Reminder",
+"type": "text"
+},
+{
+"id": "alert.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Monit/general": [
+{
+"help": "Enable or disable monit.",
+"id": "monit.general.enabled",
+"label": "Enable Monit",
+"type": "checkbox"
+},
+{
+"help": "Polling interval in seconds.",
+"id": "monit.general.interval",
+"label": "Polling Interval",
+"type": "text"
+},
+{
+"help": "On system boot wait before Monit starts checking services.",
+"id": "monit.general.startdelay",
+"label": "Start Delay",
+"type": "text"
+},
+{
+"allownew": "true",
+"help": "Comma-separated list of SMTP servers for alert delivery.",
+"id": "monit.general.mailserver",
+"label": "Mail Server Address",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"help": "The port of the mail server. Typically 465 for SSL or 25 for TLS and non secure connections.",
+"id": "monit.general.port",
+"label": "Mail Server Port",
+"type": "text"
+},
+{
+"help": "The username for mail server authentication.",
+"id": "monit.general.username",
+"label": "Mail Server Username",
+"type": "text"
+},
+{
+"help": "The password for mail server authentication.",
+"id": "monit.general.password",
+"label": "Mail Server Password",
+"type": "password"
+},
+{
+"help": "Enable encryption for mail server communication.",
+"id": "monit.general.ssl",
+"label": "Mail Server SSL Connection",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "Set the SSL version to use. In AUTO mode, only TLS is used.",
+"id": "monit.general.sslversion",
+"label": "SSL Version",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"help": "Enable or disable SSL server certificate verification.",
+"id": "monit.general.sslverify",
+"label": "Verify SSL certificates",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"help": "The log file of the Monit process. This can be the keyword <i>syslog</i> or the path to a file.",
+"id": "monit.general.logfile",
+"label": "Log File",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "The state file of the Monit process.",
+"id": "monit.general.statefile",
+"label": "State File",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "The path to the eventqueue directory.",
+"id": "monit.general.eventqueuePath",
+"label": "Eventqueue Path",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "The number of eventqueue slots.",
+"id": "monit.general.eventqueueSlots",
+"label": "Eventqueue Slots",
+"type": "text"
+},
+{
+"advanced": true,
+"header": "HTTPD settings"
+},
+{
+"advanced": true,
+"help": "Start the Monit httpd service.",
+"id": "monit.general.httpdEnabled",
+"label": "Enable HTTPD",
+"type": "checkbox"
+},
+{
+"advanced": true,
+"id": "monit.general.httpdUsername",
+"label": "Monit HTTPD Username",
+"type": "text"
+},
+{
+"advanced": true,
+"id": "monit.general.httpdPassword",
+"label": "Monit HTTPD Password",
+"type": "text"
+},
+{
+"advanced": true,
+"id": "monit.general.httpdPort",
+"label": "Monit HTTPD Port",
+"type": "text"
+},
+{
+"advanced": true,
+"allownew": "true",
+"help": "The username:password or host/network etc. for accessing the Monit httpd service.<br>See <a rel=\"help\" target=\"_blank\" href=\"https://mmonit.com/monit/documentation/monit.html#Authentication\">Monit Authentication</a>",
+"id": "monit.general.httpdAllow",
+"label": "Monit HTTPD Access List",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"help": "The M/Monit URL.<br><i>https://user:pass@192.168.1.10:8443/collector</i><br>If you want to control Monit services from your M/Monit instance you have to configure the Monit Port too and add corresponding firewall rules as well.",
+"id": "monit.general.mmonitUrl",
+"label": "M/Monit URL",
+"type": "text"
+},
+{
+"advanced": true,
+"id": "monit.general.mmonitTimeout",
+"label": "M/Monit Timeout",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "Automatically register in M/Monit by sending Monit credentials (see Monit Access List above).",
+"id": "monit.general.mmonitRegisterCredentials",
+"label": "M/Monit Register Credentials",
+"type": "checkbox"
+}
+],
+"Monit/services": [
+{
+"help": "Enable or disable service checks.",
+"id": "service.enabled",
+"label": "Enable service checks",
+"type": "checkbox"
+},
+{
+"help": "The name of the service.",
+"id": "service.name",
+"label": "Name",
+"type": "text"
+},
+{
+"help": "The service check type.",
+"id": "service.type",
+"label": "Type",
+"type": "dropdown"
+},
+{
+"help": "The PID file of the process.",
+"id": "service.pidfile",
+"label": "PID File",
+"type": "text"
+},
+{
+"help": "Find the process by regular expression. Test your pattern with <br><b>monit procmatch <i>PATTERN</i></b>",
+"id": "service.match",
+"label": "Match",
+"type": "text"
+},
+{
+"help": "According to the service type path can be a file or a directory.",
+"id": "service.path",
+"label": "Path",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "The timeout for custom program checks.",
+"id": "service.timeout",
+"label": "Program Timeout",
+"type": "text"
+},
+{
+"advanced": true,
+"help": "The timeout for custom program to start a service.",
+"id": "service.starttimeout",
+"label": "Start Timeout",
+"type": "text"
+},
+{
+"help": "The target IP address for 'Remote Host' and 'Network' checks.",
+"id": "service.address",
+"label": "Address",
+"type": "text"
+},
+{
+"help": "The Interface for 'Network' checks.",
+"id": "service.interface",
+"label": "Interface",
+"type": "dropdown"
+},
+{
+"help": "The start script of the service.",
+"id": "service.start",
+"label": "Start",
+"type": "text"
+},
+{
+"help": "The stop script of the service.",
+"id": "service.stop",
+"label": "Stop",
+"type": "text"
+},
+{
+"help": "This is a list with service tests.",
+"id": "service.tests",
+"label": "Tests",
+"type": "select_multiple"
+},
+{
+"help": "Optionally define a (list of) service(s) which are required before monitoring this one, if any of the dependencies are either stopped or unmonitored this service will stop/unmonitor too.",
+"id": "service.depends",
+"label": "Depends",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"help": "Set the service poll time. Either as a number of cycles \"<i>NUMBER</i> CYCLES\" or Cron-style \"* 8-19 * * 1-5\"",
+"id": "service.polltime",
+"label": "Poll Time",
+"type": "text"
+},
+{
+"id": "service.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Monit/tests": [
+{
+"help": "The name of the test.",
+"id": "test.name",
+"label": "Name",
+"type": "text"
+},
+{
+"help": "The test condition. E.g.<br><i>cpu is greater than 50%</i><br><i>failed host 127.0.0.1 port 22 protocol ssh</i><br>",
+"id": "test.condition",
+"label": "Condition",
+"type": "text"
+},
+{
+"help": "Simply <i>alert</i> or <i>restart</i> the service or <i>execute</i> a program.",
+"id": "test.action",
+"label": "Action",
+"type": "dropdown"
+},
+{
+"help": "Make sure the script is executable by the Monit service.",
+"id": "test.path",
+"label": "Path",
+"type": "text"
+}
+],
+"Radvd/dialogEntry": [
+{
+"header": "General Settings"
+},
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "6em"
+},
+"help": "Enable or disable this entry.",
+"id": "entries.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Choose the interface that should send Router Advertisements.",
+"id": "entries.interface",
+"label": "Interface",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Construct a prefix out of IPv6 addresses of the chosen interface. In most cases an NDP proxy is required if the same prefix is shared by multiple interfaces.",
+"id": "entries.Base6Interface",
+"label": "Constructor",
+"type": "dropdown"
+},
+{
+"help": "Select which flags to set in Router Advertisements sent from this interface. Use \"Router Only\" to disable Stateless Address Autoconfiguration (SLAAC) and DHCPv6, \"Unmanaged\" for SLAAC (A flag), \"Managed\" for Stateful DHCPv6 (M+O flags), \"Assisted\" for Stateful DHCPv6 and SLAAC (M+O+A flags), or \"Stateless\" for Stateless DHCPv6 and SLAAC (O+A flags).",
+"id": "entries.mode",
+"label": "Mode",
+"type": "dropdown"
+},
+{
+"help": "The minimum time allowed between sending unsolicited multicast router advertisements from the interface, in seconds.",
+"id": "entries.MinRtrAdvInterval",
+"label": "Minimum interval",
+"type": "text"
+},
+{
+"help": "The maximum time allowed between sending unsolicited multicast router advertisements from the interface, in seconds.",
+"id": "entries.MaxRtrAdvInterval",
+"label": "Maximum interval",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Select the Priority for the Router Advertisement (RA) Daemon.",
+"id": "entries.AdvDefaultPreference",
+"label": "Preference",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Deprecate advertised prefixes on shutdown by announcing a zero preferred lifetime.",
+"id": "entries.DeprecatePrefix",
+"label": "Deprecate Prefix",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Upon shutdown, send a final advertisement with zero router lifetime.",
+"id": "entries.RemoveAdvOnExit",
+"label": "Shutdown Advertisement",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Lifetime in seconds this router is considered a valid default router.",
+"id": "entries.AdvDefaultLifetime",
+"label": "Default Lifetime",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Lifetime in seconds addresses remain preferred for new connections.",
+"id": "entries.AdvPreferredLifetime",
+"label": "Preferred Lifetime",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Lifetime in seconds addresses remain valid before becoming unusable.",
+"id": "entries.AdvValidLifetime",
+"label": "Valid Lifetime",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Select the source address embedded in the RA messages. If a CARP address is used DeprecatePrefix and RemoveRoute are both set to \"off\" by default.",
+"id": "entries.AdvRASrcAddress",
+"label": "Source Address",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "The NAT64 prefix included in the router advertisements. The \"well-known prefix\" reserved for this service is 64:ff9b::/96.",
+"id": "entries.nat64prefix",
+"label": "NAT64 prefix",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Advertise a specific MTU to clients. Must be equal or greater than 1280 and valid for the link.",
+"id": "entries.AdvLinkMTU",
+"label": "Link MTU",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Controls the maximum number of hops a packet can traverse before being discarded. A value of zero means unspecified (by this router)",
+"id": "entries.AdvCurHopLimit",
+"label": "Hop limit",
+"type": "text"
+},
+{
+"collapse": true,
+"header": "DNS Settings"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Control the sending of the embedded DNS configuration (RFC 8106).",
+"id": "entries.dns",
+"label": "Enable DNS",
+"type": "checkbox"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "The default is to use this interface IP address with an enabled DNS service or the configured global DNS servers. You may specify up to three explict servers here instead.",
+"id": "entries.RDNSS",
+"label": "Recursive DNS Servers (RDNSS)",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Lifetime in seconds for advertised recursive DNS servers.",
+"id": "entries.AdvRDNSSLifetime",
+"label": "Recursive DNS Servers Lifetime",
+"type": "text"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "The default is to use the domain name of this system as the DNSSL option. You may specify explicit domains here instead.",
+"id": "entries.DNSSL",
+"label": "DNS Search List (DNSSL)",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Lifetime in seconds for advertised DNS search domains.",
+"id": "entries.AdvDNSSLLifetime",
+"label": "DNS Search List Lifetime",
+"type": "text"
+},
+{
+"collapse": true,
+"header": "Routes"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Routes are specified in CIDR format. The prefix of a route definition should be network prefix; it can be used to advertise more specific routes to the hosts.",
+"id": "entries.routes",
+"label": "Routes",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Lifetime in seconds for advertised routes.",
+"id": "entries.AdvRouteLifetime",
+"label": "Route Lifetime",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Withdraw advertised routes on shutdown by sending a zero lifetime.",
+"id": "entries.RemoveRoute",
+"label": "Remove Route",
+"type": "dropdown"
+}
+],
+"Unbound/acl": [
+{
+"help": "By default, Unbound will allow queries from all networks. Use this setting to change this behaviour. Since the most specific net block is used, the ACLs as defined in the grid below have preference and will therefore override the behaviour of this setting for the specified networks.",
+"id": "unbound.acls.default_action",
+"label": "Default Action",
+"type": "dropdown"
+}
+],
+"Unbound/advanced": [
+{
+"header": "General Settings"
+},
+{
+"help": "If enabled, id.server and hostname.bind queries are refused.",
+"id": "unbound.advanced.hideidentity",
+"label": "Hide Identity",
+"type": "checkbox"
+},
+{
+"help": "If enabled, version.server and version.bind queries are refused.",
+"id": "unbound.advanced.hideversion",
+"label": "Hide Version",
+"type": "checkbox"
+},
+{
+"help": "DNSKEYs are fetched earlier in the validation process when a Delegation signer is encountered. This helps lower the latency of requests but does utilize a little more CPU.",
+"id": "unbound.advanced.prefetchkey",
+"label": "Prefetch DNS Key Support",
+"type": "checkbox"
+},
+{
+"help": "DNSSEC data is required for trust-anchored zones. If such data is absent, the zone becomes bogus. If this is disabled and no DNSSEC data is received, then the zone is made insecure.",
+"id": "unbound.advanced.dnssecstripped",
+"label": "Harden DNSSEC Data",
+"type": "checkbox"
+},
+{
+"help": "Stops queries for names under a known NXDOMAIN. Improves security and performance. May cause issues with very old software or non-DNSSEC reverse lookups.",
+"id": "unbound.advanced.belownxdomain",
+"label": "Harden Below NXDOMAIN",
+"type": "checkbox"
+},
+{
+"help": "Enable RFC8198-based aggressive use of the DNSSEC-Validated cache. Helps to reduce the query rate towards targets but may lead to false negative responses if there are errors in the zone config.",
+"id": "unbound.advanced.aggressivensec",
+"label": "Aggressive NSEC",
+"type": "checkbox"
+},
+{
+"help": "Send minimum amount of information to upstream servers to enhance privacy. Do not fall-back to sending full QNAME to potentially broken nameservers. A lot of domains will not be resolvable when this option in enabled. Only use if you know what you are doing.",
+"id": "unbound.advanced.qnameminstrict",
+"label": "Strict QNAME Minimisation",
+"type": "checkbox"
+},
+{
+"help": "The number of outgoing TCP buffers to allocate per thread. If 0 is selected then no TCP queries, to authoritative servers, are done.",
+"id": "unbound.advanced.outgoingnumtcp",
+"label": "Outgoing TCP Buffers",
+"type": "text"
+},
+{
+"help": "The number of incoming TCP buffers to allocate per thread. If 0 is selected then no TCP queries, from clients, are accepted.",
+"id": "unbound.advanced.incomingnumtcp",
+"label": "Incoming TCP Buffers",
+"type": "text"
+},
+{
+"help": "The number of queries that every thread will service simultaneously. If more queries arrive that need to be serviced, and no queries can be jostled out (see \"Jostle Timeout\"), then these queries are dropped. This forces the client to resend after a timeout, allowing the server time to work on the existing queries.",
+"id": "unbound.advanced.numqueriesperthread",
+"label": "Number of queries per thread",
+"type": "text"
+},
+{
+"help": "The number of ports to open. This number of file descriptors can be opened per thread. Larger numbers need extra resources from the operating system. For performance a very large value is best. For reference, usually double the amount of queries per thread is used.",
+"id": "unbound.advanced.outgoingrange",
+"label": "Outgoing Range",
+"type": "text"
+},
+{
+"help": "This timeout is used for when the server is very busy. Set to a value that usually results in one round-trip to the authority servers. If too many queries arrive, then 50% of the queries are allowed to run to completion, and the other 50% are replaced with the new incoming query if they have already spent more than their allowed time. This protects against denial of service by slow queries or high query rates.",
+"id": "unbound.advanced.jostletimeout",
+"label": "Jostle Timeout",
+"type": "text"
+},
+{
+"help": "The wait time in msec where recursion requests are dropped. This is to stop a large number of replies from accumulating. If 'Serve Expired Responses' is enabled this field should be set greater than 'Client Expired Response Timeout', otherwise, these late responses will not update the cache. The value 0 disables it. Default 1900. This setting may increase the \"request queue exceeded\" counter.",
+"id": "unbound.advanced.discardtimeout",
+"label": "Discard Timeout",
+"type": "text"
+},
+{
+"allownew": "true",
+"help": "List of domains to mark as private. These domains and all its subdomains are allowed to contain private addresses.",
+"id": "unbound.advanced.privatedomain",
+"label": "Private Domains",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"help": "These are addresses on your private network, and are not allowed to be returned for public internet names. Any occurrence of such addresses are removed from DNS answers. Additionally, the DNSSEC validator may mark the answers bogus. This protects against so-called DNS Rebinding. (Only applicable when DNS rebind check is enabled in System->Settings->Administration)",
+"id": "unbound.advanced.privateaddress",
+"label": "Rebind protection networks",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"help": "List of domains to mark as insecure. DNSSEC chain of trust is ignored towards the domain name.",
+"id": "unbound.advanced.insecuredomain",
+"label": "Insecure Domains",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"header": "Serve Expired Settings"
+},
+{
+"help": "Serve expired responses from the cache with a TTL of 0 without waiting for the actual resolution to finish. The TTL can be modified with \"Expired Record Reply TTL value\"",
+"id": "unbound.advanced.serveexpired",
+"label": "Serve Expired Responses",
+"style": "serveexpired_parent",
+"type": "checkbox"
+},
+{
+"help": "TTL value to use when replying with expired data. If \"Client Expired Response Timeout\" is also used then it is recommended to use 30 as the value as per RFC 8767.",
+"id": "unbound.advanced.serveexpiredreplyttl",
+"label": "Expired Record Reply TTL value",
+"style": "serveexpired_child",
+"type": "text"
+},
+{
+"help": "Limits the serving of expired responses to the configured amount of seconds after expiration. A value of 0 disables the limit. A suggested value per RFC 8767 is between 86400 (1 day) and 259200 (3 days).",
+"id": "unbound.advanced.serveexpiredttl",
+"label": "TTL for Expired Responses",
+"style": "serveexpired_child",
+"type": "text"
+},
+{
+"help": "Set the TTL of expired records to the \"TTL for Expired Responses\" value after a failed attempt to retrieve the record from an upstream server. This makes sure that the expired records will be served as long as there are queries for it.",
+"id": "unbound.advanced.serveexpiredttlreset",
+"label": "Reset Expired Record TTL",
+"style": "serveexpired_child",
+"type": "checkbox"
+},
+{
+"help": "Time in milliseconds before replying to the client with expired data. This essentially enables the serve- stable behavior as specified in RFC 8767 that first tries to resolve before immediately responding with expired data. A recommended value per RFC 8767 is 1800. Setting this to 0 will disable this behavior.",
+"id": "unbound.advanced.serveexpiredclienttimeout",
+"label": "Client Expired Response Timeout",
+"style": "serveexpired_child",
+"type": "text"
+},
+{
+"header": "Logging Settings"
+},
+{
+"help": "If enabled, extended statistics are printed.",
+"id": "unbound.advanced.extendedstatistics",
+"label": "Extended Statistics",
+"type": "checkbox"
+},
+{
+"help": "If enabled, prints one line per query to the log, with the log timestamp and IP address, name, type and class. Note that it takes time to print these lines, which makes the server (significantly) slower. Odd (non-printable) characters in names are printed as '?'.",
+"id": "unbound.advanced.logqueries",
+"label": "Log Queries",
+"type": "checkbox"
+},
+{
+"help": "If enabled, prints one line per reply to the log, with the log timestamp and IP address, name, type, class, return code, time to resolve, whether the reply is from the cache and the response size. Note that it takes time to print these lines, which makes the server (significantly) slower. Odd (non-printable) characters in names are printed as '?'.",
+"id": "unbound.advanced.logreplies",
+"label": "Log Replies",
+"type": "checkbox"
+},
+{
+"help": "If enabled, prints the word 'query: ' and 'reply: ' with logged queries and replies. This makes filtering logs easier.",
+"id": "unbound.advanced.logtagqueryreply",
+"label": "Tag Queries and Replies",
+"type": "checkbox"
+},
+{
+"help": "If enabled, log lines to inform about local zone actions. These lines are like the local-zone type inform prints out, but they are also printed for the other types of local zones.",
+"id": "unbound.advanced.loglocalactions",
+"label": "Log local actions",
+"type": "checkbox"
+},
+{
+"help": "If enabled, log lines that say why queries return SERVFAIL to clients. This is separate from the verbosity debug logs, much smaller, and printed at the error level, not the info level of debug info from verbosity.",
+"id": "unbound.advanced.logservfail",
+"label": "Log SERVFAIL",
+"type": "checkbox"
+},
+{
+"help": "Select the log verbosity. Level 0 means no verbosity, only errors. Level 1 gives operational information. Level 2 gives detailed operational information. Level 3 gives query level information, output per query. Level 4 gives algorithm level information. Level 5 logs client identification for cache misses.",
+"id": "unbound.advanced.logverbosity",
+"label": "Log Level Verbosity",
+"type": "dropdown"
+},
+{
+"help": "Have the validator print validation failures to the log. Regardless of the verbosity setting. Default is 0, off. At 1, for every user query that fails a line is printed to the logs. This way you can monitor what happens with validation. Use a diagnosis tool, such as dig or drill, to find out why validation is failing for these queries. At 2, not only the query that failed is printed but also the reason why Unbound thought it was wrong and which server sent the faulty data.",
+"id": "unbound.advanced.valloglevel",
+"label": "Log validation level",
+"type": "dropdown"
+},
+{
+"header": "Cache Settings"
+},
+{
+"help": "Message cache elements are prefetched before they expire to help keep the cache up to date. When enabled, this option can cause an increase of around 10% more DNS traffic and load on the server, but frequently requested items will not expire from the cache.",
+"id": "unbound.advanced.prefetch",
+"label": "Prefetch Support",
+"type": "checkbox"
+},
+{
+"help": "If enabled, a total number of unwanted replies is kept track of in every thread. When it reaches the threshold, a defensive action is taken and a warning is printed to the log file. This defensive action is to clear the RRSet and message caches, hopefully flushing away any poison.",
+"id": "unbound.advanced.unwantedreplythreshold",
+"label": "Unwanted Reply Threshold",
+"type": "text"
+},
+{
+"help": "Size of the message cache. The message cache stores DNS rcodes and validation statuses. Valid input is plain bytes, optionally appended with 'k', 'm', or 'g' for kilobytes, megabytes or gigabytes respectively.",
+"id": "unbound.advanced.msgcachesize",
+"label": "Message Cache Size",
+"type": "text"
+},
+{
+"help": "Size of the RRset cache. Contains the actual RR data. Valid input is plain bytes, optionally appended with 'k', 'm', or 'g' for kilobytes, megabytes or gigabytes respectively.",
+"id": "unbound.advanced.rrsetcachesize",
+"label": "RRset Cache Size",
+"type": "text"
+},
+{
+"help": "Configure a maximum Time to live in seconds for RRsets and messages in the cache. When the internal TTL expires the cache item is expired. This can be configured to force the resolver to query for data more often and not trust (very large) TTL values.",
+"id": "unbound.advanced.cachemaxttl",
+"label": "Maximum TTL for RRsets and messages",
+"type": "text"
+},
+{
+"help": "Configure a maximum Negative Time to live in seconds for RRsets and messages in the cache. When the internal TTL expires the negative response cache item is expired. This can be configured to force the resolver to query for data more often in case you wont get a valid answer.",
+"id": "unbound.advanced.cachemaxnegativettl",
+"label": "Maximum Negative TTL for RRsets and messages",
+"type": "text"
+},
+{
+"help": "Configure a minimum Time to live in seconds for RRsets and messages in the cache. If the minimum value kicks in, the data is cached for longer than the domain owner intended, and thus fewer queries are made to look up the data. The 0 value ensures the data in the cache is as the domain owner intended. High values can lead to trouble as the data in the cache might not match up with the actual data anymore.",
+"id": "unbound.advanced.cacheminttl",
+"label": "Minimum TTL for RRsets and messages",
+"type": "text"
+},
+{
+"help": "Time to live in seconds for entries in the host cache. The host cache contains round-trip timing, lameness and EDNS support information.",
+"id": "unbound.advanced.infrahostttl",
+"label": "TTL for Host Cache entries",
+"type": "text"
+},
+{
+"help": "Keep probing hosts that are down in the infrastructure host cache. Hosts that are down are probed about every 120 seconds with an exponential backoff. If hosts do not respond within this time period, they are marked as down for the duration of the host cache TTL.",
+"id": "unbound.advanced.infrakeepprobing",
+"label": "Keep probing down hosts",
+"type": "checkbox"
+},
+{
+"help": "Number of hosts for which information is cached.",
+"id": "unbound.advanced.infracachenumhosts",
+"label": "Number of Hosts to cache",
+"type": "text"
+}
+],
+"Unbound/dialogAcl": [
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "6em"
+},
+"help": "Enable or disable this ACL.",
+"id": "acl.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Provide an access list name.",
+"id": "acl.name",
+"label": "Access List Name",
+"type": "text"
+},
+{
+"help": "Choose what to do with DNS requests that match the criteria specified below.<br/><br/> <b>Deny</b>: This action stops queries from hosts within the netblock defined below.<br/> <b>Refuse</b>: This action also stops queries from hosts within the netblock defined below, but sends a DNS rcode REFUSED error message back to the client.<br/> <b>Allow</b>: This action allows queries from hosts within the netblock defined below.<br/> <b>Allow Snoop</b>: This action allows recursive and nonrecursive access from hosts within the netblock defined below. Used for cache snooping and ideally should only be configured for your administrative host.<br/> <b>Deny Non-local</b>: Allow only authoritative local-data queries from hosts within the netblock defined below. Messages that are disallowed are dropped.<br/> <b>Refuse Non-local</b>: Allow only authoritative local-data queries from hosts within the netblock defined below. Sends a DNS rcode REFUSED error message back to the client for messages that are disallowed.",
+"id": "acl.action",
+"label": "Action",
+"type": "dropdown"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "List of networks in CIDR notation to apply this ACL on. For example: 192.168.1.0/24.",
+"id": "acl.networks",
+"label": "Networks",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"help": "You may enter a description here for your reference.",
+"id": "acl.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Unbound/dialogDot": [
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "6em"
+},
+"help": "Enable or disable this server.",
+"id": "dot.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "If a domain is entered here, queries for this specific domain will be forwarded to the specified server. Leave blank to forward all queries to the specified server (default).",
+"id": "dot.domain",
+"label": "Domain",
+"type": "text"
+},
+{
+"help": "IP address of DNS server to forward all requests.",
+"id": "dot.server",
+"label": "Server IP",
+"type": "text"
+},
+{
+"help": "Port of DNS server, for usual DNS use 53, if you use DoT set it to 853.",
+"id": "dot.port",
+"label": "Server Port",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Upstream queries use TCP only for transport regardless of global flag tcp-upstream. Please note this setting applies to the domain, so when multiple forwarders are defined for the same domain, all are assumed to use tcp only.",
+"id": "dot.forward_tcp_upstream",
+"label": "Forward TCP upstream",
+"type": "checkbox"
+},
+{
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "If a forwarded query is met with a SERVFAIL error, and this option is enabled, Unbound will fall back to normal recursive resolution for this query as if no query forwarding had been specified. The fallback will only occur after a delay, so consider refining any server timeouts as needed. Please note this setting applies to the domain, so when multiple forwarders are defined for the same domain, all are assumed to use this setting.",
+"id": "dot.forward_first",
+"label": "Forward first",
+"type": "checkbox"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "The Common Name of the DNS server (e.g. dns.example.com). This field is required to verify its TLS certificate. DNS-over-TLS is susceptible to man-in-the-middle attacks unless certificates can be verified. Leave empty to accept self-signed yet also potentially fraudulent certificates.",
+"id": "dot.verify",
+"label": "Verify CN",
+"type": "text"
+},
+{
+"help": "You may enter a description here for your reference (not parsed).",
+"id": "dot.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Unbound/dialogHostAlias": [
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "6em"
+},
+"help": "Enable this alias for the selected host",
+"id": "alias.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Select the associated host override to apply this alias on",
+"id": "alias.host",
+"label": "Host override",
+"type": "dropdown"
+},
+{
+"help": "Name of the host, without the domain part. Use \"*\" to create a wildcard entry. When left empty, the value defined in the parent override is used.",
+"id": "alias.hostname",
+"label": "Host",
+"type": "text"
+},
+{
+"help": "Domain of the host, e.g. example.com. When left empty, the value defined in the parent override is used.",
+"id": "alias.domain",
+"label": "Domain",
+"type": "text"
+},
+{
+"help": "You may enter a description here for your reference (not parsed)",
+"id": "alias.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Unbound/dialogHostOverride": [
+{
+"grid": {
+"sequence": "1",
+"width": "10"
+},
+"id": "host.tree",
+"label": "",
+"type": "hidden"
+},
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "6em"
+},
+"help": "Enable the override for this host",
+"id": "host.enabled",
+"label": "Enabled",
+"type": "checkbox"
+},
+{
+"help": "Name of the host, without the domain part. Use \"*\" to create a wildcard entry.",
+"id": "host.hostname",
+"label": "Host",
+"type": "text"
+},
+{
+"help": "Domain of the host, e.g. example.com",
+"id": "host.domain",
+"label": "Domain",
+"type": "text"
+},
+{
+"help": "Type of resource record, e.g. A or AAAA for IPv4 or IPv6 addresses",
+"id": "host.rr",
+"label": "Type",
+"type": "dropdown"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Priority of MX record, e.g. 10",
+"id": "host.mxprio",
+"label": "MX Priority",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"help": "Host name of MX host, e.g. mail.example.com",
+"id": "host.mx",
+"label": "MX Host",
+"type": "text"
+},
+{
+"grid": {
+"formatter": "mxformatter"
+},
+"help": "IP address of the host, e.g. 192.168.100.100 or fd00:abcd::1",
+"id": "host.server",
+"label": "IP address",
+"type": "text"
+},
+{
+"grid": {
+"visible": "false"
+},
+"id": "host.txtdata",
+"label": "TXT Data",
+"type": "text"
+},
+{
+"help": "TTL of the host, e.g. 3600",
+"id": "host.ttl",
+"label": "TTL (seconds)",
+"type": "text"
+},
+{
+"grid": {
+"type": "ignore"
+},
+"help": "Add PTR record for this host, please note there can only be a single active PTR record per target address",
+"id": "host.addptr",
+"label": "Add PTR record",
+"type": "checkbox"
+},
+{
+"allownew": "true",
+"grid": {
+"visible": "false"
+},
+"help": "Quickly add or remove aliases",
+"id": "host.aliases",
+"label": "Aliases",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"help": "You may enter a description here for your reference (not parsed)",
+"id": "host.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Unbound/dnsbl": [
+{
+"grid": {
+"formatter": "rowtoggle",
+"type": "boolean",
+"width": "6em"
+},
+"help": "Enable the usage of DNS blocklists.",
+"id": "blocklist.enabled",
+"label": "Enable",
+"type": "checkbox"
+},
+{
+"grid": {
+"formatter": "expand"
+},
+"help": "Select which kind of DNSBL you want to use.",
+"id": "blocklist.type",
+"label": "Type of DNSBL",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"allownew": "true",
+"grid": {
+"formatter": "expand"
+},
+"help": "List of domains from where blocklist will be downloaded.",
+"id": "blocklist.lists",
+"label": "URLs of Blocklists",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"formatter": "expand"
+},
+"help": "List of domains to allow. You can use regular expressions. This allow list only applies to blocklist matches on items in this policy.",
+"id": "blocklist.allowlists",
+"label": "Allowlist Domains",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"formatter": "expand"
+},
+"help": "List of domains to blocklist. Only exact matches are supported.",
+"id": "blocklist.blocklists",
+"label": "Blocklist Domains",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"formatter": "expand"
+},
+"help": "List of wildcard domains to blocklist. All subdomains of the given domain will be blocked. Blocking first-level domains is not supported.",
+"id": "blocklist.wildcards",
+"label": "Wildcard Domains",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"allownew": "true",
+"grid": {
+"formatter": "expand"
+},
+"help": "Source networks to apply policy on. Examples are 192.168.1.0/24 or 192.168.1.1. Leave empty to apply on everything. All specified networks should use the same protocol family and have equal sizes to avoid priority issues.",
+"id": "blocklist.source_nets",
+"label": "Source Net(s)",
+"style": "tokenize",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "TTL for the blocklists cache. Remote blocklists don't usually update more often than once a day. Therefore, when blocklists are downloaded, they are cached locally to prevent unnecessary fetches over the internet. You can change this behavior here if you know the remote files rotate faster than this.",
+"id": "blocklist.cache_ttl",
+"label": "Cache TTL",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"visible": "false"
+},
+"help": "Destination ip address for entries in the blocklist (leave empty to use default: 0.0.0.0). Not used when \"Return NXDOMAIN\" is checked.",
+"id": "blocklist.address",
+"label": "Destination Address",
+"type": "text"
+},
+{
+"advanced": true,
+"grid": {
+"formatter": "boolean",
+"type": "boolean",
+"visible": "false"
+},
+"help": "Use the DNS response code NXDOMAIN instead of a destination address.",
+"id": "blocklist.nxdomain",
+"label": "Return NXDOMAIN",
+"type": "checkbox"
+},
+{
+"id": "blocklist.description",
+"label": "Description",
+"type": "text"
+}
+],
+"Unbound/dnsreporting": [
+{
+"help": "Enable Unbound statistics.",
+"id": "unbound.general.stats",
+"label": "Enabled",
+"type": "checkbox"
+}
+],
+"Unbound/forwarding": [
+{
+"help": "The configured system nameservers will be used to forward queries to. This will override any entry in the grid below, except for entries with a specific domain. DNS over TLS will never be used for any query bound for a system nameserver.",
+"id": "unbound.forwarding.enabled",
+"label": "Use System Nameservers",
+"style": "forwarding-enabled",
+"type": "checkbox"
+},
+{
+"id": "unbound.forwarding.info",
+"label": "",
+"type": "info"
+}
+],
+"Unbound/general": [
+{
+"id": "unbound.general.enabled",
+"label": "Enable Unbound",
+"type": "checkbox"
+},
+{
+"help": "The TCP/UDP port used for responding to DNS queries.",
+"id": "unbound.general.port",
+"label": "Listen Port",
+"type": "text"
+},
+{
+"help": "Interface IP addresses used for responding to queries from clients. If an interface has both IPv4 and IPv6 IPs, both are used. Queries to other interface IPs not selected below are discarded. The default behavior is to respond to queries on every available IPv4 and IPv6 address.",
+"hint": "All (recommended)",
+"id": "unbound.general.active_interface",
+"label": "Network Interfaces",
+"type": "select_multiple"
+},
+{
+"id": "unbound.general.dnssec",
+"label": "Enable DNSSEC Support",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, Unbound will synthesize AAAA records from A records if no actual AAAA records are present.",
+"id": "unbound.general.dns64",
+"label": "Enable DNS64 Support",
+"type": "checkbox"
+},
+{
+"hint": "64:ff9b::/96",
+"id": "unbound.general.dns64prefix",
+"label": "DNS64 Prefix",
+"type": "text"
+},
+{
+"help": "If this option is set, Unbound will remove all A records from the answer section of all responses.",
+"id": "unbound.general.noarecords",
+"label": "Enable AAAA-only mode",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, then machines that specify their hostname when requesting a DHCP lease will be registered in Unbound, so that their name can be resolved.",
+"id": "unbound.general.regdhcp",
+"label": "Register ISC DHCP4 Leases",
+"type": "checkbox"
+},
+{
+"help": "The default domain name to use for DHCP lease registration. If empty, the system domain is used.",
+"id": "unbound.general.regdhcpdomain",
+"label": "DHCP Domain Override",
+"type": "text"
+},
+{
+"help": "If this option is set, then DHCP static mappings will be registered in Unbound, so that their name can be resolved. You should also set the domain in <a href=\"/system_general.php\">System: Settings: General</a> to the proper value.",
+"id": "unbound.general.regdhcpstatic",
+"label": "Register DHCP Static Mappings",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, then IPv6 link-local addresses will not be registered in Unbound, preventing return of unreachable address when more than one listen interface is configured.",
+"id": "unbound.general.noreglladdr6",
+"label": "Do not register IPv6 Link-Local addresses",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, then no A/AAAA records for the configured listen interfaces will be generated. If desired, you can manually add them in <a href=\"/ui/unbound/overrides\">Unbound DNS: Overrides</a>. Use this to control which interface IP addresses are mapped to the system host/domain name as well as to restrict the amount of information exposed in replies to queries for the system host/domain name.",
+"id": "unbound.general.noregrecords",
+"label": "Do not register system A/AAAA records",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, then any descriptions associated with Host entries and DHCP Static mappings will create a corresponding TXT record.",
+"id": "unbound.general.txtsupport",
+"label": "TXT Comment Support",
+"type": "checkbox"
+},
+{
+"help": "If this option is set, the DNS cache will be flushed during each daemon reload. This is the default behavior for Unbound, but may be undesired when multiple dynamic interfaces require frequent reloading.",
+"id": "unbound.general.cacheflush",
+"label": "Flush DNS Cache during reload",
+"type": "checkbox"
+},
+{
+"help": "Force the usage of SafeSearch on Google, DuckDuckGo, Bing, Qwant, PixaBay and YouTube",
+"id": "unbound.general.safesearch",
+"label": "Force SafeSearch",
+"style": "safesearch",
+"type": "checkbox"
+},
+{
+"help": "The local zone type used for the system domain. Type descriptions are available under \"local-zone:\" in the <a href=\"https://nlnetlabs.nl/documentation/unbound/unbound.conf/#local-zone\">unbound.conf(5)</a> manual page. The default is 'transparent'.",
+"id": "unbound.general.local_zone_type",
+"label": "Local Zone Type",
+"type": "dropdown"
+},
+{
+"advanced": true,
+"help": "Utilize different network interfaces that Unbound will use to send queries to authoritative servers and receive their replies. By default all interfaces are used. Note that setting explicit outgoing interfaces only works when they are statically configured.",
+"hint": "All (recommended)",
+"id": "unbound.general.outgoing_interface",
+"label": "Outgoing Network Interfaces",
+"type": "select_multiple"
+},
+{
+"advanced": true,
+"help": "If this option is set, CNAME records for the WPAD host of all configured domains will be automatically added as well as overrides for TXT records for domains. This allows automatic proxy configuration in your network but you should not enable it if you are not using WPAD or if you want to configure it by yourself.",
+"id": "unbound.general.enable_wpad",
+"label": "WPAD Records",
+"type": "checkbox"
+}
+]
+}

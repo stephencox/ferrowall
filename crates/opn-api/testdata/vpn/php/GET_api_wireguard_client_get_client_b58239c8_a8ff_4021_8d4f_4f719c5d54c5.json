@@ -1,0 +1,1 @@
+{"client":{"enabled":"0","name":"agenttestpeer","pubkey":"HIgo9xNzJMWLKASShiTqIybxZ0U3wGLiUeJ1PKf8ykw=","psk":"","tunneladdress":{"10.255.0.2\/32":{"value":"10.255.0.2\/32","selected":1}},"serveraddress":"127.0.0.2","serverport":"51998","endpoint":"","keepalive":"25","servers":{"fa05aaf6-049c-4904-8eb3-cb10b0eafe60":{"value":"agenttest","selected":1}}}}

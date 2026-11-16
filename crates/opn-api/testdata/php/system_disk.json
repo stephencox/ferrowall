@@ -1,0 +1,1 @@
+{"devices":[{"device":"\/dev\/ufs\/OPNsense_Install","type":"ufs","blocks":"2.4G","used":"2.0G","available":"166M","used_pct":93,"mountpoint":"\/"},{"device":"tmpfs","type":"tmpfs","blocks":"1.3G","used":"45M","available":"1.3G","used_pct":3,"mountpoint":"\/tmp"}]}

@@ -1,0 +1,1 @@
+{"rows":[{"uuid":"lan","descr":"","%descr":"LAN","identifier":"lan","icon":"fa fa-plug text-success","optgroup":"hardware","if":"vtnet0","%if":"vtnet0 (52:54:00:12:34:56)","lock":"0"}],"rowCount":1,"total":1,"current":1}

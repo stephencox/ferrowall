@@ -1,0 +1,199 @@
+[
+    {
+        "description": "Configd",
+        "pidfile": "/var/run/configd.pid",
+        "mwexec": {
+            "restart": [
+                "/usr/local/etc/rc.d/configd restart"
+            ],
+            "start": [
+                "/usr/local/etc/rc.d/configd start"
+            ],
+            "stop": [
+                "/usr/local/etc/rc.d/configd stop"
+            ]
+        },
+        "name": "configd",
+        "locked": true,
+        "status": "configd is running as pid 420."
+    },
+    {
+        "description": "Cron",
+        "php": {
+            "start": [
+                "system_cron_configure"
+            ],
+            "restart": [
+                "system_cron_configure"
+            ]
+        },
+        "pidfile": "/var/run/cron.pid",
+        "name": "cron",
+        "status": "cron is running as pid 97008."
+    },
+    {
+        "name": "dnsmasq",
+        "dns_ports": [
+            "53053"
+        ],
+        "description": "Dnsmasq DNS/DHCP",
+        "php": {
+            "restart": [
+                "dnsmasq_configure_do"
+            ],
+            "start": [
+                "dnsmasq_configure_do"
+            ]
+        },
+        "configd": {
+            "stop": [
+                "dnsmasq stop"
+            ]
+        },
+        "pidfile": "/var/run/dnsmasq.pid",
+        "status": "dnsmasq is not running."
+    },
+    {
+        "description": "Hostwatch",
+        "configd": {
+            "restart": [
+                "hostwatch restart"
+            ],
+            "start": [
+                "hostwatch start"
+            ],
+            "stop": [
+                "hostwatch stop"
+            ]
+        },
+        "name": "hostwatch",
+        "status": "hostwatch is not running."
+    },
+    {
+        "description": "Users and Groups",
+        "php": {
+            "restart": [
+                "system_login_configure"
+            ]
+        },
+        "nocheck": true,
+        "name": "login",
+        "status": "login is running."
+    },
+    {
+        "name": "ntpd",
+        "description": "Ntpd",
+        "php": {
+            "restart": [
+                "ntpd_configure_do"
+            ],
+            "start": [
+                "ntpd_configure_do"
+            ]
+        },
+        "status": "ntpd is running as pid 12512."
+    },
+    {
+        "description": "Secure Shell",
+        "configd": {
+            "restart": [
+                "openssh restart"
+            ],
+            "start": [
+                "openssh start"
+            ],
+            "stop": [
+                "openssh stop"
+            ]
+        },
+        "pidfile": "/var/run/sshd.pid",
+        "name": "openssh",
+        "status": "openssh is running as pid 8944."
+    },
+    {
+        "description": "Packet Filter",
+        "configd": {
+            "restart": [
+                "filter reload"
+            ]
+        },
+        "nocheck": true,
+        "name": "pf",
+        "status": "pf is running."
+    },
+    {
+        "description": "System routing",
+        "php": {
+            "restart": [
+                "system_routing_configure"
+            ]
+        },
+        "nocheck": true,
+        "name": "routing",
+        "status": "routing is running."
+    },
+    {
+        "description": "System tunables",
+        "php": {
+            "restart": [
+                "system_sysctl_configure"
+            ]
+        },
+        "nocheck": true,
+        "name": "sysctl",
+        "status": "sysctl is running."
+    },
+    {
+        "description": "Syslog-ng",
+        "php": {
+            "start": [
+                "system_syslog_start"
+            ],
+            "restart": [
+                "system_syslog_start"
+            ]
+        },
+        "configd": {
+            "stop": [
+                "syslog stop"
+            ]
+        },
+        "pidfile": "/var/run/syslog-ng.pid",
+        "name": "syslog-ng",
+        "status": "syslog-ng is running as pid 28553."
+    },
+    {
+        "name": "unbound",
+        "dns_ports": [
+            "53"
+        ],
+        "description": "Unbound",
+        "php": {
+            "restart": [
+                "unbound_configure_do"
+            ],
+            "start": [
+                "unbound_configure_do"
+            ],
+            "stop": [
+                "unbound_service_stop"
+            ]
+        },
+        "pidfile": "/var/run/unbound.pid",
+        "status": "unbound is running as pid 28995."
+    },
+    {
+        "pidfile": "/var/run/lighty-webConfigurator.pid",
+        "description": "Web GUI",
+        "php": {
+            "restart": [
+                "webgui_configure_defer"
+            ]
+        },
+        "name": "webgui",
+        "locked": true,
+        "status": "webgui is not running."
+    }
+]
+
+

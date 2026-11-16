@@ -1,0 +1,36 @@
+{
+  "pipes": {
+    "1": {
+      "pipe": "1",
+      "bytes": "4096",
+      "packets": "12",
+      "dropped": "0",
+      "flows": [{ "src": "192.0.2.10", "bytes": "4096" }],
+      "flowset": {
+        "flow_set_nr": "0",
+        "bytes": "4096",
+        "packets": "12"
+      }
+    }
+  },
+  "queues": {
+    "10": {
+      "flow_set_nr": "10",
+      "sched_nr": "1",
+      "bytes": "128",
+      "packets": "2",
+      "flows": []
+    }
+  },
+  "rules": {
+    "pipes": [],
+    "queues": [
+      {
+        "attached_to": "10",
+        "rule_uuid": null,
+        "packets": "2",
+        "bytes": "128"
+      }
+    ]
+  }
+}

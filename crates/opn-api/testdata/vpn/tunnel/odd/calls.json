@@ -1,0 +1,5 @@
+[["POST","/api/ipsec/tunnel/search_phase1",{"current":1,"rowCount":7,"sort":{},"searchPhrase":""}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{},"searchPhrase":"","ikeid":"4"}],
+ ["POST","/api/ipsec/tunnel/search_phase1",{"current":1,"rowCount":7,"sort":{"iketype":"asc"},"searchPhrase":""}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{"mode":"asc"},"searchPhrase":"false"}]
+]

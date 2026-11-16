@@ -1,0 +1,5 @@
+{"metadata": {"labels": {"60": {"rid": "60533d555322b9f6a009f71c1c471480", "descr": "LAN anti-lockout rule"}, "51": {"rid": "fae559338f65e11c53669fc3642c93c2", "descr": "let out anything from firewall host itself"}}},
+ "details": [
+ {"dir": "in", "proto": "tcp", "src_addr": "10.0.2.2", "src_port": "50200", "gw_addr": "", "gw_port": "", "dst_addr": "10.0.2.15", "dst_port": "443", "state": "ESTABLISHED:ESTABLISHED", "age": 3, "expire": 86397, "pkts": 10, "bytes": 1600, "avg": 533, "rule": "60"},
+ {"dir": "out", "proto": "tcp", "src_addr": "10.0.2.15", "src_port": "22", "gw_addr": "", "gw_port": "", "dst_addr": "10.0.2.2", "dst_port": "50122", "state": "ESTABLISHED:ESTABLISHED", "age": 62, "expire": 86338, "pkts": 22, "bytes": 3500, "avg": 56, "rule": "51"}
+]}

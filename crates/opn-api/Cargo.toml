@@ -1,0 +1,21 @@
+[package]
+name = "opn-api"
+version = "0.1.0"
+edition = "2021"
+description = "Cron settings API on top of opn-model"
+license = "BSD-2-Clause"
+
+[dependencies]
+axum = "0.8"
+futures-core = "0.3"
+opn-model = { path = "../opn-model" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+indexmap = { version = "2", features = ["serde"] }
+regex = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+tower-http = { version = "0.6", features = ["cors"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }

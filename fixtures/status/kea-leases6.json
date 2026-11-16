@@ -1,0 +1,6 @@
+{
+  "rows": [{ "address": "2001:db8::20", "hostname": "lab6", "state": "active", "if_name": "lan" }],
+  "rowCount": 1,
+  "total": 1,
+  "current": 1
+}

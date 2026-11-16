@@ -1,0 +1,13 @@
+{
+  "total_entries": 1,
+  "details": [
+    {
+      "iface": "igb1",
+      "src_addr": "192.0.2.10",
+      "dst_addr": "192.0.2.20",
+      "proto": "tcp",
+      "state": "ESTABLISHED",
+      "rule": "1"
+    }
+  ]
+}

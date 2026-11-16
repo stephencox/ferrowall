@@ -1,0 +1,1 @@
+{"total":1,"rowCount":1,"current":1,"rows":[{"id":2,"uniqid":"6730aa11b2c03","ikeid":2,"reqid":"3","enabled":"1","protocol":"ESP","mode":"IPv6 tunnel","local_subnet":"2001:db8::1","remote_subnet":"Mobile Client","proposal":"aes128gcm16 (128 bits)  + AES-XCBC","description":"agent-w1-test-mobile"}]}

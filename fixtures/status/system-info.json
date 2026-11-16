@@ -1,0 +1,5 @@
+{
+  "name": "OPNsense",
+  "hostname": "firewall",
+  "version": "26.1"
+}

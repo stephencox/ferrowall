@@ -1,0 +1,511 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opnsense>
+  <system>
+    <hostname>labgate</hostname>
+    <domain>internal</domain>
+    <group uuid="cb2ebc33-d866-4d40-bc5c-202b88cf4043">
+      <gid>1999</gid>
+      <name>admins</name>
+      <scope>system</scope>
+      <description>System Administrators</description>
+      <priv>page-all</priv>
+      <member>0</member>
+      <source_networks />
+    </group>
+    <user uuid="78464451-1762-44f5-b65d-e687b7de323c">
+      <uid>0</uid>
+      <name>root</name>
+      <scope>system</scope>
+      </user>
+    <user>
+      <uid>1000</uid>
+      <name>ada</name>
+      </user>
+  </system>
+  <interfaces>
+    <lan>
+      <enable>1</enable>
+      <if>vtnet0</if>
+      <ipaddr>192.168.1.1</ipaddr>
+      <subnet>24</subnet>
+      <ipaddrv6>idassoc6</ipaddrv6>
+      <subnetv6>64</subnetv6>
+      <media />
+      <mediaopt />
+      <track6-interface>wan</track6-interface>
+      <track6-prefix-id>0</track6-prefix-id>
+    </lan>
+    <lo0>
+      <internal_dynamic>1</internal_dynamic>
+      <descr>Loopback</descr>
+      <enable>1</enable>
+      <if>lo0</if>
+      <ipaddr>127.0.0.1</ipaddr>
+      <ipaddrv6>::1</ipaddrv6>
+      <subnet>8</subnet>
+      <subnetv6>128</subnetv6>
+      <type>none</type>
+      <virtual>1</virtual>
+    </lo0>
+  </interfaces>
+  <OPNsense>
+    <wireguard>
+      <client version="1.0.0" persisted_at="1794712328.48" description="WireGuard peer configuration">
+        <clients>
+          <client uuid="b58239c8-a8ff-4021-8d4f-4f719c5d54c5">
+            <enabled>0</enabled>
+            <name>agenttestpeer</name>
+            <pubkey>HIgo9xNzJMWLKASShiTqIybxZ0U3wGLiUeJ1PKf8ykw=</pubkey>
+            <psk />
+            <tunneladdress>10.255.0.2/32</tunneladdress>
+            <serveraddress>127.0.0.2</serveraddress>
+            <serverport>51998</serverport>
+            <keepalive>25</keepalive>
+          </client>
+        </clients>
+      </client>
+      <general version="0.0.1" persisted_at="1794691060.79" description="WireGuard configuration">
+        <enabled>0</enabled>
+      </general>
+      <server version="1.0.1" persisted_at="1794712328.47" description="WireGuard instance configuration">
+        <servers>
+          <server uuid="fa05aaf6-049c-4904-8eb3-cb10b0eafe60">
+            <enabled>0</enabled>
+            <name>agenttest</name>
+            <instance>0</instance>
+            <pubkey>UER/R4q+gQOEmIt7Q0jAMOROCcgAHKWUWprbORBfym0=</pubkey>
+            <privkey>iNwwRiKRPDyxPSQMemb+0Tc2KkUAxEeN7AjMEnU9O0Q=</privkey>
+            <port>51999</port>
+            <mtu />
+            <dns />
+            <tunneladdress>10.255.0.1/24</tunneladdress>
+            <disableroutes>1</disableroutes>
+            <gateway />
+            <carp_depend_on />
+            <peers>b58239c8-a8ff-4021-8d4f-4f719c5d54c5</peers>
+            <debug>0</debug>
+            <endpoint />
+            <peer_dns />
+          </server>
+        </servers>
+      </server>
+    </wireguard>
+    <IPsec version="1.0.5" persisted_at="1794712319.63" description="IPsec settings">
+      <general>
+        <enabled />
+        <preferred_oldsa>0</preferred_oldsa>
+        <disablevpnrules>0</disablevpnrules>
+        <passthrough_networks />
+        <user_source />
+        <local_group />
+      </general>
+      <charon>
+        <max_ikev1_exchanges />
+        <threads>16</threads>
+        <ikesa_table_size>32</ikesa_table_size>
+        <ikesa_table_segments>4</ikesa_table_segments>
+        <init_limit_half_open>1000</init_limit_half_open>
+        <ignore_acquire_ts>1</ignore_acquire_ts>
+        <install_routes>0</install_routes>
+        <cisco_unity>0</cisco_unity>
+        <make_before_break>0</make_before_break>
+        <retransmit_tries />
+        <retransmit_timeout />
+        <retransmit_base />
+        <retransmit_jitter />
+        <retransmit_limit />
+        <reqid_base />
+        <syslog>
+          <daemon>
+            <ike_name>1</ike_name>
+            <log_level>0</log_level>
+            <app>1</app>
+            <asn>1</asn>
+            <cfg>1</cfg>
+            <chd>1</chd>
+            <dmn>1</dmn>
+            <enc>1</enc>
+            <esp>1</esp>
+            <ike>1</ike>
+            <imc>1</imc>
+            <imv>1</imv>
+            <job>1</job>
+            <knl>1</knl>
+            <lib>1</lib>
+            <mgr>1</mgr>
+            <net>1</net>
+            <pts>1</pts>
+            <tls>1</tls>
+            <tnc>1</tnc>
+          </daemon>
+        </syslog>
+        <plugins>
+          <attr>
+            <subnet />
+            <split-include />
+            <x_28674 />
+            <x_28675 />
+            <x_28672 />
+            <x_28673>0</x_28673>
+            <x_28679 />
+            <dns />
+            <nbns />
+          </attr>
+          <eap-radius>
+            <servers />
+            <accounting>0</accounting>
+            <class_group>0</class_group>
+          </eap-radius>
+          <xauth-pam>
+            <pam_service>ipsec</pam_service>
+            <session>0</session>
+            <trim_email>1</trim_email>
+          </xauth-pam>
+        </plugins>
+      </charon>
+      <keyPairs>
+        <keyPair uuid="5080a46d-8817-4f33-9112-2b97bf20dd91">
+          <name>agent-vpn-test kp</name>
+          <keyType>ecdsa</keyType>
+          <publicKey>-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkaL+yg6cUSCuU3PQR13joEU654Js
+6mrXzry38GkmV3Zs6aKJI+l4unxEYIeZBfYnOf76A1qhXEUeimPMDgEWgg==
+-----END PUBLIC KEY-----
+</publicKey>
+          <privateKey>-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgVRgHz/jHjwufdZOl
+I8ktkA+481slIvgHxtgrKaT7nNChRANCAASRov7KDpxRIK5Tc9BHXeOgRTrngmzq
+atfOvLfwaSZXdmzpookj6Xi6fERgh5kF9ic5/voDWqFcRR6KY8wOARaC
+-----END PRIVATE KEY-----
+</privateKey>
+          <keySize>256</keySize>
+          <keyFingerprint>8d:78:d4:b2:82:03:0b:f0:f2:28:61:c8:4b:cc:da:35:ff:b5:94:51</keyFingerprint>
+        </keyPair>
+      </keyPairs>
+      <preSharedKeys>
+        <preSharedKey uuid="e7965d92-50f4-4f79-8cd0-34ae360267f2">
+          <ident>agent-vpn-test</ident>
+          <remote_ident>agent-remote</remote_ident>
+          <keyType>PSK</keyType>
+          <Key>agent-secret-1234</Key>
+          <description>agent-vpn-test psk</description>
+        </preSharedKey>
+      </preSharedKeys>
+    </IPsec>
+    <Swanctl version="1.0.0" persisted_at="1794712311.65" description="IPsec connections">
+      <Connections>
+        <Connection uuid="da84a43f-7b94-4ce0-b6e4-6048a5d4dd55">
+          <enabled>0</enabled>
+          <proposals>default</proposals>
+          <unique>no</unique>
+          <aggressive>0</aggressive>
+          <version>2</version>
+          <mobike>1</mobike>
+          <local_addrs>127.0.0.1</local_addrs>
+          <local_port />
+          <remote_addrs>127.0.0.2</remote_addrs>
+          <remote_port />
+          <encap>0</encap>
+          <reauth_time />
+          <rekey_time />
+          <over_time />
+          <dpd_delay />
+          <dpd_timeout />
+          <pools />
+          <send_certreq>1</send_certreq>
+          <send_cert />
+          <keyingtries />
+          <description>agent-vpn-test conn</description>
+        </Connection>
+      </Connections>
+      <locals>
+        <local uuid="96c6134b-8a4f-4529-a966-a3233bd9a7a6">
+          <enabled>1</enabled>
+          <connection>da84a43f-7b94-4ce0-b6e4-6048a5d4dd55</connection>
+          <round>0</round>
+          <auth>psk</auth>
+          <id>agent-local</id>
+          <eap_id />
+          <certs />
+          <pubkeys />
+          <description>agent-vpn-test local</description>
+        </local>
+      </locals>
+      <remotes>
+        <remote uuid="4395a2c6-71fe-4377-8129-e37402641dc1">
+          <enabled>1</enabled>
+          <connection>da84a43f-7b94-4ce0-b6e4-6048a5d4dd55</connection>
+          <round>0</round>
+          <auth>psk</auth>
+          <id>agent-remote</id>
+          <eap_id />
+          <groups />
+          <certs />
+          <cacerts />
+          <pubkeys />
+          <description>agent-vpn-test remote</description>
+        </remote>
+      </remotes>
+      <children>
+        <child uuid="c749cfa9-8ada-4a7b-a721-bf5139d8b7ca">
+          <enabled>1</enabled>
+          <connection>da84a43f-7b94-4ce0-b6e4-6048a5d4dd55</connection>
+          <reqid />
+          <esp_proposals>default</esp_proposals>
+          <sha256_96>0</sha256_96>
+          <start_action>start</start_action>
+          <close_action>none</close_action>
+          <dpd_action>clear</dpd_action>
+          <mode>tunnel</mode>
+          <policies>1</policies>
+          <local_ts>10.252.0.0/24</local_ts>
+          <remote_ts>10.253.0.0/24</remote_ts>
+          <rekey_time>3600</rekey_time>
+          <description>agent-vpn-test child</description>
+        </child>
+      </children>
+      <Pools>
+        <Pool uuid="357f2074-f875-4c16-a9dd-aa79da4a317c">
+          <enabled>0</enabled>
+          <name>agent-vpn-test-pool</name>
+          <addrs>10.251.0.0/24</addrs>
+          <dns>10.251.0.1</dns>
+        </Pool>
+      </Pools>
+      <VTIs>
+        <VTI uuid="327a1919-890b-4d6f-9173-a8b2c7332b23">
+          <enabled>0</enabled>
+          <reqid>901</reqid>
+          <local>127.0.0.1</local>
+          <remote>127.0.0.2</remote>
+          <tunnel_local>10.254.0.1</tunnel_local>
+          <tunnel_remote>10.254.0.2</tunnel_remote>
+          <tunnel_local2 />
+          <tunnel_remote2 />
+          <skip_fw>0</skip_fw>
+          <description>agent-vpn-test vti</description>
+        </VTI>
+      </VTIs>
+      <SPDs>
+        <SPD uuid="b9c1336c-8293-4ee1-a95b-752118faec44">
+          <enabled>0</enabled>
+          <protocol>esp</protocol>
+          <reqid>901</reqid>
+          <connection_child />
+          <source>10.252.0.0/24</source>
+          <destination />
+          <description>agent-vpn-test spd</description>
+        </SPD>
+      </SPDs>
+    </Swanctl>
+    <OpenVPN version="1.0.1" persisted_at="1794712299.24" description="OpenVPN">
+      <Overwrites>
+        <Overwrite uuid="465432a2-5e48-499b-9753-d7154ce0de3c">
+          <enabled>0</enabled>
+          <servers />
+          <common_name>agent-vpn-test</common_name>
+          <block>0</block>
+          <push_reset>0</push_reset>
+          <tunnel_network>10.250.0.8/30</tunnel_network>
+          <tunnel_networkv6 />
+          <local_networks />
+          <remote_networks />
+          <route_gateway />
+          <redirect_gateway />
+          <register_dns>0</register_dns>
+          <dns_domain />
+          <dns_domain_search />
+          <dns_servers />
+          <ntp_servers />
+          <wins_servers />
+          <description>agent-vpn-test cso</description>
+        </Overwrite>
+      </Overwrites>
+      <Instances>
+        <Instance uuid="e63d8e7a-4061-4eea-9bcb-83fa5b2591b5">
+          <vpnid>1</vpnid>
+          <enabled>0</enabled>
+          <dev_type>tun</dev_type>
+          <verb>3</verb>
+          <proto>udp</proto>
+          <port>11940</port>
+          <port-share />
+          <local>127.0.0.1</local>
+          <topology>subnet</topology>
+          <remote />
+          <role>server</role>
+          <server>10.250.0.0/24</server>
+          <server_ipv6 />
+          <nopool>0</nopool>
+          <bridge_gateway />
+          <bridge_pool />
+          <route />
+          <push_route />
+          <push_excluded_routes />
+          <cert>6af922e480c0f</cert>
+          <crl />
+          <ca />
+          <cert_depth />
+          <remote_cert_tls>0</remote_cert_tls>
+          <verify_client_cert>require</verify_client_cert>
+          <use_ocsp>0</use_ocsp>
+          <auth />
+          <data-ciphers>AES-256-GCM</data-ciphers>
+          <data-ciphers-fallback />
+          <tls_key>2a3cc240-7b12-405b-b208-0278f9521ba9</tls_key>
+          <authmode>Local Database</authmode>
+          <local_group />
+          <various_flags>client-to-client,duplicate-cn</various_flags>
+          <various_push_flags />
+          <push_inactive />
+          <username_as_common_name>0</username_as_common_name>
+          <strictusercn>0</strictusercn>
+          <username />
+          <password />
+          <maxclients />
+          <keepalive_interval />
+          <keepalive_timeout />
+          <reneg-sec />
+          <auth-gen-token />
+          <auth-gen-token-renewal />
+          <auth-gen-token-secret />
+          <provision_exclusive>0</provision_exclusive>
+          <redirect_gateway />
+          <route_metric />
+          <register_dns>0</register_dns>
+          <dns_domain />
+          <dns_domain_search />
+          <dns_servers>10.250.0.1,10.250.0.2</dns_servers>
+          <ntp_servers />
+          <tun_mtu />
+          <fragment />
+          <mssfix>0</mssfix>
+          <carp_depend_on />
+          <description>agent-vpn-test server</description>
+          <compress_migrate>0</compress_migrate>
+          <ifconfig-pool-persist>0</ifconfig-pool-persist>
+          <http-proxy />
+          <verify-x509-name />
+        </Instance>
+        <Instance uuid="714304c7-c0b7-4f14-820d-13d98574a3d7">
+          <vpnid>2</vpnid>
+          <enabled>0</enabled>
+          <dev_type>tun</dev_type>
+          <verb>3</verb>
+          <proto>udp</proto>
+          <port />
+          <port-share />
+          <local />
+          <topology>subnet</topology>
+          <remote>127.0.0.2:11941</remote>
+          <role>client</role>
+          <server />
+          <server_ipv6 />
+          <nopool>0</nopool>
+          <bridge_gateway />
+          <bridge_pool />
+          <route />
+          <push_route />
+          <push_excluded_routes />
+          <cert />
+          <crl />
+          <ca>6af922d9c3e85</ca>
+          <cert_depth />
+          <remote_cert_tls>0</remote_cert_tls>
+          <verify_client_cert>none</verify_client_cert>
+          <use_ocsp>0</use_ocsp>
+          <auth />
+          <data-ciphers />
+          <data-ciphers-fallback />
+          <tls_key />
+          <authmode />
+          <local_group />
+          <various_flags />
+          <various_push_flags />
+          <push_inactive />
+          <username_as_common_name>0</username_as_common_name>
+          <strictusercn>0</strictusercn>
+          <username />
+          <password />
+          <maxclients />
+          <keepalive_interval />
+          <keepalive_timeout />
+          <reneg-sec />
+          <auth-gen-token />
+          <auth-gen-token-renewal />
+          <auth-gen-token-secret />
+          <provision_exclusive>0</provision_exclusive>
+          <redirect_gateway />
+          <route_metric />
+          <register_dns>0</register_dns>
+          <dns_domain />
+          <dns_domain_search />
+          <dns_servers />
+          <ntp_servers />
+          <tun_mtu />
+          <fragment />
+          <mssfix>0</mssfix>
+          <carp_depend_on />
+          <description>agent-vpn-test client</description>
+          <compress_migrate>0</compress_migrate>
+          <ifconfig-pool-persist>0</ifconfig-pool-persist>
+          <http-proxy />
+          <verify-x509-name />
+        </Instance>
+      </Instances>
+      <StaticKeys>
+        <StaticKey uuid="2a3cc240-7b12-405b-b208-0278f9521ba9">
+          <mode>crypt</mode>
+          <key>#
+# 2048 bit OpenVPN static key
+#
+-----BEGIN OpenVPN Static key V1-----
+ff0048fb29663c6b91c1509b46e2041c
+5c180ff0308cf53b241ba55b8f44d7f2
+a98973404913c407a61d57393d3e2aeb
+e3f3e8c1149a3470204b5a9ca49afd4e
+394bdd7ff939dc958fa6d980f5832e78
+258b28881fdd5f0e52d2a9ab6bf04dcf
+25aa1d49de6fc72eb50ef86665d10b77
+65d66b69b239e49efa97d02164c6d2db
+9dc400cb9f5f6d80396cc9a29faf5fac
+d1dc8958fdfebb6278eee5b9615a635a
+d3d0a81d7f6d1c82a70a12646b95e459
+67b5542fccee09293b01f3b3aed184bd
+a99eb48c65e4da9e78990f0f59a12039
+8c676403801189ae590da1e07798f047
+cd1c99389e4dedfd7b5ea16c21bbdb24
+c47222ece2c53b604a840c9f908e2696
+-----END OpenVPN Static key V1-----</key>
+          <description>agent-vpn-test key</description>
+        </StaticKey>
+      </StaticKeys>
+    </OpenVPN>
+    </OPNsense>
+  <openvpn />
+  <virtualip version="1.0.1" persisted_at="1794691061.55" description="Virtual IP configuration" />
+  <cert uuid="411a9547-97e5-46a9-b531-400a89f67048">
+    <refid>6af8cfffcdd90</refid>
+    <descr>Web GUI TLS certificate</descr>
+    <caref />
+    <crt>LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUhFakNDQlBxZ0F3SUJBZ0lVSkZ2R1ZkVGcxVFBEK3daeWdFR3JYYTROUjBrd0RRWUpLb1pJaHZjTkFRRUwKQlFBd2dZWXhHakFZQmdOVkJBTU1FVTlRVG5ObGJuTmxMbWx1ZEdWeWJtRnNNUXN3Q1FZRFZRUUdFd0pPVERFVgpNQk1HQTFVRUNBd01XblZwWkMxSWIyeHNZVzVrTVJVd0V3WURWUVFIREF4TmFXUmtaV3hvWVhKdWFYTXhMVEFyCkJnTlZCQW9NSkU5UVRuTmxibk5sSUhObGJHWXRjMmxuYm1Wa0lIZGxZaUJqWlhKMGFXWnBZMkYwWlRBZUZ3MHkKTmpFeE1UUXlNVEUzTlRKYUZ3MHlOekV5TVRZeU1URTNOVEphTUlHR01Sb3dHQVlEVlFRRERCRlBVRTV6Wlc1egpaUzVwYm5SbGNtNWhiREVMTUFrR0ExVUVCaE1DVGt3eEZUQVRCZ05WQkFnTURGcDFhV1F0U0c5c2JHRnVaREVWCk1CTUdBMVVFQnd3TVRXbGtaR1ZzYUdGeWJtbHpNUzB3S3dZRFZRUUtEQ1JQVUU1elpXNXpaU0J6Wld4bUxYTnAKWjI1bFpDQjNaV0lnWTJWeWRHbG1hV05oZEdVd2dnSWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUNEd0F3Z2dJSwpBb0lDQVFDallPOERXS2dYWmxMYTdXTFEwYjF4Y2NhUFlYQmlqRlkyRTFiOHBualE3K2pTNS9QTDlKMlFaek5zCkhhRVMvWGRNaWpON01WQnJGSkZ3WU1pQm9BbUlRTmtQSEM2MkxBamtrSk16dUtRZ0Y4OGhnYzNLZnB1UnZXeVgKWFl3NWk2TUZwMWVRRG81NEc2VlNFRm5sUmFqSlBWU0VOL0E2T3I5RjNlNzhxMXIwKzAxYVd6SXREYWJPeG9UQQpxMFlhamJPL1ZVREdURk9PaWxSYVk1N0RqSzZEMnQrWkFuallGMDZrNVpDRW9JSWN2VEtHZ3ZwRzB0Uno1REdMCld2UFJvWTZ6R2RnUndXMGRqenRjNlZCbUlpTDB6NCs4Q0padmRSaWg0REdPaWNLcERjTUVBNnE4MUlrZU5iR0kKakxwT1NPWEFFRXd3a0xmdkw2L1E5NXlMOFdaUmJNdDRhTHY0Y3l5SzlNM0lkbVFDZ0J5aDhrNVVjcmVoT0RQVgpINDJZTXg1TlFtQlRjeTBWOTBRQXVneHRWUTlhV091b1JtZ2E4RS9ibDZNZ1h0bnIwVVg4Q1ZkSnZBNUVhdStYClJuMkx6TUlTNjZQcGlpeDZMZGNiK1g3OVdNT0llRThVdVNZbWlhSWkzYjJvVG16bGV3YUtFMjlmaTc0aWphZTcKM0I2NEVvdjh3Q2x0UUVvMWwyRXkrUTdIZ2NUdGw2Y01BVTJTVGtLb1h0SThyNTRYNktrWFgxWTFYQVJhUmtXZQpOcW1MQTdEUzdic0dsVFhmL3o0SnZhdVlEV1NnNE10K05iTmp4bkIxdmhFTG4vc1NLN0R0cTJ6eTZOTkd2aVIwCmxkaDJyM0x1VVBYVEdOY05uYXNGZHZ4K3Q2K0JHMDZHOFRHY3JZekRJRlAxYldZdmVRSURBUUFCbzRJQmREQ0MKQVhBd0NRWURWUjBUQkFJd0FEQVJCZ2xnaGtnQmh2aENBUUVFQkFNQ0JrQXdOQVlKWUlaSUFZYjRRZ0VOQkNjVwpKVTlRVG5ObGJuTmxJRWRsYm1WeVlYUmxaQ0JUWlhKMlpYSWdRMlZ5ZEdsbWFXTmhkR1V3SFFZRFZSME9CQllFCkZOV2lwemo4d3d0SmNVeWFEZEUvdlVkS2VaS3ZNSUd3QmdOVkhTTUVnYWd3Z2FXaGdZeWtnWWt3Z1lZeEdqQVkKQmdOVkJBTU1FVTlRVG5ObGJuTmxMbWx1ZEdWeWJtRnNNUXN3Q1FZRFZRUUdFd0pPVERFVk1CTUdBMVVFQ0F3TQpXblZwWkMxSWIyeHNZVzVrTVJVd0V3WURWUVFIREF4TmFXUmtaV3hvWVhKdWFYTXhMVEFyQmdOVkJBb01KRTlRClRuTmxibk5sSUhObGJHWXRjMmxuYm1Wa0lIZGxZaUJqWlhKMGFXWnBZMkYwWllJVUpGdkdWZFRnMVRQRCt3WnkKZ0VHclhhNE5SMGt3SFFZRFZSMGxCQll3RkFZSUt3WUJCUVVIQXdFR0NDc0dBUVVGQ0FJQ01Bc0dBMVVkRHdRRQpBd0lGb0RBY0JnTlZIUkVFRlRBVGdoRlBVRTV6Wlc1elpTNXBiblJsY201aGJEQU5CZ2txaGtpRzl3MEJBUXNGCkFBT0NBZ0VBUC9kaWFzb2FiVU54aGpydWZNbUh6QkVUTDhjaDFFT3dhazBGak41Vm84V1c3SWpTQzFtNUlXa1EKajVhVC91ZDRDVFZUVm9HamNpVG9jcGtranBsaDZtdGxrQ1ZnR0RuUGwvVnVmT0xmdVk0WGMyOXdkempQQWRtSwpOblhZcG5GQ3FGRGpQOXZDeHp6K2ptN3VMM2EwTmg1TkhTdWV2REl5b21Jbk9Mdi95UlcwRGViSEoyUVQrbDQ4CkdHVFlYY1RKV2p6L2VHaHFnV0JwUFdBZHROcnpDbVJtZ2dpLzYydVhSZE5BWXJDRnFBWjc3d0xtTmh0MXorYTYKQitFVkxlbXYxeXJ1dGJ2Y2ExMUdVYVN3Ym5ZcDBIWGRRaDZueTY2R0JWa3gyUU1QdnB2OWhKMkNBOWlHVjg5NwozSjVkMkFYbVA4SXkzYUpockZkV216NmYwUSt0YTJuUC94WVVjZ2RTT0RuVHNmUlhxenM0R043WUdSbnBRVkNBClcyMFZEU3ozbWJVQlBqeW1kcFRXb0JyeUdNRkR6MWRSUkN4ZnpXZEVDdXBJR01NM3VSS0xmSS9KZ3pJbHNsZHIKckpMZUlDVm9Gcjh2ZFRjNDN5RjdBTkJRTlBqRUdYc3VNS3pCV29nMmEyVVdvU1A0RWJ5T1NIczhqSWhaNUMvdgoveVJyN2V1SnVuQTdCK1Q4cEFVVzVOQ1dwN1FRTVFncGxVQnVpU2dYYUxPbEtrN0RwV2s0ZXliUWg2V3FpK2hNCmt0S0JZWlhieUhGTDd3R1E3SWNmS2pYWkUrUTZERld4R2tCbEhWbFpVZGc3Yy96ZHJudkRnNUE4OGUwanVuNkUKQzlYK0VBZUJJN2xWQktQeUJBQS9GbERuVU5DVUtBTjBDcVh6TUxSNVpsZVRMU2k5YVhJPQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==</crt>
+    <csr />
+    <prv>cmVkYWN0ZWQ=</prv>
+  </cert>
+  <ca uuid="34c16658-58c7-4bbb-8c45-f4052c13f867">
+    <refid>6af922d9c3e85</refid>
+    <descr>agent-vpn-test ca</descr>
+    <crt>LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURhekNDQWxPZ0F3SUJBZ0lCQURBTkJna3Foa2lHOXcwQkFRc0ZBREFwTVFzd0NRWURWUVFHRXdKT1RERWEKTUJnR0ExVUVBd3dSWVdkbGJuUXRkbkJ1TFhSbGMzUXRZMkV3SGhjTk1qWXhNVEUxTURNeE1USXhXaGNOTWprdwpNakUzTURNeE1USXhXakFwTVFzd0NRWURWUVFHRXdKT1RERWFNQmdHQTFVRUF3d1JZV2RsYm5RdGRuQnVMWFJsCmMzUXRZMkV3Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLQW9JQkFRRGJnUTc0RktnanhmaUEKZFhKS3lDMisydzZRUFFUZzBoZjJwVHA3N2k5cTlVTk5Td0ZtWTMrR3ZyUlhLUmU5YWFVM05ZMkR1TjNwRjhFOQpobG5JekMvK2tYZmFaTGZmUXZhZmNrZ3Uyb0x5TEsvNy94TDlGMWpuUTdTRXcrWEVaUUM0d0d2VDhnMStZUkU5Clp4SnpwVWF5VGtuUVR6SnJXSi93c3k0alEwdFRpekxiakpKSVp6TDhEYWE4RnNIcXJLMlJPRDh6U0dkSm9PWDIKTWFLYVpBZGxOVWpFMUZwQXBlY092T0tmQ1U3ZlRqRG1yUkRUUG0vOTEwU0h4cVFCckVzV0dTSG13amR5QTB5WQp5SXU5MWorRGEydW94Z2cvR01BOWlDRng0VUFMT2lQT3BocWttbTVCdStsamxBSkUrOHdBckNzbjZsWmc0bDd6CjIrSDVuZll0QWdNQkFBR2pnWjB3Z1pvd053WUpZSVpJQVliNFFnRU5CQ29XS0U5UVRuTmxibk5sSUVkbGJtVnkKWVhSbFpDQkRaWEowYVdacFkyRjBaU0JCZFhSb2IzSnBkSGt3SFFZRFZSME9CQllFRkpERXpYRmhBZklMdGMrUQpEcTd2SGZKVVdDc3hNQjhHQTFVZEl3UVlNQmFBRkpERXpYRmhBZklMdGMrUURxN3ZIZkpVV0NzeE1BOEdBMVVkCkV3RUIvd1FGTUFNQkFmOHdEZ1lEVlIwUEFRSC9CQVFEQWdHR01BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRRFkKdmpxeTA0YXhzTXpFb0xReHptVzN1NWlYL2ZGTFlQZVd2dSt6WUZONldVbkpxQ3BCd21hNS9FSlBDdUNRT1ZmcwplZFQ1aUpjeEVrNVVWczY3cnpGZm5DNlMvcmpBS0t3VGVHZ1d5ekd3aE1yUXRNOVBlekhGdkNXcUlyem0yWWhZCnQ1MStMaWgxYnpaWXlZZ0FFOEZkRnZGaDhST1dybTJ5V0VEZDN0dlpYdCsyZ3ZMK3RvbHhsdXIxRGtaV3Bld3MKekdRb3dDdzErMUdNQzZzV2ROdm11QlVEczFwRGdFMFNOUnJlSmJENHRlSVFLdHF0V3Fxc2hQZjJvc3hqdVNpNQpPdGNtNndtTFYzaDlqdVJad1hGbHI4d29FcVJnMWlQSTFBUnNIRHlSVXY4dVd6ZFhMWlpYZ21WN3NpbkRhMXllClA1ZXNtSjRxbVJ1aUJaYklncXpVCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K</crt>
+    <prv>cmVkYWN0ZWQ=</prv>
+    <serial>1</serial>
+    <caref />
+  </ca>
+  <cert uuid="e15fd24d-cf3a-4925-9f81-deba40a4c462">
+    <refid>6af922e480c0f</refid>
+    <descr>agent-vpn-test cert</descr>
+    <caref>6af922d9c3e85</caref>
+    <crt>LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUR3RENDQXFpZ0F3SUJBZ0lCQVRBTkJna3Foa2lHOXcwQkFRc0ZBREFwTVFzd0NRWURWUVFHRXdKT1RERWEKTUJnR0ExVUVBd3dSWVdkbGJuUXRkbkJ1TFhSbGMzUXRZMkV3SGhjTk1qWXhNVEUxTURNeE1UTXlXaGNOTWpjeApNakUzTURNeE1UTXlXakFtTVFzd0NRWURWUVFHRXdKT1RERVhNQlVHQTFVRUF3d09ZV2RsYm5RdGRuQnVMWFJsCmMzUXdnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCRHdBd2dnRUtBb0lCQVFES05XOEpHY0dNdlNEOG9oSXIKVUhleU5oS1VzTm1wRTNxSWhnSUl3ME41SThXSVgrSlMxZnhmdW03eVZkZDI0bUZKZWJOdmhUSU9kVDVSUGtKdgorYkEzcWZqcjdjdkQrMTVDVmxVVE5ndXZtSDJvb3N3RGJCRXNZYlVZbFhZM3BzYUFIcEJJNmo4Q3dUY1c2emgyCkV5bFFnYjVQNnFqOUpyVFdIRmw5OUxwejJsR09XdDcwOHNTWXgrMXBNdjNOeWpGM2Q2enlxYmMyeDNpMXpvVlMKZlQ0eGo3RUkxVUVZdWsyOXQ1VG5SWlFRUXdkTG0zdDQvcVNNWmRhdkkyK2w2elo3eVVGV3duRzZSZWYzbXRiMwplUW5CZzVORHRIS0Izb0xqV0FZTkFLTTNUM1hUVGZhbW03WHZ1VkhJQXR6R2FvZ3BFejg2L1lqZ0hBRDlSZEljCmx6ZVRBZ01CQUFHamdmVXdnZkl3Q1FZRFZSMFRCQUl3QURBUkJnbGdoa2dCaHZoQ0FRRUVCQU1DQmtBd05BWUoKWUlaSUFZYjRRZ0VOQkNjV0pVOVFUbk5sYm5ObElFZGxibVZ5WVhSbFpDQlRaWEoyWlhJZ1EyVnlkR2xtYVdOaApkR1V3SFFZRFZSME9CQllFRkxkV3lOM3FQTDVVQU1vVjFEZWoxQmlOTnluM01GRUdBMVVkSXdSS01FaUFGSkRFCnpYRmhBZklMdGMrUURxN3ZIZkpVV0NzeG9TMmtLekFwTVFzd0NRWURWUVFHRXdKT1RERWFNQmdHQTFVRUF3d1IKWVdkbGJuUXRkbkJ1TFhSbGMzUXRZMkdDQVFBd0hRWURWUjBsQkJZd0ZBWUlLd1lCQlFVSEF3RUdDQ3NHQVFVRgpDQUlDTUFzR0ExVWREd1FFQXdJRm9EQU5CZ2txaGtpRzl3MEJBUXNGQUFPQ0FRRUFYQWRNTDJrK0J2SSt5UGRzCkY0WjhnalFRRjZHM3A1Ym9jZGs0SWpIVk9uWU1xQ3ZYWTk4ZENFTlplQjJDbWFmYTZWa0RCbi82eXJmVkZST1kKeGFaR2Q3dE9rb3dodHB2cmduSUk5M1pkN0VrODU3ZjBEako5OUxtb1Zta09iOHhyTXE4T2R6ZEJKMGlhaGxXSwp0RnNYNElWbFk5QXZtMlBzdHdvRStvWGh5YTJ5YXBXcUNYKzdmY3pURlZOT3JUU3RZZnN2TjMxNU9CVFFyUGhDCjBPVW94OGpEUjJ1VXZ3SVF4b0pUQU5vd2RYd3dvSllRWEx5TGJXaEozU2RmeG93WHJJWGpKbTFFbGlTNVFtSXEKMTI1bjdoYVRqNDlsSURicEFTczZ0RHNCWSt0eVltUmRKdFNSZHlPeENlUFBMRDlJbVRlN3R3d1YxZEQ5czFBTQpZVmkxS2c9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==</crt>
+    <csr />
+    <prv>cmVkYWN0ZWQ=</prv>
+  </cert>
+</opnsense>

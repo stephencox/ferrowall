@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "timestamp": "2026-11-14T00:00:00",
+      "src_ip": "192.0.2.10",
+      "dest_ip": "192.0.2.1",
+      "alert": "ET TEST",
+      "alert_action": "allowed"
+    }
+  ],
+  "total_rows": 1,
+  "rowCount": 1,
+  "total": 1
+}

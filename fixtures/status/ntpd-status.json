@@ -1,0 +1,20 @@
+{
+  "rows": [
+    {
+      "server": "0.pool.ntp.org",
+      "refid": "192.0.2.123",
+      "stratum": "2",
+      "type": "u",
+      "when": "12",
+      "poll": "64",
+      "reach": "377",
+      "delay": "1.2",
+      "offset": "0.4",
+      "jitter": "0.1",
+      "status": "*"
+    }
+  ],
+  "rowCount": 1,
+  "total": 1,
+  "current": 1
+}

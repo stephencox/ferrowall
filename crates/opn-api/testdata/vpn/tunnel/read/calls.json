@@ -1,0 +1,18 @@
+[["POST","/api/ipsec/tunnel/search_phase1",{"current":1,"rowCount":7,"sort":{},"searchPhrase":""}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{},"searchPhrase":"","ikeid":1}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{},"searchPhrase":"","ikeid":"2"}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{},"searchPhrase":"","ikeid":"3"}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{},"searchPhrase":"","ikeid":"__not_found__"}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{}],
+ ["GET","/api/ipsec/tunnel/search_phase1"],
+ ["POST","/api/ipsec/tunnel/search_phase1",{"current":1,"rowCount":2,"sort":{"description":"desc"},"searchPhrase":""}],
+ ["POST","/api/ipsec/tunnel/search_phase1",{"current":2,"rowCount":2,"sort":{"id":"desc"},"searchPhrase":""}],
+ ["POST","/api/ipsec/tunnel/search_phase1",{"current":1,"rowCount":-1,"sort":{"remote_gateway":"asc"},"searchPhrase":"ipv6"}],
+ ["POST","/api/ipsec/tunnel/search_phase1",{"current":1,"rowCount":7,"sort":{},"searchPhrase":"mutual psk"}],
+ ["POST","/api/ipsec/tunnel/search_phase1",{"current":1,"rowCount":7,"sort":{"mobile":"desc"},"searchPhrase":"1"}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{"proposal":"asc"},"searchPhrase":"esp"}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{"mode":"desc"},"searchPhrase":""}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{},"searchPhrase":"","ikeid":"1abc"}],
+ ["POST","/api/ipsec/tunnel/search_phase2",{"current":1,"rowCount":7,"sort":{},"searchPhrase":"","ikeid":""}],
+ ["POST","/api/ipsec/legacy_subsystem/status",{}]
+]

@@ -1,0 +1,1 @@
+{"total":1,"rowCount":1,"current":1,"rows":[{"id":3,"seqid":2,"enabled":"1","protocol":"IPv6","iketype":"auto","interface":"opt9","remote_gateway":"2001:db8::7","mobile":false,"mode":"","proposal":"Camellia + AESXCBC","authentication":"Mutual RSA","description":"agent-w1-test-v6","type":"IPv6 auto"}]}

@@ -1,0 +1,148 @@
+United Arab Emirates:AE
+Afghanistan:AF
+Albania:AL
+Armenia:AM
+Angola:AO
+Argentina:AR
+Austria:AT
+Australia:AU
+Azerbaijan:AZ
+Bosnia & Herzegovina:BA
+Barbados:BB
+Bangladesh:BD
+Belgium:BE
+Burkina Faso:BF
+Bulgaria:BG
+Bahrain:BH
+Brazil:BR
+Bahamas:BS
+Brunei:BN
+Belarus:BY
+Botswana:BW
+Burundi:BI
+Canada:CA
+Congo (Dem. Rep.):CD
+Congo (Rep.):CG
+Switzerland:CH
+Côte d'Ivoire:CI
+Chile:CL
+Cameroon:CM
+China:CN
+Costa Rica:CR
+Colombia:CO
+Cyprus:CY
+Czech Republic:CZ
+Germany:DE
+Denmark:DK
+Dominican Republic:DO
+Algeria:DZ
+Ecuador:EC
+Estonia:EE
+Egypt:EG
+Spain:ES
+Ethiopia:ET
+Faroe Islands:FO
+Finland:FI
+Fiji:FJ
+France:FR
+Britain (UK):GB
+Georgia:GE
+Guernsey:GG
+Ghana:GH
+Greenland:GL
+Greece:GR
+Guatemala:GT
+Guyana:GY
+Hong Kong:HK
+Honduras:HN
+Croatia:HR
+Hungary:HU
+Indonesia:ID
+Ireland:IE
+Israel:IL
+Isle of Man:IM
+India:IN
+Iraq:IQ
+Iran:IR
+Iceland:IS
+Italy:IT
+Jersey:JE
+Jamaica:JM
+Jordan:JO
+Japan:JP
+Kenya:KE
+Kyrgyzstan:KG
+Cambodia:KH
+Korea (South):KR
+Kuwait:KW
+Kazakhstan:KZ
+Laos:LA
+Lebanon:LB
+St Lucia:LC
+Sri Lanka:LK
+Lesotho:LS
+Lithuania:LT
+Luxembourg:LU
+Latvia:LV
+Morocco:MA
+Moldova:MD
+Montenegro:ME
+Madagascar:MG
+Mali:ML
+Myanmar (Burma):MM
+Mongolia:MN
+Macau:MO
+North Macedonia:MK
+Malta:MT
+Mauritius:MU
+Maldives:MV
+Malawi:MW
+Mexico:MX
+Malaysia:MY
+Mozambique:MZ
+Namibia:NA
+Nigeria:NG
+Nicaragua:NI
+Netherlands:NL
+Norway:NO
+Nepal:NP
+New Zealand:NZ
+Oman:OM
+Panama:PA
+Peru:PE
+French Polynesia:PF
+Philippines:PH
+Pakistan:PK
+Poland:PL
+Portugal:PT
+Paraguay:PY
+Qatar:QA
+Réunion:RE
+Romania:RO
+Serbia:RS
+Rwanda:RW
+Russia:RU
+Saudi Arabia:SA
+Sweden:SE
+Singapore:SG
+Slovenia:SI
+Slovakia:SK
+Senegal:SN
+El Salvador:SV
+Sudan:SD
+Thailand:TH
+Tunisia:TN
+Turkey:TR
+Trinidad & Tobago:TT
+Taiwan:TW
+Tanzania:TZ
+Ukraine:UA
+Uganda:UG
+United States:US
+Uruguay:UY
+Uzbekistan:UZ
+St Vincent:VC
+Venezuela:VE
+Vietnam:VN
+South Africa:ZA
+

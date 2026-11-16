@@ -1,0 +1,17 @@
+/* NAT pages (nat_rule.volt) */
+.fw-netsel select { max-width: 260px; }
+.fw-netsel input { flex: 1; min-width: 160px; }
+.fw-tree { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.fw-row-disabled td:not(.actions):not(.pick) { opacity: 0.5; }
+.fw-catfilter { display: inline-flex; align-items: center; gap: 6px; min-width: 220px; }
+.fw-catfilter .chips { min-width: 200px; }
+.fw-catdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 5px; vertical-align: middle; }
+.fw-nowrap { white-space: nowrap; }
+/* Legacy outbound NAT (firewall_nat_out.php) and the migration assistant */
+.fw-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 24px; }
+.fw-mode { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.fw-mode input { margin-top: 4px; }
+.fw-migration-text { white-space: pre-wrap; font-family: var(--mono, monospace); font-size: 13px; padding: 14px 18px; margin: 0; color: var(--ink); }
+.fw-migration-steps { margin: 0 18px 16px 40px; display: grid; gap: 10px; }
+.fw-migration-steps li { display: list-item; }
+.fw-migration-steps li svg { vertical-align: -2px; }

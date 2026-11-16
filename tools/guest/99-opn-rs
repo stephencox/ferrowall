@@ -1,0 +1,13 @@
+#!/bin/sh
+# Boot hook for the opnsense-rs test VM (QEMU user networking, Rust API on 443).
+B=/usr/local/opn-rs
+route -n get default >/dev/null 2>&1 || route add default 10.0.2.2
+if ! grep -q PerSourcePenalties /usr/local/etc/ssh/sshd_config 2>/dev/null; then
+  cat $B/sshd-extra.conf >> /usr/local/etc/ssh/sshd_config
+  [ -f /var/run/sshd.pid ] && kill -HUP "$(cat /var/run/sshd.pid)"
+fi
+ln -sf $B/restart-opn.sh /tmp/restart-opn.sh
+ln -sf $B/guest-configd.py /tmp/guest-configd.py
+ln -sf $B/Cron.xml /tmp/Cron.xml
+daemon -p /var/run/memlog.pid $B/memlog.sh </dev/null >/dev/null 2>&1
+sh $B/restart-opn.sh </dev/null

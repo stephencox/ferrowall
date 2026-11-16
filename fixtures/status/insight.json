@@ -1,0 +1,4 @@
+{
+  "interfaces": ["lan", "wan"],
+  "protocols": ["tcp", "udp"]
+}

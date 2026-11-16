@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "zoneid": "0",
+      "userName": "ada",
+      "ipAddress": "192.0.2.10",
+      "macAddress": "aa:bb:cc:dd:ee:ff"
+    }
+  ],
+  "rowCount": 1,
+  "total": 1,
+  "current": 1
+}

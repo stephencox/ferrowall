@@ -1,0 +1,1 @@
+{"pool":{"enabled":"0","name":"agent-vpn-test-pool","addrs":"10.251.0.0\/24","dns":{"10.251.0.1":{"value":"10.251.0.1","selected":1}}}}

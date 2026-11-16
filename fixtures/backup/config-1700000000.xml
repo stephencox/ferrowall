@@ -1,0 +1,11 @@
+<opnsense>
+  <revision>
+    <time>1700000000</time>
+    <description>lab snapshot</description>
+    <username>root</username>
+  </revision>
+  <system>
+    <hostname>backup-host</hostname>
+    <marker>keep-me</marker>
+  </system>
+</opnsense>

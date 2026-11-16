@@ -1,0 +1,17 @@
+{
+  "metadata": {
+    "labels": {
+      "1": { "rid": "web", "descr": "https" }
+    }
+  },
+  "details": [
+    {
+      "rule": "1",
+      "src_addr": "192.0.2.10",
+      "dst_addr": "192.0.2.20",
+      "gw_addr": "",
+      "bytes": 100,
+      "proto": "tcp"
+    }
+  ]
+}

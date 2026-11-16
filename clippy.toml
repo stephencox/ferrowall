@@ -1,0 +1,6 @@
+# With serde_json's preserve_order, Map::remove is swap_remove: it moves the
+# last key into the removed slot. PHP arrays keep their order on unset().
+disallowed-methods = [
+    { path = "serde_json::Map::remove", reason = "use shift_remove: keeps key order like PHP's unset()" },
+    { path = "serde_json::Map::remove_entry", reason = "use shift_remove_entry: keeps key order like PHP's unset()" },
+]

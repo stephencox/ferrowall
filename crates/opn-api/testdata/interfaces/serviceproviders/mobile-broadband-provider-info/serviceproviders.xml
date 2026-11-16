@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<!-- extract of the 26.7 guest serviceproviders.xml (countries ao, nz) -->
+<!DOCTYPE serviceproviders SYSTEM "serviceproviders.2.dtd">
+<serviceproviders format="2.0">
+<country code="ao">
+	<provider>
+		<name>Movinet</name>
+		<cdma>
+			<username>uname</username>
+		</cdma>
+	</provider>
+	<provider>
+		<name>Unitel</name>
+		<gsm>
+			<network-id mcc="631" mnc="02"/>
+			<apn value="internet.unitel.co.ao" >
+				<plan type="postpaid"/>
+				<usage type="internet"/>
+			</apn>
+		</gsm>
+	</provider>
+</country>
+<country code="nz">
+	<provider>
+		<name>Telecom New Zealand</name>
+		<gsm>
+			<network-id mcc="530" mnc="00"/>
+			<network-id mcc="530" mnc="05"/>
+			<apn value="wap.telecom.co.nz">
+				<plan type="postpaid"/>
+				<usage type="wap"/>
+				<name>XT mobile (WAP)</name>
+			</apn>
+			<apn value="internet.telecom.co.nz">
+				<plan type="postpaid"/>
+				<usage type="internet"/>
+				<name>XT mobile (Internet with Firewall)</name>
+				<dns>202.27.156.72</dns>
+				<dns>202.27.158.40</dns>
+			</apn>
+			<apn value="direct.telecom.co.nz">
+				<plan type="postpaid"/>
+				<usage type="internet"/>
+				<name>XT mobile (Direct Internet)</name>
+				<dns>202.27.156.72</dns>
+				<dns>202.27.158.40</dns>
+			</apn>
+			<apn value="oa.telecom.co.nz">
+				<plan type="postpaid"/>
+				<usage type="internet"/>
+				<name>XT mobile (One Office/Remote Office)</name>
+			</apn>
+		</gsm>
+	</provider>
+	<provider>
+		<name>Vodafone</name>
+		<gsm>
+			<network-id mcc="530" mnc="01"/>
+			<apn value="live.vodafone.com">
+				<plan type="postpaid"/>
+				<usage type="internet"/>
+				<name>WAP</name>
+				<dns>202.73.206.16</dns>
+				<dns>202.73.198.16</dns>
+			</apn>
+			<apn value="www.vodafone.net.nz">
+				<plan type="postpaid"/>
+				<usage type="internet"/>
+				<name>Contract / Prepaid (Restricted)</name>
+			</apn>
+			<apn value="internet">
+				<plan type="postpaid"/>
+				<usage type="internet"/>
+				<name>Unrestricted (public)</name>
+				<dns>202.73.206.16</dns>
+				<dns>202.73.198.16</dns>
+			</apn>
+		</gsm>
+	</provider>
+	<provider>
+		<name>2-Degrees</name>
+		<gsm>
+			<network-id mcc="530" mnc="24"/>
+			<apn value="mms">
+				<plan type="postpaid"/>
+				<usage type="mms"/>
+				<name>MMS</name>
+			</apn>
+			<apn value="internet">
+				<plan type="prepaid"/>
+				<usage type="internet"/>
+				<name>Broadband</name>
+				<dns>118.148.1.10</dns>
+				<dns>118.148.1.20</dns>
+			</apn>
+		</gsm>
+	</provider>
+	<provider>
+		<name>TelstraClear</name>
+		<gsm>
+			<apn value="www.telstraclear.net.nz">
+				<plan type="prepaid"/>
+				<usage type="internet"/>
+				<name>Broadband</name>
+			</apn>
+		</gsm>
+	</provider>
+	<provider>
+		<name>Orcon</name>
+		<gsm>
+			<apn value="www.orcon.net.nz">
+				<plan type="prepaid"/>
+				<usage type="internet"/>
+				<name>Broadband</name>
+			</apn>
+		</gsm>
+	</provider>
+</country>
+</serviceproviders>

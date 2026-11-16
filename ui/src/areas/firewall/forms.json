@@ -1,0 +1,2237 @@
+{
+ "Firewall/categoryEdit": [
+  {
+   "id": "category.color",
+   "label": "Color",
+   "type": "color",
+   "style": "color-picker",
+   "help": "pick a color to use.",
+   "grid_view": {
+    "formatter": "color",
+    "width": "100"
+   }
+  },
+  {
+   "id": "category.name",
+   "label": "Name",
+   "type": "text",
+   "help": "Enter a name for this category."
+  },
+  {
+   "id": "category.auto",
+   "label": "Automatic",
+   "type": "checkbox",
+   "help": "Automatically added, will be removed when unused",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "width": "100"
+   }
+  }
+ ],
+ "Firewall/dialogDNatRule": [
+  {
+   "type": "header",
+   "label": "Organization"
+  },
+  {
+   "id": "rule.disabled",
+   "label": "Disabled",
+   "type": "checkbox",
+   "help": "Disable this rule so it will not be used.",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "rowtoggle",
+    "sequence": "5",
+    "width": "50",
+    "align": "center"
+   }
+  },
+  {
+   "id": "rule.sort_order",
+   "label": "Sort order",
+   "type": "ignore",
+   "grid_view": {
+    "sequence": "10",
+    "visible": "false",
+    "order": "asc"
+   }
+  },
+  {
+   "id": "rule.sequence",
+   "label": "Sequence",
+   "type": "text",
+   "help": "Rules are evaluated in sequence order.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.category",
+   "label": "Categories",
+   "type": "select_multiple",
+   "help": "Assign categories for rule organization.",
+   "grid_view": {
+    "formatter": "category",
+    "sequence": "1",
+    "width": "80"
+   }
+  },
+  {
+   "id": "rule.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "Enter a description to identify this rule.",
+   "grid_view": {
+    "sequence": "110",
+    "min-width": "100"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Interface"
+  },
+  {
+   "id": "rule.interface",
+   "label": "Interface",
+   "type": "select_multiple",
+   "hint": "any",
+   "help": "Choose the interface(s) on which the traffic originates.",
+   "grid_view": {
+    "formatter": "interfaces",
+    "sequence": "25"
+   }
+  },
+  {
+   "id": "rule.ipprotocol",
+   "label": "Version",
+   "type": "dropdown",
+   "help": "Select IPv4, IPv6 or both.",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "30"
+   }
+  },
+  {
+   "id": "rule.protocol",
+   "label": "Protocol",
+   "type": "dropdown",
+   "help": "Select the protocol this rule should match.",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "35"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Source (advanced)",
+   "collapse": "true"
+  },
+  {
+   "id": "rule.source.not",
+   "label": "Invert Source",
+   "type": "checkbox",
+   "help": "Match everything except the specified source.",
+   "grid_view": {
+    "ignore": "true",
+    "column-id": "source.not"
+   }
+  },
+  {
+   "id": "rule.source.network",
+   "label": "Source Address",
+   "type": "text",
+   "style": "net_selector",
+   "help": "Specify the source network or alias to match.",
+   "grid_view": {
+    "label": "Source",
+    "formatter": "alias",
+    "sequence": "50",
+    "min-width": "100",
+    "column-id": "source.network"
+   }
+  },
+  {
+   "id": "rule.source.port",
+   "label": "Source Port",
+   "type": "text",
+   "style": "port_selector",
+   "help": "Source port or port range.",
+   "grid_view": {
+    "label": "Port",
+    "sequence": "60",
+    "formatter": "alias",
+    "min-width": "60",
+    "column-id": "source.port"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Destination"
+  },
+  {
+   "id": "rule.destination.not",
+   "label": "Invert Destination",
+   "type": "checkbox",
+   "help": "Match everything except the specified destination.",
+   "grid_view": {
+    "ignore": "true",
+    "column-id": "destination.not"
+   }
+  },
+  {
+   "id": "rule.destination.network",
+   "label": "Destination Address",
+   "type": "text",
+   "style": "net_selector",
+   "help": "Destination address or alias to match.",
+   "grid_view": {
+    "label": "Destination",
+    "formatter": "alias",
+    "sequence": "70",
+    "min-width": "100",
+    "column-id": "destination.network"
+   }
+  },
+  {
+   "id": "rule.destination.port",
+   "label": "Destination Port",
+   "type": "text",
+   "style": "port_selector",
+   "help": "Destination port or port range.",
+   "grid_view": {
+    "label": "Port",
+    "sequence": "80",
+    "formatter": "alias",
+    "min-width": "60",
+    "column-id": "destination.port"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Translation"
+  },
+  {
+   "id": "rule.target",
+   "label": "Redirect Target IP",
+   "type": "text",
+   "style": "net_selector",
+   "help": "The internal IP address to forward traffic to.",
+   "grid_view": {
+    "formatter": "alias",
+    "sequence": "90",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.local-port",
+   "label": "Redirect Target Port",
+   "type": "text",
+   "style": "port_selector",
+   "help": "The port on the internal host to forward traffic to. For port ranges, enter the first target port; the remaining ports are calculated automatically. Use \"any\" to preserve the given destination port or port range.",
+   "grid_view": {
+    "formatter": "alias",
+    "sequence": "95",
+    "min-width": "60"
+   }
+  },
+  {
+   "id": "rule.poolopts",
+   "label": "Pool Options",
+   "type": "dropdown",
+   "help": "Choose how traffic is distributed when multiple target IPs are used.",
+   "advanced": "true",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Options"
+  },
+  {
+   "id": "rule.nordr",
+   "label": "No RDR (NOT)",
+   "type": "checkbox",
+   "help": "Enabling this option will disable redirection for traffic matching this rule.",
+   "advanced": "true",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "sequence": "6",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.log",
+   "label": "Log",
+   "type": "checkbox",
+   "help": "Log packets matching this rule.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.nosync",
+   "label": "No XMLRPC Sync",
+   "type": "checkbox",
+   "help": "Exclude this rule from synchronizing to HA peers.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.natreflection",
+   "label": "NAT Reflection",
+   "type": "dropdown",
+   "help": "Control NAT reflection for this rule.",
+   "advanced": "true",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.tag",
+   "label": "Set Tag",
+   "type": "text",
+   "help": "Assign a tag to packets matching this rule.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.tagged",
+   "label": "Match Tag",
+   "type": "text",
+   "help": "Only match packets that have this tag.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.pass",
+   "label": "Firewall rule",
+   "type": "dropdown",
+   "help": "By default, firewall rules need to be created manually, which is also the advised option. Alternatively you can use Pass, which passes traffic on the nat rule (not visible in the rules tab) or register automatic interface rules which can be overruled via rules with a higher priority. Please keep in mind the destination for the rule should match the target defined in this NAT rule.",
+   "grid_view": {
+    "visible": "false"
+   }
+  }
+ ],
+ "Firewall/dialogFilterRule": [
+  {
+   "type": "header",
+   "label": "Organisation"
+  },
+  {
+   "id": "rule.enabled",
+   "label": "Enabled",
+   "type": "checkbox",
+   "help": "Enable this rule",
+   "grid_view": {
+    "width": "50",
+    "type": "boolean",
+    "formatter": "rowtoggle",
+    "sequence": "5",
+    "align": "center",
+    "selectable": "false"
+   }
+  },
+  {
+   "id": "rule.sort_order",
+   "label": "Sort order",
+   "type": "info",
+   "help": "The order in which rules are being processed.",
+   "advanced": "true",
+   "grid_view": {
+    "sequence": "10",
+    "visible": "false",
+    "order": "asc"
+   }
+  },
+  {
+   "id": "rule.sequence",
+   "label": "Sequence",
+   "type": "text",
+   "help": "The order in which rules are being processed. Please note that this is not a unique identifier, the system will automatically recalculate the ruleset when rule positions are changed with the available \"Move rule before this rule\" button.",
+   "advanced": "true",
+   "grid_view": {
+    "sequence": "15",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.categories",
+   "label": "Categories",
+   "type": "select_multiple",
+   "help": "For grouping purposes you may select multiple groups here to organize items.",
+   "grid_view": {
+    "formatter": "category",
+    "sequence": "1",
+    "width": "65",
+    "selectable": "false"
+   }
+  },
+  {
+   "id": "rule.nosync",
+   "label": "No XMLRPC Sync",
+   "type": "checkbox",
+   "help": "Exclude this item from the HA synchronization process. An already existing item with the same UUID on the synchronization target will not be altered or deleted as long as this is active.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "rule.description",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed).",
+   "grid_view": {
+    "sequence": "110",
+    "min-width": "100"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Interface"
+  },
+  {
+   "id": "rule.interfacenot",
+   "label": "Invert Interface",
+   "type": "checkbox",
+   "help": "Use all but selected interfaces",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.interface",
+   "label": "Interface",
+   "type": "select_multiple",
+   "hint": "any",
+   "grid_view": {
+    "formatter": "interfaces",
+    "sequence": "25"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Filter"
+  },
+  {
+   "id": "rule.quick",
+   "label": "Quick",
+   "type": "checkbox",
+   "help": "If a packet matches a rule specifying quick, then that rule is considered the last matching rule and the specified action is taken.\n            When a rule does not have quick enabled, the last matching rule wins.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.action",
+   "label": "Action",
+   "type": "dropdown",
+   "help": "Choose what to do with packets that match the criteria specified below.\n            Hint: the difference between block and reject is that with reject, a packet (TCP RST or ICMP port unreachable for UDP) is returned to the sender, whereas with block the packet is dropped silently. In either case, the original packet is discarded.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.allowopts",
+   "label": "Allow options",
+   "type": "checkbox",
+   "help": "This allows packets with IP options to pass. Otherwise they are blocked by default.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "rule.direction",
+   "label": "Direction",
+   "type": "dropdown",
+   "help": "Direction of the traffic. The default policy is to filter inbound traffic, which sets the policy to the interface originally receiving the traffic.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.ipprotocol",
+   "label": "Version",
+   "type": "dropdown",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "35",
+    "width": "80"
+   }
+  },
+  {
+   "id": "rule.protocol",
+   "label": "Protocol",
+   "type": "dropdown",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "40",
+    "width": "80"
+   }
+  },
+  {
+   "id": "rule.icmptype",
+   "label": "ICMP type",
+   "type": "select_multiple",
+   "hint": "Any",
+   "style": "selectpicker rule_protocol protocol_icmp",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.icmp6type",
+   "label": "ICMPv6 type",
+   "type": "select_multiple",
+   "hint": "Any",
+   "style": "selectpicker rule_protocol protocol_ipv6-icmp",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.source_not",
+   "label": "Invert Source",
+   "type": "checkbox",
+   "help": "Use this option to invert the sense of the match.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.source_net",
+   "label": "Source",
+   "type": "text",
+   "style": "net_selector net_selector_multi",
+   "grid_view": {
+    "formatter": "alias",
+    "sequence": "50",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.source_port",
+   "label": "Source Port",
+   "type": "text",
+   "help": "Source port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+   "style": "port_selector",
+   "grid_view": {
+    "label": "Port",
+    "sequence": "60",
+    "formatter": "alias",
+    "min-width": "60"
+   }
+  },
+  {
+   "id": "rule.destination_not",
+   "label": "Invert Destination",
+   "type": "checkbox",
+   "help": "Use this option to invert the sense of the match.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.destination_net",
+   "label": "Destination",
+   "type": "text",
+   "style": "net_selector net_selector_multi",
+   "grid_view": {
+    "formatter": "alias",
+    "sequence": "70",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.destination_port",
+   "label": "Destination Port",
+   "type": "text",
+   "help": "Destination port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+   "style": "port_selector",
+   "grid_view": {
+    "label": "Port",
+    "sequence": "80",
+    "formatter": "alias",
+    "min-width": "60"
+   }
+  },
+  {
+   "id": "rule.log",
+   "label": "Log",
+   "type": "checkbox",
+   "help": "Log packets that are handled by this rule",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.tcpflags1",
+   "label": "TCP flags",
+   "type": "select_multiple",
+   "help": "Use this to choose TCP flags that must be set this rule to match.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.tcpflags2",
+   "label": "TCP flags [out of]",
+   "type": "select_multiple",
+   "help": "Use this to choose TCP flags that must be cleared for this rule to match.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.tcpflags_any",
+   "label": "TCP flags any",
+   "type": "checkbox",
+   "help": "Use this to choose TCP flags that must be cleared for this rule to match.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.sched",
+   "label": "Schedule",
+   "type": "dropdown",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false",
+    "formatter": "sched"
+   }
+  },
+  {
+   "id": "rule.divert-to",
+   "label": "Divert-to",
+   "type": "dropdown",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   },
+   "help": "Send packets matching this rule to the service specified, when the service is not running, packets will be dropped"
+  },
+  {
+   "type": "header",
+   "label": "Stateful firewall",
+   "advanced": "true"
+  },
+  {
+   "type": "subheader",
+   "label": "State options",
+   "advanced": "true"
+  },
+  {
+   "id": "rule.statetype",
+   "label": "State type",
+   "type": "dropdown",
+   "help": "State tracking mechanism to use, default is full stateful tracking, sloppy ignores sequence numbers, use none for stateless rules.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.state-policy",
+   "label": "State policy",
+   "type": "dropdown",
+   "help": "Choose how states created by this rule are treated, default (as defined in advanced),\n            floating in which case states are valid on all interfaces or interface bound.\n            Interface bound states are more secure, floating more flexible",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.nopfsync",
+   "label": "NO pfsync",
+   "type": "checkbox",
+   "help": "This prevents states created by this rule to be synced with pfsync.",
+   "advanced": "true",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "visible": "false"
+   }
+  },
+  {
+   "type": "subheader",
+   "label": "State timeouts",
+   "advanced": "true"
+  },
+  {
+   "id": "rule.statetimeout",
+   "label": "TCP established",
+   "type": "text",
+   "help": "The state timeout in seconds of fully established TCP.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.udp-first",
+   "label": "UDP first",
+   "type": "text",
+   "help": "The state timeout in seconds after the first UDP packet.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.udp-single",
+   "label": "UDP single",
+   "type": "text",
+   "help": "The state timeout in seconds if both hosts have sent UDP packets.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.udp-multiple",
+   "label": "UDP multiple",
+   "type": "text",
+   "help": "The state timeout in seconds if the source host sends more than one UDP packet but the destination host has never sent one back.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.adaptivestart",
+   "label": "Adaptive Timeouts [start]",
+   "type": "text",
+   "help": "When the number of state entries exceeds this value, adaptive scaling begins. All timeout values are scaled linearly with factor (adaptive.end - number of states) / (adaptive.end - adaptive.start).",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.adaptiveend",
+   "label": "Adaptive Timeouts [end]",
+   "type": "text",
+   "help": "When reaching this number of state entries, all timeout values become zero, effectively purging all state entries immediately. This value is used to define the scale factor, it should not actually be reached (set a lower state limit).",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "type": "subheader",
+   "label": "State limits",
+   "advanced": "true"
+  },
+  {
+   "id": "rule.max",
+   "label": "Max states",
+   "type": "text",
+   "help": "Limits the number of concurrent states the rule may create.\n            When this limit is reached, further packets that would create state are dropped until existing states time out.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.max-src-nodes",
+   "label": "Max source nodes",
+   "type": "text",
+   "help": "Limits the maximum number of source addresses which can simultaneously have state table entries.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.max-src-states",
+   "label": "Max source states",
+   "type": "text",
+   "help": "Limits the maximum number of simultaneous state entries that a single source address can create with this rule.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.max-src-conn",
+   "label": "Max source connections",
+   "type": "text",
+   "help": "Limit the maximum number of simultaneous TCP connections which have completed the 3-way handshake that a single host can make.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.max-src-conn-rate",
+   "label": "Max new connections [c]",
+   "type": "text",
+   "help": "Maximum new connections per host, measured over time.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.max-src-conn-rates",
+   "label": "Max new connections [s]",
+   "type": "text",
+   "help": "Time interval (seconds) to measure the number of connections",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.overload",
+   "label": "Overload table",
+   "type": "dropdown",
+   "help": "Overload table used when max new connections per time interval has been reached.\n            The default virusprot table comes with a default block rule in floating rules,\n            alternatively specify your own table here",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Traffic shaping",
+   "advanced": "true"
+  },
+  {
+   "id": "rule.shaper1",
+   "label": "Traffic shaper",
+   "type": "dropdown",
+   "help": "Shape packets using the selected pipe or queue in the rule direction.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.shaper2",
+   "label": "Traffic shaper [reverse]",
+   "type": "dropdown",
+   "help": "Shape packets using the selected pipe or queue in the reverse rule direction.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Source Routing"
+  },
+  {
+   "id": "rule.gateway",
+   "label": "Gateway",
+   "type": "dropdown",
+   "help": "Leave as 'default' to use the system routing table. Or choose a gateway to utilize policy based routing.",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "100"
+   }
+  },
+  {
+   "id": "rule.disablereplyto",
+   "label": "Disable reply-to",
+   "type": "checkbox",
+   "style": "disable_replyto",
+   "help": "Explicit disable reply-to for this rule",
+   "advanced": "true",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.replyto",
+   "label": "Reply-to",
+   "type": "dropdown",
+   "style": "enable_replyto selectpicker",
+   "help": "Determines how packets route back in the opposite direction (replies), when set to default, packets on WAN type interfaces reply to their connected gateway on the interface (unless globally disabled). A specific gateway may be chosen as well here. This setting is only relevant in the context of a state, for stateless rules there is no defined opposite direction.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false",
+    "formatter": "default"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Priority",
+   "advanced": "true"
+  },
+  {
+   "id": "rule.prio",
+   "label": "Match priority",
+   "type": "dropdown",
+   "help": "Only match packets which have the given queueing priority assigned.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.set-prio",
+   "label": "Set priority",
+   "type": "dropdown",
+   "help": "Packets matching this rule will be assigned a specific queueing priority. If the\n            packet is transmitted on a vlan(4) interface, the queueing priority\n            will be written as the priority code point in the 802.1Q VLAN\n            header",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.set-prio-low",
+   "label": "Set priority [low-delay]",
+   "type": "dropdown",
+   "help": "Used in combination with set priority, packets which have a TOS of lowdelay and TCP ACKs with no\n            data payload will be assigned this priority when offered.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.tos",
+   "label": "Match TOS / DSCP",
+   "type": "dropdown",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Internal tagging",
+   "advanced": "true"
+  },
+  {
+   "id": "rule.tag",
+   "label": "Set local tag",
+   "type": "text",
+   "help": "Packets matching this rule will be tagged with the specified string.\n            The tag acts as an internal marker that can be used to identify these packets later on.\n            This can be used, for example, to provide trust between interfaces and to determine if packets have\n            been processed by translation rules.  Tags are \"sticky\", meaning that the packet will be tagged even\n            if the rule is not the last matching rule.  Further matching rules can replace the tag with a\n            new one but will not remove a previously applied tag.  A packet is only ever assigned one tag at a time.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.tagged",
+   "label": "Match local tag",
+   "type": "text",
+   "help": "Used to specify that packets must already be tagged with the given tag in order to match the rule.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.statistics",
+   "label": "Statistics",
+   "type": "ignore",
+   "grid_view": {
+    "formatter": "statistics",
+    "sequence": "115"
+   }
+  },
+  {
+   "id": "rule.icons",
+   "label": "Icons",
+   "type": "ignore",
+   "grid_view": {
+    "width": "120",
+    "formatter": "ruleIcons",
+    "sequence": "15"
+   }
+  }
+ ],
+ "Firewall/dialogNptRule": [
+  {
+   "type": "header",
+   "label": "Organization"
+  },
+  {
+   "id": "rule.enabled",
+   "label": "Enabled",
+   "type": "checkbox",
+   "help": "Enable this rule",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "rowtoggle",
+    "sequence": "5",
+    "width": "50",
+    "align": "center"
+   }
+  },
+  {
+   "id": "rule.sort_order",
+   "label": "Sort order",
+   "type": "ignore",
+   "grid_view": {
+    "sequence": "10",
+    "visible": "false",
+    "order": "asc"
+   }
+  },
+  {
+   "id": "rule.sequence",
+   "label": "Sequence",
+   "type": "text",
+   "help": "Sequence",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.categories",
+   "label": "Categories",
+   "type": "select_multiple",
+   "help": "For grouping purposes you may select multiple groups here to organize items.",
+   "grid_view": {
+    "formatter": "category",
+    "sequence": "1",
+    "width": "80"
+   }
+  },
+  {
+   "id": "rule.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description",
+   "grid_view": {
+    "sequence": "110",
+    "min-width": "100"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Interface"
+  },
+  {
+   "id": "rule.interface",
+   "label": "Interface",
+   "type": "dropdown",
+   "help": "Choose which interface this rule applies to.",
+   "grid_view": {
+    "sequence": "30"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Mapping"
+  },
+  {
+   "id": "rule.source_net",
+   "label": "Internal IPv6 Prefix",
+   "help": "Enter the internal IPv6 prefix (source) for this network prefix translation.",
+   "type": "text",
+   "grid_view": {
+    "sequence": "40",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.destination_net",
+   "label": "External IPv6 Prefix",
+   "type": "text",
+   "help": "Enter the external IPv6 prefix (target) for this network prefix translation. Leave empty to auto-detect the prefix address using the specified tracking interface instead. The prefix size specified for the internal prefix will also be applied to the external prefix.",
+   "grid_view": {
+    "sequence": "50",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.trackif",
+   "label": "Associated interface",
+   "type": "dropdown",
+   "help": "Use prefix defined on the selected interface instead of the interface this rule applies to when target prefix is not provided.",
+   "grid_view": {
+    "sequence": "60"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Options"
+  },
+  {
+   "id": "rule.log",
+   "label": "Log",
+   "type": "checkbox",
+   "help": "Log packets that are handled by this rule",
+   "grid_view": {
+    "ignore": "true"
+   }
+  }
+ ],
+ "Firewall/dialogOneToOneRule": [
+  {
+   "type": "header",
+   "label": "Organization"
+  },
+  {
+   "id": "rule.enabled",
+   "label": "Enabled",
+   "type": "checkbox",
+   "help": "Enable this rule",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "rowtoggle",
+    "sequence": "5",
+    "width": "50",
+    "align": "center"
+   }
+  },
+  {
+   "id": "rule.sort_order",
+   "label": "Sort order",
+   "type": "ignore",
+   "grid_view": {
+    "sequence": "10",
+    "visible": "false",
+    "order": "asc"
+   }
+  },
+  {
+   "id": "rule.sequence",
+   "label": "Sequence",
+   "type": "text",
+   "help": "Sequence",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.categories",
+   "label": "Categories",
+   "type": "select_multiple",
+   "help": "For grouping purposes you may select multiple groups here to organize items.",
+   "grid_view": {
+    "formatter": "category",
+    "sequence": "1",
+    "width": "80"
+   }
+  },
+  {
+   "id": "rule.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description",
+   "grid_view": {
+    "sequence": "110",
+    "min-width": "100"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Interface"
+  },
+  {
+   "id": "rule.interface",
+   "label": "Interface",
+   "type": "dropdown",
+   "help": "Choose which interface this rule applies to. Hint: in most cases, you'll want to use WAN here",
+   "grid_view": {
+    "sequence": "25"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Mapping"
+  },
+  {
+   "id": "rule.type",
+   "label": "Type",
+   "type": "dropdown",
+   "help": "Select BINAT (default) or NAT here, when nets are equally sized binat is usually the best option.Using NAT we can also map unequal sized networks. A BINAT rule specifies a bidirectional mapping between an external and internal network and can be used from both ends, nat only applies in one direction.",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "30"
+   }
+  },
+  {
+   "id": "rule.external",
+   "label": "External network",
+   "type": "text",
+   "help": "Enter the external subnet's starting address for the 1:1 mapping or network. This is the address or network the traffic will translate to/from.",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "40",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.source_not",
+   "label": "Invert Source",
+   "type": "checkbox",
+   "advanced": "true",
+   "help": "Use this option to invert the sense of the match.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.source_net",
+   "label": "Source",
+   "type": "text",
+   "style": "net_selector",
+   "help": "Enter the internal subnet for the 1:1 mapping.",
+   "grid_view": {
+    "formatter": "alias",
+    "sequence": "50",
+    "min-width": "100"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Destination"
+  },
+  {
+   "id": "rule.destination_not",
+   "label": "Invert Destination",
+   "type": "checkbox",
+   "advanced": "true",
+   "help": "Use this option to invert the sense of the match.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.destination_net",
+   "label": "Destination",
+   "type": "text",
+   "style": "net_selector",
+   "help": "The 1:1 mapping will only be used for connections to or from the specified destination. Hint: this is usually 'any'.",
+   "grid_view": {
+    "formatter": "alias",
+    "sequence": "70",
+    "min-width": "100"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Options"
+  },
+  {
+   "id": "rule.log",
+   "label": "Log",
+   "type": "checkbox",
+   "help": "Log packets that are handled by this rule",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.natreflection",
+   "label": "NAT reflection",
+   "type": "dropdown",
+   "grid_view": {
+    "visible": "false"
+   }
+  }
+ ],
+ "Firewall/dialogSNatMode": [
+  {
+   "id": "filter.general.snat_mode",
+   "label": "Mode",
+   "type": "dropdown",
+   "help": "Choose how source NAT rules are handled. Automatic mode generates rules for you, hybrid mode combines manual and automatic rules, manual mode only uses configured rules, and disabled mode turns source NAT off."
+  }
+ ],
+ "Firewall/dialogSNatRule": [
+  {
+   "type": "header",
+   "label": "Organization"
+  },
+  {
+   "id": "rule.enabled",
+   "label": "Enable",
+   "type": "checkbox",
+   "help": "Enable this rule",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "rowtoggle",
+    "sequence": "5",
+    "width": "50",
+    "align": "center"
+   }
+  },
+  {
+   "id": "rule.sort_order",
+   "label": "Sort order",
+   "type": "ignore",
+   "grid_view": {
+    "sequence": "10",
+    "visible": "false",
+    "order": "asc"
+   }
+  },
+  {
+   "id": "rule.sequence",
+   "label": "Sequence",
+   "type": "text",
+   "help": "Rules are evaluated in sequence order.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.categories",
+   "label": "Categories",
+   "type": "select_multiple",
+   "help": "For grouping purposes you may select multiple groups here to organize items.",
+   "grid_view": {
+    "formatter": "category",
+    "sequence": "1",
+    "width": "80"
+   }
+  },
+  {
+   "id": "rule.nosync",
+   "label": "No XMLRPC Sync",
+   "type": "checkbox",
+   "help": "Exclude this item from the HA synchronization process. An already existing item with the same UUID on the synchronization target will not be altered or deleted as long as this is active.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "rule.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Enter a description to identify this rule.",
+   "grid_view": {
+    "sequence": "110",
+    "min-width": "100"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Interface"
+  },
+  {
+   "id": "rule.interface",
+   "label": "Interface",
+   "type": "dropdown",
+   "help": "Select the interface on which outbound traffic originates.",
+   "grid_view": {
+    "formatter": "interfaces",
+    "sequence": "25"
+   }
+  },
+  {
+   "id": "rule.ipprotocol",
+   "label": "Version",
+   "type": "dropdown",
+   "help": "Select IPv4, IPv6 or both.",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "30"
+   }
+  },
+  {
+   "id": "rule.protocol",
+   "label": "Protocol",
+   "type": "dropdown",
+   "help": "Select the protocol this rule should match.",
+   "grid_view": {
+    "formatter": "any",
+    "sequence": "35"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Source"
+  },
+  {
+   "id": "rule.source_not",
+   "label": "Invert Source",
+   "type": "checkbox",
+   "help": "Use this option to invert the sense of the match.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.source_net",
+   "label": "Source Address",
+   "type": "text",
+   "style": "net_selector",
+   "help": "Source network or alias to match.",
+   "grid_view": {
+    "label": "Source",
+    "formatter": "alias",
+    "sequence": "50",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.source_port",
+   "label": "Source port",
+   "type": "text",
+   "style": "port_selector",
+   "help": "Source port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+   "advanced": "true",
+   "grid_view": {
+    "label": "Port",
+    "sequence": "60",
+    "formatter": "alias",
+    "min-width": "60"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Destination (advanced)",
+   "collapse": "true"
+  },
+  {
+   "id": "rule.destination_not",
+   "label": "Invert Destination",
+   "type": "checkbox",
+   "help": "Use this option to invert the sense of the match.",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.destination_net",
+   "label": "Destination Address",
+   "type": "text",
+   "style": "net_selector",
+   "help": "Destination network or alias to match.",
+   "grid_view": {
+    "label": "Destination",
+    "formatter": "alias",
+    "sequence": "70",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.destination_port",
+   "label": "Destination port",
+   "type": "text",
+   "style": "port_selector",
+   "help": "Destination port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+   "grid_view": {
+    "label": "Port",
+    "formatter": "alias",
+    "sequence": "80",
+    "min-width": "60"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Translation"
+  },
+  {
+   "id": "rule.target",
+   "label": "Translate Source IP",
+   "type": "text",
+   "style": "net_selector",
+   "help": "Packets matching this rule will be mapped to the IP address given here. Leave empty to use the selected interface address automatically.",
+   "grid_view": {
+    "formatter": "alias",
+    "sequence": "90",
+    "min-width": "100"
+   }
+  },
+  {
+   "id": "rule.target_port",
+   "label": "Translate Source Port",
+   "type": "text",
+   "style": "port_selector",
+   "help": "Source port number or well known name (imap, imaps, http, https, ...)",
+   "grid_view": {
+    "formatter": "alias",
+    "sequence": "95",
+    "min-width": "60"
+   }
+  },
+  {
+   "id": "rule.staticnatport",
+   "label": "Static-port",
+   "type": "checkbox",
+   "help": "prevents the firewall from modifying the source port on TCP and UDP packets",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Options"
+  },
+  {
+   "id": "rule.nonat",
+   "label": "Do not NAT",
+   "type": "checkbox",
+   "help": "Enabling this option will disable NAT for traffic matching this rule and stop processing Outbound NAT rules.",
+   "advanced": "true",
+   "grid_view": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "sequence": "6",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.log",
+   "label": "Log",
+   "type": "checkbox",
+   "help": "Log packets that are handled by this rule",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.tag",
+   "label": "Set local tag",
+   "type": "text",
+   "help": "You can mark a packet matching this rule and use this mark to match on other NAT/filter rules.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false",
+    "sortable": "false"
+   }
+  },
+  {
+   "id": "rule.tagged",
+   "label": "Match local tag",
+   "type": "text",
+   "help": "Used to specify that packets must already be tagged with the given tag in order to match the rule.",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false",
+    "sortable": "false"
+   }
+  }
+ ],
+ "Firewall/geoIPSettings": [
+  {
+   "id": "alias.geoip.timestamp",
+   "label": "Last updated",
+   "type": "info",
+   "help": "Last updated timestamp. This is the time the vendor created the lists."
+  },
+  {
+   "id": "alias.geoip.address_count",
+   "label": "Total number of ranges",
+   "type": "info",
+   "help": "Total number of entries in downloaded set."
+  },
+  {
+   "id": "alias.geoip.url",
+   "label": "Url",
+   "type": "text",
+   "help": "Location to fetch geoip address ranges from. Refer to the OPNsense documentation for\n        further details"
+  }
+ ],
+ "Firewall/groupEdit": [
+  {
+   "id": "group.ifname",
+   "label": "Name",
+   "type": "text",
+   "help": "Only texts containing letters, digits and underscores with a maximum length of 15 characters are allowed and the name may not end with a digit.",
+   "grid_view": {
+    "formatter": "ifname"
+   }
+  },
+  {
+   "id": "group.members",
+   "label": "Members",
+   "type": "select_multiple",
+   "help": "Rules for WAN type interfaces in groups do not contain the reply-to mechanism upon which Multi-WAN typically relies."
+  },
+  {
+   "id": "group.sequence",
+   "label": "Sequence",
+   "type": "text",
+   "help": "priority sequence used in sorting the groups",
+   "grid_view": {
+    "width": "100"
+   }
+  },
+  {
+   "id": "group.nogroup",
+   "label": "(no) GUI groups",
+   "type": "checkbox",
+   "help": "Prevent grouping these members in the interfaces menu section",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "group.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed)."
+  }
+ ],
+ "TrafficShaper/dialogPipe": [
+  {
+   "id": "pipe.enabled",
+   "label": "Enabled",
+   "type": "checkbox",
+   "help": "Enable this pipe and its related queues and rules",
+   "grid_view": {
+    "width": "6em",
+    "type": "boolean",
+    "formatter": "rowtoggle"
+   }
+  },
+  {
+   "id": "pipe.bandwidth",
+   "label": "Bandwidth",
+   "type": "text",
+   "help": "Total bandwidth for this pipe"
+  },
+  {
+   "id": "pipe.bandwidthMetric",
+   "label": "Bandwidth Metric",
+   "type": "dropdown"
+  },
+  {
+   "id": "pipe.queue",
+   "label": "Queue",
+   "type": "text",
+   "help": "number of dynamic queues, leave empty for default",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.mask",
+   "label": "Mask",
+   "type": "dropdown",
+   "help": "Dynamic pipe creation by source or destination address.\n        <li>Choose destination to give every IP in destination field of rules the specified bandwidth. A pipe with 1Mbit e.g. would let 3 clients lend 1Mbit each so 3Mbit max. Normally this is used for download pipes.</li>\n        <li>Choose source to give every IP in the source field of rules the specified bandwidth. Normally this is used for upload pipes.</li>\n        <li>Leave this value empty if you want to create a pipe with a fixed bandwidth.</li>"
+  },
+  {
+   "id": "pipe.buckets",
+   "label": "Buckets",
+   "type": "text",
+   "help": "Specifies the size of the hash table used for storing the various dynamic pipes configured with the mask setting",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.scheduler",
+   "label": "Scheduler type",
+   "type": "dropdown",
+   "advanced": "true",
+   "help": "Specify the scheduling algorithm to use",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.codel_enable",
+   "label": "Enable CoDel",
+   "type": "checkbox",
+   "help": "Enable CoDel active queue management",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "pipe.codel_target",
+   "label": "(FQ-)CoDel target",
+   "type": "text",
+   "advanced": "true",
+   "help": "Minimum acceptable persistent queue delay (in ms), leave empty for default",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.codel_interval",
+   "label": "(FQ-)CoDel interval",
+   "type": "text",
+   "advanced": "true",
+   "help": "Interval before dropping packets (in ms), leave empty for default",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.codel_ecn_enable",
+   "label": "(FQ-)CoDel ECN",
+   "type": "checkbox",
+   "advanced": "true",
+   "help": "Explicit Congestion Notification",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "pipe.fqcodel_quantum",
+   "label": "FQ-CoDel quantum",
+   "type": "text",
+   "advanced": "true",
+   "help": "The number of bytes a queue can serve before being moved to the tail of old queues list (bytes), leave empty for defaults",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.fqcodel_limit",
+   "label": "FQ-CoDel limit",
+   "type": "text",
+   "advanced": "true",
+   "help": "The hard size limit of all queues managed by this instance, leave empty for defaults",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.fqcodel_flows",
+   "label": "FQ-CoDel flows",
+   "type": "text",
+   "advanced": "true",
+   "help": "The number of flow queues that are created and managed, leave empty for defaults",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.pie_enable",
+   "label": "Enable PIE",
+   "type": "checkbox",
+   "help": "Enable PIE active queue management",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "pipe.delay",
+   "label": "Delay",
+   "type": "text",
+   "advanced": "true",
+   "help": "Add delay in ms to this pipe.",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "pipe.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description to identify this pipe."
+  }
+ ],
+ "TrafficShaper/dialogQueue": [
+  {
+   "id": "queue.enabled",
+   "label": "Enabled",
+   "type": "checkbox",
+   "help": "Enable this queue and its related rules",
+   "grid_view": {
+    "width": "6em",
+    "type": "boolean",
+    "formatter": "rowtoggle"
+   }
+  },
+  {
+   "id": "queue.pipe",
+   "label": "Pipe",
+   "type": "dropdown",
+   "help": "connected pipe for this queue"
+  },
+  {
+   "id": "queue.weight",
+   "label": "Weight",
+   "type": "text",
+   "help": "Weight of this queue (1..100), used to prioritize within a pipe. (1 is low, 100 is high)"
+  },
+  {
+   "id": "queue.mask",
+   "label": "Mask",
+   "type": "dropdown",
+   "help": "Dynamic queue creation by source or destination address.\n        <li>Choose destination to evenly share every IP in destination field of rules the specified bandwidth. A pipe with 1Mbit e.g. would let 4 clients lend 250Kbit each. Normally this is used for download queues.</li>\n        <li>Choose source to evenly share every IP in the source field of rules the specified bandwidth. Normally this is used for upload queues.</li>\n        <li>Leave this value empty if you want to specify multiple queues with different weights.</li>",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "queue.buckets",
+   "label": "Buckets",
+   "type": "text",
+   "help": "Specifies the size of the hash table used for storing the various dynamic queues configured with the mask setting",
+   "advanced": "true",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "queue.codel_enable",
+   "label": "Enable CoDel",
+   "type": "checkbox",
+   "help": "Enable CoDel active queue management",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "queue.codel_target",
+   "label": "(FQ-)CoDel target",
+   "type": "text",
+   "advanced": "true",
+   "help": "Minimum acceptable persistent queue delay (in ms), leave empty for default",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "queue.codel_interval",
+   "label": "(FQ-)CoDel interval",
+   "type": "text",
+   "advanced": "true",
+   "help": "Interval before dropping packets (in ms), leave empty for default",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "queue.codel_ecn_enable",
+   "label": "(FQ-)CoDel ECN",
+   "type": "checkbox",
+   "advanced": "true",
+   "help": "Explicit Congestion Notification",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "queue.pie_enable",
+   "label": "Enable PIE",
+   "type": "checkbox",
+   "help": "Enable PIE active queue management",
+   "grid_view": {
+    "visible": "false",
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "id": "queue.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description to identify this queue."
+  }
+ ],
+ "TrafficShaper/dialogRule": [
+  {
+   "id": "rule.enabled",
+   "label": "Enabled",
+   "type": "checkbox",
+   "help": "enable this rule",
+   "grid_view": {
+    "width": "6em",
+    "type": "boolean",
+    "formatter": "rowtoggle"
+   }
+  },
+  {
+   "id": "rule.sequence",
+   "label": "Sequence",
+   "type": "text",
+   "help": "order in which the rule will be evaluated (lowest first)"
+  },
+  {
+   "id": "rule.interface",
+   "label": "Interface",
+   "type": "dropdown"
+  },
+  {
+   "id": "rule.interface2",
+   "label": "Interface 2",
+   "type": "dropdown",
+   "advanced": "true",
+   "help": "secondary interface, matches packets traveling to/from interface (1) to/from interface (2). can be combined with direction.",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.proto",
+   "label": "Protocol",
+   "type": "dropdown",
+   "help": "Select the applicable protocol"
+  },
+  {
+   "id": "rule.iplen",
+   "label": "Max Packet Length",
+   "advanced": "true",
+   "type": "text",
+   "help": "Specifies the maximum size of packets to match in bytes",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.source",
+   "label": "Source",
+   "type": "select_multiple",
+   "style": "tokenize",
+   "allownew": "true",
+   "help": "source ip or network, examples 10.0.0.0/24, 10.0.0.1"
+  },
+  {
+   "id": "rule.source_not",
+   "label": "Invert source",
+   "type": "checkbox",
+   "help": "invert source (not)",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.src_port",
+   "label": "Src-port",
+   "type": "text",
+   "help": "Source port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.destination",
+   "label": "Destination",
+   "type": "select_multiple",
+   "style": "tokenize",
+   "allownew": "true",
+   "help": "destination ip or network, examples 10.0.0.0/24, 10.0.0.1"
+  },
+  {
+   "id": "rule.destination_not",
+   "label": "Invert destination",
+   "type": "checkbox",
+   "help": "invert destination (not)",
+   "grid_view": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "rule.dst_port",
+   "label": "Dst-port",
+   "type": "text",
+   "help": "Destination port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.dscp",
+   "label": "DSCP",
+   "type": "select_multiple",
+   "advanced": "true",
+   "help": "Match against one or multiple DSCP values.",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.direction",
+   "label": "Direction",
+   "type": "dropdown",
+   "advanced": "true",
+   "help": "matches incoming or outgoing packets or both (default)",
+   "grid_view": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "rule.target",
+   "label": "Target",
+   "type": "dropdown",
+   "help": "target pipe or queue"
+  },
+  {
+   "id": "rule.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description to identify this rule."
+  }
+ ],
+ "Diagnostics/dns_diagnostics": [
+  {
+   "id": "dns.settings.hostname",
+   "label": "Hostname or IP",
+   "type": "text",
+   "help": "Hostname or address to resolve."
+  },
+  {
+   "id": "dns.settings.server",
+   "label": "Server",
+   "type": "text",
+   "help": "Optional DNS server address."
+  }
+ ],
+ "Diagnostics/netflow_capture": [
+  {
+   "id": "netflow.capture.interfaces",
+   "label": "Listening interfaces",
+   "type": "select_multiple",
+   "help": "Select all the interfaces to enable NetFlow on."
+  },
+  {
+   "id": "netflow.capture.egress_only",
+   "label": "WAN interfaces",
+   "type": "select_multiple",
+   "help": "Select interfaces used for WAN traffic to avoid counting NAT traffic twice."
+  },
+  {
+   "id": "netflow.collect.enable",
+   "label": "Capture local",
+   "type": "checkbox",
+   "help": "Collect NetFlow data on this firewall for use with Insight. Note that the local cache only holds the latest 100 MB of data."
+  },
+  {
+   "id": "netflow.capture.version",
+   "label": "Version",
+   "type": "dropdown",
+   "help": "Select NetFlow version to use."
+  },
+  {
+   "id": "netflow.capture.targets",
+   "label": "Destinations",
+   "type": "select_multiple",
+   "style": "tokenize",
+   "help": "Select destinations to send NetFlow data to (ip address:port, eg 192.168.0.1:2550).",
+   "allownew": "true"
+  },
+  {
+   "id": "netflow.activeTimeout",
+   "label": "Active Timeout",
+   "type": "text",
+   "advanced": "true",
+   "help": "Split long running flows into smaller parts."
+  },
+  {
+   "id": "netflow.inactiveTimeout",
+   "label": "Inactive Timeout",
+   "type": "text",
+   "advanced": "true",
+   "help": "Expire idle flows."
+  }
+ ],
+ "Diagnostics/packetcapture": [
+  {
+   "id": "packetcapture.settings.interface",
+   "label": "Interface",
+   "style": "interface_select selectpicker",
+   "type": "select_multiple",
+   "help": "Interfaces to capture.",
+   "width": "294px"
+  },
+  {
+   "id": "packetcapture.settings.promiscuous",
+   "label": "Promiscuous",
+   "type": "checkbox",
+   "help": "When set, the system will capture all traffic present on the interface in stead of the traffic heading to the firewall."
+  },
+  {
+   "id": "packetcapture.settings.fam",
+   "label": "Address Family",
+   "type": "dropdown",
+   "help": "Select the type of traffic to be captured, either Any, IPv4 only or IPv6 only."
+  },
+  {
+   "id": "packetcapture.settings.protocol_not",
+   "label": "Invert Protocol",
+   "type": "checkbox",
+   "help": "invert protocol (not)"
+  },
+  {
+   "id": "packetcapture.settings.protocol",
+   "label": "Protocol",
+   "type": "dropdown",
+   "help": "Select the protocol to capture, Any to omit this filter."
+  },
+  {
+   "id": "packetcapture.settings.host",
+   "label": "Host Address",
+   "type": "text",
+   "help": "This value is either the Source or Destination IP/MAC address or subnet in CIDR notation.\n         The packet capture will look for this address in either field.\n         Matching can be negated by preceding the value with \"not\".\n         Multiple IP addresses or CIDR subnets may be specified as boolean expression.\n         If you leave this field blank, all packets on the specified interface will be captured.\n\n         Example: not 10.0.0.0/24 not and not 11.0.0.1 or 00:0a:01:02:03:04"
+  },
+  {
+   "id": "packetcapture.settings.port_not",
+   "label": "Invert Port",
+   "type": "checkbox",
+   "help": "invert port (not)"
+  },
+  {
+   "id": "packetcapture.settings.port",
+   "label": "Port",
+   "type": "text",
+   "help": "The port can be either the source or destination port. The packet capture will look for this port in either field."
+  },
+  {
+   "id": "packetcapture.settings.snaplen",
+   "label": "Packet Length",
+   "type": "text",
+   "help": "The Packet length is the number of bytes of each packet that will be captured. Default value is 0, which will capture the entire frame regardless of its size."
+  },
+  {
+   "id": "packetcapture.settings.count",
+   "label": "Count",
+   "type": "text",
+   "help": "This is the number of packets the packet capture will grab. Default value is 100.\n         Enter 0 (zero) for no count limit."
+  },
+  {
+   "id": "packetcapture.settings.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description to be displayed in the \"jobs\" tab."
+  }
+ ],
+ "Diagnostics/ping": [
+  {
+   "id": "ping.settings.hostname",
+   "label": "Hostname or IP",
+   "type": "text",
+   "help": "Hostname or address to ping."
+  },
+  {
+   "id": "ping.settings.fam",
+   "label": "Address Family",
+   "type": "dropdown"
+  },
+  {
+   "id": "ping.settings.source_address",
+   "label": "Source address",
+   "type": "text",
+   "help": "Optional source address."
+  },
+  {
+   "id": "ping.settings.packetsize",
+   "label": "Packet size",
+   "type": "text",
+   "help": "Specify the number of data bytes to be sent. Keep in mind this is the payload size, an IP and ICMP header are added."
+  },
+  {
+   "id": "ping.settings.disable_frag",
+   "label": "Do not fragment",
+   "type": "checkbox",
+   "help": "Disable fragmentation.\n      Can be helpful to determine the maximum size a transport is able to send."
+  },
+  {
+   "id": "ping.settings.interval",
+   "label": "Interval (seconds)",
+   "type": "text",
+   "hint": "1",
+   "help": "Specify the number of seconds to wait between sending pings."
+  },
+  {
+   "id": "ping.settings.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description to be displayed in the \"jobs\" tab."
+  }
+ ],
+ "Diagnostics/portprobe": [
+  {
+   "id": "portprobe.settings.hostname",
+   "label": "Hostname or IP",
+   "type": "text",
+   "help": "Hostname or address to probe."
+  },
+  {
+   "id": "portprobe.settings.port",
+   "label": "Destination Port",
+   "type": "text"
+  },
+  {
+   "id": "portprobe.settings.ipproto",
+   "label": "Address Family",
+   "type": "dropdown"
+  },
+  {
+   "id": "portprobe.settings.source_address",
+   "label": "Source address",
+   "type": "text",
+   "help": "Optional source address."
+  },
+  {
+   "id": "portprobe.settings.source_port",
+   "label": "Source Port",
+   "type": "text",
+   "help": "Source port."
+  },
+  {
+   "id": "portprobe.settings.showtext",
+   "label": "Show Remote Text",
+   "type": "checkbox",
+   "help": "Shows the text given by the server when connecting to the port. Will take 10+ seconds to display if checked."
+  }
+ ],
+ "Diagnostics/systemhealth": [
+  {
+   "id": "systemhealth.enabled",
+   "label": "Enabled",
+   "type": "checkbox",
+   "help": "Enables the RRD graphing backend. Note that if disabled, existing RRD data is not deleted.\n            When enabled, starts a cron job that runs every minute, collecting helpful system metrics\n            to be shown in the graph below."
+  }
+ ],
+ "Diagnostics/traceroute": [
+  {
+   "id": "traceroute.settings.hostname",
+   "label": "Hostname or IP",
+   "type": "text",
+   "help": "Hostname or address to trace."
+  },
+  {
+   "id": "traceroute.settings.ipproto",
+   "label": "Address Family",
+   "type": "dropdown"
+  },
+  {
+   "id": "traceroute.settings.protocol",
+   "label": "Protocol",
+   "type": "dropdown"
+  },
+  {
+   "id": "traceroute.settings.source_address",
+   "label": "Source address",
+   "type": "text",
+   "help": "Optional source address."
+  }
+ ]
+}

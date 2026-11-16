@@ -1,0 +1,2 @@
+{"vtnet0":{"value":"vtnet0 (52:54:00:12:34:56)","optgroup":"hardware","data":{"icon":"fa fa-plug text-success"}},"ovpns1":{"value":"ovpns1 (OpenVPN Server agent-vpn-test server)","optgroup":"openvpn","data":{"icon":"fa fa-plug text-success"}},"ovpnc2":{"value":"ovpnc2 (OpenVPN Client agent-vpn-test client)","optgroup":"openvpn","data":{"icon":"fa fa-plug text-success"}}}
+

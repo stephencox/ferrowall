@@ -1,0 +1,1126 @@
+{
+ "Diagnostics/dns_diagnostics": [
+  {
+   "id": "dns.settings.hostname",
+   "label": "Hostname or IP",
+   "type": "text",
+   "help": "Hostname or address to resolve."
+  },
+  {
+   "id": "dns.settings.server",
+   "label": "Server",
+   "type": "text",
+   "help": "Optional DNS server address."
+  }
+ ],
+ "Diagnostics/netflow_capture": [
+  {
+   "id": "netflow.capture.interfaces",
+   "label": "Listening interfaces",
+   "type": "select_multiple",
+   "help": "Select all the interfaces to enable NetFlow on."
+  },
+  {
+   "id": "netflow.capture.egress_only",
+   "label": "WAN interfaces",
+   "type": "select_multiple",
+   "help": "Select interfaces used for WAN traffic to avoid counting NAT traffic twice."
+  },
+  {
+   "id": "netflow.collect.enable",
+   "label": "Capture local",
+   "type": "checkbox",
+   "help": "Collect NetFlow data on this firewall for use with Insight. Note that the local cache only holds the latest 100 MB of data."
+  },
+  {
+   "id": "netflow.capture.version",
+   "label": "Version",
+   "type": "dropdown",
+   "help": "Select NetFlow version to use."
+  },
+  {
+   "id": "netflow.capture.targets",
+   "label": "Destinations",
+   "type": "select_multiple",
+   "style": "tokenize",
+   "help": "Select destinations to send NetFlow data to (ip address:port, eg 192.168.0.1:2550).",
+   "allownew": "true"
+  },
+  {
+   "id": "netflow.activeTimeout",
+   "label": "Active Timeout",
+   "type": "text",
+   "advanced": "true",
+   "help": "Split long running flows into smaller parts."
+  },
+  {
+   "id": "netflow.inactiveTimeout",
+   "label": "Inactive Timeout",
+   "type": "text",
+   "advanced": "true",
+   "help": "Expire idle flows."
+  }
+ ],
+ "Diagnostics/packetcapture": [
+  {
+   "id": "packetcapture.settings.interface",
+   "label": "Interface",
+   "style": "interface_select selectpicker",
+   "type": "select_multiple",
+   "help": "Interfaces to capture.",
+   "width": "294px"
+  },
+  {
+   "id": "packetcapture.settings.promiscuous",
+   "label": "Promiscuous",
+   "type": "checkbox",
+   "help": "When set, the system will capture all traffic present on the interface in stead of the traffic heading to the firewall."
+  },
+  {
+   "id": "packetcapture.settings.fam",
+   "label": "Address Family",
+   "type": "dropdown",
+   "help": "Select the type of traffic to be captured, either Any, IPv4 only or IPv6 only."
+  },
+  {
+   "id": "packetcapture.settings.protocol_not",
+   "label": "Invert Protocol",
+   "type": "checkbox",
+   "help": "invert protocol (not)"
+  },
+  {
+   "id": "packetcapture.settings.protocol",
+   "label": "Protocol",
+   "type": "dropdown",
+   "help": "Select the protocol to capture, Any to omit this filter."
+  },
+  {
+   "id": "packetcapture.settings.host",
+   "label": "Host Address",
+   "type": "text",
+   "help": "This value is either the Source or Destination IP/MAC address or subnet in CIDR notation. The packet capture will look for this address in either field. Matching can be negated by preceding the value with \"not\". Multiple IP addresses or CIDR subnets may be specified as boolean expression. If you leave this field blank, all packets on the specified interface will be captured. Example: not 10.0.0.0/24 not and not 11.0.0.1 or 00:0a:01:02:03:04"
+  },
+  {
+   "id": "packetcapture.settings.port_not",
+   "label": "Invert Port",
+   "type": "checkbox",
+   "help": "invert port (not)"
+  },
+  {
+   "id": "packetcapture.settings.port",
+   "label": "Port",
+   "type": "text",
+   "help": "The port can be either the source or destination port. The packet capture will look for this port in either field."
+  },
+  {
+   "id": "packetcapture.settings.snaplen",
+   "label": "Packet Length",
+   "type": "text",
+   "help": "The Packet length is the number of bytes of each packet that will be captured. Default value is 0, which will capture the entire frame regardless of its size."
+  },
+  {
+   "id": "packetcapture.settings.count",
+   "label": "Count",
+   "type": "text",
+   "help": "This is the number of packets the packet capture will grab. Default value is 100. Enter 0 (zero) for no count limit."
+  },
+  {
+   "id": "packetcapture.settings.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description to be displayed in the \"jobs\" tab."
+  }
+ ],
+ "Diagnostics/ping": [
+  {
+   "id": "ping.settings.hostname",
+   "label": "Hostname or IP",
+   "type": "text",
+   "help": "Hostname or address to ping."
+  },
+  {
+   "id": "ping.settings.fam",
+   "label": "Address Family",
+   "type": "dropdown"
+  },
+  {
+   "id": "ping.settings.source_address",
+   "label": "Source address",
+   "type": "text",
+   "help": "Optional source address."
+  },
+  {
+   "id": "ping.settings.packetsize",
+   "label": "Packet size",
+   "type": "text",
+   "help": "Specify the number of data bytes to be sent. Keep in mind this is the payload size, an IP and ICMP header are added."
+  },
+  {
+   "id": "ping.settings.disable_frag",
+   "label": "Do not fragment",
+   "type": "checkbox",
+   "help": "Disable fragmentation. Can be helpful to determine the maximum size a transport is able to send."
+  },
+  {
+   "id": "ping.settings.interval",
+   "label": "Interval (seconds)",
+   "type": "text",
+   "hint": "1",
+   "help": "Specify the number of seconds to wait between sending pings."
+  },
+  {
+   "id": "ping.settings.description",
+   "label": "Description",
+   "type": "text",
+   "help": "Description to be displayed in the \"jobs\" tab."
+  }
+ ],
+ "Diagnostics/portprobe": [
+  {
+   "id": "portprobe.settings.hostname",
+   "label": "Hostname or IP",
+   "type": "text",
+   "help": "Hostname or address to probe."
+  },
+  {
+   "id": "portprobe.settings.port",
+   "label": "Destination Port",
+   "type": "text"
+  },
+  {
+   "id": "portprobe.settings.ipproto",
+   "label": "Address Family",
+   "type": "dropdown"
+  },
+  {
+   "id": "portprobe.settings.source_address",
+   "label": "Source address",
+   "type": "text",
+   "help": "Optional source address."
+  },
+  {
+   "id": "portprobe.settings.source_port",
+   "label": "Source Port",
+   "type": "text",
+   "help": "Source port."
+  },
+  {
+   "id": "portprobe.settings.showtext",
+   "label": "Show Remote Text",
+   "type": "checkbox",
+   "help": "Shows the text given by the server when connecting to the port. Will take 10+ seconds to display if checked."
+  }
+ ],
+ "Diagnostics/systemhealth": [
+  {
+   "id": "systemhealth.enabled",
+   "label": "Enabled",
+   "type": "checkbox",
+   "help": "Enables the RRD graphing backend. Note that if disabled, existing RRD data is not deleted. When enabled, starts a cron job that runs every minute, collecting helpful system metrics to be shown in the graph below."
+  }
+ ],
+ "Diagnostics/traceroute": [
+  {
+   "id": "traceroute.settings.hostname",
+   "label": "Hostname or IP",
+   "type": "text",
+   "help": "Hostname or address to trace."
+  },
+  {
+   "id": "traceroute.settings.ipproto",
+   "label": "Address Family",
+   "type": "dropdown"
+  },
+  {
+   "id": "traceroute.settings.protocol",
+   "label": "Protocol",
+   "type": "dropdown"
+  },
+  {
+   "id": "traceroute.settings.source_address",
+   "label": "Source address",
+   "type": "text",
+   "help": "Optional source address."
+  }
+ ],
+ "Hostdiscovery/general": [
+  {
+   "id": "hostdiscovery.general.enabled",
+   "label": "Enable",
+   "type": "checkbox",
+   "help": "Enable the \"hostwatch\" service to discover network hosts."
+  },
+  {
+   "id": "hostdiscovery.general.interface",
+   "label": "Interfaces",
+   "hint": "All",
+   "type": "select_multiple",
+   "help": "Limit host discovery to the interfaces selected here."
+  },
+  {
+   "id": "hostdiscovery.general.promisc",
+   "label": "Promiscuous mode",
+   "type": "checkbox",
+   "help": "Listening for network packets not targeted directly at us."
+  },
+  {
+   "id": "hostdiscovery.general.verbose",
+   "label": "Verbose logging",
+   "type": "checkbox",
+   "help": "Verbosity mode, send more detailed information to the log."
+  },
+  {
+   "id": "hostdiscovery.general.expire4_interval",
+   "label": "Expire/cleanup IPv4",
+   "type": "text",
+   "help": "Remove registrations after a defined number of seconds with a minimum of 3600 (1 hour). when unset, addresses will be archived indefinitely and reported when seen again after a longer period of time"
+  },
+  {
+   "id": "hostdiscovery.general.expire6_interval",
+   "label": "Expire/cleanup IPv6",
+   "type": "text",
+   "help": "Remove registrations after a defined number of seconds with a minimum of 3600 (1 hour). when unset, addresses will be archived indefinitely and reported when seen again after a longer period of time"
+  },
+  {
+   "id": "hostdiscovery.general.skip_nets",
+   "label": "Ignore networks",
+   "type": "select_multiple",
+   "style": "tokenize",
+   "allownew": "true",
+   "help": "Ignore the selected networks."
+  }
+ ],
+ "Interfaces/dialogAssignment": [
+  {
+   "id": "interface.icon",
+   "label": "Status",
+   "type": "ignore",
+   "grid": {
+    "width": "5em",
+    "formatter": "statusformatter"
+   }
+  },
+  {
+   "id": "interface.identifier",
+   "label": "Identifier",
+   "type": "info",
+   "help": "Technical identifier of the interface, used by hasync for example."
+  },
+  {
+   "id": "interface.lock",
+   "label": "Lock",
+   "type": "checkbox",
+   "help": "Prevent interface removal.",
+   "grid": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "interface.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed)."
+  },
+  {
+   "id": "interface.optgroup",
+   "label": "Type",
+   "type": "ignore",
+   "grid": {
+    "width": "5em"
+   }
+  },
+  {
+   "id": "interface.if",
+   "label": "Device",
+   "type": "dropdown",
+   "help": "Device name to connect this interface to."
+  }
+ ],
+ "Interfaces/dialogBridge": [
+  {
+   "id": "bridge.bridgeif",
+   "label": "Device",
+   "type": "info",
+   "grid": {
+    "width": "12em"
+   }
+  },
+  {
+   "id": "bridge.members",
+   "label": "Member interfaces",
+   "type": "select_multiple",
+   "help": "Interfaces participating in the bridge."
+  },
+  {
+   "id": "bridge.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed)."
+  },
+  {
+   "id": "bridge.linklocal",
+   "label": "Enable link-local address",
+   "type": "checkbox",
+   "help": "By default, link-local addresses for bridges are disabled. You can enable them manually using this option. However, when a bridge interface has IPv6 addresses, IPv6 addresses on a member interface will be automatically removed before the interface is added.",
+   "grid": {
+    "type": "boolean",
+    "formatter": "boolean"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Spanning Tree Protocol (RSTP/STP)",
+   "advanced": "true"
+  },
+  {
+   "id": "bridge.enablestp",
+   "label": "Enable",
+   "type": "checkbox",
+   "help": "Enable spanning tree options for this bridge.",
+   "advanced": "true",
+   "grid": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.proto",
+   "label": "Protocol",
+   "type": "dropdown",
+   "help": "Protocol used for spanning tree.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.stp",
+   "label": "STP interfaces",
+   "type": "select_multiple",
+   "help": "Enable Spanning Tree Protocol on interface. The if_bridge(4) driver has support for the IEEE 802.1D Spanning Tree Protocol (STP). STP is used to detect and remove loops in a network topology.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.maxage",
+   "label": "Valid time",
+   "type": "text",
+   "help": "Set the time that a Spanning Tree Protocol configuration is valid. The default is 20 seconds. The minimum is 6 seconds and the maximum is 40 seconds.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.fwdelay",
+   "label": "Forward time",
+   "type": "text",
+   "help": "Set the time that must pass before an interface begins forwarding packets when Spanning Tree is enabled. The default is 15 seconds. The minimum is 4 seconds and the maximum is 30 seconds.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.holdcnt",
+   "label": "Hold count",
+   "type": "text",
+   "help": "Set the transmit hold count for Spanning Tree. This is the number of packets transmitted before being rate limited. The default is 6. The minimum is 1 and the maximum is 10.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "type": "header",
+   "label": "Advanced",
+   "advanced": "true"
+  },
+  {
+   "id": "bridge.maxaddr",
+   "label": "Cache size",
+   "type": "text",
+   "help": "Set the size of the bridge address cache to size. The default is 2000 entries.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.timeout",
+   "label": "Cache entry expire time (s)",
+   "type": "text",
+   "help": "Set the timeout of address cache entries to this number of seconds. If seconds is zero, then address cache entries will not be expired. The default is 1200 seconds.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.span",
+   "label": "Span port",
+   "type": "dropdown",
+   "help": "Add the interface named by interface as a span port on the bridge. Span ports transmit a copy of every frame received by the bridge. This is most useful for snooping a bridged network passively on another host connected to one of the span ports of the bridge.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.edge",
+   "label": "Edge ports",
+   "type": "select_multiple",
+   "help": "Set interface as an edge port. An edge port connects directly to end stations and cannot create bridging loops in the network; this allows it to transition straight to forwarding.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.autoedge",
+   "label": "Auto Edge ports",
+   "type": "select_multiple",
+   "help": "Allow interface to automatically detect edge status. This is the default for all interfaces added to a bridge. (This will disable the autoedge status of interfaces.)",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.ptp",
+   "label": "PTP ports",
+   "type": "select_multiple",
+   "help": "Set the interface as a point-to-point link. This is required for straight transitions to forwarding and should be enabled on a direct link to another RSTP-capable switch.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.autoptp",
+   "label": "Auto PTP ports",
+   "type": "select_multiple",
+   "help": "Automatically detect the point-to-point status on interface by checking the full duplex link status. This is the default for interfaces added to the bridge. (The interfaces selected here will be removed from default autoedge status.)",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.static",
+   "label": "Sticky ports",
+   "type": "select_multiple",
+   "help": "Mark an interface as a \"sticky\" interface. Dynamically learned address entries are treated as static once entered into the cache. Sticky entries are never aged out of the cache or replaced, even if the address is seen on a different interface.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "bridge.private",
+   "label": "Private ports",
+   "type": "select_multiple",
+   "help": "Mark an interface as a \"private\" interface. A private interface does not forward any traffic to any other port that is also a private interface.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  }
+ ],
+ "Interfaces/dialogGif": [
+  {
+   "id": "gif.gifif",
+   "label": "Device",
+   "type": "info"
+  },
+  {
+   "id": "gif.local-addr",
+   "label": "Local address",
+   "type": "text",
+   "style": "net_selector"
+  },
+  {
+   "id": "gif.remote-addr",
+   "label": "Remote address",
+   "type": "text",
+   "help": "Peer address where encapsulated gif packets will be sent."
+  },
+  {
+   "id": "gif.tunnel-local-addr",
+   "label": "Tunnel local address",
+   "type": "text",
+   "help": "Local gif tunnel endpoint",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "gif.tunnel-remote-addr",
+   "label": "Tunnel remote address",
+   "type": "text",
+   "help": "Remote gif tunnel endpoint",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "gif.tunnel-remote-net",
+   "label": "Tunnel netmask / prefix",
+   "type": "text",
+   "help": "Netmask [ipv4] or prefix [ipv6] to use for this tunnel",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "gif.link2",
+   "label": "Disable Ingress filtering",
+   "type": "checkbox",
+   "help": "Ingress filtering on outer tunnel source can break tunnel operation in an asymmetrically routed networks, in which case this can be disabled by marking this option.",
+   "grid": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "gif.link1",
+   "label": "ECN friendly behavior",
+   "type": "checkbox",
+   "help": "Note that the ECN friendly behavior violates RFC2893. This should be used in mutual agreement with the peer.",
+   "grid": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "gif.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed)."
+  }
+ ],
+ "Interfaces/dialogGre": [
+  {
+   "id": "gre.greif",
+   "label": "Device",
+   "type": "info"
+  },
+  {
+   "id": "gre.local-addr",
+   "label": "Local address",
+   "type": "text",
+   "style": "net_selector"
+  },
+  {
+   "id": "gre.remote-addr",
+   "label": "Remote address",
+   "type": "text",
+   "help": "Peer address where encapsulated gre packets will be sent."
+  },
+  {
+   "id": "gre.tunnel-local-addr",
+   "label": "Tunnel local address",
+   "type": "text",
+   "help": "Local gre tunnel endpoint",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "gre.tunnel-remote-addr",
+   "label": "Tunnel remote address",
+   "type": "text",
+   "help": "Remote gre tunnel endpoint",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "gre.tunnel-remote-net",
+   "label": "Tunnel netmask / prefix",
+   "type": "text",
+   "help": "Netmask [ipv4] or prefix [ipv6] to use for this tunnel",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "gre.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed)."
+  }
+ ],
+ "Interfaces/dialogLagg": [
+  {
+   "id": "lagg.laggif",
+   "label": "Device",
+   "type": "info",
+   "help": "",
+   "grid": {
+    "width": "5em"
+   }
+  },
+  {
+   "id": "lagg.members",
+   "label": "Parent",
+   "type": "select_multiple",
+   "help": "Choose the members that will be used for the link aggregation",
+   "grid": {
+    "width": "12em"
+   }
+  },
+  {
+   "id": "lagg.proto",
+   "label": "Proto",
+   "type": "dropdown",
+   "help": "The protocol to use, please refer to the documentation for a detailed explanation of the various types available",
+   "grid": {
+    "width": "10em"
+   }
+  },
+  {
+   "id": "lagg.primary_member",
+   "label": "Primary interface",
+   "type": "dropdown",
+   "style": "selectpicker proto proto_failover",
+   "help": "This interface will be added first in the lagg making it the primary one.",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "lagg.lacp_fast_timeout",
+   "label": "Fast timeout",
+   "type": "checkbox",
+   "style": "proto proto_lacp",
+   "help": "Enable lacp fast-timeout on the interface.",
+   "grid": {
+    "type": "boolean",
+    "formatter": "boolean",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "lagg.use_flowid",
+   "label": "Use flowid",
+   "type": "dropdown",
+   "style": "selectpicker proto proto_lacp proto_loadbalance",
+   "help": "Use the RSS hash from the network card if available, otherwise a hash is locally calculated. The default depends on the system tunable in net.link.lagg.default_use_flowid.",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "lagg.lagghash",
+   "label": "Hash Layers",
+   "type": "select_multiple",
+   "style": "selectpicker proto proto_lacp proto_loadbalance",
+   "help": "Set the packet layers to hash for aggregation protocols which load balance.",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "lagg.lacp_strict",
+   "label": "Use strict",
+   "type": "dropdown",
+   "style": "selectpicker proto proto_lacp",
+   "help": "Enable lacp strict compliance on the interface. The default depends on the system tunable in net.link.lagg.lacp.default_strict_mode.",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "lagg.mtu",
+   "label": "MTU",
+   "type": "text",
+   "help": "If you leave this field blank, the smallest mtu of this laggs children will be used.",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "lagg.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed)."
+  }
+ ],
+ "Interfaces/dialogLoopback": [
+  {
+   "id": "loopback.deviceId",
+   "label": "Device ID",
+   "type": "info",
+   "grid": {
+    "formatter": "loFormatter"
+   }
+  },
+  {
+   "id": "loopback.description",
+   "label": "Description",
+   "type": "text"
+  }
+ ],
+ "Interfaces/dialogNeighbor": [
+  {
+   "id": "neighbor.etheraddr",
+   "label": "Ether Address",
+   "type": "text",
+   "help": "Hardware MAC address of the client (format xx:xx:xx:xx:xx:xx)."
+  },
+  {
+   "id": "neighbor.ipaddress",
+   "label": "IP address",
+   "type": "text",
+   "help": "IP address to assign to the provided MAC address, which will either end up in the ARP (IPv4) or NDP (IPv6) table."
+  },
+  {
+   "id": "neighbor.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed)."
+  }
+ ],
+ "Interfaces/dialogSettings": [
+  {
+   "type": "header",
+   "label": "General"
+  },
+  {
+   "id": "settings.disablechecksumoffloading",
+   "label": "Disable hardware checksum offload",
+   "type": "checkbox",
+   "help": "Checking this option will disable hardware checksum offloading. Checksum offloading is broken in some hardware, particularly some Realtek cards. Rarely, drivers may have problems with checksum offloading and some specific NICs."
+  },
+  {
+   "id": "settings.disablesegmentationoffloading",
+   "label": "Disable hardware TCP segmentation offload",
+   "type": "checkbox",
+   "help": "Checking this option will disable hardware TCP segmentation offloading (TSO, TSO4, TSO6). This offloading is broken in some hardware drivers, and may impact performance with some specific NICs."
+  },
+  {
+   "id": "settings.disablelargereceiveoffloading",
+   "label": "Disable hardware large receive offload",
+   "type": "checkbox",
+   "help": "Checking this option will disable hardware large receive offloading (LRO). This offloading is broken in some hardware drivers, and may impact performance with some specific NICs."
+  },
+  {
+   "id": "settings.disablevlanhwfilter",
+   "label": "VLAN Hardware Filtering",
+   "type": "dropdown",
+   "help": "Set usage of VLAN hardware filtering. This hardware acceleration may be broken in a particular device driver, or may impact performance."
+  },
+  {
+   "type": "header",
+   "label": "IPv6 options"
+  },
+  {
+   "id": "settings.disableipv6",
+   "label": "Turn off IPv6",
+   "type": "checkbox",
+   "help": "If checked, IPv6 interface configuration will be ignored and all forwarding traffic will be blocked. Use with care."
+  },
+  {
+   "id": "settings.dhcp6_debug",
+   "label": "Debug logging",
+   "type": "checkbox",
+   "help": "Modify logging for IPv6 clients to give full diagnostics."
+  },
+  {
+   "id": "settings.dhcp6_norelease",
+   "label": "Prevent release",
+   "type": "checkbox",
+   "help": "Do not send a release message on client exit to prevent the release of an allocated address or prefix on the server.",
+   "advanced": "true"
+  },
+  {
+   "id": "settings.dhcp6_ratimeout",
+   "label": "Router advertisement timeout",
+   "type": "text",
+   "help": "Reload without advertisements after timeout. Can be adjusted to fit ISP timing. \"0\" completely disables the timeout."
+  },
+  {
+   "id": "settings.dhcp6_duid",
+   "label": "System DHCP Unique Identifier",
+   "type": "text",
+   "help": "This field can be used to enter an explicit DUID for use by the system IPv6 DHCP client(s).<br/> The DUID is a persistent, globally unique identifier that DHCPv6 uses to identify this device independently of the interfaces.<br/> The correct format for each DUID type is as follows, all entries to be in hex format \"xx\" separated by a colon.<br/> <b>LLT</b>: 4 bytes \"00:01:00:01\" followed by 4 bytes Unix time e.g. \"00:01:02:03\", followed by 6 bytes of a MAC address.<br/> <b>LL</b>: 4 bytes \"00:03:00:01\" followed by 6 bytes of a MAC address.<br/> <b>UUID</b>: 2 bytes \"00:04\" followed by 16 bytes of a universally unique identifier.<br/> <b>EN</b>: 2 bytes \"00:02\" followed by 4 bytes of the enterprise number e.g. \"00:00:00:01\", followed by a variable length identifier of hex values up to 122 bytes in length."
+  }
+ ],
+ "Interfaces/dialogVip": [
+  {
+   "id": "vip.mode",
+   "label": "Mode",
+   "type": "dropdown",
+   "help": "Proxy ARP cannot be bound to by anything running on the firewall, such as IPsec, OpenVPN, etc. In most cases an IP alias should be used.",
+   "grid": {
+    "sequence": "6"
+   }
+  },
+  {
+   "id": "vip.interface",
+   "label": "Interface",
+   "type": "dropdown",
+   "grid": {
+    "sequence": "5"
+   }
+  },
+  {
+   "id": "vip.network",
+   "label": "Network / Address",
+   "type": "text",
+   "help": "Provide an address and subnet to use. (e.g 192.168.0.1/24)",
+   "grid": {
+    "column-id": "address",
+    "sequence": "1"
+   }
+  },
+  {
+   "id": "vip.gateway",
+   "label": "Gateway",
+   "type": "text",
+   "help": "For some interface types a gateway is required to configure an IP Alias (ppp/pppoe/tun), leave this field empty for all other interface types.",
+   "advanced": "true",
+   "grid": {
+    "visible": "false",
+    "sequence": "7"
+   }
+  },
+  {
+   "id": "vip.peer",
+   "label": "Peer (ipv4)",
+   "type": "text",
+   "style": "mode mode_carp",
+   "hint": "224.0.0.18",
+   "help": "Destination address to use when announcing, defaults to multicast, but can be configured as unicast address when multicast can not be used (for example with cloud providers)",
+   "grid": {
+    "mode": "carp",
+    "formatter": "modeFormatter",
+    "visible": "false",
+    "sequence": "8"
+   }
+  },
+  {
+   "id": "vip.peer6",
+   "label": "Peer (ipv6)",
+   "type": "text",
+   "style": "mode mode_carp",
+   "hint": "ff02::12",
+   "help": "Destination address to use when announcing, defaults to multicast, but can be configured as unicast address when multicast can not be used (for example with cloud providers)",
+   "grid": {
+    "mode": "carp",
+    "formatter": "modeFormatter",
+    "visible": "false",
+    "sequence": "9"
+   }
+  },
+  {
+   "id": "vip.noexpand",
+   "label": "Disable Expansion",
+   "type": "checkbox",
+   "help": "Disable expansion of this entry into IPs on NAT lists (e.g. 192.168.1.0/24 expands to 256 entries.",
+   "style": "mode mode_proxyarp",
+   "grid": {
+    "type": "boolean",
+    "mode": "proxyarp",
+    "formatter": "modeFormatter",
+    "visible": "false",
+    "sequence": "10"
+   }
+  },
+  {
+   "id": "vip.nobind",
+   "label": "Deny service binding",
+   "type": "checkbox",
+   "help": "Assigning services to the virtual IP's interface will automatically include this address. Check to prevent binding to this address instead.",
+   "style": "mode mode_carp mode_ipalias",
+   "grid": {
+    "type": "boolean",
+    "mode": "carp ipalias",
+    "formatter": "modeFormatter",
+    "visible": "false",
+    "sequence": "11"
+   }
+  },
+  {
+   "id": "vip.password",
+   "label": "Password",
+   "type": "password",
+   "style": "mode mode_carp",
+   "help": "Enter the VHID group password.",
+   "grid": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "vip.vhid",
+   "label": "VHID Group",
+   "type": "text",
+   "style": "mode mode_carp mode_ipalias",
+   "help": "Enter the VHID group that the machines will share.",
+   "grid": {
+    "mode": "carp ipalias",
+    "column-id": "vhid_txt",
+    "formatter": "modeFormatter",
+    "sequence": "2",
+    "width": "8em"
+   }
+  },
+  {
+   "id": "vip.advbase",
+   "label": "Advbase",
+   "type": "text",
+   "style": "mode mode_carp",
+   "help": "Specifies the base of the advertisement interval in seconds. The acceptable values are 1 to 255.",
+   "grid": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "vip.advskew",
+   "label": "Advskew",
+   "type": "text",
+   "style": "mode mode_carp advanced",
+   "help": "Specifies the skew to add to the base advertisement interval to make one host advertise slower than another host. It is specified in 1/256 of seconds. The acceptable values are 0 to 254.",
+   "grid": {
+    "ignore": "true"
+   }
+  },
+  {
+   "id": "vip.nosync",
+   "label": "No XMLRPC Sync",
+   "type": "checkbox",
+   "help": "Exclude this item from HA synchronization. Enable manually for the same item on both master and backup to prevent changes, deletions, or syncing. If this setting is removed from the backup but kept on the master, the item will be deleted on the backup during synchronization. Useful for Unicast CARP: after initial sync, enable this and adjust Unicast IPs. Additional IP aliases in the same VHID group can then sync without overwriting their parent CARP VIP.",
+   "style": "mode mode_carp mode_ipalias",
+   "grid": {
+    "type": "boolean",
+    "mode": "carp ipalias",
+    "formatter": "modeFormatter",
+    "visible": "false"
+   }
+  },
+  {
+   "id": "vip.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed).",
+   "sequence": "12"
+  }
+ ],
+ "Interfaces/dialogVlan": [
+  {
+   "id": "vlan.vlanif",
+   "label": "Device",
+   "type": "text",
+   "help": "Leave empty to generate a device name. Custom names are possible, but only if the start of the name matches the required prefix and contains numeric characters or dots, e.g. \"vlan0.1.2\" or \"qinq0.3.4\"."
+  },
+  {
+   "id": "vlan.if",
+   "label": "Parent",
+   "type": "dropdown",
+   "help": "Only VLAN capable interfaces will be shown."
+  },
+  {
+   "id": "vlan.tag",
+   "label": "VLAN tag",
+   "type": "text",
+   "help": "802.1Q VLAN tag (between 1 and 4094)"
+  },
+  {
+   "id": "vlan.pcp",
+   "label": "VLAN priority",
+   "type": "dropdown",
+   "help": "802.1Q VLAN PCP (priority code point)"
+  },
+  {
+   "id": "vlan.proto",
+   "type": "dropdown",
+   "advanced": "true",
+   "help": "Enforce protocol selection. 802.1Q is the default for VLAN interfaces, but 802.1ad is used when the parent is a VLAN (QinQ).",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "vlan.descr",
+   "label": "Description",
+   "type": "text",
+   "help": "You may enter a description here for your reference (not parsed)."
+  }
+ ],
+ "Interfaces/dialogVxlan": [
+  {
+   "id": "vxlan.deviceId",
+   "label": "Device ID",
+   "type": "info",
+   "grid": {
+    "formatter": "vxlanFormatter"
+   }
+  },
+  {
+   "id": "vxlan.vxlanid",
+   "label": "VNI",
+   "type": "text",
+   "help": "VXLAN Network Identifier (VNI) that identifies the virtual network segment membership of the interface."
+  },
+  {
+   "id": "vxlan.vxlanlocal",
+   "label": "Source address",
+   "type": "text",
+   "help": "The source address used in the encapsulating IPv4/IPv6 header. The address should already be assigned to an existing interface. When the interface is configured in unicast mode, the listening socket is bound to this address."
+  },
+  {
+   "id": "vxlan.vxlanlocalport",
+   "label": "Source port",
+   "type": "text",
+   "help": "Define the port to be used.",
+   "hint": "4789",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "vxlan.vxlanremote",
+   "label": "Remote address",
+   "type": "text",
+   "help": "The interface can be configured in a unicast, or point-to-point, mode to create a tunnel between two hosts. This is the IP address of the remote end of the tunnel."
+  },
+  {
+   "id": "vxlan.vxlanremoteport",
+   "label": "Remote port",
+   "type": "text",
+   "help": "Define the port to be used.",
+   "hint": "4789",
+   "advanced": "true",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "vxlan.vxlangroup",
+   "label": "Multicast group",
+   "type": "text",
+   "help": "The interface can be configured in a multicast mode to create a virtual network of hosts. This is the IP multicast group address the interface will join.",
+   "grid": {
+    "visible": "false"
+   }
+  },
+  {
+   "id": "vxlan.vxlandev",
+   "label": "Device",
+   "type": "dropdown",
+   "help": "When the interface is configured in multicast mode, the dev interface is used to transmit IP multicast packets.",
+   "grid": {
+    "visible": "false"
+   }
+  }
+ ]
+}

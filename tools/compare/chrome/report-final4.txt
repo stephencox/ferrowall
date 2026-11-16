@@ -1,0 +1,1 @@
+pages: 231 ok: 231 diff: 0 not captured: 0 | server-rendered PHP pages where the SPA reads over the API: 51

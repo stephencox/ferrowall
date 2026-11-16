@@ -1,0 +1,22 @@
+/* Firewall: Aliases pages (alias- prefix). */
+.alias-head { display: flex; justify-content: flex-end; margin: -6px 0 8px; }
+.alias-stat { display: flex; align-items: center; gap: 6px; color: var(--muted); min-width: 260px; }
+.alias-bar { position: relative; flex: 1; height: 18px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.alias-bar span { position: absolute; inset: 0 auto 0 0; }
+.alias-bar em { position: relative; display: block; text-align: center; font-style: normal; font-size: 12px; line-height: 16px; color: var(--ink); }
+.alias-content-cell { display: inline-block; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.alias-content-tools { display: flex; gap: 12px; margin-top: 4px; font-size: 13px; }
+.alias-freq label { display: inline-flex; gap: 6px; align-items: center; }
+.alias-freq input { width: 90px; }
+.alias-auth { display: grid; gap: 6px; }
+.alias-geoip { width: 100%; border-collapse: collapse; }
+.alias-geoip th, .alias-geoip td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.alias-geo-tools { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.alias-errors { width: 100%; margin-top: 12px; }
+.alias-errors td, .alias-errors th { text-align: left; padding: 3px 6px; }
+.alias-actions { display: flex; gap: 10px; }
+.alias-util-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.alias-matches { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; }
+button.alias-link { background: none; border: 0; padding: 0; color: var(--ember-ink); cursor: pointer; font: inherit; }
+button.alias-link.danger { color: var(--bad); }
+.btn.alias-small { padding: 1px 8px; font-size: 12.5px; min-height: 24px; }

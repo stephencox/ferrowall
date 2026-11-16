@@ -1,0 +1,173 @@
+base|||26.7|||FreeBSD userland set|||504832000|||0|||0|||BSD2CLAUSE|||OPNsense|||opnsense/base
+kernel|||26.7|||FreeBSD kernel set|||143708160|||0|||0|||BSD2CLAUSE|||OPNsense|||opnsense/kernel
+beep|||1.0_2|||Beeps a certain duration and pitch out of the PC Speaker|||8.69KiB|||0|||1|||BSD4CLAUSE|||OPNsense|||audio/beep
+boost-libs|||1.89.0_2|||Free portable C++ libraries (without Boost.Python)|||191MiB|||0|||1|||BSL|||OPNsense|||devel/boost-libs
+brotli|||1.2.0,1|||Generic-purpose lossless compression algorithm|||950KiB|||0|||1|||MIT|||OPNsense|||archivers/brotli
+ca_root_nss|||3.124|||Root certificate bundle from the Mozilla Project|||631KiB|||0|||1|||MPL20|||OPNsense|||security/ca_root_nss
+choparp|||20150613_1|||Simple proxy arp daemon|||13.4KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||net-mgmt/choparp
+colordiff|||1.0.22|||Tool to colorize diff output|||42.7KiB|||0|||1|||GPLv2+|||OPNsense|||textproc/colordiff
+cpdup|||1.22_1|||Comprehensive filesystem mirroring and backup program|||61.8KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||sysutils/cpdup
+cpustats|||0.1|||Gather system statistics|||6.69KiB|||0|||1||||||OPNsense|||opnsense/cpustats
+curl|||8.21.0|||Command line tool and library for transferring data with URLs|||4.04MiB|||0|||1|||MIT|||OPNsense|||ftp/curl
+cyrus-sasl|||2.1.28_5|||RFC 2222 SASL (Simple Authentication and Security Layer)|||1.53MiB|||0|||1|||BSD4CLAUSE|||OPNsense|||security/cyrus-sasl2
+cyrus-sasl-gssapi|||2.1.28|||SASL GSSAPI authentication plugin|||146KiB|||0|||1|||BSD4CLAUSE|||OPNsense|||security/cyrus-sasl2-gssapi
+dhcp6c|||20260122|||OPNsense WIDE-DHCPv6 client|||153KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||opnsense/dhcp6c
+dhcrelay|||1.0|||OpenBSD dhcrelay daemons|||65.3KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||opnsense/dhcrelay
+dnsmasq|||2.93,1|||Lightweight DNS forwarder, DHCP, and TFTP server|||560KiB|||0|||1|||GPLv2|||OPNsense|||opnsense/dnsmasq
+dpinger|||3.4|||IP device monitoring tool|||24.5KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||net/dpinger
+easy-rsa|||3.2.6,1|||Small RSA key management package based on openssl|||228KiB|||0|||1|||GPLv2|||OPNsense|||security/easy-rsa
+expat|||2.8.2|||XML 1.0 parser written in C|||287KiB|||0|||1|||MIT|||OPNsense|||textproc/expat2
+filterlog|||0.8|||Parse pflog(4) output|||18.8KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||opnsense/filterlog
+flock|||2.37.2_1|||Manage locks from shell scripts|||53.7KiB|||0|||1|||GPLv2|||OPNsense|||sysutils/flock
+flowd|||0.9.1_5|||Small, fast, and secure NetFlow collector|||315KiB|||0|||1|||BSD2CLAUSE, BSD3CLAUSE, MIT|||OPNsense|||net-mgmt/flowd
+gettext-runtime|||1.0_1|||GNU gettext runtime libraries and programs|||1.77MiB|||0|||1|||GPLv3+, LGPL21+|||OPNsense|||devel/gettext-runtime
+glib|||2.86.4,2|||Some useful routines of C programming (current stable version)|||29.3MiB|||0|||1|||LGPL20|||OPNsense|||devel/glib20
+gmp|||6.3.0|||Free library for arbitrary precision arithmetic|||2.45MiB|||0|||1|||LGPL3|||OPNsense|||math/gmp
+hostapd|||2.11_3|||IEEE 802.11 AP, IEEE 802.1X/WPA/WPA2/EAP/RADIUS Authenticator|||683KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||net/hostapd
+hostwatch|||1.0.13|||Host discovery daemon|||3.01MiB|||0|||1|||BSD2CLAUSE|||OPNsense|||opnsense/hostwatch
+hyperscan|||5.4.2|||High-performance multiple regex matching library|||18.6MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||devel/hyperscan
+icu|||76.1,1|||International Components for Unicode (from IBM)|||54.4MiB|||0|||1|||ICU|||OPNsense|||devel/icu
+ifinfo|||13.0_1|||Interface statistics reader|||12.8KiB|||0|||1|||MIT|||OPNsense|||opnsense/ifinfo
+iftop|||1.0.p4_1|||Display bandwidth usage on an interface by host|||89.2KiB|||0|||1|||GPLv2|||OPNsense|||net-mgmt/iftop
+indexinfo|||0.3.1_1|||Utility to regenerate the GNU info page index|||11.5KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||print/indexinfo
+ivykis|||0.43.2_1|||Asynchronous I/O readiness notification library|||237KiB|||0|||1|||LGPL21|||OPNsense|||devel/ivykis
+jansson|||2.15.1|||C library for encoding, decoding, and manipulating JSON data|||139KiB|||0|||1|||MIT|||OPNsense|||devel/jansson
+jq|||1.8.2|||Lightweight and flexible command-line JSON processor|||1.19MiB|||0|||1|||MIT|||OPNsense|||textproc/jq
+json-c|||0.18|||JSON (JavaScript Object Notation) implementation in C|||329KiB|||0|||1|||MIT|||OPNsense|||devel/json-c
+kea|||3.0.3|||Alternative DHCP implementation by ISC|||28.6MiB|||0|||1|||MPL20|||OPNsense|||net/kea
+krb5|||1.22.2_2|||MIT implementation of RFC 4120 network authentication service|||3.86MiB|||0|||1|||MIT|||OPNsense|||security/krb5
+ldns|||1.9.2|||Library for programs conforming to DNS RFCs and drafts|||2.55MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||dns/ldns
+libcbor|||0.14.0|||CBOR protocol implementation for C and others|||309KiB|||0|||1|||MIT|||OPNsense|||devel/libcbor
+libedit|||3.1.20260512,1|||Command line editor library|||623KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||devel/libedit
+libevent|||2.1.13|||API for executing callback functions on events or timeouts|||2.21MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||devel/libevent
+libffi|||3.6.0|||Foreign Function Interface|||176KiB|||0|||1|||MIT|||OPNsense|||devel/libffi
+libfido2|||1.17.0|||Provides library functionality for FIDO 2.0|||897KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||security/libfido2
+libiconv|||1.18_1|||Character set conversion library|||3.45MiB|||0|||1|||GPLv3|||OPNsense|||converters/libiconv
+libidn2|||2.3.8|||Implementation of IDNA2008 internationalized domain names|||632KiB|||0|||1|||GPLv3|||OPNsense|||dns/libidn2
+libltdl|||2.5.4|||System independent dlopen wrapper|||145KiB|||0|||1|||LGPL21|||OPNsense|||devel/libltdl
+liblz4|||1.10.0_2,1|||LZ4 compression library, lossless and very fast|||763KiB|||0|||1|||BSD2CLAUSE, GPLv2|||OPNsense|||archivers/liblz4
+libmcrypt|||2.5.8_4|||Multi-cipher cryptographic library (used in PHP)|||682KiB|||0|||1|||LGPL21+|||OPNsense|||security/libmcrypt
+libnet|||1.3,1|||C library for creating IP packets|||527KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||net/libnet
+libnghttp2|||1.69.0|||HTTP/2 C Library|||773KiB|||0|||1|||MIT|||OPNsense|||www/libnghttp2
+libpfctl|||0.17|||Library for interaction with pf(4)|||110KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||net/libpfctl
+libpsl|||0.21.5_2|||C library to handle the Public Suffix List|||166KiB|||0|||1|||MIT|||OPNsense|||dns/libpsl
+libsodium|||1.0.22|||Library to build higher-level cryptographic tools|||1.62MiB|||0|||1|||ISCL|||OPNsense|||security/libsodium
+libucl|||0.9.4|||Universal configuration library parser|||541KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||textproc/libucl
+libunistring|||1.4.2|||Unicode string library|||2.67MiB|||0|||1|||GFDL, GPLv2, LGPL3+|||OPNsense|||devel/libunistring
+libuuid|||2.42.2|||Library to generate or parse 128-bit Universally Unique IDs (UUIDs)|||124KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||misc/libuuid
+libxml2|||2.15.3|||XML parser library for GNOME|||3.71MiB|||0|||1|||MIT|||OPNsense|||textproc/libxml2
+libyaml|||0.2.5|||YAML 1.1 parser and emitter written in C|||372KiB|||0|||1|||MIT|||OPNsense|||textproc/libyaml
+lighttpd|||1.4.85|||Secure, fast, compliant, and flexible Web Server|||923KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||www/lighttpd
+log4cplus|||2.1.2|||Logging library for C++|||1.04MiB|||0|||1|||APACHE20|||OPNsense|||devel/log4cplus
+lua54|||5.4.8|||Powerful, efficient, lightweight, embeddable scripting language|||1.32MiB|||0|||1|||MIT|||OPNsense|||lang/lua54
+lzo2|||2.10_2|||Portable speedy, lossless data compression library|||814KiB|||0|||1|||GPLv2|||OPNsense|||archivers/lzo2
+monit|||5.35.2|||Unix system management and proactive monitoring|||858KiB|||0|||1|||AGPLv3|||OPNsense|||sysutils/monit
+mpd5|||5.9_19|||Multi-link PPP daemon based on netgraph(4)|||812KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||net/mpd5
+mpdecimal|||4.0.1|||C/C++ arbitrary precision decimal floating point libraries|||730KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||math/mpdecimal
+nettle|||3.10.2|||Low-level cryptographic library|||6.66MiB|||0|||1|||LGPL3, GPLv2+|||OPNsense|||security/nettle
+nspr|||4.39|||Platform-neutral API for system level and libc like functions|||1.31MiB|||0|||1|||MPL20|||OPNsense|||devel/nspr
+nss|||3.124|||Libraries to support development of security-enabled applications|||9.32MiB|||0|||1|||MPL20|||OPNsense|||security/nss
+ntp|||4.2.8p18_5|||The Network Time Protocol Distribution|||1.71MiB|||0|||1||||||OPNsense|||net/ntp
+oniguruma|||6.9.10|||Regular expressions library compatible with POSIX/GNU/Perl|||704KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||devel/oniguruma
+openldap26-client|||2.6.13|||Open source LDAP client implementation|||2.60MiB|||0|||1|||OPENLDAP|||OPNsense|||net/openldap26-client
+openssh-portable|||10.3.p1,1|||The portable version of OpenBSD's OpenSSH|||6.37MiB|||0|||1|||OPENSSH|||OPNsense|||security/openssh-portable
+openssl35|||3.5.7|||TLSv1.3 capable SSL and crypto library|||28.3MiB|||0|||1|||APACHE20|||OPNsense|||security/openssl35
+openvpn|||2.7.5|||Secure IP/Ethernet tunnel daemon|||1.01MiB|||0|||1|||GPLv2|||OPNsense|||security/openvpn
+opnsense|||26.7|||OPNsense community release|||35.4MiB|||0|||0|||BSD2CLAUSE|||OPNsense|||opnsense/opnsense
+opnsense-installer|||26.7|||OPNsense installer scripts|||89.1KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||opnsense/installer
+opnsense-lang|||26.1.7|||OPNsense translations|||19.5MiB|||0|||1|||BSD2CLAUSE|||OPNsense|||opnsense/lang
+opnsense-update|||26.7|||OPNsense update utilities|||89.9KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||opnsense/update
+pam_opnsense|||24.1|||OPNsense shared authentication system using PAM|||20.4KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||opnsense/pam
+pcre2|||10.47_1|||Perl Compatible Regular Expressions library, version 2|||6.02MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||devel/pcre2
+perl5|||5.42.2|||Practical Extraction and Report Language|||62.4MiB|||0|||1|||ART10, GPLv1+|||OPNsense|||lang/perl5.42
+pftop|||0.13|||Utility for real-time display of statistics for pf|||154KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||sysutils/pftop
+php85|||8.5.8|||PHP Scripting Language (8.5.X branch)|||59.5MiB|||0|||1|||PHP301|||OPNsense|||lang/php85
+php85-ctype|||8.5.8|||The ctype shared extension for php|||19.1KiB|||0|||1|||PHP301|||OPNsense|||textproc/php85-ctype
+php85-curl|||8.5.8|||The curl shared extension for php|||220KiB|||0|||1|||PHP301|||OPNsense|||ftp/php85-curl
+php85-dom|||8.5.8|||The dom shared extension for php|||731KiB|||0|||1|||PHP301|||OPNsense|||textproc/php85-dom
+php85-filter|||8.5.8|||The filter shared extension for php|||74.3KiB|||0|||1|||PHP301|||OPNsense|||security/php85-filter
+php85-gettext|||8.5.8|||The gettext shared extension for php|||24.4KiB|||0|||1|||PHP301|||OPNsense|||devel/php85-gettext
+php85-ldap|||8.5.8|||The ldap shared extension for php|||140KiB|||0|||1|||PHP301|||OPNsense|||net/php85-ldap
+php85-mbstring|||8.5.8|||The mbstring shared extension for php|||3.74MiB|||0|||1|||PHP301|||OPNsense|||converters/php85-mbstring
+php85-pcntl|||8.5.8|||The pcntl shared extension for php|||82.6KiB|||0|||1|||PHP301|||OPNsense|||devel/php85-pcntl
+php85-pdo|||8.5.8|||The pdo shared extension for php|||209KiB|||0|||1|||PHP301|||OPNsense|||databases/php85-pdo
+php85-pear|||1.10.18|||PEAR framework for PHP|||1.84MiB|||0|||1|||PHP301|||OPNsense|||devel/pear
+php85-pear-Crypt_CHAP|||1.5.0_1|||PEAR class for generating CHAP packets|||19.5KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||security/pear-Crypt_CHAP
+php85-pecl-mcrypt|||1.0.7|||PHP extension for mcrypt, removed in PHP 7.2|||49.7KiB|||0|||1|||PHP301|||OPNsense|||security/pecl-mcrypt
+php85-pecl-radius|||1.4.0b1_4|||Radius client library for PHP|||92.9KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||net/pecl-radius
+php85-phalcon|||5.16.0|||Phalcon PHP Framework written in C-language|||13.1MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||www/phalcon
+php85-phpseclib|||3.0.55|||PHP Secure Communications Library|||2.03MiB|||0|||1|||MIT|||OPNsense|||opnsense/phpseclib
+php85-session|||8.5.8|||The session shared extension for php|||135KiB|||0|||1|||PHP301|||OPNsense|||www/php85-session
+php85-simplexml|||8.5.8|||The simplexml shared extension for php|||71.6KiB|||0|||1|||PHP301|||OPNsense|||textproc/php85-simplexml
+php85-sockets|||8.5.8|||The sockets shared extension for php|||177KiB|||0|||1|||PHP301|||OPNsense|||net/php85-sockets
+php85-sqlite3|||8.5.8|||The sqlite3 shared extension for php|||110KiB|||0|||1|||PHP301|||OPNsense|||databases/php85-sqlite3
+php85-xml|||8.5.8|||The xml shared extension for php|||85.9KiB|||0|||1|||PHP301|||OPNsense|||textproc/php85-xml
+php85-zlib|||8.5.8|||The zlib shared extension for php|||68.2KiB|||0|||1|||PHP301|||OPNsense|||archivers/php85-zlib
+pkcs11-helper|||1.31.0|||Helper library for multiple PKCS#11 providers|||506KiB|||0|||1|||BSD3CLAUSE, GPLv2|||OPNsense|||security/pkcs11-helper
+pkg|||2.3.1_1|||Package manager|||27.1MiB|||0|||0|||BSD2CLAUSE|||OPNsense|||ports-mgmt/pkg
+py313-Babel|||2.18.0|||Collection of tools for internationalizing Python applications|||30.4MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||devel/py-babel
+py313-Jinja2|||3.1.6|||Fast and easy to use stand-alone template engine|||1.77MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||devel/py-Jinja2
+py313-aioquic|||1.3.0_1|||Implementation of QUIC and HTTP/3|||1.33MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||www/py-aioquic
+py313-anyio|||4.13.0|||High level compatibility layer for multiple asynchronous event loop implementations|||1.67MiB|||0|||1|||MIT|||OPNsense|||devel/py-anyio
+py313-async_generator|||1.10_1|||Tiny library to add async generators to Python 3.5|||239KiB|||0|||1|||MIT, APACHE20|||OPNsense|||devel/py-async_generator
+py313-attrs|||26.1.0|||Python attributes without boilerplate|||630KiB|||0|||1|||MIT|||OPNsense|||devel/py-attrs
+py313-bottleneck|||1.6.0_2|||Collection of fast NumPy array functions written in Cython|||604KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||math/py-bottleneck
+py313-certifi|||2026.5.20|||Mozilla SSL certificates|||261KiB|||0|||1|||MPL20|||OPNsense|||security/py-certifi
+py313-cffi|||2.0.0|||Foreign Function Interface for Python calling C code|||1.34MiB|||0|||1|||MIT|||OPNsense|||devel/py-cffi
+py313-charset-normalizer|||3.4.7|||Real First Universal Charset Detector|||532KiB|||0|||1|||MIT|||OPNsense|||textproc/py-charset-normalizer
+py313-cryptography|||48.0.0_1,1|||Cryptographic recipes and primitives for Python developers|||7.46MiB|||0|||1|||APACHE20, BSD3CLAUSE|||OPNsense|||security/py-cryptography
+py313-dnspython|||2.8.0_1,1|||DNS toolkit for Python|||3.69MiB|||0|||1|||ISCL|||OPNsense|||dns/py-dnspython
+py313-duckdb|||1.5.4|||In-process SQL OLAP database management system|||59.8MiB|||0|||1|||MIT|||OPNsense|||databases/py-duckdb
+py313-h11|||0.16.0|||Pure-Python, bring-your-own-I/O implementation of HTTP/1.1|||259KiB|||0|||1|||MIT|||OPNsense|||net/py-h11
+py313-h2|||4.3.0|||Pure-Python HTTP/2 protocol implementation|||693KiB|||0|||1|||MIT|||OPNsense|||www/py-h2
+py313-hpack|||4.1.0|||Pure-Python HPACK header encoding|||605KiB|||0|||1|||MIT|||OPNsense|||www/py-hpack
+py313-httpcore|||1.0.9|||Minimal low-level HTTP client|||947KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||www/py-httpcore
+py313-httpx|||0.28.1_2|||Next generation HTTP client|||952KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||www/py-httpx
+py313-hyperframe|||6.1.0|||Pure-Python HTTP/2 framing|||130KiB|||0|||1|||MIT|||OPNsense|||www/py-hyperframe
+py313-idna|||3.18|||Internationalized Domain Names in Applications (IDNA)|||642KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||dns/py-idna
+py313-jq|||1.11.0|||jq.py: a lightweight and flexible JSON processor|||144KiB|||0|||1|||BSD2CLAUSE|||OPNsense|||textproc/py-jq
+py313-ldap3|||2.9.1_1|||Strictly RFC 4511 conforming LDAP V3 pure Python client|||6.35MiB|||0|||1|||LGPL3|||OPNsense|||net/py-ldap3
+py313-markupsafe|||3.0.3|||Implements XML/HTML/XHTML Markup safe string for Python|||75.1KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||textproc/py-markupsafe
+py313-numexpr|||2.14.1_2|||Fast numerical array expression evaluator for Python and NumPy|||949KiB|||0|||1|||MIT|||OPNsense|||math/py-numexpr
+py313-numpy|||2.4.6_1,1|||Fundamental package for array computing in Python|||46.4MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||math/py-numpy
+py313-outcome|||1.3.0_2|||Capture the outcome of Python function calls|||47.1KiB|||0|||1|||MIT, APACHE20|||OPNsense|||devel/py-outcome
+py313-packaging|||26.2|||Core utilities for Python packages|||1.12MiB|||0|||1|||BSD2CLAUSE, APACHE20|||OPNsense|||devel/py-packaging
+py313-pandas|||2.3.3_3,1|||Flexible, high-performance data analysis in Python|||86.7MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||math/py-pandas
+py313-pyasn1|||0.6.0|||ASN.1 toolkit for Python|||1.23MiB|||0|||1|||BSD2CLAUSE|||OPNsense|||devel/py-pyasn1
+py313-pyasn1-modules|||0.4.1|||Collection of ASN.1 data structures for py-pyasn1|||2.79MiB|||0|||1|||BSD2CLAUSE|||OPNsense|||devel/py-pyasn1-modules
+py313-pycparser|||2.23|||C parser in Python|||1.72MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||devel/py-pycparser
+py313-pylsqpack|||0.3.24|||Python wrapper for the ls-qpack QPACK library|||888KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||www/py-pylsqpack
+py313-pyopenssl|||26.2.0,1|||Python interface to the OpenSSL library|||692KiB|||0|||1|||APACHE20|||OPNsense|||security/py-pyopenssl
+py313-pysocks|||1.7.1_1|||Python SOCKS module|||132KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||net/py-pysocks
+py313-python-dateutil|||2.9.0|||Extensions to the standard Python datetime module|||1022KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||devel/py-python-dateutil
+py313-pytz|||2026.2,1|||World Timezone Definitions for Python|||1.07MiB|||0|||1|||MIT|||OPNsense|||devel/py-pytz
+py313-pyyaml|||6.0.3|||Python YAML parser|||941KiB|||0|||1|||MIT|||OPNsense|||devel/py-pyyaml
+py313-requests|||2.34.2|||Python HTTP for Humans|||712KiB|||0|||1|||APACHE20|||OPNsense|||www/py-requests
+py313-service-identity|||24.2.0|||Service identity verification for pyOpenSSL & cryptography|||96.3KiB|||0|||1|||MIT|||OPNsense|||security/py-service-identity
+py313-six|||1.17.0|||Python 2 and 3 compatibility utilities|||121KiB|||0|||1|||MIT|||OPNsense|||devel/py-six
+py313-sniffio|||1.3.1|||Sniff out which async library your code is running under|||50.0KiB|||0|||1|||MIT, APACHE20|||OPNsense|||devel/py-sniffio
+py313-socksio|||1.0.0_1|||Sans-I/O implementation of SOCKS4, SOCKS4A, and SOCKS5|||111KiB|||0|||1|||MIT|||OPNsense|||net/py-socksio
+py313-sortedcontainers|||2.4.0_1|||Python Sorted Container Types: SortedList, SortedDict, and SortedSet|||388KiB|||0|||1|||APACHE20|||OPNsense|||devel/py-sortedcontainers
+py313-sqlite3|||3.13.14_10|||Standard Python binding to the SQLite3 library (Python 3.13)|||131KiB|||0|||1|||PSFL|||OPNsense|||databases/py-sqlite3
+py313-trio|||0.33.0|||Library for async concurrency and I/O|||6.04MiB|||0|||1|||MIT, APACHE20|||OPNsense|||net/py-trio
+py313-truststore|||0.10.4|||Verify certificates using native system trust stores|||174KiB|||0|||1|||MIT|||OPNsense|||security/py-truststore
+py313-tzdata|||2026.2|||Provider of IANA time zone data|||581KiB|||0|||1|||APACHE20|||OPNsense|||devel/py-tzdata
+py313-ujson|||5.12.1|||Ultra fast JSON encoder and decoder for Python|||133KiB|||0|||1|||BSD3CLAUSE, TclTk|||OPNsense|||devel/py-ujson
+py313-urllib3|||2.7.0,1|||HTTP library with thread-safe connection pooling, file post, and more|||1.30MiB|||0|||1|||MIT|||OPNsense|||net/py-urllib3
+py313-vici|||6.0.3|||Native Python interface for strongSwan's VICI protocol|||117KiB|||0|||1|||MIT|||OPNsense|||security/py-vici
+python313|||3.13.14|||Interpreted object-oriented programming language|||231MiB|||0|||1|||PSFL|||OPNsense|||lang/python313
+radvd|||2.20|||Linux/BSD IPv6 router advertisement daemon|||135KiB|||0|||1|||RADVD|||OPNsense|||net/radvd
+readline|||8.3.3|||Library for editing command lines as they are typed|||2.26MiB|||0|||1|||GPLv3|||OPNsense|||devel/readline
+rrdtool|||1.9.0_1|||Round Robin Database Tools|||993KiB|||0|||1|||GPLv2|||OPNsense|||databases/rrdtool
+samplicator|||1.3.8.r1_1|||Receives UDP datagrams and redistributes them to a set of receivers|||40.4KiB|||0|||1|||GPLv2|||OPNsense|||net/samplicator
+sqlite3|||3.53.3,1|||SQL database engine in a C library|||6.47MiB|||0|||1|||PD|||OPNsense|||databases/sqlite3
+strongswan|||6.0.7|||Open Source IKEv2 IPsec-based VPN solution|||2.74MiB|||0|||1|||GPLv2|||OPNsense|||security/strongswan
+sudo|||1.9.17p2_2|||Allow others to run commands as root|||2.44MiB|||0|||1|||sudo|||OPNsense|||security/sudo
+suricata|||8.0.6|||High Performance Network IDS, IPS and Security Monitoring engine|||59.4MiB|||0|||1|||GPLv2|||OPNsense|||opnsense/suricata
+syslog-ng|||4.12.0|||Powerful syslogd replacement|||4.80MiB|||0|||1|||GPLv2+, LGPL21+|||OPNsense|||sysutils/syslog-ng
+unbound|||1.25.1_1|||Validating, recursive, and caching DNS resolver|||9.64MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||dns/unbound
+wpa_supplicant|||2.11_7|||Supplicant (client) for WPA/802.1x protocols|||1.63MiB|||0|||1|||BSD3CLAUSE|||OPNsense|||security/wpa_supplicant
+zip|||3.0_5|||Create/update ZIP files compatible with PKZIP|||461KiB|||0|||1|||BSD3CLAUSE|||OPNsense|||archivers/zip
+zstd|||1.5.7_2|||Fast real-time compression algorithm|||2.90MiB|||0|||1|||BSD3CLAUSE, GPLv2|||OPNsense|||archivers/zstd
+
+

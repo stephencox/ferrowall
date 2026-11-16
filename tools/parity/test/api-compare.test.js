@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { apiCompare } from "../src/api-compare.js";
+import { apiCompare, compareAnswers } from "../src/api-compare.js";
+import { mayWrite } from "../src/api.js";
 
 test("escaped PHP equals raw ferrowall", () => {
   assert.deepEqual(apiCompare('{"a":"&lt;b&gt;"}', '{"a":"<b>"}'), []);
@@ -27,14 +28,42 @@ test("an empty list is not an empty object", () => {
 });
 
 test("masked paths may differ", () => {
-  assert.deepEqual(apiCompare('{"duids":{"uuid":"00:04:aa"}}', '{"duids":{"uuid":"00:04:bb"}}', { values: [".duids.uuid"] }), []);
+  assert.deepEqual(
+    apiCompare(
+      '{"duids":{"uuid":"00:04:aa"}}',
+      '{"duids":{"uuid":"00:04:bb"}}',
+      { values: [".duids.uuid"] },
+    ),
+    [],
+  );
 });
 
 test("a live answer is compared by shape", () => {
   const live = { shape: true };
-  assert.deepEqual(apiCompare('{"rows":[{"pkts":[1,2]}]}', '{"rows":[{"pkts":[5,9]},{"pkts":[1,1]}]}', live), []);
-  assert.equal(apiCompare('{"rows":[{"pkts":[1,2]}]}', '{"rows":[{"packets":[1,2]}]}', live).length, 1);
-  assert.equal(apiCompare('{"rows":[{"pkts":[1,2]}]}', '{"rows":[{"pkts":{"in":1}}]}', live).length, 1);
+  assert.deepEqual(
+    apiCompare(
+      '{"rows":[{"pkts":[1,2]}]}',
+      '{"rows":[{"pkts":[5,9]},{"pkts":[1,1]}]}',
+      live,
+    ),
+    [],
+  );
+  assert.equal(
+    apiCompare(
+      '{"rows":[{"pkts":[1,2]}]}',
+      '{"rows":[{"packets":[1,2]}]}',
+      live,
+    ).length,
+    1,
+  );
+  assert.equal(
+    apiCompare(
+      '{"rows":[{"pkts":[1,2]}]}',
+      '{"rows":[{"pkts":{"in":1}}]}',
+      live,
+    ).length,
+    1,
+  );
 });
 
 test("null answers compare like any value", () => {
@@ -45,4 +74,44 @@ test("null answers compare like any value", () => {
 test("an answer that is not JSON is compared as text", () => {
   assert.deepEqual(apiCompare("<html>404</html>", "<html>404</html>"), []);
   assert.equal(apiCompare("<html>404</html>", '{"status":404}').length, 1);
+});
+
+test("an empty live list does not match a full one", () => {
+  assert.equal(
+    apiCompare('{"rows":[{"pid":1}]}', '{"rows":[]}', { shape: true }).length,
+    1,
+  );
+  assert.equal(
+    apiCompare('{"rows":[]}', '{"rows":[{"pid":1}]}', { shape: true }).length,
+    1,
+  );
+});
+
+test("the same body with another HTTP status is a difference", () => {
+  const body = '{"errorMessage":"Endpoint not found"}';
+  assert.deepEqual(
+    compareAnswers({ status: 404, text: body }, { status: 404, text: body }),
+    [],
+  );
+  assert.equal(
+    compareAnswers({ status: 404, text: body }, { status: 200, text: body })
+      .length,
+    1,
+  );
+});
+
+test("a set with a POST that is not a search may write config", () => {
+  assert.equal(mayWrite([["POST", "/api/kea/dhcpv6/add_subnet", {}]]), true);
+  assert.equal(
+    mayWrite([
+      ["POST", "/api/cron/settings/search_jobs", {}],
+      ["GET", "/api/cron/settings/get"],
+    ]),
+    false,
+  );
+});
+
+test("entries of a live list may hold lists that are empty in some of them", () => {
+  const answer = '{"rows":[{"size":[1]},{"size":[]}]}';
+  assert.deepEqual(apiCompare(answer, answer, { shape: true }), []);
 });

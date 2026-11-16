@@ -10,9 +10,11 @@ system it runs on.
 
 The code is being rebuilt, one OPNsense area at a time, into a history that can be reviewed
 commit by commit. The earlier, complete tree is on the `reference` branch (tag
-`reference-2026-11-16`). There, all 231 navigable pages of the OPNsense 26.7 GUI matched the
-stock GUI in a side-by-side comparison. This branch reaches the same result before it replaces
-`main`.
+`reference-2026-11-16`). There, 230 of the 231 navigable pages of the OPNsense 26.7 GUI match the
+stock GUI in this branch's parity tool (`tools/parity`), and 311 of 314 API calls answer the
+same. The differences are bugs in the reference: the firmware Updates tab starts an audit after
+its own check, and three API answers differ in type. This branch fixes them, and matches every
+page and call, before it replaces `main`.
 
 ## Building
 

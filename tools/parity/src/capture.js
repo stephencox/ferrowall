@@ -9,7 +9,10 @@ const settle = (url) => WAIT_MS[url] ?? DEFAULT_WAIT_MS;
 async function capturePhp(page, base, url, key) {
   await page.goto("about:blank");
   try {
-    await page.goto(base + url, { waitUntil: "load", timeout: LOAD_TIMEOUT_MS });
+    await page.goto(base + url, {
+      waitUntil: "load",
+      timeout: LOAD_TIMEOUT_MS,
+    });
   } catch (error) {
     // A page whose load event never fires is still read, as a person would see it.
     if (!/Timeout/.test(error.message)) throw error;
@@ -23,8 +26,12 @@ async function captureRust(page, base, url, key) {
   const hash = "#" + url.replace(/#/g, "!");
   // A legacy link (firewall_rule_lookup.php) is a real document load away from "/"; the app
   // only routes hashes on its own document.
-  if (new URL(page.url()).pathname !== "/") await page.goto(base + "/#/__blank", { waitUntil: "load" });
-  const samePath = await page.evaluate((target) => location.hash.split("!")[0] === target.split("!")[0], hash);
+  if (new URL(page.url()).pathname !== "/")
+    await page.goto(base + "/#/__blank", { waitUntil: "load" });
+  const samePath = await page.evaluate(
+    (target) => location.hash.split("!")[0] === target.split("!")[0],
+    hash,
+  );
   if (samePath) {
     // Opening a tab of the page already shown would not reload it.
     await page.evaluate(() => (location.hash = "#/__blank"));
@@ -38,7 +45,8 @@ async function captureRust(page, base, url, key) {
   }, hash);
   await page.waitForTimeout(settle(url));
   // A route that is a real document load (the legacy lookup links) starts a new clock.
-  const sameDocument = (await page.evaluate(() => performance.timeOrigin)) === start.origin;
+  const sameDocument =
+    (await page.evaluate(() => performance.timeOrigin)) === start.origin;
   return page.evaluate(signature, { key, mark: sameDocument ? start.mark : 0 });
 }
 
@@ -47,7 +55,10 @@ async function captureRust(page, base, url, key) {
  */
 export async function capture(page, side, base, url, key) {
   try {
-    const sig = side === "php" ? await capturePhp(page, base, url, key) : await captureRust(page, base, url, key);
+    const sig =
+      side === "php"
+        ? await capturePhp(page, base, url, key)
+        : await captureRust(page, base, url, key);
     return { ...sig, side };
   } catch {
     return null;

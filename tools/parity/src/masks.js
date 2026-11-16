@@ -21,7 +21,9 @@ export const WAIT_MS = {
  * The update check's log carries the time and the mirror's answer, so only its start counts.
  */
 export const LIVE_FIELD_VALUES = {
-  "/ui/core/firmware#checkupdate": [/^\*\*\*got request to check for updates\*\*\*.*/s],
+  "/ui/core/firmware#checkupdate": [
+    /^\*\*\*got request to check for updates\*\*\*.*/s,
+  ],
 };
 
 /**
@@ -29,7 +31,10 @@ export const LIVE_FIELD_VALUES = {
  * that the work is done, so it doesn't find the other GUI's run still going.
  */
 export const BACKEND_IDLE = {
-  "/ui/core/firmware#checkupdate": { path: "/api/core/firmware/running", busy: (answer) => answer.status === "busy" },
+  "/ui/core/firmware#checkupdate": {
+    path: "/api/core/firmware/running",
+    busy: (answer) => answer.status === "busy",
+  },
 };
 
 /** Key material both GUIs generate afresh on every load (WireGuard key pairs). */
@@ -48,7 +53,19 @@ export const SHELL_API = {
 };
 
 /** Option labels that stand for "nothing chosen" in either GUI. */
-export const PLACEHOLDER_OPTIONS = new Set(["", "nothing selected", "add…", "none", "all"]);
+export const PLACEHOLDER_OPTIONS = new Set([
+  "",
+  "nothing selected",
+  "add…",
+  "none",
+  "all",
+]);
+
+/**
+ * Text that each GUI's grid draws its own way, as it reads once numbers are replaced by "#".
+ * A grid's rows are compared by rowsOn/rowsOff and its API calls instead.
+ */
+export const TEXT_FURNITURE = [/^showing # to # of # entries$/];
 
 /**
  * API answers that differ between two reads of the stock API itself. `values` lists paths

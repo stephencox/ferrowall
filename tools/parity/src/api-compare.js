@@ -14,7 +14,9 @@ export function parseOrdered(text) {
     while (/\s/.test(text[at] ?? "")) at += 1;
   };
   const literal = () => {
-    const match = /^(?:true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/.exec(text.slice(at));
+    const match = /^(?:true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/.exec(
+      text.slice(at),
+    );
     if (!match) fail("unexpected character");
     at += match[0].length;
     return JSON.parse(match[0]);
@@ -77,9 +79,20 @@ export function parseOrdered(text) {
   return result;
 }
 
-const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-const kind = (v) => (isObject(v) ? "object" : Array.isArray(v) ? "list" : v === null ? "null" : typeof v === "boolean" ? "boolean" : "scalar");
-const show = (v) => JSON.stringify(isObject(v) ? Object.fromEntries(v.object) : v)?.slice(0, 90);
+const isObject = (v) =>
+  v !== null && typeof v === "object" && !Array.isArray(v);
+const kind = (v) =>
+  isObject(v)
+    ? "object"
+    : Array.isArray(v)
+      ? "list"
+      : v === null
+        ? "null"
+        : typeof v === "boolean"
+          ? "boolean"
+          : "scalar";
+const show = (v) =>
+  JSON.stringify(isObject(v) ? Object.fromEntries(v.object) : v)?.slice(0, 90);
 
 const MAX_DIFFERENCES = 7;
 
@@ -95,25 +108,53 @@ function walk(php, rust, path, mask, out) {
     const phpOnly = phpKeys.filter((key) => !rustKeys.includes(key));
     const rustOnly = rustKeys.filter((key) => !phpKeys.includes(key));
     if (phpOnly.length || rustOnly.length) {
-      out.push(`${path || "."}: keys only in PHP ${JSON.stringify(phpOnly.slice(0, 6))}, only in ferrowall ${JSON.stringify(rustOnly.slice(0, 6))}`);
+      out.push(
+        `${path || "."}: keys only in PHP ${JSON.stringify(phpOnly.slice(0, 6))}, only in ferrowall ${JSON.stringify(rustOnly.slice(0, 6))}`,
+      );
     } else if (phpKeys.join("\u0000") !== rustKeys.join("\u0000")) {
-      out.push(`${path || "."}: key order PHP ${JSON.stringify(phpKeys.slice(0, 8))} ferrowall ${JSON.stringify(rustKeys.slice(0, 8))}`);
+      out.push(
+        `${path || "."}: key order PHP ${JSON.stringify(phpKeys.slice(0, 8))} ferrowall ${JSON.stringify(rustKeys.slice(0, 8))}`,
+      );
     }
     const rustByKey = new Map(rust.object);
     for (const [key, value] of php.object) {
-      if (rustByKey.has(key)) walk(value, rustByKey.get(key), `${path}.${key}`, mask, out);
+      if (rustByKey.has(key))
+        walk(value, rustByKey.get(key), `${path}.${key}`, mask, out);
     }
     return;
   }
   if (Array.isArray(php)) {
     if (mask.shape) {
       // A live list (processes, states, counters) changes length between two reads; every
-      // entry must still look like the stock one.
-      if (php.length) rust.forEach((item, index) => walk(php[0], item, `${path}[${index}]`, mask, out));
+      // entry must still look like the stock one. Only a list at the same place in both
+      // answers must be empty in both or full in both: an entry is held against the stock
+      // list's first entry, whose own lists may be full where this entry's are empty.
+      if (!mask.entry && (php.length === 0) !== (rust.length === 0)) {
+        out.push(
+          `${path}: list empty in ${php.length ? "ferrowall" : "PHP"} only`,
+        );
+      }
+      if (php.length)
+        rust.forEach((item, index) =>
+          walk(
+            php[0],
+            item,
+            `${path}[${index}]`,
+            { ...mask, entry: true },
+            out,
+          ),
+        );
       return;
     }
-    if (php.length !== rust.length) out.push(`${path}: list length PHP ${php.length} ferrowall ${rust.length}`);
-    php.slice(0, rust.length).forEach((item, index) => walk(item, rust[index], `${path}[${index}]`, mask, out));
+    if (php.length !== rust.length)
+      out.push(
+        `${path}: list length PHP ${php.length} ferrowall ${rust.length}`,
+      );
+    php
+      .slice(0, rust.length)
+      .forEach((item, index) =>
+        walk(item, rust[index], `${path}[${index}]`, mask, out),
+      );
     return;
   }
   // PHP's API answers mix numbers and numeric strings for the same field; a client reads both.
@@ -131,7 +172,10 @@ function walk(php, rust, path, mask, out) {
  */
 export function apiCompare(phpText, rustText, mask = {}) {
   // The stock GUI escapes HTML in JSON for session clients only; API clients get it raw.
-  const unescaped = phpText.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const unescaped = phpText
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
   const parse = (text) => {
     try {
       return { json: true, value: parseOrdered(text) };
@@ -143,9 +187,31 @@ export function apiCompare(phpText, rustText, mask = {}) {
   const rust = parse(rustText);
   if (!php.json || !rust.json) {
     const same = !php.json && !rust.json && php.text === rust.text;
-    return same ? [] : [`not JSON: PHP ${JSON.stringify(php.text ?? "(JSON)")} ferrowall ${JSON.stringify(rust.text ?? "(JSON)")}`];
+    return same
+      ? []
+      : [
+          `not JSON: PHP ${JSON.stringify(php.text ?? "(JSON)")} ferrowall ${JSON.stringify(rust.text ?? "(JSON)")}`,
+        ];
   }
   const out = [];
-  walk(php.value, rust.value, "", { values: mask.values ?? [], shape: mask.shape ?? false }, out);
+  walk(
+    php.value,
+    rust.value,
+    "",
+    { values: mask.values ?? [], shape: mask.shape ?? false },
+    out,
+  );
   return out;
+}
+
+/**
+ * Compares two answers as `{ status, text }`: the HTTP status first, then the body.
+ * @returns {string[]} the differences; empty when the answers are the same
+ */
+export function compareAnswers(php, rust, mask = {}) {
+  const status =
+    php.status === rust.status
+      ? []
+      : [`HTTP status PHP ${php.status} ferrowall ${rust.status}`];
+  return [...status, ...apiCompare(php.text, rust.text, mask)];
 }

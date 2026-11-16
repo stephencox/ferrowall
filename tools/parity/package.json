@@ -5,9 +5,14 @@
   "license": "BSD-2-Clause",
   "type": "module",
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "format": "prettier --write src bin test",
+    "lint": "prettier --check src bin test"
   },
   "dependencies": {
     "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
   }
 }

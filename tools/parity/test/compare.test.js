@@ -29,33 +29,100 @@ test("identical signatures match", () => {
 
 test("a missing label is a difference", () => {
   const php = page();
-  const rust = page({ text: "Cron | Minutes | Command | Enabled | Apply", labels: ["Enabled"] });
+  const rust = page({
+    text: "Cron | Minutes | Command | Enabled | Apply",
+    labels: ["Enabled"],
+  });
   const result = compare(php, rust, context);
   assert.equal(result.ok, false);
   assert.ok(result.reasons.some((reason) => reason.includes("description")));
 });
 
 test("a side that did not load fails", () => {
-  assert.deepEqual(compare(page(), null, context), { ok: false, reasons: ["NOT CAPTURED"], serverRendered: false });
-  assert.deepEqual(compare(null, page(), context), { ok: false, reasons: ["NOT CAPTURED"], serverRendered: false });
+  assert.deepEqual(compare(page(), null, context), {
+    ok: false,
+    reasons: ["NOT CAPTURED"],
+    serverRendered: false,
+  });
+  assert.deepEqual(compare(null, page(), context), {
+    ok: false,
+    reasons: ["NOT CAPTURED"],
+    serverRendered: false,
+  });
 });
 
 test("generated key pairs do not count", () => {
-  const php = page({ values: ["mDcPxKxkWOTc0cVD1yUpd3Cqq/ZaJ5xyRqSsoE8j3Hc="] });
-  const rust = page({ values: ["Q2JqvY8zWb1dQ6xS9+0Kk0Tb5lWm1n2b3c4d5e6f7g8="] });
+  const php = page({
+    values: ["mDcPxKxkWOTc0cVD1yUpd3Cqq/ZaJ5xyRqSsoE8j3Hc="],
+  });
+  const rust = page({
+    values: ["Q2JqvY8zWb1dQ6xS9+0Kk0Tb5lWm1n2b3c4d5e6f7g8="],
+  });
   assert.equal(compare(php, rust, context).ok, true);
 });
 
 test("a label shown as the selected option counts as shown", () => {
   const php = page({ labels: ["Enabled", "Description", "WAN"] });
-  const rust = page({ selects: [{ multiple: false, options: ["WAN", "LAN"], selected: ["WAN"] }] });
+  const rust = page({
+    selects: [{ multiple: false, options: ["WAN", "LAN"], selected: ["WAN"] }],
+  });
   assert.equal(compare(php, rust, context).ok, true);
 });
 
 test("a page's live field values are compared by their start", () => {
-  const php = page({ values: ["***GOT REQUEST TO CHECK FOR UPDATES*** at 04:43:55 fetch: ok"] });
-  const rust = page({ values: ["***GOT REQUEST TO CHECK FOR UPDATES*** at 04:44:31 fetch: ok"] });
+  const php = page({
+    values: ["***GOT REQUEST TO CHECK FOR UPDATES*** at 04:43:55 fetch: ok"],
+  });
+  const rust = page({
+    values: ["***GOT REQUEST TO CHECK FOR UPDATES*** at 04:44:31 fetch: ok"],
+  });
   assert.equal(compare(php, rust, context).ok, false);
-  const live = { ...context, liveValues: [/^\*\*\*got request to check for updates\*\*\*.*/s] };
+  const live = {
+    ...context,
+    liveValues: [/^\*\*\*got request to check for updates\*\*\*.*/s],
+  };
   assert.equal(compare(php, rust, live).ok, true);
+});
+
+const textOnly = (text) =>
+  page({
+    heads: [],
+    th: [],
+    labels: [],
+    buttons: [],
+    selects: [],
+    values: [],
+    checked: [],
+    rowsOn: 0,
+    api: [],
+    text,
+  });
+
+test("a blank page fails where the stock page shows only text", () => {
+  const php = textOnly(
+    "OPNsense® is Copyright © 2014-2026 Deciso B.V. | All rights reserved.",
+  );
+  const result = compare(php, textOnly(""), context);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.reasons.some((reason) => reason.includes("all rights reserved")),
+  );
+});
+
+test("text-only pages ignore spacing and numbers", () => {
+  const php = textOnly(
+    "OPNsense® is Copyright © 2014-2026 Deciso B.V. | All rights reserved.",
+  );
+  const rust = textOnly(
+    "License | OPNsense ® is Copyright © 2014-2027 Deciso B.V. | All rights reserved.",
+  );
+  assert.equal(compare(php, rust, context).ok, true);
+});
+
+test("a grid's paging line is not compared as text", () => {
+  const php = textOnly("No results found | Showing 0 to 0 of 0 entries");
+  assert.equal(
+    compare(php, textOnly("No results found! | 0 entries"), context).ok,
+    true,
+  );
 });

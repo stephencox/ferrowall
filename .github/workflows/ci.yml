@@ -20,6 +20,25 @@ jobs:
           cargo test --workspace 2>&1 | tee test.log
           grep -E 'test result: ok\. [1-9][0-9]* passed' test.log
 
+  parity:
+    # The comparison rules every parity claim rests on.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/parity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - run: npm ci
+      - run: npm run lint
+      - name: npm test (fails if no test ran)
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test.log
+          grep -E '^ℹ pass [1-9][0-9]*$' test.log
+
   freebsd:
     # The FreeBSD release under OPNsense 26.7.
     runs-on: ubuntu-latest

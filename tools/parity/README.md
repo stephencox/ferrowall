@@ -7,6 +7,7 @@ release, and before an area lands in the rebuild.
 ```
 npm install
 npm test                      # the comparison rules' own tests
+npm run lint                  # prettier, as CI runs it
 ```
 
 They need a running OPNsense with both GUIs reachable. On the lab VM (see `tools/guest`):
@@ -35,6 +36,8 @@ opened in both GUIs. Its signature (`src/signature.js`) records:
 - the API calls the page made.
 
 Everything the stock page shows must appear in ferrowall's page. ferrowall may show more.
+A stock page with none of those fields (the license, a status summary) is compared by its text
+instead, ignoring spacing and numbers, so a page left blank in ferrowall cannot match it.
 
 `report.txt` starts with:
 
@@ -50,28 +53,35 @@ files: N ok: N
   the calls the stock page makes too.
 - **files** (`files.json`) are fetched from both GUIs and must be byte-identical.
 
-The exit status is 0 only when every page and file matched.
+The exit status is 0 only when every page and file matched. `--only` with a URL that is not in
+`pages.json` is refused.
 
-`--self-check` is the negative control. It makes three changes a person would notice to every
+The run is not entirely read-only: `/ui/core/firmware#checkupdate` asks the guest to check for
+updates, as opening that tab does.
+
+`--self-check` is the negative control. It makes four changes a person would notice to every
 matching ferrowall signature (a heading or label gone, a dropdown option gone, an extra box
-ticked) and fails unless the comparison notices all of them.
+ticked, the page left blank) and fails unless the comparison notices all of them.
 
 ## API
 
 ```
-node bin/api.mjs --set sets/reads.json --out out/reads
+node bin/api.mjs --set sets/searches.json --out out/searches
 node bin/api.mjs --set sets/firewall-saves.json --out out/saves --verify-config verified-config.xml
-node bin/api.mjs --set sets/noop-saves.json --side php --out out/noop-php
+node bin/api.mjs --set sets/noop-saves.json --side php --out out/noop-php --verify-config verified-config.xml
 ```
 
 Each call in a set is sent to both GUIs and the answers compared as a client sees them:
+- the HTTP status;
 - keys and their order;
 - values (a number equals its string, as PHP mixes them);
 - lists versus objects.
 
-`firewall-saves`, `nat-validation` and `noop-saves` write config. Run them with
-`--verify-config <file>`, a copy of `/conf/config.xml` taken before, and the run fails unless
-the guest's config is unchanged apart from the revision and `persisted_at` stamps.
+Every set with a POST that is not a search may save config (`reads` holds a subnet meant to fail
+validation; `firewall-saves`, `nat-validation` and `noop-saves` save). `bin/api.mjs` refuses to
+run such a set without `--verify-config <file>`, a copy of `/conf/config.xml` taken before, and
+the run fails unless the guest's config is unchanged apart from the revision and
+`persisted_at` stamps.
 `--side php` or `--side rust` sends a set to one GUI only, so `config.xml` can be read between
 the two.
 
@@ -82,11 +92,14 @@ the two.
 - generated WireGuard keys;
 - each GUI's own frame calls;
 - placeholder options;
+- a grid's paging line, which each GUI's grid draws its own way;
 - the API answers that differ between two reads of the stock API itself, such as counters,
-  process lists and fresh DUIDs.
+  process lists and fresh DUIDs. A live list is still compared by the shape of its entries, and
+an empty list never matches a full one.
 
-A new mask is only for a value that changes between two loads of the same stock page. A
-difference that is not one of those is a bug to fix, never something to mask.
+A new mask is only for a value that changes between two loads of the same stock page, or for
+page furniture that is compared another way. A difference that is not one of those is a bug to
+fix, never something to mask.
 
 ## Adding a page
 

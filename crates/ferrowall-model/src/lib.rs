@@ -3,11 +3,13 @@
 #![forbid(unsafe_code)]
 
 mod config;
+mod definition;
 mod php;
 pub mod syslog;
 mod xml;
 
 pub use config::{Config, Revision};
+pub use definition::{ModelDefinition, Mount, NodeDefinition, OptionData};
 pub use xml::{Document, Element, Node};
 
 #[derive(Debug, thiserror::Error)]

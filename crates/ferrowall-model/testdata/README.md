@@ -10,3 +10,5 @@ Everything here is input for the tests, or output recorded from OPNsense 26.7 by
 - `xml/edge.in.xml`: hand-written cases for the formatter (entities, CDATA, comments,
   non-ASCII text, blank text, attributes with quotes and newlines).
 - `xml/*.php.xml`: each input as `Config::__toString()` writes it.
+- `models/`: every model XML with a `<mount>` under OPNsense 26.7's
+  `/usr/local/opnsense/mvc/app/models/OPNsense` (59 files, same layout).

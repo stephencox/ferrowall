@@ -1,0 +1,1 @@
+[["GET","/api/foo/bar/baz"],["GET","/api/core/firmware/nosuchaction"],["POST","/api/core/firmware/nosuchaction",{}],["GET","/api/core/nosuchctl/get"]]

@@ -1,0 +1,1 @@
+[["GET","/api/core/menu/tree"],["GET","/api/core/menu/search"],["GET","/api/core/menu/search?q=rule"],["GET","/api/core/menu/tree?uri=/ui/firewall/alias"],["GET","/api/firewall/filter_util/rule_stats"],["POST","/api/core/tunables/search_item",{"current":1,"rowCount":-1,"sort":{},"searchPhrase":""}]]

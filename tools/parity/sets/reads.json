@@ -1,0 +1,22 @@
+[
+ ["GET", "/api/diagnostics/systemhealth/get_rrd_list"],
+ ["GET", "/api/diagnostics/systemhealth/get_system_health/system-processor/0"],
+ ["GET", "/api/unbound/settings/get"],
+ ["GET", "/api/core/firmware/get"],
+ ["GET", "/api/kea/dhcpv6/get"],
+ ["POST", "/api/kea/dhcpv6/add_subnet", {"subnet6": {"dynamic_prefix": "1", "interface": "lan", "subnet": "", "description": "sbs-validation-only"}}],
+ ["GET", "/api/kea/dhcpv6/get_subnet"],
+ ["POST", "/api/routing/settings/search_gateway", {}],
+ ["GET", "/api/firewall/alias/get"],
+ ["GET", "/api/core/system/status"],
+ ["GET", "/api/interfaces/overview/interfaces_info"],
+ ["GET", "/api/syslog/settings/get"],
+ ["GET", "/api/ids/settings/get"],
+ ["GET", "/api/core/hasync/get"],
+ ["GET", "/api/trafficshaper/settings/get"],
+ ["GET", "/api/cron/settings/get"],
+ ["GET", "/api/monit/settings/get"],
+ ["GET", "/api/dnsmasq/settings/get"],
+ ["GET", "/api/kea/dhcpv4/get"],
+ ["GET", "/api/firewall/filter/get"]
+]

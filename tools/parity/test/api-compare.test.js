@@ -1,0 +1,48 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { apiCompare } from "../src/api-compare.js";
+
+test("escaped PHP equals raw ferrowall", () => {
+  assert.deepEqual(apiCompare('{"a":"&lt;b&gt;"}', '{"a":"<b>"}'), []);
+});
+
+test("key order is a difference", () => {
+  assert.equal(apiCompare('{"a":1,"b":2}', '{"b":2,"a":1}').length, 1);
+});
+
+test("key order is kept for numeric keys", () => {
+  assert.equal(apiCompare('{"10":1,"2":2}', '{"2":2,"10":1}').length, 1);
+});
+
+test("number equals its string", () => {
+  assert.deepEqual(apiCompare('{"a":"1"}', '{"a":1}'), []);
+});
+
+test("a missing key is a difference", () => {
+  assert.equal(apiCompare('{"a":1,"b":2}', '{"a":1}').length, 1);
+});
+
+test("an empty list is not an empty object", () => {
+  assert.equal(apiCompare('{"a":[]}', '{"a":{}}').length, 1);
+});
+
+test("masked paths may differ", () => {
+  assert.deepEqual(apiCompare('{"duids":{"uuid":"00:04:aa"}}', '{"duids":{"uuid":"00:04:bb"}}', { values: [".duids.uuid"] }), []);
+});
+
+test("a live answer is compared by shape", () => {
+  const live = { shape: true };
+  assert.deepEqual(apiCompare('{"rows":[{"pkts":[1,2]}]}', '{"rows":[{"pkts":[5,9]},{"pkts":[1,1]}]}', live), []);
+  assert.equal(apiCompare('{"rows":[{"pkts":[1,2]}]}', '{"rows":[{"packets":[1,2]}]}', live).length, 1);
+  assert.equal(apiCompare('{"rows":[{"pkts":[1,2]}]}', '{"rows":[{"pkts":{"in":1}}]}', live).length, 1);
+});
+
+test("null answers compare like any value", () => {
+  assert.deepEqual(apiCompare("null", "null"), []);
+  assert.equal(apiCompare("null", '{"a":1}').length, 1);
+});
+
+test("an answer that is not JSON is compared as text", () => {
+  assert.deepEqual(apiCompare("<html>404</html>", "<html>404</html>"), []);
+  assert.equal(apiCompare("<html>404</html>", '{"status":404}').length, 1);
+});

@@ -1,0 +1,1 @@
+[["POST","/api/unbound/settings/set",{"unbound":{}}],["POST","/api/core/hasync/set",{"hasync":{}}],["POST","/api/core/tunables/set",{"sysctl":{}}]]

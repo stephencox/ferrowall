@@ -49,3 +49,24 @@ export const SHELL_API = {
 
 /** Option labels that stand for "nothing chosen" in either GUI. */
 export const PLACEHOLDER_OPTIONS = new Set(["", "nothing selected", "add…", "none", "all"]);
+
+/**
+ * API answers that differ between two reads of the stock API itself. `values` lists paths
+ * whose values are generated afresh on every read; `shape` marks live answers (counters,
+ * process and state lists) that are compared by their keys and nesting only.
+ */
+export const API_LIVE = {
+  // A fresh random DUID is offered when none is stored.
+  "/api/interfaces/settings/get": { values: [".duids.uuid", ".duids.en"] },
+  "/api/firewall/filter_util/rule_stats": { shape: true },
+  "/api/diagnostics/system/system_resources": { shape: true },
+  "/api/diagnostics/system/memory": { shape: true },
+  "/api/diagnostics/traffic/interface": { shape: true },
+  "/api/diagnostics/activity/get_activity": { shape: true },
+  "/api/diagnostics/interface/get_interface_statistics": { shape: true },
+  "/api/diagnostics/firewall/query_states": { shape: true },
+  "/api/diagnostics/firewall/pf_statistics/info": { shape: true },
+  "/api/unbound/diagnostics/stats": { shape: true },
+  // A new key pair on every call.
+  "/api/wireguard/server/key_pair": { shape: true },
+};

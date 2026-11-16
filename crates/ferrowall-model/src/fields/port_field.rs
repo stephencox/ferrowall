@@ -137,9 +137,9 @@ impl FieldType for PortField {
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
         let flag = match setter {
-            "EnableWellKnown" => &mut self.well_known,
-            "EnableRanges" => &mut self.ranges,
-            "EnableAlias" => &mut self.aliases,
+            "enablewellknown" => &mut self.well_known,
+            "enableranges" => &mut self.ranges,
+            "enablealias" => &mut self.aliases,
             _ => return Ok(self.list.configure(setter, data)),
         };
         *flag = setter_flag(data);
@@ -195,7 +195,16 @@ impl FieldType for PortField {
 mod tests {
     use super::*;
     use crate::fields::SystemFiles;
-    use crate::Document;
+    use crate::{Backend, Document};
+
+    #[derive(Debug)]
+    struct NoConfigd;
+
+    impl Backend for NoConfigd {
+        fn configd_run(&self, action: &str) -> Result<String, Error> {
+            Err(Error::Model(format!("no configd for {action}")))
+        }
+    }
 
     #[test]
     fn port_aliases_are_options_when_enabled() {
@@ -210,6 +219,7 @@ mod tests {
         let ctx = Context {
             document: &document,
             system: &system,
+            backend: &NoConfigd,
         };
         let field = PortField {
             aliases: true,

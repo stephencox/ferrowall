@@ -2,6 +2,7 @@
 //! way the stock GUI's `Config` and `BaseModel` do.
 #![forbid(unsafe_code)]
 
+mod backend;
 mod config;
 mod definition;
 pub mod fields;
@@ -11,6 +12,7 @@ pub mod syslog;
 pub mod validation;
 mod xml;
 
+pub use backend::Backend;
 pub use config::{Config, Revision};
 pub use definition::{ModelDefinition, Mount, NodeDefinition, OptionData};
 pub use fields::{Context, Field};

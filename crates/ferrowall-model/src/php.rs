@@ -326,6 +326,9 @@ pub(crate) fn uniqid() -> String {
 pub enum Pattern {
     Bytes(regex::bytes::Regex),
     Unicode(regex::Regex),
+    /// Patterns with lookaround, which only a backtracking engine runs. These match
+    /// characters, not bytes, whatever the flags.
+    Backtracking(fancy_regex::Regex),
 }
 
 impl Pattern {
@@ -376,7 +379,11 @@ impl Pattern {
         } else {
             regex::bytes::Regex::new(&format!("(?-u){prefix}{body}")).map(Pattern::Bytes)
         };
-        compiled.map_err(|err| format!("{pattern}: {err}"))
+        compiled.or_else(|_| {
+            fancy_regex::Regex::new(&format!("{prefix}{body}"))
+                .map(Pattern::Backtracking)
+                .map_err(|err| format!("{pattern}: {err}"))
+        })
     }
 
     /// The text of the first match, as `$matches[0]`.
@@ -386,6 +393,11 @@ impl Pattern {
                 .find(subject.as_bytes())
                 .map(|found| &subject.as_bytes()[found.range()]),
             Pattern::Unicode(regex) => regex.find(subject).map(|found| found.as_str().as_bytes()),
+            Pattern::Backtracking(regex) => regex
+                .find(subject)
+                .ok()
+                .flatten()
+                .map(|found| found.as_str().as_bytes()),
         }
     }
 }
@@ -474,6 +486,57 @@ pub(crate) fn greater_than_zero(text: &str) -> bool {
     }
 }
 
+/// `empty()` of a string: `""` and `"0"`.
+pub(crate) fn empty(text: &str) -> bool {
+    text.is_empty() || text == "0"
+}
+
+/// `empty($element->name)` in SimpleXML: no such child, or one without children whose text
+/// is empty under `empty()`.
+pub(crate) fn empty_child(element: &crate::Element, name: &str) -> bool {
+    element
+        .child(name)
+        .is_none_or(|child| child.elements().next().is_none() && empty(&child.text()))
+}
+
+/// `htmlspecialchars()` with PHP 8's defaults (`ENT_QUOTES`).
+pub(crate) fn htmlspecialchars(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#039;"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// PHP's comparison of two array keys, as `ksort()` uses it: numerically when both are
+/// numeric, byte for byte otherwise.
+pub(crate) fn compare_keys(a: &str, b: &str) -> std::cmp::Ordering {
+    match (numeric_value(a), numeric_value(b)) {
+        (Some(a), Some(b)) => a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal),
+        _ => a.cmp(b),
+    }
+}
+
+/// `Util::isSubnet()`: `address/bits` with at most 32 bits for IPv4 and 128 for IPv6.
+pub(crate) fn is_subnet(network: &str) -> bool {
+    let parts: Vec<&str> = network.split('/').collect();
+    let [address, bits] = parts.as_slice() else {
+        return false;
+    };
+    if !filter_ip(address, true, true) || !ctype_digit(bits) {
+        return false;
+    }
+    let limit = if address.contains(':') { 128 } else { 32 };
+    intval(bits) <= limit
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -553,6 +616,10 @@ mod tests {
             .first_match("äöü")
             .is_some());
         assert!(Pattern::new("abc").is_err());
+        // Lookahead, as InterfaceField filters use it.
+        let not_dhcp = Pattern::new("/^((?!dhcp).)*$/").unwrap();
+        assert!(not_dhcp.first_match("10.0.0.1").is_some());
+        assert!(not_dhcp.first_match("dhcp").is_none());
     }
 
     #[test]

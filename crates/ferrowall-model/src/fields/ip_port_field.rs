@@ -130,11 +130,11 @@ impl FieldType for IPPortField {
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
         match setter {
-            "AddressFamily" => {
+            "addressfamily" => {
                 self.address_family = setter_text(data).to_ascii_lowercase().trim().to_string()
             }
-            "PortOptional" => self.port_optional = setter_flag(data),
-            "HostnameAllowed" => self.hostname_allowed = setter_flag(data),
+            "portoptional" => self.port_optional = setter_flag(data),
+            "hostnameallowed" => self.hostname_allowed = setter_flag(data),
             _ => return Ok(self.set.configure(setter, data)),
         }
         Ok(true)

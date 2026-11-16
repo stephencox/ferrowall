@@ -71,11 +71,11 @@ impl FieldType for HostnameField {
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
         let flag = match setter {
-            "IsDNSName" => &mut self.is_dns_name,
-            "IpAllowed" => &mut self.ip_allowed,
-            "HostWildcardAllowed" => &mut self.host_wildcard_allowed,
-            "FqdnWildcardAllowed" => &mut self.fqdn_wildcard_allowed,
-            "ZoneRootAllowed" => &mut self.zone_root_allowed,
+            "isdnsname" => &mut self.is_dns_name,
+            "ipallowed" => &mut self.ip_allowed,
+            "hostwildcardallowed" => &mut self.host_wildcard_allowed,
+            "fqdnwildcardallowed" => &mut self.fqdn_wildcard_allowed,
+            "zonerootallowed" => &mut self.zone_root_allowed,
             _ => return Ok(self.set.configure(setter, data)),
         };
         *flag = setter_flag(data);

@@ -32,8 +32,8 @@ impl FieldType for NumericField {
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
         let bound = match setter {
-            "MinimumValue" => &mut self.minimum,
-            "MaximumValue" => &mut self.maximum,
+            "minimumvalue" => &mut self.minimum,
+            "maximumvalue" => &mut self.maximum,
             _ => return Ok(false),
         };
         if php::is_numeric(setter_text(data)) {

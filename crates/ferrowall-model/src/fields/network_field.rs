@@ -104,11 +104,11 @@ impl FieldType for NetworkField {
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
         match setter {
-            "NetMaskRequired" => self.net_mask_required = setter_flag(data),
-            "NetMaskAllowed" => self.net_mask_allowed = setter_flag(data),
-            "WildcardEnabled" => self.wildcard_enabled = setter_flag(data),
-            "Strict" => self.strict = setter_flag(data),
-            "AddressFamily" => self.address_family = setter_text(data).trim().to_ascii_lowercase(),
+            "netmaskrequired" => self.net_mask_required = setter_flag(data),
+            "netmaskallowed" => self.net_mask_allowed = setter_flag(data),
+            "wildcardenabled" => self.wildcard_enabled = setter_flag(data),
+            "strict" => self.strict = setter_flag(data),
+            "addressfamily" => self.address_family = setter_text(data).trim().to_ascii_lowercase(),
             _ => return Ok(self.set.configure(setter, data)),
         }
         Ok(true)

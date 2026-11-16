@@ -65,13 +65,13 @@ impl TextField {
         data: &OptionData,
     ) -> Result<bool, Error> {
         match setter {
-            "Mask" => {
+            "mask" => {
                 let mask = setter_text(data).trim();
                 self.mask = Some(Pattern::new(mask).map_err(Error::Model)?);
             }
-            "AllowSpaces" => self.allow_spaces = setter_flag(data),
-            "AllowNewlines" => self.allow_newlines = setter_flag(data),
-            "AllowSpecial" => self.allow_special = setter_flag(data),
+            "allowspaces" => self.allow_spaces = setter_flag(data),
+            "allownewlines" => self.allow_newlines = setter_flag(data),
+            "allowspecial" => self.allow_special = setter_flag(data),
             _ => return Ok(false),
         }
         Ok(true)

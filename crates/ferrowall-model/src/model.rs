@@ -17,7 +17,7 @@ pub fn load_fields(
     let mut root = Field::new(CONTAINER, "", "")?;
     let mut missing_uuids = false;
     parse_xml(items, section, &mut root, &mut missing_uuids, ctx)?;
-    root.post_load();
+    root.post_load(ctx)?;
     Ok((root, missing_uuids))
 }
 

@@ -48,7 +48,7 @@ impl FieldType for CountryField {
     }
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
-        if setter == "AddInverted" {
+        if setter == "addinverted" {
             self.add_inverse = setter_flag(data);
             return Ok(true);
         }

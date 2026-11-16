@@ -24,8 +24,8 @@ impl BaseSet {
     /// `setFieldSeparator()` and `setAsList()`.
     pub(crate) fn configure(&mut self, setter: &str, data: &OptionData) -> bool {
         match setter {
-            "FieldSeparator" => self.separator = setter_text(data).to_string(),
-            "AsList" => self.as_list = setter_flag(data),
+            "fieldseparator" => self.separator = setter_text(data).to_string(),
+            "aslist" => self.as_list = setter_flag(data),
             _ => return false,
         }
         true

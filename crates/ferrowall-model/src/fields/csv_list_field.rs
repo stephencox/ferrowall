@@ -44,10 +44,10 @@ impl FieldType for CSVListField {
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
         match setter {
-            "Mask" => {
+            "mask" => {
                 self.mask = Some(Pattern::new(setter_text(data).trim()).map_err(Error::Model)?)
             }
-            "MaskPerItem" => self.mask_per_item = setter_flag(data),
+            "maskperitem" => self.mask_per_item = setter_flag(data),
             _ => return Ok(self.set.configure(setter, data)),
         }
         Ok(true)

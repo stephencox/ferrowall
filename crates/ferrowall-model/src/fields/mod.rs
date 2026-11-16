@@ -3,12 +3,16 @@
 //! overrides.
 
 mod array_field;
+mod auth_group_field;
+mod authentication_server_field;
 mod auto_number_field;
 mod base64_field;
 mod base_field;
 mod base_list_field;
 mod base_set_field;
 mod boolean_field;
+mod certificate_field;
+mod configd_actions_field;
 mod container_field;
 mod country_field;
 mod csv_list_field;
@@ -16,9 +20,13 @@ mod description_field;
 mod email_field;
 mod hostname_field;
 mod integer_field;
+mod interface_field;
 mod ip_port_field;
 mod json_field;
+mod json_key_value_store_field;
+mod legacy_link_field;
 mod mac_address_field;
+mod network_alias_field;
 mod network_field;
 mod numeric_field;
 mod option_field;
@@ -29,6 +37,7 @@ mod text_field;
 mod unique_id_field;
 mod update_only_text_field;
 mod url_field;
+mod virtual_ip_field;
 
 use std::fmt::Debug;
 use std::path::{Path, PathBuf};
@@ -39,7 +48,7 @@ use serde_json::Value;
 pub use base_field::{Case, Field, FieldState};
 
 use crate::validation::Validator;
-use crate::{Document, Error, OptionData};
+use crate::{Backend, Document, Error, OptionData};
 
 /// What a field may read besides itself while it is loaded, shown or validated.
 #[derive(Debug, Clone, Copy)]
@@ -47,6 +56,7 @@ pub struct Context<'a> {
     /// The whole `config.xml`, for fields that list other sections (aliases, interfaces).
     pub document: &'a Document,
     pub system: &'a SystemFiles,
+    pub backend: &'a dyn Backend,
 }
 
 /// The system files some field types read their options from. Each is read once.
@@ -129,8 +139,8 @@ pub trait FieldType: Debug + Send + Sync {
         None
     }
 
-    /// A setter of this class (`<Mask>` calls `setMask()`). `false` when the class has no
-    /// such setter, which drops it as `getFieldObject()` does.
+    /// A setter of this class (`<Mask>` calls `setMask()`), named in lower case. `false`
+    /// when the class has no such setter, which drops it as `getFieldObject()` does.
     fn configure(&mut self, _setter: &str, _data: &OptionData) -> Result<bool, Error> {
         Ok(false)
     }
@@ -165,6 +175,17 @@ pub trait FieldType: Debug + Send + Sync {
         Vec::new()
     }
 
+    /// `actionPostLoadingEvent()`, once the stored values are in. `siblings` are the other
+    /// fields of the same container, by tag, with their values.
+    fn post_load(
+        &mut self,
+        _state: &mut FieldState,
+        _ctx: &Context,
+        _siblings: &[(String, String)],
+    ) -> Result<(), Error> {
+        Ok(())
+    }
+
     /// `applyDefault()`. `siblings` are this field's values in the other items of its
     /// array, which `AutoNumberField` numbers from.
     fn apply_default(&self, state: &mut FieldState, _siblings: &[String]) {
@@ -175,28 +196,40 @@ pub trait FieldType: Debug + Send + Sync {
 /// The field type for a PHP class, or `None` when it isn't ported.
 pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
     use self::{
-        array_field::ArrayField, auto_number_field::AutoNumberField, base64_field::Base64Field,
-        boolean_field::BooleanField, container_field::ContainerField, country_field::CountryField,
-        csv_list_field::CSVListField, description_field::DescriptionField, email_field::EmailField,
-        hostname_field::HostnameField, integer_field::IntegerField, ip_port_field::IPPortField,
-        json_field::JsonField, mac_address_field::MacAddressField, network_field::NetworkField,
-        numeric_field::NumericField, option_field::OptionField, port_field::PortField,
-        protocol_field::ProtocolField, strict_text_field::StrictTextField, text_field::TextField,
-        unique_id_field::UniqueIdField, update_only_text_field::UpdateOnlyTextField,
-        url_field::UrlField,
+        array_field::ArrayField, auth_group_field::AuthGroupField,
+        authentication_server_field::AuthenticationServerField, auto_number_field::AutoNumberField,
+        base64_field::Base64Field, boolean_field::BooleanField,
+        certificate_field::CertificateField, configd_actions_field::ConfigdActionsField,
+        container_field::ContainerField, country_field::CountryField, csv_list_field::CSVListField,
+        description_field::DescriptionField, email_field::EmailField,
+        hostname_field::HostnameField, integer_field::IntegerField,
+        interface_field::InterfaceField, ip_port_field::IPPortField, json_field::JsonField,
+        json_key_value_store_field::JsonKeyValueStoreField, legacy_link_field::LegacyLinkField,
+        mac_address_field::MacAddressField, network_alias_field::NetworkAliasField,
+        network_field::NetworkField, numeric_field::NumericField, option_field::OptionField,
+        port_field::PortField, protocol_field::ProtocolField, strict_text_field::StrictTextField,
+        text_field::TextField, unique_id_field::UniqueIdField,
+        update_only_text_field::UpdateOnlyTextField, url_field::UrlField,
+        virtual_ip_field::VirtualIPField,
     };
     let short = class.strip_prefix(r"OPNsense\Base\FieldTypes\")?;
     let kind: Box<dyn FieldType> = match short {
         "ArrayField" => Box::new(ArrayField),
+        "AuthGroupField" => Box::new(AuthGroupField::default()),
+        "AuthenticationServerField" => Box::new(AuthenticationServerField::default()),
         "AutoNumberField" => Box::new(AutoNumberField::default()),
         "Base64Field" => Box::new(Base64Field::default()),
         "BooleanField" => Box::new(BooleanField),
+        "CertificateField" => Box::new(CertificateField::default()),
+        "ConfigdActionsField" => Box::new(ConfigdActionsField::default()),
         "ContainerField" => Box::new(ContainerField),
         "CountryField" => Box::new(CountryField::default()),
         "CSVListField" => Box::new(CSVListField::default()),
         "HostnameField" => Box::new(HostnameField::default()),
+        "InterfaceField" => Box::new(InterfaceField::default()),
         "IPPortField" => Box::new(IPPortField::default()),
         "MacAddressField" => Box::new(MacAddressField::default()),
+        "NetworkAliasField" => Box::new(NetworkAliasField::default()),
         "NetworkField" => Box::new(NetworkField::default()),
         "OptionField" => Box::new(OptionField::default()),
         "PortField" => Box::new(PortField::default()),
@@ -205,12 +238,15 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         "EmailField" => Box::new(EmailField),
         "IntegerField" => Box::new(IntegerField::default()),
         "JsonField" => Box::new(JsonField),
+        "JsonKeyValueStoreField" => Box::new(JsonKeyValueStoreField::default()),
+        "LegacyLinkField" => Box::new(LegacyLinkField::default()),
         "NumericField" => Box::new(NumericField::default()),
         "StrictTextField" => Box::new(StrictTextField::default()),
         "TextField" => Box::new(TextField::default()),
         "UniqueIdField" => Box::new(UniqueIdField),
         "UpdateOnlyTextField" => Box::new(UpdateOnlyTextField::default()),
         "UrlField" => Box::new(UrlField),
+        "VirtualIPField" => Box::new(VirtualIPField::default()),
         _ => return None,
     };
     Some(kind)

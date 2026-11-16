@@ -25,7 +25,7 @@ impl FieldType for OptionField {
     }
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
-        if setter != "OptionValues" {
+        if setter != "optionvalues" {
             return Ok(self.list.configure(setter, data));
         }
         if let OptionData::Map(entries) = data {
@@ -47,11 +47,10 @@ impl FieldType for OptionField {
                                 OptionData::Text(label) if !label.is_empty() => label.clone(),
                                 _ => key.clone(),
                             };
-                            let choice = Choice::Grouped {
-                                value: label,
-                                optgroup: key.clone(),
-                            };
-                            (subkey.clone(), choice)
+                            let mut entry = serde_json::Map::new();
+                            entry.insert("value".into(), Value::String(label));
+                            entry.insert("optgroup".into(), Value::String(key.clone()));
+                            (subkey.clone(), Choice::Entry(entry))
                         })
                         .collect(),
                 })

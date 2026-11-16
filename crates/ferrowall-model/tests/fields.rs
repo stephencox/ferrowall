@@ -7,7 +7,9 @@ use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use ferrowall_model::fields::SystemFiles;
-use ferrowall_model::{load_fields, strnatcasecmp, Context, Document, ModelDefinition};
+use ferrowall_model::{
+    load_fields, strnatcasecmp, Backend, Context, Document, Element, Error, ModelDefinition, Node,
+};
 use regex::Regex;
 use serde_json::{json, Value};
 
@@ -27,6 +29,40 @@ fn golden(name: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
+/// configd's answers as the throwaway VM gave them (`record.sh configd`); any other action
+/// fails, as configd would for an unknown one.
+#[derive(Debug)]
+struct RecordedConfigd;
+
+impl Backend for RecordedConfigd {
+    fn configd_run(&self, action: &str) -> Result<String, Error> {
+        let file = testdata("configd").join(format!("{}.json", action.replace(' ', "_")));
+        std::fs::read_to_string(&file)
+            .map_err(|_| Error::Model(format!("configd: unknown action {action}")))
+    }
+}
+
+/// The lab config with the case's root sections swapped in, as `install_document()` does.
+fn lab_with(sections: Option<&Value>) -> Document {
+    let mut lab =
+        Document::parse(&std::fs::read_to_string(testdata("xml/lab.in.xml")).unwrap()).unwrap();
+    let sections: Vec<Element> = sections
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .map(|xml| Document::parse(xml.as_str().unwrap()).unwrap().root)
+                .collect()
+        })
+        .unwrap_or_default();
+    lab.root.children.retain(
+        |node| !matches!(node, Node::Element(e) if sections.iter().any(|s| s.name == e.name)),
+    );
+    lab.root
+        .children
+        .extend(sections.into_iter().map(Node::Element));
+    lab
+}
+
 fn mask(text: &str) -> String {
     UNIQID
         .replace_all(&UUID.replace_all(text, "<uuid>"), "<uniqid>")
@@ -38,22 +74,21 @@ fn masked(value: &Value) -> Value {
 }
 
 /// The same flow as `fields.php`'s `record()`.
-fn run(index: usize, case: &Value) -> Value {
+fn run(case: &Value) -> Value {
     let items = case["items"].as_str().unwrap();
     let model = format!(
         "<model><mount>//OPNsense/golden</mount><version>1.0.0</version><description>golden</description><items>{items}</items></model>"
     );
     // The throwaway VM recorded these against its own config, which is the lab config.
-    let lab =
-        Document::parse(&std::fs::read_to_string(testdata("xml/lab.in.xml")).unwrap()).unwrap();
+    let lab = lab_with(case.get("document"));
     let system = SystemFiles::at(&testdata("system"));
     let ctx = Context {
         document: &lab,
         system: &system,
+        backend: &RecordedConfigd,
     };
     let result = (|| {
-        let definition =
-            ModelDefinition::parse(&format!(r"OPNsense\Golden\Case{index}"), &model, "golden")?;
+        let definition = ModelDefinition::parse(r"OPNsense\Golden\Golden", &model, "golden")?;
         let section = match case["config"].as_str() {
             Some(config) => Some(Document::parse(&format!("<golden>{config}</golden>"))?.root),
             None => None,
@@ -130,12 +165,11 @@ fn assert_matches_php(prefix: &str) {
     let cases = golden("fields.cases.json");
     let recorded = golden("fields.php.json");
     let mut checked = 0;
-    for (index, (case, expected)) in cases
+    for (case, expected) in cases
         .as_array()
         .unwrap()
         .iter()
         .zip(recorded.as_array().unwrap())
-        .enumerate()
     {
         let name = case["name"].as_str().unwrap();
         if name != prefix && !name.starts_with(&format!("{prefix} ")) {
@@ -143,7 +177,7 @@ fn assert_matches_php(prefix: &str) {
         }
         assert_eq!(expected["name"], case["name"]);
         let expected = normalise(expected.clone());
-        let actual = run(index, case);
+        let actual = run(case);
         assert_eq!(
             serde_json::to_string_pretty(&actual).unwrap(),
             serde_json::to_string_pretty(&expected).unwrap(),
@@ -190,6 +224,15 @@ field_matches_php! {
     field_matches_php_for_port_field => "PortField",
     field_matches_php_for_protocol_field => "ProtocolField",
     field_matches_php_for_country_field => "CountryField",
+    field_matches_php_for_interface_field => "InterfaceField",
+    field_matches_php_for_certificate_field => "CertificateField",
+    field_matches_php_for_auth_group_field => "AuthGroupField",
+    field_matches_php_for_authentication_server_field => "AuthenticationServerField",
+    field_matches_php_for_network_alias_field => "NetworkAliasField",
+    field_matches_php_for_virtual_ip_field => "VirtualIPField",
+    field_matches_php_for_legacy_link_field => "LegacyLinkField",
+    field_matches_php_for_configd_actions_field => "ConfigdActionsField",
+    field_matches_php_for_json_key_value_store_field => "JsonKeyValueStoreField",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }
@@ -212,4 +255,30 @@ fn strnatcasecmp_matches_php() {
         };
         assert_eq!(strnatcasecmp(a, b), expected, "strnatcasecmp({a:?}, {b:?})");
     }
+}
+
+#[derive(Debug)]
+struct ConfigdDown;
+
+impl Backend for ConfigdDown {
+    fn configd_run(&self, _action: &str) -> Result<String, Error> {
+        Err(Error::Model("configd: connection refused".into()))
+    }
+}
+
+#[test]
+fn configd_failure_is_an_error_not_an_empty_list() {
+    let lab = lab_with(None);
+    let system = SystemFiles::at(&testdata("system"));
+    let ctx = Context {
+        document: &lab,
+        system: &system,
+        backend: &ConfigdDown,
+    };
+    let model = "<model><mount>//OPNsense/golden</mount><items>\
+        <f type=\"JsonKeyValueStoreField\"><ConfigdPopulateAct>system list shells</ConfigdPopulateAct></f>\
+        </items></model>";
+    let definition = ModelDefinition::parse(r"OPNsense\Golden\Golden", model, "golden").unwrap();
+    let err = load_fields(&definition.items, None, &ctx).unwrap_err();
+    assert_eq!(err.to_string(), "configd: connection refused");
 }

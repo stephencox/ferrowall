@@ -10,6 +10,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+fancy-regex = "0.14"
 quick-xml = "0.37"
 regex = "1"
 serde_json = { version = "1", features = ["preserve_order"] }

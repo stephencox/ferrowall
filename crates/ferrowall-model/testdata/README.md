@@ -18,3 +18,5 @@ Everything here is input for the tests, or output recorded from OPNsense 26.7 by
 - `system/`: the VM's `/etc/protocols`, `/etc/services` and
   `/usr/local/opnsense/contrib/iana/tzdata-iso3166.tab`, which `ProtocolField`,
   `IPPortField` and `CountryField` read.
+- `configd/`: what configd printed on the throwaway VM for the actions the field cases use
+  (`record.sh configd`). The tests' backend answers from these files.

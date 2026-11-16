@@ -135,23 +135,25 @@ impl Field {
             return Ok(());
         }
         for (setter, data) in setters {
-            if self.kind.configure(setter, data)? {
+            // PHP method names ignore case, so <required> calls setRequired() too.
+            let setter = setter.to_ascii_lowercase();
+            if self.kind.configure(&setter, data)? {
                 continue;
             }
             let state = &mut self.state;
             match setter.as_str() {
-                "Default" => {
+                "default" => {
                     state.value = setter_text(data).to_string();
                     state.default = state.value.clone();
                 }
-                "Required" => state.required = super::setter_flag(data),
-                "ValidationMessage" => state.message = Some(setter_text(data).to_string()),
-                "ChangeCase" => match setter_text(data).trim().to_ascii_uppercase().as_str() {
+                "required" => state.required = super::setter_flag(data),
+                "validationmessage" => state.message = Some(setter_text(data).to_string()),
+                "changecase" => match setter_text(data).trim().to_ascii_uppercase().as_str() {
                     "UPPER" => state.change_case = Some(Case::Upper),
                     "LOWER" => state.change_case = Some(Case::Lower),
                     _ => {}
                 },
-                "Constraints" => state.constraints = Some(data.clone()),
+                "constraints" => state.constraints = Some(data.clone()),
                 _ => {}
             }
         }
@@ -235,14 +237,29 @@ impl Field {
     }
 
     /// `eventPostLoading()`: children first, then this field, then loading is over.
-    pub fn post_load(&mut self) {
+    pub fn post_load(&mut self, ctx: &Context) -> Result<(), Error> {
+        self.post_load_among(ctx, &[])
+    }
+
+    fn post_load_among(
+        &mut self,
+        ctx: &Context,
+        siblings: &[(String, String)],
+    ) -> Result<(), Error> {
+        let values: Vec<(String, String)> = self
+            .children
+            .iter()
+            .map(|(key, child)| (key.clone(), child.display()))
+            .collect();
         for (_, child) in &mut self.children {
-            child.post_load();
+            child.post_load_among(ctx, &values)?;
         }
+        self.kind.post_load(&mut self.state, ctx, siblings)?;
         if self.is_array() {
             super::array_field::take_template(self);
         }
         self.state.loaded = true;
+        Ok(())
     }
 
     /// `getValidators()`: `A value is required.` for an empty required field, then the

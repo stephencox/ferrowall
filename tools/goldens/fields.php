@@ -34,6 +34,24 @@ function install_config($section)
     $target->appendChild($target->ownerDocument->importNode($source, true));
 }
 
+/* Replaces whole root sections (<interfaces>, <cert>...) for fields that list them. */
+function install_document($sections)
+{
+    $root = Config::getInstance()->object();
+    foreach ($sections as $section) {
+        $source = simplexml_load_string($section);
+        $name = $source->getName();
+        foreach ($root->xpath("/opnsense/$name") as $old) {
+            unset($old[0]);
+        }
+    }
+    $target = dom_import_simplexml($root);
+    foreach ($sections as $section) {
+        $source = dom_import_simplexml(simplexml_load_string($section));
+        $target->appendChild($target->ownerDocument->importNode($source, true));
+    }
+}
+
 function messages($validation)
 {
     $result = [];
@@ -53,6 +71,7 @@ function mask($value)
 
 function record($class, $case)
 {
+    install_document($case['document'] ?? []);
     install_config($case['config'] ?? null);
     $model = new $class();
     if (array_key_exists('set', $case)) {
@@ -80,25 +99,24 @@ function record($class, $case)
     return $result;
 }
 
-$cases = json_decode(file_get_contents($argv[1]), true);
+/*
+ * One case per process (php fields.php cases.json <index>): field classes cache their
+ * option lists in static properties, and BaseModel caches field classes per model path.
+ */
+$n = (int)$argv[2];
+$case = json_decode(file_get_contents($argv[1]), true)[$n];
 $dir = sys_get_temp_dir() . '/goldens/OPNsense/Golden';
 @mkdir($dir, 0700, true);
-$results = [];
-foreach ($cases as $n => $case) {
-    /* One class per case: BaseModel caches field classes per model path. */
-    $class = "Case$n";
-    file_put_contents(
-        "$dir/$class.xml",
-        "<model><mount>//OPNsense/golden</mount><version>1.0.0</version>" .
-        "<description>golden</description><items>{$case['items']}</items></model>"
-    );
-    file_put_contents("$dir/$class.php", "<?php\nnamespace OPNsense\\Golden;\nclass $class extends \\OPNsense\\Base\\BaseModel\n{\n}\n");
-    require_once "$dir/$class.php";
-    try {
-        $result = record("OPNsense\\Golden\\$class", $case);
-    } catch (\Throwable $e) {
-        $result = ['error' => $e->getMessage()];
-    }
-    $results[] = ['name' => $case['name']] + mask($result);
+file_put_contents(
+    "$dir/Golden.xml",
+    "<model><mount>//OPNsense/golden</mount><version>1.0.0</version>" .
+    "<description>golden</description><items>{$case['items']}</items></model>"
+);
+file_put_contents("$dir/Golden.php", "<?php\nnamespace OPNsense\\Golden;\nclass Golden extends \\OPNsense\\Base\\BaseModel\n{\n}\n");
+require_once "$dir/Golden.php";
+try {
+    $result = record('OPNsense\Golden\Golden', $case);
+} catch (\Throwable $e) {
+    $result = ['error' => $e->getMessage()];
 }
-echo json_encode($results, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+echo json_encode(['name' => $case['name']] + mask($result), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";

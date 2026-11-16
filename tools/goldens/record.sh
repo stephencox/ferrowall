@@ -45,9 +45,25 @@ EOF
 record_fields() {
   to_guest "$ROOT/tools/goldens/fields.php" /tmp/golden-fields.php
   to_guest "$TESTDATA/goldens/fields.cases.json" /tmp/golden-cases.json
-  echo 'php /tmp/golden-fields.php /tmp/golden-cases.json > /tmp/golden-out.json' | guest
+  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/fields.cases.json")
+  guest <<EOF
+cd /tmp && rm -f golden-out.json
+n=0
+while [ \$n -lt $count ]; do php golden-fields.php golden-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+{ echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-out.json
+rm golden-lines.json
+EOF
   from_guest /tmp/golden-out.json "$TESTDATA/goldens/fields.php.json"
   echo "goldens/fields.php.json"
+}
+
+# What configd answers for each action the field cases use, for the tests' Backend.
+record_configd() {
+  for action in "configd actions json" "system list shells"; do
+    file=$(echo "$action" | tr ' ' '_').json
+    echo "configctl $action" | guest > "$TESTDATA/configd/$file"
+    echo "configd/$file"
+  done
 }
 
 # strnatcasecmp() of each pair, as -1, 0 or 1.
@@ -65,5 +81,6 @@ case "${1:-}" in
   xml) record_xml ;;
   fields) record_fields ;;
   php) record_php ;;
-  *) echo "usage: $0 xml|fields|php" >&2; exit 2 ;;
+  configd) record_configd ;;
+  *) echo "usage: $0 xml|fields|php|configd" >&2; exit 2 ;;
 esac

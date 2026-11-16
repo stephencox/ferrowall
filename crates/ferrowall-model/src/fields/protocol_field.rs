@@ -95,7 +95,7 @@ impl FieldType for ProtocolField {
     }
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
-        if setter != "AddOptions" {
+        if setter != "addoptions" {
             return Ok(self.list.configure(setter, data));
         }
         if let OptionData::Map(entries) = data {

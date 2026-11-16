@@ -558,5 +558,175 @@
   "set": {
    "f": "!NZ,AU,XX"
   }
+ },
+ {
+  "name": "InterfaceField stored",
+  "items": "<f type=\"InterfaceField\"/>",
+  "config": "<f>lan</f>",
+  "document": [
+   "<interfaces><lan><enable>1</enable><if>vtnet0</if><ipaddr>10.0.2.15</ipaddr></lan><wan><enable>1</enable><if>vtnet1</if><ipaddr>dhcp</ipaddr></wan><opt1><descr>DMZ</descr><if>vtnet4</if></opt1><opt2><descr>vlan ten</descr><enable>1</enable><if>vtnet1_vlan10</if></opt2><openvpn><internal_dynamic>1</internal_dynamic><descr>OpenVPN</descr><if>openvpn</if><enable>1</enable><virtual>1</virtual></openvpn><wireguard><internal_dynamic>1</internal_dynamic><descr>WireGuard</descr><if>wg</if><ipaddr>10.9.9.1</ipaddr><virtual>1</virtual></wireguard><lo0><internal_dynamic>1</internal_dynamic><descr>Loopback</descr><enable>1</enable><if>lo0</if><virtual>1</virtual></lo0></interfaces>",
+   "<vlans><vlan uuid=\"00000000-0000-0000-0000-0000000000a1\"><if>vtnet1</if><tag>10</tag><vlanif>vtnet1_vlan10</vlanif></vlan></vlans>",
+   "<laggs><lagg uuid=\"00000000-0000-0000-0000-0000000000b1\"><members>vtnet2,vtnet3</members><laggif>lagg0</laggif></lagg></laggs>"
+  ]
+ },
+ {
+  "name": "InterfaceField multiple",
+  "items": "<f type=\"InterfaceField\"><Multiple>Y</Multiple></f>",
+  "set": {
+   "f": "lan,opt1,nope"
+  },
+  "document": [
+   "<interfaces><lan><enable>1</enable><if>vtnet0</if><ipaddr>10.0.2.15</ipaddr></lan><wan><enable>1</enable><if>vtnet1</if><ipaddr>dhcp</ipaddr></wan><opt1><descr>DMZ</descr><if>vtnet4</if></opt1><opt2><descr>vlan ten</descr><enable>1</enable><if>vtnet1_vlan10</if></opt2><openvpn><internal_dynamic>1</internal_dynamic><descr>OpenVPN</descr><if>openvpn</if><enable>1</enable><virtual>1</virtual></openvpn><wireguard><internal_dynamic>1</internal_dynamic><descr>WireGuard</descr><if>wg</if><ipaddr>10.9.9.1</ipaddr><virtual>1</virtual></wireguard><lo0><internal_dynamic>1</internal_dynamic><descr>Loopback</descr><enable>1</enable><if>lo0</if><virtual>1</virtual></lo0></interfaces>",
+   "<vlans><vlan uuid=\"00000000-0000-0000-0000-0000000000a1\"><if>vtnet1</if><tag>10</tag><vlanif>vtnet1_vlan10</vlanif></vlan></vlans>",
+   "<laggs><lagg uuid=\"00000000-0000-0000-0000-0000000000b1\"><members>vtnet2,vtnet3</members><laggif>lagg0</laggif></lagg></laggs>"
+  ]
+ },
+ {
+  "name": "InterfaceField dynamic",
+  "items": "<a type=\"InterfaceField\"><AllowDynamic>Y</AllowDynamic></a><b type=\"InterfaceField\"><AllowDynamic>S</AllowDynamic></b>",
+  "set": {
+   "a": "openvpn",
+   "b": "openvpn"
+  },
+  "document": [
+   "<interfaces><lan><enable>1</enable><if>vtnet0</if><ipaddr>10.0.2.15</ipaddr></lan><wan><enable>1</enable><if>vtnet1</if><ipaddr>dhcp</ipaddr></wan><opt1><descr>DMZ</descr><if>vtnet4</if></opt1><opt2><descr>vlan ten</descr><enable>1</enable><if>vtnet1_vlan10</if></opt2><openvpn><internal_dynamic>1</internal_dynamic><descr>OpenVPN</descr><if>openvpn</if><enable>1</enable><virtual>1</virtual></openvpn><wireguard><internal_dynamic>1</internal_dynamic><descr>WireGuard</descr><if>wg</if><ipaddr>10.9.9.1</ipaddr><virtual>1</virtual></wireguard><lo0><internal_dynamic>1</internal_dynamic><descr>Loopback</descr><enable>1</enable><if>lo0</if><virtual>1</virtual></lo0></interfaces>",
+   "<vlans><vlan uuid=\"00000000-0000-0000-0000-0000000000a1\"><if>vtnet1</if><tag>10</tag><vlanif>vtnet1_vlan10</vlanif></vlan></vlans>",
+   "<laggs><lagg uuid=\"00000000-0000-0000-0000-0000000000b1\"><members>vtnet2,vtnet3</members><laggif>lagg0</laggif></lagg></laggs>"
+  ]
+ },
+ {
+  "name": "InterfaceField filters",
+  "items": "<a type=\"InterfaceField\"><filters><enable>/^(?!0).*$/</enable><ipaddr>/^((?!dhcp).)*$/</ipaddr></filters></a><b type=\"InterfaceField\"><AllowDynamic>Y</AllowDynamic><filters><virtual>/^(?!1).*$/</virtual></filters></b>",
+  "set": {
+   "a": "wan",
+   "b": "lo0"
+  },
+  "document": [
+   "<interfaces><lan><enable>1</enable><if>vtnet0</if><ipaddr>10.0.2.15</ipaddr></lan><wan><enable>1</enable><if>vtnet1</if><ipaddr>dhcp</ipaddr></wan><opt1><descr>DMZ</descr><if>vtnet4</if></opt1><opt2><descr>vlan ten</descr><enable>1</enable><if>vtnet1_vlan10</if></opt2><openvpn><internal_dynamic>1</internal_dynamic><descr>OpenVPN</descr><if>openvpn</if><enable>1</enable><virtual>1</virtual></openvpn><wireguard><internal_dynamic>1</internal_dynamic><descr>WireGuard</descr><if>wg</if><ipaddr>10.9.9.1</ipaddr><virtual>1</virtual></wireguard><lo0><internal_dynamic>1</internal_dynamic><descr>Loopback</descr><enable>1</enable><if>lo0</if><virtual>1</virtual></lo0></interfaces>",
+   "<vlans><vlan uuid=\"00000000-0000-0000-0000-0000000000a1\"><if>vtnet1</if><tag>10</tag><vlanif>vtnet1_vlan10</vlanif></vlan></vlans>",
+   "<laggs><lagg uuid=\"00000000-0000-0000-0000-0000000000b1\"><members>vtnet2,vtnet3</members><laggif>lagg0</laggif></lagg></laggs>"
+  ]
+ },
+ {
+  "name": "InterfaceField parent devices",
+  "items": "<f type=\"InterfaceField\"><AddParentDevices>Y</AddParentDevices></f>",
+  "set": {
+   "f": "vtnet2"
+  },
+  "document": [
+   "<interfaces><lan><enable>1</enable><if>vtnet0</if><ipaddr>10.0.2.15</ipaddr></lan><wan><enable>1</enable><if>vtnet1</if><ipaddr>dhcp</ipaddr></wan><opt1><descr>DMZ</descr><if>vtnet4</if></opt1><opt2><descr>vlan ten</descr><enable>1</enable><if>vtnet1_vlan10</if></opt2><openvpn><internal_dynamic>1</internal_dynamic><descr>OpenVPN</descr><if>openvpn</if><enable>1</enable><virtual>1</virtual></openvpn><wireguard><internal_dynamic>1</internal_dynamic><descr>WireGuard</descr><if>wg</if><ipaddr>10.9.9.1</ipaddr><virtual>1</virtual></wireguard><lo0><internal_dynamic>1</internal_dynamic><descr>Loopback</descr><enable>1</enable><if>lo0</if><virtual>1</virtual></lo0></interfaces>",
+   "<vlans><vlan uuid=\"00000000-0000-0000-0000-0000000000a1\"><if>vtnet1</if><tag>10</tag><vlanif>vtnet1_vlan10</vlanif></vlan></vlans>",
+   "<laggs><lagg uuid=\"00000000-0000-0000-0000-0000000000b1\"><members>vtnet2,vtnet3</members><laggif>lagg0</laggif></lagg></laggs>"
+  ]
+ },
+ {
+  "name": "CertificateField",
+  "items": "<a type=\"CertificateField\"/><b type=\"CertificateField\"><Type>ca</Type></b><c type=\"CertificateField\"><Type>crl</Type></c><d type=\"CertificateField\"><Type>ca</Type></d>",
+  "set": {
+   "a": "bbb",
+   "b": "c1",
+   "c": "r1",
+   "d": "c2"
+  },
+  "document": [
+   "<cert><refid>aaa</refid><descr>Web GUI</descr></cert>",
+   "<cert><refid>bbb</refid><descr>alpha</descr></cert>",
+   "<ca><refid>c1</refid><descr>Root</descr></ca>",
+   "<ca><refid>c2</refid><descr>Responder</descr><x509_extensions>ocsp</x509_extensions></ca>",
+   "<crl><refid>r1</refid><descr>Revoked</descr></crl>"
+  ]
+ },
+ {
+  "name": "AuthGroupField",
+  "items": "<f type=\"AuthGroupField\"><Multiple>Y</Multiple></f>",
+  "set": {
+   "f": "1999,42"
+  },
+  "document": [
+   "<system><hostname>labgate</hostname><domain>internal</domain><group><name>admins</name><gid>1999</gid></group><group><name>Operators</name><gid>2000</gid></group><authserver><name>Radius One</name><type>radius</type><host>192.0.2.1</host></authserver><authserver><name>Directory</name><type>ldap</type><host>192.0.2.2</host></authserver><authserver><type>ldap</type></authserver></system>"
+  ]
+ },
+ {
+  "name": "AuthenticationServerField",
+  "items": "<a type=\"AuthenticationServerField\"/><b type=\"AuthenticationServerField\"><filters><type>/^(radius)$/</type></filters></b><c type=\"AuthenticationServerField\"><Multiple>Y</Multiple><filters><type>/(?s)^((?!group).)*$/</type></filters></c>",
+  "set": {
+   "a": "Local Database",
+   "b": "Directory",
+   "c": "Directory,Radius One"
+  },
+  "document": [
+   "<system><hostname>labgate</hostname><domain>internal</domain><group><name>admins</name><gid>1999</gid></group><group><name>Operators</name><gid>2000</gid></group><authserver><name>Radius One</name><type>radius</type><host>192.0.2.1</host></authserver><authserver><name>Directory</name><type>ldap</type><host>192.0.2.2</host></authserver><authserver><type>ldap</type></authserver></system>"
+  ]
+ },
+ {
+  "name": "NetworkAliasField",
+  "items": "<f0 type=\"NetworkAliasField\"/><f1 type=\"NetworkAliasField\"/><f2 type=\"NetworkAliasField\"/><f3 type=\"NetworkAliasField\"/><f4 type=\"NetworkAliasField\"/>",
+  "set": {
+   "f0": "lan",
+   "f1": "10.0.0.0/8",
+   "f2": "nope",
+   "f3": "(self)",
+   "f4": "lo0ip"
+  },
+  "document": [
+   "<interfaces><lan><enable>1</enable><if>vtnet0</if><ipaddr>10.0.2.15</ipaddr></lan><wan><enable>1</enable><if>vtnet1</if><ipaddr>dhcp</ipaddr></wan><opt1><descr>DMZ</descr><if>vtnet4</if></opt1><opt2><descr>vlan ten</descr><enable>1</enable><if>vtnet1_vlan10</if></opt2><openvpn><internal_dynamic>1</internal_dynamic><descr>OpenVPN</descr><if>openvpn</if><enable>1</enable><virtual>1</virtual></openvpn><wireguard><internal_dynamic>1</internal_dynamic><descr>WireGuard</descr><if>wg</if><ipaddr>10.9.9.1</ipaddr><virtual>1</virtual></wireguard><lo0><internal_dynamic>1</internal_dynamic><descr>Loopback</descr><enable>1</enable><if>lo0</if><virtual>1</virtual></lo0></interfaces>",
+   "<vlans><vlan uuid=\"00000000-0000-0000-0000-0000000000a1\"><if>vtnet1</if><tag>10</tag><vlanif>vtnet1_vlan10</vlanif></vlan></vlans>",
+   "<laggs><lagg uuid=\"00000000-0000-0000-0000-0000000000b1\"><members>vtnet2,vtnet3</members><laggif>lagg0</laggif></lagg></laggs>"
+  ]
+ },
+ {
+  "name": "VirtualIPField",
+  "items": "<a type=\"VirtualIPField\"/><b type=\"VirtualIPField\"><Type>carp</Type></b><c type=\"VirtualIPField\"><Type>carp,ipalias</Type><Key>mvc</Key></c>",
+  "set": {
+   "a": "192.0.2.5",
+   "b": "192.0.2.5",
+   "c": "00000000-0000-0000-0000-0000000000c1"
+  },
+  "document": [
+   "<virtualip><vip uuid=\"00000000-0000-0000-0000-0000000000c1\"><mode>carp</mode><interface>lan</interface><subnet>10.0.2.100</subnet><descr>CARP</descr><vhid>5</vhid></vip><vip uuid=\"00000000-0000-0000-0000-0000000000c2\"><mode>ipalias</mode><interface>wan</interface><subnet>192.0.2.5</subnet><descr>Alias</descr></vip></virtualip>"
+  ]
+ },
+ {
+  "name": "LegacyLinkField",
+  "items": "<a type=\"LegacyLinkField\"><Source>system.hostname</Source></a><b type=\"LegacyLinkField\"><Source>ipsec.enable</Source></b>",
+  "config": "<a>stored</a>",
+  "set": {
+   "a": "new"
+  },
+  "document": [
+   "<system><hostname>labgate</hostname><domain>internal</domain><group><name>admins</name><gid>1999</gid></group><group><name>Operators</name><gid>2000</gid></group><authserver><name>Radius One</name><type>radius</type><host>192.0.2.1</host></authserver><authserver><name>Directory</name><type>ldap</type><host>192.0.2.2</host></authserver><authserver><type>ldap</type></authserver></system>"
+  ]
+ },
+ {
+  "name": "ConfigdActionsField",
+  "items": "<f type=\"ConfigdActionsField\"><filters><description>/(.){1,255}/</description></filters><Required>Y</Required></f>",
+  "set": {
+   "f": "system reboot"
+  }
+ },
+ {
+  "name": "JsonKeyValueStoreField",
+  "items": "<a type=\"JsonKeyValueStoreField\"><ConfigdPopulateAct>system list shells</ConfigdPopulateAct></a><b type=\"JsonKeyValueStoreField\"><ConfigdPopulateAct>system list shells</ConfigdPopulateAct><SortByValue>Y</SortByValue></b><c type=\"JsonKeyValueStoreField\"><ConfigdPopulateAct>system list shells</ConfigdPopulateAct><SelectAll>Y</SelectAll><Multiple>Y</Multiple></c>",
+  "set": {
+   "a": "/bin/sh",
+   "b": "nope"
+  }
+ },
+ {
+  "name": "VirtualIPField with setters in lower case, as core models write them",
+  "items": "<carp_depend_on type=\"VirtualIPField\"><type>carp</type><key>mvc</key></carp_depend_on>",
+  "set": {
+   "carp_depend_on": "00000000-0000-0000-0000-0000000000c1"
+  },
+  "document": [
+   "<virtualip><vip uuid=\"00000000-0000-0000-0000-0000000000c1\"><mode>carp</mode><interface>lan</interface><subnet>10.0.2.100</subnet><descr>CARP</descr><vhid>5</vhid></vip><vip uuid=\"00000000-0000-0000-0000-0000000000c2\"><mode>ipalias</mode><interface>wan</interface><subnet>192.0.2.5</subnet><descr>Alias</descr></vip></virtualip>"
+  ]
+ },
+ {
+  "name": "TextField with setters in lower case",
+  "items": "<f type=\"TextField\"><required>Y</required><mask>/^[0-9]+$/</mask></f>",
+  "set": {
+   "f": "abc"
+  }
  }
 ]

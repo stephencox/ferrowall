@@ -2,8 +2,12 @@
 //! way the stock GUI's `Config` and `BaseModel` do.
 #![forbid(unsafe_code)]
 
+mod config;
+mod php;
+pub mod syslog;
 mod xml;
 
+pub use config::{Config, Revision};
 pub use xml::{Document, Element, Node};
 
 #[derive(Debug, thiserror::Error)]

@@ -1,0 +1,87 @@
+//! Log lines in the form FreeBSD's `syslog(3)` sends them for PHP's `openlog()` and
+//! `syslog()`: an RFC 5424 datagram on `/var/run/log`. configd's syshooks and the audit log
+//! read these lines, so they must be filed exactly as PHP's are.
+
+use std::os::unix::net::UnixDatagram;
+use std::path::Path;
+
+const SOCKET: &str = "/var/run/log";
+
+#[derive(Debug, Clone, Copy)]
+pub enum Facility {
+    Auth = 4,
+    Local5 = 21,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum Severity {
+    Notice = 5,
+    Info = 6,
+}
+
+/// Sends one line. Like PHP's `syslog()`, a missing or full log socket is not an error.
+pub fn log(facility: Facility, severity: Severity, ident: &str, message: &str) {
+    send(Path::new(SOCKET), facility, severity, ident, message);
+}
+
+fn send(socket: &Path, facility: Facility, severity: Severity, ident: &str, message: &str) {
+    let Ok(sender) = UnixDatagram::unbound() else {
+        return;
+    };
+    let line = datagram(facility, severity, ident, message);
+    let _ = sender.send_to(line.as_bytes(), socket);
+}
+
+/// `<PRI>1 TIMESTAMP HOSTNAME APP-NAME PROCID - - MSG`, with the local time and offset that
+/// libc writes.
+fn datagram(facility: Facility, severity: Severity, ident: &str, message: &str) -> String {
+    let priority = (facility as u8) * 8 + severity as u8;
+    let timestamp = jiff::Zoned::now().strftime("%Y-%m-%dT%H:%M:%S%.6f%:z");
+    let uname = rustix::system::uname();
+    let host = uname.nodename().to_string_lossy();
+    let pid = std::process::id();
+    format!("<{priority}>1 {timestamp} {host} {ident} {pid} - - {message}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lines_have_the_form_freebsd_libc_sends() {
+        let line = datagram(
+            Facility::Local5,
+            Severity::Info,
+            "config",
+            "config-event: x",
+        );
+        let (head, message) = line.split_once(" - - ").unwrap();
+        assert_eq!(message, "config-event: x");
+        let fields: Vec<&str> = head.split(' ').collect();
+        assert_eq!(fields[0], "<174>1");
+        assert_eq!(fields.len(), 5, "{line}");
+        assert_eq!(fields[3], "config");
+        assert_eq!(fields[4], std::process::id().to_string());
+        // 2026-11-16T20:30:30.860449+00:00
+        assert_eq!(fields[1].len(), 32, "{line}");
+    }
+
+    #[test]
+    fn audit_lines_are_auth_notice() {
+        let line = datagram(Facility::Auth, Severity::Notice, "audit", "user x");
+        assert!(line.starts_with("<37>1 "), "{line}");
+    }
+
+    #[test]
+    fn lines_reach_the_socket() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("log");
+        let receiver = UnixDatagram::bind(&path).unwrap();
+        send(&path, Facility::Auth, Severity::Notice, "audit", "user x");
+        let mut buffer = [0u8; 512];
+        let length = receiver.recv(&mut buffer).unwrap();
+        let line = std::str::from_utf8(&buffer[..length]).unwrap();
+        assert!(line.starts_with("<37>1 "), "{line}");
+        assert!(line.ends_with(" - - user x"), "{line}");
+    }
+}

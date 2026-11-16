@@ -1,0 +1,14 @@
+[package]
+name = "ferrowall-api"
+description = "ferrowall: a web GUI for OPNsense"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "ferrowall"
+path = "src/main.rs"
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+[package]
+name = "ferrowall-model"
+description = "OPNsense model definitions and config.xml sections, as the stock GUI reads and writes them"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

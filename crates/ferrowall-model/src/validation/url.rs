@@ -26,7 +26,7 @@ pub(super) fn validate(value: &str) -> bool {
                 return true;
             }
         }
-        if !valid_hostname(host) {
+        if !std::str::from_utf8(host).is_ok_and(|host| crate::php::filter_domain(host, true)) {
             return false;
         }
     }
@@ -39,27 +39,6 @@ pub(super) fn validate(value: &str) -> bool {
 /// The characters `FILTER_SANITIZE_URL` keeps.
 fn sanitize_keeps(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || b"$-_.+!*'(),{}|\\^~[]`<>#%\";/?:@&=".contains(&byte)
-}
-
-/// `_php_filter_validate_domain()` with `FILTER_FLAG_HOSTNAME`.
-fn valid_hostname(host: &[u8]) -> bool {
-    let host = host.strip_suffix(b".").unwrap_or(host);
-    if host.len() > 253
-        || host
-            .first()
-            .is_none_or(|first| !first.is_ascii_alphanumeric())
-    {
-        return false;
-    }
-    host.split(|&byte| byte == b'.').all(|label| {
-        !label.is_empty()
-            && label.len() <= 63
-            && label.first().is_some_and(u8::is_ascii_alphanumeric)
-            && label.last().is_some_and(u8::is_ascii_alphanumeric)
-            && label
-                .iter()
-                .all(|&byte| byte.is_ascii_alphanumeric() || byte == b'-')
-    })
 }
 
 /// `is_userinfo_valid()`.

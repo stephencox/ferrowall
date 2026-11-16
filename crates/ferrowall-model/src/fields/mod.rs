@@ -6,13 +6,24 @@ mod array_field;
 mod auto_number_field;
 mod base64_field;
 mod base_field;
+mod base_list_field;
+mod base_set_field;
 mod boolean_field;
 mod container_field;
+mod country_field;
+mod csv_list_field;
 mod description_field;
 mod email_field;
+mod hostname_field;
 mod integer_field;
+mod ip_port_field;
 mod json_field;
+mod mac_address_field;
+mod network_field;
 mod numeric_field;
+mod option_field;
+mod port_field;
+mod protocol_field;
 mod strict_text_field;
 mod text_field;
 mod unique_id_field;
@@ -20,10 +31,12 @@ mod update_only_text_field;
 mod url_field;
 
 use std::fmt::Debug;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use serde_json::Value;
 
-pub use base_field::{Field, FieldState};
+pub use base_field::{Case, Field, FieldState};
 
 use crate::validation::Validator;
 use crate::{Document, Error, OptionData};
@@ -31,7 +44,62 @@ use crate::{Document, Error, OptionData};
 /// What a field may read besides itself while it is loaded, shown or validated.
 #[derive(Debug, Clone, Copy)]
 pub struct Context<'a> {
+    /// The whole `config.xml`, for fields that list other sections (aliases, interfaces).
     pub document: &'a Document,
+    pub system: &'a SystemFiles,
+}
+
+/// The system files some field types read their options from. Each is read once.
+#[derive(Debug, Default)]
+pub struct SystemFiles {
+    protocols: PathBuf,
+    services: PathBuf,
+    countries: PathBuf,
+    read: [OnceLock<String>; 3],
+}
+
+impl SystemFiles {
+    /// The files on an OPNsense system.
+    pub fn installed() -> SystemFiles {
+        SystemFiles::with_paths(
+            "/etc/protocols".into(),
+            "/etc/services".into(),
+            // AppConfig's contribDir, as CountryField reads it.
+            "/usr/local/opnsense/contrib/iana/tzdata-iso3166.tab".into(),
+        )
+    }
+
+    /// The same three files, all in `dir`.
+    pub fn at(dir: &Path) -> SystemFiles {
+        SystemFiles::with_paths(
+            dir.join("protocols"),
+            dir.join("services"),
+            dir.join("tzdata-iso3166.tab"),
+        )
+    }
+
+    fn with_paths(protocols: PathBuf, services: PathBuf, countries: PathBuf) -> SystemFiles {
+        SystemFiles {
+            protocols,
+            services,
+            countries,
+            read: Default::default(),
+        }
+    }
+
+    /// `/etc/protocols`; a file that can't be read gives no options, as
+    /// `file_get_contents()` returning false does.
+    pub(crate) fn protocols(&self) -> &str {
+        self.read[0].get_or_init(|| std::fs::read_to_string(&self.protocols).unwrap_or_default())
+    }
+
+    pub(crate) fn services(&self) -> &str {
+        self.read[1].get_or_init(|| std::fs::read_to_string(&self.services).unwrap_or_default())
+    }
+
+    pub(crate) fn countries(&self) -> &str {
+        self.read[2].get_or_init(|| std::fs::read_to_string(&self.countries).unwrap_or_default())
+    }
 }
 
 /// The behaviour a `BaseField` subclass overrides. The defaults are `BaseField`'s own.
@@ -54,6 +122,11 @@ pub trait FieldType: Debug + Send + Sync {
     /// The value and default a new field starts with (`$internalValue`).
     fn initial_value(&self) -> &'static str {
         ""
+    }
+
+    /// The case a new field changes values to (`$internalChangeCase`).
+    fn initial_change_case(&self) -> Option<Case> {
+        None
     }
 
     /// A setter of this class (`<Mask>` calls `setMask()`). `false` when the class has no
@@ -103,11 +176,14 @@ pub trait FieldType: Debug + Send + Sync {
 pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
     use self::{
         array_field::ArrayField, auto_number_field::AutoNumberField, base64_field::Base64Field,
-        boolean_field::BooleanField, container_field::ContainerField,
-        description_field::DescriptionField, email_field::EmailField, integer_field::IntegerField,
-        json_field::JsonField, numeric_field::NumericField, strict_text_field::StrictTextField,
-        text_field::TextField, unique_id_field::UniqueIdField,
-        update_only_text_field::UpdateOnlyTextField, url_field::UrlField,
+        boolean_field::BooleanField, container_field::ContainerField, country_field::CountryField,
+        csv_list_field::CSVListField, description_field::DescriptionField, email_field::EmailField,
+        hostname_field::HostnameField, integer_field::IntegerField, ip_port_field::IPPortField,
+        json_field::JsonField, mac_address_field::MacAddressField, network_field::NetworkField,
+        numeric_field::NumericField, option_field::OptionField, port_field::PortField,
+        protocol_field::ProtocolField, strict_text_field::StrictTextField, text_field::TextField,
+        unique_id_field::UniqueIdField, update_only_text_field::UpdateOnlyTextField,
+        url_field::UrlField,
     };
     let short = class.strip_prefix(r"OPNsense\Base\FieldTypes\")?;
     let kind: Box<dyn FieldType> = match short {
@@ -116,6 +192,15 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         "Base64Field" => Box::new(Base64Field::default()),
         "BooleanField" => Box::new(BooleanField),
         "ContainerField" => Box::new(ContainerField),
+        "CountryField" => Box::new(CountryField::default()),
+        "CSVListField" => Box::new(CSVListField::default()),
+        "HostnameField" => Box::new(HostnameField::default()),
+        "IPPortField" => Box::new(IPPortField::default()),
+        "MacAddressField" => Box::new(MacAddressField::default()),
+        "NetworkField" => Box::new(NetworkField::default()),
+        "OptionField" => Box::new(OptionField::default()),
+        "PortField" => Box::new(PortField::default()),
+        "ProtocolField" => Box::new(ProtocolField::default()),
         "DescriptionField" => Box::new(DescriptionField::default()),
         "EmailField" => Box::new(EmailField),
         "IntegerField" => Box::new(IntegerField::default()),

@@ -15,3 +15,6 @@ Everything here is input for the tests, or output recorded from OPNsense 26.7 by
 - `goldens/fields.cases.json`: field cases, each a model `<items>` snippet, a stored
   section and a `setNodes()` input; `goldens/fields.php.json` is what PHP did with each.
 - `goldens/strnatcasecmp.cases.json` and `.php.json`: string pairs and PHP's order for them.
+- `system/`: the VM's `/etc/protocols`, `/etc/services` and
+  `/usr/local/opnsense/contrib/iana/tzdata-iso3166.tab`, which `ProtocolField`,
+  `IPPortField` and `CountryField` read.

@@ -390,9 +390,116 @@ impl Pattern {
     }
 }
 
+/// `ctype_digit()`: a non-empty string of ASCII digits.
+pub(crate) fn ctype_digit(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+/// `preg_split('/\s+/', $text)`: empty pieces at either end are kept, as PHP keeps them.
+pub(crate) fn split_whitespace_runs(text: &str) -> Vec<&str> {
+    static RUNS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"[ \t\n\r\x0b\x0c]+").expect("the pattern is valid")
+    });
+    RUNS.split(text).collect()
+}
+
+/// `filter_var($value, FILTER_VALIDATE_IP, ...)` with `FILTER_FLAG_IPV4`, `FILTER_FLAG_IPV6`
+/// or both.
+pub(crate) fn filter_ip(text: &str, v4: bool, v6: bool) -> bool {
+    (v4 && text.parse::<std::net::Ipv4Addr>().is_ok())
+        || (v6 && text.parse::<std::net::Ipv6Addr>().is_ok())
+}
+
+/// `filter_var($value, FILTER_VALIDATE_MAC)`: six pairs of hex digits joined by `:` or
+/// `-`, or three groups of four joined by `.`.
+pub(crate) fn filter_mac(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let (tokens, length, separator) = match (bytes.len(), bytes.get(2)) {
+        (14, _) => (3, 4, b'.'),
+        (17, Some(b'-')) => (6, 2, b'-'),
+        (17, Some(b':')) => (6, 2, b':'),
+        _ => return false,
+    };
+    (0..tokens).all(|token| {
+        let offset = token * (length + 1);
+        let separated = token == tokens - 1 || bytes[offset + length] == separator;
+        separated
+            && bytes[offset..offset + length]
+                .iter()
+                .all(u8::is_ascii_hexdigit)
+    })
+}
+
+/// `filter_var($value, FILTER_VALIDATE_DOMAIN)`, with `FILTER_FLAG_HOSTNAME` when
+/// `hostname` is set. A port of `_php_filter_validate_domain()`: a trailing dot is ignored,
+/// at most 253 bytes and labels of at most 63; host names also need letters, digits and
+/// hyphens, with a letter or digit on either side of each dot.
+pub(crate) fn filter_domain(text: &str, hostname: bool) -> bool {
+    let all = text.as_bytes();
+    if all.is_empty() {
+        return false;
+    }
+    let bytes = all.strip_suffix(b".").unwrap_or(all);
+    let at = |index: usize| all.get(index).copied().unwrap_or(0);
+    if bytes.len() > 253 || at(0) == b'.' || (hostname && !at(0).is_ascii_alphanumeric()) {
+        return false;
+    }
+    let mut label = 1;
+    for (index, &byte) in bytes.iter().enumerate() {
+        if byte == b'.' {
+            let before = if index == 0 { 0 } else { at(index - 1) };
+            if at(index + 1) == b'.'
+                || (hostname
+                    && (!before.is_ascii_alphanumeric() || !at(index + 1).is_ascii_alphanumeric()))
+            {
+                return false;
+            }
+            label = 1;
+        } else {
+            if label > 63 || (hostname && byte != b'-' && !byte.is_ascii_alphanumeric()) {
+                return false;
+            }
+            label += 1;
+        }
+    }
+    true
+}
+
+/// PHP's `$text > 0` for a string: numerically when it is numeric, otherwise as strings
+/// against `"0"`.
+pub(crate) fn greater_than_zero(text: &str) -> bool {
+    match numeric_value(text) {
+        Some(number) => number > Number::Int(0),
+        None => text > "0",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn domains_and_macs_validate_like_filter_var() {
+        assert!(filter_domain("host.example.com", true));
+        assert!(filter_domain("example.com.", true));
+        assert!(!filter_domain("bad_host", true));
+        assert!(filter_domain("_srv._tcp.example.com", false));
+        assert!(!filter_domain("a..b", false));
+        assert!(!filter_domain(&format!("{}.com", "x".repeat(64)), false));
+        assert!(filter_mac("00:11:22:33:44:55"));
+        assert!(filter_mac("0011.2233.4455"));
+        assert!(!filter_mac("00:11-22:33:44:55"));
+    }
+
+    #[test]
+    fn whitespace_runs_split_like_preg_split() {
+        assert_eq!(
+            split_whitespace_runs("tcp\t6\tTCP # x"),
+            ["tcp", "6", "TCP", "#", "x"]
+        );
+        assert_eq!(split_whitespace_runs(" a  b "), ["", "a", "b", ""]);
+        assert_eq!(split_whitespace_runs(""), [""]);
+    }
 
     #[test]
     fn numeric_strings_read_like_php() {

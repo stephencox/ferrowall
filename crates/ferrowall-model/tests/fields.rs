@@ -6,6 +6,7 @@ use std::cmp::Ordering;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
+use ferrowall_model::fields::SystemFiles;
 use ferrowall_model::{load_fields, strnatcasecmp, Context, Document, ModelDefinition};
 use regex::Regex;
 use serde_json::{json, Value};
@@ -15,10 +16,14 @@ static UUID: LazyLock<Regex> = LazyLock::new(|| {
 });
 static UNIQID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[0-9a-f]{14}\.[0-9]{8}").unwrap());
 
+fn testdata(name: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("testdata")
+        .join(name)
+}
+
 fn golden(name: &str) -> Value {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("testdata/goldens")
-        .join(name);
+    let path = testdata("goldens").join(name);
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
@@ -38,8 +43,14 @@ fn run(index: usize, case: &Value) -> Value {
     let model = format!(
         "<model><mount>//OPNsense/golden</mount><version>1.0.0</version><description>golden</description><items>{items}</items></model>"
     );
-    let empty = Document::parse("<opnsense/>").unwrap();
-    let ctx = Context { document: &empty };
+    // The throwaway VM recorded these against its own config, which is the lab config.
+    let lab =
+        Document::parse(&std::fs::read_to_string(testdata("xml/lab.in.xml")).unwrap()).unwrap();
+    let system = SystemFiles::at(&testdata("system"));
+    let ctx = Context {
+        document: &lab,
+        system: &system,
+    };
     let result = (|| {
         let definition =
             ModelDefinition::parse(&format!(r"OPNsense\Golden\Case{index}"), &model, "golden")?;
@@ -170,6 +181,15 @@ field_matches_php! {
     field_matches_php_for_auto_number_field => "AutoNumberField",
     field_matches_php_for_array_field => "ArrayField",
     field_matches_php_for_container_field => "ContainerField",
+    field_matches_php_for_option_field => "OptionField",
+    field_matches_php_for_csv_list_field => "CSVListField",
+    field_matches_php_for_hostname_field => "HostnameField",
+    field_matches_php_for_mac_address_field => "MacAddressField",
+    field_matches_php_for_network_field => "NetworkField",
+    field_matches_php_for_ip_port_field => "IPPortField",
+    field_matches_php_for_port_field => "PortField",
+    field_matches_php_for_protocol_field => "ProtocolField",
+    field_matches_php_for_country_field => "CountryField",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }

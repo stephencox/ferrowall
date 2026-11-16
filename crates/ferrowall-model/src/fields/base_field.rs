@@ -38,7 +38,7 @@ pub(crate) enum Initial {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Case {
+pub enum Case {
     Upper,
     Lower,
 }
@@ -68,11 +68,21 @@ impl FieldState {
     /// `BaseField::setValue()`: the case is changed if asked, and the first value set while
     /// loading becomes the initial value that changes are measured against.
     pub fn store(&mut self, value: &str) {
-        let value = match (self.change_case, value.is_empty()) {
+        let value = self.apply_change_case(value);
+        self.store_as_is(&value);
+    }
+
+    /// `applyChangeCase()`.
+    pub fn apply_change_case(&self, value: &str) -> String {
+        match (self.change_case, value.is_empty()) {
             (Some(Case::Upper), false) => value.to_ascii_uppercase(),
             (Some(Case::Lower), false) => value.to_ascii_lowercase(),
             _ => value.to_string(),
-        };
+        }
+    }
+
+    fn store_as_is(&mut self, value: &str) {
+        let value = value.to_string();
         if !self.loaded && self.initial == Initial::Unset {
             self.initial = Initial::Value(value.clone());
         }
@@ -105,7 +115,7 @@ impl Field {
                 initial: Initial::Unset,
                 default: initial,
                 required: false,
-                change_case: None,
+                change_case: kind.initial_change_case(),
                 message: None,
                 constraints: None,
                 attributes: Vec::new(),

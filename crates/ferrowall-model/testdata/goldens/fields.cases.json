@@ -364,5 +364,199 @@
   "set": {
    "f": ""
   }
+ },
+ {
+  "name": "OptionField single",
+  "items": "<f type=\"OptionField\"><OptionValues><a>Alpha</a><b>Beta</b><c/></OptionValues></f>",
+  "config": "<f>b</f>"
+ },
+ {
+  "name": "OptionField required with an unknown option",
+  "items": "<f type=\"OptionField\"><Required>Y</Required><OptionValues><a>Alpha</a><b>Beta</b><c/></OptionValues></f>",
+  "set": {
+   "f": "x"
+  }
+ },
+ {
+  "name": "OptionField multiple",
+  "items": "<f type=\"OptionField\"><Multiple>Y</Multiple><OptionValues><a>Alpha</a><b>Beta</b><c/></OptionValues></f>",
+  "set": {
+   "f": "a,c,zz"
+  }
+ },
+ {
+  "name": "OptionField blank description",
+  "items": "<f type=\"OptionField\"><BlankDesc>Nothing</BlankDesc><OptionValues><a>Alpha</a><b>Beta</b><c/></OptionValues></f>",
+  "config": "<f/>"
+ },
+ {
+  "name": "OptionField numeric keys",
+  "items": "<f type=\"OptionField\"><Required>Y</Required><OptionValues><o0 value=\"0\">Zero</o0><o1 value=\"1\">One</o1><o2 value=\"2\">Two</o2></OptionValues></f>",
+  "config": "<f>1</f>"
+ },
+ {
+  "name": "OptionField option groups",
+  "items": "<f type=\"OptionField\"><OptionValues><Group1><x>X</x><y/></Group1><z>Z</z></OptionValues></f>",
+  "config": "<f>y</f>"
+ },
+ {
+  "name": "OptionField loose selection",
+  "items": "<f type=\"OptionField\"><Multiple>Y</Multiple><OptionValues><o1 value=\"1\">One</o1><o10 value=\"10\">Ten</o10></OptionValues></f>",
+  "set": {
+   "f": "1.0,10"
+  }
+ },
+ {
+  "name": "CSVListField plain",
+  "items": "<f type=\"CSVListField\"/><g type=\"CSVListField\"/>",
+  "config": "<f>a,b,c</f><g/>"
+ },
+ {
+  "name": "CSVListField masks",
+  "items": "<a type=\"CSVListField\"><Mask>/^[a-z,]+$/</Mask></a><b type=\"CSVListField\"><Mask>/^[a-z]+$/</Mask><MaskPerItem>Y</MaskPerItem></b><c type=\"CSVListField\"><FieldSeparator>;</FieldSeparator></c><d type=\"CSVListField\"><AsList>N</AsList></d>",
+  "set": {
+   "a": "a,B",
+   "b": "a,B1,c",
+   "c": "x;y",
+   "d": "p,q"
+  }
+ },
+ {
+  "name": "HostnameField",
+  "items": "<f0 type=\"HostnameField\"></f0><f1 type=\"HostnameField\"></f1><f2 type=\"HostnameField\"></f2><f3 type=\"HostnameField\"></f3><f4 type=\"HostnameField\"></f4><f5 type=\"HostnameField\"><IpAllowed>N</IpAllowed></f5><f6 type=\"HostnameField\"><HostWildcardAllowed>Y</HostWildcardAllowed></f6><f7 type=\"HostnameField\"><FqdnWildcardAllowed>Y</FqdnWildcardAllowed></f7><f8 type=\"HostnameField\"><ZoneRootAllowed>Y</ZoneRootAllowed></f8><f9 type=\"HostnameField\"><ZoneRootAllowed>Y</ZoneRootAllowed></f9><f10 type=\"HostnameField\"><IsDNSName>Y</IsDNSName></f10><f11 type=\"HostnameField\"><AsList>Y</AsList></f11><f12 type=\"HostnameField\"><AsList>Y</AsList></f12><f13 type=\"HostnameField\"></f13><f14 type=\"HostnameField\"></f14><f15 type=\"HostnameField\"></f15><f16 type=\"HostnameField\"></f16><f17 type=\"HostnameField\"></f17>",
+  "set": {
+   "f0": "host.example.com",
+   "f1": "1.2.3.4",
+   "f2": "bad_host",
+   "f3": "-x.com",
+   "f4": "*.example.com",
+   "f5": "1.2.3.4",
+   "f6": "*",
+   "f7": "*.example.com",
+   "f8": "@",
+   "f9": "@.zone.example",
+   "f10": "_srv._tcp.example.com",
+   "f11": "a.com,b_c,d.com",
+   "f12": "b_c,a.com",
+   "f13": "  spaced.com  ",
+   "f14": "::1",
+   "f15": "host/name",
+   "f16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.com",
+   "f17": "example.com."
+  }
+ },
+ {
+  "name": "MacAddressField",
+  "items": "<f0 type=\"MacAddressField\"></f0><f1 type=\"MacAddressField\"></f1><f2 type=\"MacAddressField\"></f2><f3 type=\"MacAddressField\"></f3><f4 type=\"MacAddressField\"></f4><f5 type=\"MacAddressField\"><AsList>Y</AsList></f5><f6 type=\"MacAddressField\"></f6><f7 type=\"MacAddressField\"></f7>",
+  "set": {
+   "f0": "00:11:22:33:44:55",
+   "f1": "00-11-22-33-44-55",
+   "f2": "0011.2233.4455",
+   "f3": "00:11:22:33:44",
+   "f4": "gg:11:22:33:44:55",
+   "f5": "00:11:22:33:44:55,zz",
+   "f6": "00:11-22:33:44:55",
+   "f7": "AA:BB:CC:DD:EE:FF"
+  }
+ },
+ {
+  "name": "NetworkField",
+  "items": "<f0 type=\"NetworkField\"></f0><f1 type=\"NetworkField\"></f1><f2 type=\"NetworkField\"></f2><f3 type=\"NetworkField\"></f3><f4 type=\"NetworkField\"></f4><f5 type=\"NetworkField\"></f5><f6 type=\"NetworkField\"></f6><f7 type=\"NetworkField\"><Strict>Y</Strict></f7><f8 type=\"NetworkField\"><Strict>Y</Strict></f8><f9 type=\"NetworkField\"><NetMaskRequired>Y</NetMaskRequired></f9><f10 type=\"NetworkField\"><NetMaskAllowed>N</NetMaskAllowed></f10><f11 type=\"NetworkField\"><AddressFamily>ipv4</AddressFamily></f11><f12 type=\"NetworkField\"><AddressFamily>ipv6</AddressFamily></f12><f13 type=\"NetworkField\"><WildcardEnabled>N</WildcardEnabled></f13><f14 type=\"NetworkField\"><AsList>Y</AsList></f14><f15 type=\"NetworkField\"><AsList>Y</AsList></f15><f16 type=\"NetworkField\"></f16><f17 type=\"NetworkField\"></f17><f18 type=\"NetworkField\"></f18><f19 type=\"NetworkField\"></f19><f20 type=\"NetworkField\"></f20><f21 type=\"NetworkField\"></f21>",
+  "set": {
+   "f0": "10.0.0.0/8",
+   "f1": "10.0.0.1",
+   "f2": "10.0.0.0/33",
+   "f3": "::1/128",
+   "f4": "fe80::/10",
+   "f5": "any",
+   "f6": "ANY",
+   "f7": "10.0.0.1/24",
+   "f8": "10.0.0.0/24",
+   "f9": "10.0.0.1",
+   "f10": "10.0.0.0/8",
+   "f11": "::1",
+   "f12": "10.0.0.1",
+   "f13": "any",
+   "f14": "10.0.0.0/8,192.168.1.0/24",
+   "f15": "10.0.0.0/8,nope",
+   "f16": "10.0.0.0/ 8",
+   "f17": "010.0.0.1",
+   "f18": "10.0.0.0/08",
+   "f19": "10.0.0.0/",
+   "f20": "1.2.3.4/5/6",
+   "f21": "FE80::1"
+  }
+ },
+ {
+  "name": "IPPortField",
+  "items": "<f0 type=\"IPPortField\"></f0><f1 type=\"IPPortField\"></f1><f2 type=\"IPPortField\"></f2><f3 type=\"IPPortField\"></f3><f4 type=\"IPPortField\"><HostnameAllowed>Y</HostnameAllowed></f4><f5 type=\"IPPortField\"></f5><f6 type=\"IPPortField\"><PortOptional>Y</PortOptional></f6><f7 type=\"IPPortField\"><PortOptional>Y</PortOptional></f7><f8 type=\"IPPortField\"><AddressFamily>ipv6</AddressFamily></f8><f9 type=\"IPPortField\"></f9><f10 type=\"IPPortField\"></f10><f11 type=\"IPPortField\"></f11><f12 type=\"IPPortField\"><AsList>Y</AsList></f12><f13 type=\"IPPortField\"></f13><f14 type=\"IPPortField\"></f14>",
+  "set": {
+   "f0": "1.2.3.4:80",
+   "f1": "1.2.3.4",
+   "f2": "[::1]:443",
+   "f3": "::1",
+   "f4": "host.example.com:80",
+   "f5": "host.example.com:80",
+   "f6": "1.2.3.4",
+   "f7": "::1",
+   "f8": "1.2.3.4:80",
+   "f9": "1.2.3.4:http",
+   "f10": "1.2.3.4:0",
+   "f11": "1.2.3.4:65536",
+   "f12": "1.2.3.4:80,5.6.7.8:x",
+   "f13": "[::1]:",
+   "f14": "[::1]80"
+  }
+ },
+ {
+  "name": "PortField",
+  "items": "<f0 type=\"PortField\"></f0><f1 type=\"PortField\"></f1><f2 type=\"PortField\"></f2><f3 type=\"PortField\"></f3><f4 type=\"PortField\"></f4><f5 type=\"PortField\"></f5><f6 type=\"PortField\"><EnableWellKnown>Y</EnableWellKnown></f6><f7 type=\"PortField\"><EnableWellKnown>Y</EnableWellKnown></f7><f8 type=\"PortField\"><EnableWellKnown>Y</EnableWellKnown></f8><f9 type=\"PortField\"><EnableRanges>Y</EnableRanges></f9><f10 type=\"PortField\"><EnableRanges>Y</EnableRanges></f10><f11 type=\"PortField\"><EnableRanges>Y</EnableRanges></f11><f12 type=\"PortField\"><EnableAlias>Y</EnableAlias></f12>",
+  "set": {
+   "f0": "80",
+   "f1": "0",
+   "f2": "65535",
+   "f3": "65536",
+   "f4": "080",
+   "f5": "http",
+   "f6": "HTTPS",
+   "f7": "afs3-fileserver",
+   "f8": "any",
+   "f9": "1000-2000",
+   "f10": "2000-1000",
+   "f11": "1000-",
+   "f12": "web"
+  }
+ },
+ {
+  "name": "ProtocolField stored",
+  "items": "<f type=\"ProtocolField\"/>",
+  "config": "<f>tcp</f>"
+ },
+ {
+  "name": "ProtocolField required with extra options",
+  "items": "<f type=\"ProtocolField\"><Required>Y</Required><AddOptions><any>All</any><extra>Extra</extra></AddOptions></f>",
+  "set": {
+   "f": "any"
+  }
+ },
+ {
+  "name": "ProtocolField unknown",
+  "items": "<f type=\"ProtocolField\"/><g type=\"ProtocolField\"><ChangeCase>lower</ChangeCase></g>",
+  "set": {
+   "f": "nope",
+   "g": "UDP"
+  }
+ },
+ {
+  "name": "CountryField",
+  "items": "<f type=\"CountryField\"/>",
+  "config": "<f>NZ</f>"
+ },
+ {
+  "name": "CountryField inverted and multiple",
+  "items": "<f type=\"CountryField\"><AddInverted>Y</AddInverted><Multiple>Y</Multiple></f>",
+  "set": {
+   "f": "!NZ,AU,XX"
+  }
  }
 ]

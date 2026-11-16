@@ -1,0 +1,76 @@
+use std::fs;
+use std::path::PathBuf;
+
+use ferrowall_model::Document;
+
+fn testdata(name: &str) -> String {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("testdata/xml")
+        .join(name);
+    fs::read_to_string(&path).unwrap_or_else(|err| panic!("{}: {err}", path.display()))
+}
+
+fn assert_formats_like_php(name: &str) {
+    let input = testdata(&format!("{name}.in.xml"));
+    let expected = testdata(&format!("{name}.php.xml"));
+    let written = Document::parse(&input).unwrap().to_xml();
+    assert_eq!(written, expected, "{name}");
+}
+
+#[test]
+fn formats_like_config_tostring_for_the_lab_config() {
+    assert_formats_like_php("lab");
+}
+
+#[test]
+fn formats_like_config_tostring_for_the_factory_config() {
+    assert_formats_like_php("factory");
+}
+
+#[test]
+fn formats_like_config_tostring_for_edge_cases() {
+    assert_formats_like_php("edge");
+}
+
+#[test]
+fn formatting_is_stable() {
+    for name in ["lab", "factory", "edge"] {
+        let written = testdata(&format!("{name}.php.xml"));
+        assert_eq!(
+            Document::parse(&written).unwrap().to_xml(),
+            written,
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn find_matches_rooted_and_descendant_mounts() {
+    let document = Document::parse(&testdata("lab.in.xml")).unwrap();
+
+    let firmware = document.find("/system/firmware");
+    assert_eq!(firmware.len(), 1);
+    assert_eq!(firmware[0].name, "firmware");
+
+    let cron = document.find("//OPNsense/cron");
+    assert_eq!(cron.len(), 1);
+    assert_eq!(cron[0].name, "cron");
+
+    assert!(document.find("/system/no_such_section").is_empty());
+}
+
+#[test]
+fn find_or_create_builds_missing_sections_from_the_root() {
+    let mut document = Document::parse("<opnsense><system/></opnsense>").unwrap();
+    document.find_or_create("//OPNsense/cron").set_text("x");
+    assert_eq!(
+        document.to_xml(),
+        "<?xml version=\"1.0\"?>\n<opnsense>\n  <system/>\n  <OPNsense>\n    <cron>x</cron>\n  </OPNsense>\n</opnsense>\n"
+    );
+}
+
+#[test]
+fn broken_xml_is_an_error() {
+    assert!(Document::parse("<opnsense><system></opnsense>").is_err());
+    assert!(Document::parse("").is_err());
+}

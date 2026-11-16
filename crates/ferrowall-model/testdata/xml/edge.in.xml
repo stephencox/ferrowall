@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- a comment before the root -->
+<config>
+  <text>plain</text>
+  <padded>  two spaces each side  </padded>
+  <blank>   </blank>
+  <empty></empty>
+  <selfclosed/>
+  <entities>a &amp; b &lt;c&gt; "d" 'e' &#13; &#x263A;</entities>
+  <nonascii>Zürich — 東京 ☺</nonascii>
+  <cdata><![CDATA[<raw> & stuff]]></cdata>
+  <multiline>line one
+line two	tabbed</multiline>
+  <attrs a="1" b='say "hi"' c="it's" d="&lt;&amp;&gt;" e="line&#10;break" f="tab&#9;x"/>
+  <mixed>before<inner>x</inner>after</mixed>
+  <nested>
+    <!-- inside -->
+    <deep><deeper><deepest>v</deepest></deeper></deep>
+    <list uuid="11111111-2222-3333-4444-555555555555"><item>1</item></list>
+  </nested>
+  <trailing>x</trailing>   
+</config>

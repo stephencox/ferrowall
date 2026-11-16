@@ -1,0 +1,12 @@
+# Test data
+
+Everything here is input for the tests, or output recorded from OPNsense 26.7 by
+`tools/goldens/record.sh`. None of it is read outside the tests.
+
+- `xml/lab.in.xml`: the lab VM's `config.xml`. The private key of its self-signed GUI
+  certificate is replaced with `REDACTED`. The `root` password hash is for the lab's test
+  login.
+- `xml/factory.in.xml`: OPNsense's factory `/usr/local/etc/config.xml`.
+- `xml/edge.in.xml`: hand-written cases for the formatter (entities, CDATA, comments,
+  non-ASCII text, blank text, attributes with quotes and newlines).
+- `xml/*.php.xml`: each input as `Config::__toString()` writes it.

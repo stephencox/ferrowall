@@ -1,0 +1,13 @@
+{
+  "name": "ferrowall-parity",
+  "private": true,
+  "description": "Compares ferrowall's pages and API answers with the stock OPNsense GUI",
+  "license": "BSD-2-Clause",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  }
+}

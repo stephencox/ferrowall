@@ -1,0 +1,51 @@
+// Everything the comparison deliberately ignores or waits for, in one place. An entry here
+// needs a reason: a value that differs between two loads of the same stock page, or a page
+// that takes longer than the default to settle.
+
+/** Extra time (ms) a page needs after it loads before its signature is read. */
+export const DEFAULT_WAIT_MS = 3000;
+export const WAIT_MS = {
+  // The dashboard's widgets fill in over several polls.
+  "/ui/core/dashboard": 15000,
+  // The traffic graph and the RRD list read slow backends.
+  "/ui/diagnostics/traffic": 8000,
+  "/ui/diagnostics/systemhealth": 8000,
+  // The CARP status is read from ifconfig over configd.
+  "/ui/diagnostics/interface/vip": 8000,
+  // The update check asks the package mirror.
+  "/ui/core/firmware#checkupdate": 12000,
+};
+
+/**
+ * Field values a page fills while it is open, per page, matched against the normalised value.
+ * The update check's log carries the time and the mirror's answer, so only its start counts.
+ */
+export const LIVE_FIELD_VALUES = {
+  "/ui/core/firmware#checkupdate": [/^\*\*\*got request to check for updates\*\*\*.*/s],
+};
+
+/**
+ * Pages that start backend work: the next GUI's page is opened only once this API answers
+ * that the work is done, so it doesn't find the other GUI's run still going.
+ */
+export const BACKEND_IDLE = {
+  "/ui/core/firmware#checkupdate": { path: "/api/core/firmware/running", busy: (answer) => answer.status === "busy" },
+};
+
+/** Key material both GUIs generate afresh on every load (WireGuard key pairs). */
+export const GENERATED_KEY = /[a-z0-9+/]{43}=/g;
+
+/** API calls each GUI's own page frame makes, whatever page is shown. */
+export const SHELL_API = {
+  php: ["/api/core/menu/search/", "/api/core/system/status"],
+  rust: [
+    "/api/core/auth/login",
+    "/api/interfaces/legacy_interface/menu",
+    "/api/firewall/nat_out/menu",
+    "/api/core/system/general",
+    "/api/core/system/status",
+  ],
+};
+
+/** Option labels that stand for "nothing chosen" in either GUI. */
+export const PLACEHOLDER_OPTIONS = new Set(["", "nothing selected", "add…", "none", "all"]);

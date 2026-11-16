@@ -41,7 +41,29 @@ EOF
   done
 }
 
+# Each case builds a one-off model from OPNsense's own BaseModel; see fields.php.
+record_fields() {
+  to_guest "$ROOT/tools/goldens/fields.php" /tmp/golden-fields.php
+  to_guest "$TESTDATA/goldens/fields.cases.json" /tmp/golden-cases.json
+  echo 'php /tmp/golden-fields.php /tmp/golden-cases.json > /tmp/golden-out.json' | guest
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/fields.php.json"
+  echo "goldens/fields.php.json"
+}
+
+# strnatcasecmp() of each pair, as -1, 0 or 1.
+record_php() {
+  to_guest "$TESTDATA/goldens/strnatcasecmp.cases.json" /tmp/golden-pairs.json
+  guest <<'EOF'
+php -r '$pairs = json_decode(file_get_contents("/tmp/golden-pairs.json"));
+  echo json_encode(array_map(fn($p) => strnatcasecmp($p[0], $p[1]) <=> 0, $pairs)), "\n";' > /tmp/golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/strnatcasecmp.php.json"
+  echo "goldens/strnatcasecmp.php.json"
+}
+
 case "${1:-}" in
   xml) record_xml ;;
-  *) echo "usage: $0 xml" >&2; exit 2 ;;
+  fields) record_fields ;;
+  php) record_php ;;
+  *) echo "usage: $0 xml|fields|php" >&2; exit 2 ;;
 esac

@@ -43,9 +43,410 @@ pub(crate) fn float_to_string(value: f64) -> String {
     }
 }
 
+/// `is_numeric()`: optional surrounding whitespace, a sign, digits with an optional
+/// fraction, and an optional exponent.
+pub(crate) fn is_numeric(text: &str) -> bool {
+    numeric_value(text).is_some()
+}
+
+/// The number a numeric string holds, as PHP reads it for comparisons.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Number {
+    Int(i64),
+    Float(f64),
+}
+
+pub(crate) fn numeric_value(text: &str) -> Option<Number> {
+    const SPACE: [char; 6] = [' ', '\t', '\n', '\r', '\x0b', '\x0c'];
+    let body = text.trim_start_matches(SPACE).trim_end_matches(SPACE);
+    let digits = body.strip_prefix(['+', '-']).unwrap_or(body);
+    let (mantissa, exponent) = match digits.find(['e', 'E']) {
+        Some(at) => (&digits[..at], Some(&digits[at + 1..])),
+        None => (digits, None),
+    };
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let all_digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+    let mantissa_ok =
+        all_digits(whole) && all_digits(fraction) && !(whole.is_empty() && fraction.is_empty());
+    let exponent_ok = exponent.is_none_or(|exponent| {
+        let exponent = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
+        !exponent.is_empty() && all_digits(exponent)
+    });
+    if !mantissa_ok || !exponent_ok {
+        return None;
+    }
+    if !mantissa.contains('.') && exponent.is_none() {
+        if let Ok(int) = body.parse::<i64>() {
+            return Some(Number::Int(int));
+        }
+    }
+    body.parse::<f64>().ok().map(Number::Float)
+}
+
+impl Number {
+    fn as_f64(self) -> f64 {
+        match self {
+            Number::Int(int) => int as f64,
+            Number::Float(float) => float,
+        }
+    }
+}
+
+impl PartialOrd for Number {
+    fn partial_cmp(&self, other: &Number) -> Option<std::cmp::Ordering> {
+        match (self, other) {
+            (Number::Int(a), Number::Int(b)) => a.partial_cmp(b),
+            _ => self.as_f64().partial_cmp(&other.as_f64()),
+        }
+    }
+}
+
+/// PHP's `==` between two strings: numerically when both are numeric strings, byte for
+/// byte otherwise.
+pub(crate) fn loose_eq(a: &[u8], b: &[u8]) -> bool {
+    if a == b {
+        return true;
+    }
+    match (
+        std::str::from_utf8(a).ok().and_then(numeric_value),
+        std::str::from_utf8(b).ok().and_then(numeric_value),
+    ) {
+        (Some(a), Some(b)) => a.partial_cmp(&b) == Some(std::cmp::Ordering::Equal),
+        _ => false,
+    }
+}
+
+/// `filter_var($value, FILTER_VALIDATE_INT) !== false`: surrounding whitespace trimmed,
+/// an optional sign, no leading zeros, within the range of an int.
+pub(crate) fn filter_int(text: &str) -> bool {
+    let body = text.trim_matches([' ', '\t', '\n', '\r', '\x0b', '\0']);
+    let digits = body.strip_prefix(['+', '-']).unwrap_or(body);
+    let canonical = digits == "0"
+        || (digits.starts_with(|c: char| ('1'..='9').contains(&c))
+            && digits.bytes().all(|byte| byte.is_ascii_digit()));
+    canonical && body.parse::<i64>().is_ok()
+}
+
+/// `strnatcasecmp()`: natural order, ignoring case. Runs of digits compare by value, or
+/// left-aligned when either starts with a zero; leading zeros at the very start and runs of
+/// whitespace are skipped. Like the C code, reading past the end gives a NUL byte.
+pub fn strnatcasecmp(a: &str, b: &str) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    if a.is_empty() || b.is_empty() {
+        return a.len().cmp(&b.len());
+    }
+    let at = |s: &[u8], i: usize| s.get(i).copied().unwrap_or(0);
+    let (mut i, mut j) = (0usize, 0usize);
+    let mut leading = true;
+    loop {
+        let mut ca = at(a, i);
+        let mut cb = at(b, j);
+        while leading && ca == b'0' && i + 1 < a.len() && a[i + 1].is_ascii_digit() {
+            i += 1;
+            ca = a[i];
+        }
+        while leading && cb == b'0' && j + 1 < b.len() && b[j + 1].is_ascii_digit() {
+            j += 1;
+            cb = b[j];
+        }
+        leading = false;
+        while is_c_space(ca) {
+            i += 1;
+            ca = at(a, i);
+        }
+        while is_c_space(cb) {
+            j += 1;
+            cb = at(b, j);
+        }
+        if ca.is_ascii_digit() && cb.is_ascii_digit() {
+            let result = if ca == b'0' || cb == b'0' {
+                compare_left(a, &mut i, b, &mut j)
+            } else {
+                compare_right(a, &mut i, b, &mut j)
+            };
+            if result != Ordering::Equal {
+                return result;
+            }
+            match (i >= a.len(), j >= b.len()) {
+                (true, true) => return Ordering::Equal,
+                (true, false) => return Ordering::Less,
+                (false, true) => return Ordering::Greater,
+                (false, false) => {
+                    ca = a[i];
+                    cb = b[j];
+                }
+            }
+        }
+        let (ca, cb) = (ca.to_ascii_uppercase(), cb.to_ascii_uppercase());
+        if ca != cb {
+            return ca.cmp(&cb);
+        }
+        i += 1;
+        j += 1;
+        match (i >= a.len(), j >= b.len()) {
+            (true, true) => return Ordering::Equal,
+            (true, false) => return Ordering::Less,
+            (false, true) => return Ordering::Greater,
+            (false, false) => {}
+        }
+    }
+}
+
+fn is_c_space(byte: u8) -> bool {
+    matches!(byte, b' ' | b'\t' | b'\n' | b'\x0b' | b'\x0c' | b'\r')
+}
+
+/// Two right-aligned numbers: the longer run wins; at equal length the first differing digit.
+fn compare_right(a: &[u8], i: &mut usize, b: &[u8], j: &mut usize) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    let mut bias = Ordering::Equal;
+    loop {
+        let da = a.get(*i).is_some_and(u8::is_ascii_digit);
+        let db = b.get(*j).is_some_and(u8::is_ascii_digit);
+        match (da, db) {
+            (false, false) => return bias,
+            (false, true) => return Ordering::Less,
+            (true, false) => return Ordering::Greater,
+            (true, true) => {
+                if bias == Ordering::Equal {
+                    bias = a[*i].cmp(&b[*j]);
+                }
+            }
+        }
+        *i += 1;
+        *j += 1;
+    }
+}
+
+/// Two left-aligned numbers (one starts with zero): the first differing digit wins.
+fn compare_left(a: &[u8], i: &mut usize, b: &[u8], j: &mut usize) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    loop {
+        let da = a.get(*i).is_some_and(u8::is_ascii_digit);
+        let db = b.get(*j).is_some_and(u8::is_ascii_digit);
+        match (da, db) {
+            (false, false) => return Ordering::Equal,
+            (false, true) => return Ordering::Less,
+            (true, false) => return Ordering::Greater,
+            (true, true) if a[*i] != b[*j] => return a[*i].cmp(&b[*j]),
+            (true, true) => {}
+        }
+        *i += 1;
+        *j += 1;
+    }
+}
+
+const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/// `base64_decode($value, true)`: whitespace is skipped, any other byte outside the
+/// alphabet fails, and so does misplaced padding.
+pub(crate) fn base64_decode_strict(text: &str) -> Option<Vec<u8>> {
+    let mut sextets = Vec::with_capacity(text.len());
+    let mut padding = 0usize;
+    for byte in text.bytes() {
+        match byte {
+            b' ' | b'\t' | b'\r' | b'\n' => {}
+            b'=' => padding += 1,
+            _ if padding > 0 => return None,
+            _ => sextets.push(sextet(byte)?),
+        }
+    }
+    let incomplete = sextets.len() % 4;
+    if incomplete == 1 || (padding > 0 && !(sextets.len() + padding).is_multiple_of(4)) {
+        return None;
+    }
+    Some(decode_sextets(&sextets))
+}
+
+/// `base64_decode($value)`: every byte outside the alphabet is ignored.
+pub(crate) fn base64_decode(text: &str) -> Vec<u8> {
+    let sextets: Vec<u8> = text
+        .bytes()
+        .take_while(|&byte| byte != b'=')
+        .filter_map(sextet)
+        .collect();
+    decode_sextets(&sextets)
+}
+
+pub(crate) fn base64_encode(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n =
+            chunk.iter().fold(0u32, |n, &byte| n << 8 | u32::from(byte)) << (8 * (3 - chunk.len()));
+        for k in 0..4 {
+            if k <= chunk.len() {
+                out.push(char::from(BASE64[(n >> (18 - 6 * k) & 63) as usize]));
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+fn sextet(byte: u8) -> Option<u8> {
+    BASE64.iter().position(|&c| c == byte).map(|at| at as u8)
+}
+
+fn decode_sextets(sextets: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(sextets.len() * 3 / 4);
+    for chunk in sextets.chunks(4) {
+        let n = chunk.iter().fold(0u32, |n, &s| n << 6 | u32::from(s)) << (6 * (4 - chunk.len()));
+        let bytes = (chunk.len() * 6) / 8;
+        for k in 0..bytes {
+            out.push((n >> (16 - 8 * k)) as u8);
+        }
+    }
+    out
+}
+
+/// `BaseField::generateUUID()`: a random version 4 UUID.
+pub(crate) fn generate_uuid() -> String {
+    uuid::Uuid::new_v4().to_string()
+}
+
+/// `uniqid('', true)`: the time as 8 + 5 hex digits, then a random number below 10 with
+/// eight decimals.
+pub(crate) fn uniqid() -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    let random = (uuid::Uuid::new_v4().as_u128() >> 64) as f64 / u64::MAX as f64 * 10.0;
+    format!(
+        "{:08x}{:05x}{random:.8}",
+        now.as_secs(),
+        now.subsec_micros()
+    )
+}
+
+/// A PCRE pattern as PHP writes it (`/^[a-z]+$/i`), compiled for `preg_match()`. Without
+/// the `u` flag PCRE matches bytes, so `.` is one byte and classes are ASCII only.
+#[derive(Debug, Clone)]
+pub enum Pattern {
+    Bytes(regex::bytes::Regex),
+    Unicode(regex::Regex),
+}
+
+impl Pattern {
+    pub(crate) fn new(pattern: &str) -> Result<Pattern, String> {
+        let pattern = pattern.trim_start();
+        let open = pattern.chars().next().ok_or("empty regular expression")?;
+        if open.is_ascii_alphanumeric() || open == '\\' {
+            return Err(format!(
+                "delimiter must not be alphanumeric or backslash: {pattern}"
+            ));
+        }
+        let close = match open {
+            '(' => ')',
+            '[' => ']',
+            '{' => '}',
+            '<' => '>',
+            other => other,
+        };
+        let body_and_flags = &pattern[open.len_utf8()..];
+        let end = body_and_flags
+            .rfind(close)
+            .ok_or_else(|| format!("no ending delimiter '{close}' found: {pattern}"))?;
+        let (body, flags) = (
+            &body_and_flags[..end],
+            &body_and_flags[end + close.len_utf8()..],
+        );
+        let mut inline = String::new();
+        let mut unicode = false;
+        for flag in flags.trim_end().chars() {
+            match flag {
+                'i' | 'm' | 's' | 'x' | 'U' => inline.push(flag),
+                'u' => unicode = true,
+                'D' => {}
+                other => {
+                    return Err(format!(
+                        "unsupported regular expression flag '{other}': {pattern}"
+                    ))
+                }
+            }
+        }
+        let prefix = if inline.is_empty() {
+            String::new()
+        } else {
+            format!("(?{inline})")
+        };
+        let compiled = if unicode {
+            regex::Regex::new(&format!("{prefix}{body}")).map(Pattern::Unicode)
+        } else {
+            regex::bytes::Regex::new(&format!("(?-u){prefix}{body}")).map(Pattern::Bytes)
+        };
+        compiled.map_err(|err| format!("{pattern}: {err}"))
+    }
+
+    /// The text of the first match, as `$matches[0]`.
+    pub(crate) fn first_match<'a>(&self, subject: &'a str) -> Option<&'a [u8]> {
+        match self {
+            Pattern::Bytes(regex) => regex
+                .find(subject.as_bytes())
+                .map(|found| &subject.as_bytes()[found.range()]),
+            Pattern::Unicode(regex) => regex.find(subject).map(|found| found.as_str().as_bytes()),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn numeric_strings_read_like_php() {
+        for numeric in [
+            "1", " 5", "5 ", "+5", "-0", "1.5", ".5", "1.", "1e3", "1E-3", "1.5\n",
+        ] {
+            assert!(is_numeric(numeric), "{numeric:?}");
+        }
+        for text in ["", ".", "abc", "1,5", "0x1A", "1e", "e1", "- 1", "1 2"] {
+            assert!(!is_numeric(text), "{text:?}");
+        }
+        assert!(numeric_value("10") > numeric_value("9.5"));
+        assert!(loose_eq(b"1.0", b"1"));
+        assert!(!loose_eq(b"abc", b"ABC"));
+    }
+
+    #[test]
+    fn filter_int_reads_like_filter_var() {
+        for int in ["0", "-0", "+5", " 5", "5 ", "9223372036854775807"] {
+            assert!(filter_int(int), "{int:?}");
+        }
+        for text in ["007", "5.5", "abc", "", "9223372036854775808", "1e3"] {
+            assert!(!filter_int(text), "{text:?}");
+        }
+    }
+
+    #[test]
+    fn base64_round_trips() {
+        assert_eq!(base64_encode(b"hello"), "aGVsbG8=");
+        assert_eq!(base64_decode_strict("aGVs\nbG8=").unwrap(), b"hello");
+        assert_eq!(base64_decode_strict("!!!!"), None);
+        assert_eq!(base64_decode("eyJhIjoxfQ=="), br#"{"a":1}"#);
+    }
+
+    #[test]
+    fn patterns_take_php_delimiters_and_flags() {
+        let pattern = Pattern::new("/^abc$/i").unwrap();
+        assert_eq!(pattern.first_match("ABC"), Some(&b"ABC"[..]));
+        assert!(Pattern::new("#^a/b$#")
+            .unwrap()
+            .first_match("a/b")
+            .is_some());
+        assert!(Pattern::new("{^x+$}").unwrap().first_match("xx").is_some());
+        // Without u, `.` is one byte.
+        assert!(Pattern::new("/^.{1,3}$/")
+            .unwrap()
+            .first_match("äöü")
+            .is_none());
+        assert!(Pattern::new("/^.{1,3}$/u")
+            .unwrap()
+            .first_match("äöü")
+            .is_some());
+        assert!(Pattern::new("abc").is_err());
+    }
 
     #[test]
     fn intval_reads_like_php() {

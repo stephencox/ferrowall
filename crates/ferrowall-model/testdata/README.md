@@ -12,3 +12,6 @@ Everything here is input for the tests, or output recorded from OPNsense 26.7 by
 - `xml/*.php.xml`: each input as `Config::__toString()` writes it.
 - `models/`: every model XML with a `<mount>` under OPNsense 26.7's
   `/usr/local/opnsense/mvc/app/models/OPNsense` (59 files, same layout).
+- `goldens/fields.cases.json`: field cases, each a model `<items>` snippet, a stored
+  section and a `setNodes()` input; `goldens/fields.php.json` is what PHP did with each.
+- `goldens/strnatcasecmp.cases.json` and `.php.json`: string pairs and PHP's order for them.

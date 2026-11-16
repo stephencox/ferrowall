@@ -4,12 +4,18 @@
 
 mod config;
 mod definition;
+pub mod fields;
+mod model;
 mod php;
 pub mod syslog;
+pub mod validation;
 mod xml;
 
 pub use config::{Config, Revision};
 pub use definition::{ModelDefinition, Mount, NodeDefinition, OptionData};
+pub use fields::{Context, Field};
+pub use model::load_fields;
+pub use php::{strnatcasecmp, Pattern};
 pub use xml::{Document, Element, Node};
 
 #[derive(Debug, thiserror::Error)]

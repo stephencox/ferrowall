@@ -1,0 +1,368 @@
+[
+ {
+  "name": "TextField plain",
+  "items": "<f type=\"TextField\"></f>",
+  "config": "<f>hello</f>"
+ },
+ {
+  "name": "TextField required and empty",
+  "items": "<f type=\"TextField\"><Required>Y</Required></f>",
+  "config": "<f/>"
+ },
+ {
+  "name": "TextField required and missing",
+  "items": "<f type=\"TextField\"><Required>Y</Required></f>"
+ },
+ {
+  "name": "TextField default",
+  "items": "<f type=\"TextField\"><Default>dflt</Default></f>"
+ },
+ {
+  "name": "TextField default with a stored value",
+  "items": "<f type=\"TextField\"><Default>dflt</Default></f>",
+  "config": "<f>stored</f>"
+ },
+ {
+  "name": "TextField mask",
+  "items": "<a type=\"TextField\"><Mask>/^[a-z]+$/</Mask><ValidationMessage>bad %s value</ValidationMessage></a><b type=\"TextField\"><Mask>/^[a-z]+$/</Mask><ValidationMessage>bad %s value</ValidationMessage></b><c type=\"TextField\"><Mask>/^[a-z]+$/</Mask><ValidationMessage>bad %s value</ValidationMessage></c>",
+  "config": "<a>x</a><b>x</b><c>x</c>",
+  "set": {
+   "a": "abc",
+   "b": "abc1",
+   "c": "abc\n"
+  }
+ },
+ {
+  "name": "TextField mask is byte based without u",
+  "items": "<a type=\"TextField\"><Mask>/^.{1,3}$/</Mask></a><b type=\"TextField\"><Mask>/^.{1,3}$/u</Mask></b>",
+  "set": {
+   "a": "äöü",
+   "b": "äöü"
+  }
+ },
+ {
+  "name": "TextField mask flags",
+  "items": "<a type=\"TextField\"><Mask>/^abc$/i</Mask></a><b type=\"TextField\"><Mask>#^a/b$#</Mask></b><c type=\"TextField\"><Mask>{^x+$}</Mask></c>",
+  "set": {
+   "a": "ABC",
+   "b": "a/b",
+   "c": "xx"
+  }
+ },
+ {
+  "name": "TextField change case",
+  "items": "<a type=\"TextField\"><ChangeCase>upper</ChangeCase></a><b type=\"TextField\"><ChangeCase>LOWER</ChangeCase></b>",
+  "set": {
+   "a": "MiXed",
+   "b": "MiXed"
+  }
+ },
+ {
+  "name": "TextField character rules",
+  "items": "<a type=\"TextField\"><AllowSpaces>N</AllowSpaces></a><b type=\"TextField\"><AllowNewlines>N</AllowNewlines></b><c type=\"TextField\"><AllowSpecial>N</AllowSpecial></c><d type=\"TextField\"><AllowSpaces>N</AllowSpaces></d>",
+  "set": {
+   "a": "a b",
+   "b": "a\nb",
+   "c": "a\u000bb",
+   "d": "a\tb"
+  }
+ },
+ {
+  "name": "TextField set back to its stored value",
+  "items": "<f type=\"TextField\"><Required>Y</Required></f>",
+  "config": "<f>same</f>",
+  "set": {
+   "f": "same"
+  }
+ },
+ {
+  "name": "TextField zero is a value",
+  "items": "<f type=\"TextField\"><Required>Y</Required></f>",
+  "config": "<f/>",
+  "set": {
+   "f": "0"
+  }
+ },
+ {
+  "name": "TextField attributes are kept",
+  "items": "<f type=\"TextField\"></f>",
+  "config": "<f note=\"x\">v</f>"
+ },
+ {
+  "name": "TextField volatile is never written",
+  "items": "<f type=\"TextField\" volatile=\"true\"/><g type=\"TextField\"/>",
+  "config": "<f>x</f><g>y</g>"
+ },
+ {
+  "name": "StrictTextField",
+  "items": "<a type=\"StrictTextField\"/><b type=\"StrictTextField\"/><c type=\"StrictTextField\"/>",
+  "set": {
+   "a": "a b",
+   "b": "a\nb",
+   "c": "ab"
+  }
+ },
+ {
+  "name": "DescriptionField",
+  "items": "<a type=\"DescriptionField\"/><b type=\"DescriptionField\"/><c type=\"DescriptionField\"/><d type=\"DescriptionField\"/><e type=\"DescriptionField\"/>",
+  "set": {
+   "a": "ok",
+   "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "c": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "d": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "e": "a\nb"
+  }
+ },
+ {
+  "name": "UpdateOnlyTextField stored",
+  "items": "<f type=\"UpdateOnlyTextField\"/>",
+  "config": "<f>secret</f>"
+ },
+ {
+  "name": "UpdateOnlyTextField empty write keeps it",
+  "items": "<f type=\"UpdateOnlyTextField\"/>",
+  "config": "<f>secret</f>",
+  "set": {
+   "f": ""
+  }
+ },
+ {
+  "name": "UpdateOnlyTextField new value",
+  "items": "<f type=\"UpdateOnlyTextField\"/>",
+  "config": "<f>secret</f>",
+  "set": {
+   "f": "new"
+  }
+ },
+ {
+  "name": "Base64Field",
+  "items": "<a type=\"Base64Field\"/><b type=\"Base64Field\"/><c type=\"Base64Field\"/><d type=\"Base64Field\"/><e type=\"Base64Field\"/><f type=\"Base64Field\"/>",
+  "set": {
+   "a": "aGVsbG8=",
+   "b": "aGVsbG8",
+   "c": "aGVs\nbG8=",
+   "d": "aGVsbG8=\r",
+   "e": "!!!!",
+   "f": "aGVsbG9="
+  }
+ },
+ {
+  "name": "BooleanField default",
+  "items": "<f type=\"BooleanField\"/>"
+ },
+ {
+  "name": "BooleanField",
+  "items": "<a type=\"BooleanField\"/><b type=\"BooleanField\"/><c type=\"BooleanField\"/><d type=\"BooleanField\"/><e type=\"BooleanField\"><Required>Y</Required></e>",
+  "set": {
+   "a": "1",
+   "b": "0",
+   "c": "2",
+   "d": "",
+   "e": ""
+  }
+ },
+ {
+  "name": "IntegerField",
+  "items": "<a type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></a><b type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></b><c type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></c><d type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></d><e type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></e><f type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></f><g type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></g><h type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></h><i type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></i><j type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></j><k type=\"IntegerField\"><MinimumValue>0</MinimumValue><MaximumValue>10</MaximumValue></k><z type=\"IntegerField\"/>",
+  "set": {
+   "a": "0",
+   "b": "1",
+   "c": "10",
+   "d": "11",
+   "e": "5.5",
+   "f": "abc",
+   "g": "007",
+   "h": " 5",
+   "i": "+5",
+   "j": "-0",
+   "k": "5 ",
+   "z": "99999999999999999999"
+  }
+ },
+ {
+  "name": "NumericField",
+  "items": "<a type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></a><b type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></b><c type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></c><d type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></d><e type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></e><f type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></f><g type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></g><h type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></h><i type=\"NumericField\"><MinimumValue>0.5</MinimumValue><MaximumValue>2.5</MaximumValue></i><z type=\"NumericField\"/>",
+  "set": {
+   "a": "0.4",
+   "b": "0.5",
+   "c": "2,5",
+   "d": "1e1",
+   "e": "-0",
+   "f": "abc",
+   "g": "1.5\n",
+   "h": "2.5",
+   "i": "1,000.5",
+   "z": "100000000000000"
+  }
+ },
+ {
+  "name": "EmailField",
+  "items": "<f0 type=\"EmailField\"/><f1 type=\"EmailField\"/><f2 type=\"EmailField\"/><f3 type=\"EmailField\"/><f4 type=\"EmailField\"/><f5 type=\"EmailField\"/><f6 type=\"EmailField\"/>",
+  "set": {
+   "f0": "a@b.co",
+   "f1": "A@B.CO",
+   "f2": "a@b",
+   "f3": "a b@c.de",
+   "f4": "a@b.c",
+   "f5": "a@b.co\n",
+   "f6": "a+tag@sub.example.org"
+  }
+ },
+ {
+  "name": "UrlField",
+  "items": "<f0 type=\"UrlField\"/><f1 type=\"UrlField\"/><f2 type=\"UrlField\"/><f3 type=\"UrlField\"/><f4 type=\"UrlField\"/><f5 type=\"UrlField\"/><f6 type=\"UrlField\"/><f7 type=\"UrlField\"/><f8 type=\"UrlField\"/><f9 type=\"UrlField\"/><f10 type=\"UrlField\"/><f11 type=\"UrlField\"/><f12 type=\"UrlField\"/><f13 type=\"UrlField\"/><f14 type=\"UrlField\"/><f15 type=\"UrlField\"/><f16 type=\"UrlField\"/><f17 type=\"UrlField\"/><f18 type=\"UrlField\"/><f19 type=\"UrlField\"/><f20 type=\"UrlField\"/>",
+  "set": {
+   "f0": "http://example.com",
+   "f1": "https://example.com:8443/path?q=1#f",
+   "f2": "ftp://x",
+   "f3": "http://",
+   "f4": "example.com",
+   "f5": "http://exa_mple.com",
+   "f6": "http://[::1]/",
+   "f7": "mailto:a@b.c",
+   "f8": "http://user:pa ss@x.com",
+   "f9": "http://x.com/ä",
+   "f10": "file:///etc/passwd",
+   "f11": "http://-bad.com",
+   "f12": "http://x.com:99999",
+   "f13": "HTTP://EXAMPLE.COM",
+   "f14": "https://example.com.",
+   "f15": "http://a..b.com",
+   "f16": "news:comp.lang",
+   "f17": "http://user:p%41ss@x.com/",
+   "f18": "https://x.com/a b",
+   "f19": "//x.com/path",
+   "f20": "http://x.com:80a"
+  }
+ },
+ {
+  "name": "JsonField",
+  "items": "<a type=\"JsonField\"/><b type=\"JsonField\"/><c type=\"JsonField\"/><d type=\"JsonField\"/>",
+  "set": {
+   "a": "eyJhIjoxfQ==",
+   "b": "bm9wZQ==",
+   "c": "MQ==",
+   "d": "!!!"
+  }
+ },
+ {
+  "name": "UniqueIdField keeps a stored id",
+  "items": "<f type=\"UniqueIdField\"/>",
+  "config": "<f>abc</f>",
+  "set": {
+   "f": "zzz"
+  }
+ },
+ {
+  "name": "UniqueIdField fills an empty id",
+  "items": "<f type=\"UniqueIdField\"/>",
+  "config": "<f/>",
+  "set": {
+   "f": "zzz"
+  }
+ },
+ {
+  "name": "UniqueIdField missing",
+  "items": "<f type=\"UniqueIdField\"/>"
+ },
+ {
+  "name": "AutoNumberField fills from siblings",
+  "items": "<rules><rule type=\"ArrayField\"><seq type=\"AutoNumberField\"/><name type=\"TextField\"><Required>Y</Required></name></rule></rules>",
+  "config": "<rules><rule uuid=\"00000000-0000-0000-0000-000000000001\"><seq>1</seq><name>b</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000002\"><seq>3</seq><name>A</name></rule></rules>",
+  "set": {
+   "rules": {
+    "rule": {
+     "new": {
+      "name": "c"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "AutoNumberField with a minimum",
+  "items": "<rules><rule type=\"ArrayField\"><seq type=\"AutoNumberField\"><MinimumValue>5</MinimumValue></seq></rule></rules>",
+  "set": {
+   "rules": {
+    "rule": {
+     "new": {}
+    }
+   }
+  }
+ },
+ {
+  "name": "ArrayField empty",
+  "items": "<rules><rule type=\"ArrayField\"><seq type=\"AutoNumberField\"/><name type=\"TextField\"><Required>Y</Required></name></rule></rules>"
+ },
+ {
+  "name": "ArrayField empty legacy tags are skipped",
+  "items": "<rules><rule type=\"ArrayField\"><seq type=\"AutoNumberField\"/><name type=\"TextField\"><Required>Y</Required></name></rule></rules>",
+  "config": "<rules><rule/><rule><name>x</name></rule></rules>"
+ },
+ {
+  "name": "ArrayField item updated",
+  "items": "<rules><rule type=\"ArrayField\"><seq type=\"AutoNumberField\"/><name type=\"TextField\"><Required>Y</Required></name></rule></rules>",
+  "config": "<rules><rule uuid=\"00000000-0000-0000-0000-000000000001\"><seq>1</seq><name>b</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000002\"><seq>3</seq><name>A</name></rule></rules>",
+  "set": {
+   "rules": {
+    "rule": {
+     "00000000-0000-0000-0000-000000000001": {
+      "name": "bb"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "ArrayField sorted by name",
+  "items": "<rules><rule type=\"ArrayField\"><name type=\"TextField\"/></rule></rules>",
+  "config": "<rules><rule uuid=\"00000000-0000-0000-0000-000000000001\"><name>b</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000002\"><name>a10</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000003\"><name>A2</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000004\"><name>a 1</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000005\"><name>a  1</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000006\"><name>a01</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000007\"><name>a1</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000008\"><name>10</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000009\"><name>9</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000010\"><name>b</name></rule></rules>",
+  "sorted_by": {
+   "path": "rules.rule",
+   "fields": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "ArrayField sorted descending",
+  "items": "<rules><rule type=\"ArrayField\"><name type=\"TextField\"/><n type=\"IntegerField\"/></rule></rules>",
+  "config": "<rules><rule uuid=\"00000000-0000-0000-0000-000000000001\"><name>x</name><n>2</n></rule><rule uuid=\"00000000-0000-0000-0000-000000000002\"><name>x</name><n>10</n></rule><rule uuid=\"00000000-0000-0000-0000-000000000003\"><name>y</name><n>1</n></rule><rule uuid=\"00000000-0000-0000-0000-000000000004\"><name>x</name><n>2</n></rule></rules>",
+  "sorted_by": {
+   "path": "rules.rule",
+   "fields": [
+    "name",
+    "n"
+   ],
+   "descending": true
+  }
+ },
+ {
+  "name": "ContainerField nested",
+  "items": "<general><enabled type=\"BooleanField\"/><name type=\"TextField\"><Required>Y</Required></name></general>",
+  "config": "<general><enabled>1</enabled></general>"
+ },
+ {
+  "name": "setNodes rejects a value for a list",
+  "items": "<rules><rule type=\"ArrayField\"><seq type=\"AutoNumberField\"/><name type=\"TextField\"><Required>Y</Required></name></rule></rules>",
+  "set": {
+   "rules": "x"
+  }
+ },
+ {
+  "name": "setNodes rejects a list for a value",
+  "items": "<f type=\"TextField\"></f>",
+  "set": {
+   "f": [
+    "a"
+   ]
+  }
+ },
+ {
+  "name": "unknown setters are ignored",
+  "items": "<f type=\"TextField\"><NoSuchSetter>x</NoSuchSetter><Required>N</Required></f>",
+  "set": {
+   "f": ""
+  }
+ }
+]

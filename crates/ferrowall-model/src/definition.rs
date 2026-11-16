@@ -58,9 +58,15 @@ impl ModelDefinition {
     /// `/usr/local/opnsense/mvc/app/models`.
     pub fn load(models_dir: &Path, class: &str) -> Result<ModelDefinition, Error> {
         let path = class_path(models_dir, class);
-        let fail = |problem: &str| Error::Model(format!("model xml {} {problem}", path.display()));
-        let text = fs::read_to_string(&path).map_err(|_| fail("missing"))?;
-        let document = Document::parse(&text).map_err(|_| fail("not valid"))?;
+        let text = fs::read_to_string(&path)
+            .map_err(|_| Error::Model(format!("model xml {} missing", path.display())))?;
+        ModelDefinition::parse(class, &text, &path.display().to_string())
+    }
+
+    /// A definition from its XML text; `file` names it in errors.
+    pub fn parse(class: &str, text: &str, file: &str) -> Result<ModelDefinition, Error> {
+        let fail = |problem: &str| Error::Model(format!("model xml {file} {problem}"));
+        let document = Document::parse(text).map_err(|_| fail("not valid"))?;
         let model = document.root;
         if model.name != "model" {
             return Err(fail("seems to be of wrong type"));

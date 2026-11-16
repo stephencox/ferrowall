@@ -11,6 +11,9 @@ workspace = true
 
 [dependencies]
 quick-xml = "0.37"
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+uuid = { version = "1", features = ["v4"] }
 thiserror = "2"
 jiff = "0.2"
 rustix = { version = "1", features = ["system"] }

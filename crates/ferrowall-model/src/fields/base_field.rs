@@ -1,0 +1,459 @@
+//! `FieldTypes/BaseField.php`: the state every field holds, and the tree operations every
+//! field shares (`getNodes()`, `setNodes()`, `getFlatNodes()`, `addToXMLNode()`).
+
+use serde_json::{Map, Value};
+
+use super::{field_type, setter_text, Context, FieldType};
+use crate::validation::{self, Message, Validator};
+use crate::{php, Element, Error, OptionData};
+
+/// A field's own state, the part its class's overrides read and change.
+#[derive(Debug, Clone)]
+pub struct FieldState {
+    /// The model reference, `rules.rule.<uuid>.name`.
+    pub reference: String,
+    /// The XML tag name.
+    pub tag: String,
+    pub value: String,
+    pub(crate) initial: Initial,
+    pub default: String,
+    pub required: bool,
+    pub(crate) change_case: Option<Case>,
+    pub(crate) message: Option<String>,
+    pub(crate) constraints: Option<OptionData>,
+    pub attributes: Vec<(String, String)>,
+    pub is_virtual: bool,
+    pub is_volatile: bool,
+    /// Set by `eventPostLoading()`, once the stored values are in.
+    pub loaded: bool,
+}
+
+/// `$internalInitialValue`: `false` until the first value arrives, then that value, or
+/// `true` after `setChanged()`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Initial {
+    Unset,
+    Value(String),
+    Changed,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Case {
+    Upper,
+    Lower,
+}
+
+#[derive(Debug)]
+pub struct Field {
+    pub state: FieldState,
+    pub(crate) kind: Box<dyn FieldType>,
+    /// Child fields by key: the tag name, or the uuid of an array item.
+    pub(crate) children: Vec<(String, Field)>,
+    /// An array's template item, taken from its first item when loading ends.
+    pub(crate) template: Option<Box<Field>>,
+}
+
+impl Clone for Field {
+    fn clone(&self) -> Field {
+        Field {
+            state: self.state.clone(),
+            kind: self.kind.clone_box(),
+            children: self.children.clone(),
+            template: self.template.clone(),
+        }
+    }
+}
+
+impl FieldState {
+    /// `BaseField::setValue()`: the case is changed if asked, and the first value set while
+    /// loading becomes the initial value that changes are measured against.
+    pub fn store(&mut self, value: &str) {
+        let value = match (self.change_case, value.is_empty()) {
+            (Some(Case::Upper), false) => value.to_ascii_uppercase(),
+            (Some(Case::Lower), false) => value.to_ascii_lowercase(),
+            _ => value.to_string(),
+        };
+        if !self.loaded && self.initial == Initial::Unset {
+            self.initial = Initial::Value(value.clone());
+        }
+        self.value = value;
+    }
+
+    /// `getValidationMessage()`: the model's message or the class's, with a single `%s`
+    /// filled by `sprintf($msg, null)`, which is an empty string.
+    pub fn validation_message(&self, default: &str) -> String {
+        let message = self.message.as_deref().unwrap_or(default);
+        if !message.is_empty() && message.matches("%s").count() == 1 {
+            message.replacen("%s", "", 1)
+        } else {
+            message.to_string()
+        }
+    }
+}
+
+impl Field {
+    /// A field of PHP class `class`, as `getFieldObject()` creates it, before setters.
+    pub fn new(class: &str, reference: &str, tag: &str) -> Result<Field, Error> {
+        let kind =
+            field_type(class).ok_or_else(|| Error::Model(format!("class {class} missing")))?;
+        let initial = kind.initial_value().to_string();
+        Ok(Field {
+            state: FieldState {
+                reference: reference.to_string(),
+                tag: tag.to_string(),
+                value: initial.clone(),
+                initial: Initial::Unset,
+                default: initial,
+                required: false,
+                change_case: None,
+                message: None,
+                constraints: None,
+                attributes: Vec::new(),
+                is_virtual: false,
+                is_volatile: false,
+                loaded: false,
+            },
+            kind,
+            children: Vec::new(),
+            template: None,
+        })
+    }
+
+    /// Applies the model's setters in order. Containers take none.
+    pub fn configure(&mut self, setters: &[(String, OptionData)]) -> Result<(), Error> {
+        if self.is_container() {
+            return Ok(());
+        }
+        for (setter, data) in setters {
+            if self.kind.configure(setter, data)? {
+                continue;
+            }
+            let state = &mut self.state;
+            match setter.as_str() {
+                "Default" => {
+                    state.value = setter_text(data).to_string();
+                    state.default = state.value.clone();
+                }
+                "Required" => state.required = super::setter_flag(data),
+                "ValidationMessage" => state.message = Some(setter_text(data).to_string()),
+                "ChangeCase" => match setter_text(data).trim().to_ascii_uppercase().as_str() {
+                    "UPPER" => state.change_case = Some(Case::Upper),
+                    "LOWER" => state.change_case = Some(Case::Lower),
+                    _ => {}
+                },
+                "Constraints" => state.constraints = Some(data.clone()),
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    pub fn class(&self) -> &'static str {
+        self.kind.class()
+    }
+
+    pub fn is_container(&self) -> bool {
+        self.kind.is_container()
+    }
+
+    pub fn is_array(&self) -> bool {
+        self.kind.is_array()
+    }
+
+    pub fn value(&self) -> &str {
+        &self.state.value
+    }
+
+    pub fn set_value(&mut self, value: &str) {
+        self.kind.set_value(&mut self.state, value);
+    }
+
+    /// `__toString()`.
+    pub fn display(&self) -> String {
+        self.kind.display(&self.state)
+    }
+
+    pub fn description(&self, ctx: &Context) -> String {
+        self.kind.description(&self.state, ctx)
+    }
+
+    pub fn attribute(&self, key: &str) -> Option<&str> {
+        self.state
+            .attributes
+            .iter()
+            .find(|(name, _)| name == key)
+            .map(|(_, value)| value.as_str())
+    }
+
+    pub fn set_attribute(&mut self, key: &str, value: &str) {
+        match self
+            .state
+            .attributes
+            .iter_mut()
+            .find(|(name, _)| name == key)
+        {
+            Some(entry) => entry.1 = value.to_string(),
+            None => self
+                .state
+                .attributes
+                .push((key.to_string(), value.to_string())),
+        }
+    }
+
+    /// `isFieldChanged()`. A container has changed when a child has; `ContainerField` and
+    /// `ArrayField` both override it this way.
+    pub fn is_changed(&self) -> bool {
+        if self.is_container() {
+            return self.items().any(|(_, child)| child.is_changed());
+        }
+        self.state.initial != Initial::Value(self.state.value.clone())
+    }
+
+    /// `setChanged()`.
+    pub fn set_changed(&mut self) {
+        self.state.initial = Initial::Changed;
+    }
+
+    /// `markUnchanged()`.
+    pub fn mark_unchanged(&mut self) {
+        self.state.initial = Initial::Value(self.state.value.clone());
+    }
+
+    /// `applyDefault()`.
+    pub fn apply_default(&mut self, siblings: &[String]) {
+        self.kind.apply_default(&mut self.state, siblings);
+    }
+
+    /// `eventPostLoading()`: children first, then this field, then loading is over.
+    pub fn post_load(&mut self) {
+        for (_, child) in &mut self.children {
+            child.post_load();
+        }
+        if self.is_array() {
+            super::array_field::take_template(self);
+        }
+        self.state.loaded = true;
+    }
+
+    /// `getValidators()`: `A value is required.` for an empty required field, then the
+    /// class's own validators.
+    pub fn validators(&self, ctx: &Context) -> Vec<Validator> {
+        let mut validators = Vec::new();
+        if self.state.required && self.state.value.is_empty() {
+            validators.push(Validator::PresenceOf {
+                message: "A value is required.".into(),
+            });
+        }
+        validators.extend(self.kind.validators(&self.state, ctx));
+        validators
+    }
+
+    /// `iterateItems()`: the children, without the virtual ones.
+    pub fn items(&self) -> impl Iterator<Item = (&str, &Field)> {
+        self.children
+            .iter()
+            .filter(|(_, child)| !child.state.is_virtual)
+            .map(|(key, child)| (key.as_str(), child))
+    }
+
+    pub fn child(&self, key: &str) -> Option<&Field> {
+        self.children
+            .iter()
+            .find(|(name, _)| name == key)
+            .map(|(_, child)| child)
+    }
+
+    pub fn child_mut(&mut self, key: &str) -> Option<&mut Field> {
+        self.children
+            .iter_mut()
+            .find(|(name, _)| name == key)
+            .map(|(_, child)| child)
+    }
+
+    /// `addChildNode()`: a child with the same key is replaced where it is.
+    pub fn add_child(&mut self, key: &str, child: Field) {
+        match self.children.iter_mut().find(|(name, _)| name == key) {
+            Some(entry) => entry.1 = child,
+            None => self.children.push((key.to_string(), child)),
+        }
+    }
+
+    /// The field at a dotted path below this one (`getNodeByReference()`).
+    pub fn find(&self, path: &str) -> Option<&Field> {
+        path.split('.')
+            .try_fold(self, |field, key| field.child(key))
+    }
+
+    pub fn find_mut(&mut self, path: &str) -> Option<&mut Field> {
+        path.split('.')
+            .try_fold(self, |field, key| field.child_mut(key))
+    }
+
+    /// `getFlatNodes()`: the leaves, and containers without any children, in order.
+    pub fn flat_nodes(&self) -> Vec<&Field> {
+        if self.children.is_empty() {
+            return vec![self];
+        }
+        self.items()
+            .flat_map(|(_, child)| child.flat_nodes())
+            .collect()
+    }
+
+    /// `getNodes()`: every value as the API shows it, with a `%<key>` entry holding the
+    /// description where it differs from a plain value.
+    pub fn get_nodes(&self, ctx: &Context) -> Value {
+        let mut entries = Vec::new();
+        for (key, child) in self.items() {
+            if child.is_container() {
+                entries.push((key.to_string(), child.get_nodes(ctx)));
+                continue;
+            }
+            let data = child.kind.node_data(&child.state, ctx);
+            let description = child.description(ctx);
+            let differs = matches!(&data, Value::String(text) if *text != description);
+            entries.push((key.to_string(), data));
+            if differs {
+                entries.push((format!("%{key}"), Value::String(description)));
+            }
+        }
+        php_array(entries)
+    }
+
+    /// `getNodeContent()`: the stored values, with `%<key>` where the description differs
+    /// under PHP's `!=`.
+    pub fn get_node_content(&self, ctx: &Context) -> Value {
+        let mut entries = Vec::new();
+        for (key, child) in self.items() {
+            if child.is_container() {
+                entries.push((key.to_string(), child.get_node_content(ctx)));
+                continue;
+            }
+            let value = child.value().to_string();
+            let description = child.description(ctx);
+            let differs = !php::loose_eq(description.as_bytes(), value.as_bytes());
+            entries.push((key.to_string(), Value::String(value)));
+            if differs {
+                entries.push((format!("%{key}"), Value::String(description)));
+            }
+        }
+        php_array(entries)
+    }
+
+    /// `setNodes()`: values for known keys, and for an array a new item for each unknown
+    /// key.
+    pub fn set_nodes(&mut self, data: &Value) -> Result<(), Error> {
+        let Value::Object(data) = data else {
+            return Ok(());
+        };
+        let keys: Vec<String> = self.items().map(|(key, _)| key.to_string()).collect();
+        for key in &keys {
+            let Some(input) = data.get(key).filter(|input| !input.is_null()) else {
+                continue;
+            };
+            let child = self.child_mut(key).expect("the key was just listed");
+            let is_list = matches!(input, Value::Array(_) | Value::Object(_));
+            if child.is_container() {
+                if !is_list {
+                    return Err(Error::Model(format!(
+                        "Invalid input type for {key}: expected a list"
+                    )));
+                }
+                child.set_nodes(&list_as_object(input))?;
+            } else {
+                if is_list {
+                    return Err(Error::Model(format!(
+                        "Invalid input type for {key}: expected a single value"
+                    )));
+                }
+                child.set_value(&php_string(input));
+            }
+        }
+        if self.is_array() {
+            for (key, input) in data {
+                if self.child(key).is_none() {
+                    self.add(None)?.set_nodes(&list_as_object(input))?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// `addToXMLNode()`: an array's items go straight into the parent element, and virtual
+    /// and volatile fields are never written.
+    pub fn add_to_xml(&self, node: &mut Element) {
+        let node = if self.state.reference.is_empty() || self.is_array() {
+            node
+        } else {
+            let element = node.append_element(&self.state.tag);
+            if !self.state.value.is_empty() {
+                element.set_text(&self.state.value);
+            }
+            for (key, value) in &self.state.attributes {
+                element.set_attr(key, value.clone());
+            }
+            element
+        };
+        for (_, child) in &self.children {
+            if !child.state.is_virtual && !child.state.is_volatile {
+                child.add_to_xml(node);
+            }
+        }
+    }
+
+    /// `BaseModel::performValidation()` over this field's flat nodes: changed ones only,
+    /// unless `full`.
+    pub fn perform_validation(&self, ctx: &Context, full: bool) -> Vec<Message> {
+        let fields: Vec<(String, Vec<Validator>, String)> = self
+            .flat_nodes()
+            .into_iter()
+            .filter(|node| full || node.is_changed())
+            .map(|node| {
+                (
+                    node.state.reference.clone(),
+                    node.validators(ctx),
+                    node.value().to_string(),
+                )
+            })
+            .collect();
+        validation::run(&fields)
+    }
+}
+
+/// A PHP array as `json_encode()` writes it: a list when the keys are 0, 1, 2… in order
+/// (which includes the empty array), an object otherwise.
+pub(crate) fn php_array(entries: Vec<(String, Value)>) -> Value {
+    let is_list = entries
+        .iter()
+        .enumerate()
+        .all(|(index, (key, _))| *key == index.to_string());
+    if is_list {
+        Value::Array(entries.into_iter().map(|(_, value)| value).collect())
+    } else {
+        Value::Object(entries.into_iter().collect::<Map<String, Value>>())
+    }
+}
+
+/// A JSON list as the PHP array it decodes to, keyed 0, 1, 2…
+fn list_as_object(input: &Value) -> Value {
+    match input {
+        Value::Array(items) => Value::Object(
+            items
+                .iter()
+                .enumerate()
+                .map(|(index, item)| (index.to_string(), item.clone()))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+/// `(string)$value` for a decoded JSON scalar.
+fn php_string(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        Value::Bool(true) => "1".into(),
+        Value::Bool(false) | Value::Null => String::new(),
+        Value::Number(number) => number.to_string(),
+        Value::Array(_) | Value::Object(_) => "Array".into(),
+    }
+}

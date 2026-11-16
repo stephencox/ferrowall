@@ -1,0 +1,1215 @@
+[
+    {
+        "name": "TextField plain",
+        "nodes": {
+            "f": "hello"
+        },
+        "changed": {
+            "f": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>hello</f></golden>"
+    },
+    {
+        "name": "TextField required and empty",
+        "nodes": {
+            "f": ""
+        },
+        "changed": {
+            "f": false
+        },
+        "messages": [],
+        "messages_full": [
+            [
+                "f",
+                "A value is required."
+            ]
+        ],
+        "xml": "<golden><f/></golden>"
+    },
+    {
+        "name": "TextField required and missing",
+        "nodes": {
+            "f": ""
+        },
+        "changed": {
+            "f": true
+        },
+        "messages": [
+            [
+                "f",
+                "A value is required."
+            ]
+        ],
+        "messages_full": [
+            [
+                "f",
+                "A value is required."
+            ]
+        ],
+        "xml": "<golden><f/></golden>"
+    },
+    {
+        "name": "TextField default",
+        "nodes": {
+            "f": "dflt"
+        },
+        "changed": {
+            "f": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>dflt</f></golden>"
+    },
+    {
+        "name": "TextField default with a stored value",
+        "nodes": {
+            "f": "stored"
+        },
+        "changed": {
+            "f": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>stored</f></golden>"
+    },
+    {
+        "name": "TextField mask",
+        "nodes": {
+            "a": "abc",
+            "b": "abc1",
+            "c": "abc\n"
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true
+        },
+        "messages": [
+            [
+                "b",
+                "bad  value"
+            ],
+            [
+                "c",
+                "bad  value"
+            ]
+        ],
+        "messages_full": [
+            [
+                "b",
+                "bad  value"
+            ],
+            [
+                "c",
+                "bad  value"
+            ]
+        ],
+        "xml": "<golden><a>abc</a><b>abc1</b><c>abc\n</c></golden>"
+    },
+    {
+        "name": "TextField mask is byte based without u",
+        "nodes": {
+            "a": "äöü",
+            "b": "äöü"
+        },
+        "changed": {
+            "a": true,
+            "b": true
+        },
+        "messages": [
+            [
+                "a",
+                "Text does not validate."
+            ]
+        ],
+        "messages_full": [
+            [
+                "a",
+                "Text does not validate."
+            ]
+        ],
+        "xml": "<golden><a>äöü</a><b>äöü</b></golden>"
+    },
+    {
+        "name": "TextField mask flags",
+        "nodes": {
+            "a": "ABC",
+            "b": "a/b",
+            "c": "xx"
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><a>ABC</a><b>a/b</b><c>xx</c></golden>"
+    },
+    {
+        "name": "TextField change case",
+        "nodes": {
+            "a": "MIXED",
+            "b": "mixed"
+        },
+        "changed": {
+            "a": true,
+            "b": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><a>MIXED</a><b>mixed</b></golden>"
+    },
+    {
+        "name": "TextField character rules",
+        "nodes": {
+            "a": "a b",
+            "b": "a\nb",
+            "c": "a\u000bb",
+            "d": "a\tb"
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true
+        },
+        "messages": [
+            [
+                "a",
+                "Text may not contain spaces or tabs."
+            ],
+            [
+                "b",
+                "Text may not contain newlines."
+            ],
+            [
+                "c",
+                "Text may not contain special control characters."
+            ],
+            [
+                "d",
+                "Text may not contain spaces or tabs."
+            ]
+        ],
+        "messages_full": [
+            [
+                "a",
+                "Text may not contain spaces or tabs."
+            ],
+            [
+                "b",
+                "Text may not contain newlines."
+            ],
+            [
+                "c",
+                "Text may not contain special control characters."
+            ],
+            [
+                "d",
+                "Text may not contain spaces or tabs."
+            ]
+        ],
+        "xml": "<golden><a>a b</a><b>a\nb</b><c>a�b</c><d>a\tb</d></golden>"
+    },
+    {
+        "name": "TextField set back to its stored value",
+        "nodes": {
+            "f": "same"
+        },
+        "changed": {
+            "f": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>same</f></golden>"
+    },
+    {
+        "name": "TextField zero is a value",
+        "nodes": {
+            "f": "0"
+        },
+        "changed": {
+            "f": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>0</f></golden>"
+    },
+    {
+        "name": "TextField attributes are kept",
+        "nodes": {
+            "f": "v"
+        },
+        "changed": {
+            "f": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>v</f></golden>"
+    },
+    {
+        "name": "TextField volatile is never written",
+        "nodes": {
+            "f": "x",
+            "g": "y"
+        },
+        "changed": {
+            "f": false,
+            "g": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><g>y</g></golden>"
+    },
+    {
+        "name": "StrictTextField",
+        "nodes": {
+            "a": "a b",
+            "b": "a\nb",
+            "c": "ab"
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true
+        },
+        "messages": [
+            [
+                "a",
+                "Text may not contain spaces or tabs."
+            ],
+            [
+                "b",
+                "Text may not contain newlines."
+            ]
+        ],
+        "messages_full": [
+            [
+                "a",
+                "Text may not contain spaces or tabs."
+            ],
+            [
+                "b",
+                "Text may not contain newlines."
+            ]
+        ],
+        "xml": "<golden><a>a b</a><b>a\nb</b><c>ab</c></golden>"
+    },
+    {
+        "name": "DescriptionField",
+        "nodes": {
+            "a": "ok",
+            "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "c": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "d": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+            "e": "a\nb"
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true,
+            "e": true
+        },
+        "messages": [
+            [
+                "c",
+                "Description should be a string between 1 and 255 characters."
+            ],
+            [
+                "d",
+                "Description should be a string between 1 and 255 characters."
+            ],
+            [
+                "e",
+                "Text may not contain newlines."
+            ],
+            [
+                "e",
+                "Description should be a string between 1 and 255 characters."
+            ]
+        ],
+        "messages_full": [
+            [
+                "c",
+                "Description should be a string between 1 and 255 characters."
+            ],
+            [
+                "d",
+                "Description should be a string between 1 and 255 characters."
+            ],
+            [
+                "e",
+                "Text may not contain newlines."
+            ],
+            [
+                "e",
+                "Description should be a string between 1 and 255 characters."
+            ]
+        ],
+        "xml": "<golden><a>ok</a><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b><c>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</c><d>éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé</d><e>a\nb</e></golden>"
+    },
+    {
+        "name": "UpdateOnlyTextField stored",
+        "nodes": {
+            "f": ""
+        },
+        "changed": {
+            "f": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>secret</f></golden>"
+    },
+    {
+        "name": "UpdateOnlyTextField empty write keeps it",
+        "nodes": {
+            "f": ""
+        },
+        "changed": {
+            "f": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>secret</f></golden>"
+    },
+    {
+        "name": "UpdateOnlyTextField new value",
+        "nodes": {
+            "f": ""
+        },
+        "changed": {
+            "f": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>new</f></golden>"
+    },
+    {
+        "name": "Base64Field",
+        "nodes": {
+            "a": "aGVsbG8=",
+            "b": "aGVsbG8",
+            "c": "aGVs\nbG8=",
+            "d": "aGVsbG8=\r",
+            "e": "!!!!",
+            "f": "aGVsbG9="
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true,
+            "e": true,
+            "f": true
+        },
+        "messages": [
+            [
+                "b",
+                "Invalid Base64-encoded string."
+            ],
+            [
+                "d",
+                "Invalid Base64-encoded string."
+            ],
+            [
+                "e",
+                "Invalid Base64-encoded string."
+            ],
+            [
+                "f",
+                "Invalid Base64-encoded string."
+            ]
+        ],
+        "messages_full": [
+            [
+                "b",
+                "Invalid Base64-encoded string."
+            ],
+            [
+                "d",
+                "Invalid Base64-encoded string."
+            ],
+            [
+                "e",
+                "Invalid Base64-encoded string."
+            ],
+            [
+                "f",
+                "Invalid Base64-encoded string."
+            ]
+        ],
+        "xml": "<golden><a>aGVsbG8=</a><b>aGVsbG8</b><c>aGVs\nbG8=</c><d>aGVsbG8=&#13;</d><e>!!!!</e><f>aGVsbG9=</f></golden>"
+    },
+    {
+        "name": "BooleanField default",
+        "nodes": {
+            "f": "0"
+        },
+        "changed": {
+            "f": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>0</f></golden>"
+    },
+    {
+        "name": "BooleanField",
+        "nodes": {
+            "a": "1",
+            "b": "0",
+            "c": "2",
+            "d": "",
+            "e": ""
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true,
+            "e": true
+        },
+        "messages": [
+            [
+                "c",
+                "Value should be a boolean (0,1)."
+            ],
+            [
+                "e",
+                "A value is required."
+            ]
+        ],
+        "messages_full": [
+            [
+                "c",
+                "Value should be a boolean (0,1)."
+            ],
+            [
+                "e",
+                "A value is required."
+            ]
+        ],
+        "xml": "<golden><a>1</a><b>0</b><c>2</c><d/><e/></golden>"
+    },
+    {
+        "name": "IntegerField",
+        "nodes": {
+            "a": "0",
+            "b": "1",
+            "c": "10",
+            "d": "11",
+            "e": "5.5",
+            "f": "abc",
+            "g": "007",
+            "h": " 5",
+            "i": "+5",
+            "j": "-0",
+            "k": "5 ",
+            "z": "99999999999999999999"
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true,
+            "e": true,
+            "f": true,
+            "g": true,
+            "h": true,
+            "i": true,
+            "j": true,
+            "k": true,
+            "z": true
+        },
+        "messages": [
+            [
+                "d",
+                "Invalid integer value."
+            ],
+            [
+                "e",
+                "Invalid integer value."
+            ],
+            [
+                "f",
+                "Invalid integer value."
+            ],
+            [
+                "f",
+                "Invalid integer value."
+            ],
+            [
+                "g",
+                "Invalid integer value."
+            ],
+            [
+                "z",
+                "Invalid integer value."
+            ],
+            [
+                "z",
+                "Invalid integer value."
+            ]
+        ],
+        "messages_full": [
+            [
+                "d",
+                "Invalid integer value."
+            ],
+            [
+                "e",
+                "Invalid integer value."
+            ],
+            [
+                "f",
+                "Invalid integer value."
+            ],
+            [
+                "f",
+                "Invalid integer value."
+            ],
+            [
+                "g",
+                "Invalid integer value."
+            ],
+            [
+                "z",
+                "Invalid integer value."
+            ],
+            [
+                "z",
+                "Invalid integer value."
+            ]
+        ],
+        "xml": "<golden><a>0</a><b>1</b><c>10</c><d>11</d><e>5.5</e><f>abc</f><g>007</g><h> 5</h><i>+5</i><j>-0</j><k>5 </k><z>99999999999999999999</z></golden>"
+    },
+    {
+        "name": "NumericField",
+        "nodes": {
+            "a": "0.4",
+            "b": "0.5",
+            "c": "2,5",
+            "d": "1e1",
+            "e": "-0",
+            "f": "abc",
+            "g": "1.5\n",
+            "h": "2.5",
+            "i": "1,000.5",
+            "z": "100000000000000"
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true,
+            "e": true,
+            "f": true,
+            "g": true,
+            "h": true,
+            "i": true,
+            "z": true
+        },
+        "messages": [
+            [
+                "a",
+                "Invalid numeric value."
+            ],
+            [
+                "c",
+                "Invalid numeric value."
+            ],
+            [
+                "d",
+                "Invalid numeric value."
+            ],
+            [
+                "d",
+                "Invalid numeric value."
+            ],
+            [
+                "e",
+                "Invalid numeric value."
+            ],
+            [
+                "f",
+                "Invalid numeric value."
+            ],
+            [
+                "f",
+                "Invalid numeric value."
+            ],
+            [
+                "i",
+                "Invalid numeric value."
+            ],
+            [
+                "z",
+                "Invalid numeric value."
+            ]
+        ],
+        "messages_full": [
+            [
+                "a",
+                "Invalid numeric value."
+            ],
+            [
+                "c",
+                "Invalid numeric value."
+            ],
+            [
+                "d",
+                "Invalid numeric value."
+            ],
+            [
+                "d",
+                "Invalid numeric value."
+            ],
+            [
+                "e",
+                "Invalid numeric value."
+            ],
+            [
+                "f",
+                "Invalid numeric value."
+            ],
+            [
+                "f",
+                "Invalid numeric value."
+            ],
+            [
+                "i",
+                "Invalid numeric value."
+            ],
+            [
+                "z",
+                "Invalid numeric value."
+            ]
+        ],
+        "xml": "<golden><a>0.4</a><b>0.5</b><c>2,5</c><d>1e1</d><e>-0</e><f>abc</f><g>1.5\n</g><h>2.5</h><i>1,000.5</i><z>100000000000000</z></golden>"
+    },
+    {
+        "name": "EmailField",
+        "nodes": {
+            "f0": "a@b.co",
+            "f1": "A@B.CO",
+            "f2": "a@b",
+            "f3": "a b@c.de",
+            "f4": "a@b.c",
+            "f5": "a@b.co\n",
+            "f6": "a+tag@sub.example.org"
+        },
+        "changed": {
+            "f0": true,
+            "f1": true,
+            "f2": true,
+            "f3": true,
+            "f4": true,
+            "f5": true,
+            "f6": true
+        },
+        "messages": [
+            [
+                "f2",
+                "Email address is invalid."
+            ],
+            [
+                "f3",
+                "Email address is invalid."
+            ],
+            [
+                "f4",
+                "Email address is invalid."
+            ]
+        ],
+        "messages_full": [
+            [
+                "f2",
+                "Email address is invalid."
+            ],
+            [
+                "f3",
+                "Email address is invalid."
+            ],
+            [
+                "f4",
+                "Email address is invalid."
+            ]
+        ],
+        "xml": "<golden><f0>a@b.co</f0><f1>A@B.CO</f1><f2>a@b</f2><f3>a b@c.de</f3><f4>a@b.c</f4><f5>a@b.co\n</f5><f6>a+tag@sub.example.org</f6></golden>"
+    },
+    {
+        "name": "UrlField",
+        "nodes": {
+            "f0": "http://example.com",
+            "f1": "https://example.com:8443/path?q=1#f",
+            "f2": "ftp://x",
+            "f3": "http://",
+            "f4": "example.com",
+            "f5": "http://exa_mple.com",
+            "f6": "http://[::1]/",
+            "f7": "mailto:a@b.c",
+            "f8": "http://user:pa ss@x.com",
+            "f9": "http://x.com/ä",
+            "f10": "file:///etc/passwd",
+            "f11": "http://-bad.com",
+            "f12": "http://x.com:99999",
+            "f13": "HTTP://EXAMPLE.COM",
+            "f14": "https://example.com.",
+            "f15": "http://a..b.com",
+            "f16": "news:comp.lang",
+            "f17": "http://user:p%41ss@x.com/",
+            "f18": "https://x.com/a b",
+            "f19": "//x.com/path",
+            "f20": "http://x.com:80a"
+        },
+        "changed": {
+            "f0": true,
+            "f1": true,
+            "f2": true,
+            "f3": true,
+            "f4": true,
+            "f5": true,
+            "f6": true,
+            "f7": true,
+            "f8": true,
+            "f9": true,
+            "f10": true,
+            "f11": true,
+            "f12": true,
+            "f13": true,
+            "f14": true,
+            "f15": true,
+            "f16": true,
+            "f17": true,
+            "f18": true,
+            "f19": true,
+            "f20": true
+        },
+        "messages": [
+            [
+                "f3",
+                "Invalid URL."
+            ],
+            [
+                "f4",
+                "Invalid URL."
+            ],
+            [
+                "f5",
+                "Invalid URL."
+            ],
+            [
+                "f8",
+                "Invalid URL."
+            ],
+            [
+                "f9",
+                "Invalid URL."
+            ],
+            [
+                "f11",
+                "Invalid URL."
+            ],
+            [
+                "f12",
+                "Invalid URL."
+            ],
+            [
+                "f15",
+                "Invalid URL."
+            ],
+            [
+                "f18",
+                "Invalid URL."
+            ],
+            [
+                "f19",
+                "Invalid URL."
+            ]
+        ],
+        "messages_full": [
+            [
+                "f3",
+                "Invalid URL."
+            ],
+            [
+                "f4",
+                "Invalid URL."
+            ],
+            [
+                "f5",
+                "Invalid URL."
+            ],
+            [
+                "f8",
+                "Invalid URL."
+            ],
+            [
+                "f9",
+                "Invalid URL."
+            ],
+            [
+                "f11",
+                "Invalid URL."
+            ],
+            [
+                "f12",
+                "Invalid URL."
+            ],
+            [
+                "f15",
+                "Invalid URL."
+            ],
+            [
+                "f18",
+                "Invalid URL."
+            ],
+            [
+                "f19",
+                "Invalid URL."
+            ]
+        ],
+        "xml": "<golden><f0>http://example.com</f0><f1>https://example.com:8443/path?q=1#f</f1><f2>ftp://x</f2><f3>http://</f3><f4>example.com</f4><f5>http://exa_mple.com</f5><f6>http://[::1]/</f6><f7>mailto:a@b.c</f7><f8>http://user:pa ss@x.com</f8><f9>http://x.com/ä</f9><f10>file:///etc/passwd</f10><f11>http://-bad.com</f11><f12>http://x.com:99999</f12><f13>HTTP://EXAMPLE.COM</f13><f14>https://example.com.</f14><f15>http://a..b.com</f15><f16>news:comp.lang</f16><f17>http://user:p%41ss@x.com/</f17><f18>https://x.com/a b</f18><f19>//x.com/path</f19><f20>http://x.com:80a</f20></golden>"
+    },
+    {
+        "name": "JsonField",
+        "nodes": {
+            "a": "eyJhIjoxfQ==",
+            "b": "bm9wZQ==",
+            "c": "MQ==",
+            "d": "!!!"
+        },
+        "changed": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true
+        },
+        "messages": [
+            [
+                "b",
+                "Invalid JSON type."
+            ],
+            [
+                "d",
+                "Invalid JSON type."
+            ]
+        ],
+        "messages_full": [
+            [
+                "b",
+                "Invalid JSON type."
+            ],
+            [
+                "d",
+                "Invalid JSON type."
+            ]
+        ],
+        "xml": "<golden><a>eyJhIjoxfQ==</a><b>bm9wZQ==</b><c>MQ==</c><d>!!!</d></golden>"
+    },
+    {
+        "name": "UniqueIdField keeps a stored id",
+        "nodes": {
+            "f": "abc"
+        },
+        "changed": {
+            "f": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f>abc</f></golden>"
+    },
+    {
+        "name": "UniqueIdField fills an empty id",
+        "nodes": {
+            "f": "<uniqid>"
+        },
+        "changed": {
+            "f": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f><uniqid></f></golden>"
+    },
+    {
+        "name": "UniqueIdField missing",
+        "nodes": {
+            "f": ""
+        },
+        "changed": {
+            "f": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f/></golden>"
+    },
+    {
+        "name": "AutoNumberField fills from siblings",
+        "nodes": {
+            "rules": {
+                "rule": {
+                    "00000000-0000-0000-0000-000000000001": {
+                        "seq": "1",
+                        "name": "b"
+                    },
+                    "00000000-0000-0000-0000-000000000002": {
+                        "seq": "3",
+                        "name": "A"
+                    },
+                    "<uuid>": {
+                        "seq": "2",
+                        "name": "c"
+                    }
+                }
+            }
+        },
+        "changed": {
+            "rules.rule.00000000-0000-0000-0000-000000000001.seq": false,
+            "rules.rule.00000000-0000-0000-0000-000000000001.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000002.seq": false,
+            "rules.rule.00000000-0000-0000-0000-000000000002.name": false,
+            "rules.rule.<uuid>.seq": true,
+            "rules.rule.<uuid>.name": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><rules><rule uuid=\"00000000-0000-0000-0000-000000000001\"><seq>1</seq><name>b</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000002\"><seq>3</seq><name>A</name></rule><rule uuid=\"<uuid>\"><seq>2</seq><name>c</name></rule></rules></golden>"
+    },
+    {
+        "name": "AutoNumberField with a minimum",
+        "nodes": {
+            "rules": {
+                "rule": {
+                    "<uuid>": {
+                        "seq": "5"
+                    }
+                }
+            }
+        },
+        "changed": {
+            "rules.rule.<uuid>.seq": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><rules><rule uuid=\"<uuid>\"><seq>5</seq></rule></rules></golden>"
+    },
+    {
+        "name": "ArrayField empty",
+        "nodes": {
+            "rules": {
+                "rule": []
+            }
+        },
+        "changed": {
+            "rules.rule": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><rules/></golden>"
+    },
+    {
+        "name": "ArrayField empty legacy tags are skipped",
+        "nodes": {
+            "rules": {
+                "rule": {
+                    "<uuid>": {
+                        "seq": "",
+                        "name": "x"
+                    }
+                }
+            }
+        },
+        "changed": {
+            "rules.rule.<uuid>.seq": true,
+            "rules.rule.<uuid>.name": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><rules><rule uuid=\"<uuid>\"><seq/><name>x</name></rule></rules></golden>"
+    },
+    {
+        "name": "ArrayField item updated",
+        "nodes": {
+            "rules": {
+                "rule": {
+                    "00000000-0000-0000-0000-000000000001": {
+                        "seq": "1",
+                        "name": "bb"
+                    },
+                    "00000000-0000-0000-0000-000000000002": {
+                        "seq": "3",
+                        "name": "A"
+                    }
+                }
+            }
+        },
+        "changed": {
+            "rules.rule.00000000-0000-0000-0000-000000000001.seq": false,
+            "rules.rule.00000000-0000-0000-0000-000000000001.name": true,
+            "rules.rule.00000000-0000-0000-0000-000000000002.seq": false,
+            "rules.rule.00000000-0000-0000-0000-000000000002.name": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><rules><rule uuid=\"00000000-0000-0000-0000-000000000001\"><seq>1</seq><name>bb</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000002\"><seq>3</seq><name>A</name></rule></rules></golden>"
+    },
+    {
+        "name": "ArrayField sorted by name",
+        "nodes": {
+            "rules": {
+                "rule": {
+                    "00000000-0000-0000-0000-000000000001": {
+                        "name": "b"
+                    },
+                    "00000000-0000-0000-0000-000000000002": {
+                        "name": "a10"
+                    },
+                    "00000000-0000-0000-0000-000000000003": {
+                        "name": "A2"
+                    },
+                    "00000000-0000-0000-0000-000000000004": {
+                        "name": "a 1"
+                    },
+                    "00000000-0000-0000-0000-000000000005": {
+                        "name": "a  1"
+                    },
+                    "00000000-0000-0000-0000-000000000006": {
+                        "name": "a01"
+                    },
+                    "00000000-0000-0000-0000-000000000007": {
+                        "name": "a1"
+                    },
+                    "00000000-0000-0000-0000-000000000008": {
+                        "name": "10"
+                    },
+                    "00000000-0000-0000-0000-000000000009": {
+                        "name": "9"
+                    },
+                    "00000000-0000-0000-0000-000000000010": {
+                        "name": "b"
+                    }
+                }
+            }
+        },
+        "changed": {
+            "rules.rule.00000000-0000-0000-0000-000000000001.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000002.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000003.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000004.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000005.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000006.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000007.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000008.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000009.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000010.name": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><rules><rule uuid=\"00000000-0000-0000-0000-000000000001\"><name>b</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000002\"><name>a10</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000003\"><name>A2</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000004\"><name>a 1</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000005\"><name>a  1</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000006\"><name>a01</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000007\"><name>a1</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000008\"><name>10</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000009\"><name>9</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000010\"><name>b</name></rule></rules></golden>",
+        "sorted": [
+            "00000000-0000-0000-0000-000000000009",
+            "00000000-0000-0000-0000-000000000008",
+            "00000000-0000-0000-0000-000000000006",
+            "00000000-0000-0000-0000-000000000004",
+            "00000000-0000-0000-0000-000000000005",
+            "00000000-0000-0000-0000-000000000007",
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000010"
+        ]
+    },
+    {
+        "name": "ArrayField sorted descending",
+        "nodes": {
+            "rules": {
+                "rule": {
+                    "00000000-0000-0000-0000-000000000001": {
+                        "name": "x",
+                        "n": "2"
+                    },
+                    "00000000-0000-0000-0000-000000000002": {
+                        "name": "x",
+                        "n": "10"
+                    },
+                    "00000000-0000-0000-0000-000000000003": {
+                        "name": "y",
+                        "n": "1"
+                    },
+                    "00000000-0000-0000-0000-000000000004": {
+                        "name": "x",
+                        "n": "2"
+                    }
+                }
+            }
+        },
+        "changed": {
+            "rules.rule.00000000-0000-0000-0000-000000000001.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000001.n": false,
+            "rules.rule.00000000-0000-0000-0000-000000000002.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000002.n": false,
+            "rules.rule.00000000-0000-0000-0000-000000000003.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000003.n": false,
+            "rules.rule.00000000-0000-0000-0000-000000000004.name": false,
+            "rules.rule.00000000-0000-0000-0000-000000000004.n": false
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><rules><rule uuid=\"00000000-0000-0000-0000-000000000001\"><name>x</name><n>2</n></rule><rule uuid=\"00000000-0000-0000-0000-000000000002\"><name>x</name><n>10</n></rule><rule uuid=\"00000000-0000-0000-0000-000000000003\"><name>y</name><n>1</n></rule><rule uuid=\"00000000-0000-0000-0000-000000000004\"><name>x</name><n>2</n></rule></rules></golden>",
+        "sorted": [
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000000004",
+            "00000000-0000-0000-0000-000000000001"
+        ]
+    },
+    {
+        "name": "ContainerField nested",
+        "nodes": {
+            "general": {
+                "enabled": "1",
+                "name": ""
+            }
+        },
+        "changed": {
+            "general.enabled": false,
+            "general.name": true
+        },
+        "messages": [
+            [
+                "general.name",
+                "A value is required."
+            ]
+        ],
+        "messages_full": [
+            [
+                "general.name",
+                "A value is required."
+            ]
+        ],
+        "xml": "<golden><general><enabled>1</enabled><name/></general></golden>"
+    },
+    {
+        "name": "setNodes rejects a value for a list",
+        "error": "Invalid input type for rules: expected a list"
+    },
+    {
+        "name": "setNodes rejects a list for a value",
+        "error": "Invalid input type for f: expected a single value"
+    },
+    {
+        "name": "unknown setters are ignored",
+        "nodes": {
+            "f": ""
+        },
+        "changed": {
+            "f": true
+        },
+        "messages": [],
+        "messages_full": [],
+        "xml": "<golden><f/></golden>"
+    }
+]

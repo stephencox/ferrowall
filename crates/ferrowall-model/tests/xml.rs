@@ -74,3 +74,25 @@ fn broken_xml_is_an_error() {
     assert!(Document::parse("<opnsense><system></opnsense>").is_err());
     assert!(Document::parse("").is_err());
 }
+
+#[test]
+fn characters_xml_does_not_allow_become_replacement_characters() {
+    // Recorded from Config::__toString()'s steps on OPNsense 26.7: libxml2 writes U+FFFD
+    // for control characters XML 1.0 forbids, and leaves DEL as it is.
+    let mut document = Document::parse("<opnsense><a/><b/></opnsense>").unwrap();
+    document
+        .root
+        .child_mut("a")
+        .unwrap()
+        .set_text("a\u{b}b\u{1}c\u{7f}d");
+    document
+        .root
+        .child_mut("b")
+        .unwrap()
+        .set_attr("t", "q\u{b}r");
+    document.root.child_mut("b").unwrap().set_text("y");
+    assert_eq!(
+        document.to_xml(),
+        "<?xml version=\"1.0\"?>\n<opnsense>\n  <a>a&#xFFFD;b&#xFFFD;c\u{7f}d</a>\n  <b t=\"q&#xFFFD;r\">y</b>\n</opnsense>\n"
+    );
+}

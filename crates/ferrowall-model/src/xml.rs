@@ -247,6 +247,8 @@ fn escape(value: &str, attribute: bool) -> String {
             '"' if attribute => out.push_str("&quot;"),
             '\n' if attribute => out.push_str("&#10;"),
             '\t' if attribute => out.push_str("&#9;"),
+            // Control characters XML 1.0 forbids; libxml2 writes the replacement character.
+            '\0'..='\u{8}' | '\u{b}' | '\u{c}' | '\u{e}'..='\u{1f}' => out.push_str("&#xFFFD;"),
             c if c.is_ascii() => out.push(c),
             c => {
                 let _ = write!(out, "&#x{:X};", u32::from(c));

@@ -155,8 +155,12 @@ pub(crate) fn json(status: StatusCode, value: &Value, escaped: bool) -> Response
 
 /// `api.php`'s `error_output()`: `{"errorMessage": …}` with `JSON_UNESCAPED_SLASHES`, escaped.
 pub(crate) fn api_error(status: StatusCode, message: &str) -> Response<Full<Bytes>> {
-    let body = serde_json::json!({ "errorMessage": message });
-    let text = htmlspecialchars_noquotes(&php_json_encode(&body, true));
+    api_error_value(status, &serde_json::json!({ "errorMessage": message }))
+}
+
+/// `error_output()` of a whole error body (a `UserException` adds `errorTitle`).
+pub(crate) fn api_error_value(status: StatusCode, body: &Value) -> Response<Full<Bytes>> {
+    let text = htmlspecialchars_noquotes(&php_json_encode(body, true));
     response(status, JSON_ERROR, text)
 }
 

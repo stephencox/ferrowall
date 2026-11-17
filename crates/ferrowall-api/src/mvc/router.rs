@@ -125,6 +125,8 @@ impl Call {
 pub enum Reply {
     Json(StatusCode, Value),
     Text(StatusCode, String),
+    /// An error as `api.php`'s `error_output()` writes it (`errorMessage`, `errorTitle`).
+    Error(StatusCode, Value),
 }
 
 pub type Handler = fn(Call) -> Pin<Box<dyn Future<Output = Reply> + Send>>;

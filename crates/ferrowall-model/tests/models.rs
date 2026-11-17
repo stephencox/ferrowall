@@ -516,3 +516,45 @@ fn set_nodes_rejects_a_list_for_a_value_and_a_value_for_a_list() {
         "Invalid input type for note: expected a single value"
     );
 }
+
+/// serializeToConfig() sends each validation failure to syslog (ident `config`, LOG_LOCAL2,
+/// error) before throwing, and logs nothing when validation is disabled.
+#[test]
+fn failed_validation_on_save_is_logged_like_php() {
+    use std::os::unix::net::UnixDatagram;
+    let dir = tempfile::tempdir().unwrap();
+    let socket = dir.path().join("log");
+    let receiver = UnixDatagram::bind(&socket).unwrap();
+    receiver
+        .set_read_timeout(Some(std::time::Duration::from_millis(500)))
+        .unwrap();
+    ferrowall_model::syslog::send_this_thread_to(Some(socket));
+    let (mut model, mut document) = small_model("//OPNsense/small", "<opnsense/>");
+    model
+        .get_node_by_reference_mut("rules.rule")
+        .unwrap()
+        .add(Some("u1"))
+        .unwrap();
+    let failed = with_context(&document.clone(), |ctx| {
+        model.serialize_to_config(&mut document, ctx, false, false)
+    });
+    assert!(failed.is_err());
+    let mut buffer = [0u8; 1024];
+    let length = receiver.recv(&mut buffer).unwrap();
+    let line = String::from_utf8_lossy(&buffer[..length]).into_owned();
+    assert!(line.starts_with("<147>1 "), "{line}");
+    assert!(line.contains(" config "), "{line}");
+    assert!(
+        line.ends_with(" - - [OPNsense\\Golden\\Golden:rules.rule.u1.name] A value is required.{}"),
+        "{line}"
+    );
+    let quiet = with_context(&document.clone(), |ctx| {
+        model.serialize_to_config(&mut document, ctx, false, true)
+    });
+    assert!(quiet.unwrap());
+    assert!(
+        receiver.recv(&mut buffer).is_err(),
+        "nothing is logged with validation disabled"
+    );
+    ferrowall_model::syslog::send_this_thread_to(None);
+}

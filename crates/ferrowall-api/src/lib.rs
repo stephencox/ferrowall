@@ -49,6 +49,8 @@ pub struct AppState {
     /// Whether ferrowall serves TLS, which sets the session cookie's `Secure`.
     pub tls: bool,
     pub configd: backend::Configd,
+    /// `/etc/protocols`, `/etc/services` and the country list, for the field types reading them.
+    pub system: ferrowall_model::fields::SystemFiles,
     pub sessions: mvc::session::SessionStore,
     pub auth: auth::authentication_factory::AuthenticationFactory,
     acl: Mutex<(Instant, Arc<acl::Acl>)>,
@@ -73,6 +75,7 @@ impl AppState {
             www_dir: PathBuf::from("/usr/local/www"),
             tls,
             configd,
+            system: ferrowall_model::fields::SystemFiles::installed(),
             sessions: mvc::session::SessionStore::installed(),
             auth: auth::authentication_factory::AuthenticationFactory::new(),
             acl: Mutex::new((Instant::now(), acl)),
@@ -251,6 +254,7 @@ impl Router {
         match tokio::spawn(handler(call)).await {
             Ok(Reply::Json(status, value)) => json(status, &value, escaped),
             Ok(Reply::Text(status, text)) => response(status, HTML, text),
+            Ok(Reply::Error(status, value)) => mvc::response::api_error_value(status, &value),
             Err(_) => api_error(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "Unexpected error, check log for details",

@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use serde_json::Value;
 
 use crate::fields::{Context, Field};
+use crate::syslog::{self, Facility, Severity};
 use crate::validation::Message;
 use crate::{php, Document, Element, Error, ModelDefinition, Mount, Node, NodeDefinition};
 
@@ -287,7 +288,12 @@ impl Model {
     ) -> Result<bool, Error> {
         let messages = self.perform_validation(ctx, full);
         if !messages.is_empty() && !disable_validation {
-            return Err(Error::Validation(self.exception_message(&messages)));
+            let text = self.exception_message(&messages);
+            // Syslog('config', null, LOG_LOCAL2): each failure is logged before the throw.
+            for line in text.lines() {
+                syslog::log(Facility::Local2, Severity::Error, "config", line);
+            }
+            return Err(Error::Validation(text));
         }
         if self.is_volatile() {
             return Ok(false);

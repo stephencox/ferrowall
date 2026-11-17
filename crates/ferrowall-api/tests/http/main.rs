@@ -2,6 +2,7 @@
 //! compared with the stock GUI's recorded one (tools/goldens/http.sh).
 
 mod api_auth;
+mod controller;
 mod lab;
 mod login;
 mod routing;

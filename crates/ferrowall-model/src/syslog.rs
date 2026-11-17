@@ -2,8 +2,9 @@
 //! `syslog()`: an RFC 5424 datagram on `/var/run/log`. configd's syshooks and the audit log
 //! read these lines, so they must be filed exactly as PHP's are.
 
+use std::cell::RefCell;
 use std::os::unix::net::UnixDatagram;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const SOCKET: &str = "/var/run/log";
 
@@ -26,9 +27,23 @@ pub enum Severity {
     Debug = 7,
 }
 
+thread_local! {
+    /// Where this thread's lines go instead of `/var/run/log`, for a test reading them.
+    static REDIRECT: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
+}
+
+/// Sends this thread's lines to `socket` instead of `/var/run/log` (`None` to stop), so a
+/// test can read what a call logs.
+pub fn send_this_thread_to(socket: Option<PathBuf>) {
+    REDIRECT.with(|redirect| *redirect.borrow_mut() = socket);
+}
+
 /// Sends one line. Like PHP's `syslog()`, a missing or full log socket is not an error.
 pub fn log(facility: Facility, severity: Severity, ident: &str, message: &str) {
-    log_to(Path::new(SOCKET), facility, severity, ident, message);
+    match REDIRECT.with(|redirect| redirect.borrow().clone()) {
+        Some(socket) => log_to(&socket, facility, severity, ident, message),
+        None => log_to(Path::new(SOCKET), facility, severity, ident, message),
+    }
 }
 
 /// `log()` to another socket than `/var/run/log`, for tests that read what was sent.

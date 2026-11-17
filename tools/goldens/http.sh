@@ -70,7 +70,13 @@ def sign_in(name, user, password, page="/ui/core/license"):
         sys.exit(f"not signed in as {user}")
     return jar, token.group(1)
 
-sessions = {"root": sign_in("root", root_user, root_pass), "limited": sign_in("limited", "limited", limited_pass, "/diag_backup.php")}
+sessions = {
+    "root": sign_in("root", root_user, root_pass),
+    "limited": sign_in("limited", "limited", limited_pass, "/diag_backup.php"),
+    "readonly": sign_in("readonly", "readonly", limited_pass),
+}
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+made = []  # the uuids add actions returned, for {uuid0}, {uuid1}… in later paths
 secrets = [root_pass, limited_pass] + [k["key"] for k in keys.values()] + [k["secret"] for k in keys.values()]
 
 for case in json.load(open(cases)):
@@ -103,7 +109,10 @@ for case in json.load(open(cases)):
             args += ["--data-urlencode", f"{name}={value}"]
     elif "body" in case or case["method"] in ("POST", "PUT", "PATCH"):
         args += ["-H", f"Content-Type: {case.get('content_type', 'application/json')}", "--data-binary", case.get("body", "{}")]
-    status = curl(args + [base + case["path"]], jar)
+    path = case["path"]
+    for index, uuid in enumerate(made):
+        path = path.replace("{uuid%d}" % index, uuid)
+    status = curl(args + [base + path], jar)
     headers = open(f"{work}/headers", encoding="latin-1").read().splitlines()
     def header(name):
         found = [h.split(":", 1)[1].strip() for h in headers if h.lower().startswith(name.lower() + ":")]
@@ -114,6 +123,13 @@ for case in json.load(open(cases)):
         body = body.replace(secret, "<secret>")
     for _, token in sessions.values():
         body = body.replace(token, "<token>")
+    try:
+        answer = json.loads(body)
+        if isinstance(answer, dict) and UUID.fullmatch(str(answer.get("uuid", ""))):
+            made.append(answer["uuid"])
+    except ValueError:
+        pass
+    body = UUID.sub("<uuid>", body)
     record = {"status": int(status), "content_type": header("Content-Type"),
               "location": header("Location"), "cookies": cookies, "body": body}
     with open(f"{out}/{case['name']}.json", "w") as f:

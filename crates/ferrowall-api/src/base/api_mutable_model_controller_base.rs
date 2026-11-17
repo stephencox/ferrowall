@@ -1,0 +1,531 @@
+//! `controllers/OPNsense/Base/ApiMutableModelControllerBase.php`: the actions a controller
+//! over one model offers (get, set, search, and add, get, set, delete and toggle for an
+//! array's items), and its save path: `Config::lock()` before the model is loaded, the
+//! read-only check, `serializeToConfig()` and `Config::save()` with the caller's revision.
+
+use std::sync::Arc;
+
+use ferrowall_model::{
+    Config, Context, Document, Error, Field, InstalledModels, Model, ModelDefinition,
+};
+use hyper::{Method, StatusCode};
+use serde_json::{json, Map, Value};
+
+use super::ui_model_grid::{fetch, Query};
+use crate::backend::PerRequest;
+use crate::mvc::request::parse_str;
+use crate::mvc::response::htmlspecialchars_quotes;
+use crate::mvc::router::{Call, Reply};
+use crate::AppState;
+
+/// A controller's model: `$internalModelClass` and `$internalModelName`.
+#[derive(Debug, Clone, Copy)]
+pub struct ModelController {
+    pub class: &'static str,
+    pub name: &'static str,
+}
+
+/// Why an action stopped: a `UserException` (answered 500 with its message and title, as
+/// 26.7's api.php does), or anything else (500, details in the log).
+enum Failure {
+    User { message: String, title: String },
+    Other(Error),
+}
+
+impl From<Error> for Failure {
+    fn from(err: Error) -> Failure {
+        Failure::Other(err)
+    }
+}
+
+type Outcome = Result<Value, Failure>;
+
+fn failed() -> Value {
+    json!({ "result": "failed" })
+}
+
+/// A request parameter as `$this->request->get()` reads it: the body first, then the query.
+fn parameter(call: &Call, name: &str) -> Option<Value> {
+    call.post
+        .get(name)
+        .cloned()
+        .or_else(|| parse_str(&call.query).get(name).cloned())
+}
+
+fn has_post(call: &Call, name: &str) -> bool {
+    call.method == Method::POST && call.post.get(name).is_some()
+}
+
+/// Runs `work` with a model context over `doc`, off the request workers' path.
+fn with_context<T>(state: &AppState, doc: &Document, work: impl FnOnce(&Context) -> T) -> T {
+    let configd = PerRequest::new(&state.configd);
+    let models = InstalledModels::new(state.app_dir.join("models"));
+    let ctx = Context {
+        document: doc,
+        system: &state.system,
+        backend: &configd,
+        models: &models,
+    };
+    work(&ctx)
+}
+
+fn is_uuid(text: &str) -> bool {
+    let parts: Vec<&str> = text.split('-').collect();
+    [8, 4, 4, 4, 12].iter().zip(&parts).all(|(length, part)| {
+        part.len() == *length && part.bytes().all(|byte| byte.is_ascii_hexdigit())
+    }) && parts.len() == 5
+}
+
+impl ModelController {
+    fn load(&self, state: &AppState, ctx: &Context) -> Result<Model, Error> {
+        let definition = ModelDefinition::load(&state.app_dir.join("models"), self.class)?;
+        Model::load(&definition, ctx)
+    }
+
+    /// Runs `action` off the request workers and turns its outcome into a reply.
+    async fn run(
+        call: Call,
+        action: impl FnOnce(&AppState, &Call) -> Outcome + Send + 'static,
+    ) -> Reply {
+        let state = Arc::clone(&call.state);
+        let outcome = tokio::task::spawn_blocking(move || action(&state, &call)).await;
+        match outcome {
+            Ok(Ok(value)) => Reply::Json(StatusCode::OK, value),
+            Ok(Err(Failure::User { message, title })) => Reply::Error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                json!({ "errorMessage": message, "errorTitle": title }),
+            ),
+            Ok(Err(Failure::Other(err))) => {
+                ferrowall_model::syslog::log(
+                    ferrowall_model::syslog::Facility::Local4,
+                    ferrowall_model::syslog::Severity::Error,
+                    "api",
+                    &err.to_string(),
+                );
+                Reply::Error(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    json!({ "errorMessage": "Unexpected error, check log for details" }),
+                )
+            }
+            Err(_) => Reply::Error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                json!({ "errorMessage": "Unexpected error, check log for details" }),
+            ),
+        }
+    }
+
+    /// Opens `config.xml` and takes its lock before anything is read (`Config::lock()`), so
+    /// a save made meanwhile by the PHP GUI is not lost.
+    fn locked(state: &AppState) -> Result<Config, Error> {
+        let mut config = Config::open(&state.config_path)?;
+        config.lock()?;
+        Ok(config)
+    }
+
+    /// `validate()`: the model's messages under `<prefix>.<field>`, or, for an item, those of
+    /// that item with its reference replaced by `prefix`. A field's second message makes a
+    /// list, and a message already in it isn't added twice.
+    fn validate(
+        &self,
+        model: &Model,
+        ctx: &Context,
+        node: Option<&str>,
+        prefix: Option<&str>,
+        full: bool,
+    ) -> Map<String, Value> {
+        let mut result = Map::new();
+        result.insert("result".into(), json!(""));
+        let prefix = prefix
+            .filter(|prefix| !prefix.is_empty())
+            .unwrap_or(self.name);
+        for message in model.perform_validation(ctx, full) {
+            let field = match node {
+                Some(node) if !message.field.contains(node) => continue,
+                Some(node) => message.field.replace(node, prefix),
+                None => format!("{prefix}.{}", message.field),
+            };
+            if !result.contains_key("validations") {
+                result.insert("validations".into(), json!({}));
+                result.insert("result".into(), json!("failed"));
+            }
+            let Some(Value::Object(validations)) = result.get_mut("validations") else {
+                continue;
+            };
+            let text = Value::String(message.message);
+            match validations.get_mut(&field) {
+                None => {
+                    validations.insert(field, text);
+                }
+                Some(Value::String(first)) if first.is_empty() || first == "0" => {
+                    validations.insert(field, text);
+                }
+                Some(existing @ Value::String(_)) => {
+                    let first = existing.clone();
+                    let mut list = vec![first.clone()];
+                    if first != text {
+                        list.push(text);
+                    }
+                    *existing = Value::Array(list);
+                }
+                Some(Value::Array(list)) => {
+                    if !list.contains(&text) {
+                        list.push(text);
+                    }
+                }
+                Some(_) => {}
+            }
+        }
+        result
+    }
+
+    /// `save()`: refused for a read-only user, else the model into the config and the
+    /// config saved with the caller's revision when anything changed.
+    fn save(
+        &self,
+        state: &AppState,
+        call: &Call,
+        config: &mut Config,
+        model: &Model,
+        ctx: &Context,
+        disable_validation: bool,
+    ) -> Outcome {
+        let user = call.user.as_ref().map_or("", |user| user.name.as_str());
+        if state
+            .acl()
+            .has_privilege(&config.document, user, "user-config-readonly")
+        {
+            return Err(Failure::User {
+                message: format!("User {user} denied for write access (user-config-readonly set)"),
+                title: "General access".into(),
+            });
+        }
+        if model.serialize_to_config(&mut config.document, ctx, false, disable_validation)? {
+            config.save(&call.revision(None))?;
+        }
+        Ok(json!({ "result": "saved" }))
+    }
+
+    /// `getAction()`: the model's nodes under its name, for a GET.
+    pub async fn get(self, call: Call) -> Reply {
+        Self::run(call, move |state, call| {
+            if call.method != Method::GET {
+                return Ok(json!([]));
+            }
+            let doc = Config::open(&state.config_path)?.document;
+            with_context(state, &doc, |ctx| {
+                let model = self.load(state, ctx)?;
+                Ok(json!({ self.name: model.get_nodes(ctx) }))
+            })
+        })
+        .await
+    }
+
+    /// `setAction()`: the posted values set, validated (changed fields only) and saved.
+    pub async fn set(self, call: Call) -> Reply {
+        Self::run(call, move |state, call| {
+            if call.method != Method::POST {
+                return Ok(failed());
+            }
+            let mut config = Self::locked(state)?;
+            let doc = config.document.clone();
+            with_context(state, &doc, |ctx| {
+                let mut model = self.load(state, ctx)?;
+                if let Some(values) = call.post.get(self.name) {
+                    model.set_nodes(values)?;
+                }
+                let result = self.validate(&model, ctx, None, None, false);
+                if result["result"] == json!("") {
+                    return self.save(state, call, &mut config, &model, ctx, true);
+                }
+                Ok(Value::Object(result))
+            })
+        })
+        .await
+    }
+
+    /// `searchBase()`: the array at `path` as grid rows. Without `fields`, the first item's
+    /// fields are searched; the search phrase is HTML-escaped first, as PHP's `string` filter
+    /// does, and a uuid in it searches the uuids too.
+    pub async fn search_base(
+        self,
+        call: Call,
+        path: &'static str,
+        fields: Option<&'static [&'static str]>,
+        default_sort: Option<&'static str>,
+    ) -> Reply {
+        Self::run(call, move |state, call| {
+            let doc = Config::open(&state.config_path)?.document;
+            with_context(state, &doc, |ctx| {
+                let model = self.load(state, ctx)?;
+                let array = model
+                    .get_node_by_reference(path)
+                    .ok_or_else(|| Error::Model(format!("no {path}")))?;
+                let mut fields: Vec<String> = match fields {
+                    Some(fields) => fields.iter().map(|field| field.to_string()).collect(),
+                    None if array.is_array() => array
+                        .items()
+                        .next()
+                        .map(|(_, item)| item.items().map(|(key, _)| key.to_string()).collect())
+                        .unwrap_or_default(),
+                    None => Vec::new(),
+                };
+                let phrase = parameter(call, "searchPhrase")
+                    .and_then(|value| value.as_str().map(htmlspecialchars_quotes))
+                    .unwrap_or_default();
+                let tokens: Vec<String> = phrase
+                    .split(' ')
+                    .filter(|token| !token.is_empty() && *token != "0")
+                    .map(str::to_string)
+                    .collect();
+                if tokens.iter().any(|token| is_uuid(token))
+                    && !fields.iter().any(|field| field == "uuid")
+                {
+                    fields.push("uuid".into());
+                }
+                let number = |name: &str, default: i64| {
+                    parameter(call, name)
+                        .and_then(|value| match value {
+                            Value::Number(number) => number.as_i64(),
+                            Value::String(text) => text.trim().parse().ok(),
+                            _ => None,
+                        })
+                        .unwrap_or(default)
+                };
+                let (sort_by, descending) = match call.post.get("sort") {
+                    Some(Value::Object(sort)) if !sort.is_empty() => (
+                        sort.keys().cloned().collect(),
+                        sort.values().next() == Some(&json!("desc")),
+                    ),
+                    _ => (
+                        default_sort
+                            .map(|field| vec![field.to_string()])
+                            .unwrap_or_default(),
+                        false,
+                    ),
+                };
+                let query = Query {
+                    fields,
+                    items_per_page: number("rowCount", -1),
+                    current: number("current", 1),
+                    sort_by,
+                    descending,
+                    tokens,
+                };
+                Ok(fetch(array, ctx, &query))
+            })
+        })
+        .await
+    }
+
+    /// `getBase()`: an item's nodes under `key`, or a new item's defaults without a uuid.
+    pub async fn get_base(
+        self,
+        call: Call,
+        key: &'static str,
+        path: &'static str,
+        uuid: Option<String>,
+    ) -> Reply {
+        Self::run(call, move |state, _call| {
+            let doc = Config::open(&state.config_path)?.document;
+            with_context(state, &doc, |ctx| {
+                let mut model = self.load(state, ctx)?;
+                match uuid.filter(|uuid| !uuid.is_empty()) {
+                    Some(uuid) => Ok(model
+                        .get_node_by_reference(&format!("{path}.{uuid}"))
+                        .map_or_else(|| json!([]), |node| json!({ key: node.get_nodes(ctx) }))),
+                    None => {
+                        let array = model
+                            .get_node_by_reference_mut(path)
+                            .ok_or_else(|| Error::Model(format!("no {path}")))?;
+                        let item = array.add(None)?;
+                        Ok(json!({ key: item.get_nodes(ctx) }))
+                    }
+                }
+            })
+        })
+        .await
+    }
+
+    /// `addBase()`: a new item from the posted values, validated as an item and saved.
+    pub async fn add_base(self, call: Call, post_field: &'static str, path: &'static str) -> Reply {
+        Self::run(call, move |state, call| {
+            if !has_post(call, post_field) {
+                return Ok(failed());
+            }
+            let mut config = Self::locked(state)?;
+            let doc = config.document.clone();
+            with_context(state, &doc, |ctx| {
+                let mut model = self.load(state, ctx)?;
+                let array = model
+                    .get_node_by_reference_mut(path)
+                    .ok_or_else(|| Error::Model(format!("no {path}")))?;
+                let item: &mut Field = array.add(None)?;
+                item.set_nodes(call.post.get(post_field).unwrap_or(&Value::Null))?;
+                let reference = item.state.reference.clone();
+                let uuid = item.attribute("uuid").unwrap_or_default().to_string();
+                let mut result =
+                    self.validate(&model, ctx, Some(&reference), Some(post_field), false);
+                if result.contains_key("validations") {
+                    result.insert("result".into(), json!("failed"));
+                    return Ok(Value::Object(result));
+                }
+                self.save(state, call, &mut config, &model, ctx, true)?;
+                Ok(json!({ "result": "saved", "uuid": uuid }))
+            })
+        })
+        .await
+    }
+
+    /// `setBase()`: an item's posted values (a new item when a valid uuid isn't found),
+    /// validated in full as an item and saved.
+    pub async fn set_base(
+        self,
+        call: Call,
+        post_field: &'static str,
+        path: &'static str,
+        uuid: Option<String>,
+    ) -> Reply {
+        Self::run(call, move |state, call| {
+            let Some(uuid) = uuid.filter(|uuid| !uuid.is_empty()) else {
+                return Ok(failed());
+            };
+            if !has_post(call, post_field) {
+                return Ok(failed());
+            }
+            let mut config = Self::locked(state)?;
+            let doc = config.document.clone();
+            with_context(state, &doc, |ctx| {
+                let mut model = self.load(state, ctx)?;
+                let reference = format!("{path}.{uuid}");
+                if model.get_node_by_reference(&reference).is_none() {
+                    if !is_uuid(&uuid) {
+                        return Ok(failed());
+                    }
+                    match model.get_node_by_reference_mut(path) {
+                        Some(array) if array.is_array() => {
+                            array.add(Some(&uuid))?;
+                        }
+                        _ => return Ok(failed()),
+                    }
+                }
+                let item = model
+                    .get_node_by_reference_mut(&reference)
+                    .ok_or_else(|| Error::Model(format!("no {reference}")))?;
+                item.set_nodes(call.post.get(post_field).unwrap_or(&Value::Null))?;
+                let mut result =
+                    self.validate(&model, ctx, Some(&reference), Some(post_field), true);
+                if result.contains_key("validations") {
+                    result.insert("result".into(), json!("failed"));
+                    return Ok(Value::Object(result));
+                }
+                self.save(state, call, &mut config, &model, ctx, true)?;
+                Ok(json!({ "result": "saved" }))
+            })
+        })
+        .await
+    }
+
+    /// `delBase()`: each of the comma-separated items removed, `deleted` or `not found` for
+    /// the last one, and saved when any went.
+    pub async fn del_base(self, call: Call, path: &'static str, uuids: String) -> Reply {
+        Self::run(call, move |state, call| {
+            if call.method != Method::POST {
+                return Ok(failed());
+            }
+            let mut config = Self::locked(state)?;
+            let doc = config.document.clone();
+            with_context(state, &doc, |ctx| {
+                let mut model = self.load(state, ctx)?;
+                let Some(array) = model.get_node_by_reference_mut(path) else {
+                    return Ok(failed());
+                };
+                let mut result = failed();
+                let mut changed = false;
+                for uuid in uuids.split(',').filter(|_| !uuids.is_empty()) {
+                    if array.del(uuid) {
+                        changed = true;
+                        result["result"] = json!("deleted");
+                    } else {
+                        result["result"] = json!("not found");
+                    }
+                }
+                if changed {
+                    self.save(state, call, &mut config, &model, ctx, true)?;
+                }
+                Ok(result)
+            })
+        })
+        .await
+    }
+
+    /// `toggleBase()`: each item's `enabled` set to `enabled`, or flipped without one (only
+    /// for a single item), and saved when anything changed.
+    pub async fn toggle_base(
+        self,
+        call: Call,
+        path: &'static str,
+        uuids: String,
+        enabled: Option<String>,
+    ) -> Reply {
+        Self::run(call, move |state, call| {
+            if call.method != Method::POST {
+                return Ok(failed());
+            }
+            let uuids: Vec<&str> = uuids.split(',').filter(|uuid| !uuid.is_empty()).collect();
+            let mut config = Self::locked(state)?;
+            if uuids.len() > 1 && enabled.is_none() {
+                return Err(Failure::User {
+                    message:
+                        "Toggle with a list of items in only supported for explicit actions [0,1]"
+                            .into(),
+                    title: "Toggle".into(),
+                });
+            }
+            let doc = config.document.clone();
+            with_context(state, &doc, |ctx| {
+                let mut model = self.load(state, ctx)?;
+                let Some(array) = model.get_node_by_reference_mut(path) else {
+                    return Ok(failed());
+                };
+                let mut result = failed();
+                let mut changed = false;
+                for uuid in &uuids {
+                    let Some(node) = array
+                        .child_mut(uuid)
+                        .and_then(|item| item.child_mut("enabled"))
+                    else {
+                        continue;
+                    };
+                    changed = true;
+                    let current = node.value().to_string();
+                    match enabled.as_deref() {
+                        Some(wanted @ ("0" | "1")) => {
+                            result["result"] =
+                                json!(if wanted == "1" { "Enabled" } else { "Disabled" });
+                            changed = current != wanted;
+                            node.set_value(wanted);
+                        }
+                        Some(_) => {
+                            changed = false;
+                            break;
+                        }
+                        None if current == "1" => {
+                            result["result"] = json!("Disabled");
+                            node.set_value("0");
+                        }
+                        None => {
+                            result["result"] = json!("Enabled");
+                            node.set_value("1");
+                        }
+                    }
+                    result["changed"] = json!(changed);
+                }
+                if changed {
+                    self.save(state, call, &mut config, &model, ctx, true)?;
+                }
+                Ok(result)
+            })
+        })
+        .await
+    }
+}

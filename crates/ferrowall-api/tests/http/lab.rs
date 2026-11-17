@@ -52,6 +52,25 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
+/// configd answering from the model crate's recordings of `configctl -- <action>`.
+fn fake_configd(socket: &Path) {
+    use std::io::{Read, Write};
+    let listener = std::os::unix::net::UnixListener::bind(socket).unwrap();
+    let recorded =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/configd");
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let mut stream = stream;
+            let mut buffer = [0u8; 4096];
+            let length = stream.read(&mut buffer).unwrap_or(0);
+            let action = String::from_utf8_lossy(&buffer[..length]).replace(' ', "_");
+            let answer = std::fs::read_to_string(recorded.join(format!("{action}.json")))
+                .unwrap_or_else(|_| "Action not allowed or missing\n".to_string());
+            let _ = stream.write_all(format!("{answer}\0\0\0").as_bytes());
+        }
+    });
+}
+
 pub struct Lab {
     pub dir: tempfile::TempDir,
     pub router: Router,
@@ -76,6 +95,11 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     ] {
         std::fs::write(app.join(marker), "").unwrap();
     }
+    // The model XML, from the model crate's recording of the installed models.
+    copy_tree(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/models"),
+        &app.join("models"),
+    );
     let www = dir.path().join("www");
     std::fs::create_dir_all(&www).unwrap();
     std::fs::write(www.join("firewall_nat_out.php"), "").unwrap();
@@ -114,6 +138,16 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         Some(apikeys) => apikeys.set_text(&stored),
         None => root.append_element("apikeys").set_text(&stored),
     }
+    let readonly = system.append_element("user");
+    for (name, value) in [
+        ("name", "readonly".to_string()),
+        ("uid", "2002".to_string()),
+        ("scope", "user".to_string()),
+        ("password", password::hash(LIMITED_PASSWORD, false)),
+        ("priv", "page-all,user-config-readonly".to_string()),
+    ] {
+        readonly.append_element(name).set_text(&value);
+    }
     let limited = system.append_element("user");
     for (name, value) in [
         ("name", "limited".to_string()),
@@ -134,8 +168,13 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     let config = dir.path().join("config.xml");
     std::fs::write(&config, doc.to_xml()).unwrap();
 
-    let mut state = AppState::new(app, config, Some(ui), false, Configd::installed());
+    let configd = dir.path().join("configd.socket");
+    fake_configd(&configd);
+    let mut state = AppState::new(app, config, Some(ui), false, Configd::new(&configd));
     state.www_dir = www;
+    state.system = ferrowall_model::fields::SystemFiles::at(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/system"),
+    );
     state.sessions = SessionStore::new(dir.path().join("sessions"));
     let state = Arc::new(state);
     let mut api: Endpoints = ferrowall_api::endpoints();

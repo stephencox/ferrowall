@@ -303,5 +303,134 @@
   "method": "GET",
   "path": "/index.php?logout",
   "client": "fresh_root"
+ },
+ {
+  "name": "cron_get",
+  "method": "GET",
+  "path": "/api/cron/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "cron_get_job_new",
+  "method": "GET",
+  "path": "/api/cron/settings/get_job",
+  "client": "root"
+ },
+ {
+  "name": "cron_search_empty",
+  "method": "POST",
+  "path": "/api/cron/settings/search_jobs",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "cron_add_invalid",
+  "method": "POST",
+  "path": "/api/cron/settings/add_job",
+  "client": "root",
+  "body": "{\"job\": {\"enabled\": \"1\", \"minutes\": \"99\", \"hours\": \"1\", \"days\": \"*\", \"months\": \"*\", \"weekdays\": \"*\", \"who\": \"root\", \"command\": \"firmware poll\", \"parameters\": \"\", \"description\": \"bad\"}}"
+ },
+ {
+  "name": "cron_add_first",
+  "method": "POST",
+  "path": "/api/cron/settings/add_job",
+  "client": "root",
+  "body": "{\"job\": {\"enabled\": \"1\", \"minutes\": \"0\", \"hours\": \"1\", \"days\": \"*\", \"months\": \"*\", \"weekdays\": \"*\", \"who\": \"root\", \"command\": \"firmware poll\", \"parameters\": \"\", \"description\": \"alpha & <b> job\"}}"
+ },
+ {
+  "name": "cron_add_second",
+  "method": "POST",
+  "path": "/api/cron/settings/add_job",
+  "client": "root",
+  "body": "{\"job\": {\"enabled\": \"1\", \"minutes\": \"30\", \"hours\": \"1\", \"days\": \"*\", \"months\": \"*\", \"weekdays\": \"*\", \"who\": \"root\", \"command\": \"firmware poll\", \"parameters\": \"\", \"description\": \"zeta\"}}"
+ },
+ {
+  "name": "cron_search_all",
+  "method": "POST",
+  "path": "/api/cron/settings/search_jobs",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "cron_search_phrase",
+  "method": "POST",
+  "path": "/api/cron/settings/search_jobs",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"zeta\"}"
+ },
+ {
+  "name": "cron_search_ampersand",
+  "method": "POST",
+  "path": "/api/cron/settings/search_jobs",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"&\"}"
+ },
+ {
+  "name": "cron_search_desc",
+  "method": "POST",
+  "path": "/api/cron/settings/search_jobs",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"description\": \"desc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "cron_search_page",
+  "method": "POST",
+  "path": "/api/cron/settings/search_jobs",
+  "client": "root",
+  "body": "{\"current\": 2, \"rowCount\": 1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "cron_toggle",
+  "method": "POST",
+  "path": "/api/cron/settings/toggle_job/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "cron_toggle_explicit",
+  "method": "POST",
+  "path": "/api/cron/settings/toggle_job/{uuid0}/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "cron_toggle_two_without_value",
+  "method": "POST",
+  "path": "/api/cron/settings/toggle_job/{uuid0},{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "cron_get_job",
+  "method": "GET",
+  "path": "/api/cron/settings/get_job/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "cron_set_model",
+  "method": "POST",
+  "path": "/api/cron/settings/set",
+  "client": "root",
+  "body": "{\"job\": {}}"
+ },
+ {
+  "name": "cron_del",
+  "method": "POST",
+  "path": "/api/cron/settings/del_job/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "cron_get_after",
+  "method": "GET",
+  "path": "/api/cron/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "cron_readonly_set",
+  "method": "POST",
+  "path": "/api/cron/settings/set",
+  "client": "readonly",
+  "body": "{\"job\": {}}"
  }
 ]

@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use super::base_list_field::{as_choices, labels, natcasesort, Listed, NOT_IN_LIST};
-use super::{setter_text, Context, FieldState, FieldType};
+use super::{setter_text, Context, FieldState, FieldType, Scope};
 use crate::validation::Validator;
 use crate::{Element, Error, OptionData};
 
@@ -51,7 +51,7 @@ impl FieldType for VirtualIPField {
         &mut self,
         _state: &mut FieldState,
         ctx: &Context,
-        _siblings: &[(String, String)],
+        _scope: Scope,
     ) -> Result<(), Error> {
         let root = &ctx.document.root;
         let text = |element: &Element, name: &str| {

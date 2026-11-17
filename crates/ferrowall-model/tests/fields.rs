@@ -2,76 +2,17 @@
 //! BaseModel by `tools/goldens/fields.php`; the results are in `fields.php.json`. Here the
 //! same case runs through ferrowall and every recorded result must match.
 
-use std::cmp::Ordering;
-use std::path::PathBuf;
-use std::sync::LazyLock;
+mod common;
 
+use std::cmp::Ordering;
+
+use common::{canonical, golden, lab_with, masked, testdata, RecordedConfigd};
 use ferrowall_model::fields::SystemFiles;
 use ferrowall_model::{
-    load_fields, strnatcasecmp, Backend, Context, Document, Element, Error, ModelDefinition, Node,
+    strnatcasecmp, Backend, Context, Document, Element, Error, InstalledModels, Model,
+    ModelDefinition,
 };
-use regex::Regex;
 use serde_json::{json, Value};
-
-static UUID: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}").unwrap()
-});
-static UNIQID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[0-9a-f]{14}\.[0-9]{8}").unwrap());
-
-fn testdata(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("testdata")
-        .join(name)
-}
-
-fn golden(name: &str) -> Value {
-    let path = testdata("goldens").join(name);
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
-}
-
-/// configd's answers as the throwaway VM gave them (`record.sh configd`); any other action
-/// fails, as configd would for an unknown one.
-#[derive(Debug)]
-struct RecordedConfigd;
-
-impl Backend for RecordedConfigd {
-    fn configd_run(&self, action: &str) -> Result<String, Error> {
-        let file = testdata("configd").join(format!("{}.json", action.replace(' ', "_")));
-        std::fs::read_to_string(&file)
-            .map_err(|_| Error::Model(format!("configd: unknown action {action}")))
-    }
-}
-
-/// The lab config with the case's root sections swapped in, as `install_document()` does.
-fn lab_with(sections: Option<&Value>) -> Document {
-    let mut lab =
-        Document::parse(&std::fs::read_to_string(testdata("xml/lab.in.xml")).unwrap()).unwrap();
-    let sections: Vec<Element> = sections
-        .and_then(Value::as_array)
-        .map(|list| {
-            list.iter()
-                .map(|xml| Document::parse(xml.as_str().unwrap()).unwrap().root)
-                .collect()
-        })
-        .unwrap_or_default();
-    lab.root.children.retain(
-        |node| !matches!(node, Node::Element(e) if sections.iter().any(|s| s.name == e.name)),
-    );
-    lab.root
-        .children
-        .extend(sections.into_iter().map(Node::Element));
-    lab
-}
-
-fn mask(text: &str) -> String {
-    UNIQID
-        .replace_all(&UUID.replace_all(text, "<uuid>"), "<uniqid>")
-        .into_owned()
-}
-
-fn masked(value: &Value) -> Value {
-    serde_json::from_str(&mask(&value.to_string())).unwrap()
-}
 
 /// The same flow as `fields.php`'s `record()`.
 fn run(case: &Value) -> Value {
@@ -79,39 +20,44 @@ fn run(case: &Value) -> Value {
     let model = format!(
         "<model><mount>//OPNsense/golden</mount><version>1.0.0</version><description>golden</description><items>{items}</items></model>"
     );
-    // The throwaway VM recorded these against its own config, which is the lab config.
-    let lab = lab_with(case.get("document"));
-    let system = SystemFiles::at(&testdata("system"));
-    let ctx = Context {
-        document: &lab,
-        system: &system,
-        backend: &RecordedConfigd,
-    };
+    // The throwaway VM recorded these against its own config, which is the lab config, with
+    // the case's sections put in as install_document() and install_config() do.
+    let mut lab = lab_with(case.get("document"));
     let result = (|| {
-        let definition = ModelDefinition::parse(r"OPNsense\Golden\Golden", &model, "golden")?;
-        let section = match case["config"].as_str() {
-            Some(config) => Some(Document::parse(&format!("<golden>{config}</golden>"))?.root),
-            None => None,
-        };
-        let (mut root, _) = load_fields(&definition.items, section.as_ref(), &ctx)?;
-        if let Some(set) = case.get("set") {
-            root.set_nodes(set)?;
+        if let Some(config) = case["config"].as_str() {
+            let section = Document::parse(&format!("<golden>{config}</golden>"))?.root;
+            *lab.find_or_create("OPNsense/golden") = section;
         }
-        let changed: serde_json::Map<String, Value> = root
+        let system = SystemFiles::at(&testdata("system"));
+        let models = InstalledModels::new(testdata("models"));
+        let ctx = Context {
+            document: &lab,
+            system: &system,
+            backend: &RecordedConfigd,
+            models: &models,
+        };
+        let definition = ModelDefinition::parse(r"OPNsense\Golden\Golden", &model, "golden")?;
+        let mut model = Model::load(&definition, &ctx)?;
+        if let Some(set) = case.get("set") {
+            model.set_nodes(set)?;
+        }
+        let changed: serde_json::Map<String, Value> = model
             .flat_nodes()
             .into_iter()
             .map(|node| (node.state.reference.clone(), Value::Bool(node.is_changed())))
             .collect();
         let messages = |full| {
-            root.perform_validation(&ctx, full)
+            model
+                .perform_validation(&ctx, full)
                 .into_iter()
                 .map(|message| json!([message.field, message.message]))
                 .collect::<Vec<_>>()
         };
-        let mut section = ferrowall_model::Element::new("golden");
-        root.add_to_xml(&mut section);
+        // fields.php drops the section's version, persisted_at and description.
+        let mut section = Element::new("golden");
+        model.fields().add_to_xml(&mut section);
         let mut result = json!({
-            "nodes": root.get_nodes(&ctx),
+            "nodes": model.get_nodes(&ctx),
             "changed": changed,
             "messages": messages(false),
             "messages_full": messages(true),
@@ -124,7 +70,9 @@ fn run(case: &Value) -> Value {
                 .iter()
                 .map(|f| f.as_str().unwrap())
                 .collect();
-            let array = root.find(sort["path"].as_str().unwrap()).unwrap();
+            let array = model
+                .get_node_by_reference(sort["path"].as_str().unwrap())
+                .unwrap();
             let descending = sort["descending"].as_bool().unwrap_or(false);
             let order: Vec<Value> = array
                 .sorted_by(&fields, descending, &ctx)
@@ -141,21 +89,9 @@ fn run(case: &Value) -> Value {
     }
 }
 
-/// PHP's `asXML()` and our writer differ in how they escape, so both are compared after
-/// being read and written by the same formatter.
 fn normalise(mut expected: Value) -> Value {
     if let Some(xml) = expected.get("xml").and_then(Value::as_str) {
-        // fields.php put its placeholders in before the XML was read, where `<uniqid>`
-        // would be a tag, so they are swapped for plain tokens while it is formatted.
-        let tokens = xml
-            .replace("<uuid>", "__uuid__")
-            .replace("<uniqid>", "__uniqid__");
-        let canonical = Document::parse(&tokens)
-            .unwrap()
-            .to_xml()
-            .replace("__uuid__", "<uuid>")
-            .replace("__uniqid__", "<uniqid>");
-        expected["xml"] = Value::String(canonical);
+        expected["xml"] = Value::String(canonical(xml));
     }
     expected.as_object_mut().unwrap().shift_remove("name");
     expected
@@ -233,6 +169,7 @@ field_matches_php! {
     field_matches_php_for_legacy_link_field => "LegacyLinkField",
     field_matches_php_for_configd_actions_field => "ConfigdActionsField",
     field_matches_php_for_json_key_value_store_field => "JsonKeyValueStoreField",
+    field_matches_php_for_model_relation_field => "ModelRelationField",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }
@@ -270,15 +207,17 @@ impl Backend for ConfigdDown {
 fn configd_failure_is_an_error_not_an_empty_list() {
     let lab = lab_with(None);
     let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
     let ctx = Context {
         document: &lab,
         system: &system,
         backend: &ConfigdDown,
+        models: &models,
     };
     let model = "<model><mount>//OPNsense/golden</mount><items>\
         <f type=\"JsonKeyValueStoreField\"><ConfigdPopulateAct>system list shells</ConfigdPopulateAct></f>\
         </items></model>";
     let definition = ModelDefinition::parse(r"OPNsense\Golden\Golden", model, "golden").unwrap();
-    let err = load_fields(&definition.items, None, &ctx).unwrap_err();
+    let err = Model::load(&definition, &ctx).unwrap_err();
     assert_eq!(err.to_string(), "configd: connection refused");
 }

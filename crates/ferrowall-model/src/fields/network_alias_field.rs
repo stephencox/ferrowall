@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use super::base_list_field::{as_choices, Listed};
-use super::{Context, FieldState, FieldType};
+use super::{Context, FieldState, FieldType, Scope};
 use crate::validation::Validator;
 use crate::{php, Element, Error, OptionData};
 
@@ -28,7 +28,7 @@ impl FieldType for NetworkAliasField {
         &mut self,
         _state: &mut FieldState,
         ctx: &Context,
-        _siblings: &[(String, String)],
+        _scope: Scope,
     ) -> Result<(), Error> {
         let mut options = vec![
             ("any".to_string(), "any".to_string()),

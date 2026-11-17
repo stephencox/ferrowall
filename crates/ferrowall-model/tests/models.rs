@@ -1,0 +1,516 @@
+//! Every core model of OPNsense 26.7 through ferrowall, against what its own PHP class did
+//! with the same config (`tools/goldens/models.php`, recorded in `models.php.json`).
+
+mod common;
+
+use common::{canonical, golden, lab_with, masked, testdata, RecordedConfigd};
+use ferrowall_model::fields::SystemFiles;
+use ferrowall_model::{Context, Document, InstalledModels, Model, ModelDefinition, Mount};
+use serde_json::{json, Map, Value};
+
+/// The section(s) the model's mount selects in `document`, formatted.
+fn sections(document: &Document, mount: &Mount) -> Value {
+    let path = match mount {
+        Mount::Rooted(mount) | Mount::Descendant(mount) => mount.clone(),
+        Mount::LegacyMapper(mount) => mount.trim_end_matches('+').to_string(),
+        Mount::Volatile => return Value::Null,
+    };
+    let formatted = document
+        .find(&path)
+        .into_iter()
+        .map(|section| json!(canonical_element(section)))
+        .collect();
+    Value::Array(formatted)
+}
+
+fn canonical_element(element: &ferrowall_model::Element) -> String {
+    common::mask(
+        &Document {
+            root: element.clone(),
+        }
+        .to_xml(),
+    )
+}
+
+fn messages(model: &Model, ctx: &Context, full: bool) -> Value {
+    model
+        .perform_validation(ctx, full)
+        .into_iter()
+        .map(|message| json!([message.field, message.message]))
+        .collect()
+}
+
+/// The reference of the model's first array, depth first, as `models.php` finds it.
+fn first_array(field: &ferrowall_model::Field) -> Option<String> {
+    field.items().find_map(|(_, child)| {
+        if child.is_array() {
+            Some(child.state.reference.clone())
+        } else if child.is_container() {
+            first_array(child)
+        } else {
+            None
+        }
+    })
+}
+
+/// The same flow as `models.php`.
+fn run(class: &str) -> Value {
+    let mut document = lab_with(None);
+    let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
+    let mut result = Map::new();
+    result.insert("class".into(), json!(class));
+    let definition = ModelDefinition::load(&testdata("models"), class).unwrap();
+    let outcome = (|| {
+        let snapshot = document.clone();
+        let ctx = Context {
+            document: &snapshot,
+            system: &system,
+            backend: &RecordedConfigd,
+            models: &models,
+        };
+        let model = Model::load(&definition, &ctx)?;
+        result.insert("nodes".into(), model.get_nodes(&ctx));
+        result.insert("content".into(), model.get_node_content(&ctx));
+        result.insert("xml".into(), json!(canonical_element(&model.to_xml(0.0))));
+        result.insert("volatile".into(), json!(model.is_volatile()));
+        result.insert("messages_full".into(), messages(&model, &ctx, true));
+        if model.is_volatile() {
+            return Ok(());
+        }
+        model.serialize_to_config(&mut document, &ctx, false, true)?;
+        result.insert("section".into(), sections(&document, &definition.mount));
+        let Some(array) = first_array(model.fields()) else {
+            return Ok(());
+        };
+        result.insert("array".into(), json!(array));
+        let saved = document.clone();
+        let ctx = Context {
+            document: &saved,
+            ..ctx
+        };
+        let mut model = Model::load(&definition, &ctx)?;
+        model.get_node_by_reference_mut(&array).unwrap().add(None)?;
+        result.insert("added_messages".into(), messages(&model, &ctx, false));
+        model.serialize_to_config(&mut document, &ctx, false, true)?;
+        result.insert(
+            "added_section".into(),
+            sections(&document, &definition.mount),
+        );
+        Ok::<(), ferrowall_model::Error>(())
+    })();
+    if let Err(err) = outcome {
+        return json!({ "class": class, "error": err.to_string() });
+    }
+    masked(&Value::Object(result))
+}
+
+/// What PHP recorded, with its XML formatted by our writer.
+fn expected(mut recorded: Value) -> Value {
+    if let Some(xml) = recorded.get("xml").and_then(Value::as_str) {
+        recorded["xml"] = json!(canonical(xml));
+    }
+    for key in ["section", "added_section"] {
+        if let Some(Value::Array(parts)) = recorded.get(key) {
+            let formatted: Vec<Value> = parts
+                .iter()
+                .map(|part| json!(canonical(part.as_str().unwrap())))
+                .collect();
+            recorded[key] = Value::Array(formatted);
+        }
+    }
+    recorded
+}
+
+fn recorded() -> Vec<Value> {
+    golden("models.php.json").as_array().unwrap().clone()
+}
+
+/// Models whose fields aren't all ported: they fail to load with PHP's own error for the
+/// first missing class, until their area plan ports it. A model that relates to one of
+/// these fails the same way.
+const UNPORTED: &[(&str, &str)] = &[
+    (
+        r"OPNsense\Auth\Group",
+        r"class OPNsense\Auth\FieldTypes\GidField missing",
+    ),
+    (
+        r"OPNsense\Auth\Priv",
+        r"class OPNsense\Auth\FieldTypes\UidField missing",
+    ),
+    (
+        r"OPNsense\Auth\User",
+        r"class OPNsense\Auth\FieldTypes\UidField missing",
+    ),
+    (
+        r"OPNsense\Core\Tunables",
+        r"class OPNsense\Core\FieldTypes\TunableField missing",
+    ),
+    (
+        r"OPNsense\Diagnostics\PacketCapture",
+        r"class OPNsense\Diagnostics\FieldTypes\InterfaceField missing",
+    ),
+    (
+        r"OPNsense\Dnsmasq\Dnsmasq",
+        r"class OPNsense\Dnsmasq\FieldTypes\HostnameField missing",
+    ),
+    (
+        r"OPNsense\Firewall\Alias",
+        r"class OPNsense\Firewall\FieldTypes\AliasField missing",
+    ),
+    (
+        r"OPNsense\Firewall\DNat",
+        r"class OPNsense\Firewall\FieldTypes\DNatSequenceField missing",
+    ),
+    (
+        r"OPNsense\Firewall\Filter",
+        r"class OPNsense\Firewall\FieldTypes\SNatModeField missing",
+    ),
+    (
+        r"OPNsense\Firewall\Group",
+        r"class OPNsense\Firewall\FieldTypes\GroupField missing",
+    ),
+    (
+        r"OPNsense\IDS\IDS",
+        r"class OPNsense\IDS\FieldTypes\PolicyRulesField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\Bridge",
+        r"class OPNsense\Interfaces\FieldTypes\BridgeMemberField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\Gif",
+        r"class OPNsense\Interfaces\FieldTypes\LinkAddressField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\Gre",
+        r"class OPNsense\Interfaces\FieldTypes\LinkAddressField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\Lagg",
+        r"class OPNsense\Interfaces\FieldTypes\LaggInterfaceField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\Neighbor",
+        r"class OPNsense\Interfaces\FieldTypes\NeighborField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\NetworkInterface",
+        r"class OPNsense\Interfaces\FieldTypes\IfDescField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\Settings",
+        r"class OPNsense\Interfaces\FieldTypes\DUIDField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\Vip",
+        r"class OPNsense\Interfaces\FieldTypes\VipField missing",
+    ),
+    (
+        r"OPNsense\Interfaces\Vlan",
+        r"class OPNsense\Interfaces\FieldTypes\VlanInterfaceField missing",
+    ),
+    (
+        r"OPNsense\IPsec\IPsec",
+        r"class OPNsense\IPsec\FieldTypes\CharonLogLevelField missing",
+    ),
+    (
+        r"OPNsense\IPsec\Swanctl",
+        r"class OPNsense\IPsec\FieldTypes\ConnnectionField missing",
+    ),
+    (
+        r"OPNsense\Kea\KeaDhcpv4",
+        r"class OPNsense\Kea\FieldTypes\KeaStaticRoutesField missing",
+    ),
+    (
+        r"OPNsense\Kea\KeaDhcpv6",
+        r"class OPNsense\Kea\FieldTypes\KeaPoolsField missing",
+    ),
+    (
+        r"OPNsense\OpenVPN\OpenVPN",
+        r"class OPNsense\OpenVPN\FieldTypes\OpenVPNServerField missing",
+    ),
+    (
+        r"OPNsense\Radvd\Radvd",
+        r"class OPNsense\Radvd\FieldTypes\VipLinkLocalField missing",
+    ),
+    (
+        r"OPNsense\Routing\GatewayGroups",
+        r"class OPNsense\Routing\FieldTypes\GatewayGroupItemField missing",
+    ),
+    (
+        r"OPNsense\Routing\Gateways",
+        r"class OPNsense\Routing\FieldTypes\GatewayField missing",
+    ),
+    (
+        r"OPNsense\Trust\Ca",
+        r"class OPNsense\Trust\FieldTypes\CAsField missing",
+    ),
+    (
+        r"OPNsense\Trust\Cert",
+        r"class OPNsense\Trust\FieldTypes\CertificatesField missing",
+    ),
+    (
+        r"OPNsense\Unbound\Unbound",
+        r"class OPNsense\Unbound\FieldTypes\UnboundInterfaceField missing",
+    ),
+    (
+        r"OPNsense\Wireguard\Client",
+        r"class OPNsense\Wireguard\FieldTypes\ClientField missing",
+    ),
+    (
+        r"OPNsense\Wireguard\Server",
+        r"class OPNsense\Wireguard\FieldTypes\ServerField missing",
+    ),
+];
+
+/// Results that come from a model class's own PHP overriding `BaseModel`, which its area
+/// plan ports: InitialSetup's `init()` fills the wizard from the config, and VxLan's
+/// `performValidation()` adds its own checks.
+const OVERRIDDEN: &[(&str, &str)] = &[
+    (r"OPNsense\Core\InitialSetup", "nodes"),
+    (r"OPNsense\Core\InitialSetup", "content"),
+    (r"OPNsense\Core\InitialSetup", "xml"),
+    (r"OPNsense\Core\InitialSetup", "messages_full"),
+    (r"OPNsense\Interfaces\VxLan", "added_messages"),
+];
+
+#[test]
+fn models_with_unported_fields_name_the_class() {
+    let mut failing: Vec<(String, String)> = Vec::new();
+    for record in recorded() {
+        let class = record["class"].as_str().unwrap();
+        if let Some(error) = run(class).get("error").and_then(Value::as_str) {
+            failing.push((class.to_string(), error.to_string()));
+        }
+    }
+    let expected: Vec<(String, String)> = UNPORTED
+        .iter()
+        .map(|(class, error)| (class.to_string(), error.to_string()))
+        .collect();
+    assert_eq!(failing, expected, "{failing:#?}");
+}
+
+#[test]
+fn model_matches_php_for_every_loadable_core_model() {
+    let mut checked = 0;
+    let mut differences = Vec::new();
+    for record in recorded() {
+        let class = record["class"].as_str().unwrap().to_string();
+        if UNPORTED.iter().any(|(unported, _)| *unported == class) {
+            continue;
+        }
+        let actual = run(&class);
+        let expected = expected(record);
+        for key in expected.as_object().unwrap().keys() {
+            if OVERRIDDEN.contains(&(class.as_str(), key.as_str())) {
+                continue;
+            }
+            let (actual, expected) = (
+                serde_json::to_string_pretty(&actual[key]).unwrap(),
+                serde_json::to_string_pretty(&expected[key]).unwrap(),
+            );
+            if actual != expected {
+                differences.push(format!(
+                    "{class}: {key}\n--- ferrowall\n{actual}\n--- PHP\n{expected}"
+                ));
+            }
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 59 - UNPORTED.len());
+    assert!(differences.is_empty(), "{}", differences.join("\n\n"));
+}
+
+/// A model of one array `rules.rule` (with a required `name`) and one text field, mounted at
+/// `mount`, loaded from `config`.
+fn small_model(mount: &str, config: &str) -> (Model, Document) {
+    let definition = ModelDefinition::parse(
+        r"OPNsense\Golden\Golden",
+        &format!(
+            "<model><mount>{mount}</mount><version>1.2.3</version><description>Small</description><items>\
+             <rules><rule type='ArrayField'><name type='TextField'><Required>Y</Required></name></rule></rules>\
+             <note type='TextField' volatile='true'/></items></model>"
+        ),
+        "small",
+    )
+    .unwrap();
+    let document = Document::parse(config).unwrap();
+    let model = with_context(&document, |ctx| Model::load(&definition, ctx)).unwrap();
+    (model, document)
+}
+
+fn with_context<T>(document: &Document, run: impl FnOnce(&Context) -> T) -> T {
+    let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
+    let ctx = Context {
+        document,
+        system: &system,
+        backend: &RecordedConfigd,
+        models: &models,
+    };
+    run(&ctx)
+}
+
+fn saved(model: &Model, mut document: Document) -> String {
+    let saved = with_context(&document.clone(), |ctx| {
+        model.serialize_to_config(&mut document, ctx, false, true)
+    });
+    assert!(saved.unwrap());
+    common::mask(&document.to_xml())
+}
+
+#[test]
+fn array_items_without_uuid_get_one_and_keep_it() {
+    let (model, document) =
+        small_model("//OPNsense/small", "<opnsense><OPNsense><small><rules><rule><name>x</name></rule></rules></small></OPNsense></opnsense>");
+    assert!(model.missing_uuids());
+    let written = saved(&model, document);
+    assert!(written.contains(r#"<rule uuid="<uuid>">"#), "{written}");
+}
+
+#[test]
+fn empty_legacy_tags_are_skipped() {
+    let (model, _) = small_model(
+        "//OPNsense/small",
+        "<opnsense><OPNsense><small><rules><rule/><rule uuid='u1'><name>x</name></rule></rules></small></OPNsense></opnsense>",
+    );
+    let rules = model.get_node_by_reference("rules.rule").unwrap();
+    let uuids: Vec<&str> = rules.items().map(|(uuid, _)| uuid).collect();
+    assert_eq!(uuids, ["u1"]);
+}
+
+#[test]
+fn an_empty_array_writes_no_virtual_item() {
+    let (model, document) = small_model("//OPNsense/small", "<opnsense/>");
+    let written = saved(&model, document);
+    assert!(written.contains("<rules/>"), "{written}");
+    assert!(
+        !written.contains("<rule ") && !written.contains("<rule>"),
+        "{written}"
+    );
+}
+
+#[test]
+fn serialize_keeps_the_stored_model_version() {
+    let (model, document) = small_model(
+        "//OPNsense/small",
+        "<opnsense><OPNsense><small version='1.0.0'/></OPNsense></opnsense>",
+    );
+    let written = saved(&model, document);
+    assert!(
+        written.contains(r#"<small version="1.0.0" persisted_at="<now>" description="Small">"#),
+        "{written}"
+    );
+
+    // A section that wasn't there yet is written as version 0.0.0, for the migrations to
+    // bring up to date.
+    let (model, document) = small_model("//OPNsense/small", "<opnsense/>");
+    assert!(saved(&model, document).contains(r#"<small version="0.0.0""#));
+}
+
+#[test]
+fn volatile_fields_and_models_never_reach_the_document() {
+    let (mut model, document) = small_model("//OPNsense/small", "<opnsense/>");
+    model
+        .set_nodes(&json!({ "note": "kept in memory" }))
+        .unwrap();
+    assert!(!saved(&model, document).contains("kept in memory"));
+
+    let (model, mut document) = small_model(":memory:", "<opnsense><other/></opnsense>");
+    let before = document.to_xml();
+    let saved = with_context(&document.clone(), |ctx| {
+        model.serialize_to_config(&mut document, ctx, false, true)
+    });
+    assert!(!saved.unwrap());
+    assert_eq!(document.to_xml(), before);
+}
+
+#[test]
+fn legacy_mapper_merge_keeps_positions() {
+    // /system/user+ style: the stored users are rewritten in place, among the elements
+    // around them, and a new one goes at the end of <system>.
+    let definition = ModelDefinition::parse(
+        r"OPNsense\Golden\Users",
+        "<model><mount>/system/user+</mount><items><user type='ArrayField'><name type='TextField'/></user></items></model>",
+        "users",
+    )
+    .unwrap();
+    let mut document = Document::parse(
+        "<opnsense><system><hostname>fw</hostname><user uuid='a'><name>alice</name></user>\
+         <group>x</group><user uuid='b'><name>bob</name></user><domain>lab</domain></system></opnsense>",
+    )
+    .unwrap();
+    let snapshot = document.clone();
+    with_context(&snapshot, |ctx| {
+        let mut model = Model::load(&definition, ctx).unwrap();
+        model
+            .set_nodes(&json!({ "user": { "a": { "name": "ALICE" } } }))
+            .unwrap();
+        model
+            .get_node_by_reference_mut("user")
+            .unwrap()
+            .add(Some("c"))
+            .unwrap();
+        model
+            .serialize_to_config(&mut document, ctx, false, true)
+            .unwrap();
+    });
+    let system: Vec<String> = document
+        .root
+        .child("system")
+        .unwrap()
+        .elements()
+        .map(|element| {
+            format!(
+                "{}:{}",
+                element.name,
+                element.child("name").map(|n| n.text()).unwrap_or_default()
+            )
+        })
+        .collect();
+    assert_eq!(
+        system,
+        [
+            "hostname:",
+            "user:ALICE",
+            "group:",
+            "user:bob",
+            "domain:",
+            "user:"
+        ]
+    );
+}
+
+#[test]
+fn validation_messages_become_the_exception_text() {
+    let (mut model, mut document) = small_model("//OPNsense/small", "<opnsense/>");
+    model
+        .get_node_by_reference_mut("rules.rule")
+        .unwrap()
+        .add(Some("u1"))
+        .unwrap();
+    let err = with_context(&document.clone(), |ctx| {
+        model.serialize_to_config(&mut document, ctx, false, false)
+    })
+    .unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "[OPNsense\\Golden\\Golden:rules.rule.u1.name] A value is required.{}\n"
+    );
+}
+
+#[test]
+fn set_nodes_rejects_a_list_for_a_value_and_a_value_for_a_list() {
+    let (mut model, _) = small_model("//OPNsense/small", "<opnsense/>");
+    let err = model.set_nodes(&json!({ "rules": "x" })).unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "Invalid input type for rules: expected a list"
+    );
+    let err = model.set_nodes(&json!({ "note": ["x"] })).unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "Invalid input type for note: expected a single value"
+    );
+}

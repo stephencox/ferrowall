@@ -11,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{Map, Value};
 
 use super::base_list_field::{BaseList, Choice, Listed, NOT_IN_LIST};
-use super::{setter_flag, setter_text, Context, FieldState, FieldType};
+use super::{setter_flag, setter_text, Context, FieldState, FieldType, Scope};
 use crate::validation::Validator;
 use crate::{php, Error, OptionData};
 
@@ -195,9 +195,9 @@ impl FieldType for JsonKeyValueStoreField {
         &mut self,
         state: &mut FieldState,
         ctx: &Context,
-        siblings: &[(String, String)],
+        scope: Scope,
     ) -> Result<(), Error> {
-        let Some(data) = self.data(ctx, siblings)? else {
+        let Some(data) = self.data(ctx, scope.siblings)? else {
             return Ok(());
         };
         let options = options(data);

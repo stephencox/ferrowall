@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 use super::base_list_field::{as_choices, labels, natcasesort, Listed};
-use super::{setter_text, Context, FieldState, FieldType};
+use super::{setter_text, Context, FieldState, FieldType, Scope};
 use crate::validation::Validator;
 use crate::{Element, Error, OptionData};
 
@@ -49,7 +49,7 @@ impl FieldType for CertificateField {
         &mut self,
         _state: &mut FieldState,
         ctx: &Context,
-        _siblings: &[(String, String)],
+        _scope: Scope,
     ) -> Result<(), Error> {
         let text = |element: &Element, name: &str| {
             element.child(name).map(Element::text).unwrap_or_default()

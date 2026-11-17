@@ -3,7 +3,7 @@
 
 use serde_json::{Map, Value};
 
-use super::{field_type, setter_text, Context, FieldType};
+use super::{field_type, setter_text, Context, FieldType, Scope};
 use crate::validation::{self, Message, Validator};
 use crate::{php, Element, Error, OptionData};
 
@@ -237,29 +237,49 @@ impl Field {
     }
 
     /// `eventPostLoading()`: children first, then this field, then loading is over.
-    pub fn post_load(&mut self, ctx: &Context) -> Result<(), Error> {
-        self.post_load_among(ctx, &[])
+    /// `model` is the class of the model being loaded.
+    pub fn post_load(&mut self, ctx: &Context, model: &str) -> Result<(), Error> {
+        self.post_load_in(
+            ctx,
+            Scope {
+                model,
+                siblings: &[],
+            },
+        )
     }
 
-    fn post_load_among(
-        &mut self,
-        ctx: &Context,
-        siblings: &[(String, String)],
-    ) -> Result<(), Error> {
+    fn post_load_in(&mut self, ctx: &Context, scope: Scope) -> Result<(), Error> {
         let values: Vec<(String, String)> = self
             .children
             .iter()
             .map(|(key, child)| (key.clone(), child.display()))
             .collect();
+        let children_scope = Scope {
+            model: scope.model,
+            siblings: &values,
+        };
         for (_, child) in &mut self.children {
-            child.post_load_among(ctx, &values)?;
+            child.post_load_in(ctx, children_scope)?;
         }
-        self.kind.post_load(&mut self.state, ctx, siblings)?;
+        self.kind.post_load(&mut self.state, ctx, scope)?;
         if self.is_array() {
             super::array_field::take_template(self);
         }
         self.state.loaded = true;
         Ok(())
+    }
+
+    /// Gives every field that lists its own model's items that model's content; `true` when
+    /// any field took it.
+    pub fn relate_to_own_model(&mut self, content: &Value) -> bool {
+        let mut related = self.kind.relate_to_own_model(content);
+        for (_, child) in &mut self.children {
+            related |= child.relate_to_own_model(content);
+        }
+        if let Some(template) = &mut self.template {
+            related |= template.relate_to_own_model(content);
+        }
+        related
     }
 
     /// `getValidators()`: `A value is required.` for an empty required field, then the

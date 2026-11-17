@@ -1,15 +1,23 @@
-//! `BaseModel.php`: a model's fields built from its definition and loaded from its section
-//! of `config.xml`.
+//! `BaseModel.php`: a model's fields built from its definition, loaded from its section of
+//! `config.xml`, shown, changed, validated and written back.
+
+use std::fmt::Debug;
+use std::path::PathBuf;
+use std::sync::Mutex;
+
+use serde_json::Value;
 
 use crate::fields::{Context, Field};
-use crate::{php, Element, Error, NodeDefinition};
+use crate::validation::Message;
+use crate::{php, Document, Element, Error, ModelDefinition, Mount, Node, NodeDefinition};
 
 const CONTAINER: &str = r"OPNsense\Base\FieldTypes\ContainerField";
 
 /// The root of a model's fields (`$internalData`), built and loaded as
-/// `BaseModel::parseXml()` does, then `eventPostLoading()`. Returns the root and whether
-/// any stored array item had no uuid.
-pub fn load_fields(
+/// `BaseModel::parseXml()` does, then `eventPostLoading()`; `model` is the model's class.
+/// Returns the root and whether any stored array item had no uuid.
+fn load_fields(
+    model: &str,
     items: &[NodeDefinition],
     section: Option<&Element>,
     ctx: &Context,
@@ -17,8 +25,326 @@ pub fn load_fields(
     let mut root = Field::new(CONTAINER, "", "")?;
     let mut missing_uuids = false;
     parse_xml(items, section, &mut root, &mut missing_uuids, ctx)?;
-    root.post_load(ctx)?;
+    root.post_load(ctx, model)?;
     Ok((root, missing_uuids))
+}
+
+/// Other models, as `ModelRelationField` reads them through `BaseModel::getCachedData()`.
+pub trait ModelSource: Debug + Send + Sync {
+    /// The stored model's `getNodeContent()`, or `None` when there is no such model.
+    fn node_content(&self, class: &str, ctx: &Context) -> Result<Option<Value>, Error>;
+}
+
+/// The models installed under a models directory, normally
+/// `/usr/local/opnsense/mvc/app/models`.
+#[derive(Debug)]
+pub struct InstalledModels {
+    dir: PathBuf,
+    /// The models being loaded, so two models that list each other fail instead of
+    /// loading each other forever.
+    loading: Mutex<Vec<String>>,
+}
+
+impl InstalledModels {
+    pub fn new(dir: impl Into<PathBuf>) -> InstalledModels {
+        InstalledModels {
+            dir: dir.into(),
+            loading: Mutex::new(Vec::new()),
+        }
+    }
+
+    fn loading(&self) -> std::sync::MutexGuard<'_, Vec<String>> {
+        self.loading
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+}
+
+impl ModelSource for InstalledModels {
+    fn node_content(&self, class: &str, ctx: &Context) -> Result<Option<Value>, Error> {
+        let mut path = self.dir.clone();
+        path.extend(class.split('\\'));
+        if !path.with_extension("xml").is_file() {
+            return Ok(None);
+        }
+        if self
+            .loading()
+            .iter()
+            .any(|loading| loading.eq_ignore_ascii_case(class))
+        {
+            return Err(Error::Model(format!(
+                "{class} relates to itself through another model"
+            )));
+        }
+        self.loading().push(class.to_string());
+        let content = ModelDefinition::load(&self.dir, class)
+            .and_then(|definition| Model::load(&definition, ctx))
+            .map(|model| model.get_node_content(ctx));
+        self.loading().retain(|loading| loading != class);
+        content.map(Some)
+    }
+}
+
+/// A loaded model.
+#[derive(Debug, Clone)]
+pub struct Model {
+    class: String,
+    mount: Mount,
+    description: Option<String>,
+    /// The `version` attribute of the stored section, written back on save; `0.0.0` when
+    /// there was no section.
+    stored_version: Option<String>,
+    root: Field,
+    missing_uuids: bool,
+    own_relations: bool,
+}
+
+impl Model {
+    /// `BaseModel::__construct()`: the definition's fields, loaded from `ctx.document`.
+    pub fn load(definition: &ModelDefinition, ctx: &Context) -> Result<Model, Error> {
+        let mapped;
+        let section = match &definition.mount {
+            Mount::Volatile => None,
+            // A legacy mapper reads every matching element, as children of an `<opnsense>`.
+            Mount::LegacyMapper(mount) => {
+                let mut root = Element::new("opnsense");
+                let matches = ctx.document.find(mount.trim_end_matches('+'));
+                root.children = matches.into_iter().cloned().map(Node::Element).collect();
+                mapped = root;
+                Some(&mapped)
+            }
+            Mount::Rooted(mount) | Mount::Descendant(mount) => {
+                ctx.document.find(mount).into_iter().next()
+            }
+        };
+        let (mut root, missing_uuids) =
+            load_fields(&definition.class, &definition.items, section, ctx)?;
+        // ModelRelationField lists its own model from that model's content.
+        let content = root.get_node_content(ctx);
+        let own_relations = root.relate_to_own_model(&content);
+        let stored_version = match section {
+            Some(section) if !is_empty_element(section) => section
+                .attr("version")
+                .filter(|v| !v.is_empty())
+                .map(String::from),
+            _ => Some("0.0.0".to_string()),
+        };
+        Ok(Model {
+            class: definition.class.clone(),
+            mount: definition.mount.clone(),
+            description: definition.description.clone(),
+            stored_version,
+            root,
+            missing_uuids,
+            own_relations,
+        })
+    }
+
+    pub fn class(&self) -> &str {
+        &self.class
+    }
+
+    /// `isVolatile()`.
+    pub fn is_volatile(&self) -> bool {
+        self.mount == Mount::Volatile
+    }
+
+    /// `isLegacyMapper()`.
+    pub fn is_legacy_mapper(&self) -> bool {
+        matches!(self.mount, Mount::LegacyMapper(_))
+    }
+
+    /// Whether a stored array item had no uuid and was given one.
+    pub fn missing_uuids(&self) -> bool {
+        self.missing_uuids
+    }
+
+    pub fn fields(&self) -> &Field {
+        &self.root
+    }
+
+    pub fn get_nodes(&self, ctx: &Context) -> Value {
+        self.root.get_nodes(ctx)
+    }
+
+    pub fn get_node_content(&self, ctx: &Context) -> Value {
+        self.root.get_node_content(ctx)
+    }
+
+    pub fn flat_nodes(&self) -> Vec<&Field> {
+        self.root.flat_nodes()
+    }
+
+    /// `getNodeByReference()`.
+    pub fn get_node_by_reference(&self, reference: &str) -> Option<&Field> {
+        self.root.find(reference)
+    }
+
+    pub fn get_node_by_reference_mut(&mut self, reference: &str) -> Option<&mut Field> {
+        self.root.find_mut(reference)
+    }
+
+    /// `setNodes()`.
+    pub fn set_nodes(&mut self, data: &Value) -> Result<(), Error> {
+        self.root.set_nodes(data)
+    }
+
+    /// `performValidation()`: the changed fields, or every field with `full`. Options that
+    /// list this model's own items are taken from its current content first, as
+    /// `ModelRelationField::getValidators()` reloads them.
+    pub fn perform_validation(&self, ctx: &Context, full: bool) -> Vec<Message> {
+        if !self.own_relations {
+            return self.root.perform_validation(ctx, full);
+        }
+        let mut current = self.root.clone();
+        current.relate_to_own_model(&self.root.get_node_content(ctx));
+        current.perform_validation(ctx, full)
+    }
+
+    /// `validate()`: the messages by field, `source` in each reference replaced by `target`,
+    /// or `target` put in front without a source. A later message for a field replaces an
+    /// earlier one where it stood.
+    pub fn validate(
+        &self,
+        ctx: &Context,
+        source: Option<&str>,
+        target: &str,
+        full: bool,
+    ) -> Vec<(String, String)> {
+        let mut result: Vec<(String, String)> = Vec::new();
+        for message in self.perform_validation(ctx, full) {
+            let field = match source {
+                Some(source) => message.field.replace(source, target),
+                None => format!("{target}{}", message.field),
+            };
+            match result.iter_mut().find(|(existing, _)| *existing == field) {
+                Some(entry) => entry.1 = message.message,
+                None => result.push((field, message.message)),
+            }
+        }
+        result
+    }
+
+    /// `toXML()`: the model under its mount path. A versioned model's section carries the
+    /// stored version (never the definition's), `persisted_at` and the description.
+    pub fn to_xml(&self, now: f64) -> Element {
+        let path = match &self.mount {
+            Mount::Rooted(mount) | Mount::Descendant(mount) => mount.trim_start_matches('/'),
+            Mount::Volatile | Mount::LegacyMapper(_) => {
+                let mut root = Element::new("root");
+                self.root.add_to_xml(&mut root);
+                return root;
+            }
+        };
+        let parts: Vec<&str> = path.split('/').collect();
+        let mut section = Element::new(parts[parts.len() - 1]);
+        self.root.add_to_xml(&mut section);
+        if let Some(version) = self
+            .stored_version
+            .as_deref()
+            .filter(|version| !version.is_empty())
+        {
+            section.set_attr("version", version);
+            section.set_attr("persisted_at", format!("{now:.2}"));
+            if let Some(description) = self.description.as_deref().filter(|d| !d.is_empty()) {
+                section.set_attr("description", description);
+            }
+        }
+        parts[..parts.len() - 1]
+            .iter()
+            .rev()
+            .fold(section, |inner, name| {
+                let mut outer = Element::new(*name);
+                outer.children.push(Node::Element(inner));
+                outer
+            })
+    }
+
+    /// `serializeToConfig()`: validates, then writes the model into `document`. Returns
+    /// `false` for a volatile model, which is never written.
+    pub fn serialize_to_config(
+        &self,
+        document: &mut Document,
+        ctx: &Context,
+        full: bool,
+        disable_validation: bool,
+    ) -> Result<bool, Error> {
+        let messages = self.perform_validation(ctx, full);
+        if !messages.is_empty() && !disable_validation {
+            return Err(Error::Validation(self.exception_message(&messages)));
+        }
+        if self.is_volatile() {
+            return Ok(false);
+        }
+        let mut xml = self.to_xml(php::microtime());
+        match &self.mount {
+            Mount::LegacyMapper(mount) => merge_legacy(document, mount.trim_end_matches('+'), xml),
+            Mount::Rooted(mount) | Mount::Descendant(mount) => {
+                let path = mount.trim_start_matches('/');
+                let mut section = &mut xml;
+                for _ in 1..path.split('/').count() {
+                    section = section
+                        .elements_mut()
+                        .next()
+                        .expect("to_xml() nests one element per level");
+                }
+                let section = std::mem::replace(section, Element::new(""));
+                *document.find_or_create(path) = section;
+            }
+            Mount::Volatile => {}
+        }
+        Ok(true)
+    }
+
+    /// The `ValidationException` text: `[class:field] message{value}` per line.
+    fn exception_message(&self, messages: &[Message]) -> String {
+        messages
+            .iter()
+            .map(|message| {
+                let value = self
+                    .root
+                    .find(&message.field)
+                    .map(|field| format!("{{{}}}", field.display()))
+                    .unwrap_or_default();
+                format!(
+                    "[{}:{}] {}{value}\n",
+                    self.class, message.field, message.message
+                )
+            })
+            .collect()
+    }
+}
+
+/// `internalSerializeToConfig()` for a legacy mapper: the stored elements are replaced in
+/// place one by one, extra stored ones are removed, and extra new ones go at the end of the
+/// parent, so the diff stays small.
+fn merge_legacy(document: &mut Document, path: &str, data: Element) {
+    let path = path.trim_start_matches('/');
+    let (parent_path, name) = path.rsplit_once('/').unwrap_or(("", path));
+    let parent = if parent_path.is_empty() {
+        &mut document.root
+    } else {
+        document.find_or_create(parent_path)
+    };
+    let mut new_nodes = data.elements().cloned().collect::<Vec<_>>().into_iter();
+    let mut kept = Vec::with_capacity(parent.children.len());
+    for node in std::mem::take(&mut parent.children) {
+        match node {
+            Node::Element(element) if element.name == name => {
+                if let Some(replacement) = new_nodes.next() {
+                    kept.push(Node::Element(replacement));
+                }
+            }
+            other => kept.push(other),
+        }
+    }
+    kept.extend(new_nodes.map(Node::Element));
+    parent.children = kept;
+}
+
+/// SimpleXML's `empty()` of an element: no attributes and no content.
+fn is_empty_element(element: &Element) -> bool {
+    element.attributes.is_empty() && element.children.is_empty()
 }
 
 /// `BaseModel::getFieldObject()`: the field for one node of the definition.

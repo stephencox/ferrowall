@@ -5,7 +5,7 @@
 use serde_json::Value;
 
 use super::base_list_field::{as_choices, labels, natcasesort, Filters, Listed, NOT_IN_LIST};
-use super::{Context, FieldState, FieldType};
+use super::{Context, FieldState, FieldType, Scope};
 use crate::validation::Validator;
 use crate::{Error, OptionData};
 
@@ -36,7 +36,7 @@ impl FieldType for ConfigdActionsField {
         &mut self,
         _state: &mut FieldState,
         ctx: &Context,
-        _siblings: &[(String, String)],
+        _scope: Scope,
     ) -> Result<(), Error> {
         let response = ctx.backend.configd_run("configd actions json")?;
         let actions = match serde_json::from_str::<Value>(&response) {

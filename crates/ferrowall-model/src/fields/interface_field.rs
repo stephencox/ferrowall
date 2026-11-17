@@ -5,7 +5,7 @@
 use serde_json::Value;
 
 use super::base_list_field::{as_choices, labels, natcasesort, Filters, Listed, NOT_IN_LIST};
-use super::{setter_text, Context, FieldState, FieldType};
+use super::{setter_text, Context, FieldState, FieldType, Scope};
 use crate::validation::Validator;
 use crate::{php, Element, Error, OptionData};
 
@@ -188,7 +188,7 @@ impl FieldType for InterfaceField {
         &mut self,
         _state: &mut FieldState,
         ctx: &Context,
-        _siblings: &[(String, String)],
+        _scope: Scope,
     ) -> Result<(), Error> {
         self.listed.options = as_choices(self.compute(ctx));
         Ok(())

@@ -537,6 +537,14 @@ pub(crate) fn is_subnet(network: &str) -> bool {
     intval(bits) <= limit
 }
 
+/// `microtime(true)`: seconds with microsecond resolution.
+pub(crate) fn microtime() -> f64 {
+    let since = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    since.as_secs() as f64 + f64::from(since.subsec_micros()) / 1_000_000.0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

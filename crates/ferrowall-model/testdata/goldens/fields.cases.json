@@ -728,5 +728,26 @@
   "set": {
    "f": "abc"
   }
+ },
+ {
+  "name": "ModelRelationField to another model",
+  "document": [
+   "<OPNsense><cron version=\"1.0.4\" persisted_at=\"1000000001.11\" description=\"Cron settings\"><jobs><job uuid=\"00000000-0000-0000-0000-000000000001\"><origin>cron</origin><enabled>1</enabled><minutes>0</minutes><hours>0</hours><days>*</days><months>*</months><weekdays>*</weekdays><who>root</who><command>firmware poll</command><parameters/><description>zeta job</description></job><job uuid=\"00000000-0000-0000-0000-000000000002\"><origin>cron</origin><enabled>0</enabled><minutes>0</minutes><hours>0</hours><days>*</days><months>*</months><weekdays>*</weekdays><who>root</who><command>system reboot</command><parameters/><description>Alpha job</description></job></jobs></cron></OPNsense>"
+  ],
+  "items": "<a type=\"ModelRelationField\"><Model><jobs><source>OPNsense.Cron.Cron</source><items>jobs.job</items><display>description</display></jobs></Model></a><b type=\"ModelRelationField\"><Multiple>Y</Multiple><Model><jobs><source>OPNsense.Cron.Cron</source><items>jobs.job</items><display>description,command</display><display_format>%s (%s)</display_format></jobs></Model></b><c type=\"ModelRelationField\"><Model><jobs><source>OPNsense.Cron.Cron</source><items>jobs.job</items><display>description</display><filters><enabled>/^1$/</enabled></filters></jobs></Model></c><d type=\"ModelRelationField\"><Sorted>Y</Sorted><Multiple>Y</Multiple><Model><jobs><source>OPNsense.Cron.Cron</source><items>jobs.job</items><display>description</display></jobs></Model></d>",
+  "set": {
+   "a": "00000000-0000-0000-0000-000000000002",
+   "b": "00000000-0000-0000-0000-000000000001,00000000-0000-0000-0000-000000000002",
+   "c": "00000000-0000-0000-0000-000000000002",
+   "d": "00000000-0000-0000-0000-000000000001,00000000-0000-0000-0000-000000000002"
+  }
+ },
+ {
+  "name": "ModelRelationField to its own model",
+  "items": "<rules><rule type=\"ArrayField\"><name type=\"TextField\"/></rule></rules><pick type=\"ModelRelationField\"><Model><rules><source>OPNsense.Golden.Golden</source><items>rules.rule</items><display>name</display></rules></Model></pick>",
+  "config": "<rules><rule uuid=\"00000000-0000-0000-0000-000000000003\"><name>second</name></rule><rule uuid=\"00000000-0000-0000-0000-000000000004\"><name>first</name></rule></rules>",
+  "set": {
+   "pick": "00000000-0000-0000-0000-000000000003"
+  }
  }
 ]

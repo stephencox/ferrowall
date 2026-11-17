@@ -83,7 +83,7 @@ impl Config {
     /// `Config::save()`: writes the document with a new revision block in place under an
     /// exclusive lock, keeps a backup of it, and logs the change. Returns the backup file.
     pub fn save(&mut self, revision: &Revision) -> Result<PathBuf, Error> {
-        let now = microtime();
+        let now = php::microtime();
         update_revision(&mut self.document, revision, now);
         let xml = self.document.to_xml();
         if !self.locked {
@@ -100,7 +100,7 @@ impl Config {
     /// The backups newest first, as `Config::getBackups()` lists them: by file name,
     /// leaving out any stamped in the future.
     pub fn backups(&self) -> Vec<PathBuf> {
-        let now = microtime();
+        let now = php::microtime();
         let Ok(entries) = fs::read_dir(self.backup_dir()) else {
             return Vec::new();
         };
@@ -256,14 +256,6 @@ fn audit_line(revision: &Revision, backup: &Path) -> String {
         revision.uri,
         revision.uri
     )
-}
-
-/// `microtime(true)`: seconds with microsecond resolution.
-fn microtime() -> f64 {
-    let since = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default();
-    since.as_secs() as f64 + f64::from(since.subsec_micros()) / 1_000_000.0
 }
 
 /// The time in a backup's name, as `getBackups()` reads it with a `(float)` cast: the

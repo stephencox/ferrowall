@@ -1,0 +1,38 @@
+{
+    "aliases": "Aliases",
+    "authservers": "Authentication Servers",
+    "captiveportal": "Captive Portal",
+    "certs": "Certificates and Authorities",
+    "cron": "Cron",
+    "dhcrelay": "DHCRelay",
+    "dnsforwarder": "Dnsmasq DNS/DHCP",
+    "categories": "Firewall Categories",
+    "ifgroups": "Firewall Groups",
+    "lvtemplate": "Firewall Log Templates",
+    "rules": "Firewall Rules",
+    "schedules": "Firewall Schedules",
+    "hostwatch": "Host discovery service",
+    "suricata": "Intrusion Detection",
+    "ipsec": "IPsec",
+    "kea": "Kea DHCP",
+    "monit": "Monit System Monitoring",
+    "nat": "NAT",
+    "syslog": "Netflow / Insight",
+    "ntpd": "Network Time",
+    "opendns": "OpenDNS",
+    "ssh": "OpenSSH",
+    "openvpn": "OpenVPN",
+    "radvd": "Router Advertisements",
+    "shaper": "Shaper",
+    "staticroutes": "Static Routes",
+    "syslog-ng": "System logging",
+    "sysctl": "System Tunables",
+    "dnsresolver": "Unbound DNS",
+    "users": "Users and Groups",
+    "virtualip": "Virtual IPs",
+    "webgui": "Web GUI",
+    "wireguard": "WireGuard"
+}
+
+
+

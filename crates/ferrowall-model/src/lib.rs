@@ -1,5 +1,12 @@
 //! OPNsense model definitions and the `config.xml` sections they mount, read and written the
 //! way the stock GUI's `Config` and `BaseModel` do.
+//!
+//! A request reads `config.xml` with [`Config::open`], loads the models it needs with
+//! [`ModelDefinition::load`] and [`Model::load`] in a [`Context`], changes them, and writes
+//! them back with [`Model::serialize_to_config`] and [`Config::save`].
+//!
+//! The field classes of OPNsense's own modules (`OPNsense\Firewall\FieldTypes\...`) are
+//! ported with their area. Until then a model that uses one fails to load, naming the class.
 #![forbid(unsafe_code)]
 
 mod backend;
@@ -16,7 +23,7 @@ pub use backend::Backend;
 pub use config::{Config, Revision};
 pub use definition::{ModelDefinition, Mount, NodeDefinition, OptionData};
 pub use fields::{Context, Field};
-pub use model::load_fields;
+pub use model::{InstalledModels, Model, ModelSource};
 pub use php::{strnatcasecmp, Pattern};
 pub use xml::{Document, Element, Node};
 

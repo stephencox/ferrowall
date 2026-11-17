@@ -220,6 +220,7 @@ mod tests {
             document: &document,
             system: &system,
             backend: &NoConfigd,
+            models: &crate::InstalledModels::new("/nonexistent"),
         };
         let field = PortField {
             aliases: true,

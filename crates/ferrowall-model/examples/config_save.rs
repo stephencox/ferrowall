@@ -1,23 +1,72 @@
-//! Saves config.xml unchanged through `Config::save()`, to check on an OPNsense VM that a
-//! save is filed, logged and picked up by configd exactly like the PHP GUI's.
+//! Saves config.xml through `Config::save()`, to check on an OPNsense VM that a save is
+//! filed, logged and picked up by configd exactly like the PHP GUI's. With `--model`, the
+//! model is loaded and written back unchanged first, which must change nothing but its
+//! `persisted_at`.
 //!
-//!     config_save [config.xml] [username] [uri]
+//!     config_save [--model 'OPNsense\Cron\Cron'] [config.xml]
 
-use std::path::PathBuf;
-use std::process::ExitCode;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
 
-use ferrowall_model::{Config, Revision};
+use ferrowall_model::fields::SystemFiles;
+use ferrowall_model::{
+    Backend, Config, Context, Error, InstalledModels, Model, ModelDefinition, Revision,
+};
+
+const MODELS: &str = "/usr/local/opnsense/mvc/app/models";
+
+/// configd through `configctl`, which OPNsense ships.
+#[derive(Debug)]
+struct Configctl;
+
+impl Backend for Configctl {
+    fn configd_run(&self, action: &str) -> Result<String, Error> {
+        let output = Command::new("/usr/local/sbin/configctl")
+            .arg("--")
+            .args(action.split(' '))
+            .output()?;
+        if !output.status.success() {
+            return Err(Error::Model(format!("configctl {action} failed")));
+        }
+        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    }
+}
+
+fn save(path: &Path, model: Option<&str>) -> Result<PathBuf, Error> {
+    let mut config = Config::open(path)?;
+    if let Some(class) = model {
+        let definition = ModelDefinition::load(Path::new(MODELS), class)?;
+        let system = SystemFiles::installed();
+        let models = InstalledModels::new(MODELS);
+        let document = config.document.clone();
+        let ctx = Context {
+            document: &document,
+            system: &system,
+            backend: &Configctl,
+            models: &models,
+        };
+        let loaded = Model::load(&definition, &ctx)?;
+        loaded.serialize_to_config(&mut config.document, &ctx, false, false)?;
+    }
+    config.save(&Revision {
+        username: "root@127.0.0.1".into(),
+        uri: "/api/core/model/test".into(),
+        extra: Vec::new(),
+    })
+}
 
 fn main() -> ExitCode {
-    let mut args = std::env::args().skip(1);
-    let path = PathBuf::from(args.next().unwrap_or_else(|| "/conf/config.xml".into()));
-    let revision = Revision {
-        username: args.next().unwrap_or_else(|| "root@127.0.0.1".into()),
-        uri: args.next().unwrap_or_else(|| "/api/core/model/test".into()),
-        extra: Vec::new(),
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let model = match args.iter().position(|arg| arg == "--model") {
+        Some(at) if at + 1 < args.len() => {
+            let class = args.remove(at + 1);
+            args.remove(at);
+            Some(class)
+        }
+        _ => None,
     };
-    let saved = Config::open(&path).and_then(|mut config| config.save(&revision));
-    match saved {
+    let path = PathBuf::from(args.first().map_or("/conf/config.xml", String::as_str));
+    match save(&path, model.as_deref()) {
         Ok(backup) => {
             println!("{}", backup.display());
             ExitCode::SUCCESS

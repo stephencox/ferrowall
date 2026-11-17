@@ -6,7 +6,7 @@
 use serde_json::Value;
 
 use super::base_list_field::{as_choices, labels, natcasesort, Filters, Listed, NOT_IN_LIST};
-use super::{Context, FieldState, FieldType};
+use super::{Context, FieldState, FieldType, Scope};
 use crate::validation::Validator;
 use crate::{php, Element, Error, OptionData};
 
@@ -69,7 +69,7 @@ impl FieldType for AuthenticationServerField {
         &mut self,
         _state: &mut FieldState,
         ctx: &Context,
-        _siblings: &[(String, String)],
+        _scope: Scope,
     ) -> Result<(), Error> {
         let setting = |settings: &[(String, String)], name: &str| {
             settings

@@ -26,6 +26,7 @@ mod json_field;
 mod json_key_value_store_field;
 mod legacy_link_field;
 mod mac_address_field;
+mod model_relation_field;
 mod network_alias_field;
 mod network_field;
 mod numeric_field;
@@ -48,7 +49,7 @@ use serde_json::Value;
 pub use base_field::{Case, Field, FieldState};
 
 use crate::validation::Validator;
-use crate::{Backend, Document, Error, OptionData};
+use crate::{Backend, Document, Error, ModelSource, OptionData};
 
 /// What a field may read besides itself while it is loaded, shown or validated.
 #[derive(Debug, Clone, Copy)]
@@ -57,6 +58,16 @@ pub struct Context<'a> {
     pub document: &'a Document,
     pub system: &'a SystemFiles,
     pub backend: &'a dyn Backend,
+    /// Other models, for `ModelRelationField`.
+    pub models: &'a dyn ModelSource,
+}
+
+/// Where a field is being loaded: the model's class, and the other fields of the same
+/// container by tag, with their values.
+#[derive(Debug, Clone, Copy)]
+pub struct Scope<'a> {
+    pub model: &'a str,
+    pub siblings: &'a [(String, String)],
 }
 
 /// The system files some field types read their options from. Each is read once.
@@ -175,15 +186,20 @@ pub trait FieldType: Debug + Send + Sync {
         Vec::new()
     }
 
-    /// `actionPostLoadingEvent()`, once the stored values are in. `siblings` are the other
-    /// fields of the same container, by tag, with their values.
+    /// `actionPostLoadingEvent()`, once the stored values are in.
     fn post_load(
         &mut self,
         _state: &mut FieldState,
         _ctx: &Context,
-        _siblings: &[(String, String)],
+        _scope: Scope,
     ) -> Result<(), Error> {
         Ok(())
+    }
+
+    /// Options taken from the model being loaded itself (`ModelRelationField` pointing at
+    /// its own model), given that model's `getNodeContent()`. `true` when this field has any.
+    fn relate_to_own_model(&mut self, _content: &Value) -> bool {
+        false
     }
 
     /// `applyDefault()`. `siblings` are this field's values in the other items of its
@@ -205,12 +221,12 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         hostname_field::HostnameField, integer_field::IntegerField,
         interface_field::InterfaceField, ip_port_field::IPPortField, json_field::JsonField,
         json_key_value_store_field::JsonKeyValueStoreField, legacy_link_field::LegacyLinkField,
-        mac_address_field::MacAddressField, network_alias_field::NetworkAliasField,
-        network_field::NetworkField, numeric_field::NumericField, option_field::OptionField,
-        port_field::PortField, protocol_field::ProtocolField, strict_text_field::StrictTextField,
-        text_field::TextField, unique_id_field::UniqueIdField,
-        update_only_text_field::UpdateOnlyTextField, url_field::UrlField,
-        virtual_ip_field::VirtualIPField,
+        mac_address_field::MacAddressField, model_relation_field::ModelRelationField,
+        network_alias_field::NetworkAliasField, network_field::NetworkField,
+        numeric_field::NumericField, option_field::OptionField, port_field::PortField,
+        protocol_field::ProtocolField, strict_text_field::StrictTextField, text_field::TextField,
+        unique_id_field::UniqueIdField, update_only_text_field::UpdateOnlyTextField,
+        url_field::UrlField, virtual_ip_field::VirtualIPField,
     };
     let short = class.strip_prefix(r"OPNsense\Base\FieldTypes\")?;
     let kind: Box<dyn FieldType> = match short {
@@ -229,6 +245,7 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         "InterfaceField" => Box::new(InterfaceField::default()),
         "IPPortField" => Box::new(IPPortField::default()),
         "MacAddressField" => Box::new(MacAddressField::default()),
+        "ModelRelationField" => Box::new(ModelRelationField::default()),
         "NetworkAliasField" => Box::new(NetworkAliasField::default()),
         "NetworkField" => Box::new(NetworkField::default()),
         "OptionField" => Box::new(OptionField::default()),

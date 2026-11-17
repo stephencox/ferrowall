@@ -2,7 +2,7 @@
 //! (`Source`, a dotted path such as `ipsec.enable`). It can't be set, and its own copy in the
 //! model's section is always written empty.
 
-use super::{setter_text, Context, FieldState, FieldType};
+use super::{setter_text, Context, FieldState, FieldType, Scope};
 use crate::{Element, Error, OptionData};
 
 #[derive(Debug, Clone, Default)]
@@ -33,7 +33,7 @@ impl FieldType for LegacyLinkField {
         &mut self,
         _state: &mut FieldState,
         ctx: &Context,
-        _siblings: &[(String, String)],
+        _scope: Scope,
     ) -> Result<(), Error> {
         if self.source.is_empty() {
             return Ok(());

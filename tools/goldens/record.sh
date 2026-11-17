@@ -20,6 +20,28 @@ to_guest() {
 
 from_guest() {
   sshpass -e scp $SSH_OPTS -P $PORT "root@127.0.0.1:$1" "$2" >/dev/null
+  no_keys "$2"
+}
+
+# The VM's config holds the lab's private keys; nothing recorded may. A file that holds one
+# (as PEM, or base64 as config.xml stores it) is deleted and recording stops.
+no_keys() {
+  if grep -qE 'PRIVATE KEY|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVk|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBPUEVOU1NIIFBSSVZBVEUgS0VZ|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVk' "$1"; then
+    rm -f "$1"
+    echo "$1 held a private key; deleted" >&2
+    exit 1
+  fi
+}
+
+# The model recorders run against testdata/xml/lab.in.xml, the lab config with its keys
+# redacted, which is also what the tests load. Put first in a guest session, this installs
+# it and puts the VM's own config back when the session ends.
+LAB_CONFIG='cp /conf/config.xml /tmp/golden-saved.xml
+trap "cp /tmp/golden-saved.xml /conf/config.xml" EXIT
+cp /tmp/golden-lab.xml /conf/config.xml'
+
+lab_to_guest() {
+  to_guest "$TESTDATA/xml/lab.in.xml" /tmp/golden-lab.xml
 }
 
 # Each input becomes /conf/config.xml and is printed back by Config::__toString(), the way
@@ -45,8 +67,10 @@ EOF
 record_fields() {
   to_guest "$ROOT/tools/goldens/fields.php" /tmp/golden-fields.php
   to_guest "$TESTDATA/goldens/fields.cases.json" /tmp/golden-cases.json
+  lab_to_guest
   count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/fields.cases.json")
   guest <<EOF
+$LAB_CONFIG
 cd /tmp && rm -f golden-out.json
 n=0
 while [ \$n -lt $count ]; do php golden-fields.php golden-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
@@ -57,13 +81,44 @@ EOF
   echo "goldens/fields.php.json"
 }
 
-# What configd answers for each action the field cases use, for the tests' Backend.
+# What configd answers for every action the field cases and the core models ask for, for
+# the tests' Backend.
 record_configd() {
-  for action in "configd actions json" "system list shells"; do
+  actions=$(python3 - "$TESTDATA/models" <<'PY'
+import pathlib, re, sys
+found = {"configd actions json", "system list shells"}
+for path in pathlib.Path(sys.argv[1]).rglob("*.xml"):
+    found.update(a.strip() for a in re.findall(r"<ConfigdPopulateAct>([^<]+)<", path.read_text()))
+print("\n".join(sorted(found)))
+PY
+)
+  echo "$actions" | while read -r action; do
     file=$(echo "$action" | tr ' ' '_').json
-    echo "configctl $action" | guest > "$TESTDATA/configd/$file"
+    echo "configctl -- $action" | guest > "$TESTDATA/configd/$file"
+    no_keys "$TESTDATA/configd/$file"
     echo "configd/$file"
   done
+}
+
+# Every core model through its own PHP class; see models.php.
+record_models() {
+  to_guest "$ROOT/tools/goldens/models.php" /tmp/golden-models.php
+  lab_to_guest
+  classes=$(cd "$TESTDATA/models" && grep -rl '<mount>' --include='*.xml' OPNsense | sort | sed 's/\.xml$//; s|/|\\|g')
+  echo "$classes" | guest_script_models > "$TESTDATA/goldens/models.php.json"
+  no_keys "$TESTDATA/goldens/models.php.json"
+  echo "goldens/models.php.json"
+}
+
+guest_script_models() {
+  {
+    echo "$LAB_CONFIG"
+    echo 'cd /tmp; echo "["; first=1'
+    while read -r class; do
+      echo "[ \$first = 1 ] || echo ','; first=0; php golden-models.php '$class'"
+    done
+    echo 'echo "]"'
+  } | guest
 }
 
 # strnatcasecmp() of each pair, as -1, 0 or 1.
@@ -82,5 +137,6 @@ case "${1:-}" in
   fields) record_fields ;;
   php) record_php ;;
   configd) record_configd ;;
-  *) echo "usage: $0 xml|fields|php|configd" >&2; exit 2 ;;
+  models) record_models ;;
+  *) echo "usage: $0 xml|fields|php|configd|models" >&2; exit 2 ;;
 esac

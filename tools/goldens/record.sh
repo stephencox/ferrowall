@@ -193,6 +193,20 @@ EOF
   echo "ferrowall-api goldens/acl.php.json"
 }
 
+# The menu API for crates/ferrowall-api; see menu.php.
+record_menu() {
+  api=$ROOT/crates/ferrowall-api/testdata/goldens
+  to_guest "$ROOT/tools/goldens/menu.php" /tmp/golden-menu.php
+  to_guest "$api/menu.cases.json" /tmp/golden-menu-cases.json
+  lab_to_guest
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp && php golden-menu.php golden-menu-cases.json > golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$api/menu.php.json"
+  echo "ferrowall-api goldens/menu.php.json"
+}
+
 # strnatcasecmp() of each pair, as -1, 0 or 1.
 record_php() {
   to_guest "$TESTDATA/goldens/strnatcasecmp.cases.json" /tmp/golden-pairs.json
@@ -214,5 +228,6 @@ case "${1:-}" in
   json) record_json ;;
   auth) record_auth ;;
   acl) record_acl ;;
-  *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth|acl" >&2; exit 2 ;;
+  menu) record_menu ;;
+  *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth|acl|menu" >&2; exit 2 ;;
 esac

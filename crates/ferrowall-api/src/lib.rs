@@ -9,6 +9,8 @@
 pub mod acl;
 pub mod auth;
 pub mod backend;
+pub mod core;
+pub mod menu;
 pub mod mvc;
 pub mod server;
 mod static_files;
@@ -40,6 +42,8 @@ pub struct AppState {
     pub app_dir: PathBuf,
     pub config_path: PathBuf,
     pub ui_dir: Option<PathBuf>,
+    /// `/usr/local/www`, the legacy pages, which the Firewall menu looks for.
+    pub www_dir: PathBuf,
     /// Whether ferrowall serves TLS, which sets the session cookie's `Secure`.
     pub tls: bool,
     pub configd: backend::Configd,
@@ -62,6 +66,7 @@ impl AppState {
             app_dir,
             config_path,
             ui_dir,
+            www_dir: PathBuf::from("/usr/local/www"),
             tls,
             configd,
             acl: Mutex::new((Instant::now(), acl)),

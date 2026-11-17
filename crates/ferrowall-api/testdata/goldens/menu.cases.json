@@ -1,0 +1,79 @@
+{
+ "users": [
+  {
+   "name": "m_two",
+   "priv": "page-firewall-alias-edit,page-diagnostics-backup-restore"
+  }
+ ],
+ "calls": [
+  {
+   "user": "root",
+   "action": "tree",
+   "query": {}
+  },
+  {
+   "user": "root",
+   "action": "tree",
+   "query": {
+    "uri": "/ui/firewall/alias"
+   }
+  },
+  {
+   "user": "root",
+   "action": "search",
+   "query": {}
+  },
+  {
+   "user": "root",
+   "action": "search",
+   "query": {
+    "q": "rule"
+   }
+  },
+  {
+   "user": "root",
+   "action": "search",
+   "query": {
+    "q": "0"
+   }
+  },
+  {
+   "user": "m_two",
+   "action": "tree",
+   "query": {}
+  },
+  {
+   "user": "m_two",
+   "action": "tree",
+   "query": {
+    "uri": "/ui/firewall/alias"
+   }
+  },
+  {
+   "user": "m_two",
+   "action": "search",
+   "query": {}
+  },
+  {
+   "user": "m_two",
+   "action": "search",
+   "query": {
+    "q": "rule"
+   }
+  },
+  {
+   "user": "m_two",
+   "action": "search",
+   "query": {
+    "q": "0"
+   }
+  },
+  {
+   "user": "root",
+   "action": "tree",
+   "query": {
+    "uri": "/interfaces.php?if=lan"
+   }
+  }
+ ]
+}

@@ -16,6 +16,15 @@ same. The differences are bugs in the reference: the firmware Updates tab starts
 its own check, and three API answers differ in type. This branch fixes them, and matches every
 page and call, before it replaces `main`.
 
+So far the model layer (`crates/ferrowall-model`) loads, validates and saves the 26 core models
+that use only base field types, each matching what its own PHP class does. The other 33 wait on
+their area's field types: Auth (Group, Priv, User), Core (Tunables), Diagnostics
+(PacketCapture), Dnsmasq, Firewall (Alias, DNat, Filter, Group), IDS, Interfaces (Bridge, Gif,
+Gre, Lagg, Neighbor, NetworkInterface, Settings, Vip, Vlan), IPsec (IPsec, Swanctl), Kea
+(KeaDhcpv4, KeaDhcpv6), OpenVPN, Radvd, Routing (GatewayGroups, Gateways), Trust (Ca, Cert),
+Unbound and Wireguard (Client, Server). `Auth\Priv` uses base types only, but lists the users of
+`Auth\User`.
+
 ## Building
 
 ```

@@ -1,0 +1,638 @@
+[
+ {
+  "name": "UniqueConstraint a duplicate in an array",
+  "items": "<categorys><category type=\"ArrayField\"><name type=\"TextField\"><Required>Y</Required><Mask>/[^,]+/</Mask><Constraints><check001><ValidationMessage>A category with this name already exists.</ValidationMessage><type>UniqueConstraint</type></check001></Constraints></name><auto type=\"BooleanField\"/></category></categorys>",
+  "config": "<categorys><category uuid=\"11111111-1111-4111-8111-111111111111\"><name>a</name><auto>0</auto></category><category uuid=\"22222222-2222-4222-8222-222222222222\"><name>b</name><auto>0</auto></category></categorys>",
+  "sets": [
+   {
+    "categorys": {
+     "category": {
+      "22222222-2222-4222-8222-222222222222": {
+       "name": "a"
+      }
+     }
+    }
+   }
+  ],
+  "validate": [
+   "categorys.category.22222222-2222-4222-8222-222222222222",
+   "category"
+  ]
+ },
+ {
+  "name": "UniqueConstraint addFields case insensitive",
+  "items": "<reservations><reservation type=\"ArrayField\"><subnet type=\"TextField\"/><hw_address type=\"TextField\"><Constraints><check001><ValidationMessage>Duplicate entry exists.</ValidationMessage><type>UniqueConstraint</type><caseInsensitive>Y</caseInsensitive><addFields><field1>subnet</field1></addFields></check001></Constraints></hw_address></reservation></reservations>",
+  "config": "<reservations><reservation uuid=\"11111111-1111-4111-8111-111111111111\"><subnet>s1</subnet><hw_address>AA:BB</hw_address></reservation><reservation uuid=\"22222222-2222-4222-8222-222222222222\"><subnet>s1</subnet><hw_address>cc:dd</hw_address></reservation><reservation uuid=\"33333333-3333-4333-8333-333333333333\"><subnet>s2</subnet><hw_address>aa:bb</hw_address></reservation></reservations>",
+  "sets": [
+   {
+    "reservations": {
+     "reservation": {
+      "22222222-2222-4222-8222-222222222222": {
+       "hw_address": "aa:bb"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "UniqueConstraint addFields case sensitive with N",
+  "items": "<reservations><reservation type=\"ArrayField\"><subnet type=\"TextField\"/><hw_address type=\"TextField\"><Constraints><check001><ValidationMessage>Duplicate entry exists.</ValidationMessage><type>UniqueConstraint</type><caseInsensitive>N</caseInsensitive><addFields><field1>subnet</field1></addFields></check001></Constraints></hw_address></reservation></reservations>",
+  "config": "<reservations><reservation uuid=\"11111111-1111-4111-8111-111111111111\"><subnet>s1</subnet><hw_address>AA:BB</hw_address></reservation><reservation uuid=\"22222222-2222-4222-8222-222222222222\"><subnet>s1</subnet><hw_address>cc:dd</hw_address></reservation><reservation uuid=\"33333333-3333-4333-8333-333333333333\"><subnet>s2</subnet><hw_address>aa:bb</hw_address></reservation></reservations>",
+  "sets": [
+   {
+    "reservations": {
+     "reservation": {
+      "22222222-2222-4222-8222-222222222222": {
+       "hw_address": "aa:bb"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "UniqueConstraint addFields case sensitive by default",
+  "items": "<reservations><reservation type=\"ArrayField\"><subnet type=\"TextField\"/><hw_address type=\"TextField\"><Constraints><check001><ValidationMessage>Duplicate entry exists.</ValidationMessage><type>UniqueConstraint</type><addFields><field1>subnet</field1></addFields></check001></Constraints></hw_address></reservation></reservations>",
+  "config": "<reservations><reservation uuid=\"11111111-1111-4111-8111-111111111111\"><subnet>s1</subnet><hw_address>AA:BB</hw_address></reservation><reservation uuid=\"22222222-2222-4222-8222-222222222222\"><subnet>s1</subnet><hw_address>cc:dd</hw_address></reservation><reservation uuid=\"33333333-3333-4333-8333-333333333333\"><subnet>s2</subnet><hw_address>aa:bb</hw_address></reservation></reservations>",
+  "sets": [
+   {
+    "reservations": {
+     "reservation": {
+      "22222222-2222-4222-8222-222222222222": {
+       "hw_address": "aa:bb"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "UniqueConstraint empty values are skipped",
+  "items": "<entrys><entry type=\"ArrayField\"><name type=\"TextField\"><Constraints><check001><ValidationMessage>Taken.</ValidationMessage><type>UniqueConstraint</type></check001></Constraints></name></entry></entrys>",
+  "config": "<entrys><entry uuid=\"11111111-1111-4111-8111-111111111111\"><name></name></entry><entry uuid=\"22222222-2222-4222-8222-222222222222\"><name>0</name></entry><entry uuid=\"33333333-3333-4333-8333-333333333333\"><name>x</name></entry></entrys>",
+  "sets": [
+   {
+    "entrys": {
+     "entry": {
+      "33333333-3333-4333-8333-333333333333": {
+       "name": "0"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "UniqueConstraint required empty values",
+  "items": "<entrys><entry type=\"ArrayField\"><name type=\"TextField\"><Required>Y</Required><Constraints><check001><ValidationMessage>Taken.</ValidationMessage><type>UniqueConstraint</type></check001></Constraints></name></entry></entrys>",
+  "config": "<entrys><entry uuid=\"11111111-1111-4111-8111-111111111111\"><name></name></entry><entry uuid=\"22222222-2222-4222-8222-222222222222\"><name></name></entry><entry uuid=\"33333333-3333-4333-8333-333333333333\"><name>x</name></entry></entrys>",
+  "sets": [
+   {
+    "entrys": {
+     "entry": {
+      "33333333-3333-4333-8333-333333333333": {
+       "name": ""
+      }
+     }
+    }
+   }
+  ],
+  "validate": [
+   null,
+   "golden."
+  ]
+ },
+ {
+  "name": "UniqueConstraint outside an array",
+  "items": "<name type=\"TextField\"><Constraints><check001><ValidationMessage>Taken.</ValidationMessage><type>UniqueConstraint</type></check001></Constraints></name><other type=\"TextField\"/>",
+  "config": "<name>a</name><other>a</other>",
+  "sets": [
+   {
+    "name": "b"
+   },
+   {
+    "name": "a"
+   },
+   {
+    "other": "b"
+   }
+  ]
+ },
+ {
+  "name": "UniqueConstraint deeper than an item",
+  "items": "<entrys><entry type=\"ArrayField\"><opts><name type=\"TextField\"><Constraints><check001><ValidationMessage>Taken.</ValidationMessage><type>UniqueConstraint</type></check001></Constraints></name></opts></entry></entrys>",
+  "config": "<entrys><entry uuid=\"11111111-1111-4111-8111-111111111111\"><opts><name>a</name></opts></entry><entry uuid=\"22222222-2222-4222-8222-222222222222\"><opts><name>a</name></opts></entry></entrys>",
+  "sets": []
+ },
+ {
+  "name": "UniqueConstraint without a message",
+  "items": "<entrys><entry type=\"ArrayField\"><name type=\"TextField\"><Constraints><check001><type>UniqueConstraint</type></check001></Constraints></name></entry></entrys>",
+  "config": "<entrys><entry uuid=\"11111111-1111-4111-8111-111111111111\"><name>a</name></entry><entry uuid=\"22222222-2222-4222-8222-222222222222\"><name>b</name></entry></entrys>",
+  "sets": [
+   {
+    "entrys": {
+     "entry": {
+      "22222222-2222-4222-8222-222222222222": {
+       "name": "a"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "UniqueConstraint reads fields as strings",
+  "items": "<entrys><entry type=\"ArrayField\"><name type=\"TextField\"><Constraints><check001><ValidationMessage>Taken.</ValidationMessage><type>UniqueConstraint</type><addFields><field1>secret</field1></addFields></check001></Constraints></name><secret type=\"UpdateOnlyTextField\"/></entry></entrys>",
+  "config": "<entrys><entry uuid=\"11111111-1111-4111-8111-111111111111\"><name>a</name><secret>s1</secret></entry><entry uuid=\"22222222-2222-4222-8222-222222222222\"><name>a</name><secret>s2</secret></entry></entrys>",
+  "sets": []
+ },
+ {
+  "name": "ComparedToFieldConstraint in the unnamed form of Gateways is ignored",
+  "items": "<latencylow type=\"IntegerField\"><MinimumValue>1</MinimumValue><Constraints><ValidationMessage>The low latency threshold needs to be lower than the high latency threshold.</ValidationMessage><type>ComparedToFieldConstraint</type><field>latencyhigh</field><operator>lt</operator></Constraints></latencylow><latencyhigh type=\"IntegerField\"><MinimumValue>1</MinimumValue><Constraints><ValidationMessage>The high latency threshold needs to be higher than the low latency threshold.</ValidationMessage><type>ComparedToFieldConstraint</type><field>latencylow</field><operator>gt</operator></Constraints></latencyhigh>",
+  "config": "<latencylow>200</latencylow><latencyhigh>500</latencyhigh>",
+  "sets": [
+   {
+    "latencylow": "500",
+    "latencyhigh": "100"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"5\" y=\"5\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "5",
+    "y": "5"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"4\" y=\"5\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "4",
+    "y": "5"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"6\" y=\"5\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "6",
+    "y": "5"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\" 5\" y=\"5abc\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": " 5",
+    "y": "5abc"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"abc\" y=\"1e1\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "abc",
+    "y": "1e1"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"abc\" y=\"def\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "abc",
+    "y": "def"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"\\n5\" y=\".5\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "\n5",
+    "y": ".5"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"0x1A\" y=\"1\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "0x1A",
+    "y": "1"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"1.5\" y=\"1.50\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "1.5",
+    "y": "1.50"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"5\" y=\"\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "5",
+    "y": ""
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"\" y=\"5\"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "",
+    "y": "5"
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint x=\"1e3\" y=\" 999 \"",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>x lt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lt</operator></check001><check002><ValidationMessage>x lte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>lte</operator></check002><check003><ValidationMessage>x gt y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gt</operator></check003><check004><ValidationMessage>x gte y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>gte</operator></check004><check005><ValidationMessage>x eq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>eq</operator></check005><check006><ValidationMessage>x neq y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>neq</operator></check006><check007><ValidationMessage>x bogus y fails.</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>bogus</operator></check007></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "1e3",
+    "y": " 999 "
+   }
+  ]
+ },
+ {
+  "name": "ComparedToFieldConstraint with a missing field or operator",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>nope</ValidationMessage><type>ComparedToFieldConstraint</type><field>nope</field><operator>lt</operator></check001><check002><ValidationMessage>no operator</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field></check002><check003><ValidationMessage>no field</ValidationMessage><type>ComparedToFieldConstraint</type><operator>lt</operator></check003><check004><ValidationMessage>operator 0</ValidationMessage><type>ComparedToFieldConstraint</type><field>y</field><operator>0</operator></check004></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>0</x><y>0</y>",
+  "sets": [
+   {
+    "x": "9",
+    "y": "1"
+   }
+  ]
+ },
+ {
+  "name": "DependConstraint is checked when its own field changes",
+  "items": "<disableroutes type=\"BooleanField\"><Required>Y</Required><Constraints><check001><ValidationMessage>You have to enable Disable Routes option.</ValidationMessage><type>DependConstraint</type><addFields><field1>gateway</field1></addFields></check001></Constraints></disableroutes><gateway type=\"TextField\"/>",
+  "config": "<disableroutes>1</disableroutes><gateway>10.0.0.1</gateway>",
+  "sets": [
+   {
+    "disableroutes": "0"
+   }
+  ]
+ },
+ {
+  "name": "DependConstraint is not checked when only the other field changes",
+  "items": "<disableroutes type=\"BooleanField\"><Required>Y</Required><Constraints><check001><ValidationMessage>You have to enable Disable Routes option.</ValidationMessage><type>DependConstraint</type><addFields><field1>gateway</field1></addFields></check001></Constraints></disableroutes><gateway type=\"TextField\"/>",
+  "config": "<disableroutes>0</disableroutes><gateway></gateway>",
+  "sets": [
+   {
+    "gateway": "10.0.0.1"
+   }
+  ]
+ },
+ {
+  "name": "DependConstraint without a message",
+  "items": "<a type=\"TextField\"><Constraints><check001><type>DependConstraint</type><addFields><field1>b</field1><field2>nope</field2><field3>b</field3></addFields></check001></Constraints></a><b type=\"TextField\"/>",
+  "config": "<a>1</a><b>1</b>",
+  "sets": [
+   {
+    "a": "0"
+   }
+  ]
+ },
+ {
+  "name": "SetConstraint match_data=\"\"",
+  "items": "<match_code type=\"TextField\"/><match_data type=\"TextField\"><Constraints><check001><ValidationMessage>Match code and match data must either both be set or left empty.</ValidationMessage><type>SetConstraint</type><addFields><field1>match_code</field1></addFields></check001></Constraints></match_data>",
+  "config": "<match_code>x</match_code><match_data>y</match_data>",
+  "sets": [
+   {
+    "match_data": ""
+   }
+  ]
+ },
+ {
+  "name": "SetConstraint match_data=\"0\"",
+  "items": "<match_code type=\"TextField\"/><match_data type=\"TextField\"><Constraints><check001><ValidationMessage>Match code and match data must either both be set or left empty.</ValidationMessage><type>SetConstraint</type><addFields><field1>match_code</field1></addFields></check001></Constraints></match_data>",
+  "config": "<match_code>x</match_code><match_data>y</match_data>",
+  "sets": [
+   {
+    "match_data": "0"
+   }
+  ]
+ },
+ {
+  "name": "SetIfConstraint on the field that is cleared",
+  "items": "<type type=\"OptionField\"><OptionValues><host>Host(s)</host><dynipv6host>Dynamic IPv6 Host</dynipv6host></OptionValues></type><interface type=\"TextField\"><Constraints><check001><ValidationMessage>IPv6 Dynamic Host require an interface to track.</ValidationMessage><type>SetIfConstraint</type><field>type</field><check>dynipv6host</check></check001></Constraints></interface>",
+  "config": "<type>dynipv6host</type><interface>lan</interface>",
+  "sets": [
+   {
+    "interface": ""
+   }
+  ]
+ },
+ {
+  "name": "SetIfConstraint is not checked when only the compared field changes",
+  "items": "<type type=\"OptionField\"><OptionValues><host>Host(s)</host><dynipv6host>Dynamic IPv6 Host</dynipv6host></OptionValues></type><interface type=\"TextField\"><Constraints><check001><ValidationMessage>IPv6 Dynamic Host require an interface to track.</ValidationMessage><type>SetIfConstraint</type><field>type</field><check>dynipv6host</check></check001></Constraints></interface>",
+  "config": "<type>host</type><interface></interface>",
+  "sets": [
+   {
+    "type": "dynipv6host"
+   }
+  ]
+ },
+ {
+  "name": "SetIfConstraint without check, referenced from the other field",
+  "items": "<destination_net type=\"TextField\"><Constraints><check001><ValidationMessage>A value is required when not using a track interface.</ValidationMessage><type>SetIfConstraint</type><field>trackif</field></check001></Constraints></destination_net><trackif type=\"TextField\"><Constraints><check001><reference>destination_net.check001</reference></check001></Constraints></trackif>",
+  "config": "<destination_net>1.2.3.4</destination_net><trackif>lan</trackif>",
+  "sets": [
+   {
+    "destination_net": "",
+    "trackif": ""
+   }
+  ],
+  "validate": [
+   null,
+   "rule."
+  ]
+ },
+ {
+  "name": "SetIfConstraint httpdPassword=\"\"",
+  "items": "<httpdEnabled type=\"BooleanField\"/><httpdPassword type=\"TextField\"><Constraints><check001><ValidationMessage>A value is required.</ValidationMessage><type>SetIfConstraint</type><field>httpdEnabled</field><check>1</check></check001></Constraints></httpdPassword>",
+  "config": "<httpdEnabled>1</httpdEnabled><httpdPassword>x</httpdPassword>",
+  "sets": [
+   {
+    "httpdPassword": ""
+   }
+  ]
+ },
+ {
+  "name": "SetIfConstraint httpdPassword=\"0\"",
+  "items": "<httpdEnabled type=\"BooleanField\"/><httpdPassword type=\"TextField\"><Constraints><check001><ValidationMessage>A value is required.</ValidationMessage><type>SetIfConstraint</type><field>httpdEnabled</field><check>1</check></check001></Constraints></httpdPassword>",
+  "config": "<httpdEnabled>1</httpdEnabled><httpdPassword>x</httpdPassword>",
+  "sets": [
+   {
+    "httpdPassword": "0"
+   }
+  ]
+ },
+ {
+  "name": "SetIfConstraint httpdPassword=\"secret\"",
+  "items": "<httpdEnabled type=\"BooleanField\"/><httpdPassword type=\"TextField\"><Constraints><check001><ValidationMessage>A value is required.</ValidationMessage><type>SetIfConstraint</type><field>httpdEnabled</field><check>1</check></check001></Constraints></httpdPassword>",
+  "config": "<httpdEnabled>1</httpdEnabled><httpdPassword>x</httpdPassword>",
+  "sets": [
+   {
+    "httpdPassword": "secret"
+   }
+  ]
+ },
+ {
+  "name": "SingleSelectConstraint both selected",
+  "items": "<codel_enable type=\"BooleanField\"><Required>Y</Required><Constraints><check001><ValidationMessage>CoDel and PIE can not be combined.</ValidationMessage><type>SingleSelectConstraint</type><addFields><pie_enable>pie_enable</pie_enable></addFields></check001></Constraints></codel_enable><pie_enable type=\"BooleanField\"><Required>Y</Required></pie_enable>",
+  "config": "<codel_enable>0</codel_enable><pie_enable>0</pie_enable>",
+  "sets": [
+   {
+    "codel_enable": "1",
+    "pie_enable": "1"
+   }
+  ]
+ },
+ {
+  "name": "SingleSelectConstraint one selected",
+  "items": "<codel_enable type=\"BooleanField\"><Required>Y</Required><Constraints><check001><ValidationMessage>CoDel and PIE can not be combined.</ValidationMessage><type>SingleSelectConstraint</type><addFields><pie_enable>pie_enable</pie_enable></addFields></check001></Constraints></codel_enable><pie_enable type=\"BooleanField\"><Required>Y</Required></pie_enable>",
+  "config": "<codel_enable>0</codel_enable><pie_enable>1</pie_enable>",
+  "sets": [
+   {
+    "codel_enable": "1",
+    "pie_enable": "0"
+   }
+  ]
+ },
+ {
+  "name": "SingleSelectConstraint none selected with isRequired Y",
+  "items": "<codel_enable type=\"BooleanField\"><Required>Y</Required><Constraints><check001><ValidationMessage>CoDel and PIE can not be combined.</ValidationMessage><type>SingleSelectConstraint</type><isRequired>Y</isRequired><addFields><pie_enable>pie_enable</pie_enable></addFields></check001></Constraints></codel_enable><pie_enable type=\"BooleanField\"><Required>Y</Required></pie_enable>",
+  "config": "<codel_enable>1</codel_enable><pie_enable>0</pie_enable>",
+  "sets": [
+   {
+    "codel_enable": "0"
+   }
+  ]
+ },
+ {
+  "name": "SingleSelectConstraint none selected with isRequired N",
+  "items": "<codel_enable type=\"BooleanField\"><Required>Y</Required><Constraints><check001><ValidationMessage>CoDel and PIE can not be combined.</ValidationMessage><type>SingleSelectConstraint</type><isRequired>N</isRequired><addFields><pie_enable>pie_enable</pie_enable></addFields></check001></Constraints></codel_enable><pie_enable type=\"BooleanField\"><Required>Y</Required></pie_enable>",
+  "config": "<codel_enable>1</codel_enable><pie_enable>0</pie_enable>",
+  "sets": [
+   {
+    "codel_enable": "0"
+   }
+  ]
+ },
+ {
+  "name": "SingleSelectConstraint none selected",
+  "items": "<codel_enable type=\"BooleanField\"><Required>Y</Required><Constraints><check001><ValidationMessage>CoDel and PIE can not be combined.</ValidationMessage><type>SingleSelectConstraint</type><addFields><pie_enable>pie_enable</pie_enable></addFields></check001></Constraints></codel_enable><pie_enable type=\"BooleanField\"><Required>Y</Required></pie_enable>",
+  "config": "<codel_enable>1</codel_enable><pie_enable>0</pie_enable>",
+  "sets": [
+   {
+    "codel_enable": "0"
+   }
+  ]
+ },
+ {
+  "name": "AllOrNoneConstraint some set",
+  "items": "<a type=\"TextField\"><Constraints><check001><ValidationMessage>All or none.</ValidationMessage><type>AllOrNoneConstraint</type><addFields><field1>b</field1><field2>c</field2><field3>missing</field3></addFields></check001></Constraints></a><b type=\"TextField\"/><c type=\"TextField\"/>",
+  "config": "<a>x</a><b>x</b><c>x</c>",
+  "sets": [
+   {
+    "a": "y",
+    "b": ""
+   }
+  ]
+ },
+ {
+  "name": "AllOrNoneConstraint none set",
+  "items": "<a type=\"TextField\"><Constraints><check001><ValidationMessage>All or none.</ValidationMessage><type>AllOrNoneConstraint</type><addFields><field1>b</field1><field2>c</field2><field3>missing</field3></addFields></check001></Constraints></a><b type=\"TextField\"/><c type=\"TextField\"/>",
+  "config": "<a>x</a><b></b><c></c>",
+  "sets": [
+   {
+    "a": "0"
+   }
+  ]
+ },
+ {
+  "name": "AllOrNoneConstraint only the other field changes",
+  "items": "<a type=\"TextField\"><Constraints><check001><ValidationMessage>All or none.</ValidationMessage><type>AllOrNoneConstraint</type><addFields><field1>b</field1><field2>c</field2><field3>missing</field3></addFields></check001></Constraints></a><b type=\"TextField\"/><c type=\"TextField\"/>",
+  "config": "<a>x</a><b>x</b><c>x</c>",
+  "sets": [
+   {
+    "b": ""
+   }
+  ]
+ },
+ {
+  "name": "Reference written straight under Constraints is ignored",
+  "items": "<preSharedKeys><preSharedKey type=\"ArrayField\"><ident type=\"TextField\"><Required>Y</Required><Constraints><check001><ValidationMessage>Another entry with the same identifier already exists.</ValidationMessage><type>UniqueConstraint</type><addFields><field1>remote_ident</field1></addFields></check001></Constraints></ident><remote_ident type=\"TextField\"><Constraints><reference>ident.check001</reference></Constraints></remote_ident></preSharedKey></preSharedKeys>",
+  "config": "<preSharedKeys><preSharedKey uuid=\"11111111-1111-4111-8111-111111111111\"><ident>a</ident><remote_ident>r1</remote_ident></preSharedKey><preSharedKey uuid=\"22222222-2222-4222-8222-222222222222\"><ident>a</ident><remote_ident>r2</remote_ident></preSharedKey></preSharedKeys>",
+  "sets": [
+   {
+    "preSharedKeys": {
+     "preSharedKey": {
+      "22222222-2222-4222-8222-222222222222": {
+       "remote_ident": "r1"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "Reference forms",
+  "items": "<a type=\"TextField\"><Constraints><check001><ValidationMessage>a depends on b.</ValidationMessage><type>DependConstraint</type><addFields><field1>b</field1></addFields></check001><check002><reference>b.check001</reference></check002></Constraints></a><b type=\"TextField\"><Constraints><check001><reference>a.check001</reference></check001><check002><reference>a.check001</reference><type>DependConstraint</type></check002><check003><reference>nope.check001</reference></check003><check004><reference>a.check001.x</reference></check004><check005><reference>a.nope</reference></check005><check006><reference>a.check002</reference></check006><check007><reference>0</reference><type>DependConstraint</type><addFields><f>a</f></addFields></check007><check008><ValidationMessage>unknown</ValidationMessage><type>NoSuchConstraint</type></check008><check009><ValidationMessage>abstract</ValidationMessage><type>BaseConstraint</type></check009><check010><ValidationMessage>lower case</ValidationMessage><type>dependconstraint</type><addFields><field1>a</field1></addFields></check010></Constraints></b>",
+  "config": "<a>x</a><b>x</b>",
+  "sets": [
+   {
+    "a": "",
+    "b": "y"
+   }
+  ]
+ },
+ {
+  "name": "Reference to a field that did not change",
+  "items": "<a type=\"TextField\"><Constraints><check001><ValidationMessage>a depends on b.</ValidationMessage><type>DependConstraint</type><addFields><field1>b</field1></addFields></check001><check002><reference>b.check001</reference></check002></Constraints></a><b type=\"TextField\"><Constraints><check001><reference>a.check001</reference></check001><check002><reference>a.check001</reference><type>DependConstraint</type></check002><check003><reference>nope.check001</reference></check003><check004><reference>a.check001.x</reference></check004><check005><reference>a.nope</reference></check005><check006><reference>a.check002</reference></check006><check007><reference>0</reference><type>DependConstraint</type><addFields><f>a</f></addFields></check007><check008><ValidationMessage>unknown</ValidationMessage><type>NoSuchConstraint</type></check008><check009><ValidationMessage>abstract</ValidationMessage><type>BaseConstraint</type></check009><check010><ValidationMessage>lower case</ValidationMessage><type>dependconstraint</type><addFields><field1>a</field1></addFields></check010></Constraints></b>",
+  "config": "<a></a><b>x</b>",
+  "sets": [
+   {
+    "b": "y"
+   }
+  ]
+ },
+ {
+  "name": "Reference type names in lower case before the class is loaded",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>lower</ValidationMessage><type>dependconstraint</type><addFields><field1>y</field1></addFields></check001></Constraints></x><y type=\"TextField\"/>",
+  "config": "<x>a</x><y>b</y>",
+  "sets": [
+   {
+    "x": ""
+   }
+  ]
+ },
+ {
+  "name": "Known difference: a lower case type after its class is loaded",
+  "items": "<x type=\"TextField\"><Constraints><check001><ValidationMessage>proper</ValidationMessage><type>DependConstraint</type><addFields><field1>y</field1></addFields></check001></Constraints></x><z type=\"TextField\"><Constraints><check001><ValidationMessage>lower</ValidationMessage><type>dependconstraint</type><addFields><field1>y</field1></addFields></check001></Constraints></z><y type=\"TextField\"/>",
+  "config": "<x>a</x><z>a</z><y>b</y>",
+  "sets": [
+   {
+    "x": "",
+    "z": ""
+   }
+  ]
+ },
+ {
+  "name": "Validators of each kind",
+  "items": "<text type=\"TextField\"><Mask>/^[a-z]+$/</Mask><ValidationMessage>Lower case only.</ValidationMessage></text><number type=\"IntegerField\"><MinimumValue>1</MinimumValue><MaximumValue>10</MaximumValue></number><numeric type=\"NumericField\"/><url type=\"UrlField\"/><option type=\"OptionField\"><OptionValues><a>A</a></OptionValues></option><required type=\"TextField\"><Required>Y</Required></required>",
+  "config": "<text>a</text><number>1</number><numeric>1</numeric><url>http://a</url><option>a</option><required>x</required>",
+  "sets": [
+   {
+    "text": "A1",
+    "number": "11",
+    "numeric": "x",
+    "url": "nope",
+    "option": "b",
+    "required": ""
+   }
+  ],
+  "validate": [
+   null,
+   "golden."
+  ]
+ },
+ {
+  "name": "Messages are grouped by the field they report on",
+  "items": "<a type=\"TextField\"><Constraints><check001><reference>c.check001</reference></check001></Constraints></a><b type=\"TextField\"><Mask>/^x$/</Mask></b><c type=\"TextField\"><Required>Y</Required><Mask>/^x$/</Mask><Constraints><check001><ValidationMessage>c depends on a.</ValidationMessage><type>DependConstraint</type><addFields><field1>a</field1></addFields></check001></Constraints></c>",
+  "config": "<a></a><b>x</b><c>x</c>",
+  "sets": [
+   {
+    "a": "1",
+    "b": "y",
+    "c": ""
+   }
+  ],
+  "validate": [
+   null,
+   ""
+  ]
+ },
+ {
+  "name": "Unchanged invalid stored values do not block a save",
+  "items": "<f type=\"TextField\"><Mask>/^ok/</Mask></f><g type=\"TextField\"/>",
+  "config": "<f>bad</f><g>old</g>",
+  "sets": [
+   {
+    "g": "new"
+   }
+  ]
+ },
+ {
+  "name": "Unchanged after being set back to the stored value",
+  "items": "<f type=\"TextField\"><Mask>/^ok/</Mask></f><g type=\"TextField\"/>",
+  "config": "<f>bad</f><g>old</g>",
+  "sets": [
+   {
+    "f": "worse"
+   },
+   {
+    "f": "bad"
+   }
+  ]
+ },
+ {
+  "name": "Unchanged duplicates show only in a full validation",
+  "items": "<categorys><category type=\"ArrayField\"><name type=\"TextField\"><Required>Y</Required><Mask>/[^,]+/</Mask><Constraints><check001><ValidationMessage>A category with this name already exists.</ValidationMessage><type>UniqueConstraint</type></check001></Constraints></name><auto type=\"BooleanField\"/></category></categorys>",
+  "config": "<categorys><category uuid=\"11111111-1111-4111-8111-111111111111\"><name>a</name><auto>0</auto></category><category uuid=\"22222222-2222-4222-8222-222222222222\"><name>a</name><auto>0</auto></category></categorys>",
+  "sets": [
+   {
+    "categorys": {
+     "category": {
+      "11111111-1111-4111-8111-111111111111": {
+       "auto": "1"
+      }
+     }
+    }
+   }
+  ],
+  "validate": [
+   "categorys.category.11111111-1111-4111-8111-111111111111",
+   "category"
+  ]
+ }
+]

@@ -11,6 +11,7 @@
 
 mod backend;
 mod config;
+mod constraints;
 mod definition;
 pub mod fields;
 mod model;

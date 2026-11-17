@@ -4,7 +4,8 @@
 use serde_json::{Map, Value};
 
 use super::{field_type, setter_text, Context, FieldType, Scope};
-use crate::validation::{self, Message, Validator};
+use crate::constraints::Constraint;
+use crate::validation::{self, Check, Message, Validator};
 use crate::{php, Element, Error, OptionData};
 
 /// A field's own state, the part its class's overrides read and change.
@@ -448,21 +449,44 @@ impl Field {
     }
 
     /// `BaseModel::performValidation()` over this field's flat nodes: changed ones only,
-    /// unless `full`.
+    /// unless `full`. A constraint reports on the field it is bound to, which a reference
+    /// makes a sibling.
     pub fn perform_validation(&self, ctx: &Context, full: bool) -> Vec<Message> {
-        let fields: Vec<(String, Vec<Validator>, String)> = self
-            .flat_nodes()
-            .into_iter()
-            .filter(|node| full || node.is_changed())
-            .map(|node| {
-                (
-                    node.state.reference.clone(),
-                    node.validators(ctx),
-                    node.value().to_string(),
-                )
-            })
-            .collect();
-        validation::run(&fields)
+        let mut checks = Vec::new();
+        self.collect_checks(None, None, ctx, full, &mut checks);
+        validation::run(checks)
+    }
+
+    /// The checks of every flat node under this field, which sits in `parent`, itself in
+    /// `grandparent`.
+    fn collect_checks<'a>(
+        &'a self,
+        parent: Option<&'a Field>,
+        grandparent: Option<&'a Field>,
+        ctx: &Context,
+        full: bool,
+        checks: &mut Vec<(&'a str, Check<'a>)>,
+    ) {
+        if !self.children.is_empty() {
+            for (_, child) in self.items() {
+                child.collect_checks(Some(self), parent, ctx, full, checks);
+            }
+            return;
+        }
+        if !full && !self.is_changed() {
+            return;
+        }
+        if let Some(parent) = parent {
+            for constraint in Constraint::of(self, parent, grandparent) {
+                checks.push((
+                    &constraint.node.state.reference,
+                    Check::Constraint(constraint),
+                ));
+            }
+        }
+        for validator in self.validators(ctx) {
+            checks.push((&self.state.reference, Check::Value(validator, self.value())));
+        }
     }
 }
 

@@ -81,6 +81,22 @@ EOF
   echo "goldens/fields.php.json"
 }
 
+# Each case validates a one-off model with OPNsense's own BaseModel; see validate.php.
+record_validate() {
+  to_guest "$ROOT/tools/goldens/validate.php" /tmp/golden-validate.php
+  to_guest "$TESTDATA/goldens/validate.cases.json" /tmp/golden-validate-cases.json
+  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/validate.cases.json")
+  guest <<EOF
+cd /tmp && rm -f golden-out.json golden-lines.json
+n=0
+while [ \$n -lt $count ]; do php golden-validate.php golden-validate-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+{ echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-out.json
+rm golden-lines.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/validate.php.json"
+  echo "goldens/validate.php.json"
+}
+
 # What configd answers for every action the field cases and the core models ask for, for
 # the tests' Backend.
 record_configd() {
@@ -138,5 +154,6 @@ case "${1:-}" in
   php) record_php ;;
   configd) record_configd ;;
   models) record_models ;;
-  *) echo "usage: $0 xml|fields|php|configd|models" >&2; exit 2 ;;
+  validate) record_validate ;;
+  *) echo "usage: $0 xml|fields|php|configd|models|validate" >&2; exit 2 ;;
 esac

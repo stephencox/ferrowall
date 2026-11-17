@@ -14,9 +14,13 @@ Everything here is input for the tests, or output recorded from OPNsense 26.7 by
   `/usr/local/opnsense/mvc/app/models/OPNsense` (59 files, same layout).
 - `goldens/fields.cases.json`: field cases, each a model `<items>` snippet, a stored
   section and a `setNodes()` input; `goldens/fields.php.json` is what PHP did with each.
+- `goldens/models.php.json`: what each core model's own PHP class did with the lab config.
+- `goldens/validate.cases.json`: validation cases, each a model `<items>` snippet, a stored
+  section and the `setNodes()` inputs applied in turn; `goldens/validate.php.json` is how PHP
+  validated each.
 - `goldens/strnatcasecmp.cases.json` and `.php.json`: string pairs and PHP's order for them.
 - `system/`: the VM's `/etc/protocols`, `/etc/services` and
   `/usr/local/opnsense/contrib/iana/tzdata-iso3166.tab`, which `ProtocolField`,
   `IPPortField` and `CountryField` read.
-- `configd/`: what configd printed on the throwaway VM for the actions the field cases use
-  (`record.sh configd`). The tests' backend answers from these files.
+- `configd/`: what configd printed on the throwaway VM for the actions the field cases and
+  core models use (`record.sh configd`). The tests' backend answers from these files.

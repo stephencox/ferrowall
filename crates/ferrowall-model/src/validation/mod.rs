@@ -1,5 +1,5 @@
-//! Field validation, as `OPNsense\Base\Validation` runs it: every validator of every field,
-//! in the order the fields and their validators were added, each appending its messages.
+//! Field validation, as `OPNsense\Base\Validation` runs it: every validator and constraint
+//! of every field, grouped by the field it reports on, each appending its messages.
 
 mod callback_validator;
 mod integer_validator;
@@ -9,6 +9,7 @@ mod presence_of;
 mod regex;
 mod url;
 
+use crate::constraints::{Constraint, Run};
 use crate::php::Pattern;
 
 /// One validation message, for the field at `field` (a model reference such as
@@ -76,13 +77,36 @@ impl Validator {
     }
 }
 
-/// `Validation::validate()`: runs each `(field, validators, value)` in order.
-pub fn run(fields: &[(String, Vec<Validator>, String)]) -> Vec<Message> {
+/// One check `performValidation()` adds: a validator on a field's value, or a constraint,
+/// which reads the fields it is bound to.
+#[derive(Debug)]
+pub(crate) enum Check<'a> {
+    Value(Validator, &'a str),
+    Constraint(Constraint<'a>),
+}
+
+/// `Validation::validate()`: the checks grouped by the field they report on, the fields in
+/// the order each first got a check, and each field's checks in the order they were added.
+pub(crate) fn run(checks: Vec<(&str, Check)>) -> Vec<Message> {
+    let mut fields: Vec<(&str, Vec<Check>)> = Vec::new();
+    for (field, check) in checks {
+        match fields.iter_mut().find(|(existing, _)| *existing == field) {
+            Some((_, list)) => list.push(check),
+            None => fields.push((field, vec![check])),
+        }
+    }
+    let mut constraints = Run::default();
     let mut out = Vec::new();
-    for (field, validators, value) in fields {
-        for validator in validators {
-            out.extend(validator.check(value).into_iter().map(|message| Message {
-                field: field.clone(),
+    for (field, checks) in fields {
+        for check in checks {
+            let messages = match check {
+                Check::Value(validator, value) => validator.check(value),
+                Check::Constraint(constraint) => {
+                    constraint.validate(&mut constraints).into_iter().collect()
+                }
+            };
+            out.extend(messages.into_iter().map(|message| Message {
+                field: field.to_string(),
                 message,
             }));
         }

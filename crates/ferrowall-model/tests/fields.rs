@@ -3,15 +3,17 @@
 //! same case runs through ferrowall and every recorded result must match.
 
 mod common;
+mod masking;
 
 use std::cmp::Ordering;
 
-use common::{canonical, golden, lab_with, masked, testdata, RecordedConfigd};
+use common::{golden, lab_with, testdata, RecordedConfigd};
 use ferrowall_model::fields::SystemFiles;
 use ferrowall_model::{
     strnatcasecmp, Backend, Context, Document, Element, Error, InstalledModels, Model,
     ModelDefinition,
 };
+use masking::{canonical, masked};
 use serde_json::{json, Value};
 
 /// The same flow as `fields.php`'s `record()`.

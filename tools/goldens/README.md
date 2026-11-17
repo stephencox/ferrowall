@@ -5,14 +5,16 @@ classes. `record.sh` produces it on the throwaway VM (`~/vm/opn-26.7/scratch.sh 
 port 10122), never on the reference VM: it replaces that VM's `/conf/config.xml` while it
 records.
 
-    sh tools/goldens/record.sh xml|fields|php|configd
+    sh tools/goldens/record.sh xml|fields|php|configd|models|validate
 
 | Case | Input | What PHP records |
 |------|-------|------------------|
 | `xml` | `testdata/xml/*.in.xml` | the file as `Config::__toString()` writes it |
 | `fields` | `testdata/goldens/fields.cases.json` | per case, a one-off model's `getNodes()`, changed fields, `performValidation()` and `toXML()` (`fields.php`) |
 | `php` | `testdata/goldens/strnatcasecmp.cases.json` | `strnatcasecmp()` of each pair |
-| `configd` | the actions in `record_configd()` | `configctl <action>`, into `testdata/configd/` |
+| `configd` | the actions in `record_configd()` | `configctl -- <action>`, into `testdata/configd/` |
+| `models` | every class in `testdata/models/` | per core model, `getNodes()`, `getNodeContent()`, `toXML()`, full validation and the section `serializeToConfig()` writes, unchanged and after adding an item (`models.php`) |
+| `validate` | `testdata/goldens/validate.cases.json` | per case, a one-off model's changed fields, `performValidation()` changed-only and full, and `validate()` (`validate.php`) |
 
 `fields.php` builds a one-off model class for each case, so OPNsense's own `BaseModel`
 creates, configures and loads every field. A case may also replace whole root sections
@@ -20,6 +22,10 @@ creates, configures and loads every field. A case may also replace whole root se
 changed in memory only. Each case runs in its own PHP process, because field classes cache
 their option lists in static properties. Generated
 uuids and `uniqid()` values are replaced by `<uuid>` and `<uniqid>`.
+
+`validate.php` works the same way, applying each of a case's `setNodes()` inputs in turn; its
+cases use fixed uuids, so nothing is replaced. `validate_cases.py` writes those cases, with
+the constraint definitions the core models use.
 
 Recorded on OPNsense 26.7 (PHP 8.5.8). ferrowall never runs these scripts; they exist so
 anyone can re-record the golden files and see where they came from.

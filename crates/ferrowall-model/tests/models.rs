@@ -2,10 +2,12 @@
 //! with the same config (`tools/goldens/models.php`, recorded in `models.php.json`).
 
 mod common;
+mod masking;
 
-use common::{canonical, golden, lab_with, masked, testdata, RecordedConfigd};
+use common::{golden, lab_with, testdata, RecordedConfigd};
 use ferrowall_model::fields::SystemFiles;
 use ferrowall_model::{Context, Document, InstalledModels, Model, ModelDefinition, Mount};
+use masking::{canonical, masked};
 use serde_json::{json, Map, Value};
 
 /// The section(s) the model's mount selects in `document`, formatted.
@@ -24,7 +26,7 @@ fn sections(document: &Document, mount: &Mount) -> Value {
 }
 
 fn canonical_element(element: &ferrowall_model::Element) -> String {
-    common::mask(
+    masking::mask(
         &Document {
             root: element.clone(),
         }
@@ -357,7 +359,7 @@ fn saved(model: &Model, mut document: Document) -> String {
         model.serialize_to_config(&mut document, ctx, false, true)
     });
     assert!(saved.unwrap());
-    common::mask(&document.to_xml())
+    masking::mask(&document.to_xml())
 }
 
 #[test]

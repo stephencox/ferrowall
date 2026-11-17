@@ -43,6 +43,41 @@ pub(crate) fn float_to_string(value: f64) -> String {
     }
 }
 
+/// `(float)` of a string: leading whitespace, then the longest number at the start (an
+/// optional sign, digits with an optional fraction, an optional exponent); 0 without one.
+pub(crate) fn floatval(text: &str) -> f64 {
+    let text = text.trim_start_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']);
+    let bytes = text.as_bytes();
+    let digits_from = |mut at: usize| {
+        while bytes.get(at).is_some_and(u8::is_ascii_digit) {
+            at += 1;
+        }
+        at
+    };
+    let mut end = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let whole_end = digits_from(end);
+    let mut has_digits = whole_end > end;
+    end = whole_end;
+    if bytes.get(end) == Some(&b'.') {
+        let fraction_end = digits_from(end + 1);
+        if fraction_end > end + 1 || has_digits {
+            has_digits |= fraction_end > end + 1;
+            end = fraction_end;
+        }
+    }
+    if !has_digits {
+        return 0.0;
+    }
+    if matches!(bytes.get(end), Some(b'e' | b'E')) {
+        let sign = usize::from(matches!(bytes.get(end + 1), Some(b'+' | b'-')));
+        let exponent_end = digits_from(end + 1 + sign);
+        if exponent_end > end + 1 + sign {
+            end = exponent_end;
+        }
+    }
+    text[..end].parse().unwrap_or(0.0)
+}
+
 /// `is_numeric()`: optional surrounding whitespace, a sign, digits with an optional
 /// fraction, and an optional exponent.
 pub(crate) fn is_numeric(text: &str) -> bool {

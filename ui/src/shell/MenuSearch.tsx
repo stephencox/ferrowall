@@ -1,0 +1,57 @@
+// The menu search in the header: every entry the user may open, by its place in the menu
+// (/api/core/menu/search, as the stock header's search box reads it).
+import Autocomplete from "@mui/material/Autocomplete";
+import TextField from "@mui/material/TextField";
+import { useState } from "react";
+import { browser, call } from "../api";
+import { decodeEntities } from "../html";
+import { useTranslations } from "../i18n";
+import { destination, navigate } from "../navigation";
+import type { Pages } from "../pages";
+import type { MenuSearchItem, ShellFacts } from "./types";
+
+export function MenuSearch({
+  shell,
+  pages,
+}: {
+  shell: ShellFacts;
+  pages: Pages;
+}) {
+  const t = useTranslations();
+  const [items, setItems] = useState<MenuSearchItem[] | null>(null);
+  const load = () => {
+    if (items !== null) return;
+    call<MenuSearchItem[]>("GET", "/api/core/menu/search?q=").then(
+      (found) =>
+        setItems(
+          found
+            .filter((item) => item.Url !== "")
+            .map((item) => ({
+              ...item,
+              Url: decodeEntities(item.Url),
+              breadcrumb: decodeEntities(item.breadcrumb),
+            })),
+        ),
+      () => setItems([]),
+    );
+  };
+  return (
+    <Autocomplete
+      size="small"
+      sx={{ width: { xs: 160, sm: 320 } }}
+      options={items ?? []}
+      loading={items === null}
+      onOpen={load}
+      getOptionLabel={(item) => item.breadcrumb}
+      getOptionKey={(item) => `${item.breadcrumb} ${item.Url}`}
+      onChange={(_, item) => {
+        if (!item) return;
+        const target = destination(item.Url, shell, pages);
+        if (target.kind === "page") navigate(target.path, target.tab);
+        else if (target.kind === "server") browser.assign(target.url);
+        else browser.open(target.url);
+      }}
+      renderInput={(params) => <TextField {...params} label={t("Search")} />}
+    />
+  );
+}

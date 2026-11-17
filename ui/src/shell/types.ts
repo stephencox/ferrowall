@@ -1,0 +1,25 @@
+/** `/ferrowall/shell`. */
+export interface ShellFacts {
+  user: string;
+  hostname: string;
+  language: string;
+  php_gui: { protocol: "http" | "https"; port: string };
+}
+
+/** An entry of `/api/core/menu/tree`, as `MenuController::menuToArray()` gives it. */
+export interface MenuEntry {
+  Id: string;
+  VisibleName: string;
+  Url: string;
+  CssClass: string;
+  Visibility: string;
+  Selected: boolean;
+  Children: MenuEntry[];
+  isVisible: boolean;
+}
+
+/** An entry of `/api/core/menu/search`: a menu entry with its place in the menu. */
+export interface MenuSearchItem extends MenuEntry {
+  breadcrumb: string;
+  depth: number;
+}

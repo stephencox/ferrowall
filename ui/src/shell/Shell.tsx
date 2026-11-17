@@ -1,0 +1,126 @@
+// The frame every page sits in, as views/layouts/default.volt draws it: the header with the
+// host, the menu search and the user, the menu, and the page with its title.
+import MenuIcon from "@mui/icons-material/Menu";
+import Alert from "@mui/material/Alert";
+import AppBar from "@mui/material/AppBar";
+import Box from "@mui/material/Box";
+import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
+import LinearProgress from "@mui/material/LinearProgress";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { Suspense, useEffect, useState, type LazyExoticComponent } from "react";
+import { call } from "../api";
+import { useTranslations } from "../i18n";
+import { phpGuiUrl, useLocation } from "../navigation";
+import { pageFor, pages as installed, type Page, type Pages } from "../pages";
+import { Breadcrumbs } from "./Breadcrumbs";
+import { Menu } from "./Menu";
+import { decodeMenu, selectedTrail } from "./menu";
+import { MenuSearch } from "./MenuSearch";
+import { PageBoundary } from "./PageBoundary";
+import { PhpGuiPage } from "./PhpGuiPage";
+import type { MenuEntry, ShellFacts } from "./types";
+
+const DRAWER = 280;
+
+export function Shell({ pages = installed }: { pages?: Pages }) {
+  const t = useTranslations();
+  const location = useLocation();
+  const [facts, setFacts] = useState<ShellFacts>();
+  const [menu, setMenu] = useState<MenuEntry[]>();
+  const [failed, setFailed] = useState<string>();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const wide = useMediaQuery(useTheme().breakpoints.up("md"), {
+    defaultMatches: true,
+    noSsr: true,
+  });
+  useEffect(() => {
+    const fail = (error: unknown) => setFailed(String(error));
+    call<ShellFacts>("GET", "/ferrowall/shell").then(setFacts, fail);
+    call<MenuEntry[]>("GET", "/api/core/menu/tree").then(
+      (tree) => setMenu(decodeMenu(tree)),
+      fail,
+    );
+  }, []);
+  const trail = menu ? selectedTrail(menu, location) : [];
+  const page = pageFor(location.pathname, pages);
+  const here = location.tab
+    ? `${location.path}#${location.tab}`
+    : location.path;
+  return (
+    <Box sx={{ display: "flex" }}>
+      <AppBar
+        position="fixed"
+        sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+      >
+        <Toolbar sx={{ gap: 2 }}>
+          {!wide && (
+            <IconButton
+              color="inherit"
+              edge="start"
+              aria-label={t("Menu")}
+              onClick={() => setDrawerOpen(true)}
+            >
+              <MenuIcon />
+            </IconButton>
+          )}
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }} noWrap>
+            {facts?.hostname}
+          </Typography>
+          {facts && <MenuSearch shell={facts} pages={pages} />}
+          <Typography noWrap>{facts?.user}</Typography>
+        </Toolbar>
+      </AppBar>
+      <Drawer
+        variant={wide ? "permanent" : "temporary"}
+        open={wide || drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        sx={{
+          width: DRAWER,
+          flexShrink: 0,
+          "& .MuiDrawer-paper": { width: DRAWER, boxSizing: "border-box" },
+        }}
+      >
+        <Toolbar />
+        {menu && facts && (
+          <Menu entries={menu} trail={trail} shell={facts} pages={pages} />
+        )}
+      </Drawer>
+      <Box component="main" sx={{ flexGrow: 1, p: 3, minWidth: 0 }}>
+        <Toolbar />
+        {failed && <Alert severity="error">{failed}</Alert>}
+        {!facts || !menu ? (
+          !failed && <LinearProgress />
+        ) : (
+          <>
+            <Breadcrumbs trail={trail} hostname={facts.hostname} />
+            <PageBoundary key={here}>
+              {page ? (
+                <PageView page={page} tab={location.tab} />
+              ) : (
+                <PhpGuiPage url={phpGuiUrl(here, facts)} />
+              )}
+            </PageBoundary>
+          </>
+        )}
+      </Box>
+    </Box>
+  );
+}
+
+function PageView({
+  page: View,
+  tab,
+}: {
+  page: LazyExoticComponent<Page>;
+  tab: string;
+}) {
+  return (
+    <Suspense fallback={<LinearProgress />}>
+      <View tab={tab} />
+    </Suspense>
+  );
+}

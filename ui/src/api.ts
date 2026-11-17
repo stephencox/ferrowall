@@ -17,6 +17,9 @@ export const browser = {
   assign(url: string) {
     window.location.assign(url);
   },
+  open(url: string) {
+    window.open(url, "_blank", "noopener");
+  },
 };
 
 /** The token the server put into the page, as the stock layout puts it into its JS. */

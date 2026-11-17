@@ -1,17 +1,7 @@
-// The menu tree as the API gives it, for showing: names decoded, and where the browser is.
-import { decodeEntities } from "../html";
+// The sidebar as /ferrowall/menu gives it: which entries are sections, and where the
+// browser is.
 import type { Location } from "../navigation";
 import type { MenuEntry } from "./types";
-
-/** The tree with its names and URLs as they read, the API having escaped them. */
-export function decodeMenu(entries: MenuEntry[]): MenuEntry[] {
-  return entries.map((entry) => ({
-    ...entry,
-    VisibleName: decodeEntities(entry.VisibleName),
-    Url: decodeEntities(entry.Url),
-    Children: decodeMenu(entry.Children),
-  }));
-}
 
 /**
  * Whether an entry is a section, as base_menu_system.volt draws the menu: a top-level entry

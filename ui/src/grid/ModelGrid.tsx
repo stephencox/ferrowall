@@ -93,6 +93,18 @@ export function ModelGrid({ grid, dialog, endpoints, title, apply }: Props) {
     return () => clearTimeout(timer);
   }, [typed]);
 
+  // Another page, order or search shows other rows; what was selected is no longer seen.
+  const [query, setQuery] = useState({ current, rowCount, sort, phrase });
+  if (
+    query.current !== current ||
+    query.rowCount !== rowCount ||
+    query.sort !== sort ||
+    query.phrase !== phrase
+  ) {
+    setQuery({ current, rowCount, sort, phrase });
+    setSelected(new Set());
+  }
+
   useEffect(() => {
     const order = sort ? { [sort.column]: sort.dir } : {};
     call<SearchResult>(

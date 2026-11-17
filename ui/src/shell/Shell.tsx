@@ -18,7 +18,7 @@ import { phpGuiUrl, useLocation } from "../navigation";
 import { pageFor, pages as installed, type Page, type Pages } from "../pages";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { Menu } from "./Menu";
-import { decodeMenu, selectedTrail } from "./menu";
+import { selectedTrail } from "./menu";
 import { MenuSearch } from "./MenuSearch";
 import { PageBoundary } from "./PageBoundary";
 import { PhpGuiPage } from "./PhpGuiPage";
@@ -40,10 +40,8 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
   useEffect(() => {
     const fail = (error: unknown) => setFailed(String(error));
     call<ShellFacts>("GET", "/ferrowall/shell").then(setFacts, fail);
-    call<MenuEntry[]>("GET", "/ferrowall/menu").then(
-      (tree) => setMenu(decodeMenu(tree)),
-      fail,
-    );
+    // /ferrowall/menu is not escaped (shell.rs), so its texts are used as they come.
+    call<MenuEntry[]>("GET", "/ferrowall/menu").then(setMenu, fail);
   }, []);
   const trail = menu ? selectedTrail(menu, location) : [];
   const page = pageFor(location.pathname, pages);
@@ -97,7 +95,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
         ) : (
           <>
             <Breadcrumbs trail={trail} hostname={facts.hostname} />
-            <PageBoundary key={here}>
+            <PageBoundary key={location.path}>
               {page ? (
                 <PageView page={page} tab={location.tab} />
               ) : (

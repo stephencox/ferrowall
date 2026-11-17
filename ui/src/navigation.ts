@@ -7,14 +7,16 @@ import type { ShellFacts } from "./shell/types";
 export type Destination =
   | { kind: "page"; path: string; tab: string }
   | { kind: "server"; url: string }
-  | { kind: "php"; url: string };
+  | { kind: "php"; url: string }
+  | { kind: "external"; url: string };
 
 /** Menu URLs ferrowall's server answers itself, outside the UI. */
 const SERVER_URLS = ["/index.php?logout"];
 
 /**
- * Where a menu URL opens: a page the UI has, in place; the sign-out, at the server; anything
- * else (a core page not ported yet, a plugin's page) in the PHP GUI on this host.
+ * Where a menu URL opens: a page the UI has, in place; the sign-out, at the server; another
+ * site (Help's, `IsExternal`), as it is; anything else (a core page not ported yet, a
+ * plugin's page) in the PHP GUI on this host.
  */
 export function destination(
   menuUrl: string,
@@ -22,6 +24,7 @@ export function destination(
   registry: Pages = pages,
 ): Destination {
   if (SERVER_URLS.includes(menuUrl)) return { kind: "server", url: menuUrl };
+  if (/^https?:\/\//i.test(menuUrl)) return { kind: "external", url: menuUrl };
   const at = menuUrl.indexOf("#");
   const path = at === -1 ? menuUrl : menuUrl.slice(0, at);
   const tab = at === -1 ? "" : menuUrl.slice(at + 1);

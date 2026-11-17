@@ -99,7 +99,13 @@ export function fromModel(data: unknown, form: FormDefinition): ModelData {
     if (isSelect(field)) {
       const { options, selected } = selectData(node);
       model.options[field.id] = options;
-      model.values[field.id] = selected;
+      // A single select with nothing selected shows its first option, and getFormData()
+      // posts that.
+      const first = options[0];
+      model.values[field.id] =
+        field.type === "dropdown" && selected.length === 0 && first
+          ? [first.value]
+          : selected;
     } else if (field.type === "checkbox") {
       // `node != 0`: "0", "" and nothing are unticked.
       model.values[field.id] = !["", "0"].includes(scalar(node));

@@ -215,6 +215,31 @@ describe("the grid", () => {
     await waitFor(() => expect(searches(sent).length).toBe(3));
   });
 
+  test("moving to another page drops the selection", async () => {
+    const page = JSON.parse(recording("cron_search_all").body) as Record<
+      string,
+      unknown
+    >;
+    serve({
+      [endpoints.search]: () =>
+        new Response(JSON.stringify({ ...page, rowCount: 50, total: 120 }), {
+          status: 200,
+        }),
+    });
+    show();
+    await screen.findByText("zeta");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
+    expect(
+      screen.getByRole("button", { name: "Delete selected" }),
+    ).toBeEnabled();
+    await userEvent.click(screen.getByRole("button", { name: /next page/i }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Delete selected" }),
+      ).toBeDisabled(),
+    );
+  });
+
   test("delete selected removes each selected row", async () => {
     const sent = serve({
       [endpoints.search]: () => recorded("cron_search_all"),

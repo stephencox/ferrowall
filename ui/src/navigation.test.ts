@@ -39,6 +39,11 @@ describe("destination", () => {
       kind: "server",
       url: "/index.php?logout",
     });
+    // An external link, such as Help's (IsExternal="Y"), opens as it is.
+    expect(destination("https://docs.opnsense.org/", shell, pages)).toEqual({
+      kind: "external",
+      url: "https://docs.opnsense.org/",
+    });
     // A core page not ported yet, and a plugin's page.
     for (const url of ["/ui/cron", "/ui/caddy/general#domains"]) {
       expect(destination(url, shell, pages)).toEqual({

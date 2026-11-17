@@ -49,6 +49,7 @@ export function MenuSearch({
         const target = destination(item.Url, shell, pages);
         if (target.kind === "page") navigate(target.path, target.tab);
         else if (target.kind === "server") browser.assign(target.url);
+        // A PHP GUI page or another site opens in a new tab, as the menu opens it.
         else browser.open(target.url);
       }}
       renderInput={(params) => <TextField {...params} label={t("Search")} />}

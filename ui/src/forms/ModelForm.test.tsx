@@ -187,6 +187,24 @@ describe("the settings form", () => {
     });
   });
 
+  test("an advanced section hides only its title, not its plain fields", async () => {
+    const sectioned: FormDefinition = {
+      ...form,
+      sections: [
+        { type: false, children: [] },
+        { ...form.sections[2]!, advanced: "true" },
+      ],
+    };
+    serve(() => answer("hasync_set_ok"));
+    show({ form: sectioned });
+    expect(
+      await screen.findByLabelText("Synchronize Config"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Configuration Synchronization Settings/),
+    ).toBeNull();
+  });
+
   test("an unknown field type still renders", async () => {
     const odd: FormDefinition = {
       ...form,

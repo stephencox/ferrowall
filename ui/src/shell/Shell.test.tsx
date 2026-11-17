@@ -19,8 +19,9 @@ function serve() {
       return new Response(JSON.stringify(facts), { status: 200 });
     if (url === "/ferrowall/translations")
       return new Response("{}", { status: 200 });
-    // The root's menu as the stock GUI gave it, every entry visible to root.
-    if (url === "/ferrowall/menu") return answer("api_session_empty_json");
+    // Root's menu as the stock GUI gave it unescaped (to an API key), every entry
+    // visible to root, as /ferrowall/menu gives it.
+    if (url === "/ferrowall/menu") return answer("api_key_ok");
     if (url.startsWith("/api/core/menu/search"))
       return answer("api_session_menu_search");
     return new Response("", { status: 404 });
@@ -28,7 +29,12 @@ function serve() {
 }
 
 function Firmware({ tab }: { tab: string }) {
-  return <p>firmware page, tab {tab}</p>;
+  return (
+    <>
+      <p>firmware page, tab {tab}</p>
+      <input aria-label="draft" />
+    </>
+  );
 }
 function Broken(): never {
   throw new Error("the page broke");
@@ -116,6 +122,58 @@ describe("the shell", () => {
     expect(within(nav).queryByText("Rules")).toBeNull();
     expect(within(nav).getByText("Help")).toBeInTheDocument();
     expect(within(nav).getByText("Documentation")).toBeInTheDocument();
+    const docs = nav.querySelector<HTMLAnchorElement>(
+      '[data-menu-url="https://docs.opnsense.org/"]',
+    );
+    expect(docs?.getAttribute("href")).toBe("https://docs.opnsense.org/");
+    expect(docs?.target).toBe("_blank");
+  });
+
+  test("menu names and URLs are shown as the server sends them", async () => {
+    window.history.replaceState(null, "", "/ui/core/firmware");
+    const entry = {
+      Id: "Plugin",
+      VisibleName: "Tom &lt;&amp;&gt; Jerry",
+      Url: "/ui/plugin/page?a=1&section=x",
+      CssClass: "",
+      Visibility: "all",
+      Selected: false,
+      Children: [],
+      isVisible: true,
+    };
+    const menu = [
+      {
+        ...entry,
+        Id: "Services",
+        VisibleName: "Services",
+        Url: "",
+        Children: [entry],
+      },
+    ];
+    stubFetch(({ url }) =>
+      url === "/ferrowall/menu"
+        ? new Response(JSON.stringify(menu), { status: 200 })
+        : url === "/ferrowall/shell"
+          ? new Response(JSON.stringify(facts), { status: 200 })
+          : new Response("{}", { status: 200 }),
+    );
+    render(<Shell pages={pages} />);
+    const nav = await screen.findByRole("navigation", { name: "Menu" });
+    expect(
+      nav.querySelector('[data-menu-url="/ui/plugin/page?a=1&section=x"]'),
+    ).not.toBeNull();
+    expect(
+      within(nav).getByText("Tom &lt;&amp;&gt; Jerry"),
+    ).toBeInTheDocument();
+  });
+
+  test("moving to another tab of the same page keeps the page", async () => {
+    await shown("/ui/core/firmware#status");
+    const input = await screen.findByLabelText("draft");
+    await userEvent.type(input, "unsaved");
+    await userEvent.click(screen.getByRole("link", { name: "Plugins" }));
+    expect(await screen.findByText("firmware page, tab plugins")).toBeVisible();
+    expect(screen.getByLabelText("draft")).toHaveValue("unsaved");
   });
 
   test("menu entries link where they belong", async () => {

@@ -107,7 +107,7 @@ function Item({
       sx={indent}
       selected={trail.at(-1) === entry}
       data-menu-url={entry.Url}
-      {...(target.kind === "php" && {
+      {...((target.kind === "php" || target.kind === "external") && {
         target: "_blank",
         rel: "noopener noreferrer",
       })}
@@ -119,7 +119,7 @@ function Item({
     >
       {icon}
       <ListItemText primary={entry.VisibleName} />
-      {target.kind === "php" && (
+      {(target.kind === "php" || target.kind === "external") && (
         <OpenInNewIcon fontSize="small" sx={{ opacity: 0.6 }} />
       )}
     </ListItemButton>

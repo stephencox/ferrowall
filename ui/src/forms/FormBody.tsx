@@ -81,13 +81,15 @@ export function FormBody({
   const tabs = tabsOf(form);
   const sections = (list: Section[]) =>
     list.map((section, index) => {
-      if (!view.advanced && isSet(section.advanced)) return null;
+      // base_form.volt marks only an advanced section's title row; its fields show by
+      // their own `advanced`.
+      const titled = view.advanced || !isSet(section.advanced);
       const shown = section.children.filter(
         (field) => view.advanced || !isSet(field.advanced),
       );
       return (
         <Stack key={`${section.label ?? ""}${index}`} spacing={2}>
-          {section.type && section.label && (
+          {titled && section.type && section.label && (
             <Typography
               variant="subtitle1"
               component="h2"

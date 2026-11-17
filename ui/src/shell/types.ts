@@ -6,7 +6,10 @@ export interface ShellFacts {
   php_gui: { protocol: "http" | "https"; port: string };
 }
 
-/** An entry of `/api/core/menu/tree`, as `MenuController::menuToArray()` gives it. */
+/**
+ * An entry of `/ferrowall/menu`: a menu item's getters, as `MenuController::menuToArray()`
+ * names them, with whether the sidebar shows it.
+ */
 export interface MenuEntry {
   Id: string;
   VisibleName: string;

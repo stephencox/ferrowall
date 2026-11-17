@@ -26,6 +26,25 @@ describe("fromModel and toModel", () => {
     );
   });
 
+  test("a dropdown with nothing selected holds the option the browser shows", () => {
+    // A native select shows its first option, and getFormData() posts it.
+    const model = fromModel(
+      {
+        hasync: {
+          pfsyncversion: {
+            "1301": { value: "old", selected: 0 },
+            "1400": { value: "new", selected: 0 },
+          },
+          syncitems: { a: { value: "A", selected: 0 } },
+        },
+      },
+      form,
+    );
+    expect(model.values["hasync.pfsyncversion"]).toEqual(["1301"]);
+    // A multiple select shows nothing selected.
+    expect(model.values["hasync.syncitems"]).toEqual([]);
+  });
+
   test("escaped text is decoded once", () => {
     const model = fromModel(
       { hasync: { pfsyncpeerip: "a &amp;amp; &lt;b&gt;" } },

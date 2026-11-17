@@ -146,3 +146,64 @@ async fn a_session_cookie_in_its_own_cookie_field_is_found() {
     assert_eq!(page.status, 200, "{page:?}");
     assert!(page.body.contains("csrf-token"), "{}", page.body);
 }
+
+#[test]
+fn a_logout_is_not_undone_by_a_request_already_running() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = SessionStore::new(dir.path().join("sessions"));
+    let mut session = store.start();
+    session.set("Username", "root");
+    store.save(&session).unwrap();
+    // An API request loads the session, the logout destroys it, then the request saves.
+    let mut running = store.find(&session.id).unwrap();
+    store.destroy(&session.id);
+    running.set("last_access", 1);
+    store.save(&running).unwrap();
+    assert!(store.find(&session.id).is_none());
+}
+
+#[test]
+fn concurrent_saves_of_one_session_never_leave_it_unreadable() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = SessionStore::new(dir.path().join("sessions"));
+    let mut session = store.start();
+    session.set("padding", "x".repeat(256 * 1024));
+    store.save(&session).unwrap();
+    session.is_new = false;
+    let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let writers: Vec<_> = (0..4)
+        .map(|_| {
+            let (store, session) = (store.clone(), session.clone());
+            std::thread::spawn(move || {
+                for _ in 0..100 {
+                    store.save(&session).unwrap();
+                }
+            })
+        })
+        .collect();
+    let reader = {
+        let (store, id, done) = (
+            store.clone(),
+            session.id.clone(),
+            std::sync::Arc::clone(&done),
+        );
+        std::thread::spawn(move || {
+            let mut misses = 0;
+            while !done.load(std::sync::atomic::Ordering::Relaxed) {
+                if store.find(&id).is_none() {
+                    misses += 1;
+                }
+            }
+            misses
+        })
+    };
+    for writer in writers {
+        writer.join().unwrap();
+    }
+    done.store(true, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(
+        reader.join().unwrap(),
+        0,
+        "a reader found the session unreadable"
+    );
+}

@@ -9,6 +9,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime};
 
 use base64::Engine;
@@ -22,6 +23,9 @@ const ID_LENGTH: usize = 43;
 #[derive(Debug, Clone)]
 pub struct SessionStore {
     dir: PathBuf,
+    /// Held while a session file is put in place or removed, so a save can't bring back a
+    /// session a logout has just destroyed.
+    placing: Arc<Mutex<()>>,
 }
 
 /// One session: its id and its data.
@@ -82,7 +86,10 @@ fn new_id() -> String {
 
 impl SessionStore {
     pub fn new(dir: impl Into<PathBuf>) -> SessionStore {
-        SessionStore { dir: dir.into() }
+        SessionStore {
+            dir: dir.into(),
+            placing: Arc::new(Mutex::new(())),
+        }
     }
 
     /// `/var/db/ferrowall/sessions`.
@@ -118,28 +125,41 @@ impl SessionStore {
     }
 
     /// Writes the session, readable by its owner only, in a directory only its owner can
-    /// enter. The file is replaced whole, so a reader never sees half of it.
+    /// enter. Each save writes its own file and renames it into place, so a reader never sees
+    /// half of one. A session that existed is written back only while it still does: a
+    /// request that loaded it before a logout must not restore it. Like PHP's file sessions,
+    /// nothing is synced to disk; a session lost in a crash means signing in again.
     pub fn save(&self, session: &Session) -> io::Result<()> {
         let path = self
             .path(&session.id)
             .ok_or_else(|| io::Error::other("invalid session id"))?;
         fs::create_dir_all(&self.dir)?;
         fs::set_permissions(&self.dir, fs::Permissions::from_mode(0o700))?;
-        let temporary = self.dir.join(format!(".{}.tmp", session.id));
+        let mut unique = [0u8; 8];
+        getrandom::fill(&mut unique).map_err(|err| io::Error::other(err.to_string()))?;
+        let temporary = self.dir.join(format!(
+            ".{}.{}.tmp",
+            session.id,
+            base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(unique)
+        ));
         let mut file = fs::OpenOptions::new()
             .write(true)
-            .create(true)
-            .truncate(true)
+            .create_new(true)
             .mode(0o600)
             .open(&temporary)?;
         file.write_all(serde_json::to_string(&session.data)?.as_bytes())?;
-        file.sync_all()?;
+        drop(file);
+        let _placing = self.placing.lock().unwrap_or_else(PoisonError::into_inner);
+        if !session.is_new && !path.exists() {
+            return fs::remove_file(temporary);
+        }
         fs::rename(temporary, path)
     }
 
     /// `session_destroy()`.
     pub fn destroy(&self, id: &str) {
         if let Some(path) = self.path(id) {
+            let _placing = self.placing.lock().unwrap_or_else(PoisonError::into_inner);
             let _ = fs::remove_file(path);
         }
     }

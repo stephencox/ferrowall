@@ -58,13 +58,13 @@ fn app(dir: &Path) -> Router {
     let mut api = Endpoints::default();
     api.route("core", "menu", "tree", echo);
     router(
-        Arc::new(AppState {
+        Arc::new(AppState::new(
             app_dir,
-            config_path: dir.join("config.xml"),
-            ui_dir: Some(ui),
-            tls: false,
-            configd: Configd::installed(),
-        }),
+            dir.join("config.xml"),
+            Some(ui),
+            false,
+            Configd::installed(),
+        )),
         api,
     )
 }

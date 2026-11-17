@@ -64,13 +64,13 @@ async fn tls_serves_the_webgui_certificate() {
     );
     let tls = server::tls_config(&Document::parse(&config).unwrap()).unwrap();
     let app = router(
-        Arc::new(AppState {
-            app_dir: dir.path().join("app"),
-            config_path: dir.path().join("config.xml"),
-            ui_dir: None,
-            tls: true,
-            configd: Configd::installed(),
-        }),
+        Arc::new(AppState::new(
+            dir.path().join("app"),
+            dir.path().join("config.xml"),
+            None,
+            true,
+            Configd::installed(),
+        )),
         Endpoints::default(),
     );
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

@@ -28,6 +28,7 @@ argon2 = "0.6"
 jiff = "0.2"
 md-5 = "0.10"
 getrandom = "0.3"
+regex = "1"
 
 [dev-dependencies]
 tempfile = "3"

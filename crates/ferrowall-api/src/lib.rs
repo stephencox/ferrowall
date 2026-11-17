@@ -6,6 +6,7 @@
 //! encodes it.
 #![forbid(unsafe_code)]
 
+pub mod acl;
 pub mod auth;
 pub mod backend;
 pub mod mvc;
@@ -14,7 +15,8 @@ mod static_files;
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use bytes::Bytes;
 use http_body_util::{BodyExt, Full, Limited};
@@ -29,8 +31,9 @@ use mvc::router::{ui_page_exists, Call, Endpoints, Reply, Route};
 /// The largest request body read, as a bound on what one request may make the server hold.
 const MAX_BODY: usize = 64 * 1024 * 1024;
 
-/// What every request reads: where OPNsense's MVC tree, `config.xml` and the UI are.
-#[derive(Debug, Clone)]
+/// What every request reads: where OPNsense's MVC tree, `config.xml` and the UI are, configd,
+/// and the ACL read from the MVC tree.
+#[derive(Debug)]
 pub struct AppState {
     /// `/usr/local/opnsense/mvc/app`: models, controllers (for forms and UI routes), menus
     /// and ACLs.
@@ -40,6 +43,43 @@ pub struct AppState {
     /// Whether ferrowall serves TLS, which sets the session cookie's `Secure`.
     pub tls: bool,
     pub configd: backend::Configd,
+    acl: Mutex<(Instant, Arc<acl::Acl>)>,
+}
+
+/// How long the ACL read from the MVC tree is kept, as `ACL::$aclCacheTTL`.
+const ACL_LIFETIME: Duration = Duration::from_secs(3600);
+
+impl AppState {
+    pub fn new(
+        app_dir: PathBuf,
+        config_path: PathBuf,
+        ui_dir: Option<PathBuf>,
+        tls: bool,
+        configd: backend::Configd,
+    ) -> AppState {
+        let acl = Arc::new(acl::Acl::load(&app_dir));
+        AppState {
+            app_dir,
+            config_path,
+            ui_dir,
+            tls,
+            configd,
+            acl: Mutex::new((Instant::now(), acl)),
+        }
+    }
+
+    /// The ACL, read again from the MVC tree once it is an hour old, so an update's new
+    /// privileges arrive without a restart.
+    pub fn acl(&self) -> Arc<acl::Acl> {
+        let mut cached = self
+            .acl
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if cached.0.elapsed() > ACL_LIFETIME {
+            *cached = (Instant::now(), Arc::new(acl::Acl::load(&self.app_dir)));
+        }
+        Arc::clone(&cached.1)
+    }
 }
 
 /// The request handler: the state and the API table.

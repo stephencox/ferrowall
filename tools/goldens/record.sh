@@ -179,6 +179,20 @@ EOF
   echo "ferrowall-api goldens/auth.php.json"
 }
 
+# The ACL for crates/ferrowall-api; see acl.php.
+record_acl() {
+  api=$ROOT/crates/ferrowall-api/testdata/goldens
+  to_guest "$ROOT/tools/goldens/acl.php" /tmp/golden-acl.php
+  to_guest "$api/acl.cases.json" /tmp/golden-acl-cases.json
+  lab_to_guest
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp && php golden-acl.php golden-acl-cases.json > golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$api/acl.php.json"
+  echo "ferrowall-api goldens/acl.php.json"
+}
+
 # strnatcasecmp() of each pair, as -1, 0 or 1.
 record_php() {
   to_guest "$TESTDATA/goldens/strnatcasecmp.cases.json" /tmp/golden-pairs.json
@@ -199,5 +213,6 @@ case "${1:-}" in
   validate) record_validate ;;
   json) record_json ;;
   auth) record_auth ;;
-  *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth" >&2; exit 2 ;;
+  acl) record_acl ;;
+  *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth|acl" >&2; exit 2 ;;
 esac

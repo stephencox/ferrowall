@@ -76,13 +76,13 @@ fn run(options: Options) -> std::io::Result<()> {
     } else {
         None
     };
-    let state = Arc::new(AppState {
-        app_dir: options.app_dir,
-        config_path: options.config_path,
-        ui_dir: options.ui_dir,
-        tls: tls.is_some(),
-        configd: Configd::installed(),
-    });
+    let state = Arc::new(AppState::new(
+        options.app_dir,
+        options.config_path,
+        options.ui_dir,
+        tls.is_some(),
+        Configd::installed(),
+    ));
     let runtime = tokio::runtime::Runtime::new()?;
     runtime.block_on(async move {
         let listener = tokio::net::TcpListener::bind(options.listen).await?;

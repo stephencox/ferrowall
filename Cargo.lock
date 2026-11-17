@@ -274,6 +274,7 @@ dependencies = [
  "hyper-util",
  "jiff",
  "md-5",
+ "regex",
  "rustls",
  "rustls-pki-types",
  "serde_json",

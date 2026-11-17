@@ -195,14 +195,14 @@ async fn a_hung_configd_does_not_stall_other_requests() {
     let mut api = Endpoints::default();
     api.route("core", "firmware", "probe", slow_action);
     let app = router(
-        Arc::new(AppState {
-            app_dir: dir.path().join("app"),
-            config_path: dir.path().join("config.xml"),
-            ui_dir: None,
-            tls: false,
+        Arc::new(AppState::new(
+            dir.path().join("app"),
+            dir.path().join("config.xml"),
+            None,
+            false,
             // Short, so the call held open ends soon after the test.
-            configd: Configd::new(&socket).with_timeout(Duration::from_secs(1)),
-        }),
+            Configd::new(&socket).with_timeout(Duration::from_secs(1)),
+        )),
         api,
     );
     let remote: SocketAddr = "127.0.0.1:50000".parse().unwrap();

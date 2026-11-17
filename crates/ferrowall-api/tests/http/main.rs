@@ -1,0 +1,8 @@
+//! The server over HTTP: routing, sign-in, sessions and API authentication, each answer
+//! compared with the stock GUI's recorded one (tools/goldens/http.sh).
+
+mod api_auth;
+mod lab;
+mod login;
+mod routing;
+mod session;

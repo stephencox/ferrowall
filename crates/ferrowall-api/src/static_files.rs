@@ -31,12 +31,6 @@ pub(crate) fn file(ui_dir: &Path, request_path: &str) -> Option<Response<Full<By
     Some(response(StatusCode::OK, content_type(&path), body))
 }
 
-/// The UI's `index.html`, which every UI page loads.
-pub(crate) fn index(ui_dir: &Path) -> Option<Response<Full<Bytes>>> {
-    let body = std::fs::read(ui_dir.join("index.html")).ok()?;
-    Some(response(StatusCode::OK, HTML, body))
-}
-
 /// The page for a UI route that doesn't exist, as `IndexController` answers it: 404.
 pub(crate) fn not_found() -> Response<Full<Bytes>> {
     response(

@@ -160,3 +160,43 @@ pub fn search_items(
     leaves(&entries, None, &mut items);
     Value::Array(items)
 }
+
+/// `GET /api/core/menu/tree`.
+pub fn tree_action(
+    call: crate::mvc::router::Call,
+) -> std::pin::Pin<Box<dyn std::future::Future<Output = crate::mvc::router::Reply> + Send>> {
+    Box::pin(answer(call, tree))
+}
+
+/// `GET /api/core/menu/search`.
+pub fn search_action(
+    call: crate::mvc::router::Call,
+) -> std::pin::Pin<Box<dyn std::future::Future<Output = crate::mvc::router::Reply> + Send>> {
+    Box::pin(answer(call, search_items))
+}
+
+type Action = fn(&MenuSystem, &Acl, &Document, Viewer, &str) -> Value;
+
+/// Reads the config and the installed menu off the request workers, then answers.
+async fn answer(call: crate::mvc::router::Call, action: Action) -> crate::mvc::router::Reply {
+    let state = std::sync::Arc::clone(&call.state);
+    let Ok(doc) = state.document().await else {
+        return crate::mvc::router::Reply::Json(
+            hyper::StatusCode::INTERNAL_SERVER_ERROR,
+            json!([]),
+        );
+    };
+    let value = tokio::task::spawn_blocking(move || {
+        let system = MenuSystem::load(&state.app_dir, &state.www_dir, &doc);
+        let user = call.user.as_ref().map_or("", |user| user.name.as_str());
+        let viewer = Viewer {
+            user,
+            remote: call.remote,
+            should_change_password: call.should_change_password,
+        };
+        action(&system, &state.acl(), &doc, viewer, &call.query)
+    })
+    .await
+    .unwrap_or_else(|_| json!([]));
+    crate::mvc::router::Reply::Json(hyper::StatusCode::OK, value)
+}

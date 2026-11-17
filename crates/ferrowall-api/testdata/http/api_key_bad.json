@@ -1,0 +1,9 @@
+{
+ "status": 401,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"status\":401,\"message\":\"Authentication Failed\"}"
+}

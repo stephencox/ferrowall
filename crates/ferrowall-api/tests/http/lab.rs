@@ -1,0 +1,262 @@
+//! A server as the HTTP recordings saw the stock GUI: the recorded MVC tree, the lab config
+//! with the user `limited` and an API key for root and for `limited` (as tools/goldens/
+//! http_setup.php adds them on the throwaway VM), a UI page and a private session store.
+
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use base64::Engine;
+use bytes::Bytes;
+use ferrowall_api::auth::password;
+use ferrowall_api::backend::Configd;
+use ferrowall_api::mvc::router::Endpoints;
+use ferrowall_api::mvc::session::SessionStore;
+use ferrowall_api::{router, AppState, Router};
+use http_body_util::{BodyExt, Full};
+use hyper::Request;
+use serde_json::Value;
+
+pub const LIMITED_PASSWORD: &str = "limited-pw-1";
+pub const ROOT_PASSWORD: &str = "opnsense";
+
+pub fn testdata(path: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("testdata")
+        .join(path)
+}
+
+pub fn recording(name: &str) -> Value {
+    let text = std::fs::read_to_string(testdata(&format!("http/{name}.json"))).unwrap();
+    serde_json::from_str(&text).unwrap()
+}
+
+pub fn case(name: &str) -> Value {
+    let text = std::fs::read_to_string(testdata("http/cases.json")).unwrap();
+    let cases: Vec<Value> = serde_json::from_str(&text).unwrap();
+    cases
+        .into_iter()
+        .find(|case| case["name"] == name)
+        .unwrap_or_else(|| panic!("no case {name}"))
+}
+
+fn copy_tree(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap().flatten() {
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_tree(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+pub struct Lab {
+    pub dir: tempfile::TempDir,
+    pub router: Router,
+    pub state: Arc<AppState>,
+    /// `key:secret` for root and for `limited`.
+    pub root_key: String,
+    pub limited_key: String,
+}
+
+/// The lab, its API answering `extra` routes besides ferrowall's own.
+pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)]) -> Lab {
+    let dir = tempfile::tempdir().unwrap();
+    let app = dir.path().join("app");
+    copy_tree(&testdata("app"), &app);
+    // Only whether these exist counts: UI pages resolve to controller files, and the two
+    // menu collectors run where their Menu.php is.
+    for marker in [
+        "controllers/OPNsense/Core/FirmwareController.php",
+        "controllers/OPNsense/Core/LicenseController.php",
+        "models/OPNsense/Interfaces/Menu/Menu.php",
+        "models/OPNsense/Firewall/Menu/Menu.php",
+    ] {
+        std::fs::write(app.join(marker), "").unwrap();
+    }
+    let www = dir.path().join("www");
+    std::fs::create_dir_all(&www).unwrap();
+    std::fs::write(www.join("firewall_nat_out.php"), "").unwrap();
+    let ui = dir.path().join("ui");
+    std::fs::create_dir_all(&ui).unwrap();
+    std::fs::write(
+        ui.join("index.html"),
+        "<!doctype html><meta name=\"csrf-token\" content=\"\"><title>ui</title>",
+    )
+    .unwrap();
+
+    let lab = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../ferrowall-model/testdata/xml/lab.in.xml");
+    let mut doc = ferrowall_model::Document::parse(&std::fs::read_to_string(lab).unwrap()).unwrap();
+    let key = |name: &str| (format!("KEY{name}"), format!("SECRET{name}"));
+    let (root_key, root_secret) = key("ROOT");
+    let (limited_key, limited_secret) = key("LIMITED");
+    let system = doc.root.child_mut("system").unwrap();
+    let root = system
+        .elements_mut()
+        .find(|node| {
+            node.name == "user"
+                && node
+                    .child("name")
+                    .map(ferrowall_model::Element::text)
+                    .as_deref()
+                    == Some("root")
+        })
+        .unwrap();
+    // The lab's root has an empty <apikeys/> already.
+    let stored = format!(
+        "{root_key}|{}",
+        password::sha_crypt(&root_secret, "$6$").unwrap()
+    );
+    match root.child_mut("apikeys") {
+        Some(apikeys) => apikeys.set_text(&stored),
+        None => root.append_element("apikeys").set_text(&stored),
+    }
+    let limited = system.append_element("user");
+    for (name, value) in [
+        ("name", "limited".to_string()),
+        ("uid", "2001".to_string()),
+        ("scope", "user".to_string()),
+        ("password", password::hash(LIMITED_PASSWORD, false)),
+        ("priv", "page-diagnostics-backup-restore".to_string()),
+        (
+            "apikeys",
+            format!(
+                "{limited_key}|{}",
+                password::sha_crypt(&limited_secret, "$6$").unwrap()
+            ),
+        ),
+    ] {
+        limited.append_element(name).set_text(&value);
+    }
+    let config = dir.path().join("config.xml");
+    std::fs::write(&config, doc.to_xml()).unwrap();
+
+    let mut state = AppState::new(app, config, Some(ui), false, Configd::installed());
+    state.www_dir = www;
+    state.sessions = SessionStore::new(dir.path().join("sessions"));
+    let state = Arc::new(state);
+    let mut api: Endpoints = ferrowall_api::endpoints();
+    for (module, controller, action, handler) in extra {
+        api.route(module, controller, action, *handler);
+    }
+    Lab {
+        router: router(Arc::clone(&state), api),
+        state,
+        root_key: format!("{root_key}:{root_secret}"),
+        limited_key: format!("{limited_key}:{limited_secret}"),
+        dir,
+    }
+}
+
+#[derive(Debug)]
+pub struct Answer {
+    pub status: u16,
+    pub content_type: Option<String>,
+    pub location: Option<String>,
+    pub cookies: Vec<String>,
+    pub body: String,
+}
+
+impl Answer {
+    /// The session id this answer's cookie sets, if any.
+    pub fn session_cookie(&self) -> Option<String> {
+        self.cookies
+            .iter()
+            .find_map(|cookie| cookie.strip_prefix("ferrowall_session="))
+            .map(|rest| rest.split(';').next().unwrap_or("").to_string())
+            .filter(|id| !id.is_empty())
+    }
+}
+
+pub async fn send(
+    router: &Router,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, String)],
+    body: &str,
+) -> Answer {
+    let mut request = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("host", "localhost");
+    for (name, value) in headers {
+        request = request.header(*name, value);
+    }
+    let request = request
+        .body(Full::new(Bytes::from(body.to_string())))
+        .unwrap();
+    let remote: SocketAddr = "127.0.0.1:50000".parse().unwrap();
+    let response = router.handle(request, remote).await;
+    let header = |name: &str| {
+        response
+            .headers()
+            .get(name)
+            .map(|value| value.to_str().unwrap().to_string())
+    };
+    let (status, content_type, location) = (
+        response.status().as_u16(),
+        header("content-type"),
+        header("location"),
+    );
+    let cookies = response
+        .headers()
+        .get_all("set-cookie")
+        .iter()
+        .map(|value| value.to_str().unwrap().to_string())
+        .collect();
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    Answer {
+        status,
+        content_type,
+        location,
+        cookies,
+        body: String::from_utf8_lossy(&body).into_owned(),
+    }
+}
+
+/// The login page's CSRF field (name, value) and session id.
+pub async fn login_form(router: &Router) -> (String, String, String) {
+    let page = send(router, "GET", "/", &[], "").await;
+    let field =
+        regex::Regex::new(r#"<input type="hidden" name="([^"]*)" value="([^"]*)""#).unwrap();
+    let captures = field
+        .captures(&page.body)
+        .expect("a CSRF field on the login page");
+    (
+        captures[1].to_string(),
+        captures[2].to_string(),
+        page.session_cookie().expect("a session cookie"),
+    )
+}
+
+/// Signs in through the login form: the new session's id and its CSRF token.
+pub async fn sign_in(router: &Router, user: &str, password: &str) -> (String, String) {
+    let (field, token, session) = login_form(router).await;
+    let body = format!("usernamefld={user}&passwordfld={password}&login=1&{field}={token}");
+    let answer = send(
+        router,
+        "POST",
+        "/",
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("content-type", "application/x-www-form-urlencoded".into()),
+        ],
+        &body,
+    )
+    .await;
+    assert_eq!(answer.status, 302, "signing in as {user}: {answer:?}");
+    (
+        answer.session_cookie().expect("a new session id at login"),
+        token,
+    )
+}
+
+pub fn basic(key: &str) -> String {
+    format!(
+        "Basic {}",
+        base64::engine::general_purpose::STANDARD.encode(key)
+    )
+}

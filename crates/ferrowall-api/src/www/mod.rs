@@ -1,0 +1,5 @@
+//! Twins of the legacy pages' shared code in `/usr/local/www`: signing in and the CSRF
+//! check every legacy page makes.
+
+pub mod authgui;
+pub mod csrf;

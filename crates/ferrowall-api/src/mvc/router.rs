@@ -88,6 +88,36 @@ pub struct Call {
     pub query: String,
     /// `$_POST`: the decoded JSON body, or the `parse_str()` of a form.
     pub post: Value,
+    /// The signed-in user, or the owner of the API key.
+    pub user: Option<crate::auth::User>,
+    pub remote: std::net::IpAddr,
+    /// The session's `user_shouldChangePassword`.
+    pub should_change_password: bool,
+    /// The API key the call came with, if any.
+    pub api_key: Option<String>,
+}
+
+impl Call {
+    /// `Config::getRevisionContext()` for this call: `user@address`, the request URI, the
+    /// API key for a key client, and `description` when the caller gives one.
+    pub fn revision(&self, description: Option<String>) -> ferrowall_model::Revision {
+        let name = self
+            .user
+            .as_ref()
+            .map_or("(root)", |user| user.name.as_str());
+        let username = if name.contains('@') {
+            name.to_string()
+        } else {
+            format!("{name}@{}", self.remote)
+        };
+        ferrowall_model::Revision {
+            username,
+            uri: self.uri.clone(),
+            extra: Vec::new(),
+            description,
+            api_token: self.api_key.clone(),
+        }
+    }
 }
 
 /// What an action answers: an array (encoded by `Mvc\Response`), or text sent as it is.

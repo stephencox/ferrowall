@@ -9,12 +9,14 @@
 pub mod acl;
 pub mod auth;
 pub mod backend;
+pub mod base;
 pub mod core;
 pub mod forms;
 pub mod menu;
 pub mod mvc;
 pub mod server;
 mod static_files;
+pub mod www;
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -24,10 +26,9 @@ use std::time::{Duration, Instant};
 use bytes::Bytes;
 use http_body_util::{BodyExt, Full, Limited};
 use hyper::body::Body;
-use hyper::header::CONTENT_TYPE;
 use hyper::{Request, Response, StatusCode};
 
-use mvc::request::post_data;
+use ferrowall_model::{Config, Document};
 use mvc::response::{api_error, json, response, HTML};
 use mvc::router::{ui_page_exists, Call, Endpoints, Reply, Route};
 
@@ -48,6 +49,8 @@ pub struct AppState {
     /// Whether ferrowall serves TLS, which sets the session cookie's `Secure`.
     pub tls: bool,
     pub configd: backend::Configd,
+    pub sessions: mvc::session::SessionStore,
+    pub auth: auth::authentication_factory::AuthenticationFactory,
     acl: Mutex<(Instant, Arc<acl::Acl>)>,
 }
 
@@ -70,8 +73,20 @@ impl AppState {
             www_dir: PathBuf::from("/usr/local/www"),
             tls,
             configd,
+            sessions: mvc::session::SessionStore::installed(),
+            auth: auth::authentication_factory::AuthenticationFactory::new(),
             acl: Mutex::new((Instant::now(), acl)),
         }
+    }
+
+    /// `config.xml` as it is now, read off the request workers.
+    pub async fn document(&self) -> Result<Arc<Document>, ferrowall_model::Error> {
+        let path = self.config_path.clone();
+        tokio::task::spawn_blocking(move || {
+            Config::open(&path).map(|config| Arc::new(config.document))
+        })
+        .await
+        .map_err(|_| ferrowall_model::Error::Model("reading config.xml did not finish".into()))?
     }
 
     /// The ACL, read again from the MVC tree once it is an hour old, so an update's new
@@ -102,62 +117,139 @@ pub fn router(state: Arc<AppState>, api: Endpoints) -> Router {
     }
 }
 
+/// The address a connection came in on, which the DNS-rebind check reads (`SERVER_ADDR`).
+#[derive(Debug, Clone, Copy)]
+pub struct Connection {
+    pub local: SocketAddr,
+}
+
+/// The API actions ferrowall answers.
+pub fn endpoints() -> Endpoints {
+    let mut api = Endpoints::default();
+    api.route("core", "menu", "tree", core::menu::tree_action);
+    api.route("core", "menu", "search", core::menu::search_action);
+    api
+}
+
+/// The pieces of a request every path reads.
+struct Incoming {
+    method: hyper::Method,
+    uri: String,
+    path: String,
+    query: String,
+    headers: hyper::HeaderMap,
+    local: Option<SocketAddr>,
+    body: Bytes,
+}
+
+impl Incoming {
+    fn header(&self, name: &str) -> Option<&str> {
+        self.headers.get(name).and_then(|value| value.to_str().ok())
+    }
+}
+
 impl Router {
-    pub async fn handle<B>(&self, request: Request<B>, _remote: SocketAddr) -> Response<Full<Bytes>>
+    pub async fn handle<B>(&self, request: Request<B>, remote: SocketAddr) -> Response<Full<Bytes>>
     where
         B: Body + Send + 'static,
         B::Data: Send,
         B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
     {
+        let remote = remote.ip().to_canonical();
         let uri = request.uri().path_and_query().map_or_else(
             || request.uri().path().to_string(),
             |raw| raw.as_str().to_string(),
         );
         let path = request.uri().path().to_string();
-        if path.starts_with("/api/") {
-            self.api(request, uri).await
-        } else if path.starts_with("/ui/") {
-            self.ui(&uri)
+        let local = request
+            .extensions()
+            .get::<Connection>()
+            .map(|connection| connection.local);
+        let (parts, body) = request.into_parts();
+        let Ok(body) = Limited::new(body, MAX_BODY).collect().await else {
+            return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, "");
+        };
+        let incoming = Incoming {
+            query: parts.uri.query().unwrap_or("").to_string(),
+            method: parts.method,
+            headers: parts.headers,
+            uri,
+            path,
+            local,
+            body: body.to_bytes(),
+        };
+        if incoming.path.starts_with("/api/") {
+            self.api(incoming, remote).await
+        } else if incoming.path.starts_with("/ui/") {
+            self.ui(&incoming, remote).await
+        } else if incoming.path == "/" || incoming.path.ends_with(".php") {
+            self.legacy(&incoming, remote).await
         } else {
             self.state
                 .ui_dir
                 .as_deref()
-                .and_then(|ui| static_files::file(ui, &path))
+                .and_then(|ui| static_files::file(ui, &incoming.path))
                 .unwrap_or_else(static_files::not_found)
         }
     }
 
-    async fn api<B>(&self, request: Request<B>, uri: String) -> Response<Full<Bytes>>
-    where
-        B: Body + Send + 'static,
-        B::Data: Send,
-        B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
-    {
-        let Some(route) = Route::parse("/api/", &uri) else {
+    fn session(&self, incoming: &Incoming) -> Option<mvc::session::Session> {
+        mvc::session::cookie(incoming.header("cookie")).and_then(|id| self.state.sessions.find(&id))
+    }
+
+    async fn api(&self, incoming: Incoming, remote: std::net::IpAddr) -> Response<Full<Bytes>> {
+        let Some(route) = Route::parse("/api/", &incoming.uri) else {
             return api_error(StatusCode::NOT_FOUND, "Endpoint not found");
         };
         let Some(handler) = self.api.resolve(&route) else {
             return api_error(StatusCode::NOT_FOUND, "Endpoint not found");
         };
-        let (parts, body) = request.into_parts();
-        let Ok(body) = Limited::new(body, MAX_BODY).collect().await else {
-            return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, "");
+        let Ok(doc) = self.state.document().await else {
+            return api_error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Unexpected error, check log for details",
+            );
         };
-        let content_type = parts
-            .headers
-            .get(CONTENT_TYPE)
-            .and_then(|value| value.to_str().ok());
+        let request = base::api_controller_base::Request {
+            method: &incoming.method,
+            uri: &incoming.uri,
+            remote,
+            authorization: incoming.header("authorization"),
+            csrf_header: incoming.header("x-csrftoken"),
+            content_type: incoming.header("content-type").unwrap_or(""),
+            body: &incoming.body,
+        };
+        let authorized = match base::api_controller_base::before_execute_route(
+            &self.state,
+            doc,
+            self.session(&incoming),
+            request,
+        )
+        .await
+        {
+            Ok(authorized) => authorized,
+            Err(answer) => return *answer,
+        };
+        let api_key = match &authorized.caller {
+            base::api_controller_base::Caller::Key(key) => Some(key.clone()),
+            base::api_controller_base::Caller::Session(_) => None,
+        };
+        let escaped = api_key.is_none();
         let call = Call {
             state: Arc::clone(&self.state),
             route,
-            method: parts.method.clone(),
-            query: parts.uri.query().unwrap_or("").to_string(),
-            uri,
-            post: post_data(content_type, &body.to_bytes()),
+            method: incoming.method.clone(),
+            query: incoming.query.clone(),
+            uri: incoming.uri.clone(),
+            post: authorized.post,
+            user: Some(authorized.user),
+            remote,
+            should_change_password: authorized.should_change_password,
+            api_key,
         };
         // An action that fails is api.php's catch-all: 500, and the details only in the log.
         match tokio::spawn(handler(call)).await {
-            Ok(Reply::Json(status, value)) => json(status, &value, true),
+            Ok(Reply::Json(status, value)) => json(status, &value, escaped),
             Ok(Reply::Text(status, text)) => response(status, HTML, text),
             Err(_) => api_error(
                 StatusCode::INTERNAL_SERVER_ERROR,
@@ -166,12 +258,112 @@ impl Router {
         }
     }
 
-    fn ui(&self, uri: &str) -> Response<Full<Bytes>> {
-        let page =
-            Route::parse("/ui/", uri).filter(|route| ui_page_exists(&self.state.app_dir, route));
-        match (page, self.state.ui_dir.as_deref()) {
-            (Some(_), Some(ui)) => static_files::index(ui).unwrap_or_else(static_files::not_found),
+    /// An MVC page: `doAuth()`, then the page must exist, then the UI with the session's
+    /// CSRF token.
+    async fn ui(&self, incoming: &Incoming, remote: std::net::IpAddr) -> Response<Full<Bytes>> {
+        let Ok(doc) = self.state.document().await else {
+            return response(StatusCode::INTERNAL_SERVER_ERROR, HTML, "");
+        };
+        let mut session = self.session(incoming);
+        if let Err(answer) = base::controller_root::do_auth(
+            &self.state,
+            &doc,
+            session.as_mut(),
+            &incoming.uri,
+            remote,
+        ) {
+            return *answer;
+        }
+        let exists = Route::parse("/ui/", &incoming.uri)
+            .is_some_and(|route| ui_page_exists(&self.state.app_dir, &route));
+        match (exists, session) {
+            (true, Some(mut session)) => self.ui_page(&mut session),
             _ => static_files::not_found(),
         }
+    }
+
+    /// The UI's page with the session's CSRF token in its `csrf-token` meta tag, as the stock
+    /// layout writes it into its script setup.
+    fn ui_page(&self, session: &mut mvc::session::Session) -> Response<Full<Bytes>> {
+        let (_, token) = mvc::security::tokens(session);
+        let _ = self.state.sessions.save(session);
+        let Some(ui) = self.state.ui_dir.as_deref() else {
+            return static_files::not_found();
+        };
+        match std::fs::read_to_string(ui.join("index.html")) {
+            Ok(page) => response(
+                StatusCode::OK,
+                HTML,
+                page.replace(
+                    "<meta name=\"csrf-token\" content=\"\"",
+                    &format!("<meta name=\"csrf-token\" content=\"{token}\""),
+                ),
+            ),
+            Err(_) => static_files::not_found(),
+        }
+    }
+
+    /// A legacy page (`/`, `*.php`): `csrf.inc`, `authgui.inc`, the page's own access check,
+    /// then the UI.
+    async fn legacy(&self, incoming: &Incoming, remote: std::net::IpAddr) -> Response<Full<Bytes>> {
+        let Ok(doc) = self.state.document().await else {
+            return response(StatusCode::INTERNAL_SERVER_ERROR, HTML, "");
+        };
+        let mut session = self
+            .session(incoming)
+            .unwrap_or_else(|| self.state.sessions.start());
+        let urlencoded = incoming.header("content-type").is_some_and(|kind| {
+            kind.to_ascii_lowercase()
+                .starts_with("application/x-www-form-urlencoded")
+        });
+        let post = if urlencoded {
+            mvc::request::parse_str(&String::from_utf8_lossy(&incoming.body))
+        } else {
+            serde_json::Value::Array(Vec::new())
+        };
+        let answer = if incoming.method != hyper::Method::GET
+            && !www::csrf::check(&session, &post, incoming.header("x-csrftoken"))
+        {
+            www::csrf::refused()
+        } else {
+            let visit = www::authgui::Visit {
+                uri: &incoming.uri,
+                path: &incoming.path,
+                query: &incoming.query,
+                post: &post,
+                remote,
+                host: incoming.header("host").unwrap_or(""),
+                local: incoming.local,
+                referer: incoming.header("referer"),
+            };
+            match www::authgui::session_auth(&self.state, &doc, &mut session, &visit).await {
+                www::authgui::Outcome::LoggedOut(answer) => return answer,
+                www::authgui::Outcome::Answer(answer) => answer,
+                www::authgui::Outcome::SignedIn => {
+                    match www::authgui::page_access(&self.state, &doc, &session, &visit) {
+                        Some(answer) => answer,
+                        None => self.ui_page(&mut session),
+                    }
+                }
+            }
+        };
+        let _ = self.state.sessions.save(&session);
+        self.with_cookie(answer, &session)
+    }
+
+    /// The session's cookie on an answer, when the session is new to the browser.
+    fn with_cookie(
+        &self,
+        mut answer: Response<Full<Bytes>>,
+        session: &mvc::session::Session,
+    ) -> Response<Full<Bytes>> {
+        if session.is_new {
+            if let Ok(cookie) = mvc::session::set_cookie(&session.id, self.state.tls).parse() {
+                answer
+                    .headers_mut()
+                    .append(hyper::header::SET_COOKIE, cookie);
+            }
+        }
+        answer
     }
 }

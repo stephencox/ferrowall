@@ -7,8 +7,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use ferrowall_api::backend::Configd;
-use ferrowall_api::mvc::router::Endpoints;
-use ferrowall_api::{router, server, AppState};
+use ferrowall_api::{endpoints, router, server, AppState};
 use ferrowall_model::Config;
 
 const USAGE: &str = "usage: ferrowall [--listen <addr:port>] [--no-tls] [--app <dir>] [--config <file>] [--ui <dir>]\n       ferrowall --version";
@@ -85,7 +84,25 @@ fn run(options: Options) -> std::io::Result<()> {
     ));
     let runtime = tokio::runtime::Runtime::new()?;
     runtime.block_on(async move {
+        tokio::spawn(collect_sessions(Arc::clone(&state)));
         let listener = tokio::net::TcpListener::bind(options.listen).await?;
-        server::serve(router(state, Endpoints::default()), listener, tls).await
+        server::serve(router(state, endpoints()), listener, tls).await
     })
+}
+
+/// PHP's session garbage collection (`session.gc_maxlifetime`, the web GUI's session
+/// timeout): at start, then every ten minutes.
+async fn collect_sessions(state: Arc<AppState>) {
+    let mut every = tokio::time::interval(std::time::Duration::from_secs(600));
+    loop {
+        every.tick().await;
+        let timeout = state.document().await.map_or(14400, |doc| {
+            ferrowall_api::base::controller_root::session_timeout(&doc)
+        });
+        let sessions = state.sessions.clone();
+        let _ = tokio::task::spawn_blocking(move || {
+            sessions.collect_garbage(std::time::Duration::from_secs(timeout.unsigned_abs()))
+        })
+        .await;
+    }
 }

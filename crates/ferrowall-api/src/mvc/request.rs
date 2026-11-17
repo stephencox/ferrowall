@@ -1,5 +1,4 @@
-//! Request bodies, as PHP fills `$_POST`: `parse_str()` for urlencoded forms, `json_decode()`
-//! for JSON (`ApiControllerBase::parseJsonBodyData()`).
+//! `parse_str()`, as PHP fills `$_POST` from an urlencoded form.
 
 use serde_json::{Map, Value};
 
@@ -196,18 +195,5 @@ fn register(result: &mut Array, name: &str, value: String) {
     match index {
         Some(key) => table.set(key, Node::Str(value)),
         None => table.append(Node::Str(value)),
-    }
-}
-
-/// `$_POST` for a body: JSON for a JSON content type (anything that doesn't decode is
-/// empty), `parse_str()` for a urlencoded form, empty otherwise.
-pub(crate) fn post_data(content_type: Option<&str>, body: &[u8]) -> Value {
-    let content_type = content_type.unwrap_or("").to_ascii_lowercase();
-    if content_type.contains("application/json") {
-        serde_json::from_slice(body).unwrap_or_else(|_| Value::Array(Vec::new()))
-    } else if content_type.starts_with("application/x-www-form-urlencoded") {
-        parse_str(&String::from_utf8_lossy(body))
-    } else {
-        Value::Array(Vec::new())
     }
 }

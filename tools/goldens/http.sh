@@ -1,9 +1,11 @@
 #!/bin/sh
 # Records the stock GUI's raw HTTP answers for crates/ferrowall-api/testdata/http/, on the
 # throwaway VM only (~/vm/opn-26.7/scratch.sh, SSH on 10122). Each case in cases.json is sent
-# with curl to the PHP GUI on the guest's port 8441, through an SSH tunnel. A case with
-# "session": true is sent signed in, as tools/parity/src/session.js signs in: the login form
-# with its CSRF field, then the session cookie and the X-CSRFToken an MVC page carries.
+# with curl to the PHP GUI on the guest's port 8441, through an SSH tunnel. A case's "client"
+# is anonymous, root, limited or fresh_root (signed in as tools/parity/src/session.js signs
+# in: the login form with its CSRF field, then the cookie and the page's X-CSRFToken), or
+# apikey, apikey_bad or apikey_limited; "form" posts a login form in a fresh session. First
+# http_setup.php adds a user `limited` and API keys, on that VM only.
 #
 #   sh tools/goldens/http.sh
 #
@@ -24,43 +26,101 @@ WORK=$(mktemp -d)
 sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
 trap 'pkill -f "127.0.0.1:$LOCAL:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
 
-# Signs in: the login page's hidden CSRF field, posted with the login form.
-JAR=$WORK/jar
-page=$(curl -s -c "$JAR" -b "$JAR" "$BASE/")
-field=$(printf '%s' "$page" | sed -n 's/.*<input type="hidden" name="\([^"]*\)" value="\([^"]*\)".*/\1/p' | head -1)
-value=$(printf '%s' "$page" | sed -n 's/.*<input type="hidden" name="\([^"]*\)" value="\([^"]*\)".*/\2/p' | head -1)
-[ -n "$field" ] || { echo "no CSRF field on the login page" >&2; exit 1; }
-curl -s -o /dev/null -c "$JAR" -b "$JAR" \
-  --data-urlencode "usernamefld=$USER_NAME" --data-urlencode "passwordfld=$SSHPASS" \
-  --data-urlencode "login=1" --data-urlencode "$field=$value" "$BASE/"
-TOKEN=$(curl -s -b "$JAR" "$BASE/ui/core/license" | sed -n 's/.*X-CSRFToken", "\([^"]*\)".*/\1/p' | head -1)
-[ -n "$TOKEN" ] || { echo "not signed in: no X-CSRFToken on /ui/core/license" >&2; exit 1; }
+LIMITED_PASS=limited-pw-1
+LIMITED_PRIV=page-diagnostics-backup-restore
+sshpass -e scp $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/golden-http-setup.php >/dev/null
+# Saving the config restarts sshd, which can drop this session; the keys go to a file and
+# are fetched once SSH answers again.
+echo "php /tmp/golden-http-setup.php $LIMITED_PASS $LIMITED_PRIV > /tmp/golden-http-keys.json" | sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh || true
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  sshpass -e scp $SSH_OPTS -P $PORT root@127.0.0.1:/tmp/golden-http-keys.json "$WORK/keys.json" >/dev/null 2>&1 && break
+  sleep 3
+done
+python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
 
-python3 -I - "$CASES" "$OUT" "$BASE" "$JAR" "$TOKEN" "$WORK" <<'PY'
-import json, re, subprocess, sys
-cases, out, base, jar, token, work = sys.argv[1:7]
+python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" <<'PY2'
+import base64, json, re, subprocess, sys
+cases, out, base, work, root_user, root_pass, limited_pass = sys.argv[1:8]
+keys = json.load(open(f"{work}/keys.json"))
+
+def curl(args, jar=None):
+    command = ["curl", "-s", "-o", f"{work}/body", "-D", f"{work}/headers", "-w", "%{http_code}"]
+    if jar:
+        command += ["-c", jar, "-b", jar]
+    return subprocess.run(command + args, capture_output=True, text=True, check=True).stdout
+
+def login_form(jar, path="/"):
+    """The login page's hidden CSRF field, for a fresh session in `jar`."""
+    curl([base + path], jar)
+    page = open(f"{work}/body", encoding="utf-8", errors="replace").read()
+    field = re.search(r'<input type="hidden" name="([^"]*)" value="([^"]*)"', page)
+    if not field:
+        sys.exit("no CSRF field on the login page")
+    return field.group(1), field.group(2)
+
+def sign_in(name, user, password, page="/ui/core/license"):
+    """A signed-in session, and its CSRF token from a page the user may open."""
+    jar = f"{work}/jar-{name}"
+    field, value = login_form(jar)
+    curl(["--data-urlencode", f"usernamefld={user}", "--data-urlencode", f"passwordfld={password}",
+          "--data-urlencode", "login=1", "--data-urlencode", f"{field}={value}", base + "/"], jar)
+    curl([base + page], jar)
+    token = re.search(r'X-CSRFToken", "([^"]*)"', open(f"{work}/body").read())
+    if not token:
+        sys.exit(f"not signed in as {user}")
+    return jar, token.group(1)
+
+sessions = {"root": sign_in("root", root_user, root_pass), "limited": sign_in("limited", "limited", limited_pass, "/diag_backup.php")}
+secrets = [root_pass, limited_pass] + [k["key"] for k in keys.values()] + [k["secret"] for k in keys.values()]
+
 for case in json.load(open(cases)):
-    args = ["curl", "-s", "-o", f"{work}/body", "-D", f"{work}/headers", "-w", "%{http_code}",
-            "-X", case["method"], base + case["path"]]
-    if case["session"]:
-        args += ["-b", jar, "-H", f"X-CSRFToken: {token}"]
-    if case["method"] in ("POST", "PUT"):
-        args += ["-H", "Content-Type: application/json", "--data-binary", case.get("body", "{}")]
-    status = subprocess.run(args, capture_output=True, text=True, check=True).stdout
+    client = case.get("client", "root" if case.get("session") else "anonymous")
+    args, jar = ["-X", case["method"]], None
+    if client == "fresh_root":
+        jar, token = sign_in(case["name"], root_user, root_pass)
+        args += ["-H", f"X-CSRFToken: {token}"]
+    elif client in sessions:
+        jar, token = sessions[client]
+        if case.get("csrf", True):
+            args += ["-H", f"X-CSRFToken: {token}"]
+    elif client.startswith("apikey"):
+        owner, secret = ("limited" if "limited" in client else "root"), None
+        key = keys[owner]
+        secret = "wrong" if client.endswith("bad") else key["secret"]
+        token = base64.b64encode(f"{key['key']}:{secret}".encode()).decode()
+        args += ["-H", f"Authorization: Basic {token}"]
+    if "form" in case:
+        jar = f"{work}/jar-form-{case['name']}"
+        fields = dict(case["form"])
+        if case.get("csrf", True):
+            field, value = login_form(jar)
+            fields[field] = value
+        else:
+            curl([base + "/"], jar)
+        if fields.get("passwordfld") == "<root>":
+            fields["passwordfld"] = root_pass
+        for name, value in fields.items():
+            args += ["--data-urlencode", f"{name}={value}"]
+    elif "body" in case or case["method"] in ("POST", "PUT", "PATCH"):
+        args += ["-H", f"Content-Type: {case.get('content_type', 'application/json')}", "--data-binary", case.get("body", "{}")]
+    status = curl(args + [base + case["path"]], jar)
     headers = open(f"{work}/headers", encoding="latin-1").read().splitlines()
     def header(name):
         found = [h.split(":", 1)[1].strip() for h in headers if h.lower().startswith(name.lower() + ":")]
         return found[-1] if found else None
-    cookies = sorted({h.split(":", 1)[1].split("=", 1)[0].strip()
-                      for h in headers if h.lower().startswith("set-cookie:")})
-    body = open(f"{work}/body", "rb").read().decode("utf-8", "replace").replace(token, "<token>")
+    cookies = sorted({h.split(":", 1)[1].split("=", 1)[0].strip() for h in headers if h.lower().startswith("set-cookie:")})
+    body = open(f"{work}/body", "rb").read().decode("utf-8", "replace")
+    for secret in secrets:
+        body = body.replace(secret, "<secret>")
+    for _, token in sessions.values():
+        body = body.replace(token, "<token>")
     record = {"status": int(status), "content_type": header("Content-Type"),
               "location": header("Location"), "cookies": cookies, "body": body}
     with open(f"{out}/{case['name']}.json", "w") as f:
         json.dump(record, f, indent=1, ensure_ascii=False)
         f.write("\n")
     print(f"http/{case['name']}.json {status}")
-PY
+PY2
 if grep -lE 'PRIVATE KEY|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS' "$OUT"/*.json; then
   echo "a recording holds a private key" >&2
   exit 1

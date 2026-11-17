@@ -1,0 +1,112 @@
+//! Sessions: their cookie, their files, their timeout, and a new id at login.
+
+use std::os::unix::fs::PermissionsExt;
+
+use crate::lab::{lab_with, send, sign_in, ROOT_PASSWORD};
+use ferrowall_api::mvc::session::{valid_id, SessionStore};
+
+#[tokio::test]
+async fn the_session_cookie_never_touches_phpsessid() {
+    let lab = lab_with(&[]);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    for (uri, cookie) in [
+        ("/", format!("ferrowall_session={session}")),
+        ("/index.php?logout", format!("ferrowall_session={session}")),
+    ] {
+        let answer = send(&lab.router, "GET", uri, &[("cookie", cookie)], "").await;
+        assert!(
+            answer
+                .cookies
+                .iter()
+                .all(|cookie| !cookie.contains("PHPSESSID")),
+            "{uri}: {:?}",
+            answer.cookies
+        );
+    }
+    // A PHP GUI session is not a ferrowall session.
+    let php_only = send(
+        &lab.router,
+        "GET",
+        "/ui/core/firmware",
+        &[("cookie", format!("PHPSESSID={session}"))],
+        "",
+    )
+    .await;
+    assert_eq!(php_only.status, 302);
+    assert_eq!(
+        php_only.location.as_deref(),
+        Some("/?url=/ui/core/firmware")
+    );
+}
+
+#[tokio::test]
+async fn a_session_id_outside_its_alphabet_is_no_session() {
+    let lab = lab_with(&[]);
+    std::fs::write(lab.dir.path().join("x"), "{\"Username\":\"root\"}").unwrap();
+    for id in [
+        "../x".to_string(),
+        String::new(),
+        "a".repeat(2048),
+        format!("{}/", "a".repeat(42)),
+    ] {
+        assert!(!valid_id(&id));
+        assert!(lab.state.sessions.find(&id).is_none());
+        let answer = send(
+            &lab.router,
+            "GET",
+            "/ui/core/firmware",
+            &[("cookie", format!("ferrowall_session={id}"))],
+            "",
+        )
+        .await;
+        assert_eq!(answer.status, 302, "{id}");
+    }
+}
+
+#[tokio::test]
+async fn sessions_survive_a_restart() {
+    let lab = lab_with(&[]);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let again = SessionStore::new(lab.state.sessions.dir());
+    assert_eq!(again.find(&session).unwrap().username(), Some("root"));
+}
+
+#[tokio::test]
+async fn session_files_are_private() {
+    let lab = lab_with(&[]);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let dir = lab.state.sessions.dir();
+    let mode =
+        |path: &std::path::Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
+    assert_eq!(mode(dir), 0o700);
+    assert_eq!(mode(&dir.join(&session)), 0o600);
+}
+
+#[tokio::test]
+async fn an_idle_session_times_out() {
+    let lab = lab_with(&[]);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let mut stored = lab.state.sessions.find(&session).unwrap();
+    stored.set("last_access", 1000);
+    lab.state.sessions.save(&stored).unwrap();
+    let answer = send(
+        &lab.router,
+        "GET",
+        "/ui/core/firmware",
+        &[("cookie", format!("ferrowall_session={session}"))],
+        "",
+    )
+    .await;
+    assert_eq!(answer.status, 302);
+    assert_eq!(answer.location.as_deref(), Some("/?url=/ui/core/firmware"));
+    assert_eq!(lab.state.sessions.find(&session).unwrap().username(), None);
+}
+
+#[tokio::test]
+async fn login_replaces_the_session_id() {
+    let lab = lab_with(&[]);
+    let (_, _, before) = crate::lab::login_form(&lab.router).await;
+    let (after, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    assert_ne!(before, after);
+    assert!(valid_id(&after));
+}

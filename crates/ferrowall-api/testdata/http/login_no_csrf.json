@@ -1,0 +1,9 @@
+{
+ "status": 403,
+ "content_type": "text/html; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "<html><head><title>CSRF check failed</title>\n            <script>\n              $( document ).ready(function() {\n                  $.ajaxSetup({\n                  'beforeSend': function(xhr) {\n                      xhr.setRequestHeader(\"X-CSRFToken\", \"_RGLsYtQb6piIe3D5LIKGg\" );\n                  }\n                });\n              });\n            </script>\n            </head>\n                  <body>\n                  <p>CSRF check failed. Your form session may have expired, or you may not have cookies enabled.</p>\n                  </body></html>"
+}

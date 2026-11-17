@@ -159,3 +159,19 @@ pub(crate) fn api_error(status: StatusCode, message: &str) -> Response<Full<Byte
     let text = htmlspecialchars_noquotes(&php_json_encode(&body, true));
     response(status, JSON_ERROR, text)
 }
+
+/// `htmlspecialchars($text)` with PHP 8's default `ENT_QUOTES`, for text placed in a page.
+pub(crate) fn htmlspecialchars_quotes(text: &str) -> String {
+    htmlspecialchars_noquotes(text)
+        .replace('"', "&quot;")
+        .replace('\'', "&#039;")
+}
+
+/// A redirect as PHP's `header('Location: …')` sends one: 302, no body.
+pub(crate) fn redirect(location: &str) -> Response<Full<Bytes>> {
+    let mut answer = response(StatusCode::FOUND, HTML, "");
+    if let Ok(value) = HeaderValue::from_str(location) {
+        answer.headers_mut().insert(hyper::header::LOCATION, value);
+    }
+    answer
+}

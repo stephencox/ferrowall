@@ -38,6 +38,9 @@ pub struct Revision {
     /// What the caller passes as the description (`ApiMutableModelControllerBase` passes
     /// its audit message); `None` gives `<uri> made changes`.
     pub description: Option<String>,
+    /// The API key of a key client, `user_apitoken`, which
+    /// `setRevisionContext(['username', 'user_apitoken'])` puts before the description.
+    pub api_token: Option<String>,
 }
 
 impl Revision {
@@ -242,6 +245,9 @@ fn update_revision(document: &mut Document, revision: &Revision, now: f64) {
     block
         .append_element("username")
         .set_text(&revision.username);
+    if let Some(token) = &revision.api_token {
+        block.append_element("user_apitoken").set_text(token);
+    }
     block
         .append_element("description")
         .set_text(&revision.description());
@@ -290,6 +296,7 @@ mod tests {
             uri: "/api/cron/settings/set".into(),
             extra: vec![("impersonated_by".into(), "admin".into())],
             description: None,
+            api_token: None,
         };
         assert_eq!(
             audit_line(&revision, Path::new("/conf/backup/config-1.5.xml")),
@@ -304,6 +311,7 @@ mod tests {
             uri: "/api/auth/user/add".into(),
             extra: Vec::new(),
             description: Some(r#"user "x" created"#.into()),
+            api_token: None,
         };
         assert_eq!(
             audit_line(&revision, Path::new("/conf/backup/config-1.5.xml")),

@@ -22,6 +22,7 @@ fn revision() -> Revision {
         uri: "/api/cron/settings/set".into(),
         extra: vec![("impersonated_by".into(), "admin".into())],
         description: None,
+        api_token: None,
     }
 }
 
@@ -195,4 +196,22 @@ fn open_refuses_an_empty_or_broken_file() {
         assert_eq!(err.to_string(), message);
         assert_eq!(fs::read_to_string(&path).unwrap(), contents);
     }
+}
+
+/// An API key client's save: `setRevisionContext(['username', 'user_apitoken'])` comes first,
+/// so the key sits between the username and the description.
+#[test]
+fn revisions_carry_the_api_token_where_php_puts_it() {
+    let (_dir, path) = config_dir(CONFIG);
+    let mut config = Config::open(&path).unwrap();
+    let revision = Revision {
+        api_token: Some("KEY".into()),
+        ..revision()
+    };
+    config.save(&revision).unwrap();
+    let written = fs::read_to_string(&path).unwrap();
+    assert!(
+        written.contains("<username>root@10.0.2.2</username>\n    <user_apitoken>KEY</user_apitoken>\n    <description>"),
+        "{written}"
+    );
 }

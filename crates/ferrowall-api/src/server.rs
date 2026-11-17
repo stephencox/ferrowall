@@ -16,7 +16,7 @@ use rustls_pki_types::{CertificateDer, PrivateKeyDer};
 use tokio::net::TcpListener;
 use tokio_rustls::TlsAcceptor;
 
-use crate::Router;
+use crate::{Connection, Router};
 
 /// A TLS configuration with the certificate and key the web GUI uses: the `<cert>` whose
 /// `refid` is `system/webgui/ssl-certref`, its `crt` and `prv` base64-encoded PEM.
@@ -77,9 +77,13 @@ pub async fn serve(
         };
         let router = router.clone();
         let acceptor = acceptor.clone();
+        let connection = tcp.local_addr().ok().map(|local| Connection { local });
         tokio::spawn(async move {
-            let service = service_fn(move |request| {
+            let service = service_fn(move |mut request: hyper::Request<hyper::body::Incoming>| {
                 let router = router.clone();
+                if let Some(connection) = connection {
+                    request.extensions_mut().insert(connection);
+                }
                 async move { Ok::<_, Infallible>(router.handle(request, remote).await) }
             });
             let builder = Builder::new(TokioExecutor::new());

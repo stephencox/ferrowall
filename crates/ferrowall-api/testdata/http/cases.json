@@ -142,5 +142,166 @@
   "method": "GET",
   "path": "/ui/core/firmware",
   "session": true
+ },
+ {
+  "name": "api_key_ok",
+  "method": "GET",
+  "path": "/api/core/menu/tree",
+  "client": "apikey"
+ },
+ {
+  "name": "api_key_bad",
+  "method": "GET",
+  "path": "/api/core/menu/tree",
+  "client": "apikey_bad"
+ },
+ {
+  "name": "api_key_denied",
+  "method": "GET",
+  "path": "/api/core/firmware/status",
+  "client": "apikey_limited"
+ },
+ {
+  "name": "api_key_empty_json",
+  "method": "POST",
+  "path": "/api/core/menu/tree",
+  "client": "apikey",
+  "body": ""
+ },
+ {
+  "name": "api_key_menu_search",
+  "method": "GET",
+  "path": "/api/core/menu/search?q=rule",
+  "client": "apikey"
+ },
+ {
+  "name": "api_session_menu_search",
+  "method": "GET",
+  "path": "/api/core/menu/search?q=rule",
+  "client": "root"
+ },
+ {
+  "name": "api_session_no_csrf",
+  "method": "POST",
+  "path": "/api/core/menu/tree",
+  "client": "root",
+  "csrf": false
+ },
+ {
+  "name": "api_session_patch_no_csrf",
+  "method": "PATCH",
+  "path": "/api/core/menu/tree",
+  "client": "root",
+  "csrf": false
+ },
+ {
+  "name": "api_session_denied",
+  "method": "GET",
+  "path": "/api/core/firmware/status",
+  "client": "limited"
+ },
+ {
+  "name": "api_session_empty_json",
+  "method": "POST",
+  "path": "/api/core/menu/tree",
+  "client": "root",
+  "body": ""
+ },
+ {
+  "name": "ui_denied",
+  "method": "GET",
+  "path": "/ui/core/firmware",
+  "client": "limited"
+ },
+ {
+  "name": "legacy_denied",
+  "method": "GET",
+  "path": "/firewall_nat_out.php",
+  "client": "limited"
+ },
+ {
+  "name": "legacy_allowed",
+  "method": "GET",
+  "path": "/diag_backup.php",
+  "client": "limited"
+ },
+ {
+  "name": "index_signed_in",
+  "method": "GET",
+  "path": "/",
+  "client": "root"
+ },
+ {
+  "name": "index_signed_out",
+  "method": "GET",
+  "path": "/",
+  "client": "anonymous"
+ },
+ {
+  "name": "login_wrong",
+  "method": "POST",
+  "path": "/",
+  "form": {
+   "usernamefld": "root",
+   "passwordfld": "wrong",
+   "login": "1"
+  }
+ },
+ {
+  "name": "login_right",
+  "method": "POST",
+  "path": "/",
+  "form": {
+   "usernamefld": "root",
+   "passwordfld": "<root>",
+   "login": "1"
+  }
+ },
+ {
+  "name": "login_url",
+  "method": "POST",
+  "path": "/?url=/ui/core/firmware",
+  "form": {
+   "usernamefld": "root",
+   "passwordfld": "<root>",
+   "login": "1"
+  }
+ },
+ {
+  "name": "login_url_external",
+  "method": "POST",
+  "path": "/?url=//evil.example/x",
+  "form": {
+   "usernamefld": "root",
+   "passwordfld": "<root>",
+   "login": "1"
+  }
+ },
+ {
+  "name": "login_no_csrf",
+  "method": "POST",
+  "path": "/",
+  "form": {
+   "usernamefld": "root",
+   "passwordfld": "<root>",
+   "login": "1"
+  },
+  "csrf": false
+ },
+ {
+  "name": "login_limited",
+  "method": "POST",
+  "path": "/",
+  "form": {
+   "usernamefld": "limited",
+   "passwordfld": "limited-pw-1",
+   "login": "1"
+  }
+ },
+ {
+  "name": "logout",
+  "method": "GET",
+  "path": "/index.php?logout",
+  "client": "fresh_root"
  }
 ]

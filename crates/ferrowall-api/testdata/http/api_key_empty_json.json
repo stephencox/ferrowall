@@ -1,0 +1,9 @@
+{
+ "status": 400,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"status\":400,\"message\":\"Invalid JSON syntax\"}"
+}

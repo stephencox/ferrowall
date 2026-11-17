@@ -1,0 +1,9 @@
+{
+ "status": 403,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"status\":403,\"message\":\"Forbidden\"}"
+}

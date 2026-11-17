@@ -53,6 +53,7 @@ fn save(path: &Path, model: Option<&str>) -> Result<PathBuf, Error> {
         uri: "/api/core/model/test".into(),
         extra: Vec::new(),
         description: None,
+        api_token: None,
     })
 }
 

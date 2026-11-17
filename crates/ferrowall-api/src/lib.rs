@@ -15,6 +15,7 @@ pub mod forms;
 pub mod menu;
 pub mod mvc;
 pub mod server;
+mod shell;
 mod static_files;
 pub mod www;
 
@@ -255,6 +256,8 @@ impl Router {
             self.api(incoming, remote).await
         } else if incoming.path.starts_with("/ui/") {
             self.ui(&incoming, remote).await
+        } else if incoming.path.starts_with("/ferrowall/") {
+            self.shell(&incoming, remote).await
         } else if incoming.path == "/" || incoming.path.ends_with(".php") {
             self.legacy(&incoming, remote).await
         } else {
@@ -336,6 +339,24 @@ impl Router {
                 "Unexpected error, check log for details",
             ),
         }
+    }
+
+    /// One of ferrowall's own endpoints for its UI (`shell.rs`).
+    async fn shell(&self, incoming: &Incoming, remote: std::net::IpAddr) -> Response<Full<Bytes>> {
+        let Ok(doc) = self.state.document().await else {
+            return api_error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Unexpected error, check log for details",
+            );
+        };
+        let mut session = self.session(incoming);
+        let request = shell::Request {
+            method: &incoming.method,
+            path: &incoming.path,
+            uri: &incoming.uri,
+            remote,
+        };
+        shell::answer(&self.state, &doc, session.as_mut(), &request)
     }
 
     /// An MVC page: `doAuth()`, then the page must exist, then the UI with the session's

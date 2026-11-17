@@ -64,23 +64,22 @@ fn audit(severity: Severity, message: &str) {
     syslog::log(Facility::Local4, severity, "audit", message);
 }
 
-/// `doAuth()`. Without a signed-in session, or with an expired one, the caller is sent to
-/// the login page with `?url=` (raw, as PHP writes it); a user who may not open the URI is
-/// sent to `/`. On success `last_access` is renewed. The session is saved when changed.
-pub(crate) fn do_auth(
+/// The session half of `doAuth()`: the session, when it is signed in and hasn't been idle
+/// longer than the timeout. An expired one is signed out; a live one has `last_access`
+/// renewed. The session is saved when changed.
+pub(crate) fn signed_in<'s>(
     state: &AppState,
     doc: &Document,
-    session: Option<&mut Session>,
+    session: Option<&'s mut Session>,
     uri: &str,
     remote: IpAddr,
-) -> Result<(), Refusal> {
-    let login = format!("/?url={uri}");
+) -> Option<&'s mut Session> {
     let Some(session) = session.filter(|session| session.username().is_some()) else {
         audit(
             Severity::Error,
             &format!("no active session, user not found (called \"{uri}\" @ {remote})"),
         );
-        return Err(Box::new(redirect(&login)));
+        return None;
     };
     let user = session.username().unwrap_or_default().to_string();
     let timeout = session_timeout(doc);
@@ -95,10 +94,27 @@ pub(crate) fn do_auth(
         session.remove("Username");
         session.remove("last_access");
         let _ = state.sessions.save(session);
-        return Err(Box::new(redirect(&login)));
+        return None;
     }
     session.set("last_access", now());
     let _ = state.sessions.save(session);
+    Some(session)
+}
+
+/// `doAuth()`. Without a signed-in session, or with an expired one, the caller is sent to
+/// the login page with `?url=` (raw, as PHP writes it); a user who may not open the URI is
+/// sent to `/`.
+pub(crate) fn do_auth(
+    state: &AppState,
+    doc: &Document,
+    session: Option<&mut Session>,
+    uri: &str,
+    remote: IpAddr,
+) -> Result<(), Refusal> {
+    let Some(session) = signed_in(state, doc, session, uri, remote) else {
+        return Err(Box::new(redirect(&format!("/?url={uri}"))));
+    };
+    let user = session.username().unwrap_or_default().to_string();
     let should_change = session.flag("user_shouldChangePassword");
     if !state
         .acl()

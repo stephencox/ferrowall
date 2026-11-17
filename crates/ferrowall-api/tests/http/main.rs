@@ -8,3 +8,4 @@ mod language;
 mod login;
 mod routing;
 mod session;
+mod shell;

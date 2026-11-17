@@ -1,0 +1,9 @@
+{
+ "status": 302,
+ "content_type": "text/html; charset=UTF-8",
+ "location": "/?url=/api//core///menu/tree",
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": ""
+}

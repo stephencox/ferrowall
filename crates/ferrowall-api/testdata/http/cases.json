@@ -1,0 +1,146 @@
+[
+ {
+  "name": "unknown_module_signed_out",
+  "method": "GET",
+  "path": "/api/foo/bar/baz",
+  "session": false
+ },
+ {
+  "name": "unknown_action_get_signed_out",
+  "method": "GET",
+  "path": "/api/core/firmware/nosuchaction",
+  "session": false
+ },
+ {
+  "name": "unknown_action_post_signed_out",
+  "method": "POST",
+  "path": "/api/core/firmware/nosuchaction",
+  "session": false
+ },
+ {
+  "name": "unknown_controller_signed_out",
+  "method": "GET",
+  "path": "/api/core/nosuchctl/get",
+  "session": false
+ },
+ {
+  "name": "empty_segments_signed_out",
+  "method": "GET",
+  "path": "/api//core///menu/tree",
+  "session": false
+ },
+ {
+  "name": "namespace_case_signed_out",
+  "method": "GET",
+  "path": "/api/Core/menu/tree",
+  "session": false
+ },
+ {
+  "name": "controller_case_title_signed_out",
+  "method": "GET",
+  "path": "/api/core/Menu/tree",
+  "session": false
+ },
+ {
+  "name": "controller_case_upper_signed_out",
+  "method": "GET",
+  "path": "/api/core/MENU/tree",
+  "session": false
+ },
+ {
+  "name": "action_case_signed_out",
+  "method": "GET",
+  "path": "/api/core/menu/TREE",
+  "session": false
+ },
+ {
+  "name": "query_signed_out",
+  "method": "GET",
+  "path": "/api/core/menu/tree?x=%3Cb%3E",
+  "session": false
+ },
+ {
+  "name": "ui_unknown_module_signed_out",
+  "method": "GET",
+  "path": "/ui/nosuchmodule",
+  "session": false
+ },
+ {
+  "name": "ui_known_page_signed_out",
+  "method": "GET",
+  "path": "/ui/core/firmware",
+  "session": false
+ },
+ {
+  "name": "unknown_module_signed_in",
+  "method": "GET",
+  "path": "/api/foo/bar/baz",
+  "session": true
+ },
+ {
+  "name": "unknown_action_get_signed_in",
+  "method": "GET",
+  "path": "/api/core/firmware/nosuchaction",
+  "session": true
+ },
+ {
+  "name": "unknown_action_post_signed_in",
+  "method": "POST",
+  "path": "/api/core/firmware/nosuchaction",
+  "session": true
+ },
+ {
+  "name": "unknown_controller_signed_in",
+  "method": "GET",
+  "path": "/api/core/nosuchctl/get",
+  "session": true
+ },
+ {
+  "name": "empty_segments_signed_in",
+  "method": "GET",
+  "path": "/api//core///menu/tree",
+  "session": true
+ },
+ {
+  "name": "namespace_case_signed_in",
+  "method": "GET",
+  "path": "/api/Core/menu/tree",
+  "session": true
+ },
+ {
+  "name": "controller_case_title_signed_in",
+  "method": "GET",
+  "path": "/api/core/Menu/tree",
+  "session": true
+ },
+ {
+  "name": "controller_case_upper_signed_in",
+  "method": "GET",
+  "path": "/api/core/MENU/tree",
+  "session": true
+ },
+ {
+  "name": "action_case_signed_in",
+  "method": "GET",
+  "path": "/api/core/menu/TREE",
+  "session": true
+ },
+ {
+  "name": "query_signed_in",
+  "method": "GET",
+  "path": "/api/core/menu/tree?x=%3Cb%3E",
+  "session": true
+ },
+ {
+  "name": "ui_unknown_module_signed_in",
+  "method": "GET",
+  "path": "/ui/nosuchmodule",
+  "session": true
+ },
+ {
+  "name": "ui_known_page_signed_in",
+  "method": "GET",
+  "path": "/ui/core/firmware",
+  "session": true
+ }
+]

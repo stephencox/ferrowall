@@ -1,0 +1,159 @@
+//! `Mvc/Router.php`: a request URI to a namespace, controller, action and parameters, and the
+//! table of the API actions ferrowall answers.
+
+use std::future::Future;
+use std::path::Path;
+use std::pin::Pin;
+
+use hyper::{Method, StatusCode};
+use serde_json::Value;
+
+/// A routed request, with names as `Router::parsePath()` builds them: `firewall_nat` becomes
+/// `FirewallNat`, `alias_util` becomes `AliasUtilController`, and `search_item` becomes
+/// `searchItemAction`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Route {
+    pub namespace: String,
+    pub controller: String,
+    pub action: String,
+    /// The path segments after the action, as sent: they are not URL-decoded.
+    pub params: Vec<String>,
+}
+
+impl Route {
+    /// `Router::routeRequest()` up to dispatch: the path of the raw URI (no query), which
+    /// must start with `prefix`, split on `/` with empty segments dropped. The action
+    /// defaults to `indexAction`; under `/ui/` the controller defaults to `IndexController`,
+    /// as `www/index.php` sets it. `None` when there is no namespace or controller.
+    pub fn parse(prefix: &str, request_uri: &str) -> Option<Route> {
+        let path = request_uri.split(['?', '#']).next().unwrap_or("");
+        let path = format!("/{}", path.trim_start_matches('/'));
+        let rest = path.strip_prefix(prefix)?;
+        let mut segments = rest.split('/').filter(|segment| !segment.is_empty());
+        let namespace = camel(segments.next()?);
+        let controller = match segments.next() {
+            Some(segment) => format!("{}Controller", camel(segment)),
+            None if prefix == "/ui/" => "IndexController".to_string(),
+            None => return None,
+        };
+        let action = match segments.next() {
+            Some(segment) => format!("{}Action", lcfirst(&camel(segment))),
+            None => "indexAction".to_string(),
+        };
+        Some(Route {
+            namespace,
+            controller,
+            action,
+            params: segments.map(String::from).collect(),
+        })
+    }
+}
+
+/// `str_replace('_', '', ucwords($segment, '_'))`.
+fn camel(segment: &str) -> String {
+    let mut out = String::with_capacity(segment.len());
+    let mut upper = true;
+    for c in segment.chars() {
+        if c == '_' {
+            upper = true;
+            continue;
+        }
+        out.push(if upper { c.to_ascii_uppercase() } else { c });
+        upper = false;
+    }
+    out
+}
+
+fn lcfirst(text: &str) -> String {
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(first) => first.to_ascii_lowercase().to_string() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+/// One API request, as an action sees it.
+#[derive(Debug, Clone)]
+pub struct Call {
+    pub route: Route,
+    pub method: Method,
+    /// The raw request URI (`REQUEST_URI`).
+    pub uri: String,
+    /// The raw query string.
+    pub query: String,
+    /// `$_POST`: the decoded JSON body, or the `parse_str()` of a form.
+    pub post: Value,
+}
+
+/// What an action answers: an array (encoded by `Mvc\Response`), or text sent as it is.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Reply {
+    Json(StatusCode, Value),
+    Text(StatusCode, String),
+}
+
+pub type Handler = fn(Call) -> Pin<Box<dyn Future<Output = Reply> + Send>>;
+
+struct Entry {
+    namespace: String,
+    controller: String,
+    action: String,
+    handler: Handler,
+}
+
+/// The API actions ferrowall answers, by module, controller and action in URL form.
+#[derive(Default)]
+pub struct Endpoints {
+    entries: Vec<Entry>,
+}
+
+impl Endpoints {
+    /// Adds `/api/<module>/<controller>/<action>`, for example
+    /// `route("core", "menu", "search", core::menu::search)`.
+    pub fn route(&mut self, module: &str, controller: &str, action: &str, handler: Handler) {
+        self.entries.push(Entry {
+            namespace: camel(module),
+            controller: format!("{}Controller", camel(controller)),
+            action: format!("{}Action", lcfirst(&camel(action))),
+            handler,
+        });
+    }
+
+    /// The handler for a route. As in PHP, the namespace matches in any case (the router's
+    /// case-insensitive directory search), the controller only exactly (its file name on a
+    /// case-sensitive disk), and the action in any case (PHP method names).
+    pub fn resolve(&self, route: &Route) -> Option<Handler> {
+        self.entries
+            .iter()
+            .find(|entry| {
+                entry.namespace.eq_ignore_ascii_case(&route.namespace)
+                    && entry.controller == route.controller
+                    && entry.action.eq_ignore_ascii_case(&route.action)
+            })
+            .map(|entry| entry.handler)
+    }
+}
+
+/// `Router::resolveNamespace()` for a UI page: whether some vendor under `controllers/` has
+/// `<Namespace>/<Controller>.php`, the namespace directory found in any case. ferrowall only
+/// looks for the file; it never runs it.
+pub(crate) fn ui_page_exists(app_dir: &Path, route: &Route) -> bool {
+    let Ok(vendors) = std::fs::read_dir(app_dir.join("controllers")) else {
+        return false;
+    };
+    vendors.flatten().any(|vendor| {
+        let Ok(namespaces) = std::fs::read_dir(vendor.path()) else {
+            return false;
+        };
+        namespaces.flatten().any(|namespace| {
+            namespace
+                .file_name()
+                .to_str()
+                .is_some_and(|name| name.eq_ignore_ascii_case(&route.namespace))
+                && namespace
+                    .path()
+                    .join(format!("{}.php", route.controller))
+                    .is_file()
+        })
+    })
+}

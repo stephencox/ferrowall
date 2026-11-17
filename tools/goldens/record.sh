@@ -154,6 +154,17 @@ guest_script_models() {
   } | guest
 }
 
+# json_encode(), htmlspecialchars() and parse_str() for crates/ferrowall-api; see json.php.
+record_json() {
+  api=$ROOT/crates/ferrowall-api/testdata/goldens
+  to_guest "$ROOT/tools/goldens/json.php" /tmp/golden-json.php
+  to_guest "$api/json.cases.json" /tmp/golden-json-cases.json
+  to_guest "$api/parse_str.cases.json" /tmp/golden-parse-str-cases.json
+  echo 'cd /tmp && php golden-json.php golden-json-cases.json golden-parse-str-cases.json > golden-out.json' | guest
+  from_guest /tmp/golden-out.json "$api/json.php.json"
+  echo "ferrowall-api goldens/json.php.json"
+}
+
 # strnatcasecmp() of each pair, as -1, 0 or 1.
 record_php() {
   to_guest "$TESTDATA/goldens/strnatcasecmp.cases.json" /tmp/golden-pairs.json
@@ -172,5 +183,6 @@ case "${1:-}" in
   configd) record_configd ;;
   models) record_models ;;
   validate) record_validate ;;
-  *) echo "usage: $0 xml|fields|php|configd|models|validate" >&2; exit 2 ;;
+  json) record_json ;;
+  *) echo "usage: $0 xml|fields|php|configd|models|validate|json" >&2; exit 2 ;;
 esac

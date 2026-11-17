@@ -1,0 +1,220 @@
+{
+    "json": [
+        {
+            "plain": "\"\\/\"",
+            "unescaped_slashes": "\"/\"",
+            "escaped": "\"\\/\""
+        },
+        {
+            "plain": "\"a\\/b\"",
+            "unescaped_slashes": "\"a/b\"",
+            "escaped": "\"a\\/b\""
+        },
+        {
+            "plain": "\"&<>\\\"'\"",
+            "unescaped_slashes": "\"&<>\\\"'\"",
+            "escaped": "\"&amp;&lt;&gt;\\\"'\""
+        },
+        {
+            "plain": "\"plain ascii\"",
+            "unescaped_slashes": "\"plain ascii\"",
+            "escaped": "\"plain ascii\""
+        },
+        {
+            "plain": "\"\\u00e9\"",
+            "unescaped_slashes": "\"\\u00e9\"",
+            "escaped": "\"\\u00e9\""
+        },
+        {
+            "plain": "\"\\u20ac\"",
+            "unescaped_slashes": "\"\\u20ac\"",
+            "escaped": "\"\\u20ac\""
+        },
+        {
+            "plain": "\"\\ud83d\\ude00\"",
+            "unescaped_slashes": "\"\\ud83d\\ude00\"",
+            "escaped": "\"\\ud83d\\ude00\""
+        },
+        {
+            "plain": "\"tab\\tnew\\nline\"",
+            "unescaped_slashes": "\"tab\\tnew\\nline\"",
+            "escaped": "\"tab\\tnew\\nline\""
+        },
+        {
+            "plain": "\"\\u0000\"",
+            "unescaped_slashes": "\"\\u0000\"",
+            "escaped": "\"\\u0000\""
+        },
+        {
+            "plain": "42",
+            "unescaped_slashes": "42",
+            "escaped": "42"
+        },
+        {
+            "plain": "-7",
+            "unescaped_slashes": "-7",
+            "escaped": "-7"
+        },
+        {
+            "plain": "0.1",
+            "unescaped_slashes": "0.1",
+            "escaped": "0.1"
+        },
+        {
+            "plain": "1.0e+100",
+            "unescaped_slashes": "1.0e+100",
+            "escaped": "1.0e+100"
+        },
+        {
+            "plain": "-0",
+            "unescaped_slashes": "-0",
+            "escaped": "-0"
+        },
+        {
+            "plain": "1",
+            "unescaped_slashes": "1",
+            "escaped": "1"
+        },
+        {
+            "plain": "1.5e-7",
+            "unescaped_slashes": "1.5e-7",
+            "escaped": "1.5e-7"
+        },
+        {
+            "plain": "true",
+            "unescaped_slashes": "true",
+            "escaped": "true"
+        },
+        {
+            "plain": "false",
+            "unescaped_slashes": "false",
+            "escaped": "false"
+        },
+        {
+            "plain": "null",
+            "unescaped_slashes": "null",
+            "escaped": "null"
+        },
+        {
+            "plain": "[]",
+            "unescaped_slashes": "[]",
+            "escaped": "[]"
+        },
+        {
+            "plain": "{}",
+            "unescaped_slashes": "{}",
+            "escaped": "{}"
+        },
+        {
+            "plain": "[1,\"a\",null]",
+            "unescaped_slashes": "[1,\"a\",null]",
+            "escaped": "[1,\"a\",null]"
+        },
+        {
+            "plain": "{\"1\":\"a\",\"0\":\"b\"}",
+            "unescaped_slashes": "{\"1\":\"a\",\"0\":\"b\"}",
+            "escaped": "{\"1\":\"a\",\"0\":\"b\"}"
+        },
+        {
+            "plain": "{\"a\":{}}",
+            "unescaped_slashes": "{\"a\":{}}",
+            "escaped": "{\"a\":{}}"
+        },
+        {
+            "plain": "{\"x\":[[],{}]}",
+            "unescaped_slashes": "{\"x\":[[],{}]}",
+            "escaped": "{\"x\":[[],{}]}"
+        },
+        {
+            "plain": "{\"<b>\":\"a&b\"}",
+            "unescaped_slashes": "{\"<b>\":\"a&b\"}",
+            "escaped": "{\"&lt;b&gt;\":\"a&amp;b\"}"
+        },
+        {
+            "plain": "100000000000000",
+            "unescaped_slashes": "100000000000000",
+            "escaped": "100000000000000"
+        },
+        {
+            "plain": "1000000000000000",
+            "unescaped_slashes": "1000000000000000",
+            "escaped": "1000000000000000"
+        },
+        {
+            "plain": "10000000000000000",
+            "unescaped_slashes": "10000000000000000",
+            "escaped": "10000000000000000"
+        },
+        {
+            "plain": "1.0e+17",
+            "unescaped_slashes": "1.0e+17",
+            "escaped": "1.0e+17"
+        },
+        {
+            "plain": "123456789012345.6",
+            "unescaped_slashes": "123456789012345.6",
+            "escaped": "123456789012345.6"
+        },
+        {
+            "plain": "1234567890123456.8",
+            "unescaped_slashes": "1234567890123456.8",
+            "escaped": "1234567890123456.8"
+        },
+        {
+            "plain": "0.0001",
+            "unescaped_slashes": "0.0001",
+            "escaped": "0.0001"
+        },
+        {
+            "plain": "1.0e-5",
+            "unescaped_slashes": "1.0e-5",
+            "escaped": "1.0e-5"
+        },
+        {
+            "plain": "1.5000000000000002e-5",
+            "unescaped_slashes": "1.5000000000000002e-5",
+            "escaped": "1.5000000000000002e-5"
+        },
+        {
+            "plain": "2500000000000000",
+            "unescaped_slashes": "2500000000000000",
+            "escaped": "2500000000000000"
+        },
+        {
+            "plain": "-1000000000000000",
+            "unescaped_slashes": "-1000000000000000",
+            "escaped": "-1000000000000000"
+        },
+        {
+            "plain": "0.0003",
+            "unescaped_slashes": "0.0003",
+            "escaped": "0.0003"
+        }
+    ],
+    "parse_str": [
+        "{\"a\":\"1\",\"b\":\"2\"}",
+        "{\"a\":{\"b\":\"1\",\"c\":\"2\"}}",
+        "{\"a\":[\"1\",\"2\"]}",
+        "{\"a_b\":\"1\",\"c_d\":\"2\"}",
+        "{\"a\":\"2\"}",
+        "{\"a\":[\"x\",\"y\"]}",
+        "{\"a\":{\"1\":\"x\",\"0\":\"y\"}}",
+        "{\"a\":{\"b\":\"1\"}}",
+        "{\"a\":\"&< x\"}",
+        "{\"a\":{\"b\":{\"c\":\"1\"}}}",
+        "{\"x\":\"\"}",
+        "[]",
+        "{\"a_\":\"1\"}",
+        "{\"a]\":\"1\"}",
+        "{\"a\":{\"b\":\"1\"}}",
+        "{\"a\":{\".b\":\"1\"}}",
+        "{\"a_b\":{\"c d\":\"1\"}}",
+        "{\"a\":\"2\"}",
+        "{\"a\":{\"b\":\"1\"}}",
+        "[]",
+        "{\"a\":[{\"x\":\"1\"},{\"x\":\"2\"}]}",
+        "{\"a\":{\"5\":\"x\",\"6\":\"y\"}}",
+        "{\"a\":\"1\"}",
+        "{\"a\":\"%ZZ\"}"
+    ]
+}

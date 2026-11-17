@@ -21,6 +21,7 @@ fn revision() -> Revision {
         username: "root@10.0.2.2".into(),
         uri: "/api/cron/settings/set".into(),
         extra: vec![("impersonated_by".into(), "admin".into())],
+        description: None,
     }
 }
 
@@ -50,6 +51,27 @@ fn save_writes_the_revision_block() {
     assert_eq!(fraction.len(), 2, "{time}");
     // The block is refilled where it was, not moved to the end.
     assert!(start < written.find("<interfaces/>").unwrap());
+}
+
+/// `ApiMutableModelControllerBase::save()` passes its audit message (`user "x" created`) as
+/// the revision's description, which `array_merge()` puts in place of `... made changes`.
+#[test]
+fn a_description_given_with_the_revision_replaces_made_changes() {
+    let (_dir, path) = config_dir(CONFIG);
+    let mut config = Config::open(&path).unwrap();
+    let revision = Revision {
+        description: Some(r#"user "x" created"#.into()),
+        ..revision()
+    };
+    config.save(&revision).unwrap();
+
+    let written = fs::read_to_string(&path).unwrap();
+    assert!(
+        written.contains(
+            "    <username>root@10.0.2.2</username>\n    <description>user \"x\" created</description>\n    <impersonated_by>"
+        ),
+        "{written}"
+    );
 }
 
 #[test]

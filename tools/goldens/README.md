@@ -9,16 +9,22 @@ records.
 
 | Case | Input | What PHP records |
 |------|-------|------------------|
-| `xml` | `testdata/xml/*.in.xml` | the file as `Config::__toString()` writes it |
+| `xml` | `testdata/xml/*.in.xml` | the file as `Config::__toString()` writes it, and U+FFFE/U+FFFF set through SimpleXML (`nonchars.php.xml`) |
 | `fields` | `testdata/goldens/fields.cases.json` | per case, a one-off model's `getNodes()`, changed fields, `performValidation()` and `toXML()` (`fields.php`) |
 | `php` | `testdata/goldens/strnatcasecmp.cases.json` | `strnatcasecmp()` of each pair |
 | `configd` | the actions in `record_configd()` | `configctl -- <action>`, into `testdata/configd/` |
 | `models` | every class in `testdata/models/` | per core model, `getNodes()`, `getNodeContent()`, `toXML()`, full validation and the section `serializeToConfig()` writes, unchanged and after adding an item (`models.php`) |
 | `validate` | `testdata/goldens/validate.cases.json` | per case, a one-off model's changed fields, `performValidation()` changed-only and full, and `validate()` (`validate.php`) |
 
+The model recorders (`fields`, `validate`, `models`) install `testdata/xml/lab.in.xml`, the lab
+config with its keys redacted, as the VM's config for their session, and put the VM's own
+config back afterwards. Every file a recorder writes is checked for private keys; one that
+holds any is deleted and recording stops.
+
 `fields.php` builds a one-off model class for each case, so OPNsense's own `BaseModel`
 creates, configures and loads every field. A case may also replace whole root sections
-(`document`) for the fields that list interfaces, certificates or VIPs; the config is
+(`document`) for the fields that list interfaces, certificates or VIPs, and add further
+one-off models (`models`) for relations between models; the config is
 changed in memory only. Each case runs in its own PHP process, because field classes cache
 their option lists in static properties. Generated
 uuids and `uniqid()` values are replaced by `<uuid>` and `<uniqid>`.

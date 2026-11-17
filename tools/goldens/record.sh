@@ -61,6 +61,21 @@ EOF
     from_guest /tmp/golden-out.xml "$TESTDATA/xml/$name.php.xml"
     echo "xml/$name.php.xml"
   done
+  # U+FFFE and U+FFFF, which XML can't hold, in a text and an attribute set through
+  # SimpleXML as a model save sets them, on the factory config.
+  to_guest "$TESTDATA/xml/factory.in.xml" /tmp/golden-in.xml
+  guest <<'EOF'
+cp /conf/config.xml /tmp/golden-saved.xml
+trap 'cp /tmp/golden-saved.xml /conf/config.xml' EXIT
+cp /tmp/golden-in.xml /conf/config.xml
+php -r 'require_once "/usr/local/opnsense/mvc/script/load_phalcon.php";
+  $node = OPNsense\Core\Config::getInstance()->object()->addChild("nonchars");
+  $node[0] = "a\u{FFFE}b\u{FFFF}c";
+  $node["value"] = "x\u{FFFF}y";
+  echo (string)OPNsense\Core\Config::getInstance();' > /tmp/golden-out.xml
+EOF
+  from_guest /tmp/golden-out.xml "$TESTDATA/xml/nonchars.php.xml"
+  echo "xml/nonchars.php.xml"
 }
 
 # Each case builds a one-off model from OPNsense's own BaseModel; see fields.php.
@@ -85,8 +100,10 @@ EOF
 record_validate() {
   to_guest "$ROOT/tools/goldens/validate.php" /tmp/golden-validate.php
   to_guest "$TESTDATA/goldens/validate.cases.json" /tmp/golden-validate-cases.json
+  lab_to_guest
   count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/validate.cases.json")
   guest <<EOF
+$LAB_CONFIG
 cd /tmp && rm -f golden-out.json golden-lines.json
 n=0
 while [ \$n -lt $count ]; do php golden-validate.php golden-validate-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done

@@ -1,7 +1,9 @@
 # Test data
 
 Everything here is input for the tests, or output recorded from OPNsense 26.7 by
-`tools/goldens/record.sh`. None of it is read outside the tests.
+`tools/goldens/record.sh`. None of it is read outside the tests. The recorders run OPNsense's
+models against `xml/lab.in.xml`, whose keys are redacted, and refuse to write a file that
+holds a private key; `tests/secrets.rs` checks every file here for one.
 
 - `xml/lab.in.xml`: the lab VM's `config.xml`. The private key of its self-signed GUI
   certificate is replaced with `REDACTED`. The `root` password hash is for the lab's test
@@ -10,6 +12,8 @@ Everything here is input for the tests, or output recorded from OPNsense 26.7 by
 - `xml/edge.in.xml`: hand-written cases for the formatter (entities, CDATA, comments,
   non-ASCII text, blank text, attributes with quotes and newlines).
 - `xml/*.php.xml`: each input as `Config::__toString()` writes it.
+- `xml/nonchars.php.xml`: the factory config with U+FFFE and U+FFFF set in a text and an
+  attribute, as `Config::__toString()` writes it.
 - `models/`: every model XML with a `<mount>` under OPNsense 26.7's
   `/usr/local/opnsense/mvc/app/models/OPNsense` (59 files, same layout).
 - `goldens/fields.cases.json`: field cases, each a model `<items>` snippet, a stored

@@ -749,5 +749,20 @@
   "set": {
    "pick": "00000000-0000-0000-0000-000000000003"
   }
+ },
+ {
+  "name": "ModelRelationField to a model that lists this one",
+  "items": "<a><item type=\"ArrayField\"><name type=\"TextField\"/><peer type=\"ModelRelationField\"><Model><b><source>OPNsense.GoldenB.GoldenB</source><items>b.item</items><display>name,peer</display><display_format>%s/%s</display_format></b></Model></peer></item></a>",
+  "models": [
+   {
+    "class": "GoldenB",
+    "mount": "//OPNsense/goldenb",
+    "items": "<b><item type=\"ArrayField\"><name type=\"TextField\"/><peer type=\"ModelRelationField\"><Model><g><source>OPNsense.Golden.Golden</source><items>a.item</items><display>name,peer</display><display_format>%s/%s</display_format></g></Model></peer></item></b>"
+   }
+  ],
+  "document": [
+   "<OPNsense><goldenb><b><item uuid=\"00000000-0000-0000-0000-000000000012\"><name>b1</name><peer>00000000-0000-0000-0000-000000000011</peer></item></b></goldenb></OPNsense>"
+  ],
+  "config": "<a><item uuid=\"00000000-0000-0000-0000-000000000011\"><name>g1</name><peer>00000000-0000-0000-0000-000000000012</peer></item></a>"
  }
 ]

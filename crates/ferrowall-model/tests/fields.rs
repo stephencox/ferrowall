@@ -31,7 +31,14 @@ fn run(case: &Value) -> Value {
             *lab.find_or_create("OPNsense/golden") = section;
         }
         let system = SystemFiles::at(&testdata("system"));
-        let models = InstalledModels::new(testdata("models"));
+        // A case's further one-off models go, with this one, in a models directory of their
+        // own, as fields.php writes them.
+        let extra = extra_models(case, &model);
+        let models = InstalledModels::new(
+            extra
+                .as_ref()
+                .map_or_else(|| testdata("models"), |dir| dir.path().to_path_buf()),
+        );
         let ctx = Context {
             document: &lab,
             system: &system,
@@ -89,6 +96,30 @@ fn run(case: &Value) -> Value {
         Ok(result) => masked(&result),
         Err(err) => json!({ "error": err.to_string() }),
     }
+}
+
+/// The case's `models` and the golden model itself, written where `InstalledModels` finds
+/// them; `None` when the case has no further models.
+fn extra_models(case: &Value, golden: &str) -> Option<tempfile::TempDir> {
+    let extra = case.get("models")?.as_array()?;
+    let dir = tempfile::tempdir().unwrap();
+    let write = |name: &str, xml: &str| {
+        let at = dir.path().join("OPNsense").join(name);
+        std::fs::create_dir_all(&at).unwrap();
+        std::fs::write(at.join(format!("{name}.xml")), xml).unwrap();
+    };
+    write("Golden", golden);
+    for model in extra {
+        write(
+            model["class"].as_str().unwrap(),
+            &format!(
+                "<model><mount>{}</mount><version>1.0.0</version><description>golden</description><items>{}</items></model>",
+                model["mount"].as_str().unwrap(),
+                model["items"].as_str().unwrap()
+            ),
+        );
+    }
+    Some(dir)
 }
 
 fn normalise(mut expected: Value) -> Value {

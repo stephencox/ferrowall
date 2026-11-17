@@ -96,3 +96,14 @@ fn characters_xml_does_not_allow_become_replacement_characters() {
         "<?xml version=\"1.0\"?>\n<opnsense>\n  <a>a&#xFFFD;b&#xFFFD;c\u{7f}d</a>\n  <b t=\"q&#xFFFD;r\">y</b>\n</opnsense>\n"
     );
 }
+
+#[test]
+fn noncharacters_xml_does_not_allow_become_replacement_characters() {
+    // Recorded on OPNsense 26.7 (record.sh xml): U+FFFE and U+FFFF set through SimpleXML in
+    // a text and an attribute of the factory config, then Config::__toString().
+    let mut document = Document::parse(&testdata("factory.in.xml")).unwrap();
+    let node = document.root.append_element("nonchars");
+    node.set_text("a\u{fffe}b\u{ffff}c");
+    node.set_attr("value", "x\u{ffff}y");
+    assert_eq!(document.to_xml(), testdata("nonchars.php.xml"));
+}

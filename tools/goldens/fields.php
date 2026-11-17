@@ -114,6 +114,19 @@ file_put_contents(
 );
 file_put_contents("$dir/Golden.php", "<?php\nnamespace OPNsense\\Golden;\nclass Golden extends \\OPNsense\\Base\\BaseModel\n{\n}\n");
 require_once "$dir/Golden.php";
+/* Further one-off models a case relates to: {"class": "GoldenB", "mount": ..., "items": ...}. */
+foreach ($case['models'] ?? [] as $extra) {
+    $name = $extra['class'];
+    $extra_dir = sys_get_temp_dir() . "/goldens/OPNsense/$name";
+    @mkdir($extra_dir, 0700, true);
+    file_put_contents(
+        "$extra_dir/$name.xml",
+        "<model><mount>{$extra['mount']}</mount><version>1.0.0</version>" .
+        "<description>golden</description><items>{$extra['items']}</items></model>"
+    );
+    file_put_contents("$extra_dir/$name.php", "<?php\nnamespace OPNsense\\$name;\nclass $name extends \\OPNsense\\Base\\BaseModel\n{\n}\n");
+    require_once "$extra_dir/$name.php";
+}
 try {
     $result = record('OPNsense\Golden\Golden', $case);
 } catch (\Throwable $e) {

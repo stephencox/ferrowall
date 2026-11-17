@@ -35,6 +35,18 @@ pub struct Revision {
     pub uri: String,
     /// The session's `xrevision_*` values, without the prefix.
     pub extra: Vec<(String, String)>,
+    /// What the caller passes as the description (`ApiMutableModelControllerBase` passes
+    /// its audit message); `None` gives `<uri> made changes`.
+    pub description: Option<String>,
+}
+
+impl Revision {
+    /// The description `array_merge()` leaves: the caller's, or `<uri> made changes`.
+    fn description(&self) -> String {
+        self.description
+            .clone()
+            .unwrap_or_else(|| format!("{} made changes", self.uri))
+    }
 }
 
 impl Config {
@@ -232,7 +244,7 @@ fn update_revision(document: &mut Document, revision: &Revision, now: f64) {
         .set_text(&revision.username);
     block
         .append_element("description")
-        .set_text(&format!("{} made changes", revision.uri));
+        .set_text(&revision.description());
     for (key, value) in &revision.extra {
         if !matches!(key.as_str(), "username" | "description" | "time") {
             block.append_element(key).set_text(value);
@@ -250,11 +262,11 @@ fn audit_line(revision: &Revision, backup: &Path) -> String {
         .map(|(_, value)| format!(" ({value})"))
         .unwrap_or_default();
     format!(
-        "user {}{impersonated} changed configuration to {} in {} {} made changes",
+        "user {}{impersonated} changed configuration to {} in {} {}",
         revision.username,
         backup.display(),
         revision.uri,
-        revision.uri
+        revision.description()
     )
 }
 
@@ -277,10 +289,25 @@ mod tests {
             username: "root@10.0.2.2".into(),
             uri: "/api/cron/settings/set".into(),
             extra: vec![("impersonated_by".into(), "admin".into())],
+            description: None,
         };
         assert_eq!(
             audit_line(&revision, Path::new("/conf/backup/config-1.5.xml")),
             "user root@10.0.2.2 (admin) changed configuration to /conf/backup/config-1.5.xml in /api/cron/settings/set /api/cron/settings/set made changes"
+        );
+    }
+
+    #[test]
+    fn audit_lines_carry_a_description_given_with_the_revision() {
+        let revision = Revision {
+            username: "root@10.0.2.2".into(),
+            uri: "/api/auth/user/add".into(),
+            extra: Vec::new(),
+            description: Some(r#"user "x" created"#.into()),
+        };
+        assert_eq!(
+            audit_line(&revision, Path::new("/conf/backup/config-1.5.xml")),
+            r#"user root@10.0.2.2 changed configuration to /conf/backup/config-1.5.xml in /api/auth/user/add user "x" created"#
         );
     }
 }

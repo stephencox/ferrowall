@@ -52,6 +52,7 @@ fn save(path: &Path, model: Option<&str>) -> Result<PathBuf, Error> {
         username: "root@127.0.0.1".into(),
         uri: "/api/core/model/test".into(),
         extra: Vec::new(),
+        description: None,
     })
 }
 

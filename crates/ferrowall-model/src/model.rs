@@ -3,7 +3,6 @@
 
 use std::fmt::Debug;
 use std::path::PathBuf;
-use std::sync::Mutex;
 
 use serde_json::Value;
 
@@ -40,48 +39,65 @@ pub trait ModelSource: Debug + Send + Sync {
 #[derive(Debug)]
 pub struct InstalledModels {
     dir: PathBuf,
-    /// The models being loaded, so two models that list each other fail instead of
-    /// loading each other forever.
-    loading: Mutex<Vec<String>>,
 }
 
 impl InstalledModels {
     pub fn new(dir: impl Into<PathBuf>) -> InstalledModels {
-        InstalledModels {
-            dir: dir.into(),
-            loading: Mutex::new(Vec::new()),
-        }
+        InstalledModels { dir: dir.into() }
     }
 
-    fn loading(&self) -> std::sync::MutexGuard<'_, Vec<String>> {
-        self.loading
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-    }
-}
-
-impl ModelSource for InstalledModels {
-    fn node_content(&self, class: &str, ctx: &Context) -> Result<Option<Value>, Error> {
+    /// Loads `class` for its content, its own relations resolved through a source that
+    /// knows `chain`, the models already being loaded above it.
+    fn load_content(
+        &self,
+        class: &str,
+        chain: &[String],
+        ctx: &Context,
+    ) -> Result<Option<Value>, Error> {
         let mut path = self.dir.clone();
         path.extend(class.split('\\'));
         if !path.with_extension("xml").is_file() {
             return Ok(None);
         }
-        if self
-            .loading()
+        // A relation back into the chain gets no options, as PHP's
+        // `ModelRelationField::loadModelOptions()` finds its own list already started.
+        if chain
             .iter()
             .any(|loading| loading.eq_ignore_ascii_case(class))
         {
-            return Err(Error::Model(format!(
-                "{class} relates to itself through another model"
-            )));
+            return Ok(None);
         }
-        self.loading().push(class.to_string());
-        let content = ModelDefinition::load(&self.dir, class)
-            .and_then(|definition| Model::load(&definition, ctx))
-            .map(|model| model.get_node_content(ctx));
-        self.loading().retain(|loading| loading != class);
-        content.map(Some)
+        let nested = Chain {
+            models: self,
+            chain: chain.iter().cloned().chain([class.to_string()]).collect(),
+        };
+        let ctx = Context {
+            models: &nested,
+            ..*ctx
+        };
+        let definition = ModelDefinition::load(&self.dir, class)?;
+        let model = Model::load(&definition, &ctx)?;
+        Ok(Some(model.get_node_content(&ctx)))
+    }
+}
+
+impl ModelSource for InstalledModels {
+    fn node_content(&self, class: &str, ctx: &Context) -> Result<Option<Value>, Error> {
+        self.load_content(class, &[], ctx)
+    }
+}
+
+/// The installed models as a model being loaded for its content sees them: with the chain
+/// of models loading it, so two models that list each other stop where PHP stops.
+#[derive(Debug)]
+struct Chain<'a> {
+    models: &'a InstalledModels,
+    chain: Vec<String>,
+}
+
+impl ModelSource for Chain<'_> {
+    fn node_content(&self, class: &str, ctx: &Context) -> Result<Option<Value>, Error> {
+        self.models.load_content(class, &self.chain, ctx)
     }
 }
 

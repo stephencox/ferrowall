@@ -4,9 +4,12 @@
 use std::future::Future;
 use std::path::Path;
 use std::pin::Pin;
+use std::sync::Arc;
 
 use hyper::{Method, StatusCode};
 use serde_json::Value;
+
+use crate::AppState;
 
 /// A routed request, with names as `Router::parsePath()` builds them: `firewall_nat` becomes
 /// `FirewallNat`, `alias_util` becomes `AliasUtilController`, and `search_item` becomes
@@ -75,6 +78,8 @@ fn lcfirst(text: &str) -> String {
 /// One API request, as an action sees it.
 #[derive(Debug, Clone)]
 pub struct Call {
+    /// The server's paths and configd.
+    pub state: Arc<AppState>,
     pub route: Route,
     pub method: Method,
     /// The raw request URI (`REQUEST_URI`).

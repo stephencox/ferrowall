@@ -6,6 +6,7 @@ use std::process::Command;
 use std::sync::Arc;
 
 use base64::Engine;
+use ferrowall_api::backend::Configd;
 use ferrowall_api::mvc::router::Endpoints;
 use ferrowall_api::{router, server, AppState};
 use ferrowall_model::Document;
@@ -68,6 +69,7 @@ async fn tls_serves_the_webgui_certificate() {
             config_path: dir.path().join("config.xml"),
             ui_dir: None,
             tls: true,
+            configd: Configd::installed(),
         }),
         Endpoints::default(),
     );

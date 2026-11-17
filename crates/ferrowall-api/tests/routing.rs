@@ -8,6 +8,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use bytes::Bytes;
+use ferrowall_api::backend::Configd;
 use ferrowall_api::mvc::router::{Call, Endpoints, Reply};
 use ferrowall_api::{router, AppState, Router};
 use http_body_util::{BodyExt, Full};
@@ -62,6 +63,7 @@ fn app(dir: &Path) -> Router {
             config_path: dir.join("config.xml"),
             ui_dir: Some(ui),
             tls: false,
+            configd: Configd::installed(),
         }),
         api,
     )

@@ -6,6 +6,7 @@
 //! encodes it.
 #![forbid(unsafe_code)]
 
+pub mod backend;
 pub mod mvc;
 pub mod server;
 mod static_files;
@@ -37,6 +38,7 @@ pub struct AppState {
     pub ui_dir: Option<PathBuf>,
     /// Whether ferrowall serves TLS, which sets the session cookie's `Secure`.
     pub tls: bool,
+    pub configd: backend::Configd,
 }
 
 /// The request handler: the state and the API table.
@@ -99,6 +101,7 @@ impl Router {
             .get(CONTENT_TYPE)
             .and_then(|value| value.to_str().ok());
         let call = Call {
+            state: Arc::clone(&self.state),
             route,
             method: parts.method.clone(),
             query: parts.uri.query().unwrap_or("").to_string(),

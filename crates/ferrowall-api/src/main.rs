@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 
+use ferrowall_api::backend::Configd;
 use ferrowall_api::mvc::router::Endpoints;
 use ferrowall_api::{router, server, AppState};
 use ferrowall_model::Config;
@@ -80,6 +81,7 @@ fn run(options: Options) -> std::io::Result<()> {
         config_path: options.config_path,
         ui_dir: options.ui_dir,
         tls: tls.is_some(),
+        configd: Configd::installed(),
     });
     let runtime = tokio::runtime::Runtime::new()?;
     runtime.block_on(async move {

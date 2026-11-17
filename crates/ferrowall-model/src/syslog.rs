@@ -10,21 +10,28 @@ const SOCKET: &str = "/var/run/log";
 #[derive(Debug, Clone, Copy)]
 pub enum Facility {
     Auth = 4,
+    /// configd and the config model's validation errors (`LOG_LOCAL2`).
+    Local2 = 18,
+    /// The API's own messages (`LOG_LOCAL4`).
+    Local4 = 20,
     Local5 = 21,
 }
 
 #[derive(Debug, Clone, Copy)]
 pub enum Severity {
+    Error = 3,
+    Warning = 4,
     Notice = 5,
     Info = 6,
 }
 
 /// Sends one line. Like PHP's `syslog()`, a missing or full log socket is not an error.
 pub fn log(facility: Facility, severity: Severity, ident: &str, message: &str) {
-    send(Path::new(SOCKET), facility, severity, ident, message);
+    log_to(Path::new(SOCKET), facility, severity, ident, message);
 }
 
-fn send(socket: &Path, facility: Facility, severity: Severity, ident: &str, message: &str) {
+/// `log()` to another socket than `/var/run/log`, for tests that read what was sent.
+pub fn log_to(socket: &Path, facility: Facility, severity: Severity, ident: &str, message: &str) {
     let Ok(sender) = UnixDatagram::unbound() else {
         return;
     };
@@ -67,6 +74,12 @@ mod tests {
     }
 
     #[test]
+    fn configd_errors_are_local2_error() {
+        let line = datagram(Facility::Local2, Severity::Error, "configd.py", "x");
+        assert!(line.starts_with("<147>1 "), "{line}");
+    }
+
+    #[test]
     fn audit_lines_are_auth_notice() {
         let line = datagram(Facility::Auth, Severity::Notice, "audit", "user x");
         assert!(line.starts_with("<37>1 "), "{line}");
@@ -77,7 +90,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("log");
         let receiver = UnixDatagram::bind(&path).unwrap();
-        send(&path, Facility::Auth, Severity::Notice, "audit", "user x");
+        log_to(&path, Facility::Auth, Severity::Notice, "audit", "user x");
         let mut buffer = [0u8; 512];
         let length = receiver.recv(&mut buffer).unwrap();
         let line = std::str::from_utf8(&buffer[..length]).unwrap();

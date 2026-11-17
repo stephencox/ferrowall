@@ -207,7 +207,7 @@ fn module_entries(module: &Path) -> Vec<(String, Option<Vec<String>>)> {
     let Ok(text) = std::fs::read_to_string(module.join("ACL/ACL.xml")) else {
         return Vec::new();
     };
-    let Ok(document) = Document::parse(&text) else {
+    let Ok(document) = Document::parse_keeping_blanks(&text) else {
         return Vec::new();
     };
     if document.root.name != "acl" {

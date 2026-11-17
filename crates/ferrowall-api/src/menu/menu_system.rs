@@ -26,7 +26,7 @@ impl MenuSystem {
             let Ok(text) = std::fs::read_to_string(dir.join("Menu.xml")) else {
                 continue;
             };
-            match Document::parse(&text) {
+            match Document::parse_keeping_blanks(&text) {
                 Ok(menu) if menu.root.name == "menu" => {
                     for node in menu.root.elements() {
                         root.add_xml_node(node);

@@ -38,6 +38,17 @@ impl Document {
         Parser::default().run(&xml)
     }
 
+    /// A file as `simplexml_load_file()` reads it without `LIBXML_NOBLANKS`, as OPNsense
+    /// reads form, menu and ACL XML: blank text is kept wherever it is.
+    pub fn parse_keeping_blanks(xml: &str) -> Result<Document, Error> {
+        let xml = xml.replace("\r\n", "\n").replace('\r', "\n");
+        Parser {
+            keep_blanks: true,
+            ..Parser::default()
+        }
+        .run(&xml)
+    }
+
     /// The file as `Config::__toString()` writes it: only the root's element children are
     /// copied, under a root named `opnsense`.
     pub fn to_xml(&self) -> String {
@@ -267,6 +278,8 @@ struct Parser {
     root: Option<Element>,
     /// Blank text that is kept only if the element closes straight after it.
     pending_blank: Option<String>,
+    /// Keep all blank text, as libxml2 does without `XML_PARSE_NOBLANKS`.
+    keep_blanks: bool,
 }
 
 impl Parser {
@@ -317,7 +330,7 @@ impl Parser {
             return;
         };
         let blank = text.chars().all(|c| matches!(c, ' ' | '\t' | '\n'));
-        if !blank {
+        if !blank || self.keep_blanks {
             self.push(Node::Text(text.to_string()));
             return;
         }

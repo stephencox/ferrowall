@@ -107,3 +107,14 @@ fn noncharacters_xml_does_not_allow_become_replacement_characters() {
     node.set_attr("value", "x\u{ffff}y");
     assert_eq!(document.to_xml(), testdata("nonchars.php.xml"));
 }
+
+#[test]
+fn simplexml_loading_keeps_blank_text() {
+    // simplexml_load_file() without LIBXML_NOBLANKS, as ControllerBase reads form XML: the
+    // indentation around a CDATA section is part of the element's text.
+    let document =
+        Document::parse_keeping_blanks("<form><help>\n  <![CDATA[a<b>]]>\n</help></form>").unwrap();
+    assert_eq!(document.root.child("help").unwrap().text(), "\n  a<b>\n");
+    let document = Document::parse("<form><help>\n  <![CDATA[a<b>]]>\n</help></form>").unwrap();
+    assert_eq!(document.root.child("help").unwrap().text(), "a<b>");
+}

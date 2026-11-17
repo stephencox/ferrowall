@@ -207,6 +207,16 @@ EOF
   echo "ferrowall-api goldens/menu.php.json"
 }
 
+# Every installed form for crates/ferrowall-api; see forms.php.
+record_forms() {
+  api=$ROOT/crates/ferrowall-api/testdata/goldens
+  echo 'rm -rf /tmp/golden-forms && mkdir -p /tmp/golden-forms' | guest
+  to_guest "$ROOT/tools/goldens/forms.php" /tmp/golden-forms/forms.php
+  echo 'cd /tmp/golden-forms && php forms.php > /tmp/golden-out.json' | guest
+  from_guest /tmp/golden-out.json "$api/forms.php.json"
+  echo "ferrowall-api goldens/forms.php.json"
+}
+
 # strnatcasecmp() of each pair, as -1, 0 or 1.
 record_php() {
   to_guest "$TESTDATA/goldens/strnatcasecmp.cases.json" /tmp/golden-pairs.json
@@ -229,5 +239,6 @@ case "${1:-}" in
   auth) record_auth ;;
   acl) record_acl ;;
   menu) record_menu ;;
-  *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth|acl|menu" >&2; exit 2 ;;
+  forms) record_forms ;;
+  *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

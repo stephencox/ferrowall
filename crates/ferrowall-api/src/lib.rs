@@ -10,6 +10,7 @@ pub mod acl;
 pub mod auth;
 pub mod backend;
 pub mod core;
+pub mod forms;
 pub mod menu;
 pub mod mvc;
 pub mod server;

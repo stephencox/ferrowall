@@ -140,3 +140,37 @@ async fn a_ui_page_carries_the_sessions_csrf_token() {
         page.body
     );
 }
+
+#[tokio::test]
+async fn a_control_character_hidden_by_encoding_cannot_redirect_off_site() {
+    // Browsers drop tabs and newlines from a URL, so "/\t/evil.example" is "//evil.example".
+    // The query decodes `url` once and filter_local_uri() decodes it again, after its control
+    // characters are stripped; a refused target gets PHP's empty page, with no redirect.
+    let lab = lab_with(&[]);
+    for target in [
+        "/%09/evil.example",
+        "/%2509/evil.example",
+        "/%250a/evil.example",
+        "/%250D/evil.example",
+    ] {
+        let (field, token, session) = login_form(&lab.router).await;
+        let body = format!("usernamefld=root&passwordfld={ROOT_PASSWORD}&login=1&{field}={token}");
+        let answer = send(
+            &lab.router,
+            "POST",
+            &format!("/?url={target}"),
+            &[
+                ("cookie", format!("ferrowall_session={session}")),
+                ("content-type", "application/x-www-form-urlencoded".into()),
+            ],
+            &body,
+        )
+        .await;
+        assert!(matches!(answer.status, 200 | 302), "{target}: {answer:?}");
+        let location = answer.location.unwrap_or_default();
+        assert!(
+            !location.contains("evil"),
+            "{target} redirected to {location:?}"
+        );
+    }
+}

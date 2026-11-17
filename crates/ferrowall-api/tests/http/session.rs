@@ -2,7 +2,7 @@
 
 use std::os::unix::fs::PermissionsExt;
 
-use crate::lab::{lab_with, send, sign_in, ROOT_PASSWORD};
+use crate::lab::{answer, lab_with, send, sign_in, ROOT_PASSWORD};
 use ferrowall_api::mvc::session::{valid_id, SessionStore};
 
 #[tokio::test]
@@ -109,4 +109,40 @@ async fn login_replaces_the_session_id() {
     let (after, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
     assert_ne!(before, after);
     assert!(valid_id(&after));
+}
+
+#[tokio::test]
+async fn http2_requests_take_their_host_from_the_authority() {
+    // Over HTTP/2 a browser sends `:authority`, which hyper puts in the URI, and no `Host`.
+    let lab = lab_with(&[]);
+    let request = hyper::Request::builder()
+        .method("GET")
+        .uri("https://192.0.2.1/")
+        .version(hyper::Version::HTTP_2)
+        .body(http_body_util::Full::new(hyper::body::Bytes::new()))
+        .unwrap();
+    let page = answer(&lab.router, request, "192.0.2.50:50000".parse().unwrap()).await;
+    assert_eq!(page.status, 200);
+    assert!(page.body.contains("usernamefld"), "{}", page.body);
+}
+
+#[tokio::test]
+async fn a_session_cookie_in_its_own_cookie_field_is_found() {
+    // Over HTTP/2 browsers send each cookie in its own field, the PHP GUI's first.
+    let lab = lab_with(&[]);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let mut request = hyper::Request::builder()
+        .method("GET")
+        .uri("/ui/core/license")
+        .header("host", "localhost")
+        .header("cookie", "PHPSESSID=abc")
+        .header("cookie", "cookie_test=1")
+        .header("cookie", format!("ferrowall_session={session}"));
+    request = request.version(hyper::Version::HTTP_2);
+    let request = request
+        .body(http_body_util::Full::new(hyper::body::Bytes::new()))
+        .unwrap();
+    let page = answer(&lab.router, request, "127.0.0.1:50000".parse().unwrap()).await;
+    assert_eq!(page.status, 200, "{page:?}");
+    assert!(page.body.contains("csrf-token"), "{}", page.body);
 }

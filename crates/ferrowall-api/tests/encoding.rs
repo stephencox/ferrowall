@@ -52,3 +52,25 @@ fn parse_str_matches_php() {
         assert_eq!(php_json_encode(&parse_str(body), false), php, "{body:?}");
     }
 }
+
+#[test]
+fn request_bodies_keep_phps_5000_variables() {
+    // OPNsense's php.ini sets max_input_vars = 5000 for $_POST; parse_str() itself has none.
+    let body: Vec<String> = (0..5001).map(|index| format!("v{index}=x")).collect();
+    let post = ferrowall_api::mvc::request::parse_input(&body.join("&"));
+    assert_eq!(post.as_object().unwrap().len(), 5000);
+    assert!(post.get("v4999").is_some() && post.get("v5000").is_none());
+}
+
+#[test]
+fn many_entries_parse_in_linear_time() {
+    let body = "a[]=1&".repeat(200_000);
+    let started = std::time::Instant::now();
+    let value = parse_str(&body);
+    assert_eq!(value["a"].as_array().unwrap().len(), 200_000);
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(5),
+        "{:?}",
+        started.elapsed()
+    );
+}

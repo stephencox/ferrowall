@@ -170,3 +170,18 @@ async fn static_files_stay_inside_the_ui_directory() {
         assert!(!answer.body.contains("outside"), "{path}");
     }
 }
+
+#[tokio::test]
+async fn a_deeply_nested_body_does_not_crash_the_server() {
+    let lab = lab();
+    let body = format!("a{}=1", "[b]".repeat(100_000));
+    let headers = vec![(
+        "content-type",
+        "application/x-www-form-urlencoded".to_string(),
+    )];
+    let answer = send(&lab.router, "POST", "/", &headers, &body).await;
+    // Refused by the CSRF check, as any login without the form's token is.
+    assert_eq!(answer.status, 403);
+    let again = get(&lab, "GET", "/", &[]).await;
+    assert_eq!(again.status, 200);
+}

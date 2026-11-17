@@ -145,6 +145,31 @@ struct Incoming {
     body: Bytes,
 }
 
+/// Headers as lighttpd hands them to PHP. Over HTTP/2 a browser sends no `Host` (hyper puts
+/// `:authority` in the URI), and each cookie in its own `cookie` field, which HTTP/1.1's single
+/// header joins with `; ` (RFC 9113 §8.2.3).
+fn normalize_headers(parts: &mut hyper::http::request::Parts) {
+    if !parts.headers.contains_key(hyper::header::HOST) {
+        if let Some(authority) = parts.uri.authority() {
+            if let Ok(value) = hyper::header::HeaderValue::from_str(authority.as_str()) {
+                parts.headers.insert(hyper::header::HOST, value);
+            }
+        }
+    }
+    let cookies: Vec<&[u8]> = parts
+        .headers
+        .get_all(hyper::header::COOKIE)
+        .iter()
+        .map(hyper::header::HeaderValue::as_bytes)
+        .collect();
+    if cookies.len() > 1 {
+        let joined = cookies.join(&b"; "[..]);
+        if let Ok(value) = hyper::header::HeaderValue::from_bytes(&joined) {
+            parts.headers.insert(hyper::header::COOKIE, value);
+        }
+    }
+}
+
 impl Incoming {
     fn header(&self, name: &str) -> Option<&str> {
         self.headers.get(name).and_then(|value| value.to_str().ok())
@@ -168,7 +193,8 @@ impl Router {
             .extensions()
             .get::<Connection>()
             .map(|connection| connection.local);
-        let (parts, body) = request.into_parts();
+        let (mut parts, body) = request.into_parts();
+        normalize_headers(&mut parts);
         let Ok(body) = Limited::new(body, MAX_BODY).collect().await else {
             return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, "");
         };
@@ -321,7 +347,7 @@ impl Router {
                 .starts_with("application/x-www-form-urlencoded")
         });
         let post = if urlencoded {
-            mvc::request::parse_str(&String::from_utf8_lossy(&incoming.body))
+            mvc::request::parse_input(&String::from_utf8_lossy(&incoming.body))
         } else {
             serde_json::Value::Array(Vec::new())
         };

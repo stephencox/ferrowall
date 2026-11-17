@@ -227,7 +227,12 @@ pub async fn send(
     let request = request
         .body(Full::new(Bytes::from(body.to_string())))
         .unwrap();
-    let remote: SocketAddr = "127.0.0.1:50000".parse().unwrap();
+    answer(router, request, "127.0.0.1:50000".parse().unwrap()).await
+}
+
+/// The answer to a request built by the caller, from `remote`: for requests `send` can't make,
+/// such as HTTP/2's (an absolute URI and no `Host`).
+pub async fn answer(router: &Router, request: Request<Full<Bytes>>, remote: SocketAddr) -> Answer {
     let response = router.handle(request, remote).await;
     let header = |name: &str| {
         response

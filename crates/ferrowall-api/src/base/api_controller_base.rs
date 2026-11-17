@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 
 use super::controller_root::{do_auth, Refusal};
 use crate::auth::{api, padded, User};
-use crate::mvc::request::parse_str;
+use crate::mvc::request::parse_input;
 use crate::mvc::response::{json as json_response, response, HTML};
 use crate::mvc::security;
 use crate::mvc::session::Session;
@@ -77,7 +77,7 @@ fn parse_body(content_type: &str, body: &[u8]) -> Result<Value, &'static str> {
             })
         }
         "application/x-www-form-urlencoded" | "application/x-www-form-urlencoded;charset=utf-8" => {
-            Ok(parse_str(&String::from_utf8_lossy(body)))
+            Ok(parse_input(&String::from_utf8_lossy(body)))
         }
         _ => {
             if !body.is_empty() {

@@ -1,10 +1,17 @@
 //! `parse_str()`, as PHP fills `$_POST` from an urlencoded form.
 
+use std::collections::HashMap;
+
 use serde_json::{Map, Value};
+
+/// `max_input_nesting_level`: a name with more index levels is dropped.
+const MAX_NESTING: usize = 64;
+/// OPNsense's `max_input_vars` for request bodies (its php.ini sets 5000).
+const MAX_INPUT_VARS: usize = 5000;
 
 /// A PHP array key: a canonical decimal integer string becomes an integer key, as
 /// `zend_symtable_update()` turns it into one.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 enum Key {
     Int(i64),
     Str(String),
@@ -37,10 +44,11 @@ enum Node {
     Array(Array),
 }
 
-/// A PHP array: entries in insertion order, and the next index `[]` appends at.
+/// A PHP array: entries in insertion order, indexed by key, and the next index `[]` appends at.
 #[derive(Debug, Clone, Default)]
 struct Array {
     entries: Vec<(Key, Node)>,
+    index: HashMap<Key, usize>,
     next: i64,
 }
 
@@ -49,13 +57,12 @@ impl Array {
         if let Key::Int(int) = key {
             self.next = self.next.max(int.saturating_add(1));
         }
-        match self
-            .entries
-            .iter_mut()
-            .find(|(existing, _)| *existing == key)
-        {
-            Some(entry) => entry.1 = node,
-            None => self.entries.push((key, node)),
+        match self.index.get(&key) {
+            Some(&at) => self.entries[at].1 = node,
+            None => {
+                self.index.insert(key.clone(), self.entries.len());
+                self.entries.push((key, node));
+            }
         }
     }
 
@@ -63,15 +70,23 @@ impl Array {
         self.set(Key::Int(self.next), node);
     }
 
+    fn remove(&mut self, key: &Key) {
+        if self.index.remove(key).is_some() {
+            self.entries.retain(|(existing, _)| existing != key);
+            self.index = self
+                .entries
+                .iter()
+                .enumerate()
+                .map(|(at, (key, _))| (key.clone(), at))
+                .collect();
+        }
+    }
+
     /// The array at `key`, made (or made to replace a string) when it isn't one.
     fn array_at(&mut self, key: Option<Key>) -> &mut Array {
         let key = key.unwrap_or(Key::Int(self.next));
-        let at = match self
-            .entries
-            .iter()
-            .position(|(existing, _)| *existing == key)
-        {
-            Some(at) => {
+        let at = match self.index.get(&key) {
+            Some(&at) => {
                 if !matches!(self.entries[at].1, Node::Array(_)) {
                     self.entries[at].1 = Node::Array(Array::default());
                 }
@@ -143,18 +158,32 @@ fn hex(byte: u8) -> Option<u8> {
 
 /// `parse_str()`: each `name=value` pair registered as `php_register_variable_ex()` does.
 pub fn parse_str(body: &str) -> Value {
+    parse(body, usize::MAX)
+}
+
+/// A request body as PHP fills `$_POST` from it: `parse_str()`'s rules, and at most
+/// `max_input_vars` variables (OPNsense's 5000).
+pub fn parse_input(body: &str) -> Value {
+    parse(body, MAX_INPUT_VARS)
+}
+
+fn parse(body: &str, max_vars: usize) -> Value {
     let mut result = Array::default();
-    for pair in body.split('&').filter(|pair| !pair.is_empty()) {
+    for pair in body
+        .split('&')
+        .filter(|pair| !pair.is_empty())
+        .take(max_vars)
+    {
         let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
         register(&mut result, &urldecode(name), urldecode(value));
     }
     result.to_value()
 }
 
-/// `php_register_variable_ex()`: leading spaces dropped, ` ` and `.` in the top-level name
-/// made `_`, then `[index]` levels, where `[]` appends. Text after a level's `]` that isn't
-/// another `[` is ignored, and a `[` with no `]` is part of the name.
-fn register(result: &mut Array, name: &str, value: String) {
+/// A variable's name split as `php_register_variable_ex()` reads it: the top-level name (with
+/// ` ` and `.` made `_`), and its `[index]` levels, `None` for `[]`. Text after a level's `]`
+/// that isn't another `[` is ignored, and a first `[` with no `]` is part of the name.
+fn split_name(name: &str) -> Option<(String, Vec<Option<Key>>)> {
     let name = name.trim_start_matches(' ');
     let (base, mut rest) = match name.find('[') {
         Some(at) => (&name[..at], Some(&name[at..])),
@@ -165,35 +194,53 @@ fn register(result: &mut Array, name: &str, value: String) {
         .map(|c| if c == ' ' || c == '.' { '_' } else { c })
         .collect();
     if base.is_empty() {
-        return;
+        return None;
     }
-    let mut table = result;
-    let mut index = Some(Key::of(&base));
-    let mut first = true;
+    let mut levels = Vec::new();
     while let Some(level) = rest {
         let inner = &level[1..];
-        let next = if let Some(after) = inner.strip_prefix(']') {
+        let (key, after) = if let Some(after) = inner.strip_prefix(']') {
             (None, after)
         } else if let Some(close) = inner.find(']') {
             (Some(Key::of(&inner[..close])), &inner[close + 1..])
         } else {
-            if first {
+            if levels.is_empty() {
                 // Not an index: the `[` and what follows join the name.
                 let joined: String = inner
                     .chars()
                     .map(|c| if matches!(c, ' ' | '.' | '[') { '_' } else { c })
                     .collect();
-                index = Some(Key::of(&format!("{base}_{joined}")));
+                return Some((format!("{base}_{joined}"), Vec::new()));
             }
             break;
         };
-        table = table.array_at(index);
-        index = next.0;
-        first = false;
-        rest = next.1.starts_with('[').then_some(next.1);
+        levels.push(key);
+        rest = after.starts_with('[').then_some(after);
     }
-    match index {
-        Some(key) => table.set(key, Node::Str(value)),
+    Some((base, levels))
+}
+
+/// `php_register_variable_ex()`. A name nested deeper than `max_input_nesting_level` is
+/// dropped, and with it anything the top-level name held, as PHP drops it.
+fn register(result: &mut Array, name: &str, value: String) {
+    let Some((base, levels)) = split_name(name) else {
+        return;
+    };
+    let top = Key::of(&base);
+    if levels.len() > MAX_NESTING {
+        result.remove(&top);
+        return;
+    }
+    let Some((last, above)) = levels.split_last() else {
+        result.set(top, Node::Str(value));
+        return;
+    };
+    let mut table = result.array_at(Some(top));
+    for key in above {
+        table = table.array_at(key.clone());
+    }
+    match last {
+        Some(key) => table.set(key.clone(), Node::Str(value)),
         None => table.append(Node::Str(value)),
     }
 }

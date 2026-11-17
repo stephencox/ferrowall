@@ -1,0 +1,244 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, test } from "vitest";
+import type { FormDefinition, FormGrid } from "../forms/types";
+import {
+  recordedForm,
+  recording,
+  stubFetch,
+  type Sent,
+} from "../test/recorded";
+import { ModelGrid } from "./ModelGrid";
+
+const dialog = recordedForm("OPNsense/Cron/dialogEdit") as FormDefinition;
+const grid = recordedForm("OPNsense/Cron/dialogEdit", "grid") as FormGrid;
+const endpoints = {
+  search: "/api/cron/settings/search_jobs",
+  get: "/api/cron/settings/get_job/",
+  add: "/api/cron/settings/add_job/",
+  set: "/api/cron/settings/set_job/",
+  del: "/api/cron/settings/del_job/",
+  toggle: "/api/cron/settings/toggle_job/",
+};
+
+/** A recorded answer, its masked uuids made distinct again. */
+function recorded(name: string): Response {
+  let count = 0;
+  const body = recording(name).body.replace(
+    /<uuid>/g,
+    () => `00000000-0000-4000-8000-00000000000${++count}`,
+  );
+  return new Response(body, {
+    status: 200,
+    headers: { "content-type": "application/json; charset=UTF-8" },
+  });
+}
+
+function serve(routes: Record<string, (sent: Sent) => Response>) {
+  return stubFetch((sent) => {
+    const path = sent.url.replace(/[?].*$/, "");
+    for (const [prefix, reply] of Object.entries(routes))
+      if (path.startsWith(prefix)) return reply(sent);
+    return new Response("", { status: 404 });
+  });
+}
+
+function show() {
+  render(
+    <ModelGrid grid={grid} dialog={dialog} endpoints={endpoints} title="Job" />,
+  );
+}
+
+const searches = (sent: Sent[]) =>
+  sent.filter(({ url }) => url === endpoints.search).map(({ body }) => body);
+
+describe("the grid", () => {
+  test("the grid shows the recorded rows", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const table = await screen.findByRole("table");
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual(
+      expect.arrayContaining(["Enabled", "Description", "Command", "Minutes"]),
+    );
+    expect(await within(table).findByText("zeta")).toBeVisible();
+    // The command's description, as the stock grid shows %command.
+    expect(within(table).getAllByText("Firmware update check").length).toBe(2);
+    expect(within(table).queryByText("<uuid>")).toBeNull();
+  });
+
+  test("paging and sorting post what the stock grid posts", async () => {
+    const page = JSON.parse(recording("cron_search_all").body) as Record<
+      string,
+      unknown
+    >;
+    const sent = serve({
+      [endpoints.search]: () =>
+        new Response(JSON.stringify({ ...page, rowCount: 50, total: 120 }), {
+          status: 200,
+        }),
+    });
+    show();
+    await screen.findByText("zeta");
+    // As the stock /ui/cron grid sent them in Chrome on the throwaway VM.
+    expect(searches(sent)).toEqual(['{"current":1,"rowCount":50,"sort":{}}']);
+    await userEvent.click(screen.getByRole("button", { name: "Description" }));
+    await waitFor(() =>
+      expect(searches(sent).at(-1)).toBe(
+        '{"current":1,"rowCount":50,"sort":{"description":"asc"}}',
+      ),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Description" }));
+    await waitFor(() =>
+      expect(searches(sent).at(-1)).toBe(
+        '{"current":1,"rowCount":50,"sort":{"description":"desc"}}',
+      ),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /next page/i }));
+    await waitFor(() =>
+      expect(searches(sent).at(-1)).toBe(
+        '{"current":2,"rowCount":50,"sort":{"description":"desc"}}',
+      ),
+    );
+  });
+
+  test("the search phrase is sent", async () => {
+    const sent = serve({
+      [endpoints.search]: ({ body }) =>
+        recorded(
+          body?.includes("zeta") ? "cron_search_phrase" : "cron_search_all",
+        ),
+    });
+    show();
+    await screen.findByText("alpha & <b> job");
+    await userEvent.type(screen.getByRole("searchbox"), "zeta");
+    await waitFor(
+      () =>
+        expect(searches(sent).at(-1)).toBe(
+          '{"current":1,"rowCount":50,"sort":{},"searchPhrase":"zeta"}',
+        ),
+      { timeout: 3000 },
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("alpha & <b> job")).toBeNull(),
+    );
+  });
+
+  test("a description with an ampersand shows as typed", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    expect(await screen.findByText("alpha & <b> job")).toBeVisible();
+    expect(document.querySelector("b")).toBeNull();
+  });
+
+  test("an empty search says so", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_empty") });
+    show();
+    expect(await screen.findByText("No results found!")).toBeVisible();
+  });
+
+  test("the edit dialog shows the recorded job", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.get]: () => recorded("cron_get_job"),
+    });
+    show();
+    const row = (await screen.findByText("zeta")).closest("tr") as HTMLElement;
+    await userEvent.click(within(row).getByRole("button", { name: "Edit" }));
+    const edit = await screen.findByRole("dialog", { name: "Job" });
+    const command =
+      await within(edit).findByLabelText<HTMLSelectElement>("Command");
+    expect(command.selectedOptions[0]?.text).toBe("Firmware update check");
+    expect(within(edit).getByLabelText("Hours")).toHaveValue("1");
+    expect(sent.at(-1)?.url).toBe(
+      `${endpoints.get}00000000-0000-4000-8000-000000000002`,
+    );
+  });
+
+  test("an invalid add shows its messages in the dialog", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.get]: () => recorded("cron_get_job_new"),
+      [endpoints.add]: () => recorded("cron_add_invalid"),
+    });
+    show();
+    await screen.findByText("zeta");
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    const edit = await screen.findByRole("dialog", { name: "Job" });
+    await within(edit).findByLabelText("Minutes");
+    await userEvent.click(within(edit).getByRole("button", { name: "Save" }));
+    expect(
+      await within(edit).findByText(/Value needs to be between 0 and 59/),
+    ).toBeVisible();
+    expect(sent.at(-1)?.url).toBe(endpoints.add);
+    expect(JSON.parse(sent.at(-1)?.body ?? "{}")).toHaveProperty(
+      "job.minutes",
+      "0",
+    );
+    expect(screen.getByRole("dialog", { name: "Job" })).toBeVisible();
+  });
+
+  test("toggle and delete call their endpoints", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.toggle]: () => recorded("cron_toggle"),
+      [endpoints.del]: () => recorded("cron_del"),
+    });
+    show();
+    const row = (await screen.findByText("zeta")).closest("tr") as HTMLElement;
+    await userEvent.click(
+      within(row).getByRole("checkbox", { name: "Enabled" }),
+    );
+    await waitFor(() =>
+      expect(sent.map(({ url }) => url)).toContain(
+        `${endpoints.toggle}00000000-0000-4000-8000-000000000002`,
+      ),
+    );
+    const toggled = sent.find(({ url }) => url.startsWith(endpoints.toggle));
+    expect(toggled?.method).toBe("POST");
+    expect(toggled?.body).toBe("{}");
+    await userEvent.click(within(row).getByRole("button", { name: "Delete" }));
+    const confirm = await screen.findByRole("dialog");
+    expect(within(confirm).getByText("Remove selected item(s)?")).toBeVisible();
+    await userEvent.click(
+      within(confirm).getByRole("button", { name: "Delete" }),
+    );
+    await waitFor(() =>
+      expect(sent.map(({ url }) => url)).toContain(
+        `${endpoints.del}00000000-0000-4000-8000-000000000002`,
+      ),
+    );
+    // Each change reloads the rows.
+    await waitFor(() => expect(searches(sent).length).toBe(3));
+  });
+
+  test("delete selected removes each selected row", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.del]: () => recorded("cron_del"),
+    });
+    show();
+    await screen.findByText("zeta");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete selected" }),
+    );
+    const confirm = await screen.findByRole("dialog");
+    await userEvent.click(
+      within(confirm).getByRole("button", { name: "Delete" }),
+    );
+    await waitFor(() =>
+      expect(
+        sent
+          .filter(({ url }) => url.startsWith(endpoints.del))
+          .map(({ url }) => url),
+      ).toEqual([
+        `${endpoints.del}00000000-0000-4000-8000-000000000001`,
+        `${endpoints.del}00000000-0000-4000-8000-000000000002`,
+      ]),
+    );
+  });
+});

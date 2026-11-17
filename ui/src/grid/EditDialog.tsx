@@ -1,0 +1,122 @@
+// A grid's edit dialog (layout_partials/base_dialog.volt): the item from `get`, saved to
+// `save` with saveFormToEndpoint(); the dialog stays open with the messages when the save
+// fails, and closes when it worked.
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import LinearProgress from "@mui/material/LinearProgress";
+import { useEffect, useId, useState } from "react";
+import { call } from "../api";
+import { describe } from "../forms/describe";
+import {
+  FormBody,
+  revealed,
+  type Messages,
+  type View,
+} from "../forms/FormBody";
+import { fromModel, toModel, type ModelData } from "../forms/model";
+import type { Saved } from "../forms/ModelForm";
+import type { FormDefinition } from "../forms/types";
+import { useTranslations } from "../i18n";
+
+interface Props {
+  title: string;
+  form: FormDefinition;
+  get: string;
+  save: string;
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+export function EditDialog({
+  title,
+  form,
+  get,
+  save,
+  onClose,
+  onSaved,
+}: Props) {
+  const t = useTranslations();
+  const titleId = useId();
+  const [model, setModel] = useState<ModelData>();
+  const [errors, setErrors] = useState<Messages>({});
+  const [view, setView] = useState<View>({
+    advanced: false,
+    help: false,
+    tab: 0,
+  });
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string>();
+  useEffect(() => {
+    call<unknown>("GET", get).then(
+      (data) => setModel(fromModel(data, form)),
+      (error: unknown) => setFailure(describe(error)),
+    );
+  }, [get, form]);
+
+  const submit = async (current: ModelData) => {
+    setBusy(true);
+    setFailure(undefined);
+    try {
+      const answer = await call<Saved>(
+        "POST",
+        save,
+        toModel(form, current.values),
+      );
+      if (answer.validations !== undefined) {
+        setErrors(answer.validations);
+        setView((shown) => revealed(form, shown, answer.validations ?? {}));
+        return;
+      }
+      onSaved();
+    } catch (error: unknown) {
+      setFailure(describe(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      fullWidth
+      maxWidth="md"
+      aria-labelledby={titleId}
+    >
+      <DialogTitle id={titleId}>{title}</DialogTitle>
+      <DialogContent dividers>
+        {model ? (
+          <FormBody
+            form={form}
+            model={model}
+            errors={errors}
+            view={view}
+            onView={setView}
+            onChange={(id, value) =>
+              setModel({ ...model, values: { ...model.values, [id]: value } })
+            }
+          />
+        ) : (
+          !failure && <LinearProgress />
+        )}
+        {failure && <Alert severity="error">{failure}</Alert>}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>{t("Cancel")}</Button>
+        <Button
+          variant="contained"
+          disabled={!model || busy}
+          onClick={() => model && void submit(model)}
+          endIcon={busy ? <CircularProgress size={16} /> : null}
+        >
+          {t("Save")}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}

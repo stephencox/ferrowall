@@ -1,0 +1,351 @@
+// A grid over a model's items, as opnsense_bootgrid.js's UIBootgrid draws the stock ones:
+// the columns of the form's grid (getFormGrid()), server-side paging, sorting and search,
+// a toggle for `rowtoggle` columns, and add, edit, clone and delete through the edit dialog.
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TablePagination from "@mui/material/TablePagination";
+import TableRow from "@mui/material/TableRow";
+import TableSortLabel from "@mui/material/TableSortLabel";
+import TextField from "@mui/material/TextField";
+import { useEffect, useState } from "react";
+import { call } from "../api";
+import { describe } from "../forms/describe";
+import type { FormDefinition, FormGrid, GridColumn } from "../forms/types";
+import { decodeEntities } from "../html";
+import { useTranslations } from "../i18n";
+import { EditDialog } from "./EditDialog";
+import {
+  searchRequest,
+  shownValue,
+  type Row,
+  type SearchResult,
+} from "./search";
+
+/** The stock grid's page sizes; "All" is -1. */
+const ROW_COUNTS = [50, 100, 200, 500, 1000];
+/** The stock grid waits this long after the last key before searching. */
+const SEARCH_DELAY = 1000;
+
+export interface Endpoints {
+  search: string;
+  /** Each of these is followed by an item's uuid, as the stock grid's `crud` URLs are. */
+  get: string;
+  add?: string;
+  set?: string;
+  del?: string;
+  toggle?: string;
+}
+
+interface Props {
+  grid: FormGrid;
+  dialog: FormDefinition;
+  endpoints: Endpoints;
+  /** The edit dialog's title. */
+  title: string;
+  apply?: string;
+}
+
+type Editing =
+  | { kind: "add" }
+  | { kind: "edit"; uuid: string }
+  | { kind: "copy"; uuid: string };
+
+export function ModelGrid({ grid, dialog, endpoints, title, apply }: Props) {
+  const t = useTranslations();
+  const [result, setResult] = useState<SearchResult>();
+  const [current, setCurrent] = useState(1);
+  const [rowCount, setRowCount] = useState(ROW_COUNTS[0] ?? 50);
+  const [sort, setSort] = useState<{ column: string; dir: "asc" | "desc" }>();
+  const [typed, setTyped] = useState("");
+  const [phrase, setPhrase] = useState("");
+  const [reloads, setReloads] = useState(0);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [editing, setEditing] = useState<Editing>();
+  const [removing, setRemoving] = useState<string[]>();
+  const [applying, setApplying] = useState(false);
+  const [failure, setFailure] = useState<string>();
+  const key =
+    grid.fields.find((column) => column.identifier === "true")?.["column-id"] ??
+    "uuid";
+  const columns = grid.fields.filter((column) => column.visible !== "false");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPhrase(typed);
+      setCurrent(1);
+    }, SEARCH_DELAY);
+    return () => clearTimeout(timer);
+  }, [typed]);
+
+  useEffect(() => {
+    const order = sort ? { [sort.column]: sort.dir } : {};
+    call<SearchResult>(
+      "POST",
+      endpoints.search,
+      searchRequest(current, rowCount, order, phrase),
+    ).then(
+      (found) => {
+        setResult(found);
+        setFailure(undefined);
+      },
+      (error: unknown) => setFailure(describe(error)),
+    );
+  }, [endpoints.search, current, rowCount, sort, phrase, reloads]);
+
+  const reload = () => {
+    setSelected(new Set());
+    setReloads((count) => count + 1);
+  };
+  const act = (url: string) =>
+    call<unknown>("POST", url, {}).then(reload, (error: unknown) =>
+      setFailure(describe(error)),
+    );
+  const remove = async (uuids: string[]) => {
+    setRemoving(undefined);
+    if (!endpoints.del) return;
+    // command_delete_selected(): one call per item, as without batchDelete.
+    for (const uuid of uuids) await act(`${endpoints.del}${uuid}`);
+  };
+  const reconfigure = async () => {
+    if (!apply) return;
+    setApplying(true);
+    try {
+      await call<unknown>("POST", apply, {});
+    } catch (error: unknown) {
+      setFailure(describe(error));
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const rows = result?.rows ?? [];
+  const uuidOf = (row: Row) => shownValue(row, key);
+  const allSelected =
+    rows.length > 0 && rows.every((row) => selected.has(uuidOf(row)));
+  const header = (column: GridColumn) => {
+    const id = column["column-id"];
+    if (column.sortable === "false") return column.label;
+    return (
+      <TableSortLabel
+        active={sort?.column === id}
+        direction={sort?.column === id ? sort.dir : "asc"}
+        onClick={() =>
+          setSort(
+            sort?.column === id && sort.dir === "asc"
+              ? { column: id, dir: "desc" }
+              : { column: id, dir: "asc" },
+          )
+        }
+      >
+        {column.label}
+      </TableSortLabel>
+    );
+  };
+  const cell = (row: Row, column: GridColumn) => {
+    const id = column["column-id"];
+    if (column.formatter === "rowtoggle" && endpoints.toggle) {
+      return (
+        <Checkbox
+          size="small"
+          checked={shownValue(row, id) === "1"}
+          slotProps={{ input: { "aria-label": column.label } }}
+          onChange={() => void act(`${endpoints.toggle ?? ""}${uuidOf(row)}`)}
+        />
+      );
+    }
+    return decodeEntities(shownValue(row, id));
+  };
+  const edit = editing && (
+    <EditDialog
+      title={title}
+      form={dialog}
+      get={
+        editing.kind === "add"
+          ? endpoints.get
+          : editing.kind === "copy"
+            ? `${endpoints.get}${editing.uuid}?fetchmode=copy`
+            : `${endpoints.get}${editing.uuid}`
+      }
+      save={
+        editing.kind === "edit"
+          ? `${endpoints.set ?? ""}${editing.uuid}`
+          : (endpoints.add ?? "")
+      }
+      onClose={() => setEditing(undefined)}
+      onSaved={() => {
+        setEditing(undefined);
+        reload();
+      }}
+    />
+  );
+  return (
+    <Stack spacing={2}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+        <TextField
+          type="search"
+          size="small"
+          placeholder={t("Search")}
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
+        />
+        {endpoints.add && (
+          <Button
+            variant="outlined"
+            onClick={() => setEditing({ kind: "add" })}
+          >
+            {t("Add")}
+          </Button>
+        )}
+        {endpoints.del && (
+          <Button
+            color="error"
+            disabled={selected.size === 0}
+            onClick={() => setRemoving([...selected])}
+          >
+            {t("Delete selected")}
+          </Button>
+        )}
+      </Stack>
+      {failure && <Alert severity="error">{failure}</Alert>}
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell padding="checkbox">
+                <Checkbox
+                  size="small"
+                  checked={allSelected}
+                  slotProps={{ input: { "aria-label": t("Select all") } }}
+                  onChange={() =>
+                    setSelected(
+                      allSelected ? new Set() : new Set(rows.map(uuidOf)),
+                    )
+                  }
+                />
+              </TableCell>
+              {columns.map((column) => (
+                <TableCell key={column["column-id"]}>
+                  {header(column)}
+                </TableCell>
+              ))}
+              <TableCell>{t("Commands")}</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {result && rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={columns.length + 2}>
+                  {t("No results found!")}
+                </TableCell>
+              </TableRow>
+            )}
+            {rows.map((row) => {
+              const uuid = uuidOf(row);
+              return (
+                <TableRow key={uuid} hover selected={selected.has(uuid)}>
+                  <TableCell padding="checkbox">
+                    <Checkbox
+                      size="small"
+                      checked={selected.has(uuid)}
+                      slotProps={{ input: { "aria-label": t("Select") } }}
+                      onChange={() => {
+                        const next = new Set(selected);
+                        if (!next.delete(uuid)) next.add(uuid);
+                        setSelected(next);
+                      }}
+                    />
+                  </TableCell>
+                  {columns.map((column) => (
+                    <TableCell key={column["column-id"]}>
+                      {cell(row, column)}
+                    </TableCell>
+                  ))}
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>
+                    <IconButton
+                      size="small"
+                      aria-label={t("Edit")}
+                      onClick={() => setEditing({ kind: "edit", uuid })}
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                    {endpoints.add && (
+                      <IconButton
+                        size="small"
+                        aria-label={t("Clone")}
+                        onClick={() => setEditing({ kind: "copy", uuid })}
+                      >
+                        <ContentCopyIcon fontSize="small" />
+                      </IconButton>
+                    )}
+                    {endpoints.del && (
+                      <IconButton
+                        size="small"
+                        aria-label={t("Delete")}
+                        onClick={() => setRemoving([uuid])}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    )}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+        <TablePagination
+          component="div"
+          count={result?.total ?? 0}
+          page={Math.max(0, current - 1)}
+          rowsPerPage={rowCount}
+          rowsPerPageOptions={[...ROW_COUNTS, { label: t("All"), value: -1 }]}
+          onPageChange={(_, page) => setCurrent(page + 1)}
+          onRowsPerPageChange={(event) => {
+            setRowCount(Number(event.target.value));
+            setCurrent(1);
+          }}
+        />
+      </TableContainer>
+      {apply && (
+        <Stack direction="row">
+          <Button
+            variant="contained"
+            disabled={applying}
+            onClick={() => void reconfigure()}
+            endIcon={applying ? <CircularProgress size={16} /> : null}
+          >
+            {t("Apply")}
+          </Button>
+        </Stack>
+      )}
+      {edit}
+      <Dialog
+        open={removing !== undefined}
+        onClose={() => setRemoving(undefined)}
+      >
+        <DialogContent>{t("Remove selected item(s)?")}</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRemoving(undefined)}>{t("Cancel")}</Button>
+          <Button color="error" onClick={() => void remove(removing ?? [])}>
+            {t("Delete")}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Stack>
+  );
+}

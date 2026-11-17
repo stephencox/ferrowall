@@ -19,8 +19,8 @@ function serve() {
       return new Response(JSON.stringify(facts), { status: 200 });
     if (url === "/ferrowall/translations")
       return new Response("{}", { status: 200 });
-    if (url.startsWith("/api/core/menu/tree"))
-      return answer("api_session_empty_json");
+    // The root's menu as the stock GUI gave it, every entry visible to root.
+    if (url === "/ferrowall/menu") return answer("api_session_empty_json");
     if (url.startsWith("/api/core/menu/search"))
       return answer("api_session_menu_search");
     return new Response("", { status: 404 });
@@ -66,6 +66,56 @@ describe("the shell", () => {
     ).toBeNull();
     // The selected entry's section is open.
     expect(within(menu).getByRole("link", { name: "Status" })).toBeVisible();
+  });
+
+  test("an entry with its own page is a link, its children not drawn", async () => {
+    const menu = await shown("/ui/core/firmware#status");
+    // Firewall: Rules has a page and children (LAN, and a hidden pattern entry), and the
+    // stock sidebar shows it as one link.
+    const rules = menu.querySelector('[data-menu-url="/ui/firewall/filter"]');
+    expect(rules?.textContent).toBe("Rules");
+    expect(
+      menu.querySelector(
+        '[data-menu-url="/ui/firewall/filter/#interface=lan"]',
+      ),
+    ).toBeNull();
+  });
+
+  test("only what the user may open shows, and the sections holding it", async () => {
+    window.history.replaceState(null, "", "/ui/core/firmware");
+    const link = (Id: string, Url: string, isVisible: boolean) => ({
+      Id,
+      VisibleName: Id,
+      Url,
+      CssClass: "",
+      Visibility: "all",
+      Selected: false,
+      Children: [],
+      isVisible,
+    });
+    const menu = [
+      {
+        ...link("Firewall", "", false),
+        Children: [link("Rules", "/ui/firewall/filter", false)],
+      },
+      {
+        ...link("Help", "", true),
+        Children: [link("Documentation", "https://docs.opnsense.org/", true)],
+      },
+    ];
+    stubFetch(({ url }) =>
+      url === "/ferrowall/menu"
+        ? new Response(JSON.stringify(menu), { status: 200 })
+        : url === "/ferrowall/shell"
+          ? new Response(JSON.stringify(facts), { status: 200 })
+          : new Response("{}", { status: 200 }),
+    );
+    render(<Shell pages={pages} />);
+    const nav = await screen.findByRole("navigation", { name: "Menu" });
+    expect(within(nav).queryByText("Firewall")).toBeNull();
+    expect(within(nav).queryByText("Rules")).toBeNull();
+    expect(within(nav).getByText("Help")).toBeInTheDocument();
+    expect(within(nav).getByText("Documentation")).toBeInTheDocument();
   });
 
   test("menu entries link where they belong", async () => {

@@ -13,12 +13,14 @@ export function decodeMenu(entries: MenuEntry[]): MenuEntry[] {
   }));
 }
 
-/** Whether an entry shows in the menu: hidden entries only select their parents. */
-export function shown(entry: MenuEntry): boolean {
-  return (
-    entry.Visibility !== "hidden" &&
-    (entry.Url !== "" || entry.Children.some(shown))
-  );
+/**
+ * Whether an entry is a section, as base_menu_system.volt draws the menu: a top-level entry
+ * with children, or a second-level entry without a URL. Any other entry is a link, its own
+ * children (the hidden ones that only select it, for instance) not drawn.
+ */
+export function isSection(entry: MenuEntry, depth: number): boolean {
+  if (depth === 0) return entry.Children.length > 0;
+  return depth === 1 && entry.Url === "";
 }
 
 /** How well a menu URL names `href`: exactly, by its `*` pattern, or by its page alone. */

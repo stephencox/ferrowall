@@ -37,8 +37,9 @@ fn set_webgui(lab: &Lab, webgui: &str) {
     .unwrap();
 }
 
-const PATHS: [&str; 4] = [
+const PATHS: [&str; 5] = [
     "/ferrowall/shell",
+    "/ferrowall/menu",
     "/ferrowall/translations",
     "/ferrowall/forms/OPNsense/Cron/dialogEdit",
     "/ferrowall/forms/OPNsense/Cron/dialogEdit/grid/grid_jobs",
@@ -248,4 +249,62 @@ async fn forms_answer_as_forms_rs_builds_them() {
     );
     let english = form(&app, "OPNsense/Cron", "dialogEdit", Catalog::english()).unwrap();
     assert_ne!(body(&answer), english);
+}
+
+/// The entry at `path` (by VisibleName) in a menu answer.
+fn entry<'a>(menu: &'a Value, path: &[&str]) -> &'a Value {
+    let mut level = menu;
+    let mut found = &Value::Null;
+    for name in path {
+        found = level
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| entry["VisibleName"] == *name)
+            .unwrap_or_else(|| panic!("no {name} in {path:?}"));
+        level = &found["Children"];
+    }
+    found
+}
+
+/// base_menu_system.volt draws each link the user may open, and external links (Help)
+/// whatever the ACL says; the layout's script then removes sections left empty.
+#[tokio::test]
+async fn the_sidebar_is_the_stock_layouts() {
+    let lab = lab_with(&[]);
+    let (session, _) = sign_in(&lab.router, "limited", LIMITED_PASSWORD).await;
+    let menu = body(&get(&lab, &session, "/ferrowall/menu").await);
+    let visible = |path: &[&str]| entry(&menu, path)["isVisible"].as_bool().unwrap();
+    assert!(visible(&["Help", "Documentation"]));
+    assert!(visible(&["System", "Configuration", "Backups"]));
+    assert!(!visible(&["System", "Settings", "Cron"]));
+    // A section shows when it holds something to open.
+    assert!(visible(&["System"]));
+    assert!(visible(&["System", "Configuration"]));
+    assert!(visible(&["Help"]));
+    assert!(!visible(&["Firewall"]));
+    assert!(!visible(&["System", "Settings"]));
+    // The tree API, by contrast, leaves out what the ACL doesn't allow, Help included.
+    let tree = body(&get(&lab, &session, "/api/core/menu/tree").await);
+    assert!(tree
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|section| section["VisibleName"] != "Help"));
+}
+
+#[tokio::test]
+async fn the_sidebar_is_in_the_users_language() {
+    let lab = lab_with(&[]);
+    let (session, _) = sign_in(&lab.router, "deutsch", LIMITED_PASSWORD).await;
+    let menu = body(&get(&lab, &session, "/ferrowall/menu").await);
+    let visible = |path: &[&str]| entry(&menu, path)["isVisible"].as_bool().unwrap();
+    assert!(visible(&["Hilfe", "Dokumentation"]));
+    // deutsch may open the cron page, so the section holding it shows.
+    assert!(visible(&[
+        "System",
+        "Einstellungen",
+        "Geplante Aufgaben (Cron)"
+    ]));
+    assert!(visible(&["System", "Einstellungen"]));
 }

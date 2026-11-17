@@ -2,6 +2,7 @@
 //! GUI renders these into its pages on the server, and ferrowall's UI reads them instead.
 //!
 //! - `shell`: the signed-in user, the host, the language, and where the PHP GUI listens;
+//! - `menu`: the sidebar, as the stock layout draws it;
 //! - `translations`: the user's catalog, for the UI's own texts;
 //! - `forms/<Vendor>/<Module>/<name>` and `…/grid/<id>`: `getForm()` and `getFormGrid()`.
 //!
@@ -17,6 +18,8 @@ use hyper::{Method, Response, StatusCode};
 use serde_json::{json, Map, Value};
 
 use crate::base::controller_root::{language, signed_in};
+use crate::core::menu::Viewer;
+use crate::menu::{Entry, MenuSystem};
 use crate::mvc::response::json;
 use crate::mvc::session::Session;
 use crate::{forms, AppState};
@@ -43,6 +46,7 @@ pub(crate) fn answer(
         );
     };
     let user = session.username().unwrap_or_default().to_string();
+    let should_change_password = session.flag("user_shouldChangePassword");
     let language = language(doc, Some(&user));
     let catalog = state.catalog(&language);
     let segments: Vec<&str> = request
@@ -53,6 +57,15 @@ pub(crate) fn answer(
     let named = segments.iter().all(|segment| is_name(segment));
     let found = match (request.method == Method::GET && named, segments.as_slice()) {
         (true, ["shell"]) => Some(shell(doc, &user, &language)),
+        (true, ["menu"]) => {
+            let viewer = Viewer {
+                user: &user,
+                remote: request.remote,
+                should_change_password,
+                catalog: &catalog,
+            };
+            Some(sidebar(state, doc, viewer))
+        }
         (true, ["translations"]) => Some(Value::Object(
             catalog
                 .entries()
@@ -84,6 +97,59 @@ pub(crate) fn answer(
             &json!({"errorMessage": "Endpoint not found"}),
         ),
     }
+}
+
+/// The sidebar as the stock layout shows `ControllerBase`'s whole menu.
+/// `base_menu_system.volt` makes a top-level entry with children, or a second-level entry
+/// without a URL, a section; any other entry is a link, drawn when it is external or the
+/// user may open its page. The layout's script then removes the sections left with nothing
+/// in them. Each entry says whether it shows in `isVisible`; a link's own children, which
+/// are never drawn, come along for finding the selected entry.
+fn sidebar(state: &AppState, doc: &Document, viewer: Viewer) -> Value {
+    let system = MenuSystem::load(&state.app_dir, &state.www_dir, doc);
+    let acl = state.acl();
+    let link = |entry: &Entry| {
+        entry.text("IsExternal") == "Y"
+            || acl.is_page_accessible(
+                doc,
+                viewer.user,
+                viewer.remote,
+                entry.text("Url"),
+                viewer.should_change_password,
+            )
+    };
+    Value::Array(
+        system
+            .items("", viewer.catalog)
+            .iter()
+            .map(|entry| drawn(entry, 0, &link))
+            .collect(),
+    )
+}
+
+/// One entry of the sidebar and its children, each with `isVisible`.
+fn drawn(entry: &Entry, depth: usize, link: &dyn Fn(&Entry) -> bool) -> Value {
+    let children: Vec<Value> = entry
+        .children
+        .iter()
+        .map(|child| drawn(child, depth + 1, link))
+        .collect();
+    let section = match depth {
+        0 => !entry.children.is_empty(),
+        1 => entry.text("Url").is_empty(),
+        _ => false,
+    };
+    let visible = if section {
+        children
+            .iter()
+            .any(|child| child["isVisible"] == Value::Bool(true))
+    } else {
+        link(entry)
+    };
+    let mut fields = entry.fields.clone();
+    fields.insert("Children".into(), Value::Array(children));
+    fields.insert("isVisible".into(), Value::Bool(visible));
+    Value::Object(fields)
 }
 
 /// A path segment naming a vendor, module, form or grid: letters, digits and `_`.

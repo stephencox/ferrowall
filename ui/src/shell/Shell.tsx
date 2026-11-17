@@ -40,7 +40,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
   useEffect(() => {
     const fail = (error: unknown) => setFailed(String(error));
     call<ShellFacts>("GET", "/ferrowall/shell").then(setFacts, fail);
-    call<MenuEntry[]>("GET", "/api/core/menu/tree").then(
+    call<MenuEntry[]>("GET", "/ferrowall/menu").then(
       (tree) => setMenu(decodeMenu(tree)),
       fail,
     );

@@ -19,7 +19,7 @@ import ListItemText from "@mui/material/ListItemText";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { destination, navigate } from "../navigation";
 import type { Pages } from "../pages";
-import { shown } from "./menu";
+import { isSection } from "./menu";
 import type { MenuEntry, ShellFacts } from "./types";
 
 /** The stock menu's Font Awesome classes for its sections, as MUI icons. */
@@ -46,7 +46,7 @@ export function Menu({ entries, ...rest }: Props) {
   return (
     <nav aria-label="Menu">
       <List dense disablePadding>
-        {entries.filter(shown).map((entry) => (
+        {entries.map((entry) => (
           <Item key={entry.Id} entry={entry} depth={0} {...rest} />
         ))}
       </List>
@@ -61,19 +61,22 @@ function Item({
 }: Omit<Props, "entries"> & { entry: MenuEntry; depth: number }) {
   const { trail, shell, pages } = rest;
   const [toggled, setToggled] = useState<boolean | null>(null);
-  const children = entry.Children.filter(shown);
+  // The server says what shows: a link the user may open, or that is external, and a
+  // section holding one.
+  if (!entry.isVisible) return null;
   const indent = { pl: 2 + depth * 2 };
   const icon =
     depth === 0 && ICONS[entry.CssClass] ? (
       <ListItemIcon sx={{ minWidth: 36 }}>{ICONS[entry.CssClass]}</ListItemIcon>
     ) : null;
-  if (children.length > 0) {
+  if (isSection(entry, depth)) {
     const open = toggled ?? trail.includes(entry);
     return (
       <>
         <ListItemButton
           sx={indent}
           aria-expanded={open}
+          data-menu-section
           onClick={() => setToggled(!open)}
         >
           {icon}
@@ -81,8 +84,8 @@ function Item({
           {open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
         </ListItemButton>
         <Collapse in={open}>
-          <List dense disablePadding>
-            {children.map((child) => (
+          <List dense disablePadding data-menu-children>
+            {entry.Children.map((child) => (
               <Item key={child.Id} entry={child} depth={depth + 1} {...rest} />
             ))}
           </List>

@@ -341,7 +341,8 @@ impl Router {
         }
     }
 
-    /// One of ferrowall's own endpoints for its UI (`shell.rs`).
+    /// One of ferrowall's own endpoints for its UI (`shell.rs`), which read the installed
+    /// menus and forms off the request workers.
     async fn shell(&self, incoming: &Incoming, remote: std::net::IpAddr) -> Response<Full<Bytes>> {
         let Ok(doc) = self.state.document().await else {
             return api_error(
@@ -349,14 +350,29 @@ impl Router {
                 "Unexpected error, check log for details",
             );
         };
+        let state = Arc::clone(&self.state);
         let mut session = self.session(incoming);
-        let request = shell::Request {
-            method: &incoming.method,
-            path: &incoming.path,
-            uri: &incoming.uri,
-            remote,
-        };
-        shell::answer(&self.state, &doc, session.as_mut(), &request)
+        let (method, path, uri) = (
+            incoming.method.clone(),
+            incoming.path.clone(),
+            incoming.uri.clone(),
+        );
+        tokio::task::spawn_blocking(move || {
+            let request = shell::Request {
+                method: &method,
+                path: &path,
+                uri: &uri,
+                remote,
+            };
+            shell::answer(&state, &doc, session.as_mut(), &request)
+        })
+        .await
+        .unwrap_or_else(|_| {
+            api_error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Unexpected error, check log for details",
+            )
+        })
     }
 
     /// An MVC page: `doAuth()`, then the page must exist, then the UI with the session's

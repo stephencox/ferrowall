@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
+use tokio::sync::Semaphore;
+
 use ferrowall_model::syslog::{self, Facility, Severity};
 use ferrowall_model::{Document, Element};
 
@@ -84,7 +86,13 @@ fn server(doc: &Document, name: &str) -> Server {
 #[derive(Debug, Clone)]
 pub struct AuthenticationFactory {
     log: PathBuf,
+    /// Attempts running at once. In PHP each failed attempt holds a worker for its padding,
+    /// which bounds how fast passwords can be guessed; this is that bound.
+    attempts: Arc<Semaphore>,
 }
+
+/// Attempts at once, about the stock GUI's PHP worker pool.
+const ATTEMPTS: usize = 16;
 
 impl Default for AuthenticationFactory {
     fn default() -> AuthenticationFactory {
@@ -96,6 +104,7 @@ impl AuthenticationFactory {
     pub fn new() -> AuthenticationFactory {
         AuthenticationFactory {
             log: PathBuf::from("/var/run/log"),
+            attempts: Arc::new(Semaphore::new(ATTEMPTS)),
         }
     }
 
@@ -104,6 +113,19 @@ impl AuthenticationFactory {
     pub fn with_log(mut self, socket: impl AsRef<Path>) -> AuthenticationFactory {
         self.log = socket.as_ref().to_path_buf();
         self
+    }
+
+    /// One check of a password or API key: it hashes, so it runs off the request workers, and a
+    /// failure is padded to two seconds. A place among the attempts at once is held throughout,
+    /// padding included, as a PHP worker is.
+    pub async fn attempt<T: Send + 'static>(
+        &self,
+        check: impl FnOnce() -> Option<T> + Send + 'static,
+    ) -> Option<T> {
+        let _place = self.attempts.acquire().await.ok()?;
+        let started = Instant::now();
+        let outcome = tokio::task::spawn_blocking(check).await.ok().flatten();
+        padded(started, outcome).await
     }
 
     fn audit(&self, severity: Severity, message: &str) {
@@ -133,17 +155,14 @@ impl AuthenticationFactory {
                 Server::Local => {}
             }
             last_used = Some(LOCAL_CLASS);
-            let started = Instant::now();
             let (checked_doc, checked_user, checked_password) =
                 (Arc::clone(&doc), user.to_string(), password.to_string());
-            // Hashing is slow on purpose; it runs off the request workers.
-            let outcome = tokio::task::spawn_blocking(move || {
-                local::authenticate(&checked_doc, &checked_user, &checked_password)
-            })
-            .await
-            .ok()
-            .flatten();
-            if let Some(found) = padded(started, outcome).await {
+            let outcome = self
+                .attempt(move || {
+                    local::authenticate(&checked_doc, &checked_user, &checked_password)
+                })
+                .await;
+            if let Some(found) = outcome {
                 self.audit(
                     Severity::Notice,
                     &format!(

@@ -4,7 +4,6 @@
 
 use std::net::IpAddr;
 use std::sync::Arc;
-use std::time::Instant;
 
 use base64::Engine;
 use bytes::Bytes;
@@ -15,7 +14,7 @@ use hyper::{Method, Response, StatusCode};
 use serde_json::{json, Value};
 
 use super::controller_root::{do_auth, Refusal};
-use crate::auth::{api, padded, User};
+use crate::auth::{api, User};
 use crate::mvc::request::parse_input;
 use crate::mvc::response::{json as json_response, response, HTML};
 use crate::mvc::security;
@@ -139,15 +138,12 @@ async fn key_client(
             "Authentication Failed",
         )));
     };
-    let started = Instant::now();
     let (checked, checked_key, checked_secret) = (Arc::clone(&doc), key.clone(), secret);
-    let found = tokio::task::spawn_blocking(move || {
-        api::authenticate(&checked, &checked_key, &checked_secret)
-    })
-    .await
-    .ok()
-    .flatten();
-    let Some(user) = padded(started, found).await else {
+    let found = state
+        .auth
+        .attempt(move || api::authenticate(&checked, &checked_key, &checked_secret))
+        .await;
+    let Some(user) = found else {
         api_log(
             Severity::Error,
             &format!(

@@ -282,3 +282,31 @@ async fn failed_authentication_is_padded_without_blocking() {
     assert_eq!(padded(Instant::now(), Some(1)).await, Some(1));
     assert!(quick.elapsed() < Duration::from_millis(50));
 }
+
+#[tokio::test]
+async fn authentication_attempts_are_limited_like_phps_workers() {
+    // In PHP a failed login holds a worker for its two seconds, so guesses are bounded by the
+    // worker pool; ferrowall runs at most 16 attempts at once, so 32 failures take two rounds.
+    let dir = tempfile::tempdir().unwrap();
+    let factory = Arc::new(AuthenticationFactory::new().with_log(dir.path().join("log")));
+    let doc = Arc::new(Document::parse("<opnsense><system/></opnsense>").unwrap());
+    let started = Instant::now();
+    let attempts: Vec<_> = (0..32)
+        .map(|_| {
+            let (factory, doc) = (Arc::clone(&factory), Arc::clone(&doc));
+            tokio::spawn(async move {
+                factory
+                    .authenticate(doc, Service::WebGui, "nobody", "guess")
+                    .await
+            })
+        })
+        .collect();
+    for attempt in attempts {
+        assert!(attempt.await.unwrap().is_none());
+    }
+    let took = started.elapsed();
+    assert!(
+        took >= Duration::from_secs(4) && took < Duration::from_millis(4800),
+        "{took:?}"
+    );
+}

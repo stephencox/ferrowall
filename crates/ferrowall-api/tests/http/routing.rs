@@ -185,3 +185,11 @@ async fn a_deeply_nested_body_does_not_crash_the_server() {
     let again = get(&lab, "GET", "/", &[]).await;
     assert_eq!(again.status, 200);
 }
+
+#[tokio::test]
+async fn a_body_over_four_mebibytes_is_refused_before_signing_in() {
+    let lab = lab();
+    let body = "x".repeat(4 * 1024 * 1024 + 1);
+    let answer = send(&lab.router, "POST", "/api/core/menu/tree", &[], &body).await;
+    assert_eq!(answer.status, 413);
+}

@@ -32,8 +32,10 @@ use ferrowall_model::{Config, Document};
 use mvc::response::{api_error, json, response, HTML};
 use mvc::router::{ui_page_exists, Call, Endpoints, Reply, Route};
 
-/// The largest request body read, as a bound on what one request may make the server hold.
-const MAX_BODY: usize = 64 * 1024 * 1024;
+/// The largest request body read. Bodies are read before routing or signing in, so this bounds
+/// what an anonymous request makes the server hold; API bodies are small, and uploads (a config
+/// restore, a firmware file) will stream when their areas are ported.
+pub const MAX_BODY: usize = 4 * 1024 * 1024;
 
 /// What every request reads: where OPNsense's MVC tree, `config.xml` and the UI are, configd,
 /// and the ACL read from the MVC tree.

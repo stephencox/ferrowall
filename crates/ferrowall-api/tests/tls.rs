@@ -108,3 +108,45 @@ async fn tls_serves_the_webgui_certificate() {
         "{answer}"
     );
 }
+
+#[tokio::test]
+async fn a_tls_handshake_that_never_starts_is_dropped() {
+    let dir = tempfile::tempdir().unwrap();
+    let (cert, key) = certificate(dir.path());
+    let b64 = |pem: &str| base64::engine::general_purpose::STANDARD.encode(pem);
+    let config = format!(
+        "<opnsense><system><webgui><ssl-certref>c1</ssl-certref></webgui></system>\
+         <cert><refid>c1</refid><crt>{}</crt><prv>{}</prv></cert></opnsense>",
+        b64(&cert),
+        b64(&key)
+    );
+    let tls = server::tls_config(&Document::parse(&config).unwrap()).unwrap();
+    let app = router(
+        Arc::new(AppState::new(
+            dir.path().join("app"),
+            dir.path().join("config.xml"),
+            None,
+            true,
+            Configd::installed(),
+        )),
+        Endpoints::default(),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let limits = server::Limits {
+        handshake: std::time::Duration::from_secs(1),
+        ..server::Limits::default()
+    };
+    tokio::spawn(server::serve_with(app, listener, Some(tls), limits));
+    let mut stream = tokio::net::TcpStream::connect(address).await.unwrap();
+    let mut rest = Vec::new();
+    let closed = tokio::time::timeout(
+        std::time::Duration::from_secs(5),
+        stream.read_to_end(&mut rest),
+    )
+    .await;
+    assert!(
+        closed.is_ok(),
+        "the server waited for a handshake that never came"
+    );
+}

@@ -69,7 +69,15 @@ ticked, the page left blank) and fails unless the comparison notices all of them
 node bin/api.mjs --set sets/searches.json --out out/searches
 node bin/api.mjs --set sets/firewall-saves.json --out out/saves --verify-config verified-config.xml
 node bin/api.mjs --set sets/noop-saves.json --side php --out out/noop-php --verify-config verified-config.xml
+node bin/api.mjs --set sets/foundation.json --api-key-file <file> --out out/foundation --verify-config verified-config.xml
 ```
+
+Both GUIs are signed in through their login form, as a person would, and each call goes with
+that browser session and its CSRF token, so both are asked as the same kind of client. A call in
+a set is `[method, path, body, options]`: `{"client": "anonymous"}` sends it without a session,
+and `{"client": "apikey"}` with the API key in `--api-key-file` (`key:secret`). Both GUIs read the
+same `config.xml`, so one key serves both. Both sides' answers are unescaped before they are
+compared, since both escape HTML for a session client.
 
 Each call in a set is sent to both GUIs and the answers compared as a client sees them:
 - the HTTP status;

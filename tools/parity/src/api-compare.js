@@ -171,11 +171,11 @@ function walk(php, rust, path, mask, out) {
  * @returns {string[]} the differences; empty when the answers are the same
  */
 export function apiCompare(phpText, rustText, mask = {}) {
-  // The stock GUI escapes HTML in JSON for session clients only; API clients get it raw.
-  const unescaped = phpText
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
+  // Both GUIs escape HTML in JSON for session clients only; API key clients get it raw. Each
+  // side is unescaped, so an answer compares the same whichever way it came.
+  const unescape = (text) =>
+    text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const unescaped = unescape(phpText);
   const parse = (text) => {
     try {
       return { json: true, value: parseOrdered(text) };
@@ -184,7 +184,7 @@ export function apiCompare(phpText, rustText, mask = {}) {
     }
   };
   const php = parse(unescaped);
-  const rust = parse(rustText);
+  const rust = parse(unescape(rustText));
   if (!php.json || !rust.json) {
     const same = !php.json && !rust.json && php.text === rust.text;
     return same

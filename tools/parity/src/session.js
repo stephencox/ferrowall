@@ -1,17 +1,12 @@
 // Signs in to either GUI through its own login form, as a person would.
 
-const FORMS = {
-  php: {
-    user: "#usernamefld",
-    pass: "#passwordfld",
-    submit: 'button[name="login"]',
-  },
-  rust: {
-    user: 'input[name="username"]',
-    pass: 'input[name="password"]',
-    submit: 'button[type="submit"]',
-  },
+/** The login form's fields. ferrowall's form uses the stock form's names. */
+const STOCK = {
+  user: "#usernamefld",
+  pass: "#passwordfld",
+  submit: 'button[name="login"]',
 };
+export const FORMS = { php: STOCK, rust: STOCK };
 
 /**
  * @param {import("playwright").Page} page

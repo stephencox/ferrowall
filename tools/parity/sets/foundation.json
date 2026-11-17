@@ -1,0 +1,13 @@
+[
+  ["GET", "/api/foo/bar/baz"],
+  ["GET", "/api/core/firmware/nosuchaction"],
+  ["POST", "/api/core/firmware/nosuchaction", {}],
+  ["GET", "/api/core/nosuchctl/get"],
+  ["GET", "/api/core/menu/tree"],
+  ["GET", "/api/core/menu/search"],
+  ["GET", "/api/core/menu/search?q=rule"],
+  ["GET", "/api/core/menu/tree?uri=/ui/firewall/alias"],
+  ["GET", "/api/core/menu/tree", null, { "client": "anonymous" }],
+  ["GET", "/api/core/menu/tree", null, { "client": "apikey" }],
+  ["GET", "/api/core/menu/search?q=rule", null, { "client": "apikey" }]
+]

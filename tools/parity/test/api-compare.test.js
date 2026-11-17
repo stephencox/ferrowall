@@ -7,6 +7,12 @@ test("escaped PHP equals raw ferrowall", () => {
   assert.deepEqual(apiCompare('{"a":"&lt;b&gt;"}', '{"a":"<b>"}'), []);
 });
 
+test("escaped answers on both sides are equal", () => {
+  // Both GUIs escape for a session client; an API key client gets both raw.
+  assert.deepEqual(apiCompare('{"a":"x &amp; y"}', '{"a":"x &amp; y"}'), []);
+  assert.deepEqual(apiCompare('{"a":"x & y"}', '{"a":"x & y"}'), []);
+});
+
 test("key order is a difference", () => {
   assert.equal(apiCompare('{"a":1,"b":2}', '{"b":2,"a":1}').length, 1);
 });

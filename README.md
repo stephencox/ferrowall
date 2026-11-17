@@ -25,6 +25,10 @@ Gre, Lagg, Neighbor, NetworkInterface, Settings, Vip, Vlan), IPsec (IPsec, Swanc
 Unbound and Wireguard (Client, Server). `Auth\Priv` uses base types only, but lists the users of
 `Auth\User`.
 
+The server (`crates/ferrowall-api`) answers routing, signing in (sessions, CSRF, API keys), the
+ACL and the menu as the stock GUI does, with the model controller and save path the areas build
+on. The areas come next.
+
 ## Building
 
 ```

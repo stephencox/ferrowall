@@ -44,7 +44,6 @@ export const GENERATED_KEY = /[a-z0-9+/]{43}=/g;
 export const SHELL_API = {
   php: ["/api/core/menu/search/", "/api/core/system/status"],
   rust: [
-    "/api/core/auth/login",
     "/api/interfaces/legacy_interface/menu",
     "/api/firewall/nat_out/menu",
     "/api/core/system/general",

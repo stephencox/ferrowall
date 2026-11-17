@@ -3,6 +3,10 @@
 //
 //   PARITY_USER=… PARITY_PASS=… node bin/api.mjs --set sets/reads.json --php <url> --rust <url> --out <dir>
 //       [--side php|rust|both] [--verify-config <verified config.xml>] [--ssh-port 10022]
+//       [--api-key-file <file holding key:secret>]
+//
+// A call is [method, path, body?, {client}?]; client "anonymous" sends it without a session
+// and "apikey" with the API key, else it goes with the signed-in session.
 //
 // --side php or rust only sends the calls to one side (to read config.xml between two runs).
 // Sets that save must run with --verify-config: afterwards the guest's config.xml has to equal
@@ -29,6 +33,7 @@ const { values: args } = parseArgs({
     side: { type: "string", default: "both" },
     "verify-config": { type: "string" },
     "ssh-port": { type: "string", default: "10022" },
+    "api-key-file": { type: "string" },
   },
 });
 const user = process.env.PARITY_USER;
@@ -60,6 +65,10 @@ const browser = await chromium.launch(
     ? { executablePath: process.env.PARITY_CHROME }
     : {},
 );
+// One API key serves both GUIs: they read the same config.xml.
+const apiKey = args["api-key-file"]
+  ? readFileSync(args["api-key-file"], "utf8").trim()
+  : undefined;
 const clients = {};
 for (const side of sides)
   clients[side] = await connect(
@@ -68,14 +77,15 @@ for (const side of sides)
     user,
     pass,
     browser,
+    apiKey,
   );
 
 const lines = [];
 let matched = 0;
-for (const [index, [method, path, body]] of calls.entries()) {
+for (const [index, [method, path, body, options]] of calls.entries()) {
   const answers = {};
   for (const side of sides) {
-    answers[side] = await clients[side](method, path, body);
+    answers[side] = await clients[side](method, path, body, options);
     mkdirSync(join(args.out, side), { recursive: true });
     writeFileSync(join(args.out, side, `${index}.json`), answers[side].text);
   }

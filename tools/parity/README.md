@@ -63,6 +63,18 @@ updates, as opening that tab does.
 matching ferrowall signature (a heading or label gone, a dropdown option gone, an extra box
 ticked, the page left blank) and fails unless the comparison notices all of them.
 
+## Menu
+
+```
+PARITY_USER=… PARITY_PASS=… node bin/menu.mjs --php http://127.0.0.1:10440 --rust http://127.0.0.1:10443
+```
+
+Signs in to both GUIs as the same user and reads the sidebar each draws: every section and link,
+by its path of names and its URL, in order. It reports what is missing, extra, renamed, at a
+different URL or in a different order, and exits 0 only when the two menus are the same. Run it as
+root, as a user with few privileges (the ACL trims both menus) and as a user whose own language is
+not English.
+
 ## API
 
 ```

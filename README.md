@@ -27,13 +27,29 @@ Unbound and Wireguard (Client, Server). `Auth\Priv` uses base types only, but li
 
 The server (`crates/ferrowall-api`) answers routing, signing in (sessions, CSRF, API keys), the
 ACL and the menu as the stock GUI does, with the model controller and save path the areas build
-on. The areas come next.
+on, in the user's language from OPNsense's own catalogs.
+
+The UI (`ui/`) shows the full menu as the stock sidebar does, in the user's language (the same
+entries, names, links and order as the stock GUI for root, a limited user and a German user), with
+the settings forms and grids the areas will use. A page not ported yet, and any plugin's page,
+opens in the PHP GUI beside it. The areas come next.
 
 ## Building
 
 ```
 cargo build --release
 cargo test --workspace
+
+cd ui
+npm ci
+npm run build        # into ui/dist
+npm run lint && npm run typecheck && npm test
+```
+
+The server serves the built UI with `--ui ui/dist`, beside the PHP GUI:
+
+```
+ferrowall --listen 0.0.0.0:8443 --ui /path/to/ui/dist
 ```
 
 ## How this was built

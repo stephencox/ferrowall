@@ -64,3 +64,30 @@ export function stubFetch(reply: (sent: Sent) => Response): Sent[] {
   );
   return sent;
 }
+
+const forms = import.meta.glob<Record<string, { form: string; grid: string }>>(
+  "../../../crates/ferrowall-api/testdata/goldens/forms.php.json",
+  { eager: true, import: "default" },
+);
+
+/** An installed form as the server's /ferrowall/forms gives it: getForm() on 26.7. */
+export function recordedForm(
+  name: string,
+  part: "form" | "grid" = "form",
+): unknown {
+  const recorded = Object.values(forms)[0]?.[name];
+  if (!recorded) throw new Error(`no form ${name}`);
+  return JSON.parse(recorded[part]) as unknown;
+}
+
+const cases = import.meta.glob<{ name: string; body?: string }[]>(
+  "../../../crates/ferrowall-api/testdata/http/cases.json",
+  { eager: true, import: "default" },
+);
+
+/** The body a recorded case sent the stock GUI. */
+export function sentBody(name: string): string {
+  const found = Object.values(cases)[0]?.find((entry) => entry.name === name);
+  if (found?.body === undefined) throw new Error(`no case ${name} with a body`);
+  return found.body;
+}

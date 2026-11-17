@@ -452,5 +452,25 @@
   "path": "/api/cron/settings/search_jobs",
   "client": "deutsch",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "hasync_get",
+  "method": "GET",
+  "path": "/api/core/hasync/get",
+  "client": "root"
+ },
+ {
+  "name": "hasync_set_invalid",
+  "method": "POST",
+  "path": "/api/core/hasync/set",
+  "client": "root",
+  "body": "{\"hasync\":{\"disablepreempt\":\"0\",\"disconnectppps\":\"0\",\"pfsyncinterface\":\"\",\"pfsyncversion\":\"1400\",\"pfsyncpeerip\":\"not an address\",\"pfsyncdefer\":\"0\",\"synchronizetoip\":\"\",\"verifypeer\":\"0\",\"username\":\"\",\"password\":\"\",\"syncitems\":\"nosuchitem\"}}"
+ },
+ {
+  "name": "hasync_set_ok",
+  "method": "POST",
+  "path": "/api/core/hasync/set",
+  "client": "root",
+  "body": "{\"hasync\":{\"disablepreempt\":\"0\",\"disconnectppps\":\"0\",\"pfsyncinterface\":\"\",\"pfsyncversion\":\"1400\",\"pfsyncpeerip\":\"\",\"pfsyncdefer\":\"0\",\"synchronizetoip\":\"\",\"verifypeer\":\"0\",\"username\":\"\",\"password\":\"\",\"syncitems\":\"\"}}"
  }
 ]

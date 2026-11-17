@@ -1,0 +1,261 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, test } from "vitest";
+import {
+  answer,
+  recordedForm,
+  recording,
+  sentBody,
+  stubFetch,
+} from "../test/recorded";
+import { ModelForm } from "./ModelForm";
+import type { FormDefinition } from "./types";
+
+const form = recordedForm("OPNsense/Core/hasyncSettings") as FormDefinition;
+
+function json(value: unknown) {
+  return new Response(JSON.stringify(value), {
+    status: 200,
+    headers: { "content-type": "application/json; charset=UTF-8" },
+  });
+}
+
+/** The stock GUI's answers: the recorded get, and `set` answering as given. */
+function serve(set: () => Response, get = () => answer("hasync_get")) {
+  return stubFetch(({ url }) => {
+    if (url === "/api/core/hasync/get") return get();
+    if (url === "/api/core/hasync/set") return set();
+    if (url === "/api/core/hasync/reconfigure") return json({ status: "ok" });
+    return new Response("", { status: 404 });
+  });
+}
+
+function show(props: Partial<Parameters<typeof ModelForm>[0]> = {}) {
+  render(
+    <ModelForm
+      form={form}
+      get="/api/core/hasync/get"
+      set="/api/core/hasync/set"
+      apply="/api/core/hasync/reconfigure"
+      {...props}
+    />,
+  );
+}
+
+const field = (id: string) => document.getElementById(id) as HTMLInputElement;
+
+describe("the settings form", () => {
+  test("the form shows the recorded values", async () => {
+    serve(() => answer("hasync_set_ok"));
+    show();
+    const version =
+      await screen.findByLabelText<HTMLSelectElement>("Sync compatibility");
+    expect(version.value).toBe("1400");
+    expect([...version.options].map((option) => option.text)).toEqual([
+      "OPNsense 24.1 or below",
+      "OPNsense 24.7 or above",
+    ]);
+    const via = screen.getByLabelText<HTMLSelectElement>(
+      "Synchronize all states via",
+    );
+    expect(via.selectedOptions[0]?.text).toBe("Disabled");
+    expect(
+      screen.getByLabelText("Disconnect dialup interfaces"),
+    ).not.toBeChecked();
+    const services = screen.getByLabelText<HTMLSelectElement>("Services");
+    expect(services.multiple).toBe(true);
+    expect(services.options.length).toBeGreaterThan(10);
+    expect(services.selectedOptions).toHaveLength(0);
+    // The section titles, one of them with its link.
+    expect(screen.getByText("General Settings")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Perform synchronization" }),
+    ).toHaveAttribute("href", "/ui/core/hasync_status");
+    expect(field("hasync.pfsyncpeerip").placeholder).toBe("224.0.0.240");
+  });
+
+  test("saving posts what the stock form posts", async () => {
+    const sent = serve(() => answer("hasync_set_ok"));
+    show({ apply: undefined });
+    await screen.findByLabelText("Sync compatibility");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(sent.some(({ url }) => url.endsWith("/set"))).toBe(true),
+    );
+    const set = sent.find(({ url }) => url.endsWith("/set"));
+    expect(set?.body).toBe(sentBody("hasync_set_ok"));
+  });
+
+  test("validation messages appear under their fields", async () => {
+    serve(() => answer("hasync_set_invalid"));
+    show();
+    await userEvent.type(
+      await screen.findByLabelText("Synchronize Peer IP"),
+      "not an address",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    const peer = await screen.findByText(
+      "Please specify a valid network segment or IP address.",
+    );
+    expect(peer.id).toBe("help_block_hasync.pfsyncpeerip");
+    expect(field("hasync.pfsyncpeerip")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(
+      screen.getByText("Specify valid list of applications to sync."),
+    ).toBeVisible();
+  });
+
+  test("a validation error on a hidden field is shown", async () => {
+    serve(() =>
+      json({
+        result: "failed",
+        validations: { "hasync.disablepreempt": "Not allowed here." },
+      }),
+    );
+    show();
+    await screen.findByLabelText("Sync compatibility");
+    // An advanced field, hidden until advanced mode is on.
+    expect(screen.queryByLabelText("Disable preempt")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("Not allowed here.")).toBeVisible();
+    expect(screen.getByLabelText("Disable preempt")).toBeInTheDocument();
+    expect(screen.getByText("Disable preempt")).toBeVisible();
+    expect(
+      screen.getByRole("checkbox", { name: "advanced mode" }),
+    ).toBeChecked();
+  });
+
+  test("a validation error on another tab opens that tab", async () => {
+    const general = form;
+    const tabbed: FormDefinition = {
+      sections: [{ type: false, children: [] }],
+      advanced: false,
+      help: false,
+      tabs: [
+        [
+          "one",
+          "First",
+          { ...general, advanced: false, sections: [general.sections[1]!] },
+        ],
+        [
+          "two",
+          "Second",
+          { ...general, advanced: false, sections: [general.sections[3]!] },
+        ],
+      ],
+    };
+    serve(() =>
+      json({
+        result: "failed",
+        validations: { "hasync.syncitems": "Pick one." },
+      }),
+    );
+    show({ form: tabbed, apply: undefined });
+    expect(await screen.findByRole("tab", { name: "First" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Pick one.")).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Second" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  test("an escaped value shows and saves as typed", async () => {
+    const stored = JSON.parse(recording("hasync_get").body) as {
+      hasync: Record<string, unknown>;
+    };
+    stored.hasync.pfsyncpeerip = "a &amp; &lt;b&gt;";
+    const sent = serve(
+      () => answer("hasync_set_ok"),
+      () => json(stored),
+    );
+    show({ apply: undefined });
+    const peer = await screen.findByLabelText("Synchronize Peer IP");
+    expect(peer).toHaveValue("a & <b>");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(sent.some(({ url }) => url.endsWith("/set"))).toBe(true),
+    );
+    const set = sent.find(({ url }) => url.endsWith("/set"));
+    expect(JSON.parse(set?.body ?? "{}")).toMatchObject({
+      hasync: { pfsyncpeerip: "a & <b>" },
+    });
+  });
+
+  test("an unknown field type still renders", async () => {
+    const odd: FormDefinition = {
+      ...form,
+      sections: [
+        {
+          type: false,
+          children: [
+            {
+              ...form.sections[1]!.children[4]!,
+              type: "hologram",
+              label: "Odd",
+            },
+          ],
+        },
+      ],
+    };
+    serve(() => answer("hasync_set_ok"));
+    show({ form: odd });
+    const input = await screen.findByLabelText("Odd");
+    expect(input).toHaveAttribute("readonly");
+    expect(screen.getByText(/hologram/)).toBeVisible();
+  });
+
+  test("full help shows every field's help", async () => {
+    serve(() => answer("hasync_set_ok"));
+    show();
+    await screen.findByLabelText("Sync compatibility");
+    const help = screen.getByRole("checkbox", { name: "full help" });
+    const text = form.sections[1]!.children[3]!.help as string;
+    const first = text
+      .replace(/<[^>]*>/g, "")
+      .trim()
+      .slice(0, 30);
+    expect(
+      screen.queryByText(
+        new RegExp(first.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      ),
+    ).toBeNull();
+    await userEvent.click(help);
+    expect(
+      screen.getByText(
+        new RegExp(first.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      ),
+    ).toBeVisible();
+  });
+
+  test("apply runs only after a successful save", async () => {
+    let answerWith = "hasync_set_invalid";
+    const sent = serve(() => answer(answerWith));
+    show();
+    await screen.findByLabelText("Sync compatibility");
+    const apply = screen.getByRole("button", { name: "Apply" });
+    await userEvent.click(apply);
+    await screen.findByText("Specify valid list of applications to sync.");
+    expect(sent.some(({ url }) => url.endsWith("/reconfigure"))).toBe(false);
+    answerWith = "hasync_set_ok";
+    await userEvent.click(apply);
+    await waitFor(() =>
+      expect(sent.map(({ url }) => url.split("/").pop())).toEqual([
+        "get",
+        "set",
+        "set",
+        "reconfigure",
+      ]),
+    );
+    expect(
+      within(document.body).queryByText(
+        "Specify valid list of applications to sync.",
+      ),
+    ).toBeNull();
+  });
+});

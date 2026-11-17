@@ -8,7 +8,8 @@
 # apikey_limited; "form" posts a login form in a fresh session. First http_setup.php adds
 # the users `limited`, `readonly` and `deutsch` and API keys, on that VM only.
 #
-#   sh tools/goldens/http.sh
+#   sh tools/goldens/http.sh            # every case
+#   sh tools/goldens/http.sh hasync_     # only the cases whose name starts so
 #
 # Each answer becomes <name>.json: the status, Content-Type, Location, the names of the
 # cookies set, and the body. Session ids and tokens never reach the files.
@@ -39,9 +40,9 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
 done
 python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
 
-python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" <<'PY2'
+python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" <<'PY2'
 import base64, json, re, subprocess, sys
-cases, out, base, work, root_user, root_pass, limited_pass = sys.argv[1:8]
+cases, out, base, work, root_user, root_pass, limited_pass, only = sys.argv[1:9]
 keys = json.load(open(f"{work}/keys.json"))
 
 def curl(args, jar=None):
@@ -82,6 +83,8 @@ made = []  # the uuids add actions returned, for {uuid0}, {uuid1}… in later pa
 secrets = [root_pass, limited_pass] + [k["key"] for k in keys.values()] + [k["secret"] for k in keys.values()]
 
 for case in json.load(open(cases)):
+    if not case["name"].startswith(only):
+        continue
     client = case.get("client", "root" if case.get("session") else "anonymous")
     args, jar = ["-X", case["method"]], None
     if client == "fresh_root":

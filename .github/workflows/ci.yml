@@ -56,7 +56,7 @@ jobs:
         run: |
           set -o pipefail
           npm test 2>&1 | tee test.log
-          grep -E 'Tests +[1-9][0-9]* passed' test.log
+          sed 's/\x1b\[[0-9;]*m//g' test.log | grep -E 'Tests +[1-9][0-9]* passed'
       - run: npm run build
       - name: the built page keeps the CSRF meta tag the server fills
         run: grep -F '<meta name="csrf-token" content=""' dist/index.html

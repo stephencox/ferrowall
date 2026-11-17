@@ -165,6 +165,20 @@ record_json() {
   echo "ferrowall-api goldens/json.php.json"
 }
 
+# Password checks and the authenticators for crates/ferrowall-api; see auth.php.
+record_auth() {
+  api=$ROOT/crates/ferrowall-api/testdata/goldens
+  to_guest "$ROOT/tools/goldens/auth.php" /tmp/golden-auth.php
+  to_guest "$api/auth.cases.json" /tmp/golden-auth-cases.json
+  lab_to_guest
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp && php golden-auth.php golden-auth-cases.json > golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$api/auth.php.json"
+  echo "ferrowall-api goldens/auth.php.json"
+}
+
 # strnatcasecmp() of each pair, as -1, 0 or 1.
 record_php() {
   to_guest "$TESTDATA/goldens/strnatcasecmp.cases.json" /tmp/golden-pairs.json
@@ -184,5 +198,6 @@ case "${1:-}" in
   models) record_models ;;
   validate) record_validate ;;
   json) record_json ;;
-  *) echo "usage: $0 xml|fields|php|configd|models|validate|json" >&2; exit 2 ;;
+  auth) record_auth ;;
+  *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth" >&2; exit 2 ;;
 esac

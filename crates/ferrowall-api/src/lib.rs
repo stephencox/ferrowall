@@ -6,6 +6,7 @@
 //! encodes it.
 #![forbid(unsafe_code)]
 
+pub mod auth;
 pub mod backend;
 pub mod mvc;
 pub mod server;

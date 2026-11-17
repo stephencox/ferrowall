@@ -23,6 +23,7 @@ pub enum Severity {
     Warning = 4,
     Notice = 5,
     Info = 6,
+    Debug = 7,
 }
 
 /// Sends one line. Like PHP's `syslog()`, a missing or full log socket is not an error.

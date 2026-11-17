@@ -1,0 +1,295 @@
+{
+ "verify": [
+  {
+   "format": "bcrypt10",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "bcrypt11",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "bcrypt2a",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "bcrypt2b",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "sha512_empty_salt",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "sha512",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "sha512_rounds",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "sha256",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "md5",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "argon2id",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "argon2i",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "truncated",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "empty",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  },
+  {
+   "format": "plain",
+   "password": "Correct horse 9!",
+   "try": [
+    "Correct horse 9!",
+    "Correct horse 9!x",
+    "",
+    "correct horse 9!"
+   ]
+  }
+ ],
+ "users": [
+  {
+   "name": "t_enabled",
+   "password": "pw-enabled"
+  },
+  {
+   "name": "t_disabled",
+   "password": "pw-disabled",
+   "disabled": true
+  },
+  {
+   "name": "t_expires_2_days_ago",
+   "password": "pw",
+   "expires_days": -2
+  },
+  {
+   "name": "t_expires_yesterday",
+   "password": "pw",
+   "expires_days": -1
+  },
+  {
+   "name": "t_expires_today",
+   "password": "pw",
+   "expires_days": 0
+  },
+  {
+   "name": "t_expires_tomorrow",
+   "password": "pw",
+   "expires_days": 1
+  },
+  {
+   "name": "t_expires_garbage",
+   "password": "pw",
+   "expires": "not a date"
+  },
+  {
+   "name": "t_expires_zero",
+   "password": "pw",
+   "expires": "0"
+  },
+  {
+   "name": "t_key",
+   "password": "pw",
+   "apikey": {
+    "key": "KEYONE",
+    "secret": "SECRETONE"
+   }
+  },
+  {
+   "name": "t_key_legacy",
+   "password": "pw",
+   "apikey": {
+    "key": "KEYTWO",
+    "secret": "SECRETTWO"
+   },
+   "legacy_apikey": true
+  },
+  {
+   "name": "t_key_disabled",
+   "password": "pw",
+   "disabled": true,
+   "apikey": {
+    "key": "KEYTHREE",
+    "secret": "SECRETTHREE"
+   }
+  }
+ ],
+ "local": [
+  [
+   "t_enabled",
+   "pw-enabled"
+  ],
+  [
+   "t_enabled",
+   "wrong"
+  ],
+  [
+   "t_enabled",
+   ""
+  ],
+  [
+   "T_ENABLED",
+   "pw-enabled"
+  ],
+  [
+   "t_disabled",
+   "pw-disabled"
+  ],
+  [
+   "t_expires_2_days_ago",
+   "pw"
+  ],
+  [
+   "t_expires_yesterday",
+   "pw"
+  ],
+  [
+   "t_expires_today",
+   "pw"
+  ],
+  [
+   "t_expires_tomorrow",
+   "pw"
+  ],
+  [
+   "t_expires_garbage",
+   "pw"
+  ],
+  [
+   "t_expires_zero",
+   "pw"
+  ],
+  [
+   "nobody",
+   "pw"
+  ],
+  [
+   "",
+   ""
+  ]
+ ],
+ "api": [
+  [
+   "KEYONE",
+   "SECRETONE"
+  ],
+  [
+   "KEYONE",
+   "SECRETTWO"
+  ],
+  [
+   "KEYTWO",
+   "SECRETTWO"
+  ],
+  [
+   "KEYTHREE",
+   "SECRETTHREE"
+  ],
+  [
+   "keyone",
+   "SECRETONE"
+  ],
+  [
+   "NOKEY",
+   "x"
+  ],
+  [
+   "",
+   ""
+  ]
+ ]
+}

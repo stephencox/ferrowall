@@ -1,0 +1,173 @@
+{
+    "date": "2026-11-17",
+    "verify": [
+        {
+            "format": "bcrypt10",
+            "hash": "$2y$10$iWd03KTSzAwNvxj2cbS9VejDrMB/eRUpRBOrbub0n.qzVHii7SGsW",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "bcrypt11",
+            "hash": "$2y$11$g9NVEhwolybxA3.dmnJmj.Are1hW4xllZGU2jjXtS.arxPek3w1ne",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "bcrypt2a",
+            "hash": "$2a$10$gvG6AOfHDlpMPyxnkt9g7eE3tWthU5iBtjQLs2bhq3.iY/b6DM3ci",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "bcrypt2b",
+            "hash": "$2b$10$PeHMjgYQ44oTOW/bQCpg4e2.IROj5I7rvP6Cs3Z1WUyRGmDrs9mBa",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "sha512_empty_salt",
+            "hash": "$6$$tb/M/ytQ0QPwlEuWKCNtAzQanzQWosQkC4Fcd3RzmmrKX1pUEa32PwEb1gVeaV1YbWaxtnoFHqiS4j.OTCYo90",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "sha512",
+            "hash": "$6$saltsaltsaltsalt$n3BbsvWg4GTw/xu7aiig4hb3Ds3aY6MDl9.IoT3TkUg9BfCMz7uscpolcM6UOg2GUv8s7HOmhQet5g2PS2fwh.",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "sha512_rounds",
+            "hash": "$6$rounds=10000$saltsalt$2CxPasBpFWxf.n1NbV.CnwtX.oD5MhyYcunsDcNg7ezdz.FODWBoFB3wUF/OAurPV/jG2fEG6cah7kOmkFI0z.",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "sha256",
+            "hash": "$5$saltsaltsaltsalt$v48v3NX1J9fNwj.5we88Sw.UJExESMt3vWt9PvJH4BD",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "md5",
+            "hash": "$1$saltsalt$dUWLV/vVoTts1UwyLeWEe1",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "argon2id",
+            "hash": "$argon2id$v=19$m=65536,t=4,p=1$qbEjgNFlwZmV3ECeKswrkQ$NL6FcXygOhzfunNmw+TrK/WcR/nXMLHvkBDI7hhMO7E",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "argon2i",
+            "hash": "$argon2i$v=19$m=65536,t=4,p=1$NSacbJ4CCkr0uz131Qa65A$p9D+LKriTbeOdlRTd2mvG5ifwvXQNUCfyK9gURWIGpU",
+            "results": [
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "truncated",
+            "hash": "$2y$10$ZSRJ4./1ZWBbn4N4Ir60Y.m54pEtCnPYL",
+            "results": [
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "empty",
+            "hash": "",
+            "results": [
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "format": "plain",
+            "hash": "Correct horse 9!",
+            "results": [
+                false,
+                false,
+                false,
+                false
+            ]
+        }
+    ],
+    "local": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false
+    ],
+    "api": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+    ],
+    "made": {
+        "bcrypt": "$2y$11$3IjSzhtFHnzyWgUs0hHmdeXc5zxQqruVlc3EGqFmpRtq2gleiDThS",
+        "sha512": "$6$MU4vcxap4xVoTbmV$9/A5w0d9bvKQbRVtnFacSZSqN.2Pqezb8TJE.8o0UWTuzTpQ8SOOpDA5xKJ4e5HfKMko05D3Jvioo99HsD9PG0"
+    }
+}

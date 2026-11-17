@@ -8,9 +8,21 @@
  * throwaway VM only:
  *
  *     php forms.php > forms.php.json
+ *     php forms.php de_DE > forms.de_DE.php.json
+ *
+ * With a language, gettext() translates as ControllerRoot::setLang() sets it up.
  */
 
 require_once '/usr/local/opnsense/mvc/script/load_phalcon.php';
+
+if (!empty($argv[1])) {
+    $locale = "{$argv[1]}.UTF-8";
+    setlocale(LC_ALL, $locale);
+    putenv("LANG=$locale");
+    textdomain('OPNsense');
+    bindtextdomain('OPNsense', '/usr/local/share/locale');
+    bind_textdomain_codeset('OPNsense', $locale);
+}
 
 $controller = (new ReflectionClass(new class extends \OPNsense\Base\ControllerBase {
 }))->newInstanceWithoutConstructor();

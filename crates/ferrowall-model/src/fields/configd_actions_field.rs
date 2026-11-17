@@ -63,8 +63,8 @@ impl FieldType for ConfigdActionsField {
         Ok(())
     }
 
-    fn node_data(&self, state: &FieldState, _ctx: &Context) -> Value {
-        self.listed.node_data(state)
+    fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
+        self.listed.node_data(state, ctx.catalog)
     }
 
     fn description(&self, state: &FieldState, _ctx: &Context) -> String {
@@ -75,7 +75,8 @@ impl FieldType for ConfigdActionsField {
         NOT_IN_LIST
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        self.listed.validators(state, self.default_message())
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        self.listed
+            .validators(state, ctx.catalog.gettext(self.default_message()))
     }
 }

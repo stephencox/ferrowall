@@ -5,6 +5,7 @@
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{Document, Element, Error};
 use serde_json::{Map, Value};
 
@@ -95,9 +96,9 @@ fn form_xml(app_dir: &Path, module: &str, name: &str) -> Result<Document, Error>
 }
 
 /// `getForm()`: the form `name` of `module` (`OPNsense/Firewall`), as `parseFormNode()`
-/// builds it. Labels, help and hints are English msgids; translating them is the UI's.
-pub fn form(app_dir: &Path, module: &str, name: &str) -> Result<Value, Error> {
-    Ok(parse_form_node(&form_xml(app_dir, module, name)?.root).into_value())
+/// builds it, its texts in `catalog`'s language.
+pub fn form(app_dir: &Path, module: &str, name: &str, catalog: &Catalog) -> Result<Value, Error> {
+    Ok(parse_form_node(&form_xml(app_dir, module, name)?.root, catalog).into_value())
 }
 
 /// The field properties every field has, `false` when not given.
@@ -125,7 +126,14 @@ fn empty(value: &Value) -> bool {
 /// `parseFormNode()`: a root section and the `advanced` and `help` flags, then each child:
 /// tabs, fields (a `header` field starting a new section), translated texts, and anything
 /// else as its text.
-fn parse_form_node(node: &Element) -> PhpArray {
+fn parse_form_node(node: &Element, catalog: &Catalog) -> PhpArray {
+    let description = |node: &Element| {
+        Value::String(
+            catalog
+                .gettext(node.attr("description").unwrap_or(""))
+                .to_string(),
+        )
+    };
     let mut result = PhpArray::default();
     result.set(
         "sections",
@@ -141,13 +149,11 @@ fn parse_form_node(node: &Element) -> PhpArray {
                 }
                 let mut tab = PhpArray::default();
                 tab.push(Value::String(child.attr("id").unwrap_or("").to_string()));
-                tab.push(Value::String(
-                    child.attr("description").unwrap_or("").to_string(),
-                ));
+                tab.push(description(child));
                 if child.child("subtab").is_some() {
-                    tab.set("subtabs", parse_form_node(child).into_value());
+                    tab.set("subtabs", parse_form_node(child, catalog).into_value());
                 } else {
-                    tab.push(parse_form_node(child).into_value());
+                    tab.push(parse_form_node(child, catalog).into_value());
                 }
                 if let Some(Value::Array(tabs)) = result.get_mut("tabs") {
                     tabs.push(tab.into_value());
@@ -156,17 +162,18 @@ fn parse_form_node(node: &Element) -> PhpArray {
             "subtab" => {
                 let mut subtab = PhpArray::default();
                 subtab.push(Value::String(child.attr("id").unwrap_or("").to_string()));
-                subtab.push(Value::String(
-                    child.attr("description").unwrap_or("").to_string(),
-                ));
-                subtab.push(parse_form_node(child).into_value());
+                subtab.push(description(child));
+                subtab.push(parse_form_node(child, catalog).into_value());
                 result.push(subtab.into_value());
             }
-            "field" => add_field(&mut result, parse_form_node(child)),
+            "field" => add_field(&mut result, parse_form_node(child, catalog)),
             "help" | "hint" | "label" => {
                 let text = child.text();
                 if !text.is_empty() {
-                    result.set(&child.name, Value::String(text));
+                    result.set(
+                        &child.name,
+                        Value::String(catalog.gettext(&text).to_string()),
+                    );
                 }
             }
             "grid_view" => {}
@@ -212,6 +219,7 @@ pub fn form_grid(
     name: &str,
     grid_id: Option<&str>,
     root: Option<&str>,
+    catalog: &Catalog,
 ) -> Result<Value, Error> {
     let document = form_xml(app_dir, module, name)?;
     let mut columns: Vec<(String, Map<String, Value>)> = Vec::new();
@@ -221,14 +229,14 @@ pub fn form_grid(
         if id.is_empty() || id == "0" {
             continue;
         }
-        let Some((sequence, record)) = column(field, root) else {
+        let Some((sequence, record)) = column(field, root, catalog) else {
             continue;
         };
         columns.push((format!("{:010}.{index:03}", php_int(&sequence)), record));
         index += 1;
     }
     let identifier = serde_json::json!({
-        "column-id": "uuid", "label": "ID", "type": "string", "identifier": "true", "visible": "false"
+        "column-id": "uuid", "label": catalog.gettext("ID"), "type": "string", "identifier": "true", "visible": "false"
     });
     let identifier = match identifier {
         Value::Object(map) => map,
@@ -255,7 +263,11 @@ pub fn form_grid(
 }
 
 /// One field's column and its sequence, or `None` when its `grid_view` ignores it.
-fn column(field: &Element, root: Option<&str>) -> Option<(String, Map<String, Value>)> {
+fn column(
+    field: &Element,
+    root: Option<&str>,
+    catalog: &Catalog,
+) -> Option<(String, Map<String, Value>)> {
     let mut record = Map::new();
     for (key, value) in [
         ("column-id", ""),
@@ -272,7 +284,10 @@ fn column(field: &Element, root: Option<&str>) -> Option<(String, Map<String, Va
             "label" => {
                 let text = item.text();
                 if !text.is_empty() {
-                    record.insert("label".into(), Value::String(text));
+                    record.insert(
+                        "label".into(),
+                        Value::String(catalog.gettext(&text).to_string()),
+                    );
                 }
             }
             "id" => {

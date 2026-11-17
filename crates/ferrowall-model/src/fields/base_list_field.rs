@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 
 use super::base_field::php_array;
 use super::{setter_flag, setter_text, FieldState};
+use crate::gettext::Catalog;
 use crate::validation::Validator;
 use crate::{php, OptionData};
 
@@ -49,7 +50,12 @@ impl BaseList {
 
     /// `getNodeOptions()`: a `None` entry unless the field is required or multiple, then
     /// every option with whether the value selects it (compared with PHP's `==`).
-    pub(crate) fn node_options(&self, state: &FieldState, options: &[(String, Choice)]) -> Value {
+    pub(crate) fn node_options(
+        &self,
+        state: &FieldState,
+        options: &[(String, Choice)],
+        catalog: &Catalog,
+    ) -> Value {
         let selected_values: Vec<&str> = state.value.split(',').collect();
         let mut entries = Vec::with_capacity(options.len() + 1);
         if !state.required && !self.multiple {
@@ -57,7 +63,7 @@ impl BaseList {
                 .blank_description
                 .as_deref()
                 .filter(|blank| !blank.is_empty() && *blank != "0")
-                .unwrap_or("None");
+                .unwrap_or_else(|| catalog.gettext("None"));
             entries.push((
                 String::new(),
                 json!({ "value": blank, "selected": i32::from(state.value.is_empty()) }),
@@ -210,8 +216,8 @@ pub(crate) struct Listed {
 }
 
 impl Listed {
-    pub(crate) fn node_data(&self, state: &FieldState) -> Value {
-        self.list.node_options(state, &self.options)
+    pub(crate) fn node_data(&self, state: &FieldState, catalog: &Catalog) -> Value {
+        self.list.node_options(state, &self.options, catalog)
     }
 
     pub(crate) fn description(&self, state: &FieldState) -> String {

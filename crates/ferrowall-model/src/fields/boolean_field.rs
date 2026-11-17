@@ -24,12 +24,12 @@ impl FieldType for BooleanField {
         "Value should be a boolean (0,1)."
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
         if state.value.is_empty() {
             return Vec::new();
         }
         vec![Validator::Regex {
-            message: state.validation_message(self.default_message()),
+            message: state.validation_message(ctx.catalog.gettext(self.default_message())),
             pattern: Pattern::new("/^[01]$/").expect("the pattern is valid"),
         }]
     }

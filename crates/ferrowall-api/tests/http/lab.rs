@@ -1,6 +1,7 @@
 //! A server as the HTTP recordings saw the stock GUI: the recorded MVC tree, the lab config
-//! with the user `limited` and an API key for root and for `limited` (as tools/goldens/
-//! http_setup.php adds them on the throwaway VM), a UI page and a private session store.
+//! with the users `limited`, `readonly` and `deutsch` and an API key for root and for
+//! `limited` (as tools/goldens/http_setup.php adds them on the throwaway VM), OPNsense's
+//! German catalog, a UI page and a private session store.
 
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -80,6 +81,86 @@ pub struct Lab {
     pub limited_key: String,
 }
 
+/// A local user signing in with `LIMITED_PASSWORD`, with `fields` besides.
+fn add_user(system: &mut ferrowall_model::Element, fields: &[(&str, &str)]) {
+    let user = system.append_element("user");
+    user.append_element("scope").set_text("user");
+    user.append_element("password")
+        .set_text(&password::hash(LIMITED_PASSWORD, false));
+    for (name, value) in fields {
+        user.append_element(name).set_text(value);
+    }
+}
+
+/// The lab config with the users and API keys the recordings saw, written into `dir`: its
+/// path and the `key:secret` of root's and `limited`'s keys.
+fn write_config(dir: &Path) -> (PathBuf, String, String) {
+    let lab = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../ferrowall-model/testdata/xml/lab.in.xml");
+    let mut doc = ferrowall_model::Document::parse(&std::fs::read_to_string(lab).unwrap()).unwrap();
+    let key = |name: &str| (format!("KEY{name}"), format!("SECRET{name}"));
+    let (root_key, root_secret) = key("ROOT");
+    let (limited_key, limited_secret) = key("LIMITED");
+    let system = doc.root.child_mut("system").unwrap();
+    let root = system
+        .elements_mut()
+        .find(|node| {
+            node.name == "user"
+                && node
+                    .child("name")
+                    .map(ferrowall_model::Element::text)
+                    .as_deref()
+                    == Some("root")
+        })
+        .unwrap();
+    // The lab's root has an empty <apikeys/> already.
+    let stored = format!(
+        "{root_key}|{}",
+        password::sha_crypt(&root_secret, "$6$").unwrap()
+    );
+    match root.child_mut("apikeys") {
+        Some(apikeys) => apikeys.set_text(&stored),
+        None => root.append_element("apikeys").set_text(&stored),
+    }
+    let limited_keys = format!(
+        "{limited_key}|{}",
+        password::sha_crypt(&limited_secret, "$6$").unwrap()
+    );
+    add_user(
+        system,
+        &[
+            ("name", "readonly"),
+            ("uid", "2002"),
+            ("priv", "page-all,user-config-readonly"),
+        ],
+    );
+    add_user(
+        system,
+        &[
+            ("name", "limited"),
+            ("uid", "2001"),
+            ("priv", "page-diagnostics-backup-restore"),
+            ("apikeys", &limited_keys),
+        ],
+    );
+    add_user(
+        system,
+        &[
+            ("name", "deutsch"),
+            ("uid", "2003"),
+            ("priv", "page-diagnostics-backup-restore,page-system-cron"),
+            ("language", "de_DE"),
+        ],
+    );
+    let config = dir.join("config.xml");
+    std::fs::write(&config, doc.to_xml()).unwrap();
+    (
+        config,
+        format!("{root_key}:{root_secret}"),
+        format!("{limited_key}:{limited_secret}"),
+    )
+}
+
 /// The lab, its API answering `extra` routes besides ferrowall's own.
 pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)]) -> Lab {
     let dir = tempfile::tempdir().unwrap();
@@ -111,62 +192,7 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     )
     .unwrap();
 
-    let lab = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../ferrowall-model/testdata/xml/lab.in.xml");
-    let mut doc = ferrowall_model::Document::parse(&std::fs::read_to_string(lab).unwrap()).unwrap();
-    let key = |name: &str| (format!("KEY{name}"), format!("SECRET{name}"));
-    let (root_key, root_secret) = key("ROOT");
-    let (limited_key, limited_secret) = key("LIMITED");
-    let system = doc.root.child_mut("system").unwrap();
-    let root = system
-        .elements_mut()
-        .find(|node| {
-            node.name == "user"
-                && node
-                    .child("name")
-                    .map(ferrowall_model::Element::text)
-                    .as_deref()
-                    == Some("root")
-        })
-        .unwrap();
-    // The lab's root has an empty <apikeys/> already.
-    let stored = format!(
-        "{root_key}|{}",
-        password::sha_crypt(&root_secret, "$6$").unwrap()
-    );
-    match root.child_mut("apikeys") {
-        Some(apikeys) => apikeys.set_text(&stored),
-        None => root.append_element("apikeys").set_text(&stored),
-    }
-    let readonly = system.append_element("user");
-    for (name, value) in [
-        ("name", "readonly".to_string()),
-        ("uid", "2002".to_string()),
-        ("scope", "user".to_string()),
-        ("password", password::hash(LIMITED_PASSWORD, false)),
-        ("priv", "page-all,user-config-readonly".to_string()),
-    ] {
-        readonly.append_element(name).set_text(&value);
-    }
-    let limited = system.append_element("user");
-    for (name, value) in [
-        ("name", "limited".to_string()),
-        ("uid", "2001".to_string()),
-        ("scope", "user".to_string()),
-        ("password", password::hash(LIMITED_PASSWORD, false)),
-        ("priv", "page-diagnostics-backup-restore".to_string()),
-        (
-            "apikeys",
-            format!(
-                "{limited_key}|{}",
-                password::sha_crypt(&limited_secret, "$6$").unwrap()
-            ),
-        ),
-    ] {
-        limited.append_element(name).set_text(&value);
-    }
-    let config = dir.path().join("config.xml");
-    std::fs::write(&config, doc.to_xml()).unwrap();
+    let (config, root_key, limited_key) = write_config(dir.path());
 
     let configd = dir.path().join("configd.socket");
     fake_configd(&configd);
@@ -176,6 +202,8 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/system"),
     );
     state.sessions = SessionStore::new(dir.path().join("sessions"));
+    state.locale_dir =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/locale");
     let state = Arc::new(state);
     let mut api: Endpoints = ferrowall_api::endpoints();
     for (module, controller, action, handler) in extra {
@@ -184,8 +212,8 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     Lab {
         router: router(Arc::clone(&state), api),
         state,
-        root_key: format!("{root_key}:{root_secret}"),
-        limited_key: format!("{limited_key}:{limited_secret}"),
+        root_key,
+        limited_key,
         dir,
     }
 }

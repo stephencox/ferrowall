@@ -2,10 +2,11 @@
 # Records the stock GUI's raw HTTP answers for crates/ferrowall-api/testdata/http/, on the
 # throwaway VM only (~/vm/opn-26.7/scratch.sh, SSH on 10122). Each case in cases.json is sent
 # with curl to the PHP GUI on the guest's port 8441, through an SSH tunnel. A case's "client"
-# is anonymous, root, limited or fresh_root (signed in as tools/parity/src/session.js signs
-# in: the login form with its CSRF field, then the cookie and the page's X-CSRFToken), or
-# apikey, apikey_bad or apikey_limited; "form" posts a login form in a fresh session. First
-# http_setup.php adds a user `limited` and API keys, on that VM only.
+# is anonymous, root, limited, readonly, deutsch (German as their own language) or
+# fresh_root (signed in as tools/parity/src/session.js signs in: the login form with its CSRF
+# field, then the cookie and the page's X-CSRFToken), or apikey, apikey_bad or
+# apikey_limited; "form" posts a login form in a fresh session. First http_setup.php adds
+# the users `limited`, `readonly` and `deutsch` and API keys, on that VM only.
 #
 #   sh tools/goldens/http.sh
 #
@@ -74,6 +75,7 @@ sessions = {
     "root": sign_in("root", root_user, root_pass),
     "limited": sign_in("limited", "limited", limited_pass, "/diag_backup.php"),
     "readonly": sign_in("readonly", "readonly", limited_pass),
+    "deutsch": sign_in("deutsch", "deutsch", limited_pass, "/diag_backup.php"),
 }
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 made = []  # the uuids add actions returned, for {uuid0}, {uuid1}… in later paths

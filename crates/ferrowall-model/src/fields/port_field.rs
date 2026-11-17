@@ -158,7 +158,8 @@ impl FieldType for PortField {
     /// `getNodeOptions()`: the option list only for a multiple field; otherwise the value.
     fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
         if self.list.multiple {
-            self.list.node_options(state, &self.options(ctx))
+            self.list
+                .node_options(state, &self.options(ctx), ctx.catalog)
         } else {
             Value::String(self.display(state))
         }
@@ -174,11 +175,14 @@ impl FieldType for PortField {
     }
 
     fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
-        let mut message = self.default_message().to_string();
+        let gettext = |msgid| ctx.catalog.gettext(msgid);
+        let mut message = gettext(self.default_message()).to_string();
         if self.well_known {
-            message.push_str(&format!(
-                " A service name is also possible ({}).",
-                WELL_KNOWN.join(", ")
+            message.push(' ');
+            message.push_str(&gettext("A service name is also possible (%s).").replacen(
+                "%s",
+                &WELL_KNOWN.join(", "),
+                1,
             ));
         }
         let aliases = if self.aliases {
@@ -221,6 +225,7 @@ mod tests {
             system: &system,
             backend: &NoConfigd,
             models: &crate::InstalledModels::new("/nonexistent"),
+            catalog: crate::gettext::Catalog::english(),
         };
         let field = PortField {
             aliases: true,

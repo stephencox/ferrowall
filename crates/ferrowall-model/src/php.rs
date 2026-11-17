@@ -580,6 +580,22 @@ pub(crate) fn microtime() -> f64 {
     since.as_secs() as f64 + f64::from(since.subsec_micros()) / 1_000_000.0
 }
 
+/// `sprintf()` for formats whose only conversions are `%s`, filled in order; a `%s` without
+/// an argument is left as it is.
+pub(crate) fn sprintf(format: &str, args: &[&str]) -> String {
+    let mut parts = format.split("%s");
+    let mut out = parts.next().unwrap_or_default().to_string();
+    let mut args = args.iter();
+    for part in parts {
+        match args.next() {
+            Some(arg) => out.push_str(arg),
+            None => out.push_str("%s"),
+        }
+        out.push_str(part);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

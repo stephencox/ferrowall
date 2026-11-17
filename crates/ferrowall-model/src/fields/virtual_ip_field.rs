@@ -72,14 +72,18 @@ impl FieldType for VirtualIPField {
                         .child(&interface)
                         .and_then(|element| element.child("descr"))
                         .map_or(interface.clone(), Element::text);
-                    let mut caption = format!(
-                        "[{}] {} on {interface_name}",
-                        text(vip, "subnet"),
-                        text(vip, "descr")
-                    );
-                    if !crate::php::empty_child(vip, "vhid") {
-                        caption.push_str(&format!(" (vhid {})", text(vip, "vhid")));
-                    }
+                    let (subnet, descr) = (text(vip, "subnet"), text(vip, "descr"));
+                    let caption = if crate::php::empty_child(vip, "vhid") {
+                        crate::php::sprintf(
+                            ctx.catalog.gettext("[%s] %s on %s"),
+                            &[&subnet, &descr, &interface_name],
+                        )
+                    } else {
+                        crate::php::sprintf(
+                            ctx.catalog.gettext("[%s] %s on %s (vhid %s)"),
+                            &[&subnet, &descr, &interface_name, &text(vip, "vhid")],
+                        )
+                    };
                     let key = if self.legacy_key {
                         text(vip, "subnet")
                     } else {
@@ -93,8 +97,8 @@ impl FieldType for VirtualIPField {
         Ok(())
     }
 
-    fn node_data(&self, state: &FieldState, _ctx: &Context) -> Value {
-        self.listed.node_data(state)
+    fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
+        self.listed.node_data(state, ctx.catalog)
     }
 
     fn description(&self, state: &FieldState, _ctx: &Context) -> String {
@@ -105,7 +109,8 @@ impl FieldType for VirtualIPField {
         NOT_IN_LIST
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        self.listed.validators(state, self.default_message())
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        self.listed
+            .validators(state, ctx.catalog.gettext(self.default_message()))
     }
 }

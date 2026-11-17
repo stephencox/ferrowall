@@ -21,7 +21,7 @@ impl FieldType for JsonField {
         "Invalid JSON type."
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
         if state.value.is_empty() {
             return Vec::new();
         }
@@ -31,7 +31,7 @@ impl FieldType for JsonField {
             messages: if valid {
                 Vec::new()
             } else {
-                vec![state.validation_message(self.default_message())]
+                vec![state.validation_message(ctx.catalog.gettext(self.default_message()))]
             },
         }]
     }

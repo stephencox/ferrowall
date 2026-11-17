@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{
     Config, Context, Document, Error, Field, InstalledModels, Model, ModelDefinition,
 };
@@ -56,8 +57,14 @@ fn has_post(call: &Call, name: &str) -> bool {
     call.method == Method::POST && call.post.get(name).is_some()
 }
 
-/// Runs `work` with a model context over `doc`, off the request workers' path.
-fn with_context<T>(state: &AppState, doc: &Document, work: impl FnOnce(&Context) -> T) -> T {
+/// Runs `work` with a model context over `doc` in `catalog`'s language, off the request
+/// workers' path.
+fn with_context<T>(
+    state: &AppState,
+    doc: &Document,
+    catalog: &Catalog,
+    work: impl FnOnce(&Context) -> T,
+) -> T {
     let configd = PerRequest::new(&state.configd);
     let models = InstalledModels::new(state.app_dir.join("models"));
     let ctx = Context {
@@ -65,6 +72,7 @@ fn with_context<T>(state: &AppState, doc: &Document, work: impl FnOnce(&Context)
         system: &state.system,
         backend: &configd,
         models: &models,
+        catalog,
     };
     work(&ctx)
 }
@@ -212,7 +220,7 @@ impl ModelController {
                 return Ok(json!([]));
             }
             let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, |ctx| {
+            with_context(state, &doc, &call.catalog, |ctx| {
                 let model = self.load(state, ctx)?;
                 Ok(json!({ self.name: model.get_nodes(ctx) }))
             })
@@ -228,7 +236,7 @@ impl ModelController {
             }
             let mut config = Self::locked(state)?;
             let doc = config.document.clone();
-            with_context(state, &doc, |ctx| {
+            with_context(state, &doc, &call.catalog, |ctx| {
                 let mut model = self.load(state, ctx)?;
                 if let Some(values) = call.post.get(self.name) {
                     model.set_nodes(values)?;
@@ -255,7 +263,7 @@ impl ModelController {
     ) -> Reply {
         Self::run(call, move |state, call| {
             let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, |ctx| {
+            with_context(state, &doc, &call.catalog, |ctx| {
                 let model = self.load(state, ctx)?;
                 let array = model
                     .get_node_by_reference(path)
@@ -325,9 +333,9 @@ impl ModelController {
         path: &'static str,
         uuid: Option<String>,
     ) -> Reply {
-        Self::run(call, move |state, _call| {
+        Self::run(call, move |state, call| {
             let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, |ctx| {
+            with_context(state, &doc, &call.catalog, |ctx| {
                 let mut model = self.load(state, ctx)?;
                 match uuid.filter(|uuid| !uuid.is_empty()) {
                     Some(uuid) => Ok(model
@@ -354,7 +362,7 @@ impl ModelController {
             }
             let mut config = Self::locked(state)?;
             let doc = config.document.clone();
-            with_context(state, &doc, |ctx| {
+            with_context(state, &doc, &call.catalog, |ctx| {
                 let mut model = self.load(state, ctx)?;
                 let array = model
                     .get_node_by_reference_mut(path)
@@ -394,7 +402,7 @@ impl ModelController {
             }
             let mut config = Self::locked(state)?;
             let doc = config.document.clone();
-            with_context(state, &doc, |ctx| {
+            with_context(state, &doc, &call.catalog, |ctx| {
                 let mut model = self.load(state, ctx)?;
                 let reference = format!("{path}.{uuid}");
                 if model.get_node_by_reference(&reference).is_none() {
@@ -434,7 +442,7 @@ impl ModelController {
             }
             let mut config = Self::locked(state)?;
             let doc = config.document.clone();
-            with_context(state, &doc, |ctx| {
+            with_context(state, &doc, &call.catalog, |ctx| {
                 let mut model = self.load(state, ctx)?;
                 let Some(array) = model.get_node_by_reference_mut(path) else {
                     return Ok(failed());
@@ -482,7 +490,7 @@ impl ModelController {
                 });
             }
             let doc = config.document.clone();
-            with_context(state, &doc, |ctx| {
+            with_context(state, &doc, &call.catalog, |ctx| {
                 let mut model = self.load(state, ctx)?;
                 let Some(array) = model.get_node_by_reference_mut(path) else {
                     return Ok(failed());

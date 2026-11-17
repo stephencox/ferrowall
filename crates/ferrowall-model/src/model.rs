@@ -370,10 +370,14 @@ fn is_empty_element(element: &Element) -> bool {
 }
 
 /// `BaseModel::getFieldObject()`: the field for one node of the definition.
-fn field_object(definition: &NodeDefinition, reference: &str) -> Result<Field, Error> {
+fn field_object(
+    definition: &NodeDefinition,
+    reference: &str,
+    ctx: &Context,
+) -> Result<Field, Error> {
     let mut field = Field::new(&definition.class, reference, &definition.name)?;
     field.state.is_volatile = definition.volatile;
-    field.configure(&definition.setters())?;
+    field.configure(&definition.setters(), ctx.catalog)?;
     Ok(field)
 }
 
@@ -397,7 +401,7 @@ fn parse_xml(
         } else {
             format!("{}.{tag}", parent.state.reference)
         };
-        let mut field = field_object(definition, &reference)?;
+        let mut field = field_object(definition, &reference, ctx)?;
         let stored = section.and_then(|section| section.child(tag));
         if !field.is_container() {
             if let Some(stored) = stored {

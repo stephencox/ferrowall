@@ -432,5 +432,25 @@
   "path": "/api/cron/settings/set",
   "client": "readonly",
   "body": "{\"job\": {}}"
+ },
+ {
+  "name": "deutsch_menu_tree",
+  "method": "GET",
+  "path": "/api/core/menu/tree",
+  "client": "deutsch"
+ },
+ {
+  "name": "deutsch_cron_add_invalid",
+  "method": "POST",
+  "path": "/api/cron/settings/add_job",
+  "client": "deutsch",
+  "body": "{\"job\": {\"enabled\": \"1\", \"minutes\": \"99\", \"hours\": \"1\", \"days\": \"*\", \"months\": \"*\", \"weekdays\": \"*\", \"who\": \"root\", \"command\": \"firmware poll\", \"parameters\": \"\", \"description\": \"bad\"}}"
+ },
+ {
+  "name": "deutsch_cron_search",
+  "method": "POST",
+  "path": "/api/cron/settings/search_jobs",
+  "client": "deutsch",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

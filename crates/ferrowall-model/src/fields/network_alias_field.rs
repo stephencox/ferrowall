@@ -30,9 +30,10 @@ impl FieldType for NetworkAliasField {
         ctx: &Context,
         _scope: Scope,
     ) -> Result<(), Error> {
+        let gettext = |msgid| ctx.catalog.gettext(msgid);
         let mut options = vec![
-            ("any".to_string(), "any".to_string()),
-            ("(self)".to_string(), "This Firewall".to_string()),
+            ("any".to_string(), gettext("any").to_string()),
+            ("(self)".to_string(), gettext("This Firewall").to_string()),
         ];
         let root = &ctx.document.root;
         for interface in root
@@ -45,9 +46,13 @@ impl FieldType for NetworkAliasField {
                 _ => interface.name.to_ascii_uppercase(),
             };
             let descr = php::htmlspecialchars(&descr);
-            options.push((interface.name.clone(), format!("{descr} net")));
+            options.push((
+                interface.name.clone(),
+                format!("{descr} {}", gettext("net")),
+            ));
             if interface.child("virtual").is_none() {
-                options.push((format!("{}ip", interface.name), format!("{descr} address")));
+                let address = format!("{descr} {}", gettext("address"));
+                options.push((format!("{}ip", interface.name), address));
             }
         }
         // Alias::getCachedData(): every alias but the port aliases.
@@ -75,11 +80,14 @@ impl FieldType for NetworkAliasField {
     }
 
     /// `getValidators()` first adds the value to the options when it is an address or a
-    /// subnet. `defaultValidationMessage()` already holds the value.
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
+    /// subnet. `defaultValidationMessage()` already holds the value, put into the translation.
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
         let value = state.value.as_str();
         let address = php::filter_ip(value, true, true) || php::is_subnet(value);
-        let message = self.default_message().replacen("%s", value, 1);
+        let message = ctx
+            .catalog
+            .gettext(self.default_message())
+            .replacen("%s", value, 1);
         self.0.list.validators(state, &message, |item| {
             self.0.is_option(item) || (address && item == value)
         })

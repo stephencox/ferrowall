@@ -27,8 +27,12 @@ impl FieldType for Base64Field {
         "Invalid Base64-encoded string."
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        let mut validators = self.0.text_validators(state, self.default_message());
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        let mut validators = self.0.text_validators(
+            state,
+            ctx.catalog.gettext(self.default_message()),
+            ctx.catalog,
+        );
         if !state.value.is_empty() {
             // base64_encode(false) is "", so a failed decode never matches.
             let encoded = php::base64_decode_strict(&state.value)
@@ -39,7 +43,7 @@ impl FieldType for Base64Field {
                 messages: if canonical {
                     Vec::new()
                 } else {
-                    vec![state.validation_message(self.default_message())]
+                    vec![state.validation_message(ctx.catalog.gettext(self.default_message()))]
                 },
             });
         }

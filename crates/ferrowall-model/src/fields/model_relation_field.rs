@@ -222,9 +222,9 @@ impl FieldType for ModelRelationField {
     }
 
     /// With `Sorted`, the selected items come first, in the order of the value.
-    fn node_data(&self, state: &FieldState, _ctx: &Context) -> Value {
+    fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
         if !self.sorted {
-            return self.listed.node_data(state);
+            return self.listed.node_data(state, ctx.catalog);
         }
         let mut ordered = Vec::with_capacity(self.listed.options.len());
         let keys = state
@@ -247,7 +247,7 @@ impl FieldType for ModelRelationField {
                 ordered.push(option.clone());
             }
         }
-        self.listed.list.node_options(state, &ordered)
+        self.listed.list.node_options(state, &ordered, ctx.catalog)
     }
 
     fn description(&self, state: &FieldState, _ctx: &Context) -> String {
@@ -258,8 +258,9 @@ impl FieldType for ModelRelationField {
         NOT_IN_LIST
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        self.listed.validators(state, self.default_message())
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        self.listed
+            .validators(state, ctx.catalog.gettext(self.default_message()))
     }
 }
 

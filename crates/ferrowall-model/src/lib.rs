@@ -14,6 +14,7 @@ mod config;
 mod constraints;
 mod definition;
 pub mod fields;
+pub mod gettext;
 mod model;
 mod php;
 pub mod syslog;

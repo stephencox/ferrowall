@@ -9,6 +9,7 @@ use std::cmp::Ordering;
 
 use common::{golden, lab_with, testdata, RecordedConfigd};
 use ferrowall_model::fields::SystemFiles;
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{
     strnatcasecmp, Backend, Context, Document, Element, Error, InstalledModels, Model,
     ModelDefinition,
@@ -16,8 +17,13 @@ use ferrowall_model::{
 use masking::{canonical, masked};
 use serde_json::{json, Value};
 
+/// OPNsense 26.7's German catalog, cut down to the msgids `gettext.php` recorded.
+fn german() -> Catalog {
+    Catalog::load(&testdata("locale/de_DE/LC_MESSAGES/OPNsense.mo")).unwrap()
+}
+
 /// The same flow as `fields.php`'s `record()`.
-fn run(case: &Value) -> Value {
+fn run(case: &Value, catalog: &Catalog) -> Value {
     let items = case["items"].as_str().unwrap();
     let model = format!(
         "<model><mount>//OPNsense/golden</mount><version>1.0.0</version><description>golden</description><items>{items}</items></model>"
@@ -44,6 +50,7 @@ fn run(case: &Value) -> Value {
             system: &system,
             backend: &RecordedConfigd,
             models: &models,
+            catalog,
         };
         let definition = ModelDefinition::parse(r"OPNsense\Golden\Golden", &model, "golden")?;
         let mut model = Model::load(&definition, &ctx)?;
@@ -131,8 +138,14 @@ fn normalise(mut expected: Value) -> Value {
 }
 
 fn assert_matches_php(prefix: &str) {
+    matches_php_in(prefix, "fields.php.json", Catalog::english());
+}
+
+/// Every case whose name is `prefix` or starts with `prefix ` (every case for `""`), against
+/// `recording`, made in `catalog`'s language.
+fn matches_php_in(prefix: &str, recording: &str, catalog: &Catalog) {
     let cases = golden("fields.cases.json");
-    let recorded = golden("fields.php.json");
+    let recorded = golden(recording);
     let mut checked = 0;
     for (case, expected) in cases
         .as_array()
@@ -141,12 +154,12 @@ fn assert_matches_php(prefix: &str) {
         .zip(recorded.as_array().unwrap())
     {
         let name = case["name"].as_str().unwrap();
-        if name != prefix && !name.starts_with(&format!("{prefix} ")) {
+        if !prefix.is_empty() && name != prefix && !name.starts_with(&format!("{prefix} ")) {
             continue;
         }
         assert_eq!(expected["name"], case["name"]);
         let expected = normalise(expected.clone());
-        let actual = run(case);
+        let actual = run(case, catalog);
         assert_eq!(
             serde_json::to_string_pretty(&actual).unwrap(),
             serde_json::to_string_pretty(&expected).unwrap(),
@@ -155,6 +168,20 @@ fn assert_matches_php(prefix: &str) {
         checked += 1;
     }
     assert!(checked > 0, "no cases for {prefix}");
+}
+
+/// The option labels, blank descriptions and messages gettext() translates in PHP.
+#[test]
+fn every_field_case_matches_php_in_german() {
+    matches_php_in("", "fields.de_DE.php.json", &german());
+}
+
+/// `sprintf(gettext("%s is not a valid source IP address or alias."), $value)`: the value
+/// goes into the translation, which only works when the msgid is translated first.
+#[test]
+fn validation_messages_are_translated_before_substitution() {
+    matches_php_in("NetworkAliasField", "fields.de_DE.php.json", &german());
+    matches_php_in("PortField", "fields.de_DE.php.json", &german());
 }
 
 macro_rules! field_matches_php {
@@ -246,6 +273,7 @@ fn configd_failure_is_an_error_not_an_empty_list() {
         system: &system,
         backend: &ConfigdDown,
         models: &models,
+        catalog: ferrowall_model::gettext::Catalog::english(),
     };
     let model = "<model><mount>//OPNsense/golden</mount><items>\
         <f type=\"JsonKeyValueStoreField\"><ConfigdPopulateAct>system list shells</ConfigdPopulateAct></f>\

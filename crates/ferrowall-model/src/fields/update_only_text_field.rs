@@ -36,7 +36,11 @@ impl FieldType for UpdateOnlyTextField {
         "Text does not validate."
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        self.0.text_validators(state, self.default_message())
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        self.0.text_validators(
+            state,
+            ctx.catalog.gettext(self.default_message()),
+            ctx.catalog,
+        )
     }
 }

@@ -18,6 +18,7 @@ pub mod server;
 mod static_files;
 pub mod www;
 
+use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -28,6 +29,7 @@ use http_body_util::{BodyExt, Full, Limited};
 use hyper::body::Body;
 use hyper::{Request, Response, StatusCode};
 
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{Config, Document};
 use mvc::response::{api_error, json, response, HTML};
 use mvc::router::{ui_page_exists, Call, Endpoints, Reply, Route};
@@ -55,7 +57,10 @@ pub struct AppState {
     pub system: ferrowall_model::fields::SystemFiles,
     pub sessions: mvc::session::SessionStore,
     pub auth: auth::authentication_factory::AuthenticationFactory,
+    /// `/usr/local/share/locale`, where OPNsense installs its catalogs.
+    pub locale_dir: PathBuf,
     acl: Mutex<(Instant, Arc<acl::Acl>)>,
+    catalogs: Mutex<HashMap<String, Arc<Catalog>>>,
 }
 
 /// How long the ACL read from the MVC tree is kept, as `ACL::$aclCacheTTL`.
@@ -80,8 +85,45 @@ impl AppState {
             system: ferrowall_model::fields::SystemFiles::installed(),
             sessions: mvc::session::SessionStore::installed(),
             auth: auth::authentication_factory::AuthenticationFactory::new(),
+            locale_dir: PathBuf::from("/usr/local/share/locale"),
             acl: Mutex::new((Instant::now(), acl)),
+            catalogs: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// OPNsense's catalog for `language` (`de_DE`), read once. A language that isn't a
+    /// locale name, or has no catalog installed, is English, as gettext answers with the
+    /// msgid when it finds no catalog.
+    pub fn catalog(&self, language: &str) -> Arc<Catalog> {
+        let is_locale = (2..=16).contains(&language.len())
+            && language
+                .bytes()
+                .all(|byte| byte.is_ascii_alphabetic() || byte == b'_');
+        if !is_locale {
+            return Arc::new(Catalog::default());
+        }
+        let mut catalogs = self
+            .catalogs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let catalog = catalogs.entry(language.to_string()).or_insert_with(|| {
+            let path = self
+                .locale_dir
+                .join(language)
+                .join("LC_MESSAGES/OPNsense.mo");
+            Arc::new(Catalog::load(&path).unwrap_or_else(|err| {
+                if language != "en_US" {
+                    ferrowall_model::syslog::log(
+                        ferrowall_model::syslog::Facility::Local4,
+                        ferrowall_model::syslog::Severity::Warning,
+                        "ferrowall",
+                        &format!("no catalog for {language}, using English: {err}"),
+                    );
+                }
+                Catalog::default()
+            }))
+        });
+        Arc::clone(catalog)
     }
 
     /// `config.xml` as it is now, read off the request workers.
@@ -252,7 +294,7 @@ impl Router {
         };
         let authorized = match base::api_controller_base::before_execute_route(
             &self.state,
-            doc,
+            Arc::clone(&doc),
             self.session(&incoming),
             request,
         )
@@ -266,6 +308,11 @@ impl Router {
             base::api_controller_base::Caller::Session(_) => None,
         };
         let escaped = api_key.is_none();
+        // setLang(): an API key client has no session, so it gets the system's language.
+        let speaker = api_key.is_none().then_some(authorized.user.name.as_str());
+        let catalog = self
+            .state
+            .catalog(&base::controller_root::language(&doc, speaker));
         let call = Call {
             state: Arc::clone(&self.state),
             route,
@@ -277,6 +324,7 @@ impl Router {
             remote,
             should_change_password: authorized.should_change_password,
             api_key,
+            catalog,
         };
         // An action that fails is api.php's catch-all: 500, and the details only in the log.
         match tokio::spawn(handler(call)).await {

@@ -3,6 +3,7 @@
 
 use std::net::IpAddr;
 
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::Document;
 use serde_json::{json, Value};
 
@@ -10,12 +11,14 @@ use crate::acl::Acl;
 use crate::menu::{Entry, MenuSystem};
 use crate::mvc::request::parse_str;
 
-/// Who is asking: the signed-in user, from where, and whether a password change is due.
+/// Who is asking: the signed-in user, from where, whether a password change is due, and
+/// the language `setLang()` chose for them.
 #[derive(Debug, Clone, Copy)]
 pub struct Viewer<'a> {
     pub user: &'a str,
     pub remote: IpAddr,
     pub should_change_password: bool,
+    pub catalog: &'a Catalog,
 }
 
 /// A query parameter as `$this->request->get()` gives it, or `None` when absent.
@@ -51,7 +54,7 @@ fn menu(
     viewer: Viewer,
     selected: &str,
 ) -> Vec<Entry> {
-    let mut entries = menu.items(selected);
+    let mut entries = menu.items(selected, viewer.catalog);
     apply_acl(&mut entries, acl, doc, viewer);
     entries
 }
@@ -193,6 +196,7 @@ async fn answer(call: crate::mvc::router::Call, action: Action) -> crate::mvc::r
             user,
             remote: call.remote,
             should_change_password: call.should_change_password,
+            catalog: &call.catalog,
         };
         action(&system, &state.acl(), &doc, viewer, &call.query)
     })

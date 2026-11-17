@@ -2,6 +2,7 @@
 //! spaces, newlines or control characters.
 
 use super::{setter_flag, setter_text, Context, FieldState, FieldType};
+use crate::gettext::Catalog;
 use crate::php::Pattern;
 use crate::validation::Validator;
 use crate::{Error, OptionData};
@@ -32,8 +33,13 @@ impl TextField {
     }
 
     /// `TextField::getValidators()` after `BaseField`'s, with `message` as the class's
-    /// default validation message.
-    pub(crate) fn text_validators(&self, state: &FieldState, message: &str) -> Vec<Validator> {
+    /// default validation message, translated.
+    pub(crate) fn text_validators(
+        &self,
+        state: &FieldState,
+        message: &str,
+        catalog: &Catalog,
+    ) -> Vec<Validator> {
         let value = &state.value;
         if value.is_empty() {
             return Vec::new();
@@ -48,7 +54,10 @@ impl TextField {
             None
         };
         let mut validators = vec![Validator::Callback {
-            messages: refused.map(String::from).into_iter().collect(),
+            messages: refused
+                .map(|refused| catalog.gettext(refused).to_string())
+                .into_iter()
+                .collect(),
         }];
         if let Some(pattern) = &self.mask {
             validators.push(Validator::Regex {
@@ -95,7 +104,11 @@ impl FieldType for TextField {
         "Text does not validate."
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        self.text_validators(state, self.default_message())
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        self.text_validators(
+            state,
+            ctx.catalog.gettext(self.default_message()),
+            ctx.catalog,
+        )
     }
 }

@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::syslog::{self, Facility, Severity};
 use ferrowall_model::Document;
 
@@ -65,10 +66,10 @@ impl MenuSystem {
     }
 
     /// `getItems($url)`: the top-level entries, with the items matching `url` selected.
-    pub fn items(&self, url: &str) -> Vec<Entry> {
+    pub fn items(&self, url: &str, catalog: &Catalog) -> Vec<Entry> {
         let mut root = self.root.clone();
         root.toggle_selected(url);
-        root.entries()
+        root.entries(catalog)
     }
 }
 

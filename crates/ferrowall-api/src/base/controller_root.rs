@@ -30,6 +30,27 @@ pub fn session_timeout(doc: &Document) -> i64 {
     }
 }
 
+/// `setLang()`: `en_US`, or `system/language` when set, or else the first of the signed-in
+/// user's entries with a `language` set. "Set" is PHP's `!empty()`, so `0` is not.
+pub fn language(doc: &Document, username: Option<&str>) -> String {
+    let set = |element: Option<&ferrowall_model::Element>| {
+        element
+            .map(ferrowall_model::Element::text)
+            .filter(|text| !text.is_empty() && text != "0")
+    };
+    let Some(system) = doc.root.child("system") else {
+        return "en_US".to_string();
+    };
+    let own = username.and_then(|username| {
+        system
+            .children_named("user")
+            .filter(|user| set(user.child("name")).as_deref() == Some(username))
+            .find_map(|user| set(user.child("language")))
+    });
+    own.or_else(|| set(system.child("language")))
+        .unwrap_or_else(|| "en_US".to_string())
+}
+
 pub(crate) fn now() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

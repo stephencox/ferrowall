@@ -4,6 +4,7 @@
 mod api_auth;
 mod controller;
 mod lab;
+mod language;
 mod login;
 mod routing;
 mod session;

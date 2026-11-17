@@ -126,7 +126,7 @@ impl FieldType for NetworkField {
         "Please specify a valid network segment or IP address."
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
         if state.value.is_empty() || (state.value == "any" && self.wildcard_enabled) {
             return Vec::new();
         }
@@ -135,7 +135,7 @@ impl FieldType for NetworkField {
             messages: if valid {
                 Vec::new()
             } else {
-                vec![state.validation_message(self.default_message())]
+                vec![state.validation_message(ctx.catalog.gettext(self.default_message()))]
             },
         }]
     }

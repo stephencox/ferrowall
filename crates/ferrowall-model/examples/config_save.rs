@@ -44,6 +44,7 @@ fn save(path: &Path, model: Option<&str>) -> Result<PathBuf, Error> {
             system: &system,
             backend: &Configctl,
             models: &models,
+            catalog: ferrowall_model::gettext::Catalog::english(),
         };
         let loaded = Model::load(&definition, &ctx)?;
         loaded.serialize_to_config(&mut config.document, &ctx, false, false)?;

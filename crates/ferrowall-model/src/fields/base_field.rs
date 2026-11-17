@@ -5,6 +5,7 @@ use serde_json::{Map, Value};
 
 use super::{field_type, setter_text, Context, FieldType, Scope};
 use crate::constraints::Constraint;
+use crate::gettext::Catalog;
 use crate::validation::{self, Check, Message, Validator};
 use crate::{php, Element, Error, OptionData};
 
@@ -90,8 +91,9 @@ impl FieldState {
         self.value = value;
     }
 
-    /// `getValidationMessage()`: the model's message or the class's, with a single `%s`
-    /// filled by `sprintf($msg, null)`, which is an empty string.
+    /// `getValidationMessage()`: the model's message or the class's `default`, both already
+    /// translated (the model's when its setter ran), with a single `%s` filled by
+    /// `sprintf($msg, null)`, which is an empty string.
     pub fn validation_message(&self, default: &str) -> String {
         let message = self.message.as_deref().unwrap_or(default);
         if !message.is_empty() && message.matches("%s").count() == 1 {
@@ -130,14 +132,20 @@ impl Field {
         })
     }
 
-    /// Applies the model's setters in order. Containers take none.
-    pub fn configure(&mut self, setters: &[(String, OptionData)]) -> Result<(), Error> {
+    /// Applies the model's setters in order. Containers take none. The texts the setters
+    /// pass to `gettext()` are translated first.
+    pub fn configure(
+        &mut self,
+        setters: &[(String, OptionData)],
+        catalog: &Catalog,
+    ) -> Result<(), Error> {
         if self.is_container() {
             return Ok(());
         }
         for (setter, data) in setters {
             // PHP method names ignore case, so <required> calls setRequired() too.
             let setter = setter.to_ascii_lowercase();
+            let data = &translated(&setter, data, catalog);
             if self.kind.configure(&setter, data)? {
                 continue;
             }
@@ -289,7 +297,7 @@ impl Field {
         let mut validators = Vec::new();
         if self.state.required && self.state.value.is_empty() {
             validators.push(Validator::PresenceOf {
-                message: "A value is required.".into(),
+                message: ctx.catalog.gettext("A value is required.").into(),
             });
         }
         validators.extend(self.kind.validators(&self.state, ctx));
@@ -526,5 +534,45 @@ fn php_string(value: &Value) -> String {
         Value::Bool(false) | Value::Null => String::new(),
         Value::Number(number) => number.to_string(),
         Value::Array(_) | Value::Object(_) => "Array".into(),
+    }
+}
+
+/// A setter's data as PHP's setter sees it after its `gettext()` calls:
+/// - `setBlankDesc()` translates its text;
+/// - `getValidationMessage()` translates the model's message, which comes to the same;
+/// - `OptionField::setOptionValues()` translates each label, an empty one becoming its key,
+///   and gives a group's options its translated name as their `optgroup` and, when they
+///   have no label, its untranslated name.
+fn translated(setter: &str, data: &OptionData, catalog: &Catalog) -> OptionData {
+    let text = |text: &str| OptionData::Text(catalog.gettext(text).to_string());
+    match (setter, data) {
+        ("blankdesc" | "validationmessage", OptionData::Text(message)) => text(message),
+        ("optionvalues", OptionData::Map(options)) => OptionData::Map(
+            options
+                .iter()
+                .map(|(key, option)| match option {
+                    OptionData::Text(label) => (key.clone(), text(label)),
+                    OptionData::Map(group) => (
+                        catalog.gettext(key).to_string(),
+                        OptionData::Map(
+                            group
+                                .iter()
+                                .map(|(subkey, label)| {
+                                    let label = match label {
+                                        OptionData::Text(label) if label.is_empty() => {
+                                            OptionData::Text(key.clone())
+                                        }
+                                        OptionData::Text(label) => text(label),
+                                        nested @ OptionData::Map(_) => nested.clone(),
+                                    };
+                                    (subkey.clone(), label)
+                                })
+                                .collect(),
+                        ),
+                    ),
+                })
+                .collect(),
+        ),
+        _ => data.clone(),
     }
 }

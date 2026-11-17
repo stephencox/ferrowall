@@ -95,6 +95,8 @@ pub struct Call {
     pub should_change_password: bool,
     /// The API key the call came with, if any.
     pub api_key: Option<String>,
+    /// The language `setLang()` chose for this call.
+    pub catalog: Arc<ferrowall_model::gettext::Catalog>,
 }
 
 impl Call {

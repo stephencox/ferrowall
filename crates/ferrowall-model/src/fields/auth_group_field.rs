@@ -44,8 +44,8 @@ impl FieldType for AuthGroupField {
         Ok(())
     }
 
-    fn node_data(&self, state: &FieldState, _ctx: &Context) -> Value {
-        self.0.node_data(state)
+    fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
+        self.0.node_data(state, ctx.catalog)
     }
 
     fn description(&self, state: &FieldState, _ctx: &Context) -> String {
@@ -56,7 +56,8 @@ impl FieldType for AuthGroupField {
         NOT_IN_LIST
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        self.0.validators(state, self.default_message())
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        self.0
+            .validators(state, ctx.catalog.gettext(self.default_message()))
     }
 }

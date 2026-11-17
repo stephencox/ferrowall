@@ -56,7 +56,8 @@ impl FieldType for CountryField {
     }
 
     fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
-        self.list.node_options(state, &self.options(ctx))
+        self.list
+            .node_options(state, &self.options(ctx), ctx.catalog)
     }
 
     fn description(&self, state: &FieldState, ctx: &Context) -> String {
@@ -69,8 +70,9 @@ impl FieldType for CountryField {
 
     fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
         let options = self.options(ctx);
-        self.list.validators(state, self.default_message(), |item| {
-            options.iter().any(|(key, _)| key == item)
-        })
+        self.list
+            .validators(state, ctx.catalog.gettext(self.default_message()), |item| {
+                options.iter().any(|(key, _)| key == item)
+            })
     }
 }

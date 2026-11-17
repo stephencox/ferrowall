@@ -1,6 +1,6 @@
 //! The model controller, replaying the stock GUI's recorded answers of OPNsense's own Cron
 //! settings controller (an ApiMutableModelControllerBase over OPNsense\Cron\Cron) in the
-//! order they were recorded, and its save path.
+//! order they were recorded, the last ones to a user who reads German, and its save path.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -75,22 +75,23 @@ async fn the_cron_controller_answers_like_php_in_sequence() {
     let lab = lab();
     let (root, root_token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
     let (readonly, readonly_token) = sign_in(&lab.router, "readonly", LIMITED_PASSWORD).await;
+    let (deutsch, deutsch_token) = sign_in(&lab.router, "deutsch", LIMITED_PASSWORD).await;
     let cases: Vec<Value> = serde_json::from_str(
         &std::fs::read_to_string(crate::lab::testdata("http/cases.json")).unwrap(),
     )
     .unwrap();
     let mut made: Vec<String> = Vec::new();
     let mut checked = 0;
-    for case in cases
-        .iter()
-        .filter(|case| case["name"].as_str().unwrap().starts_with("cron_"))
-    {
+    for case in cases.iter().filter(|case| {
+        let name = case["name"].as_str().unwrap();
+        name.starts_with("cron_") || name.starts_with("deutsch_cron_")
+    }) {
         let name = case["name"].as_str().unwrap();
         let php = recording(name);
-        let (session, token) = if case["client"] == "readonly" {
-            (&readonly, &readonly_token)
-        } else {
-            (&root, &root_token)
+        let (session, token) = match case["client"].as_str() {
+            Some("readonly") => (&readonly, &readonly_token),
+            Some("deutsch") => (&deutsch, &deutsch_token),
+            _ => (&root, &root_token),
         };
         let mut headers = vec![
             ("cookie", format!("ferrowall_session={session}")),
@@ -132,7 +133,7 @@ async fn the_cron_controller_answers_like_php_in_sequence() {
         );
         checked += 1;
     }
-    assert_eq!(checked, 19);
+    assert_eq!(checked, 21);
 }
 
 /// A cron job added through the API, as root with a session or with root's API key.

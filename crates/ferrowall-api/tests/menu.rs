@@ -8,6 +8,7 @@ use ferrowall_api::acl::Acl;
 use ferrowall_api::core::menu::{search_items, tree, Viewer};
 use ferrowall_api::menu::MenuSystem;
 use ferrowall_api::mvc::response::php_json_encode;
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::Document;
 use serde_json::Value;
 
@@ -181,6 +182,7 @@ fn assert_menu_matches_php(config: &str, action: &str) {
             user: call["user"].as_str().unwrap(),
             remote: "127.0.0.1".parse::<IpAddr>().unwrap(),
             should_change_password: false,
+            catalog: Catalog::english(),
         };
         let query = query(&call["query"]);
         let ours = match action {
@@ -230,7 +232,7 @@ fn an_unknown_menu_php_is_skipped_and_logged() {
     assert_eq!(system.skipped, vec![r"Vendor\Plugin\Menu\Menu".to_string()]);
     // Its Menu.xml items are still there, as PHP keeps them.
     let services = system
-        .items("")
+        .items("", Catalog::english())
         .into_iter()
         .find(|entry| entry.text("Id") == "Services")
         .unwrap();

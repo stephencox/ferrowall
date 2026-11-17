@@ -48,6 +48,7 @@ use serde_json::Value;
 
 pub use base_field::{Case, Field, FieldState};
 
+use crate::gettext::Catalog;
 use crate::validation::Validator;
 use crate::{Backend, Document, Error, ModelSource, OptionData};
 
@@ -60,6 +61,8 @@ pub struct Context<'a> {
     pub backend: &'a dyn Backend,
     /// Other models, for `ModelRelationField`.
     pub models: &'a dyn ModelSource,
+    /// The language `ControllerRoot::setLang()` chose, for what PHP passes to `gettext()`.
+    pub catalog: &'a Catalog,
 }
 
 /// Where a field is being loaded: the model's class, and the other fields of the same

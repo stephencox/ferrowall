@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"job.minutes\":\"Wert muss zwischen 0 und 59 liegen; mehrere Werte, Bereiche, Schritte und ein Asterisk werden Unterst\\u00fctzt (zum Beispiel 1,10,20,30 or 1-30).\"}}"
+}

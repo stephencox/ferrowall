@@ -10,7 +10,7 @@ use ferrowall_api::backend::Configd;
 use ferrowall_api::{endpoints, router, server, AppState};
 use ferrowall_model::Config;
 
-const USAGE: &str = "usage: ferrowall [--listen <addr:port>] [--no-tls] [--app <dir>] [--config <file>] [--ui <dir>]\n       ferrowall --version";
+const USAGE: &str = "usage: ferrowall [--listen <addr:port>] [--no-tls] [--app <dir>] [--config <file>] [--ui <dir>] [--locale-dir <dir>]\n       ferrowall --version";
 
 struct Options {
     listen: SocketAddr,
@@ -18,6 +18,7 @@ struct Options {
     app_dir: PathBuf,
     config_path: PathBuf,
     ui_dir: Option<PathBuf>,
+    locale_dir: PathBuf,
 }
 
 fn options(mut args: impl Iterator<Item = String>) -> Result<Options, String> {
@@ -27,6 +28,7 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Options, String> {
         app_dir: PathBuf::from("/usr/local/opnsense/mvc/app"),
         config_path: PathBuf::from("/conf/config.xml"),
         ui_dir: None,
+        locale_dir: PathBuf::from("/usr/local/share/locale"),
     };
     while let Some(arg) = args.next() {
         let mut value = || args.next().ok_or_else(|| format!("{arg} needs a value"));
@@ -40,6 +42,7 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Options, String> {
             "--app" => options.app_dir = PathBuf::from(value()?),
             "--config" => options.config_path = PathBuf::from(value()?),
             "--ui" => options.ui_dir = Some(PathBuf::from(value()?)),
+            "--locale-dir" => options.locale_dir = PathBuf::from(value()?),
             _ => return Err(format!("unknown option {arg}")),
         }
     }
@@ -75,13 +78,15 @@ fn run(options: Options) -> std::io::Result<()> {
     } else {
         None
     };
-    let state = Arc::new(AppState::new(
+    let mut state = AppState::new(
         options.app_dir,
         options.config_path,
         options.ui_dir,
         tls.is_some(),
         Configd::installed(),
-    ));
+    );
+    state.locale_dir = options.locale_dir;
+    let state = Arc::new(state);
     let runtime = tokio::runtime::Runtime::new()?;
     runtime.block_on(async move {
         tokio::spawn(collect_sessions(Arc::clone(&state)));

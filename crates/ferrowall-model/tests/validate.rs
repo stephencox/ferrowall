@@ -6,11 +6,17 @@ mod common;
 
 use common::{golden, lab_with, testdata, RecordedConfigd};
 use ferrowall_model::fields::SystemFiles;
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{Context, Document, InstalledModels, Model, ModelDefinition};
 use serde_json::{json, Value};
 
+/// OPNsense 26.7's German catalog, cut down to the msgids `gettext.php` recorded.
+fn german() -> Catalog {
+    Catalog::load(&testdata("locale/de_DE/LC_MESSAGES/OPNsense.mo")).unwrap()
+}
+
 /// The same flow as `validate.php`'s `record()`.
-fn run(case: &Value) -> Value {
+fn run(case: &Value, catalog: &Catalog) -> Value {
     let items = case["items"].as_str().unwrap();
     let model = format!(
         "<model><mount>//OPNsense/golden</mount><version>1.0.0</version><description>golden</description><items>{items}</items></model>"
@@ -28,6 +34,7 @@ fn run(case: &Value) -> Value {
             system: &system,
             backend: &RecordedConfigd,
             models: &models,
+            catalog,
         };
         let definition = ModelDefinition::parse(r"OPNsense\Golden\Golden", &model, "golden")?;
         let mut model = Model::load(&definition, &ctx)?;
@@ -71,8 +78,14 @@ fn run(case: &Value) -> Value {
 /// Runs every case whose name is `prefix` or starts with `prefix `, returning PHP's results
 /// after checking ours match them.
 fn assert_matches_php(prefix: &str) -> Vec<Value> {
+    matches_php_in(prefix, "validate.php.json", Catalog::english())
+}
+
+/// As `assert_matches_php`, against `recording`, made in `catalog`'s language; for `""`,
+/// every case but the known differences, which have tests of their own.
+fn matches_php_in(prefix: &str, recording: &str, catalog: &Catalog) -> Vec<Value> {
     let cases = golden("validate.cases.json");
-    let recorded = golden("validate.php.json");
+    let recorded = golden(recording);
     let mut checked = Vec::new();
     for (case, expected) in cases
         .as_array()
@@ -81,14 +94,19 @@ fn assert_matches_php(prefix: &str) -> Vec<Value> {
         .zip(recorded.as_array().unwrap())
     {
         let name = case["name"].as_str().unwrap();
-        if name != prefix && !name.starts_with(&format!("{prefix} ")) {
+        let wanted = if prefix.is_empty() {
+            !name.starts_with("Known difference")
+        } else {
+            name == prefix || name.starts_with(&format!("{prefix} "))
+        };
+        if !wanted {
             continue;
         }
         assert_eq!(expected["name"], case["name"]);
         let mut expected = expected.clone();
         expected.as_object_mut().unwrap().shift_remove("name");
         assert_eq!(
-            serde_json::to_string_pretty(&run(case)).unwrap(),
+            serde_json::to_string_pretty(&run(case, catalog)).unwrap(),
             serde_json::to_string_pretty(&expected).unwrap(),
             "{name}"
         );
@@ -96,6 +114,11 @@ fn assert_matches_php(prefix: &str) -> Vec<Value> {
     }
     assert!(!checked.is_empty(), "no cases for {prefix}");
     checked
+}
+
+#[test]
+fn every_validation_case_matches_php_in_german() {
+    matches_php_in("", "validate.de_DE.php.json", &german());
 }
 
 macro_rules! validation_matches_php {
@@ -166,5 +189,8 @@ fn a_lower_case_constraint_type_is_not_resolved() {
             case["name"] == "Known difference: a lower case type after its class is loaded"
         })
         .unwrap();
-    assert_eq!(run(case)["messages"], json!([["x", "proper"]]));
+    assert_eq!(
+        run(case, Catalog::english())["messages"],
+        json!([["x", "proper"]])
+    );
 }

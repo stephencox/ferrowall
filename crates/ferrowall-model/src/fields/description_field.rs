@@ -39,15 +39,19 @@ impl FieldType for DescriptionField {
         "Description should be a string between 1 and 255 characters."
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        let mut validators = self.0.text_validators(state, self.default_message());
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        let mut validators = self.0.text_validators(
+            state,
+            ctx.catalog.gettext(self.default_message()),
+            ctx.catalog,
+        );
         if !state.value.is_empty() {
             let fits = ONE_LINE.is_match(state.value.as_bytes());
             validators.push(Validator::Callback {
                 messages: if fits {
                     Vec::new()
                 } else {
-                    vec![state.validation_message(self.default_message())]
+                    vec![state.validation_message(ctx.catalog.gettext(self.default_message()))]
                 },
             });
         }

@@ -5,7 +5,7 @@ classes. `record.sh` produces it on the throwaway VM (`~/vm/opn-26.7/scratch.sh 
 port 10122), never on the reference VM: it replaces that VM's `/conf/config.xml` while it
 records.
 
-    sh tools/goldens/record.sh xml|fields|php|configd|models|validate
+    sh tools/goldens/record.sh xml|fields|php|configd|models|validate|gettext
 
 | Case | Input | What PHP records |
 |------|-------|------------------|
@@ -15,6 +15,10 @@ records.
 | `configd` | the actions in `record_configd()` | `configctl -- <action>`, into `testdata/configd/` |
 | `models` | every class in `testdata/models/` | per core model, `getNodes()`, `getNodeContent()`, `toXML()`, full validation and the section `serializeToConfig()` writes, unchanged and after adding an item (`models.php`) |
 | `validate` | `testdata/goldens/validate.cases.json` | per case, a one-off model's changed fields, `performValidation()` changed-only and full, and `validate()` (`validate.php`) |
+| `gettext` | the installed menus, forms, models and field types | `gettext()` in German for every msgid the ported code translates (`gettext.php`), and the German catalog cut down to those msgids (`testdata/locale/`) |
+
+`fields` and `validate` record each case twice: in English, and in German as
+`ControllerRoot::setLang()` sets it up (`*.de_DE.php.json`), for the texts PHP translates.
 
 The model recorders (`fields`, `validate`, `models`) install `testdata/xml/lab.in.xml`, the lab
 config with its keys redacted, as the VM's config for their session, and put the VM's own

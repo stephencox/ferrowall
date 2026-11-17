@@ -70,6 +70,7 @@ fn run(class: &str) -> Value {
             system: &system,
             backend: &RecordedConfigd,
             models: &models,
+            catalog: ferrowall_model::gettext::Catalog::english(),
         };
         let model = Model::load(&definition, &ctx)?;
         result.insert("nodes".into(), model.get_nodes(&ctx));
@@ -350,6 +351,7 @@ fn with_context<T>(document: &Document, run: impl FnOnce(&Context) -> T) -> T {
         system: &system,
         backend: &RecordedConfigd,
         models: &models,
+        catalog: ferrowall_model::gettext::Catalog::english(),
     };
     run(&ctx)
 }

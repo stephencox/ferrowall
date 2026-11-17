@@ -1,5 +1,6 @@
 //! `Base/Menu/MenuItem.php`: one menu entry and its children.
 
+use ferrowall_model::gettext::Catalog;
 use md5::Digest;
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -14,7 +15,7 @@ enum Order {
 #[derive(Debug, Clone)]
 pub struct MenuItem {
     id: String,
-    visible_name: String,
+    visible_name: Name,
     order: Order,
     css_class: String,
     link_class: String,
@@ -27,11 +28,28 @@ pub struct MenuItem {
     children: Vec<(String, MenuItem)>,
 }
 
+/// The name an item shows: `__construct()` and `setVisibleName()` pass theirs to
+/// `gettext()`, `setFixedName()` keeps its own.
+#[derive(Debug, Clone)]
+enum Name {
+    Msgid(String),
+    Fixed(String),
+}
+
+impl Name {
+    fn text<'a>(&'a self, catalog: &'a Catalog) -> &'a str {
+        match self {
+            Name::Msgid(msgid) => catalog.gettext(msgid),
+            Name::Fixed(name) => name,
+        }
+    }
+}
+
 impl MenuItem {
     pub(crate) fn new(id: &str, depth: u32) -> MenuItem {
         MenuItem {
             id: id.to_string(),
-            visible_name: id.to_string(),
+            visible_name: Name::Msgid(id.to_string()),
             order: Order::Unset,
             css_class: String::new(),
             link_class: String::new(),
@@ -54,8 +72,8 @@ impl MenuItem {
         match name.to_ascii_lowercase().as_str() {
             "order" => self.order = Order::Text(value.to_string()),
             "visibility" => self.visibility = value.to_string(),
-            // Names are English msgids; translation belongs with the UI language setting.
-            "visiblename" | "fixedname" => self.visible_name = value.to_string(),
+            "visiblename" => self.visible_name = Name::Msgid(value.to_string()),
+            "fixedname" => self.visible_name = Name::Fixed(value.to_string()),
             "cssclass" => self.css_class = value.to_string(),
             "linkclass" => self.link_class = value.to_string(),
             "url" => self.url = value.to_string(),
@@ -180,7 +198,7 @@ impl MenuItem {
 
     /// `getChildren()`: the visible children in sort-key order, each with its getters'
     /// values, as `MenuController` receives them.
-    pub(crate) fn entries(&self) -> Vec<Entry> {
+    pub(crate) fn entries(&self, catalog: &Catalog) -> Vec<Entry> {
         let mut children: Vec<&(String, MenuItem)> = self
             .children
             .iter()
@@ -198,7 +216,10 @@ impl MenuItem {
                 fields.insert("Id".into(), json!(child.id));
                 fields.insert("Depth".into(), json!(child.depth));
                 fields.insert("Order".into(), order);
-                fields.insert("VisibleName".into(), json!(child.visible_name));
+                fields.insert(
+                    "VisibleName".into(),
+                    json!(child.visible_name.text(catalog)),
+                );
                 fields.insert("CssClass".into(), json!(child.css_class));
                 fields.insert("LinkClass".into(), json!(child.css()));
                 fields.insert("Url".into(), json!(child.url));
@@ -207,7 +228,7 @@ impl MenuItem {
                 fields.insert("Selected".into(), json!(child.selected));
                 Entry {
                     fields,
-                    children: child.entries(),
+                    children: child.entries(catalog),
                     is_visible: false,
                 }
             })

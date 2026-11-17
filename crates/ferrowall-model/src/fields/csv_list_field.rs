@@ -61,11 +61,11 @@ impl FieldType for CSVListField {
         "List validation error."
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
         let (Some(mask), false) = (&self.mask, state.value.is_empty()) else {
             return Vec::new();
         };
-        let message = state.validation_message(self.default_message());
+        let message = state.validation_message(ctx.catalog.gettext(self.default_message()));
         let messages = if self.mask_per_item {
             self.set
                 .items(&state.value)

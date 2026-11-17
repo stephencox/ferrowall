@@ -80,38 +80,42 @@ EOF
 
 # Each case builds a one-off model from OPNsense's own BaseModel; see fields.php.
 record_fields() {
-  to_guest "$ROOT/tools/goldens/fields.php" /tmp/golden-fields.php
-  to_guest "$TESTDATA/goldens/fields.cases.json" /tmp/golden-cases.json
-  lab_to_guest
-  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/fields.cases.json")
-  guest <<EOF
+  for language in '' de_DE; do
+    to_guest "$ROOT/tools/goldens/fields.php" /tmp/golden-fields.php
+    to_guest "$TESTDATA/goldens/fields.cases.json" /tmp/golden-cases.json
+    lab_to_guest
+    count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/fields.cases.json")
+    guest <<EOF
 $LAB_CONFIG
 cd /tmp && rm -f golden-out.json
 n=0
-while [ \$n -lt $count ]; do php golden-fields.php golden-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+while [ \$n -lt $count ]; do php golden-fields.php golden-cases.json \$n $language >> golden-lines.json; n=\$((n + 1)); done
 { echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-out.json
 rm golden-lines.json
 EOF
-  from_guest /tmp/golden-out.json "$TESTDATA/goldens/fields.php.json"
-  echo "goldens/fields.php.json"
+    from_guest /tmp/golden-out.json "$TESTDATA/goldens/fields${language:+.$language}.php.json"
+    echo "goldens/fields${language:+.$language}.php.json"
+  done
 }
 
 # Each case validates a one-off model with OPNsense's own BaseModel; see validate.php.
 record_validate() {
-  to_guest "$ROOT/tools/goldens/validate.php" /tmp/golden-validate.php
-  to_guest "$TESTDATA/goldens/validate.cases.json" /tmp/golden-validate-cases.json
-  lab_to_guest
-  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/validate.cases.json")
-  guest <<EOF
+  for language in '' de_DE; do
+    to_guest "$ROOT/tools/goldens/validate.php" /tmp/golden-validate.php
+    to_guest "$TESTDATA/goldens/validate.cases.json" /tmp/golden-validate-cases.json
+    lab_to_guest
+    count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/validate.cases.json")
+    guest <<EOF
 $LAB_CONFIG
 cd /tmp && rm -f golden-out.json golden-lines.json
 n=0
-while [ \$n -lt $count ]; do php golden-validate.php golden-validate-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+while [ \$n -lt $count ]; do php golden-validate.php golden-validate-cases.json \$n $language >> golden-lines.json; n=\$((n + 1)); done
 { echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-out.json
 rm golden-lines.json
 EOF
-  from_guest /tmp/golden-out.json "$TESTDATA/goldens/validate.php.json"
-  echo "goldens/validate.php.json"
+    from_guest /tmp/golden-out.json "$TESTDATA/goldens/validate${language:+.$language}.php.json"
+    echo "goldens/validate${language:+.$language}.php.json"
+  done
 }
 
 # What configd answers for every action the field cases and the core models ask for, for
@@ -215,6 +219,36 @@ record_forms() {
   echo 'cd /tmp/golden-forms && php forms.php > /tmp/golden-out.json' | guest
   from_guest /tmp/golden-out.json "$api/forms.php.json"
   echo "ferrowall-api goldens/forms.php.json"
+  echo 'cd /tmp/golden-forms && rm -rf forms && php forms.php de_DE > /tmp/golden-out.json' | guest
+  from_guest /tmp/golden-out.json "$api/forms.de_DE.php.json"
+  echo "ferrowall-api goldens/forms.de_DE.php.json"
+}
+
+# gettext() in German for every msgid the ported code translates (gettext.php), and the
+# German catalog cut down to those msgids for the tests: OPNsense's own .mo, read back with
+# Python's gettext module and rebuilt with msgfmt.
+record_gettext() {
+  to_guest "$ROOT/tools/goldens/gettext.php" /tmp/golden-gettext.php
+  echo 'php /tmp/golden-gettext.php de_DE > /tmp/golden-out.json' | guest
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/gettext.php.json"
+  work=$(mktemp -d)
+  from_guest /usr/local/share/locale/de_DE/LC_MESSAGES/OPNsense.mo "$work/full.mo"
+  python3 -I - "$work/full.mo" "$TESTDATA/goldens/gettext.php.json" "$work/subset.po" <<'PY'
+import gettext, json, sys
+full, recorded, out = sys.argv[1:4]
+catalog = gettext.GNUTranslations(open(full, "rb"))._catalog
+wanted = set(json.load(open(recorded)))
+def quote(text):
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t") + '"'
+with open(out, "w", encoding="utf-8") as po:
+    po.write('msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n')
+    for msgid in sorted(m for m in catalog if isinstance(m, str) and m in wanted):
+        po.write(f"msgid {quote(msgid)}\nmsgstr {quote(catalog[msgid])}\n\n")
+PY
+  mkdir -p "$TESTDATA/locale/de_DE/LC_MESSAGES"
+  msgfmt -o "$TESTDATA/locale/de_DE/LC_MESSAGES/OPNsense.mo" "$work/subset.po"
+  rm -rf "$work"
+  echo "ferrowall-model goldens/gettext.php.json, locale/de_DE/LC_MESSAGES/OPNsense.mo"
 }
 
 # strnatcasecmp() of each pair, as -1, 0 or 1.
@@ -240,5 +274,6 @@ case "${1:-}" in
   acl) record_acl ;;
   menu) record_menu ;;
   forms) record_forms ;;
+  gettext) record_gettext ;;
   *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use ferrowall_api::forms::{form, form_grid};
 use ferrowall_api::mvc::response::php_json_encode;
+use ferrowall_model::gettext::Catalog;
 use serde_json::Value;
 
 fn testdata(path: &str) -> PathBuf {
@@ -13,8 +14,16 @@ fn testdata(path: &str) -> PathBuf {
         .join(path)
 }
 
-fn recorded() -> Vec<(String, String, Value)> {
-    let text = std::fs::read_to_string(testdata("goldens/forms.php.json")).unwrap();
+fn german() -> Catalog {
+    Catalog::load(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../ferrowall-model/testdata/locale/de_DE/LC_MESSAGES/OPNsense.mo"),
+    )
+    .unwrap()
+}
+
+fn recorded(recording: &str) -> Vec<(String, String, Value)> {
+    let text = std::fs::read_to_string(testdata(&format!("goldens/{recording}"))).unwrap();
     let recorded: serde_json::Map<String, Value> = serde_json::from_str(&text).unwrap();
     recorded
         .into_iter()
@@ -25,17 +34,23 @@ fn recorded() -> Vec<(String, String, Value)> {
         .collect()
 }
 
-#[test]
-fn every_installed_form_matches_php() {
+/// Every installed form and its grid, as `forms.php` recorded them in `catalog`'s language.
+fn forms_match(recording: &str, catalog: &Catalog) {
     let app = testdata("app");
     let mut checked = 0;
-    for (module, name, php) in recorded() {
-        let ours =
-            form(&app, &module, &name).unwrap_or_else(|err| panic!("{module}/{name}: {err}"));
+    for (module, name, php) in recorded(recording) {
+        let ours = form(&app, &module, &name, catalog)
+            .unwrap_or_else(|err| panic!("{module}/{name}: {err}"));
         assert_eq!(
             php_json_encode(&ours, false),
             php["form"].as_str().unwrap(),
             "{module}/{name}"
+        );
+        let grid = form_grid(&app, &module, &name, Some(&name), None, catalog).unwrap();
+        assert_eq!(
+            php_json_encode(&grid, false),
+            php["grid"].as_str().unwrap(),
+            "{module}/{name} grid"
         );
         checked += 1;
     }
@@ -43,20 +58,23 @@ fn every_installed_form_matches_php() {
 }
 
 #[test]
-fn form_grids_match_php() {
-    let app = testdata("app");
-    for (module, name, php) in recorded() {
-        let ours = form_grid(&app, &module, &name, Some(&name), None).unwrap();
-        assert_eq!(
-            php_json_encode(&ours, false),
-            php["grid"].as_str().unwrap(),
-            "{module}/{name}"
-        );
-    }
+fn every_installed_form_matches_php() {
+    forms_match("forms.php.json", Catalog::english());
+}
+
+#[test]
+fn forms_match_php_in_german() {
+    forms_match("forms.de_DE.php.json", &german());
 }
 
 #[test]
 fn a_missing_form_is_an_error() {
-    let err = form(&testdata("app"), "OPNsense/Core", "nosuchform").unwrap_err();
+    let err = form(
+        &testdata("app"),
+        "OPNsense/Core",
+        "nosuchform",
+        Catalog::english(),
+    )
+    .unwrap_err();
     assert!(err.to_string().contains("nosuchform.xml missing"), "{err}");
 }

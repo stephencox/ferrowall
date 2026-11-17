@@ -59,8 +59,8 @@ impl FieldType for OptionField {
         Ok(true)
     }
 
-    fn node_data(&self, state: &FieldState, _ctx: &Context) -> Value {
-        self.list.node_options(state, &self.options)
+    fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
+        self.list.node_options(state, &self.options, ctx.catalog)
     }
 
     fn description(&self, state: &FieldState, _ctx: &Context) -> String {
@@ -71,9 +71,10 @@ impl FieldType for OptionField {
         NOT_IN_LIST
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        self.list.validators(state, self.default_message(), |item| {
-            self.options.iter().any(|(key, _)| key == item)
-        })
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        self.list
+            .validators(state, ctx.catalog.gettext(self.default_message()), |item| {
+                self.options.iter().any(|(key, _)| key == item)
+            })
     }
 }

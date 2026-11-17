@@ -53,7 +53,7 @@ impl ProtocolField {
                 }
             }
         }
-        let mut any_label = "any".to_string();
+        let mut any_label = ctx.catalog.gettext("any").to_string();
         for (key, value) in &self.additional {
             if key.eq_ignore_ascii_case("any") {
                 any_label = value.clone();
@@ -119,7 +119,8 @@ impl FieldType for ProtocolField {
     }
 
     fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
-        self.list.node_options(state, &self.options(state, ctx))
+        self.list
+            .node_options(state, &self.options(state, ctx), ctx.catalog)
     }
 
     fn description(&self, state: &FieldState, ctx: &Context) -> String {
@@ -132,8 +133,9 @@ impl FieldType for ProtocolField {
 
     fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
         let options = self.options(state, ctx);
-        self.list.validators(state, self.default_message(), |item| {
-            options.iter().any(|(key, _)| key == item)
-        })
+        self.list
+            .validators(state, ctx.catalog.gettext(self.default_message()), |item| {
+                options.iter().any(|(key, _)| key == item)
+            })
     }
 }

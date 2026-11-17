@@ -12,6 +12,7 @@ use serde_json::{Map, Value};
 
 use super::base_list_field::{BaseList, Choice, Listed, NOT_IN_LIST};
 use super::{setter_flag, setter_text, Context, FieldState, FieldType, Scope};
+use crate::gettext::Catalog;
 use crate::validation::Validator;
 use crate::{php, Error, OptionData};
 
@@ -120,8 +121,9 @@ impl JsonKeyValueStoreField {
 }
 
 /// The options of a decoded JSON object or list: a scalar is a label, a nested object an
-/// option group. `$data != null` is false for an empty array, which leaves no options.
-fn options(data: Value) -> Vec<(String, Choice)> {
+/// option group, named by its translated key. `$data != null` is false for an empty array,
+/// which leaves no options.
+fn options(data: Value, catalog: &Catalog) -> Vec<(String, Choice)> {
     let entries: Vec<(String, Value)> = match data {
         Value::Object(map) => map.into_iter().collect(),
         Value::Array(items) => items
@@ -156,7 +158,10 @@ fn options(data: Value) -> Vec<(String, Choice)> {
         };
         for (subkey, subvalue) in group {
             let mut entry = Map::new();
-            entry.insert("optgroup".into(), Value::String(key.clone()));
+            entry.insert(
+                "optgroup".into(),
+                Value::String(catalog.gettext(&key).to_string()),
+            );
             entry.insert("value".into(), subvalue);
             set(subkey, Choice::Entry(entry));
         }
@@ -200,7 +205,7 @@ impl FieldType for JsonKeyValueStoreField {
         let Some(data) = self.data(ctx, scope.siblings)? else {
             return Ok(());
         };
-        let options = options(data);
+        let options = options(data, ctx.catalog);
         if options.is_empty() {
             return Ok(());
         }
@@ -218,7 +223,7 @@ impl FieldType for JsonKeyValueStoreField {
     }
 
     /// `getNodeData()` sorts the options first: by label with `SortByValue`, by key otherwise.
-    fn node_data(&self, state: &FieldState, _ctx: &Context) -> Value {
+    fn node_data(&self, state: &FieldState, ctx: &Context) -> Value {
         let mut sorted = self.listed.options.clone();
         if self.sort_by_value {
             sorted.sort_by(|(_, a), (_, b)| {
@@ -228,7 +233,7 @@ impl FieldType for JsonKeyValueStoreField {
         } else {
             sorted.sort_by(|(a, _), (b, _)| php::compare_keys(a, b));
         }
-        self.listed.list.node_options(state, &sorted)
+        self.listed.list.node_options(state, &sorted, ctx.catalog)
     }
 
     fn description(&self, state: &FieldState, _ctx: &Context) -> String {
@@ -239,7 +244,8 @@ impl FieldType for JsonKeyValueStoreField {
         NOT_IN_LIST
     }
 
-    fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
-        self.listed.validators(state, self.default_message())
+    fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
+        self.listed
+            .validators(state, ctx.catalog.gettext(self.default_message()))
     }
 }

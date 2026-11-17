@@ -12,6 +12,16 @@
 
 require_once '/usr/local/opnsense/mvc/script/load_phalcon.php';
 
+/* With a language (argv[3]), gettext() translates as ControllerRoot::setLang() sets it up. */
+if (!empty($argv[3])) {
+    $locale = "{$argv[3]}.UTF-8";
+    setlocale(LC_ALL, $locale);
+    putenv("LANG=$locale");
+    textdomain('OPNsense');
+    bindtextdomain('OPNsense', '/usr/local/share/locale');
+    bind_textdomain_codeset('OPNsense', $locale);
+}
+
 use OPNsense\Core\Config;
 
 const UUID = '/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/';

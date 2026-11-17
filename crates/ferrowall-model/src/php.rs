@@ -582,7 +582,7 @@ pub(crate) fn microtime() -> f64 {
 
 /// `sprintf()` for formats whose only conversions are `%s`, filled in order; a `%s` without
 /// an argument is left as it is.
-pub(crate) fn sprintf(format: &str, args: &[&str]) -> String {
+pub fn sprintf(format: &str, args: &[&str]) -> String {
     let mut parts = format.split("%s");
     let mut out = parts.next().unwrap_or_default().to_string();
     let mut args = args.iter();

@@ -104,6 +104,24 @@ fn reply(status: StatusCode, value: &Value) -> Response<Full<Bytes>> {
     answer
 }
 
+/// `hostname.domain`, as the stock page title names the system; the hostname alone without
+/// a domain.
+pub(crate) fn host_name(doc: &Document) -> String {
+    let system = doc.root.child("system");
+    let text = |name: &str| {
+        system
+            .and_then(|system| system.child(name))
+            .map(Element::text)
+            .unwrap_or_default()
+    };
+    let (hostname, domain) = (text("hostname"), text("domain"));
+    if domain.is_empty() {
+        hostname
+    } else {
+        format!("{hostname}.{domain}")
+    }
+}
+
 /// The shell's facts: the user, `hostname.domain` as the stock page title shows it, the
 /// language, and the PHP GUI's `system/webgui` protocol and port (the protocol's own when
 /// empty).
@@ -115,12 +133,7 @@ fn shell(doc: &Document, user: &str, language: &str) -> Value {
             .map(Element::text)
             .unwrap_or_default()
     };
-    let (hostname, domain) = (text(system, "hostname"), text(system, "domain"));
-    let host = if domain.is_empty() {
-        hostname
-    } else {
-        format!("{hostname}.{domain}")
-    };
+    let host = host_name(doc);
     let webgui = system.and_then(|system| system.child("webgui"));
     let protocol = match text(webgui, "protocol").as_str() {
         "http" => "http",

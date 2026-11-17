@@ -174,3 +174,107 @@ async fn a_control_character_hidden_by_encoding_cannot_redirect_off_site() {
         );
     }
 }
+
+/// Sets `system/language` in the lab's config.
+fn set_system_language(lab: &Lab, language: &str) {
+    let path = lab.dir.path().join("config.xml");
+    let config = std::fs::read_to_string(&path).unwrap();
+    let at = config.find("<system>").unwrap() + "<system>".len();
+    std::fs::write(
+        &path,
+        format!(
+            "{}<language>{language}</language>{}",
+            &config[..at],
+            &config[at..]
+        ),
+    )
+    .unwrap();
+}
+
+#[tokio::test]
+async fn the_login_page_keeps_the_stock_field_names() {
+    let lab = lab_with(&[]);
+    let page = send(&lab.router, "GET", "/", &[], "").await.body;
+    for wanted in [
+        r#"<input id="usernamefld" type="text" name="usernamefld""#,
+        r#"<input id="passwordfld" type="password" name="passwordfld""#,
+        r#"<button type="submit" name="login" value="1""#,
+        r#"<label for="usernamefld">"#,
+        r#"<label for="passwordfld">"#,
+    ] {
+        assert!(page.contains(wanted), "{wanted} in {page}");
+    }
+    let (field, token, _) = login_form(&lab.router).await;
+    assert!(!field.is_empty() && !token.is_empty());
+    // Styled in the page itself, light and dark, with nothing fetched from elsewhere.
+    assert!(page.contains("<style>"));
+    assert!(page.contains("prefers-color-scheme: dark"));
+    assert!(!page.contains("<link") && !page.contains("<script"));
+}
+
+#[tokio::test]
+async fn the_login_page_is_in_the_system_language() {
+    let lab = lab_with(&[]);
+    let english = send(&lab.router, "GET", "/", &[], "").await.body;
+    assert!(english.contains(">Username:</label>"), "{english}");
+    assert!(english.contains(">Password:</label>"));
+    assert!(english.contains(">Login</button>"));
+    assert!(english.contains("<html lang=\"en-US\""));
+    set_system_language(&lab, "de_DE");
+    let german = send(&lab.router, "GET", "/", &[], "").await.body;
+    assert!(german.contains(">Benutzername:</label>"), "{german}");
+    assert!(german.contains(">Passwort:</label>"));
+    assert!(german.contains(">Anmelden</button>"));
+    assert!(german.contains("<html lang=\"de-DE\""));
+}
+
+#[tokio::test]
+async fn the_login_page_title_names_the_host() {
+    let lab = lab_with(&[]);
+    let page = send(&lab.router, "GET", "/", &[], "").await.body;
+    assert!(
+        page.contains("<title>Login | labgate.internal</title>"),
+        "{page}"
+    );
+    assert!(!page.contains("OPNsense"));
+}
+
+#[tokio::test]
+async fn a_failed_login_shows_the_translated_error() {
+    let lab = lab_with(&[]);
+    set_system_language(&lab, "de_DE");
+    let (field, token, session) = login_form(&lab.router).await;
+    let answer = send(
+        &lab.router,
+        "POST",
+        "/",
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("content-type", "application/x-www-form-urlencoded".into()),
+        ],
+        &format!("usernamefld=root&passwordfld=wrong&login=1&{field}={token}"),
+    )
+    .await;
+    assert_eq!(answer.status, 200);
+    assert!(
+        answer.body.contains("Benutzername oder Passwort falsch."),
+        "{}",
+        answer.body
+    );
+}
+
+#[tokio::test]
+async fn an_error_page_is_in_the_system_language() {
+    let lab = lab_with(&[]);
+    set_system_language(&lab, "de_DE");
+    // A DNS-rebind check failure: a Host that is neither this system nor an address.
+    let request = hyper::Request::get("/")
+        .header("host", "evil.example")
+        .body(http_body_util::Full::new(bytes::Bytes::new()))
+        .unwrap();
+    let answer = crate::lab::answer(&lab.router, request, "127.0.0.1:50000".parse().unwrap()).await;
+    assert!(answer.body.contains("Ein möglicher <a href=\"http://en.wikipedia.org/wiki/DNS_rebinding\">DNS-Rebind-Angriff</a> wurde erkannt.<br />"), "{}", answer.body);
+    assert!(answer
+        .body
+        .contains("<title>Fehler | labgate.internal</title>"));
+}

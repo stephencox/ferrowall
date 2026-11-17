@@ -2,21 +2,24 @@
 //! the DNS-rebind and `HTTP_REFERER` checks, and which legacy page a user may open.
 
 use std::net::{IpAddr, SocketAddr};
+use std::sync::Arc;
 
 use bytes::Bytes;
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::syslog::{self, Facility, Severity};
-use ferrowall_model::{Document, Element};
+use ferrowall_model::{sprintf, Document, Element};
 use http_body_util::Full;
 use hyper::{Response, StatusCode};
 use serde_json::Value;
 
 use crate::auth::authentication_factory::Service;
 use crate::auth::local;
-use crate::base::controller_root::{now, session_timeout};
+use crate::base::controller_root::{language, now, session_timeout};
 use crate::mvc::request::parse_str;
 use crate::mvc::response::{htmlspecialchars_quotes, redirect, response, HTML};
 use crate::mvc::security;
 use crate::mvc::session::Session;
+use crate::shell::host_name;
 use crate::AppState;
 
 /// What a legacy request brings to `session_auth()`.
@@ -245,17 +248,27 @@ pub(crate) async fn session_auth(
     let login = visit.post.get("login").is_some();
     if !login && session.username().is_some() && session.text("protocol").unwrap_or("") != protocol
     {
-        return Outcome::Answer(login_page(session, visit.uri, None));
+        return Outcome::Answer(login_page(state, doc, session, visit.uri, None));
     }
     if session.username().is_none() {
+        let text = PageText::new(state, doc, session);
         if dns_rebind(doc, visit) {
-            return Outcome::Answer(error_page("A potential <a href=\"http://en.wikipedia.org/wiki/DNS_rebinding\">DNS Rebind attack</a> has been detected.<br />Try to access the router by IP address instead of by hostname. You can disable this check if needed under System: Settings: Administration."));
+            let message = sprintf(
+                text.gettext("A potential %sDNS Rebind attack%s has been detected.%sTry to access the router by IP address instead of by hostname. You can disable this check if needed under System: Settings: Administration."),
+                &[
+                    "<a href=\"http://en.wikipedia.org/wiki/DNS_rebinding\">",
+                    "</a>",
+                    "<br />",
+                ],
+            );
+            return Outcome::Answer(error_page(&text, &message));
         }
         if foreign_referer(doc, visit) {
-            return Outcome::Answer(error_page(&format!(
-                "The HTTP_REFERER \"{}\" does not match the predefined settings. You can disable this check if needed under System: Settings: Administration.",
-                htmlspecialchars_quotes(visit.referer.unwrap_or(""))
-            )));
+            let message = sprintf(
+                text.gettext("The HTTP_REFERER \"%s\" does not match the predefined settings. You can disable this check if needed under System: Settings: Administration."),
+                &[&htmlspecialchars_quotes(visit.referer.unwrap_or(""))],
+            );
+            return Outcome::Answer(error_page(&text, &message));
         }
     }
     let (user, password) = (
@@ -277,7 +290,7 @@ pub(crate) async fn session_auth(
     }
     let Some(name) = session.username().map(str::to_string) else {
         let message = (!user.is_empty()).then_some("Wrong username or password.");
-        return Outcome::Answer(login_page(session, visit.uri, message));
+        return Outcome::Answer(login_page(state, doc, session, visit.uri, message));
     };
     let timed_out = session.number("last_access").unwrap_or(0) < now() - session_timeout(doc);
     if timed_out {
@@ -400,35 +413,116 @@ pub(crate) fn page_access(
             );
             Some(redirect(&format!("/{landing}")))
         }
-        None => Some(error_page(
-            "No page assigned to this user! Click here to logout.",
-        )),
+        None => {
+            let text = PageText::new(state, doc, session);
+            Some(error_page(
+                &text,
+                text.gettext("No page assigned to this user! Click here to logout."),
+            ))
+        }
     }
 }
 
-/// ferrowall's login page: the fields and button the stock page names (`usernamefld`,
-/// `passwordfld`, `login`), and the session's CSRF field as `csrf.inc` writes it.
+/// The language `set_language()` gives the page (the system's, or the signed-in user's own)
+/// and the host the page names.
+struct PageText {
+    catalog: Arc<Catalog>,
+    lang: String,
+    host: String,
+}
+
+impl PageText {
+    fn new(state: &AppState, doc: &Document, session: &Session) -> PageText {
+        let language = language(doc, session.username());
+        PageText {
+            catalog: state.catalog(&language),
+            lang: language.replace('_', "-"),
+            host: htmlspecialchars_quotes(&host_name(doc)),
+        }
+    }
+
+    fn gettext<'a>(&'a self, msgid: &'a str) -> &'a str {
+        self.catalog.gettext(msgid)
+    }
+}
+
+/// The login and error pages' look: the UI's colours, light or dark as the browser is, in
+/// the page itself.
+const STYLE: &str = "
+      :root { color-scheme: light dark; --bg: #f5f5f5; --paper: #fff; --text: rgba(0,0,0,.87);
+        --muted: rgba(0,0,0,.6); --line: rgba(0,0,0,.23); --primary: #1976d2; --on-primary: #fff;
+        --error: #d32f2f; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #121212; --paper: #1e1e1e; --text: #fff;
+        --muted: rgba(255,255,255,.7); --line: rgba(255,255,255,.23); --primary: #90caf9;
+        --on-primary: rgba(0,0,0,.87); --error: #f44336; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg);
+        color: var(--text); font: 16px/1.5 Roboto, \"Helvetica Neue\", Arial, sans-serif; }
+      main { width: min(380px, calc(100% - 32px)); padding: 32px; background: var(--paper);
+        border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+      h1 { margin: 0 0 24px; font-size: 20px; font-weight: 500; }
+      label { display: block; margin: 16px 0 4px; color: var(--muted); font-size: 14px; }
+      input[type=text], input[type=password] { width: 100%; padding: 10px 12px; color: inherit;
+        border: 1px solid var(--line); border-radius: 4px; background: transparent; font: inherit; }
+      input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+      button { margin-top: 24px; width: 100%; padding: 10px; border: 0; border-radius: 4px;
+        background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 500;
+        letter-spacing: .03em; text-transform: uppercase; cursor: pointer; }
+      .login-error { color: var(--error); margin: 0 0 8px; }
+      a { color: var(--primary); }
+";
+
+/// A page in the login page's frame: `title | host`, the host as its heading.
+fn page(text: &PageText, title: &str, body: &str) -> String {
+    let (lang, host) = (&text.lang, &text.host);
+    format!(
+        "<!doctype html>\n<html lang=\"{lang}\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <meta name=\"robots\" content=\"noindex, nofollow\" />\n    <title>{title} | {host}</title>\n    <style>{STYLE}    </style>\n  </head>\n  <body>\n    <main>\n      <h1>{host}</h1>\n{body}    </main>\n  </body>\n</html>\n"
+    )
+}
+
+/// `display_login_form()`: the fields and button the stock page names (`usernamefld`,
+/// `passwordfld`, `login`) and their texts, the session's CSRF field as `csrf.inc` writes
+/// it, and `message` (a msgid) when there is one.
 pub(crate) fn login_page(
+    state: &AppState,
+    doc: &Document,
     session: &mut Session,
     uri: &str,
     message: Option<&str>,
 ) -> Response<Full<Bytes>> {
+    let text = PageText::new(state, doc, session);
     let (key, token) = security::tokens(session);
     let message = message
-        .map(|message| format!("    <p class=\"login-error\">{message}</p>\n"))
+        .map(|message| {
+            format!(
+                "      <p class=\"login-error\">{}</p>\n",
+                text.gettext(message)
+            )
+        })
         .unwrap_or_default();
-    let page = format!(
-        "<!doctype html>\n<html lang=\"en-US\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Login</title>\n  </head>\n  <body>\n    <form method=\"post\" action=\"{}\">\n<input type=\"hidden\" name=\"{key}\" value=\"{token}\" autocomplete=\"new-password\" />\n{message}      <label for=\"usernamefld\">Username</label>\n      <input id=\"usernamefld\" type=\"text\" name=\"usernamefld\" autocomplete=\"username\" />\n      <label for=\"passwordfld\">Password</label>\n      <input id=\"passwordfld\" type=\"password\" name=\"passwordfld\" autocomplete=\"current-password\" />\n      <button type=\"submit\" name=\"login\" value=\"1\">Login</button>\n    </form>\n  </body>\n</html>\n",
-        htmlspecialchars_quotes(uri)
+    let body = format!(
+        "      <form method=\"post\" action=\"{}\">\n<input type=\"hidden\" name=\"{key}\" value=\"{token}\" autocomplete=\"new-password\" />\n{message}        <label for=\"usernamefld\">{}</label>\n        <input id=\"usernamefld\" type=\"text\" name=\"usernamefld\" autocomplete=\"username\" autofocus />\n        <label for=\"passwordfld\">{}</label>\n        <input id=\"passwordfld\" type=\"password\" name=\"passwordfld\" autocomplete=\"current-password\" />\n        <button type=\"submit\" name=\"login\" value=\"1\">{}</button>\n      </form>\n",
+        htmlspecialchars_quotes(uri),
+        text.gettext("Username:"),
+        text.gettext("Password:"),
+        text.gettext("Login"),
     );
-    response(StatusCode::OK, HTML, page)
-}
-
-/// `display_error_form()`: a message on its own page.
-fn error_page(message: &str) -> Response<Full<Bytes>> {
     response(
         StatusCode::OK,
         HTML,
-        format!("<!doctype html>\n<html lang=\"en-US\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Error</title>\n  </head>\n  <body>\n    <p>{message}</p>\n    <p><a href=\"/index.php?logout\">Logout</a></p>\n  </body>\n</html>\n"),
+        page(&text, text.gettext("Login"), &body),
+    )
+}
+
+/// `display_error_form()`: a message, already translated, on its own page.
+fn error_page(text: &PageText, message: &str) -> Response<Full<Bytes>> {
+    let body = format!(
+        "      <p>{message}</p>\n      <p><a href=\"/index.php?logout\">{}</a></p>\n",
+        text.gettext("Logout")
+    );
+    response(
+        StatusCode::OK,
+        HTML,
+        page(text, text.gettext("Error"), &body),
     )
 }

@@ -41,6 +41,23 @@ OPNsense's `/api/<module>/<controller>/<action>` scheme. Handlers don't parse pa
   anywhere.
 - `#![forbid(unsafe_code)]` in every crate.
 
+## UI
+
+The UI (`ui/`) is React with MUI, in TypeScript.
+
+- A Volt view `views/OPNsense/<Module>/<name>.volt` has its twin at
+  `ui/src/views/<module>/<name>.tsx`, and a legacy page `www/<page>.php` at
+  `ui/src/www/<page>.tsx`. `ui/src/pages.ts` maps each page's URL to it.
+- The shared pieces are twins of the stock JS they replace, and say so: `mapDataToFormUI()`
+  and `saveFormToEndpoint()` in `opnsense.js`, `UIBootgrid` for grids.
+- Text is shown as text. `dangerouslySetInnerHTML` is not used; form help, which OPNsense
+  writes with markup, goes through `Markup`, which keeps only links and simple formatting.
+- The UI's own texts are OPNsense's msgids, through `useTranslations()`.
+- TypeScript runs `strict`, and `any` is not used. ESLint runs the recommended rule sets of
+  `@eslint/js`, `typescript-eslint` (type-checked) and `react-hooks`.
+- Tests answer the UI's calls with the stock GUI's recorded answers from
+  `crates/ferrowall-api/testdata/http/`, so the UI is checked against what PHP sends.
+
 ## Data
 
 - The server never answers with recorded or sample data. Recorded PHP responses and config

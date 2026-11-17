@@ -39,6 +39,28 @@ jobs:
           npm test 2>&1 | tee test.log
           grep -E '^ℹ pass [1-9][0-9]*$' test.log
 
+  ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: npm test (fails if no test ran)
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test.log
+          grep -E 'Tests +[1-9][0-9]* passed' test.log
+      - run: npm run build
+      - name: the built page keeps the CSRF meta tag the server fills
+        run: grep -F '<meta name="csrf-token" content=""' dist/index.html
+
   freebsd:
     # The FreeBSD release under OPNsense 26.7.
     runs-on: ubuntu-latest

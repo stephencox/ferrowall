@@ -1,6 +1,6 @@
 // views/OPNsense/Syslog/index.volt: the Local tab's settings form, the Remote tab's
 // destinations grid, and the Statistics tab's counters (`syslog/service/stats`, searched,
-// never edited, fetched again each time the tab is shown). Apply (base_apply_button.volt)
+// never edited, fetched at load and again each time the tab is shown). Apply (base_apply_button.volt)
 // saves the local form first and reconfigures only when that worked, then signals the
 // service widget; it is hidden on the Statistics tab (data-exclude-scope). Reset Log Files
 // asks before `syslog/service/reset`.
@@ -203,6 +203,8 @@ export function SyslogIndex({ tab }: { tab: string }) {
   const named = TABS.indexOf(tab.split("&")[0] ?? "");
   const [shown, setShown] = useState(named === -1 ? 0 : named);
   const [applied, setApplied] = useState(0);
+  // The grid is built at load and reloaded each time its tab is shown.
+  const [statistics, setStatistics] = useState(0);
   const local = useForm("OPNsense", "Syslog", "local");
   const dialog = useForm("OPNsense", "Syslog", "dialogDestination");
   const grid = useFormGrid(
@@ -243,7 +245,13 @@ export function SyslogIndex({ tab }: { tab: string }) {
       <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
         <ServiceControl service="syslog" refresh={applied} />
       </Stack>
-      <Tabs value={shown} onChange={(_, next: number) => setShown(next)}>
+      <Tabs
+        value={shown}
+        onChange={(_, next: number) => {
+          setShown(next);
+          if (next === 2) setStatistics((count) => count + 1);
+        }}
+      >
         <Tab label={t("Local")} />
         <Tab label={t("Remote")} />
         <Tab label={t("Statistics")} />
@@ -261,12 +269,13 @@ export function SyslogIndex({ tab }: { tab: string }) {
           extra={
             <>
               {remote}
-              {shown === 2 && (
+              <Box hidden={shown !== 2}>
                 <ModelGrid
+                  key={statistics}
                   grid={statisticsGrid(t)}
                   endpoints={{ search: "/api/syslog/service/stats/", get: "" }}
                 />
-              )}
+              </Box>
             </>
           }
         />

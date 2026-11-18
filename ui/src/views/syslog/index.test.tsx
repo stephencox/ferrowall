@@ -64,10 +64,9 @@ test("the logging page shows its tabs and saves", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Apply" }));
   // Apply saves the local form first, then reconfigures.
   await waitFor(() =>
-    expect(posted(sent).filter((url) => !url.includes("/search_"))).toEqual([
-      "/api/syslog/settings/set",
-      "/api/syslog/service/reconfigure",
-    ]),
+    expect(
+      posted(sent).filter((url) => /settings\/set$|reconfigure$/.test(url)),
+    ).toEqual(["/api/syslog/settings/set", "/api/syslog/service/reconfigure"]),
   );
 });
 
@@ -92,6 +91,16 @@ test("a destination's certificate shows only for TLS", async () => {
   expect(within(dialog).queryByLabelText("Certificate")).toBeNull();
   await userEvent.selectOptions(transport, "tls4");
   expect(within(dialog).getByLabelText("Certificate")).toBeVisible();
+});
+
+test("the statistics are fetched at load and again when their tab is shown", async () => {
+  const sent = serve();
+  render(<SyslogIndex tab="" />);
+  const stats = () =>
+    posted(sent).filter((url) => url === "/api/syslog/service/stats/").length;
+  await waitFor(() => expect(stats()).toBe(1));
+  await userEvent.click(await screen.findByRole("tab", { name: "Statistics" }));
+  await waitFor(() => expect(stats()).toBe(2));
 });
 
 test("the statistics tab searches the counters and has no apply", async () => {

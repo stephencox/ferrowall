@@ -44,5 +44,30 @@
       "sort": {}
     }
   ],
-  ["GET", "/api/syslog/service/reset"]
+  ["GET", "/api/syslog/service/reset"],
+  [
+    "POST",
+    "/api/core/tunables/search_item/",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {}
+    }
+  ],
+  [
+    "POST",
+    "/api/core/tunables/search_item/",
+    {
+      "current": 1,
+      "rowCount": 50,
+      "sort": {
+        "tunable": "desc"
+      },
+      "searchPhrase": "kern"
+    }
+  ],
+  ["GET", "/api/core/tunables/get_item"],
+  ["GET", "/api/core/tunables/get_item/84e7d743f1d5911964ac319a3a6dbd1d"],
+  ["GET", "/api/core/tunables/reset"],
+  ["GET", "/api/core/tunables/reconfigure"]
 ]

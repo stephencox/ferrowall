@@ -23,7 +23,7 @@ import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import TextField from "@mui/material/TextField";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import type { Shown } from "../forms/FormBody";
@@ -66,7 +66,17 @@ interface Props {
   open?: string;
   /** The page's rule for which of the dialog's fields show. */
   shown?: Shown;
+  /** The page's own column formatters (UIBootgrid's `options.formatters`), by name. */
+  formatters?: Record<string, (row: Row) => ReactNode>;
+  /** The commands a row offers, when the page's `commands` formatter narrows them. */
+  commands?: (row: Row) => Command[];
+  /** The page's own buttons beside Add and Delete (`grid_commands`). */
+  actions?: ReactNode;
+  /** Changed by the page to search again, as its `bootgrid('reload')` does. */
+  reload?: number;
 }
+
+export type Command = "edit" | "copy" | "delete";
 
 type Editing =
   | { kind: "add" }
@@ -81,6 +91,10 @@ export function ModelGrid({
   apply,
   open,
   shown,
+  formatters,
+  commands,
+  actions,
+  reload: outside = 0,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -135,7 +149,7 @@ export function ModelGrid({
       },
       (error: unknown) => setFailure(describe(error)),
     );
-  }, [endpoints.search, current, rowCount, sort, phrase, reloads]);
+  }, [endpoints.search, current, rowCount, sort, phrase, reloads, outside]);
 
   const reload = () => {
     setSelected(new Set());
@@ -198,8 +212,18 @@ export function ModelGrid({
         />
       );
     }
+    const own = column.formatter && formatters?.[column.formatter];
+    if (own) return own(row);
     return decodeEntities(shownValue(row, id));
   };
+  const offered = (row: Row): Command[] =>
+    commands?.(row) ??
+    (["edit", "copy", "delete"] as Command[]).filter(
+      (command) =>
+        command === "edit" ||
+        (command === "copy" && endpoints.add) ||
+        (command === "delete" && endpoints.del),
+    );
   const edit = editing && dialog && (
     <EditDialog
       title={title ?? ""}
@@ -251,6 +275,7 @@ export function ModelGrid({
             {t("Delete selected")}
           </Button>
         )}
+        {actions}
       </Stack>
       {failure && <Alert severity="error">{failure}</Alert>}
       <TableContainer component={Paper} variant="outlined">
@@ -308,14 +333,16 @@ export function ModelGrid({
                   ))}
                   {dialog && (
                     <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      <IconButton
-                        size="small"
-                        aria-label={t("Edit")}
-                        onClick={() => setEditing({ kind: "edit", uuid })}
-                      >
-                        <EditIcon fontSize="small" />
-                      </IconButton>
-                      {endpoints.add && (
+                      {offered(row).includes("edit") && (
+                        <IconButton
+                          size="small"
+                          aria-label={t("Edit")}
+                          onClick={() => setEditing({ kind: "edit", uuid })}
+                        >
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                      )}
+                      {offered(row).includes("copy") && (
                         <IconButton
                           size="small"
                           aria-label={t("Clone")}
@@ -324,7 +351,7 @@ export function ModelGrid({
                           <ContentCopyIcon fontSize="small" />
                         </IconButton>
                       )}
-                      {endpoints.del && (
+                      {offered(row).includes("delete") && (
                         <IconButton
                           size="small"
                           aria-label={t("Delete")}

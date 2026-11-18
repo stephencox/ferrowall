@@ -25,6 +25,9 @@ pub struct FieldState {
     pub(crate) constraints: Option<OptionData>,
     pub attributes: Vec<(String, String)>,
     pub is_virtual: bool,
+    /// One of an array's static items (`getStaticChildren()`): virtual, so never stored,
+    /// yet listed with the stored ones.
+    pub is_static: bool,
     pub is_volatile: bool,
     /// Set by `eventPostLoading()`, once the stored values are in.
     pub loaded: bool,
@@ -123,6 +126,7 @@ impl Field {
                 constraints: None,
                 attributes: Vec::new(),
                 is_virtual: false,
+                is_static: false,
                 is_volatile: false,
                 loaded: false,
             },
@@ -272,7 +276,9 @@ impl Field {
         }
         self.kind.post_load(&mut self.state, ctx, scope)?;
         if self.is_array() {
+            self.kind.post_load_items(&mut self.children, ctx)?;
             super::array_field::take_template(self);
+            super::array_field::add_static_children(self)?;
         }
         self.state.loaded = true;
         Ok(())
@@ -304,11 +310,12 @@ impl Field {
         validators
     }
 
-    /// `iterateItems()`: the children, without the virtual ones.
+    /// `iterateItems()`: the children, without the virtual ones; an array's static items
+    /// come last, as `ArrayField::iterateItems()` adds them.
     pub fn items(&self) -> impl Iterator<Item = (&str, &Field)> {
         self.children
             .iter()
-            .filter(|(_, child)| !child.state.is_virtual)
+            .filter(|(_, child)| !child.state.is_virtual || child.state.is_static)
             .map(|(key, child)| (key.as_str(), child))
     }
 

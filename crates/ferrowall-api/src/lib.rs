@@ -50,6 +50,8 @@ pub struct AppState {
     /// and ACLs.
     pub app_dir: PathBuf,
     pub config_path: PathBuf,
+    /// AppConfig's `configDefault`, the factory `config.xml`.
+    pub config_default: PathBuf,
     pub ui_dir: Option<PathBuf>,
     /// `/usr/local/www`, the legacy pages, which the Firewall menu looks for.
     pub www_dir: PathBuf,
@@ -81,6 +83,7 @@ impl AppState {
         AppState {
             app_dir,
             config_path,
+            config_default: PathBuf::from("/usr/local/etc/config.xml"),
             ui_dir,
             www_dir: PathBuf::from("/usr/local/www"),
             tls,

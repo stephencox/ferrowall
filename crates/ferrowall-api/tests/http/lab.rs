@@ -230,6 +230,7 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     let fake = fake_configd(&configd);
     let mut state = AppState::new(app, config, Some(ui), false, Configd::new(&configd));
     state.www_dir = www;
+    state.config_default = dir.path().join("factory.xml");
     state.system = ferrowall_model::fields::SystemFiles::at(
         &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/system"),
     );

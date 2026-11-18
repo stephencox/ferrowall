@@ -565,5 +565,112 @@
   "method": "GET",
   "path": "/api/syslog/service/reset",
   "client": "root"
+ },
+ {
+  "name": "tunables_search",
+  "method": "POST",
+  "path": "/api/core/tunables/search_item",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{}}"
+ },
+ {
+  "name": "tunables_get_item_new",
+  "method": "GET",
+  "path": "/api/core/tunables/get_item",
+  "client": "root"
+ },
+ {
+  "name": "tunables_add_item_empty",
+  "method": "POST",
+  "path": "/api/core/tunables/add_item",
+  "client": "root",
+  "body": "{\"sysctl\":{\"tunable\":\"\",\"value\":\"1\",\"descr\":\"\"}}"
+ },
+ {
+  "name": "tunables_add_item",
+  "method": "POST",
+  "path": "/api/core/tunables/add_item",
+  "client": "root",
+  "body": "{\"sysctl\":{\"tunable\":\"net.inet.ip.portrange.first\",\"value\":\"2048\",\"descr\":\"lab & <b>\"}}"
+ },
+ {
+  "name": "tunables_search_phrase",
+  "method": "POST",
+  "path": "/api/core/tunables/search_item",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":50,\"sort\":{},\"searchPhrase\":\"portrange\"}"
+ },
+ {
+  "name": "tunables_get_item",
+  "method": "GET",
+  "path": "/api/core/tunables/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "tunables_set_item",
+  "method": "POST",
+  "path": "/api/core/tunables/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"sysctl\":{\"tunable\":\"net.inet.ip.portrange.first\",\"value\":\"4096\",\"descr\":\"\"}}"
+ },
+ {
+  "name": "tunables_set_default",
+  "method": "POST",
+  "path": "/api/core/tunables/set_item/84e7d743f1d5911964ac319a3a6dbd1d",
+  "client": "root",
+  "body": "{\"sysctl\":{\"tunable\":\"kern.coredump\",\"value\":\"1\",\"descr\":\"\"}}"
+ },
+ {
+  "name": "tunables_search_sorted",
+  "method": "POST",
+  "path": "/api/core/tunables/search_item",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{\"tunable\":\"desc\"},\"searchPhrase\":\"kern.co\"}"
+ },
+ {
+  "name": "tunables_get_default",
+  "method": "GET",
+  "path": "/api/core/tunables/get_item/0d2ae7e5354b56d605ca250f63add447",
+  "client": "root"
+ },
+ {
+  "name": "tunables_del_item",
+  "method": "POST",
+  "path": "/api/core/tunables/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "tunables_search_after_del",
+  "method": "POST",
+  "path": "/api/core/tunables/search_item",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":50,\"sort\":{},\"searchPhrase\":\"net.inet.ip.portrange\"}"
+ },
+ {
+  "name": "tunables_reset_get",
+  "method": "GET",
+  "path": "/api/core/tunables/reset",
+  "client": "root"
+ },
+ {
+  "name": "tunables_reset",
+  "method": "POST",
+  "path": "/api/core/tunables/reset",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "tunables_search_after_reset",
+  "method": "POST",
+  "path": "/api/core/tunables/search_item",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":50,\"sort\":{},\"searchPhrase\":\"kern.coredump\"}"
+ },
+ {
+  "name": "tunables_reconfigure_get",
+  "method": "GET",
+  "path": "/api/core/tunables/reconfigure",
+  "client": "root"
  }
 ]

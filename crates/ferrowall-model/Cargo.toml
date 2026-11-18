@@ -17,6 +17,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 uuid = { version = "1", features = ["v4"] }
 thiserror = "2"
 jiff = "0.2"
+md-5 = "0.10"
 rustix = { version = "1", features = ["system"] }
 
 [dev-dependencies]

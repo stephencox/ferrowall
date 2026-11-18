@@ -1,6 +1,7 @@
 //! Field types: one file per class in `models/OPNsense/Base/FieldTypes`. `base_field.rs`
 //! holds what every `BaseField` holds and does; each other file holds what its class
-//! overrides.
+//! overrides. An area's own field types (`models/OPNsense/<Module>/FieldTypes`) live under
+//! `<module>/`.
 
 mod array_field;
 mod auth_group_field;
@@ -14,6 +15,7 @@ mod boolean_field;
 mod certificate_field;
 mod configd_actions_field;
 mod container_field;
+mod core;
 mod country_field;
 mod csv_list_field;
 mod description_field;
@@ -199,6 +201,22 @@ pub trait FieldType: Debug + Send + Sync {
         Ok(())
     }
 
+    /// An array type's own `actionPostLoadingEvent()` over its items, before the template
+    /// is taken.
+    fn post_load_items(
+        &mut self,
+        _items: &mut Vec<(String, Field)>,
+        _ctx: &Context,
+    ) -> Result<(), Error> {
+        Ok(())
+    }
+
+    /// `getStaticChildren()`: items listed but never stored, each a key and its values by
+    /// field name.
+    fn static_children(&self) -> Vec<(String, Vec<(&'static str, String)>)> {
+        Vec::new()
+    }
+
     /// Options taken from the model being loaded itself (`ModelRelationField` pointing at
     /// its own model), given that model's `getNodeContent()`. `true` when this field has any.
     fn relate_to_own_model(&mut self, _content: &Value) -> bool {
@@ -231,6 +249,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         unique_id_field::UniqueIdField, update_only_text_field::UpdateOnlyTextField,
         url_field::UrlField, virtual_ip_field::VirtualIPField,
     };
+    if let Some(kind) = self::core::field_type(class) {
+        return Some(kind);
+    }
     let short = class.strip_prefix(r"OPNsense\Base\FieldTypes\")?;
     let kind: Box<dyn FieldType> = match short {
         "ArrayField" => Box::new(ArrayField),

@@ -337,7 +337,7 @@ fn decode_sextets(sextets: &[u8]) -> Vec<u8> {
 }
 
 /// `BaseField::generateUUID()`: a random version 4 UUID.
-pub(crate) fn generate_uuid() -> String {
+pub fn generate_uuid() -> String {
     uuid::Uuid::new_v4().to_string()
 }
 
@@ -594,6 +594,15 @@ pub fn sprintf(format: &str, args: &[&str]) -> String {
         out.push_str(part);
     }
     out
+}
+
+/// `md5()`: the digest as lowercase hex.
+pub fn md5(text: &str) -> String {
+    use md5::Digest;
+    md5::Md5::digest(text.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
 
 #[cfg(test)]

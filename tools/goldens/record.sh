@@ -124,7 +124,8 @@ record_configd() {
   actions=$(python3 - "$TESTDATA/models" <<'PY'
 import pathlib, re, sys
 # Besides the models' option lists, the actions the area controllers read.
-found = {"configd actions json", "system list shells", "syslog stats", "syslog status"}
+found = {"configd actions json", "system list shells", "syslog stats", "syslog status",
+         "system sysctl gather", "system sysctl defaults"}
 for path in pathlib.Path(sys.argv[1]).rglob("*.xml"):
     found.update(a.strip() for a in re.findall(r"<ConfigdPopulateAct>([^<]+)<", path.read_text()))
 print("\n".join(sorted(found)))
@@ -136,6 +137,20 @@ PY
     no_keys "$TESTDATA/configd/$file"
     echo "configd/$file"
   done
+  trim_sysctl_gather
+}
+
+# `system sysctl gather` lists every sysctl (over a megabyte). TunableField reads it only for
+# the tunables it shows: those `system sysctl defaults` names, and the one the HTTP cases add.
+trim_sysctl_gather() {
+  python3 - "$TESTDATA/configd" <<'PY'
+import json, pathlib, sys
+configd = pathlib.Path(sys.argv[1])
+keep = set(json.loads((configd / "system_sysctl_defaults.json").read_text())) | {"net.inet.ip.portrange.first"}
+gather = configd / "system_sysctl_gather.json"
+found = json.loads(gather.read_text())
+gather.write_text(json.dumps({k: v for k, v in found.items() if k in keep}) + "\n")
+PY
 }
 
 # Every core model through its own PHP class; see models.php.

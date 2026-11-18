@@ -18,10 +18,15 @@ const syslog = page(() =>
   import("./views/syslog/index").then((view) => view.SyslogIndex),
 );
 
+const tunables = page(() =>
+  import("./views/core/tunables").then((view) => view.CoreTunables),
+);
+
 /** Each page by its URL; a key ending in `/*` takes the rest of the path as parameters. */
 export const pages: Pages = new Map([
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
+  ["/ui/core/tunables", tunables],
   ["/ui/syslog", syslog],
 ]);
 

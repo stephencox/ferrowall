@@ -82,6 +82,18 @@ impl Edit<'_> {
         )
     }
 
+    /// `BaseModel::Default()`: the model as an empty config would load it, its fields at
+    /// their defaults, for the action to fill and save.
+    pub fn default_model(&mut self) -> Result<(), Error> {
+        let empty = Document::parse("<opnsense/>")?;
+        let ctx = Context {
+            document: &empty,
+            ..*self.ctx
+        };
+        self.model = self.controller.load(self.state, &ctx)?;
+        Ok(())
+    }
+
     /// `delBase($path, $uuids)` within this action.
     pub fn del_base(&mut self, path: &str, uuids: &str) -> Outcome {
         let Some(array) = self.model.get_node_by_reference_mut(path) else {

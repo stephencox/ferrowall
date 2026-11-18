@@ -39,6 +39,45 @@ pub(super) fn take_template(array: &mut Field) {
     }
 }
 
+/// The rest of `actionPostLoadingEvent()`: each of `getStaticChildren()` an item from the
+/// template, virtual and unchanged, with the values given.
+pub(super) fn add_static_children(array: &mut Field) -> Result<(), Error> {
+    let statics = array.kind.static_children();
+    if statics.is_empty() {
+        return Ok(());
+    }
+    let template = array
+        .template
+        .as_deref()
+        .ok_or_else(|| Error::Model(format!("{} has no template item", array.state.reference)))?;
+    let mut items = Vec::with_capacity(statics.len());
+    for (key, payload) in statics {
+        let reference = format!("{}.{key}", array.state.reference);
+        let mut item = Field::new(
+            r"OPNsense\Base\FieldTypes\ContainerField",
+            &reference,
+            &array.state.tag,
+        )?;
+        item.set_attribute("uuid", &key);
+        item.state.is_virtual = true;
+        item.state.is_static = true;
+        for (name, node) in template.items() {
+            let mut field = fresh_copy(node);
+            field.state.reference = format!("{reference}.{name}");
+            if let Some((_, value)) = payload.iter().find(|(field, _)| *field == name) {
+                field.set_value(value);
+            }
+            field.mark_unchanged();
+            item.add_child(name, field);
+        }
+        items.push((key, item));
+    }
+    for (key, item) in items {
+        array.add_child(&key, item);
+    }
+    Ok(())
+}
+
 /// `__clone()`: a copy that is no longer virtual, has no value and no reference yet.
 fn fresh_copy(template: &Field) -> Field {
     let mut copy = template.clone();
@@ -104,7 +143,9 @@ impl Field {
     /// `ArrayField::del()`.
     pub fn del(&mut self, uuid: &str) -> bool {
         let before = self.children.len();
-        self.children.retain(|(key, _)| key != uuid);
+        // A static item is not one of the stored ones `del()` looks in.
+        self.children
+            .retain(|(key, item)| key != uuid || item.state.is_static);
         self.children.len() != before
     }
 

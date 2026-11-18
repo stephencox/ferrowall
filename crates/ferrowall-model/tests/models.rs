@@ -146,10 +146,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"class OPNsense\Auth\FieldTypes\UidField missing",
     ),
     (
-        r"OPNsense\Core\Tunables",
-        r"class OPNsense\Core\FieldTypes\TunableField missing",
-    ),
-    (
         r"OPNsense\Diagnostics\PacketCapture",
         r"class OPNsense\Diagnostics\FieldTypes\InterfaceField missing",
     ),

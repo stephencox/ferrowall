@@ -159,5 +159,18 @@
   ["GET", "/api/diagnostics/system/system_swap"],
   ["GET", "/api/diagnostics/system/system_temperature"],
   ["GET", "/api/diagnostics/interface/get_routes/?resolve="],
-  ["GET", "/api/diagnostics/interface/del_route"]
+  ["GET", "/api/diagnostics/interface/del_route"],
+  ["GET", "/api/core/snapshots/is_supported/"],
+  [
+    "POST",
+    "/api/core/snapshots/search",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {}
+    }
+  ],
+  ["GET", "/api/core/snapshots/set/e918b3ca-7846-3104-8c4d-feb016a9e618"],
+  ["GET", "/api/core/snapshots/activate/e918b3ca-7846-3104-8c4d-feb016a9e618"],
+  ["GET", "/api/core/snapshots/add"]
 ]

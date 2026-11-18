@@ -69,6 +69,8 @@ interface Props {
   shown?: Shown;
   /** The page's own column formatters (UIBootgrid's `options.formatters`), by name. */
   formatters?: Record<string, (row: Row) => ReactNode>;
+  /** A page's own commands for a row (UIBootgrid's `commands`), before the usual ones. */
+  rowCommands?: (row: Row) => ReactNode;
   /** The commands a row offers, when the page's `commands` formatter narrows them. */
   commands?: (row: Row) => Command[];
   /** The page's own buttons beside Add and Delete (`grid_commands`). */
@@ -115,6 +117,7 @@ export function ModelGrid({
   onPhrase,
   jump,
   source,
+  rowCommands,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -387,6 +390,7 @@ export function ModelGrid({
                   ))}
                   {dialog && (
                     <TableCell sx={{ whiteSpace: "nowrap" }}>
+                      {rowCommands?.(row)}
                       {offered(row).includes("edit") && (
                         <IconButton
                           size="small"

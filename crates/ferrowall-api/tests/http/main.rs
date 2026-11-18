@@ -14,5 +14,6 @@ mod routing;
 mod service;
 mod session;
 mod shell;
+mod snapshots;
 mod syslog;
 mod tunables;

@@ -48,6 +48,9 @@ const SYSTEM_LOGS = [
 const service = page(() =>
   import("./views/core/service").then((view) => view.CoreService),
 );
+const snapshots = page(() =>
+  import("./views/core/snapshot").then((view) => view.CoreSnapshots),
+);
 const activity = page(() =>
   import("./views/diagnostics/systemactivity").then(
     (view) => view.DiagnosticsActivity,
@@ -67,6 +70,7 @@ export const pages: Pages = new Map([
   ["/ui/core/hasync", hasync],
   ["/ui/core/hasync_status", hasyncStatus],
   ["/ui/core/service", service],
+  ["/ui/core/snapshots", snapshots],
   ["/ui/core/tunables", tunables],
   ["/ui/diagnostics/activity", activity],
   ["/ui/diagnostics/interface/routes", routes],

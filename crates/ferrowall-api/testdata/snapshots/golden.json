@@ -1,0 +1,715 @@
+[
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "unsupported",
+            "action": "isSupportedAction",
+            "method": "GET"
+        },
+        "answer": {
+            "supported": false
+        },
+        "sent": [
+            "zfs snapshot supported"
+        ],
+        "notes": []
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "unsupported",
+            "action": "searchAction",
+            "method": "POST",
+            "post": {
+                "current": 1,
+                "rowCount": -1,
+                "sort": []
+            }
+        },
+        "answer": {
+            "total": 0,
+            "rowCount": 0,
+            "current": 1,
+            "rows": []
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": []
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "unsupported",
+            "action": "getAction",
+            "method": "GET",
+            "args": [
+                "e918b3ca-7846-3104-8c4d-feb016a9e618"
+            ]
+        },
+        "answer": {
+            "name": "20261118073751",
+            "uuid": ""
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": []
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "unsupported",
+            "action": "activateAction",
+            "method": "POST",
+            "args": [
+                "e918b3ca-7846-3104-8c4d-feb016a9e618"
+            ]
+        },
+        "answer": {
+            "__user": "Snapshot not found",
+            "__title": "Snapshots"
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": []
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "isSupportedAction",
+            "method": "GET"
+        },
+        "answer": {
+            "supported": true
+        },
+        "sent": [
+            "zfs snapshot supported"
+        ],
+        "notes": []
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "searchAction",
+            "method": "POST",
+            "post": {
+                "current": 1,
+                "rowCount": -1,
+                "sort": []
+            }
+        },
+        "answer": {
+            "total": 3,
+            "rowCount": 3,
+            "current": 1,
+            "rows": [
+                {
+                    "uuid": "e918b3ca-7846-3104-8c4d-feb016a9e618",
+                    "name": "default",
+                    "active": "NR",
+                    "mountpoint": "/",
+                    "size": "1.2G",
+                    "created_str": "2026-11-10 09:15",
+                    "created": 1794000000
+                },
+                {
+                    "uuid": "614d2f4f-8de8-307c-ba27-af555f1709a7",
+                    "name": "20261118101500",
+                    "active": "-",
+                    "mountpoint": "-",
+                    "size": "8K",
+                    "created_str": "2026-11-18 10:15",
+                    "created": 1794000000
+                },
+                {
+                    "uuid": "03a051b2-ccc4-3941-bbbd-b34c744b0dee",
+                    "name": "before.upgrade",
+                    "active": "-",
+                    "mountpoint": "-",
+                    "size": "12K",
+                    "created_str": "2026-11-12 22:01",
+                    "created": 1794000000
+                }
+            ]
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": []
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "searchAction",
+            "method": "POST",
+            "post": {
+                "current": 1,
+                "rowCount": -1,
+                "sort": {
+                    "name": "desc"
+                },
+                "searchPhrase": "up"
+            }
+        },
+        "answer": {
+            "total": 1,
+            "rowCount": 1,
+            "current": 1,
+            "rows": [
+                {
+                    "uuid": "03a051b2-ccc4-3941-bbbd-b34c744b0dee",
+                    "name": "before.upgrade",
+                    "active": "-",
+                    "mountpoint": "-",
+                    "size": "12K",
+                    "created_str": "2026-11-12 22:01",
+                    "created": 1794000000
+                }
+            ]
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": []
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "setAction",
+            "method": "POST",
+            "args": [
+                "e918b3ca-7846-3104-8c4d-feb016a9e618"
+            ],
+            "post": {
+                "name": "default",
+                "note": "the <b>first</b>"
+            }
+        },
+        "answer": {
+            "status": "ok"
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "getAction",
+            "method": "GET",
+            "args": [
+                "e918b3ca-7846-3104-8c4d-feb016a9e618"
+            ]
+        },
+        "answer": {
+            "note": "the &lt;b&gt;first&lt;/b&gt;",
+            "uuid": "e918b3ca-7846-3104-8c4d-feb016a9e618",
+            "name": "default",
+            "active": "NR",
+            "mountpoint": "/",
+            "size": "1.2G",
+            "created_str": "2026-11-10 09:15",
+            "created": 1794000000
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "getAction",
+            "method": "GET",
+            "args": [
+                "00000000-0000-0000-0000-000000000000"
+            ]
+        },
+        "answer": {
+            "name": "20261118073751",
+            "uuid": ""
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "setAction",
+            "method": "POST",
+            "args": [
+                "03a051b2-ccc4-3941-bbbd-b34c744b0dee"
+            ],
+            "post": {
+                "name": "new.name",
+                "note": "renamed"
+            }
+        },
+        "answer": {
+            "status": "ok",
+            "result": "bootenvironment executed rename successfully"
+        },
+        "sent": [
+            "zfs snapshot list",
+            "zfs snapshot rename 'before.upgrade' 'new.name'"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"renamed\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "setAction",
+            "method": "POST",
+            "args": [
+                "03a051b2-ccc4-3941-bbbd-b34c744b0dee"
+            ],
+            "post": {
+                "name": "default"
+            }
+        },
+        "answer": {
+            "status": "failed",
+            "validations": {
+                "name": "A snapshot already exists by this name"
+            }
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "setAction",
+            "method": "POST",
+            "args": [
+                "03a051b2-ccc4-3941-bbbd-b34c744b0dee"
+            ],
+            "post": {
+                "name": "bad name"
+            }
+        },
+        "answer": {
+            "status": "failed",
+            "validations": {
+                "name": "Invalid name specified"
+            }
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "setAction",
+            "method": "POST",
+            "args": [
+                "03a051b2-ccc4-3941-bbbd-b34c744b0dee"
+            ],
+            "post": {
+                "name": ".."
+            }
+        },
+        "answer": {
+            "status": "failed",
+            "validations": {
+                "name": "Invalid name specified"
+            }
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "setAction",
+            "method": "POST",
+            "args": [
+                "11111111-1111-1111-1111-111111111111"
+            ],
+            "post": {
+                "name": "fine"
+            }
+        },
+        "answer": {
+            "status": "failed",
+            "validations": {
+                "name": "Snapshot not found"
+            }
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "setAction",
+            "method": "GET",
+            "args": [
+                "e918b3ca-7846-3104-8c4d-feb016a9e618"
+            ]
+        },
+        "answer": {
+            "status": "failed"
+        },
+        "sent": [],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "setAction",
+            "method": "POST",
+            "args": [
+                "e918b3ca-7846-3104-8c4d-feb016a9e618"
+            ],
+            "post": {
+                "note": "no name"
+            }
+        },
+        "answer": {
+            "status": "failed"
+        },
+        "sent": [],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "addAction",
+            "method": "POST",
+            "post": {
+                "name": "default"
+            }
+        },
+        "answer": {
+            "status": "failed",
+            "validations": {
+                "name": "A snapshot already exists by this name"
+            }
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "addAction",
+            "method": "POST",
+            "post": {
+                "name": "a/b"
+            }
+        },
+        "answer": {
+            "status": "failed",
+            "validations": {
+                "name": "Invalid name specified"
+            }
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "addAction",
+            "method": "POST",
+            "post": {
+                "uuid": "11111111-1111-1111-1111-111111111111",
+                "name": "clone_1"
+            }
+        },
+        "answer": {
+            "status": "failed",
+            "validations": {
+                "name": "Snapshot not found"
+            }
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "addAction",
+            "method": "POST",
+            "post": {
+                "uuid": "e918b3ca-7846-3104-8c4d-feb016a9e618",
+                "name": "clone_1",
+                "note": "cloned"
+            }
+        },
+        "answer": {
+            "status": "ok",
+            "result": "bootenvironment executed clone successfully"
+        },
+        "sent": [
+            "zfs snapshot list",
+            "zfs snapshot clone 'default' 'clone_1'",
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "addAction",
+            "method": "POST",
+            "post": {
+                "name": "made-1",
+                "note": "made"
+            }
+        },
+        "answer": "{\"status\": \"ok\", \"result\": \"bootenvironment executed create successfully\"}\n",
+        "sent": [
+            "zfs snapshot list",
+            "zfs snapshot create 'made-1'",
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "addAction",
+            "method": "GET"
+        },
+        "answer": {
+            "status": "failed"
+        },
+        "sent": [],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "delAction",
+            "method": "POST",
+            "args": [
+                "11111111-1111-1111-1111-111111111111"
+            ]
+        },
+        "answer": {
+            "__user": "Snapshot not found",
+            "__title": "Snapshots"
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "delAction",
+            "method": "POST",
+            "args": [
+                "e918b3ca-7846-3104-8c4d-feb016a9e618"
+            ]
+        },
+        "answer": {
+            "__user": "Cannot delete active snapshot",
+            "__title": "Snapshots"
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "delAction",
+            "method": "POST",
+            "args": [
+                "614d2f4f-8de8-307c-ba27-af555f1709a7"
+            ]
+        },
+        "answer": {
+            "status": "ok",
+            "result": "bootenvironment executed destroy successfully"
+        },
+        "sent": [
+            "zfs snapshot list",
+            "zfs snapshot destroy '20261118101500'"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "delAction",
+            "method": "GET",
+            "args": [
+                "614d2f4f-8de8-307c-ba27-af555f1709a7"
+            ]
+        },
+        "answer": {
+            "status": "failed"
+        },
+        "sent": [],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "activateAction",
+            "method": "GET",
+            "args": [
+                "03a051b2-ccc4-3941-bbbd-b34c744b0dee"
+            ]
+        },
+        "answer": {
+            "status": "failed"
+        },
+        "sent": [],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "activateAction",
+            "method": "POST",
+            "args": [
+                "11111111-1111-1111-1111-111111111111"
+            ]
+        },
+        "answer": {
+            "__user": "Snapshot not found",
+            "__title": "Snapshots"
+        },
+        "sent": [
+            "zfs snapshot list"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    },
+    {
+        "case": {
+            "class": "OPNsense\\Core\\Api\\SnapshotsController",
+            "answers": "supported",
+            "action": "activateAction",
+            "method": "POST",
+            "args": [
+                "03a051b2-ccc4-3941-bbbd-b34c744b0dee"
+            ]
+        },
+        "answer": {
+            "status": "ok",
+            "result": "bootenvironment executed activate successfully"
+        },
+        "sent": [
+            "zfs snapshot list",
+            "zfs snapshot activate 'before.upgrade'"
+        ],
+        "notes": {
+            "03a051b2-ccc4-3941-bbbd-b34c744b0dee.json": "{\"note\":\"\"}",
+            "e918b3ca-7846-3104-8c4d-feb016a9e618.json": "{\"note\":\"the &lt;b&gt;first&lt;\\/b&gt;\"}"
+        }
+    }
+]

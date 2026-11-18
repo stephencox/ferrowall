@@ -137,3 +137,50 @@ pub fn date(timestamp: i64, zone: &jiff::tz::TimeZone) -> String {
         })
         .unwrap_or_default()
 }
+
+/// `json_encode()` of a string with PHP's default flags: `/` escaped, and every character
+/// beyond ASCII as `\uXXXX` (UTF-16).
+pub fn json_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '/' => out.push_str("\\/"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_ascii() && !c.is_ascii_control() => out.push(c),
+            c => {
+                let mut units = [0u16; 2];
+                for unit in c.encode_utf16(&mut units) {
+                    out.push_str(&format!("\\u{unit:04x}"));
+                }
+            }
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// PHP 8's `==` between two strings: numerically when both are numeric.
+pub fn loose_eq(a: &str, b: &str) -> bool {
+    let numeric = |text: &str| {
+        let trimmed = text.trim_start_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']);
+        let trimmed = trimmed.trim_end_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']);
+        if trimmed.is_empty() || trimmed.starts_with(|c: char| c.is_ascii_alphabetic()) {
+            None
+        } else {
+            trimmed
+                .parse::<f64>()
+                .ok()
+                .filter(|number| number.is_finite())
+        }
+    };
+    match (numeric(a), numeric(b)) {
+        (Some(x), Some(y)) => x == y,
+        _ => a == b,
+    }
+}

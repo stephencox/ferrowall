@@ -4,6 +4,7 @@ pub mod hasync;
 pub mod hasync_status;
 pub mod menu;
 pub mod service;
+pub mod snapshots;
 pub mod tunables;
 
 use crate::mvc::router::Endpoints;
@@ -14,5 +15,6 @@ pub fn routes(api: &mut Endpoints) {
     hasync::routes(api);
     hasync_status::routes(api);
     service::routes(api);
+    snapshots::routes(api);
     tunables::routes(api);
 }

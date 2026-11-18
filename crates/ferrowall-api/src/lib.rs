@@ -12,6 +12,7 @@ pub mod backend;
 pub mod base;
 pub mod core;
 pub mod cron;
+pub mod diagnostics;
 pub mod forms;
 pub mod menu;
 pub mod mvc;
@@ -31,6 +32,7 @@ use bytes::Bytes;
 use http_body_util::{BodyExt, Full, Limited};
 use hyper::body::Body;
 use hyper::{Request, Response, StatusCode};
+use mvc::stream::AnyBody;
 
 use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{Config, Document};
@@ -181,6 +183,7 @@ pub fn endpoints() -> Endpoints {
     let mut api = Endpoints::default();
     core::routes(&mut api);
     cron::routes(&mut api);
+    diagnostics::routes(&mut api);
     syslog::routes(&mut api);
     api
 }
@@ -228,7 +231,7 @@ impl Incoming {
 }
 
 impl Router {
-    pub async fn handle<B>(&self, request: Request<B>, remote: SocketAddr) -> Response<Full<Bytes>>
+    pub async fn handle<B>(&self, request: Request<B>, remote: SocketAddr) -> Response<AnyBody>
     where
         B: Body + Send + 'static,
         B::Data: Send,
@@ -247,7 +250,7 @@ impl Router {
         let (mut parts, body) = request.into_parts();
         normalize_headers(&mut parts);
         let Ok(body) = Limited::new(body, MAX_BODY).collect().await else {
-            return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, "");
+            return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, "").map(AnyBody::from);
         };
         let incoming = Incoming {
             query: parts.uri.query().unwrap_or("").to_string(),
@@ -259,8 +262,9 @@ impl Router {
             body: body.to_bytes(),
         };
         if incoming.path.starts_with("/api/") {
-            self.api(incoming, remote).await
-        } else if incoming.path.starts_with("/ui/") {
+            return self.api(incoming, remote).await;
+        }
+        let answer = if incoming.path.starts_with("/ui/") {
             self.ui(&incoming, remote).await
         } else if incoming.path.starts_with("/ferrowall/") {
             self.shell(&incoming, remote).await
@@ -272,25 +276,27 @@ impl Router {
                 .as_deref()
                 .and_then(|ui| static_files::file(ui, &incoming.path))
                 .unwrap_or_else(static_files::not_found)
-        }
+        };
+        answer.map(AnyBody::from)
     }
 
     fn session(&self, incoming: &Incoming) -> Option<mvc::session::Session> {
         mvc::session::cookie(incoming.header("cookie")).and_then(|id| self.state.sessions.find(&id))
     }
 
-    async fn api(&self, incoming: Incoming, remote: std::net::IpAddr) -> Response<Full<Bytes>> {
+    async fn api(&self, incoming: Incoming, remote: std::net::IpAddr) -> Response<AnyBody> {
         let Some(route) = Route::parse("/api/", &incoming.uri) else {
-            return api_error(StatusCode::NOT_FOUND, "Endpoint not found");
+            return api_error(StatusCode::NOT_FOUND, "Endpoint not found").map(AnyBody::from);
         };
         let Some(handler) = self.api.resolve(&route) else {
-            return api_error(StatusCode::NOT_FOUND, "Endpoint not found");
+            return api_error(StatusCode::NOT_FOUND, "Endpoint not found").map(AnyBody::from);
         };
         let Ok(doc) = self.state.document().await else {
             return api_error(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "Unexpected error, check log for details",
-            );
+            )
+            .map(AnyBody::from);
         };
         let request = base::api_controller_base::Request {
             method: &incoming.method,
@@ -310,7 +316,7 @@ impl Router {
         .await
         {
             Ok(authorized) => authorized,
-            Err(answer) => return *answer,
+            Err(answer) => return answer.map(AnyBody::from),
         };
         let api_key = match &authorized.caller {
             base::api_controller_base::Caller::Key(key) => Some(key.clone()),
@@ -336,15 +342,17 @@ impl Router {
             catalog,
         };
         // An action that fails is api.php's catch-all: 500, and the details only in the log.
-        match tokio::spawn(handler(call)).await {
+        let answer = match tokio::spawn(handler(call)).await {
             Ok(Reply::Json(status, value)) => json(status, &value, escaped),
             Ok(Reply::Text(status, text)) => response(status, HTML, text),
             Ok(Reply::Error(status, value)) => mvc::response::api_error_value(status, &value),
+            Ok(Reply::Stream(streamed)) => return mvc::response::streamed(streamed),
             Err(_) => api_error(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "Unexpected error, check log for details",
             ),
-        }
+        };
+        answer.map(AnyBody::from)
     }
 
     /// One of ferrowall's own endpoints for its UI (`shell.rs`), which read the installed

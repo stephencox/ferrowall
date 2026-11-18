@@ -7,6 +7,7 @@ mod cron;
 mod hasync;
 mod lab;
 mod language;
+mod log;
 mod login;
 mod routing;
 mod session;

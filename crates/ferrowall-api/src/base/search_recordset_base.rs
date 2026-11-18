@@ -44,7 +44,7 @@ fn php_string(value: &Value) -> String {
 
 /// `getPost($name, 'int', $default)` then `intval()`: Phalcon's int filter keeps digits,
 /// `+` and `-`, and the leading integer of what is left counts.
-fn posted_int(post: &Value, name: &str, default: i64) -> i64 {
+pub fn posted_int(post: &Value, name: &str, default: i64) -> i64 {
     let Some(value) = post.get(name) else {
         return default;
     };

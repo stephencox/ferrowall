@@ -13,8 +13,10 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use bytes::Bytes;
 use ferrowall_model::syslog::{self, Facility, Severity};
 use ferrowall_model::{Backend, Error};
+use tokio::sync::mpsc::Receiver;
 
 const SOCKET: &str = "/var/run/configd.socket";
 const END_OF_STREAM: &str = "\0\0\0";
@@ -121,6 +123,52 @@ impl Configd {
         }
     }
 
+    /// `configdpStream()` as `Mvc\Response::send()` passes it on: `event` sent, then what
+    /// configd writes, read until it closes or a read waits `poll_timeout`. `escape` sends it
+    /// line by line, each with `htmlspecialchars($line, ENT_NOQUOTES)`; otherwise as read
+    /// (`fpassthru()`). Nothing comes when configd can't be reached, as PHP sends no body.
+    pub fn stream(&self, event: &str, poll_timeout: Duration, escape: bool) -> Receiver<Bytes> {
+        let (sender, receiver) = tokio::sync::mpsc::channel(16);
+        let configd = self.clone();
+        let event = event.to_string();
+        thread::spawn(move || {
+            let Ok(mut stream) = configd.connect(&event) else {
+                return;
+            };
+            if stream.set_read_timeout(Some(poll_timeout)).is_err()
+                || stream.write_all(event.as_bytes()).is_err()
+            {
+                return;
+            }
+            let mut pending: Vec<u8> = Vec::new();
+            let mut buffer = [0u8; 65536];
+            let send = |bytes: Vec<u8>| sender.blocking_send(Bytes::from(bytes)).is_ok();
+            loop {
+                let length = match stream.read(&mut buffer) {
+                    Ok(0) | Err(_) => break,
+                    Ok(length) => length,
+                };
+                if !escape {
+                    if !send(buffer[..length].to_vec()) {
+                        return;
+                    }
+                    continue;
+                }
+                pending.extend_from_slice(&buffer[..length]);
+                while let Some(at) = pending.iter().position(|byte| *byte == b'\n') {
+                    let line: Vec<u8> = pending.drain(..=at).collect();
+                    if !send(escape_noquotes(&line)) {
+                        return;
+                    }
+                }
+            }
+            if !pending.is_empty() {
+                send(escape_noquotes(&pending));
+            }
+        });
+        receiver
+    }
+
     fn run(&self, event: &str, detach: bool) -> Result<String, Error> {
         let mut stream = self.connect(event)?;
         stream.set_read_timeout(Some(self.poll_timeout))?;
@@ -179,6 +227,20 @@ impl Backend for Configd {
     fn configd_run(&self, action: &str) -> Result<String, Error> {
         self.run(action, false)
     }
+}
+
+/// `htmlspecialchars($text, ENT_NOQUOTES)`: `&`, `<` and `>`, on bytes.
+fn escape_noquotes(text: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(text.len());
+    for byte in text {
+        match byte {
+            b'&' => out.extend_from_slice(b"&amp;"),
+            b'<' => out.extend_from_slice(b"&lt;"),
+            b'>' => out.extend_from_slice(b"&gt;"),
+            other => out.push(*other),
+        }
+    }
+    out
 }
 
 /// The text of an OS error as PHP's stream functions give it, without Rust's

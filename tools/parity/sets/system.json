@@ -84,5 +84,46 @@
     }
   ],
   ["GET", "/api/core/hasync_status/restart/cron"],
-  ["GET", "/api/core/hasync_status/restart_all"]
+  ["GET", "/api/core/hasync_status/restart_all"],
+  [
+    "POST",
+    "/api/diagnostics/log/core/boot",
+    {
+      "current": 1,
+      "rowCount": 50,
+      "sort": {},
+      "searchPhrase": "",
+      "severity": [
+        "Emergency",
+        "Alert",
+        "Critical",
+        "Error",
+        "Warning",
+        "Notice",
+        "Informational",
+        "Debug"
+      ]
+    }
+  ],
+  [
+    "POST",
+    "/api/diagnostics/log/core/boot",
+    {
+      "current": 2,
+      "rowCount": 5,
+      "sort": {},
+      "searchPhrase": "unbound"
+    }
+  ],
+  [
+    "POST",
+    "/api/diagnostics/log/core/nosuchscope",
+    {
+      "current": 1,
+      "rowCount": 50,
+      "sort": {}
+    }
+  ],
+  ["GET", "/api/diagnostics/log/core/boot"],
+  ["GET", "/api/diagnostics/log/core/boot/export?searchPhrase=unbound"]
 ]

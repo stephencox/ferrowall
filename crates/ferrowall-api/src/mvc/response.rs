@@ -179,3 +179,14 @@ pub(crate) fn redirect(location: &str) -> Response<Full<Bytes>> {
     }
     answer
 }
+
+/// A streamed answer: 200, its headers as `configdStream()` sets them, then the chunks.
+pub(crate) fn streamed(streamed: super::stream::Streamed) -> Response<super::stream::AnyBody> {
+    let mut response = Response::new(super::stream::AnyBody::Stream(streamed.chunks));
+    for (name, value) in streamed.headers {
+        if let Ok(value) = HeaderValue::from_str(&value) {
+            response.headers_mut().insert(name, value);
+        }
+    }
+    response
+}

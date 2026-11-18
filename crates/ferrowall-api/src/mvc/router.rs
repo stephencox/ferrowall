@@ -122,13 +122,15 @@ impl Call {
     }
 }
 
-/// What an action answers: an array (encoded by `Mvc\Response`), or text sent as it is.
-#[derive(Debug, Clone, PartialEq)]
+/// What an action answers: an array (encoded by `Mvc\Response`), text sent as it is, or
+/// configd's output streamed.
+#[derive(Debug)]
 pub enum Reply {
     Json(StatusCode, Value),
     Text(StatusCode, String),
     /// An error as `api.php`'s `error_output()` writes it (`errorMessage`, `errorTitle`).
     Error(StatusCode, Value),
+    Stream(super::stream::Streamed),
 }
 
 pub type Handler = fn(Call) -> Pin<Box<dyn Future<Output = Reply> + Send>>;
@@ -136,7 +138,8 @@ pub type Handler = fn(Call) -> Pin<Box<dyn Future<Output = Reply> + Send>>;
 struct Entry {
     namespace: String,
     controller: String,
-    action: String,
+    /// `None` for a controller's `__call()`: any action it has no method for.
+    action: Option<String>,
     handler: Handler,
 }
 
@@ -153,7 +156,18 @@ impl Endpoints {
         self.entries.push(Entry {
             namespace: camel(module),
             controller: format!("{}Controller", camel(controller)),
-            action: format!("{}Action", lcfirst(&camel(action))),
+            action: Some(format!("{}Action", lcfirst(&camel(action)))),
+            handler,
+        });
+    }
+
+    /// Adds a controller's `__call()`: every `/api/<module>/<controller>/<name>` without a
+    /// route of its own goes to `handler`, which finds `<name>Action` in `call.route.action`.
+    pub fn route_prefix(&mut self, module: &str, controller: &str, handler: Handler) {
+        self.entries.push(Entry {
+            namespace: camel(module),
+            controller: format!("{}Controller", camel(controller)),
+            action: None,
             handler,
         });
     }
@@ -162,12 +176,25 @@ impl Endpoints {
     /// case-insensitive directory search), the controller only exactly (its file name on a
     /// case-sensitive disk), and the action in any case (PHP method names).
     pub fn resolve(&self, route: &Route) -> Option<Handler> {
+        let ours = |entry: &&Entry| {
+            entry.namespace.eq_ignore_ascii_case(&route.namespace)
+                && entry.controller == route.controller
+        };
+        // A method of its own first, then `__call()`.
         self.entries
             .iter()
+            .filter(ours)
             .find(|entry| {
-                entry.namespace.eq_ignore_ascii_case(&route.namespace)
-                    && entry.controller == route.controller
-                    && entry.action.eq_ignore_ascii_case(&route.action)
+                entry
+                    .action
+                    .as_ref()
+                    .is_some_and(|action| action.eq_ignore_ascii_case(&route.action))
+            })
+            .or_else(|| {
+                self.entries
+                    .iter()
+                    .filter(ours)
+                    .find(|entry| entry.action.is_none())
             })
             .map(|entry| entry.handler)
     }

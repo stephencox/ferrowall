@@ -35,6 +35,7 @@ import {
   searchRequest,
   shownValue,
   type Row,
+  type SearchRequest,
   type SearchResult,
 } from "./search";
 
@@ -76,6 +77,14 @@ interface Props {
   reload?: number;
   /** Whether rows can be selected; a page's `templates: {select: ''}` turns it off. */
   select?: boolean;
+  /** The page's `requestHandler`: what it adds to each search request. */
+  requestHandler?: (request: SearchRequest) => Record<string, unknown>;
+  /** The page's own `rowCount` choices, which leave out "All". */
+  rowCounts?: number[];
+  /** Told the search phrase each time it is searched for. */
+  onPhrase?: (phrase: string) => void;
+  /** A row to turn to (`setPageByRowId`), by its 1-based number; a new object each time. */
+  jump?: { row: number };
 }
 
 export type Command = "edit" | "copy" | "delete";
@@ -98,11 +107,17 @@ export function ModelGrid({
   actions,
   reload: outside = 0,
   select = true,
+  requestHandler,
+  rowCounts,
+  onPhrase,
+  jump,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
   const [current, setCurrent] = useState(1);
-  const [rowCount, setRowCount] = useState(ROW_COUNTS[0] ?? 50);
+  const [rowCount, setRowCount] = useState(
+    rowCounts?.[0] ?? ROW_COUNTS[0] ?? 50,
+  );
   const [sort, setSort] = useState<{ column: string; dir: "asc" | "desc" }>();
   const [typed, setTyped] = useState("");
   const [phrase, setPhrase] = useState("");
@@ -127,6 +142,14 @@ export function ModelGrid({
     return () => clearTimeout(timer);
   }, [typed]);
 
+  // A new jump turns to its row's page; a new page size alone doesn't.
+  const [jumped, setJumped] = useState(jump);
+  if (jump !== jumped) {
+    setJumped(jump);
+    if (jump && rowCount > 0)
+      setCurrent(Math.floor((jump.row - 1) / rowCount) + 1);
+  }
+
   // Another page, order or search shows other rows; what was selected is no longer seen.
   const [query, setQuery] = useState({ current, rowCount, sort, phrase });
   if (
@@ -140,11 +163,16 @@ export function ModelGrid({
   }
 
   useEffect(() => {
+    onPhrase?.(phrase);
+  }, [onPhrase, phrase]);
+
+  useEffect(() => {
     const order = sort ? { [sort.column]: sort.dir } : {};
+    const request = searchRequest(current, rowCount, order, phrase);
     call<SearchResult>(
       "POST",
       endpoints.search,
-      searchRequest(current, rowCount, order, phrase),
+      requestHandler ? requestHandler(request) : request,
     ).then(
       (found) => {
         setResult(found);
@@ -152,7 +180,16 @@ export function ModelGrid({
       },
       (error: unknown) => setFailure(describe(error)),
     );
-  }, [endpoints.search, current, rowCount, sort, phrase, reloads, outside]);
+  }, [
+    endpoints.search,
+    current,
+    rowCount,
+    sort,
+    phrase,
+    reloads,
+    outside,
+    requestHandler,
+  ]);
 
   const reload = () => {
     setSelected(new Set());
@@ -381,7 +418,9 @@ export function ModelGrid({
           count={result?.total ?? 0}
           page={Math.max(0, current - 1)}
           rowsPerPage={rowCount}
-          rowsPerPageOptions={[...ROW_COUNTS, { label: t("All"), value: -1 }]}
+          rowsPerPageOptions={
+            rowCounts ?? [...ROW_COUNTS, { label: t("All"), value: -1 }]
+          }
           onPageChange={(_, page) => setCurrent(page + 1)}
           onRowsPerPageChange={(event) => {
             setRowCount(Number(event.target.value));

@@ -29,6 +29,22 @@ const hasyncStatus = page(() =>
   import("./views/core/hasync_status").then((view) => view.CoreHasyncStatus),
 );
 
+const log = page(() =>
+  import("./views/diagnostics/log").then((view) => view.DiagnosticsLog),
+);
+
+/** The System logs; renderPage() takes any module and scope, these are System's. */
+const SYSTEM_LOGS = [
+  "audit",
+  "boot",
+  "configd",
+  "gateways",
+  "lighttpd",
+  "pkg",
+  "routing",
+  "system",
+];
+
 /** Each page by its URL; a key ending in `/*` takes the rest of the path as parameters. */
 export const pages: Pages = new Map([
   ["/ui/cron", cron],
@@ -37,6 +53,9 @@ export const pages: Pages = new Map([
   ["/ui/core/hasync_status", hasyncStatus],
   ["/ui/core/tunables", tunables],
   ["/ui/syslog", syslog],
+  ...SYSTEM_LOGS.map(
+    (scope) => [`/ui/diagnostics/log/core/${scope}`, log] as const,
+  ),
 ]);
 
 /** The page for `pathname`, one trailing `/` ignored. */

@@ -732,5 +732,58 @@
   "path": "/api/core/hasync/reconfigure",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "log_boot_search",
+  "method": "POST",
+  "path": "/api/diagnostics/log/core/boot",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":20,\"sort\":{},\"searchPhrase\":\"\",\"severity\":\"\"}"
+ },
+ {
+  "name": "log_boot_search_filtered",
+  "method": "POST",
+  "path": "/api/diagnostics/log/core/boot",
+  "client": "root",
+  "body": "{\"current\":2,\"rowCount\":5,\"sort\":{},\"searchPhrase\":\"cpu\",\"severity\":[\"Notice\",\"Informational\"],\"validFrom\":\"0\"}"
+ },
+ {
+  "name": "log_boot_search_all",
+  "method": "POST",
+  "path": "/api/diagnostics/log/core/boot",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{}}"
+ },
+ {
+  "name": "log_unknown_scope",
+  "method": "POST",
+  "path": "/api/diagnostics/log/core/nosuchscope",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":10,\"sort\":{}}"
+ },
+ {
+  "name": "log_boot_get",
+  "method": "GET",
+  "path": "/api/diagnostics/log/core/boot",
+  "client": "root"
+ },
+ {
+  "name": "log_boot_clear_get",
+  "method": "GET",
+  "path": "/api/diagnostics/log/core/boot/clear",
+  "client": "root"
+ },
+ {
+  "name": "log_boot_export",
+  "method": "GET",
+  "path": "/api/diagnostics/log/core/boot/export?searchPhrase=unbound",
+  "client": "root"
+ },
+ {
+  "name": "log_routing_clear",
+  "method": "POST",
+  "path": "/api/diagnostics/log/core/routing/clear",
+  "client": "root",
+  "body": "{}"
  }
 ]

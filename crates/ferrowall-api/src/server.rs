@@ -9,7 +9,8 @@ use std::time::Duration;
 use base64::Engine;
 use ferrowall_model::{Document, Element};
 use http_body_util::{BodyExt, Full, Limited};
-use hyper::body::Bytes;
+
+use crate::mvc::stream::AnyBody;
 use hyper::service::service_fn;
 use hyper::{Response, StatusCode};
 use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
@@ -174,21 +175,21 @@ async fn answer(
     connection: Option<Connection>,
     remote: std::net::SocketAddr,
     body_time: Duration,
-) -> Response<Full<Bytes>> {
+) -> Response<AnyBody> {
     let (mut parts, body) = request.into_parts();
     if let Some(connection) = connection {
         parts.extensions.insert(connection);
     }
     let body = match tokio::time::timeout(body_time, Limited::new(body, MAX_BODY).collect()).await {
         Ok(Ok(body)) => body.to_bytes(),
-        Ok(Err(_)) => return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, ""),
+        Ok(Err(_)) => return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, "").map(AnyBody::from),
         Err(_) => {
             let mut timed_out = response(StatusCode::REQUEST_TIMEOUT, HTML, "");
             timed_out.headers_mut().insert(
                 hyper::header::CONNECTION,
                 hyper::header::HeaderValue::from_static("close"),
             );
-            return timed_out;
+            return timed_out.map(AnyBody::from);
         }
     };
     router

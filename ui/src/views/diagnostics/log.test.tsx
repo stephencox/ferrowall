@@ -1,0 +1,136 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, test } from "vitest";
+import { recording, stubFetch, type Sent } from "../../test/recorded";
+import { DiagnosticsLog } from "./log";
+
+const RANGE = [
+  "Emergency",
+  "Alert",
+  "Critical",
+  "Error",
+  "Warning",
+  "Notice",
+  "Informational",
+  "Debug",
+];
+
+function serve() {
+  return stubFetch(({ url }) => {
+    if (url.startsWith("/api/diagnostics/log/") && url.endsWith("/clear"))
+      return new Response('{"status":"ok"}', { status: 200 });
+    if (url.startsWith("/api/diagnostics/log/"))
+      return new Response(recording("log_boot_search").body, { status: 200 });
+    return new Response("", { status: 404 });
+  });
+}
+
+/** The bodies of the searches sent so far. */
+const searches = (sent: Sent[], scope = "system") =>
+  sent
+    .filter(({ url }) => url === `/api/diagnostics/log/core/${scope}`)
+    .map(({ body }) => JSON.parse(body ?? "{}") as Record<string, unknown>);
+
+const at = (path: string) => window.history.replaceState(null, "", path);
+
+beforeEach(() => {
+  try {
+    localStorage.clear();
+  } catch {
+    // no storage in this environment
+  }
+});
+
+test("the log page filters by severity and text", async () => {
+  at("/ui/diagnostics/log/core/system");
+  const sent = serve();
+  render(<DiagnosticsLog />);
+  expect(
+    (await screen.findAllByText("unbound_configure_do[544] done."))[0],
+  ).toBeVisible();
+  // The system log starts at Notice: every severity up to it, from the last day.
+  const first = searches(sent)[0] ?? {};
+  expect(first.severity).toEqual(RANGE.slice(0, 6));
+  const day = Date.now() / 1000 - 86400;
+  expect(Math.abs(Number(first.validFrom) - day)).toBeLessThan(60);
+
+  await userEvent.selectOptions(screen.getByLabelText("Severity"), "Error");
+  await waitFor(() =>
+    expect(searches(sent).at(-1)?.severity).toEqual(RANGE.slice(0, 4)),
+  );
+  await userEvent.selectOptions(screen.getByLabelText("History"), "all");
+  await waitFor(() =>
+    expect(searches(sent).at(-1)).not.toHaveProperty("validFrom"),
+  );
+
+  await userEvent.type(screen.getByPlaceholderText("Search"), "dhcp");
+  await waitFor(
+    () => expect(searches(sent).at(-1)?.searchPhrase).toBe("dhcp"),
+    { timeout: 3000 },
+  );
+
+  // Exact severities instead of a range.
+  await userEvent.click(screen.getByRole("button", { name: "Multiselect" }));
+  const exact = screen.getByLabelText("Severity");
+  await userEvent.deselectOptions(exact, "Error");
+  await userEvent.selectOptions(exact, ["Warning", "Debug"]);
+  await waitFor(() =>
+    expect(searches(sent).at(-1)?.severity).toEqual(["Warning", "Debug"]),
+  );
+});
+
+test("each log url reads its own scope", async () => {
+  for (const scope of [
+    "audit",
+    "configd",
+    "boot",
+    "system",
+    "lighttpd",
+    "pkg",
+    "gateways",
+    "routing",
+  ]) {
+    at(`/ui/diagnostics/log/core/${scope}`);
+    const sent = serve();
+    const { unmount } = render(<DiagnosticsLog />);
+    await waitFor(() => expect(searches(sent, scope)).not.toHaveLength(0));
+    // Warning by default; the system log starts at Notice.
+    const upTo = scope === "system" ? 6 : 5;
+    expect(searches(sent, scope)[0]?.severity).toEqual(RANGE.slice(0, upTo));
+    unmount();
+  }
+});
+
+test("flushing the log asks first", async () => {
+  at("/ui/diagnostics/log/core/routing");
+  const sent = serve();
+  render(<DiagnosticsLog />);
+  await screen.findAllByText("unbound_configure_do[544] done.");
+  await userEvent.click(screen.getByRole("button", { name: "Clear log" }));
+  const ask = await screen.findByRole("dialog", { name: "Log" });
+  expect(ask).toHaveTextContent("Do you really want to flush this log?");
+  await userEvent.click(within(ask).getByRole("button", { name: "Yes" }));
+  await waitFor(() =>
+    expect(sent.map(({ method, url }) => `${method} ${url}`)).toContain(
+      "POST /api/diagnostics/log/core/routing/clear",
+    ),
+  );
+});
+
+test("the download link carries the search and severities", async () => {
+  at("/ui/diagnostics/log/core/audit");
+  serve();
+  render(<DiagnosticsLog />);
+  await screen.findAllByText("unbound_configure_do[544] done.");
+  await userEvent.type(screen.getByPlaceholderText("Search"), "a b");
+  await waitFor(
+    () =>
+      expect(
+        screen.getByRole("link", { name: "Download selection" }),
+      ).toHaveAttribute(
+        "href",
+        "/api/diagnostics/log/core/audit/export?searchPhrase=a%20b&severity=Emergency%2CAlert%2CCritical%2CError%2CWarning",
+      ),
+    { timeout: 3000 },
+  );
+});

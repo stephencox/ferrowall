@@ -1,0 +1,107 @@
+{
+ "page": "system_general.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "timezone",
+   "Etc/UTC"
+  ],
+  [
+   "language",
+   "en_US"
+  ],
+  [
+   "theme",
+   "opnsense"
+  ],
+  [
+   "dns1",
+   ""
+  ],
+  [
+   "dns1gw",
+   "none"
+  ],
+  [
+   "dns2",
+   ""
+  ],
+  [
+   "dns2gw",
+   "none"
+  ],
+  [
+   "dns3",
+   ""
+  ],
+  [
+   "dns3gw",
+   "none"
+  ],
+  [
+   "dns4",
+   ""
+  ],
+  [
+   "dns4gw",
+   "none"
+  ],
+  [
+   "dns5",
+   ""
+  ],
+  [
+   "dns5gw",
+   "none"
+  ],
+  [
+   "dns6",
+   ""
+  ],
+  [
+   "dns6gw",
+   "none"
+  ],
+  [
+   "dns7",
+   ""
+  ],
+  [
+   "dns7gw",
+   "none"
+  ],
+  [
+   "dns8",
+   ""
+  ],
+  [
+   "dns8gw",
+   "none"
+  ],
+  [
+   "dnsallowoverride",
+   "yes"
+  ],
+  [
+   "hostname",
+   ""
+  ],
+  [
+   "domain",
+   ""
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The field Hostname is required.",
+  "The field Domain is required."
+ ],
+ "changes": {}
+}

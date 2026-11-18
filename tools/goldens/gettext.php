@@ -65,7 +65,11 @@ foreach (glob("$app/models/*/*/{,*/}*.xml", GLOB_BRACE) as $file) {
 $sources = array_merge(
     glob("$app/models/OPNsense/Base/FieldTypes/*.php"),
     glob("$app/models/OPNsense/Base/Validators/*.php"),
-    ['/usr/local/www/authgui.inc']
+    /* the API controllers and legacy pages the port answers, and what they include */
+    glob("$app/controllers/OPNsense/*/Api/*.php"),
+    glob("$app/controllers/OPNsense/*/*.php"),
+    ['/usr/local/www/authgui.inc', '/usr/local/www/guiconfig.inc', '/usr/local/www/system_general.php',
+     '/usr/local/www/system_advanced_admin.php', '/usr/local/www/system_advanced_misc.php']
 );
 foreach ($sources as $file) {
     preg_match_all('/gettext\(\s*([\'"])((?:(?!\1).|\\\\.)*)\1\s*\)/', file_get_contents($file), $found);

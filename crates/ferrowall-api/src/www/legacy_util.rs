@@ -1,0 +1,172 @@
+//! Twins of the `util.inc` and `guiconfig.inc` functions the legacy pages validate with.
+
+use std::net::{Ipv4Addr, Ipv6Addr};
+
+use ferrowall_model::gettext::Catalog;
+use ferrowall_model::sprintf;
+use serde_json::Value;
+
+/// One label of a host name: letters, digits and `_`, and `-` inside.
+fn label(text: &str, underscore: bool) -> bool {
+    let ok = |byte: u8| byte.is_ascii_alphanumeric() || (underscore && byte == b'_');
+    let bytes = text.as_bytes();
+    match bytes {
+        [] => false,
+        [one] => ok(*one),
+        [first, middle @ .., last] => {
+            ok(*first) && ok(*last) && middle.iter().all(|byte| ok(*byte) || *byte == b'-')
+        }
+    }
+}
+
+/// `is_hostname()`: dot-separated labels of letters, digits, `_` and inner `-`.
+pub fn is_hostname(text: &str) -> bool {
+    text.split('.').all(|part| label(part, true))
+}
+
+/// `is_domain($domain, $allow_root)`: as a host name without `_`; `.` alone when allowed.
+pub fn is_domain(text: &str, allow_root: bool) -> bool {
+    text.split('.').all(|part| label(part, false)) || (allow_root && text == ".")
+}
+
+/// `is_ipaddrv4()`: what `long2ip(ip2long())` gives back unchanged.
+pub fn is_ipaddrv4(text: &str) -> bool {
+    text.parse::<Ipv4Addr>()
+        .is_ok_and(|address| address.to_string() == text)
+}
+
+/// `is_ipaddrv6()`: an IPv6 address, a link-local one with its `%zone`.
+pub fn is_ipaddrv6(text: &str) -> bool {
+    let address = match text.split_once('%') {
+        Some((address, _)) if is_linklocal(address) => address,
+        _ => text,
+    };
+    address.contains(':') && !address.contains('/') && address.parse::<Ipv6Addr>().is_ok()
+}
+
+fn is_linklocal(text: &str) -> bool {
+    text.parse::<Ipv6Addr>()
+        .is_ok_and(|address| address.segments()[0] & 0xffc0 == 0xfe80)
+}
+
+pub fn is_ipaddr(text: &str) -> bool {
+    is_ipaddrv4(text) || is_ipaddrv6(text)
+}
+
+/// `is_subnet()`: 4 or 6 for an address and prefix of that family.
+pub fn subnet_family(text: &str) -> Option<u8> {
+    let (address, bits) = text.split_once('/')?;
+    if bits.is_empty() || bits.len() > 3 || !bits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let bits: u32 = bits.parse().ok()?;
+    let v4_shape = (7..=15).contains(&address.len())
+        && address
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || byte == b'.');
+    let v6_shape = (2..=39).contains(&address.len())
+        && address
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() || byte == b':');
+    if v4_shape && is_ipaddrv4(address) && bits <= 32 {
+        return Some(4);
+    }
+    if v6_shape && is_ipaddrv6(address) && bits <= 128 {
+        return Some(6);
+    }
+    None
+}
+
+/// `ip_in_subnet()`.
+pub fn ip_in_subnet(address: &str, subnet: &str) -> bool {
+    let Some((network, bits)) = subnet.split_once('/') else {
+        return false;
+    };
+    let bits: u32 = bits.trim().parse().unwrap_or(0);
+    if is_ipaddrv6(address) {
+        let (Ok(address), Ok(network)) = (address.parse::<Ipv6Addr>(), network.parse::<Ipv6Addr>())
+        else {
+            return false;
+        };
+        let mask = u128::MAX.checked_shl(128 - bits.min(128)).unwrap_or(0);
+        return u128::from(address) & mask == u128::from(network) & mask;
+    }
+    if is_ipaddrv4(address) && is_ipaddrv4(network) && bits <= 32 {
+        let (Ok(address), Ok(network)) = (address.parse::<Ipv4Addr>(), network.parse::<Ipv4Addr>())
+        else {
+            return false;
+        };
+        let mask = u32::MAX.checked_shl(32 - bits).unwrap_or(0);
+        return u32::from(address) & mask == u32::from(network) & mask;
+    }
+    false
+}
+
+/// `gen_subnet()` and `gen_subnetv6()`: the network of an address and prefix length.
+pub fn gen_subnet(address: &str, bits: u32) -> String {
+    if let Ok(v4) = address.parse::<Ipv4Addr>() {
+        let mask = u32::MAX.checked_shl(32 - bits.min(32)).unwrap_or(0);
+        return Ipv4Addr::from(u32::from(v4) & mask).to_string();
+    }
+    if let Ok(v6) = address.parse::<Ipv6Addr>() {
+        let mask = u128::MAX.checked_shl(128 - bits.min(128)).unwrap_or(0);
+        return Ipv6Addr::from(u128::from(v6) & mask).to_string();
+    }
+    String::new()
+}
+
+/// `do_input_validation()`: control characters in any posted text, then each required
+/// field that is empty, with the field's description (or its name).
+pub fn do_input_validation(
+    post: &Value,
+    required: &[(&str, &str)],
+    catalog: &Catalog,
+    errors: &mut Vec<String>,
+) {
+    if let Value::Object(fields) = post {
+        for (name, value) in fields {
+            if let Value::String(text) = value {
+                let bad = text
+                    .bytes()
+                    .any(|byte| matches!(byte, 0x00..=0x08 | 0x0b | 0x0c | 0x0e..=0x1f));
+                if bad {
+                    let descr = required
+                        .iter()
+                        .find(|(field, _)| field == name)
+                        .map_or(name.as_str(), |(_, descr)| catalog.gettext(descr));
+                    errors.push(sprintf(
+                        catalog.gettext("The field %s contains invalid characters."),
+                        &[descr],
+                    ));
+                }
+            }
+        }
+    }
+    for (field, descr) in required {
+        if empty(post.get(*field)) {
+            errors.push(sprintf(
+                catalog.gettext("The field %s is required."),
+                &[catalog.gettext(descr)],
+            ));
+        }
+    }
+}
+
+/// PHP's `empty()` of a posted value.
+pub fn empty(value: Option<&Value>) -> bool {
+    crate::php::empty(value)
+}
+
+/// A posted value as the text PHP reads it.
+pub fn text(post: &Value, name: &str) -> String {
+    post.get(name).map(crate::php::string).unwrap_or_default()
+}
+
+/// A posted list (`name[]`): its items as text.
+pub fn list(post: &Value, name: &str) -> Vec<String> {
+    match post.get(name) {
+        Some(Value::Array(items)) => items.iter().map(crate::php::string).collect(),
+        Some(Value::String(text)) if !text.is_empty() => vec![text.clone()],
+        _ => Vec::new(),
+    }
+}

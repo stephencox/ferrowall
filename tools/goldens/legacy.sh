@@ -1,0 +1,194 @@
+#!/bin/sh
+# Records the stock legacy pages' saves for crates/ferrowall-api/testdata/legacy/, on the
+# throwaway VM only (~/vm/opn-26.7/scratch.sh, SSH on 10122). For each case in
+# legacy.cases.json it does what a browser does: signs in, opens the stock page, takes the
+# form's current values from its HTML, changes the case's fields, and posts the form with
+# its CSRF field. It then records the page's input errors or, after the redirect, its saved
+# message, and what changed in /conf/config.xml: per section, the children whose text or
+# attributes changed (never a whole section, which would carry the users' key hashes). The
+# config is put back after every case.
+#
+#   sh tools/goldens/legacy.sh                  # every case
+#   sh tools/goldens/legacy.sh general_         # only the cases whose name starts so
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+CASES=$ROOT/tools/goldens/legacy.cases.json
+OUT=$ROOT/crates/ferrowall-api/testdata/legacy
+PORT=10122
+LOCAL=10641
+SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+export SSHPASS="${PARITY_PASS:-opnsense}"
+WORK=$(mktemp -d)
+
+sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
+trap 'pkill -f "127.0.0.1:$LOCAL:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
+
+python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" <<'PY'
+import html, html.parser, json, re, subprocess, sys, urllib.parse
+import xml.etree.ElementTree as ET
+
+cases_file, out, base, work, port, only = sys.argv[1:7]
+ssh_opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+            "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
+            "-o", "LogLevel=ERROR"]
+PASSWORDS = {"root": "opnsense"}
+
+def guest(command):
+    return subprocess.run(["sshpass", "-e", "ssh", *ssh_opts, "-p", port, "root@127.0.0.1", "sh"],
+                          input=command, capture_output=True, text=True, check=True).stdout
+
+def to_guest(local, remote):
+    subprocess.run(["sshpass", "-e", "scp", *ssh_opts, "-P", port, local, f"root@127.0.0.1:{remote}"],
+                   check=True, capture_output=True)
+
+def curl(args, jar):
+    command = ["curl", "-s", "-o", f"{work}/body", "-D", f"{work}/headers", "-w", "%{http_code}",
+               "-c", jar, "-b", jar]
+    status = subprocess.run(command + args, capture_output=True, text=True, check=True).stdout
+    headers = open(f"{work}/headers", encoding="utf-8", errors="replace").read()
+    location = re.search(r"(?im)^location:\s*(\S+)", headers)
+    body = open(f"{work}/body", encoding="utf-8", errors="replace").read()
+    return int(status), (location.group(1) if location else None), body
+
+class Form(html.parser.HTMLParser):
+    """The fields of the page's main form as a browser would submit them unchanged."""
+    def __init__(self):
+        super().__init__()
+        self.fields, self.select, self.textarea, self.csrf, self.in_form = [], None, None, None, False
+        self.option = None
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "form" and a.get("method", "").lower() == "post":
+            self.in_form = True
+        if not self.in_form:
+            return
+        name = a.get("name")
+        if tag == "input" and name:
+            kind = a.get("type", "text").lower()
+            if kind == "hidden" and self.csrf is None and len(name) > 16:
+                self.csrf = (name, a.get("value", ""))
+            elif self.csrf is not None and name == self.csrf[0]:
+                pass
+            elif kind in ("checkbox", "radio"):
+                if "checked" in a:
+                    self.fields.append((name, a.get("value", "on")))
+            elif kind not in ("submit", "button", "file", "image", "reset"):
+                self.fields.append((name, a.get("value", "")))
+        elif tag == "select" and name:
+            self.select = (name, "multiple" in a, [], [])
+        elif tag == "option" and self.select:
+            # An option without a value attribute submits its text.
+            self.option = [a.get("value"), "", "selected" in a]
+        elif tag == "textarea" and name:
+            self.textarea = [name, ""]
+    def handle_data(self, data):
+        if self.textarea is not None:
+            self.textarea[1] += data
+        if self.option is not None:
+            self.option[1] += data
+    def handle_endtag(self, tag):
+        if tag == "option" and self.option is not None and self.select:
+            value, text, selected = self.option
+            value = value if value is not None else " ".join(text.split())
+            self.select[3].append(value)
+            if selected:
+                self.select[2].append(value)
+            self.option = None
+        if tag == "select" and self.select:
+            name, multiple, chosen, options = self.select
+            if not chosen and not multiple and options:
+                chosen = [options[0]]
+            self.fields += [(name, value) for value in chosen]
+            self.select = None
+        elif tag == "textarea" and self.textarea is not None:
+            self.fields.append(tuple(self.textarea))
+            self.textarea = None
+        elif tag == "form":
+            self.in_form = False
+
+def sign_in(user):
+    jar = f"{work}/jar-{user}"
+    _, _, page = curl([base + "/"], jar)
+    field = re.search(r'<input type="hidden" name="([^"]*)" value="([^"]*)"', page)
+    curl(["--data-urlencode", f"usernamefld={user}", "--data-urlencode", f"passwordfld={PASSWORDS[user]}",
+          "--data-urlencode", "login=1", "--data-urlencode", f"{field.group(1)}={field.group(2)}",
+          base + "/"], jar)
+    return jar
+
+def errors(page):
+    found = re.search(r'alert alert-danger.*?<ul>(.*?)</ul>', page, re.S)
+    return [html.unescape(item) for item in re.findall(r"<li>(.*?)</li>", found.group(1), re.S)] if found else []
+
+def info(page):
+    found = re.search(r'alert alert-info"[^>]*>.*?<div style="margin-top: 8px;">(.*?)</div>', page, re.S)
+    return html.unescape(re.sub(r"<[^>]+>", "", found.group(1))).strip() if found else None
+
+def node(element):
+    return {"attrs": dict(sorted(element.attrib.items())), "text": (element.text or "").strip(),
+            "children": [[child.tag, node(child)] for child in element]}
+
+def changes(before, after):
+    """Per section, the children (by tag, every occurrence) whose content changed."""
+    result = {}
+    old = {section.tag: section for section in ET.fromstring(before)}
+    new = {section.tag: section for section in ET.fromstring(after)}
+    for tag in sorted(set(old) | set(new)):
+        if tag == "revision":
+            continue
+        a, b = old.get(tag), new.get(tag)
+        if a is None or b is None or (len(a) == 0 and len(b) == 0):
+            if (None if a is None else node(a)) != (None if b is None else node(b)):
+                result[tag] = {"": [node(b)] if b is not None else []}
+            continue
+        names = sorted({child.tag for child in a} | {child.tag for child in b})
+        changed = {}
+        for name in names:
+            was = [node(child) for child in a if child.tag == name]
+            now = [node(child) for child in b if child.tag == name]
+            if was != now:
+                changed[name] = now
+        if changed:
+            result[tag] = changed
+    return result
+
+saved = guest("cat /conf/config.xml")
+for case in json.load(open(cases_file)):
+    if not case["name"].startswith(only):
+        continue
+    config = saved
+    for old, new in case.get("replace", []):
+        if old not in config:
+            sys.exit(f"{case['name']}: {old!r} is not in the config")
+        config = config.replace(old, new, 1)
+    open(f"{work}/config.xml", "w").write(config)
+    to_guest(f"{work}/config.xml", "/conf/config.xml")
+    try:
+        jar = sign_in(case.get("user", "root"))
+        page_url = f"{base}/{case['page']}"
+        _, _, page = curl([page_url], jar)
+        form = Form()
+        form.feed(page)
+        fields = [(n, v) for n, v in form.fields if n not in case.get("set", {}) and n not in case.get("unset", [])]
+        for name, value in case.get("set", {}).items():
+            for item in (value if isinstance(value, list) else [value]):
+                fields.append((name, item))
+        posted = list(fields) + [(case.get("submit", "Submit"), "Save")]
+        body = urllib.parse.urlencode(posted + [form.csrf])
+        status, location, answer = curl(["-X", "POST", "-H", "Content-Type: application/x-www-form-urlencoded",
+                                         "--data-binary", body, page_url], jar)
+        message = None
+        if location:
+            _, _, after_page = curl([urllib.parse.urljoin(page_url, location)], jar)
+            message = info(after_page)
+        after = guest("cat /conf/config.xml")
+        record = {"page": case["page"], "user": case.get("user", "root"), "replace": case.get("replace", []),
+                  "posted": posted, "status": status, "location": location, "savemsg": message,
+                  "input_errors": errors(answer), "changes": changes(config, after)}
+        text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
+        if re.search(r"PRIVATE KEY|\$6\$\$|\$2y\$", text):
+            sys.exit(f"{case['name']} held a key or a hash; not written")
+        open(f"{out}/{case['name']}.json", "w").write(text)
+        print(f"legacy/{case['name']}.json {status} {len(record['input_errors'])} errors")
+    finally:
+        open(f"{work}/config.xml", "w").write(saved)
+        to_guest(f"{work}/config.xml", "/conf/config.xml")
+PY

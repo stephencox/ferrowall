@@ -55,6 +55,10 @@ pub struct AppState {
     pub config_path: PathBuf,
     /// AppConfig's `configDefault`, the factory `config.xml`.
     pub config_default: PathBuf,
+    /// `pluginctl`, which the legacy pages run for the hooks configd has no action for.
+    pub pluginctl: PathBuf,
+    /// `/usr/local/opnsense/www/themes`, the GUI themes General settings offers.
+    pub themes_dir: PathBuf,
     /// `php_uname('s')` and `php_uname('r')`: the system's name and release.
     pub uname: (String, String),
     pub ui_dir: Option<PathBuf>,
@@ -89,6 +93,8 @@ impl AppState {
             app_dir,
             config_path,
             config_default: PathBuf::from("/usr/local/etc/config.xml"),
+            pluginctl: PathBuf::from("/usr/local/sbin/pluginctl"),
+            themes_dir: PathBuf::from("/usr/local/opnsense/www/themes"),
             uname: {
                 let uname = rustix::system::uname();
                 (
@@ -276,6 +282,8 @@ impl Router {
         }
         let answer = if incoming.path.starts_with("/ui/") {
             self.ui(&incoming, remote).await
+        } else if incoming.path.starts_with("/ferrowall/www/") {
+            self.legacy_data(&incoming, remote).await
         } else if incoming.path.starts_with("/ferrowall/") {
             self.shell(&incoming, remote).await
         } else if incoming.path == "/" || incoming.path.ends_with(".php") {
@@ -363,6 +371,48 @@ impl Router {
             ),
         };
         answer.map(AnyBody::from)
+    }
+
+    /// A legacy page's data and save (`www/legacy.rs`), off the request workers: a save may
+    /// wait for the config lock.
+    async fn legacy_data(
+        &self,
+        incoming: &Incoming,
+        remote: std::net::IpAddr,
+    ) -> Response<Full<Bytes>> {
+        let Ok(doc) = self.state.document().await else {
+            return api_error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Unexpected error, check log for details",
+            );
+        };
+        let state = Arc::clone(&self.state);
+        let mut session = self.session(incoming);
+        let (method, path, uri, body) = (
+            incoming.method.clone(),
+            incoming.path.clone(),
+            incoming.uri.clone(),
+            incoming.body.clone(),
+        );
+        let csrf = incoming.header("x-csrftoken").map(String::from);
+        tokio::task::spawn_blocking(move || {
+            let request = www::legacy::Request {
+                method: &method,
+                path: &path,
+                uri: &uri,
+                remote,
+                csrf_header: csrf.as_deref(),
+                body: &body,
+            };
+            www::legacy::answer(&state, &doc, session.as_mut(), &request)
+        })
+        .await
+        .unwrap_or_else(|_| {
+            api_error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Unexpected error, check log for details",
+            )
+        })
     }
 
     /// One of ferrowall's own endpoints for its UI (`shell.rs`), which read the installed

@@ -1,0 +1,88 @@
+#!/bin/sh
+# Parity for the legacy pages' saves, on the throwaway VM only: for each case in
+# legacy.cases.json (or those whose name starts with $1), the same form saved once through
+# the stock page (PHP GUI, guest port 8441) and once through ferrowall (guest port 443, its
+# /ferrowall/www/<page> endpoint), each from the same config, and the two config.xml files
+# compared with the <revision> block left out. Prints each case's result and any backend step
+# ferrowall reports as failed; exits non-zero when a config differs.
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+PORT=10122
+SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+export SSHPASS="${PARITY_PASS:-opnsense}"
+WORK=$(mktemp -d)
+sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:10642:127.0.0.1:8441" -L "127.0.0.1:10643:127.0.0.1:443" -p $PORT root@127.0.0.1
+trap 'pkill -f "127.0.0.1:10642:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
+python3 -I - "$ROOT/tools/goldens/legacy.cases.json" "$WORK" "$PORT" "${1:-}" <<'PY'
+import json, re, subprocess, sys, urllib.parse
+cases_file, work, port, only = sys.argv[1:5]
+php, rust = "http://127.0.0.1:10642", "http://127.0.0.1:10643"
+ssh = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "PreferredAuthentications=password",
+       "-o", "PubkeyAuthentication=no", "-o", "LogLevel=ERROR"]
+def guest(command):
+    return subprocess.run(["sshpass", "-e", "ssh", *ssh, "-p", port, "root@127.0.0.1", "sh"], input=command,
+                          capture_output=True, text=True, check=True).stdout
+def put(text):
+    open(f"{work}/c.xml", "w").write(text)
+    subprocess.run(["sshpass", "-e", "scp", *ssh, "-P", port, f"{work}/c.xml", "root@127.0.0.1:/conf/config.xml"],
+                   check=True, capture_output=True)
+def curl(args, jar):
+    out = subprocess.run(["curl", "-s", "-o", f"{work}/body", "-w", "%{http_code}", "-c", jar, "-b", jar] + args,
+                         capture_output=True, text=True, check=True).stdout
+    return int(out), open(f"{work}/body", encoding="utf-8", errors="replace").read()
+def sign_in(base, jar):
+    _, page = curl([base + "/"], jar)
+    field = re.search(r'<input type="hidden" name="([^"]*)" value="([^"]*)"', page)
+    curl(["--data-urlencode", "usernamefld=root", "--data-urlencode", "passwordfld=opnsense", "--data-urlencode", "login=1",
+          "--data-urlencode", f"{field.group(1)}={field.group(2)}", base + "/"], jar)
+def no_revision(text):
+    return re.sub(r"<revision>.*?</revision>", "", text, flags=re.S)
+saved = guest("cat /conf/config.xml")
+differ = 0
+for case in json.load(open(cases_file)):
+    if not case["name"].startswith(only):
+        continue
+    recording = json.load(open(cases_file.replace("tools/goldens/legacy.cases.json",
+                                                  f"crates/ferrowall-api/testdata/legacy/{case['name']}.json")))
+    if recording["status"] != 302:
+        continue
+    base = saved
+    for old, new in case.get("replace", []):
+        base = base.replace(old, new, 1)
+    posted = [tuple(pair) for pair in recording["posted"]]
+    try:
+        # The stock page.
+        put(base)
+        jar = f"{work}/php-{case['name']}"
+        sign_in(php, jar)
+        _, page = curl([f"{php}/{case['page']}"], jar)
+        csrf = re.findall(r'<input type="hidden" name="([^"]{17,})" value="([^"]*)"', page)[0]
+        curl(["-X", "POST", "-H", "Content-Type: application/x-www-form-urlencoded", "--data-binary",
+              urllib.parse.urlencode(posted + [csrf]), f"{php}/{case['page']}"], jar)
+        after_php = guest("cat /conf/config.xml")
+        # ferrowall.
+        put(base)
+        jar = f"{work}/rust-{case['name']}"
+        sign_in(rust, jar)
+        _, shell = curl([f"{rust}/{case['page']}"], jar)
+        token = re.search(r'<meta name="csrf-token" content="([^"]*)"', shell).group(1)
+        body = {}
+        for name, value in posted:
+            if name.endswith("[]"):
+                body.setdefault(name[:-2], []).append(value)
+            else:
+                body[name] = value
+        status, answer = curl(["-X", "POST", "-H", "Content-Type: application/json", "-H", f"X-CSRFToken: {token}",
+                               "--data-binary", json.dumps(body), f"{rust}/ferrowall/www/{case['page']}"], jar)
+        after_rust = guest("cat /conf/config.xml")
+        same = no_revision(after_php) == no_revision(after_rust)
+        failed = json.loads(answer).get("failed_steps") if status == 200 else answer[:200]
+        print(f"{case['name']}: {'same' if same else 'DIFFERENT'} config; ferrowall {status}, failed steps {failed}")
+        if not same:
+            differ += 1
+            open(f"{work}/{case['name']}.php.xml", "w").write(no_revision(after_php))
+            open(f"{work}/{case['name']}.rust.xml", "w").write(no_revision(after_rust))
+            subprocess.run(["diff", f"{work}/{case['name']}.php.xml", f"{work}/{case['name']}.rust.xml"])
+    finally:
+        put(saved)
+sys.exit(1 if differ else 0)
+PY

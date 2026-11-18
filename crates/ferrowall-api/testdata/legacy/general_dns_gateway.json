@@ -1,0 +1,187 @@
+{
+ "page": "system_general.php",
+ "user": "root",
+ "replace": [
+  [
+   "<Gateways version=\"1.0.0\" persisted_at=\"1794747274.08\" description=\"Gateways configuration\"/>",
+   "<Gateways version=\"1.0.0\" persisted_at=\"1794747274.08\" description=\"Gateways configuration\"><gateway_item uuid=\"5a1e0c3e-1111-4a8e-8f21-6c1b7e9a4d01\"><disabled>0</disabled><name>GW4</name><descr/><interface>lan</interface><ipprotocol>inet</ipprotocol><gateway>10.0.2.1</gateway><defaultgw>0</defaultgw><fargw>0</fargw><monitor_disable>1</monitor_disable><monitor_noroute>0</monitor_noroute><monitor/><force_down>0</force_down><priority>255</priority><weight>1</weight><latencylow/><latencyhigh/><losslow/><losshigh/><interval/><time_period/><loss_interval/><data_length/></gateway_item><gateway_item uuid=\"5a1e0c3e-2222-4a8e-8f21-6c1b7e9a4d02\"><disabled>0</disabled><name>GW6</name><descr/><interface>lan</interface><ipprotocol>inet6</ipprotocol><gateway>fd00::1</gateway><defaultgw>0</defaultgw><fargw>0</fargw><monitor_disable>1</monitor_disable><monitor_noroute>0</monitor_noroute><monitor/><force_down>0</force_down><priority>255</priority><weight>1</weight><latencylow/><latencyhigh/><losslow/><losshigh/><interval/><time_period/><loss_interval/><data_length/></gateway_item></Gateways>"
+  ]
+ ],
+ "posted": [
+  [
+   "hostname",
+   "labgate"
+  ],
+  [
+   "domain",
+   "internal"
+  ],
+  [
+   "timezone",
+   "Etc/UTC"
+  ],
+  [
+   "language",
+   "en_US"
+  ],
+  [
+   "theme",
+   "opnsense"
+  ],
+  [
+   "dns3",
+   ""
+  ],
+  [
+   "dns3gw",
+   "none"
+  ],
+  [
+   "dns4",
+   ""
+  ],
+  [
+   "dns4gw",
+   "none"
+  ],
+  [
+   "dns5",
+   ""
+  ],
+  [
+   "dns5gw",
+   "none"
+  ],
+  [
+   "dns6",
+   ""
+  ],
+  [
+   "dns6gw",
+   "none"
+  ],
+  [
+   "dns7",
+   ""
+  ],
+  [
+   "dns7gw",
+   "none"
+  ],
+  [
+   "dns8",
+   ""
+  ],
+  [
+   "dns8gw",
+   "none"
+  ],
+  [
+   "dnsallowoverride",
+   "yes"
+  ],
+  [
+   "dns1",
+   "198.51.100.53"
+  ],
+  [
+   "dns1gw",
+   "GW4"
+  ],
+  [
+   "dns2",
+   "2001:db8::53"
+  ],
+  [
+   "dns2gw",
+   "GW6"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/system_general.php?savemsg=The+changes+have+been+applied+successfully.",
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "dns1gw": [
+    {
+     "attrs": {},
+     "text": "GW4",
+     "children": []
+    }
+   ],
+   "dns2gw": [
+    {
+     "attrs": {},
+     "text": "GW6",
+     "children": []
+    }
+   ],
+   "dns3gw": [
+    {
+     "attrs": {},
+     "text": "none",
+     "children": []
+    }
+   ],
+   "dns4gw": [
+    {
+     "attrs": {},
+     "text": "none",
+     "children": []
+    }
+   ],
+   "dns5gw": [
+    {
+     "attrs": {},
+     "text": "none",
+     "children": []
+    }
+   ],
+   "dns6gw": [
+    {
+     "attrs": {},
+     "text": "none",
+     "children": []
+    }
+   ],
+   "dns7gw": [
+    {
+     "attrs": {},
+     "text": "none",
+     "children": []
+    }
+   ],
+   "dns8gw": [
+    {
+     "attrs": {},
+     "text": "none",
+     "children": []
+    }
+   ],
+   "dnsserver": [
+    {
+     "attrs": {},
+     "text": "198.51.100.53",
+     "children": []
+    },
+    {
+     "attrs": {},
+     "text": "2001:db8::53",
+     "children": []
+    }
+   ],
+   "language": [
+    {
+     "attrs": {},
+     "text": "en_US",
+     "children": []
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "page": "system_general.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "hostname",
+   "labgate"
+  ],
+  [
+   "domain",
+   "internal"
+  ],
+  [
+   "timezone",
+   "Etc/UTC"
+  ],
+  [
+   "language",
+   "en_US"
+  ],
+  [
+   "theme",
+   "opnsense"
+  ],
+  [
+   "dns1gw",
+   "none"
+  ],
+  [
+   "dns2",
+   ""
+  ],
+  [
+   "dns2gw",
+   "none"
+  ],
+  [
+   "dns3gw",
+   "none"
+  ],
+  [
+   "dns4",
+   ""
+  ],
+  [
+   "dns4gw",
+   "none"
+  ],
+  [
+   "dns5",
+   ""
+  ],
+  [
+   "dns5gw",
+   "none"
+  ],
+  [
+   "dns6",
+   ""
+  ],
+  [
+   "dns6gw",
+   "none"
+  ],
+  [
+   "dns7",
+   ""
+  ],
+  [
+   "dns7gw",
+   "none"
+  ],
+  [
+   "dns8",
+   ""
+  ],
+  [
+   "dns8gw",
+   "none"
+  ],
+  [
+   "dnsallowoverride",
+   "yes"
+  ],
+  [
+   "dns1",
+   "999.1.1.1"
+  ],
+  [
+   "dns3",
+   "not-an-ip"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "A valid IP address must be specified for DNS server \"1\".",
+  "A valid IP address must be specified for DNS server \"3\"."
+ ],
+ "changes": {}
+}

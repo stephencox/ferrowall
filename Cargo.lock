@@ -275,6 +275,7 @@ dependencies = [
  "jiff",
  "md-5",
  "regex",
+ "rustix",
  "rustls",
  "rustls-pki-types",
  "serde_json",

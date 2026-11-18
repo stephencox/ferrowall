@@ -161,7 +161,7 @@ fn is_name(segment: &str) -> bool {
 }
 
 /// JSON as is: the UI shows text as text, and form help only through its sanitizer.
-fn reply(status: StatusCode, value: &Value) -> Response<Full<Bytes>> {
+pub(crate) fn reply(status: StatusCode, value: &Value) -> Response<Full<Bytes>> {
     let mut answer = json(status, value, false);
     answer.headers_mut().insert(
         hyper::header::CACHE_CONTROL,

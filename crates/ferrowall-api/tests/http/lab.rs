@@ -231,6 +231,27 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     let mut state = AppState::new(app, config, Some(ui), false, Configd::new(&configd));
     state.www_dir = www;
     state.config_default = dir.path().join("factory.xml");
+    // pluginctl, as a script logging each hook it is asked for, failing the one named in
+    // `pluginctl.fail`.
+    let pluginctl = dir.path().join("pluginctl");
+    std::fs::write(
+        &pluginctl,
+        format!(
+            "#!/bin/sh\necho \"$2\" >> '{log}'\n[ -f '{fail}' ] && [ \"$(cat '{fail}')\" = \"$2\" ] && exit 1\nexit 0\n",
+            log = dir.path().join("pluginctl.log").display(),
+            fail = dir.path().join("pluginctl.fail").display(),
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(
+        &pluginctl,
+        <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o755),
+    )
+    .unwrap();
+    state.pluginctl = pluginctl;
+    let themes = dir.path().join("themes");
+    std::fs::create_dir_all(themes.join("opnsense")).unwrap();
+    state.themes_dir = themes;
     // php_uname() on the throwaway VM the recordings came from.
     state.uname = ("FreeBSD".into(), "15.1-RELEASE-p1".into());
     state.system = ferrowall_model::fields::SystemFiles::at(

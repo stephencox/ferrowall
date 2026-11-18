@@ -16,4 +16,5 @@ mod session;
 mod shell;
 mod snapshots;
 mod syslog;
+mod system_general;
 mod tunables;

@@ -45,13 +45,32 @@ const SYSTEM_LOGS = [
   "system",
 ];
 
+const service = page(() =>
+  import("./views/core/service").then((view) => view.CoreService),
+);
+const activity = page(() =>
+  import("./views/diagnostics/systemactivity").then(
+    (view) => view.DiagnosticsActivity,
+  ),
+);
+const memory = page(() =>
+  import("./views/diagnostics/treeview").then((view) => view.DiagnosticsMemory),
+);
+const routes = page(() =>
+  import("./views/diagnostics/routes").then((view) => view.DiagnosticsRoutes),
+);
+
 /** Each page by its URL; a key ending in `/*` takes the rest of the path as parameters. */
 export const pages: Pages = new Map([
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
   ["/ui/core/hasync", hasync],
   ["/ui/core/hasync_status", hasyncStatus],
+  ["/ui/core/service", service],
   ["/ui/core/tunables", tunables],
+  ["/ui/diagnostics/activity", activity],
+  ["/ui/diagnostics/interface/routes", routes],
+  ["/ui/diagnostics/system/memory", memory],
   ["/ui/syslog", syslog],
   ...SYSTEM_LOGS.map(
     (scope) => [`/ui/diagnostics/log/core/${scope}`, log] as const,

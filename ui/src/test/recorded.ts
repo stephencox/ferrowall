@@ -107,3 +107,18 @@ export function haRecording(name: string): unknown {
   if (found === undefined) throw new Error(`no ha recording ${name}`);
   return found;
 }
+
+const diagnostics = import.meta.glob<{
+  cases: { case: { action: string }; answer: unknown }[];
+}>("../../../crates/ferrowall-api/testdata/diagnostics/golden.json", {
+  eager: true,
+  import: "default",
+});
+
+/** PHP's answer to a diagnostics action, from the golden run on the VM. */
+export function diagnosticsAnswer(action: string): unknown {
+  const golden = Object.values(diagnostics)[0];
+  const found = golden?.cases.find((entry) => entry.case.action === action);
+  if (!found) throw new Error(`no golden answer for ${action}`);
+  return found.answer;
+}

@@ -40,16 +40,6 @@ fn decode(answer: &str) -> Option<Value> {
     serde_json::from_str(answer).ok()
 }
 
-/// What `afterExecuteRoute()` sends for an action's result: an array as JSON, anything else
-/// (null, a number, `true`) as an empty body.
-fn answer(value: Option<Value>) -> Reply {
-    match value {
-        Some(value @ (Value::Object(_) | Value::Array(_))) => Reply::Json(StatusCode::OK, value),
-        Some(Value::String(text)) => Reply::Text(StatusCode::OK, text),
-        _ => Reply::Text(StatusCode::OK, String::new()),
-    }
-}
-
 fn failed() -> Reply {
     Reply::Json(StatusCode::OK, json!({"status": "failed"}))
 }
@@ -80,7 +70,7 @@ fn text(value: Option<&Value>) -> String {
 /// `versionAction()`.
 fn version(call: Call) -> Action {
     Box::pin(async move {
-        answer(decode(
+        Reply::from_php(decode(
             &configd(&call.state, "system ha exec version").await,
         ))
     })
@@ -116,7 +106,7 @@ fn services(call: Call) -> Action {
 async fn remote_service(state: &AppState, action: &str, service: &str, id: &str) -> Reply {
     configd(state, "system ha exec exec_sync").await;
     configd(state, "system ha exec reload_templates").await;
-    answer(decode(
+    Reply::from_php(decode(
         &configd(state, &configdp("system ha exec", &[action, service, id])).await,
     ))
 }

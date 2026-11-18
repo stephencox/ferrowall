@@ -16,6 +16,7 @@ pub mod diagnostics;
 pub mod forms;
 pub mod menu;
 pub mod mvc;
+pub mod php;
 pub mod server;
 mod shell;
 mod static_files;
@@ -54,6 +55,8 @@ pub struct AppState {
     pub config_path: PathBuf,
     /// AppConfig's `configDefault`, the factory `config.xml`.
     pub config_default: PathBuf,
+    /// `php_uname('s')` and `php_uname('r')`: the system's name and release.
+    pub uname: (String, String),
     pub ui_dir: Option<PathBuf>,
     /// `/usr/local/www`, the legacy pages, which the Firewall menu looks for.
     pub www_dir: PathBuf,
@@ -86,6 +89,13 @@ impl AppState {
             app_dir,
             config_path,
             config_default: PathBuf::from("/usr/local/etc/config.xml"),
+            uname: {
+                let uname = rustix::system::uname();
+                (
+                    uname.sysname().to_string_lossy().into_owned(),
+                    uname.release().to_string_lossy().into_owned(),
+                )
+            },
             ui_dir,
             www_dir: PathBuf::from("/usr/local/www"),
             tls,

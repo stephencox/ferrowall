@@ -133,6 +133,20 @@ pub enum Reply {
     Stream(super::stream::Streamed),
 }
 
+impl Reply {
+    /// What `afterExecuteRoute()` sends for an action's result: an array as JSON, a string as
+    /// it is, anything else (null, a number, `true`) as an empty body.
+    pub fn from_php(value: Option<Value>) -> Reply {
+        match value {
+            Some(value @ (Value::Object(_) | Value::Array(_))) => {
+                Reply::Json(StatusCode::OK, value)
+            }
+            Some(Value::String(text)) => Reply::Text(StatusCode::OK, text),
+            _ => Reply::Text(StatusCode::OK, String::new()),
+        }
+    }
+}
+
 pub type Handler = fn(Call) -> Pin<Box<dyn Future<Output = Reply> + Send>>;
 
 struct Entry {

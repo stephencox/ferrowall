@@ -4,12 +4,14 @@
 mod api_auth;
 mod controller;
 mod cron;
+mod diagnostics;
 mod hasync;
 mod lab;
 mod language;
 mod log;
 mod login;
 mod routing;
+mod service;
 mod session;
 mod shell;
 mod syslog;

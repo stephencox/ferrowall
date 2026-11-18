@@ -84,6 +84,11 @@ export const API_LIVE = {
   "/api/diagnostics/firewall/pf_statistics/info": { shape: true },
   "/api/unbound/diagnostics/stats": { shape: true },
   "/api/syslog/service/stats/": { shape: true },
+  "/api/diagnostics/system/system_time": { shape: true },
+  "/api/diagnostics/system/system_disk": { shape: true },
+  "/api/diagnostics/system/system_mbuf": { shape: true },
+  // Each route's use counter moves.
+  "/api/diagnostics/interface/get_routes/": { shape: true },
   // A new key pair on every call.
   "/api/wireguard/server/key_pair": { shape: true },
 };

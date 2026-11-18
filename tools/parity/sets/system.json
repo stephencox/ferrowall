@@ -125,5 +125,39 @@
     }
   ],
   ["GET", "/api/diagnostics/log/core/boot"],
-  ["GET", "/api/diagnostics/log/core/boot/export?searchPhrase=unbound"]
+  ["GET", "/api/diagnostics/log/core/boot/export?searchPhrase=unbound"],
+  [
+    "POST",
+    "/api/core/service/search",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/core/service/search",
+    {
+      "current": 1,
+      "rowCount": 5,
+      "sort": {
+        "name": "desc"
+      },
+      "searchPhrase": "o"
+    }
+  ],
+  ["GET", "/api/core/service/restart/cron"],
+  ["GET", "/api/diagnostics/activity/get_activity"],
+  ["GET", "/api/diagnostics/system/memory"],
+  ["GET", "/api/diagnostics/system/system_information"],
+  ["GET", "/api/diagnostics/system/system_time"],
+  ["GET", "/api/diagnostics/system/system_resources"],
+  ["GET", "/api/diagnostics/system/system_disk"],
+  ["GET", "/api/diagnostics/system/system_mbuf"],
+  ["GET", "/api/diagnostics/system/system_swap"],
+  ["GET", "/api/diagnostics/system/system_temperature"],
+  ["GET", "/api/diagnostics/interface/get_routes/?resolve="],
+  ["GET", "/api/diagnostics/interface/del_route"]
 ]

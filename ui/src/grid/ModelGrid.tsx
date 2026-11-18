@@ -83,6 +83,9 @@ interface Props {
   rowCounts?: number[];
   /** Told the search phrase each time it is searched for. */
   onPhrase?: (phrase: string) => void;
+  /** Answers the searches here instead of `endpoints.search`, as a grid with `ajax: false`
+   * pages, sorts and searches the rows it was given. */
+  source?: (request: SearchRequest) => Promise<SearchResult>;
   /** A row to turn to (`setPageByRowId`), by its 1-based number; a new object each time. */
   jump?: { row: number };
 }
@@ -111,6 +114,7 @@ export function ModelGrid({
   rowCounts,
   onPhrase,
   jump,
+  source,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -169,11 +173,14 @@ export function ModelGrid({
   useEffect(() => {
     const order = sort ? { [sort.column]: sort.dir } : {};
     const request = searchRequest(current, rowCount, order, phrase);
-    call<SearchResult>(
-      "POST",
-      endpoints.search,
-      requestHandler ? requestHandler(request) : request,
-    ).then(
+    const searched = source
+      ? source(request)
+      : call<SearchResult>(
+          "POST",
+          endpoints.search,
+          requestHandler ? requestHandler(request) : request,
+        );
+    searched.then(
       (found) => {
         setResult(found);
         setFailure(undefined);
@@ -189,6 +196,7 @@ export function ModelGrid({
     reloads,
     outside,
     requestHandler,
+    source,
   ]);
 
   const reload = () => {

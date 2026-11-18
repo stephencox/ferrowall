@@ -26,6 +26,7 @@ bcrypt = "0.19.3"
 sha-crypt = { version = "0.6.0", default-features = false }
 argon2 = "0.6"
 jiff = "0.2"
+rustix = { version = "1", features = ["system"] }
 md-5 = "0.10"
 getrandom = "0.3"
 regex = "1"

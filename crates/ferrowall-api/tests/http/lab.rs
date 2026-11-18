@@ -231,6 +231,8 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     let mut state = AppState::new(app, config, Some(ui), false, Configd::new(&configd));
     state.www_dir = www;
     state.config_default = dir.path().join("factory.xml");
+    // php_uname() on the throwaway VM the recordings came from.
+    state.uname = ("FreeBSD".into(), "15.1-RELEASE-p1".into());
     state.system = ferrowall_model::fields::SystemFiles::at(
         &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/system"),
     );

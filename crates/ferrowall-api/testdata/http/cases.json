@@ -672,5 +672,65 @@
   "method": "GET",
   "path": "/api/core/tunables/reconfigure",
   "client": "root"
+ },
+ {
+  "name": "hasync_status_version",
+  "method": "GET",
+  "path": "/api/core/hasync_status/version",
+  "client": "root"
+ },
+ {
+  "name": "hasync_status_services",
+  "method": "POST",
+  "path": "/api/core/hasync_status/services",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{},\"searchPhrase\":\"\"}"
+ },
+ {
+  "name": "hasync_status_restart_get",
+  "method": "GET",
+  "path": "/api/core/hasync_status/restart/cron",
+  "client": "root"
+ },
+ {
+  "name": "hasync_status_restart",
+  "method": "POST",
+  "path": "/api/core/hasync_status/restart/cron",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "hasync_status_start",
+  "method": "POST",
+  "path": "/api/core/hasync_status/start/cron",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "hasync_status_stop",
+  "method": "POST",
+  "path": "/api/core/hasync_status/stop/cron",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "hasync_status_restart_all",
+  "method": "POST",
+  "path": "/api/core/hasync_status/restart_all",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "hasync_reconfigure_get",
+  "method": "GET",
+  "path": "/api/core/hasync/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "hasync_reconfigure",
+  "method": "POST",
+  "path": "/api/core/hasync/reconfigure",
+  "client": "root",
+  "body": "{}"
  }
 ]

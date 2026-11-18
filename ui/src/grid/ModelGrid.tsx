@@ -74,6 +74,8 @@ interface Props {
   actions?: ReactNode;
   /** Changed by the page to search again, as its `bootgrid('reload')` does. */
   reload?: number;
+  /** Whether rows can be selected; a page's `templates: {select: ''}` turns it off. */
+  select?: boolean;
 }
 
 export type Command = "edit" | "copy" | "delete";
@@ -95,6 +97,7 @@ export function ModelGrid({
   commands,
   actions,
   reload: outside = 0,
+  select = true,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -266,7 +269,7 @@ export function ModelGrid({
             {t("Add")}
           </Button>
         )}
-        {endpoints.del && (
+        {select && endpoints.del && (
           <Button
             color="error"
             disabled={selected.size === 0}
@@ -282,18 +285,20 @@ export function ModelGrid({
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell padding="checkbox">
-                <Checkbox
-                  size="small"
-                  checked={allSelected}
-                  slotProps={{ input: { "aria-label": t("Select all") } }}
-                  onChange={() =>
-                    setSelected(
-                      allSelected ? new Set() : new Set(rows.map(uuidOf)),
-                    )
-                  }
-                />
-              </TableCell>
+              {select && (
+                <TableCell padding="checkbox">
+                  <Checkbox
+                    size="small"
+                    checked={allSelected}
+                    slotProps={{ input: { "aria-label": t("Select all") } }}
+                    onChange={() =>
+                      setSelected(
+                        allSelected ? new Set() : new Set(rows.map(uuidOf)),
+                      )
+                    }
+                  />
+                </TableCell>
+              )}
               {columns.map((column) => (
                 <TableCell key={column["column-id"]}>
                   {header(column)}
@@ -305,7 +310,9 @@ export function ModelGrid({
           <TableBody>
             {result && rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={columns.length + (dialog ? 2 : 1)}>
+                <TableCell
+                  colSpan={columns.length + (dialog ? 1 : 0) + (select ? 1 : 0)}
+                >
                   {t("No results found")}
                 </TableCell>
               </TableRow>
@@ -314,18 +321,20 @@ export function ModelGrid({
               const uuid = uuidOf(row);
               return (
                 <TableRow key={uuid} hover selected={selected.has(uuid)}>
-                  <TableCell padding="checkbox">
-                    <Checkbox
-                      size="small"
-                      checked={selected.has(uuid)}
-                      slotProps={{ input: { "aria-label": t("Select") } }}
-                      onChange={() => {
-                        const next = new Set(selected);
-                        if (!next.delete(uuid)) next.add(uuid);
-                        setSelected(next);
-                      }}
-                    />
-                  </TableCell>
+                  {select && (
+                    <TableCell padding="checkbox">
+                      <Checkbox
+                        size="small"
+                        checked={selected.has(uuid)}
+                        slotProps={{ input: { "aria-label": t("Select") } }}
+                        onChange={() => {
+                          const next = new Set(selected);
+                          if (!next.delete(uuid)) next.add(uuid);
+                          setSelected(next);
+                        }}
+                      />
+                    </TableCell>
+                  )}
                   {columns.map((column) => (
                     <TableCell key={column["column-id"]}>
                       {cell(row, column)}

@@ -69,5 +69,20 @@
   ["GET", "/api/core/tunables/get_item"],
   ["GET", "/api/core/tunables/get_item/84e7d743f1d5911964ac319a3a6dbd1d"],
   ["GET", "/api/core/tunables/reset"],
-  ["GET", "/api/core/tunables/reconfigure"]
+  ["GET", "/api/core/tunables/reconfigure"],
+  ["GET", "/api/core/hasync/get"],
+  ["GET", "/api/core/hasync/reconfigure"],
+  ["GET", "/api/core/hasync_status/version"],
+  [
+    "POST",
+    "/api/core/hasync_status/services/",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  ["GET", "/api/core/hasync_status/restart/cron"],
+  ["GET", "/api/core/hasync_status/restart_all"]
 ]

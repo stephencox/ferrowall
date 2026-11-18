@@ -1,5 +1,7 @@
 //! Twins of `controllers/OPNsense/Core/Api/`.
 
+pub mod hasync;
+pub mod hasync_status;
 pub mod menu;
 pub mod tunables;
 
@@ -8,5 +10,7 @@ use crate::mvc::router::Endpoints;
 pub fn routes(api: &mut Endpoints) {
     api.route("core", "menu", "tree", menu::tree_action);
     api.route("core", "menu", "search", menu::search_action);
+    hasync::routes(api);
+    hasync_status::routes(api);
     tunables::routes(api);
 }

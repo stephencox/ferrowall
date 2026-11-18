@@ -160,6 +160,10 @@ export function Field({
             >
               {choices(options)}
             </NativeSelect>
+            {multiple && selected.length === 0 && (
+              // The stock selectpicker's noneSelectedText (layouts/default.volt).
+              <FormHelperText>{t("Nothing selected")}</FormHelperText>
+            )}
           </FormControl>
           {free && (
             <Stack direction="row" spacing={1} sx={{ mt: 1 }}>

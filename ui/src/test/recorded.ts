@@ -91,3 +91,19 @@ export function sentBody(name: string): string {
   if (found?.body === undefined) throw new Error(`no case ${name} with a body`);
   return found.body;
 }
+
+// The peer's answers; the no-peer ones are configd's plain text as often as JSON.
+const ha = import.meta.glob<unknown>(
+  [
+    "../../../crates/ferrowall-api/testdata/ha/peer-*.json",
+    "../../../crates/ferrowall-api/testdata/ha/unreachable-*.json",
+  ],
+  { eager: true, import: "default" },
+);
+
+/** configd's answer about the HA peer, as recorded (testdata/ha). */
+export function haRecording(name: string): unknown {
+  const found = ha[`../../../crates/ferrowall-api/testdata/ha/${name}.json`];
+  if (found === undefined) throw new Error(`no ha recording ${name}`);
+  return found;
+}

@@ -22,10 +22,19 @@ const tunables = page(() =>
   import("./views/core/tunables").then((view) => view.CoreTunables),
 );
 
+const hasync = page(() =>
+  import("./views/core/hasync").then((view) => view.CoreHasync),
+);
+const hasyncStatus = page(() =>
+  import("./views/core/hasync_status").then((view) => view.CoreHasyncStatus),
+);
+
 /** Each page by its URL; a key ending in `/*` takes the rest of the path as parameters. */
 export const pages: Pages = new Map([
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
+  ["/ui/core/hasync", hasync],
+  ["/ui/core/hasync_status", hasyncStatus],
   ["/ui/core/tunables", tunables],
   ["/ui/syslog", syslog],
 ]);

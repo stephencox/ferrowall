@@ -16,6 +16,7 @@ import {
   FormBody,
   revealed,
   type Messages,
+  type Shown,
   type View,
 } from "../forms/FormBody";
 import { fromModel, toModel, type ModelData } from "../forms/model";
@@ -30,6 +31,7 @@ interface Props {
   save: string;
   onClose: () => void;
   onSaved: () => void;
+  shown?: Shown;
 }
 
 export function EditDialog({
@@ -39,6 +41,7 @@ export function EditDialog({
   save,
   onClose,
   onSaved,
+  shown,
 }: Props) {
   const t = useTranslations();
   const titleId = useId();
@@ -69,7 +72,7 @@ export function EditDialog({
       );
       if (answer.validations !== undefined) {
         setErrors(answer.validations);
-        setView((shown) => revealed(form, shown, answer.validations ?? {}));
+        setView((current) => revealed(form, current, answer.validations ?? {}));
         return;
       }
       onSaved();
@@ -97,6 +100,7 @@ export function EditDialog({
             errors={errors}
             view={view}
             onView={setView}
+            shown={shown}
             onChange={(id, value) =>
               setModel({ ...model, values: { ...model.values, [id]: value } })
             }

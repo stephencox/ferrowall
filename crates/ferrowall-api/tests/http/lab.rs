@@ -365,3 +365,82 @@ pub fn basic(key: &str) -> String {
         base64::engine::general_purpose::STANDARD.encode(key)
     )
 }
+
+/// Generated uuids, as http.sh masks them in its recordings.
+pub fn mask(text: &str) -> String {
+    regex::Regex::new("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+        .unwrap()
+        .replace_all(text, "<uuid>")
+        .into_owned()
+}
+
+/// Sends the recorded cases `wanted` picks, in recording order, each as its client (root,
+/// `readonly` or `deutsch`), with the uuids the adds answered put into later paths as
+/// http.sh does, and checks each answer against the stock GUI's. Returns how many ran.
+pub async fn replay(lab: &Lab, wanted: impl Fn(&str) -> bool) -> usize {
+    let mut sessions = HashMap::new();
+    for (client, user, password) in [
+        ("root", "root", ROOT_PASSWORD),
+        ("readonly", "readonly", LIMITED_PASSWORD),
+        ("deutsch", "deutsch", LIMITED_PASSWORD),
+    ] {
+        sessions.insert(client, sign_in(&lab.router, user, password).await);
+    }
+    let cases: Vec<Value> =
+        serde_json::from_str(&std::fs::read_to_string(testdata("http/cases.json")).unwrap())
+            .unwrap();
+    let mut made: Vec<String> = Vec::new();
+    let mut checked = 0;
+    for case in cases
+        .iter()
+        .filter(|case| wanted(case["name"].as_str().unwrap()))
+    {
+        let name = case["name"].as_str().unwrap();
+        let php = recording(name);
+        let (session, token) = &sessions[case["client"].as_str().unwrap_or("root")];
+        let mut headers = vec![
+            ("cookie", format!("ferrowall_session={session}")),
+            ("x-csrftoken", token.clone()),
+        ];
+        let method = case["method"].as_str().unwrap();
+        let body = case["body"].as_str().unwrap_or("{}");
+        let sends_body = case.get("body").is_some() || method == "POST";
+        if sends_body {
+            headers.push(("content-type", "application/json".into()));
+        }
+        let mut path = case["path"].as_str().unwrap().to_string();
+        for (index, uuid) in made.iter().enumerate() {
+            path = path.replace(&format!("{{uuid{index}}}"), uuid);
+        }
+        let ours = send(
+            &lab.router,
+            method,
+            &path,
+            &headers,
+            if sends_body { body } else { "" },
+        )
+        .await;
+        if let Ok(Value::Object(answer)) = serde_json::from_str::<Value>(&ours.body) {
+            if let Some(Value::String(uuid)) = answer.get("uuid") {
+                made.push(uuid.clone());
+            }
+        }
+        assert_eq!(
+            serde_json::json!(ours.status),
+            php["status"],
+            "{name}: status"
+        );
+        assert_eq!(
+            ours.content_type.as_deref(),
+            php["content_type"].as_str(),
+            "{name}: content type"
+        );
+        assert_eq!(
+            mask(&ours.body),
+            php["body"].as_str().unwrap(),
+            "{name}: body"
+        );
+        checked += 1;
+    }
+    checked
+}

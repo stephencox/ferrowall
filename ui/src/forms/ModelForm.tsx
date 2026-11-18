@@ -9,7 +9,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { useTranslations } from "../i18n";
 import { describe } from "./describe";
@@ -31,8 +31,19 @@ interface Props {
   apply?: string;
 }
 
-export function ModelForm({ form, get, set, apply }: Props) {
-  const t = useTranslations();
+/** The form's body and its save, for a page whose own Apply saves it first. */
+export interface ModelFormState {
+  body: ReactNode;
+  /** Posts the form to `set`: true when it saved, false when it failed or was refused. */
+  save: () => Promise<boolean>;
+  busy: boolean;
+}
+
+export function useModelForm(
+  form: FormDefinition,
+  get: string,
+  set: string,
+): ModelFormState {
   const [model, setModel] = useState<ModelData>();
   const [errors, setErrors] = useState<Messages>({});
   const [view, setView] = useState<View>({
@@ -49,55 +60,82 @@ export function ModelForm({ form, get, set, apply }: Props) {
     );
   }, [get, form]);
 
-  const run = async (current: ModelData) => {
+  const save = async () => {
+    if (!model) return false;
     setBusy(true);
     setFailure(undefined);
     try {
       const answer = await call<Saved>(
         "POST",
         set,
-        toModel(form, current.values),
+        toModel(form, model.values),
       );
       if (answer.validations !== undefined) {
         setErrors(answer.validations);
         setView((view) => revealed(form, view, answer.validations ?? {}));
-        return;
+        return false;
       }
       setErrors({});
-      if (apply) await call<unknown>("POST", apply, {});
+      return true;
     } catch (error: unknown) {
       setFailure(describe(error));
+      return false;
     } finally {
       setBusy(false);
     }
   };
 
-  if (!model)
-    return failure ? (
+  const body = !model ? (
+    failure ? (
       <Alert severity="error">{failure}</Alert>
     ) : (
       <LinearProgress />
-    );
+    )
+  ) : (
+    <>
+      <FormBody
+        form={form}
+        model={model}
+        errors={errors}
+        view={view}
+        onView={setView}
+        onChange={(id, value) =>
+          setModel({ ...model, values: { ...model.values, [id]: value } })
+        }
+      />
+      {failure && <Alert severity="error">{failure}</Alert>}
+    </>
+  );
+  return { body, save, busy };
+}
+
+export function ModelForm({ form, get, set, apply }: Props) {
+  const t = useTranslations();
+  const { body, save, busy } = useModelForm(form, get, set);
+  const [applying, setApplying] = useState(false);
+  const [failure, setFailure] = useState<string>();
+  const run = async () => {
+    setFailure(undefined);
+    setApplying(true);
+    try {
+      if ((await save()) && apply) await call<unknown>("POST", apply, {});
+    } catch (error: unknown) {
+      setFailure(describe(error));
+    } finally {
+      setApplying(false);
+    }
+  };
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={3}>
-        <FormBody
-          form={form}
-          model={model}
-          errors={errors}
-          view={view}
-          onView={setView}
-          onChange={(id, value) =>
-            setModel({ ...model, values: { ...model.values, [id]: value } })
-          }
-        />
+        {body}
         {failure && <Alert severity="error">{failure}</Alert>}
         <Box>
           <Button
             variant="contained"
-            disabled={busy}
-            onClick={() => void run(model)}
-            endIcon={busy ? <CircularProgress size={16} /> : null}
+            disabled={busy || applying}
+            onClick={() => void run()}
+            endIcon={busy || applying ? <CircularProgress size={16} /> : null}
           >
             {apply ? t("Apply") : t("Save")}
           </Button>

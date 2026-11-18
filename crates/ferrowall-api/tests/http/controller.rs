@@ -4,85 +4,21 @@
 
 use std::time::Duration;
 
-use regex::Regex;
-use serde_json::{json, Value};
+use serde_json::json;
 
-use crate::lab::{basic, lab_with, recording, send, sign_in, Lab, LIMITED_PASSWORD, ROOT_PASSWORD};
+use crate::lab::{basic, lab_with, replay, send, sign_in, Lab, ROOT_PASSWORD};
 
 fn lab() -> Lab {
     lab_with(&[])
 }
 
-fn mask(text: &str) -> String {
-    Regex::new("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
-        .unwrap()
-        .replace_all(text, "<uuid>")
-        .into_owned()
-}
-
 #[tokio::test]
 async fn the_cron_controller_answers_like_php_in_sequence() {
     let lab = lab();
-    let (root, root_token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
-    let (readonly, readonly_token) = sign_in(&lab.router, "readonly", LIMITED_PASSWORD).await;
-    let (deutsch, deutsch_token) = sign_in(&lab.router, "deutsch", LIMITED_PASSWORD).await;
-    let cases: Vec<Value> = serde_json::from_str(
-        &std::fs::read_to_string(crate::lab::testdata("http/cases.json")).unwrap(),
-    )
-    .unwrap();
-    let mut made: Vec<String> = Vec::new();
-    let mut checked = 0;
-    for case in cases.iter().filter(|case| {
-        let name = case["name"].as_str().unwrap();
+    let checked = replay(&lab, |name| {
         name.starts_with("cron_") || name.starts_with("deutsch_cron_")
-    }) {
-        let name = case["name"].as_str().unwrap();
-        let php = recording(name);
-        let (session, token) = match case["client"].as_str() {
-            Some("readonly") => (&readonly, &readonly_token),
-            Some("deutsch") => (&deutsch, &deutsch_token),
-            _ => (&root, &root_token),
-        };
-        let mut headers = vec![
-            ("cookie", format!("ferrowall_session={session}")),
-            ("x-csrftoken", token.clone()),
-        ];
-        let method = case["method"].as_str().unwrap();
-        let body = case["body"].as_str().unwrap_or("{}");
-        let sends_body = case.get("body").is_some() || method == "POST";
-        if sends_body {
-            headers.push(("content-type", "application/json".into()));
-        }
-        let mut path = case["path"].as_str().unwrap().to_string();
-        for (index, uuid) in made.iter().enumerate() {
-            path = path.replace(&format!("{{uuid{index}}}"), uuid);
-        }
-        let ours = send(
-            &lab.router,
-            method,
-            &path,
-            &headers,
-            if sends_body { body } else { "" },
-        )
-        .await;
-        if let Ok(Value::Object(answer)) = serde_json::from_str::<Value>(&ours.body) {
-            if let Some(Value::String(uuid)) = answer.get("uuid") {
-                made.push(uuid.clone());
-            }
-        }
-        assert_eq!(json!(ours.status), php["status"], "{name}: status");
-        assert_eq!(
-            ours.content_type.as_deref(),
-            php["content_type"].as_str(),
-            "{name}: content type"
-        );
-        assert_eq!(
-            mask(&ours.body),
-            php["body"].as_str().unwrap(),
-            "{name}: body"
-        );
-        checked += 1;
-    }
+    })
+    .await;
     assert_eq!(checked, 21);
 }
 

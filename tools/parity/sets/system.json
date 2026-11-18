@@ -3,7 +3,11 @@
   [
     "POST",
     "/api/cron/settings/search_jobs",
-    { "current": 1, "rowCount": 50, "sort": {} }
+    {
+      "current": 1,
+      "rowCount": 50,
+      "sort": {}
+    }
   ],
   [
     "POST",
@@ -11,10 +15,34 @@
     {
       "current": 1,
       "rowCount": 50,
-      "sort": { "description": "desc" },
+      "sort": {
+        "description": "desc"
+      },
       "searchPhrase": "firmware"
     }
   ],
   ["GET", "/api/cron/settings/get_job"],
-  ["GET", "/api/cron/service/reconfigure"]
+  ["GET", "/api/cron/service/reconfigure"],
+  ["GET", "/api/syslog/settings/get"],
+  [
+    "POST",
+    "/api/syslog/settings/search_destinations",
+    {
+      "current": 1,
+      "rowCount": 50,
+      "sort": {}
+    }
+  ],
+  ["GET", "/api/syslog/settings/get_destination"],
+  ["POST", "/api/syslog/service/status", {}],
+  [
+    "POST",
+    "/api/syslog/service/stats/",
+    {
+      "current": 1,
+      "rowCount": 50,
+      "sort": {}
+    }
+  ],
+  ["GET", "/api/syslog/service/reset"]
 ]

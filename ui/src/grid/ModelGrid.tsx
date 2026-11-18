@@ -26,6 +26,7 @@ import TextField from "@mui/material/TextField";
 import { useEffect, useState } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
+import type { Shown } from "../forms/FormBody";
 import type { FormDefinition, FormGrid, GridColumn } from "../forms/types";
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
@@ -54,13 +55,17 @@ export interface Endpoints {
 
 interface Props {
   grid: FormGrid;
-  dialog: FormDefinition;
+  /** The edit dialog's form; a grid without one only searches, as the stock grids given
+   * only a `search` URL do: no commands. */
+  dialog?: FormDefinition;
   endpoints: Endpoints;
   /** The edit dialog's title. */
-  title: string;
+  title?: string;
   apply?: string;
   /** An item to open for editing straight away, as a page's `openDialog(uuid)` does. */
   open?: string;
+  /** The page's rule for which of the dialog's fields show. */
+  shown?: Shown;
 }
 
 type Editing =
@@ -75,6 +80,7 @@ export function ModelGrid({
   title,
   apply,
   open,
+  shown,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -194,9 +200,10 @@ export function ModelGrid({
     }
     return decodeEntities(shownValue(row, id));
   };
-  const edit = editing && (
+  const edit = editing && dialog && (
     <EditDialog
-      title={title}
+      title={title ?? ""}
+      shown={shown}
       form={dialog}
       get={
         editing.kind === "add"
@@ -227,7 +234,7 @@ export function ModelGrid({
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
         />
-        {endpoints.add && (
+        {dialog && endpoints.add && (
           <Button
             variant="outlined"
             onClick={() => setEditing({ kind: "add" })}
@@ -267,13 +274,13 @@ export function ModelGrid({
                   {header(column)}
                 </TableCell>
               ))}
-              <TableCell>{t("Commands")}</TableCell>
+              {dialog && <TableCell>{t("Commands")}</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
             {result && rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={columns.length + 2}>
+                <TableCell colSpan={columns.length + (dialog ? 2 : 1)}>
                   {t("No results found")}
                 </TableCell>
               </TableRow>
@@ -299,33 +306,35 @@ export function ModelGrid({
                       {cell(row, column)}
                     </TableCell>
                   ))}
-                  <TableCell sx={{ whiteSpace: "nowrap" }}>
-                    <IconButton
-                      size="small"
-                      aria-label={t("Edit")}
-                      onClick={() => setEditing({ kind: "edit", uuid })}
-                    >
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                    {endpoints.add && (
+                  {dialog && (
+                    <TableCell sx={{ whiteSpace: "nowrap" }}>
                       <IconButton
                         size="small"
-                        aria-label={t("Clone")}
-                        onClick={() => setEditing({ kind: "copy", uuid })}
+                        aria-label={t("Edit")}
+                        onClick={() => setEditing({ kind: "edit", uuid })}
                       >
-                        <ContentCopyIcon fontSize="small" />
+                        <EditIcon fontSize="small" />
                       </IconButton>
-                    )}
-                    {endpoints.del && (
-                      <IconButton
-                        size="small"
-                        aria-label={t("Delete")}
-                        onClick={() => setRemoving([uuid])}
-                      >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    )}
-                  </TableCell>
+                      {endpoints.add && (
+                        <IconButton
+                          size="small"
+                          aria-label={t("Clone")}
+                          onClick={() => setEditing({ kind: "copy", uuid })}
+                        >
+                          <ContentCopyIcon fontSize="small" />
+                        </IconButton>
+                      )}
+                      {endpoints.del && (
+                        <IconButton
+                          size="small"
+                          aria-label={t("Delete")}
+                          onClick={() => setRemoving([uuid])}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      )}
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}

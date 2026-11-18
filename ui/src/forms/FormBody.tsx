@@ -14,12 +14,19 @@ import { Markup } from "./markup";
 import { fieldsOf, subtabs, type ModelData } from "./model";
 import {
   isSet,
+  type FieldDefinition,
   type FieldValue,
   type FormDefinition,
   type Section,
 } from "./types";
 
 export type Messages = Record<string, string | string[]>;
+
+/** A page's own rule for which fields show, given the values (a page's change handlers). */
+export type Shown = (
+  field: FieldDefinition,
+  values: Record<string, FieldValue>,
+) => boolean;
 
 /** The form's tabs as title and form, subtabs listed under their tab's title. */
 export function tabsOf(form: FormDefinition): [string, FormDefinition][] {
@@ -66,6 +73,7 @@ interface Props {
   view: View;
   onView: (view: View) => void;
   onChange: (id: string, value: FieldValue) => void;
+  shown?: Shown;
 }
 
 export function FormBody({
@@ -75,6 +83,7 @@ export function FormBody({
   view,
   onView,
   onChange,
+  shown: rule,
 }: Props) {
   const t = useTranslations();
   const fields = fieldsOf(form);
@@ -85,7 +94,9 @@ export function FormBody({
       // their own `advanced`.
       const titled = view.advanced || !isSet(section.advanced);
       const shown = section.children.filter(
-        (field) => view.advanced || !isSet(field.advanced),
+        (field) =>
+          (view.advanced || !isSet(field.advanced)) &&
+          (!rule || rule(field, model.values)),
       );
       return (
         <Stack key={`${section.label ?? ""}${index}`} spacing={2}>

@@ -472,5 +472,98 @@
   "path": "/api/core/hasync/set",
   "client": "root",
   "body": "{\"hasync\":{\"disablepreempt\":\"0\",\"disconnectppps\":\"0\",\"pfsyncinterface\":\"\",\"pfsyncversion\":\"1400\",\"pfsyncpeerip\":\"\",\"pfsyncdefer\":\"0\",\"synchronizetoip\":\"\",\"verifypeer\":\"0\",\"username\":\"\",\"password\":\"\",\"syncitems\":\"\"}}"
+ },
+ {
+  "name": "syslog_get",
+  "method": "GET",
+  "path": "/api/syslog/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "syslog_search_destinations",
+  "method": "POST",
+  "path": "/api/syslog/settings/search_destinations",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":50,\"sort\":{}}"
+ },
+ {
+  "name": "syslog_get_destination_new",
+  "method": "GET",
+  "path": "/api/syslog/settings/get_destination",
+  "client": "root"
+ },
+ {
+  "name": "syslog_status",
+  "method": "GET",
+  "path": "/api/syslog/service/status",
+  "client": "root"
+ },
+ {
+  "name": "syslog_stats",
+  "method": "POST",
+  "path": "/api/syslog/service/stats",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":50,\"sort\":{}}"
+ },
+ {
+  "name": "syslog_add_destination_invalid",
+  "method": "POST",
+  "path": "/api/syslog/settings/add_destination",
+  "client": "root",
+  "body": "{\"destination\":{\"enabled\":\"1\",\"transport\":\"udp4\",\"program\":\"\",\"level\":\"\",\"facility\":\"\",\"hostname\":\"\",\"certificate\":\"\",\"port\":\"99999\",\"rfc5424\":\"0\",\"description\":\"bad\"}}"
+ },
+ {
+  "name": "syslog_add_destination",
+  "method": "POST",
+  "path": "/api/syslog/settings/add_destination",
+  "client": "root",
+  "body": "{\"destination\":{\"enabled\":\"1\",\"transport\":\"udp4\",\"program\":\"\",\"level\":\"\",\"facility\":\"\",\"hostname\":\"192.0.2.10\",\"certificate\":\"\",\"port\":\"514\",\"rfc5424\":\"0\",\"description\":\"remote & <b>\"}}"
+ },
+ {
+  "name": "syslog_search_destinations_one",
+  "method": "POST",
+  "path": "/api/syslog/settings/search_destinations",
+  "client": "root",
+  "body": "{\"current\":1,\"rowCount\":50,\"sort\":{}}"
+ },
+ {
+  "name": "syslog_get_destination",
+  "method": "GET",
+  "path": "/api/syslog/settings/get_destination/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "syslog_set_destination",
+  "method": "POST",
+  "path": "/api/syslog/settings/set_destination/{uuid0}",
+  "client": "root",
+  "body": "{\"destination\":{\"enabled\":\"1\",\"transport\":\"udp4\",\"program\":\"\",\"level\":\"\",\"facility\":\"\",\"hostname\":\"192.0.2.10\",\"certificate\":\"\",\"port\":\"1514\",\"rfc5424\":\"0\",\"description\":\"remote & <b>\"}}"
+ },
+ {
+  "name": "syslog_toggle_destination",
+  "method": "POST",
+  "path": "/api/syslog/settings/toggle_destination/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "syslog_reconfigure",
+  "method": "POST",
+  "path": "/api/syslog/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "syslog_del_destination",
+  "method": "POST",
+  "path": "/api/syslog/settings/del_destination/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "syslog_reset_get",
+  "method": "GET",
+  "path": "/api/syslog/service/reset",
+  "client": "root"
  }
 ]

@@ -83,6 +83,7 @@ export const API_LIVE = {
   "/api/diagnostics/firewall/query_states": { shape: true },
   "/api/diagnostics/firewall/pf_statistics/info": { shape: true },
   "/api/unbound/diagnostics/stats": { shape: true },
+  "/api/syslog/service/stats/": { shape: true },
   // A new key pair on every call.
   "/api/wireguard/server/key_pair": { shape: true },
 };

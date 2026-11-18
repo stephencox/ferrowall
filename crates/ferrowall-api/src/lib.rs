@@ -18,6 +18,7 @@ pub mod mvc;
 pub mod server;
 mod shell;
 mod static_files;
+pub mod syslog;
 pub mod www;
 
 use std::collections::HashMap;
@@ -177,6 +178,7 @@ pub fn endpoints() -> Endpoints {
     let mut api = Endpoints::default();
     core::routes(&mut api);
     cron::routes(&mut api);
+    syslog::routes(&mut api);
     api
 }
 

@@ -10,3 +10,4 @@ mod login;
 mod routing;
 mod session;
 mod shell;
+mod syslog;

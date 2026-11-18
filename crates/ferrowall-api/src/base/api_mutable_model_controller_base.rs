@@ -129,7 +129,7 @@ fn has_post(call: &Call, name: &str) -> bool {
 
 /// Runs `work` with a model context over `doc` in `catalog`'s language, off the request
 /// workers' path.
-fn with_context<T>(
+pub(crate) fn with_context<T>(
     state: &AppState,
     doc: &Document,
     catalog: &Catalog,
@@ -155,13 +155,13 @@ fn is_uuid(text: &str) -> bool {
 }
 
 impl ModelController {
-    fn load(&self, state: &AppState, ctx: &Context) -> Result<Model, Error> {
+    pub(crate) fn load(&self, state: &AppState, ctx: &Context) -> Result<Model, Error> {
         let definition = ModelDefinition::load(&state.app_dir.join("models"), self.class)?;
         Model::load(&definition, ctx)
     }
 
     /// Runs `action` off the request workers and turns its outcome into a reply.
-    async fn run(
+    pub(crate) async fn run(
         call: Call,
         action: impl FnOnce(&AppState, &Call) -> Outcome + Send + 'static,
     ) -> Reply {

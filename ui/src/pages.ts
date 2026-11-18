@@ -14,10 +14,15 @@ const cron = page(() =>
   import("./views/cron/index").then((view) => view.CronIndex),
 );
 
+const syslog = page(() =>
+  import("./views/syslog/index").then((view) => view.SyslogIndex),
+);
+
 /** Each page by its URL; a key ending in `/*` takes the rest of the path as parameters. */
 export const pages: Pages = new Map([
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
+  ["/ui/syslog", syslog],
 ]);
 
 /** The page for `pathname`, one trailing `/` ignored. */

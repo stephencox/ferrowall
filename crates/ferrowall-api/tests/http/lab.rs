@@ -3,9 +3,10 @@
 //! `limited` (as tools/goldens/http_setup.php adds them on the throwaway VM), OPNsense's
 //! German catalog, a UI page and a private session store.
 
+use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use base64::Engine;
 use bytes::Bytes;
@@ -53,23 +54,53 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
-/// configd answering from the model crate's recordings of `configctl -- <action>`.
-fn fake_configd(socket: &Path) {
+/// What the fake configd was sent, and the answers a test gives it for particular actions.
+#[derive(Debug, Clone, Default)]
+pub struct FakeConfigd {
+    sent: Arc<Mutex<Vec<String>>>,
+    answers: Arc<Mutex<HashMap<String, String>>>,
+}
+
+impl FakeConfigd {
+    /// Every action sent so far, in order, as configd received it.
+    pub fn sent(&self) -> Vec<String> {
+        self.sent.lock().unwrap().clone()
+    }
+
+    /// Answers `action` with `answer` from now on.
+    pub fn answer(&self, action: &str, answer: &str) {
+        self.answers
+            .lock()
+            .unwrap()
+            .insert(action.to_string(), answer.to_string());
+    }
+}
+
+/// configd answering a test's own answers first, else from the model crate's recordings of
+/// `configctl -- <action>`.
+fn fake_configd(socket: &Path) -> FakeConfigd {
     use std::io::{Read, Write};
     let listener = std::os::unix::net::UnixListener::bind(socket).unwrap();
     let recorded =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/configd");
+    let fake = FakeConfigd::default();
+    let seen = fake.clone();
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let mut stream = stream;
             let mut buffer = [0u8; 4096];
             let length = stream.read(&mut buffer).unwrap_or(0);
-            let action = String::from_utf8_lossy(&buffer[..length]).replace(' ', "_");
-            let answer = std::fs::read_to_string(recorded.join(format!("{action}.json")))
-                .unwrap_or_else(|_| "Action not allowed or missing\n".to_string());
+            let action = String::from_utf8_lossy(&buffer[..length]).into_owned();
+            seen.sent.lock().unwrap().push(action.clone());
+            let given = seen.answers.lock().unwrap().get(&action).cloned();
+            let answer = given.unwrap_or_else(|| {
+                std::fs::read_to_string(recorded.join(format!("{}.json", action.replace(' ', "_"))))
+                    .unwrap_or_else(|_| "Action not allowed or missing\n".to_string())
+            });
             let _ = stream.write_all(format!("{answer}\0\0\0").as_bytes());
         }
     });
+    fake
 }
 
 pub struct Lab {
@@ -79,6 +110,7 @@ pub struct Lab {
     /// `key:secret` for root and for `limited`.
     pub root_key: String,
     pub limited_key: String,
+    pub configd: FakeConfigd,
 }
 
 /// A local user signing in with `LIMITED_PASSWORD`, with `fields` besides.
@@ -195,7 +227,7 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     let (config, root_key, limited_key) = write_config(dir.path());
 
     let configd = dir.path().join("configd.socket");
-    fake_configd(&configd);
+    let fake = fake_configd(&configd);
     let mut state = AppState::new(app, config, Some(ui), false, Configd::new(&configd));
     state.www_dir = www;
     state.system = ferrowall_model::fields::SystemFiles::at(
@@ -214,6 +246,7 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         state,
         root_key,
         limited_key,
+        configd: fake,
         dir,
     }
 }

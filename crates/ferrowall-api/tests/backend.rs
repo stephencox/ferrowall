@@ -168,6 +168,20 @@ fn configdp_quotes_like_escapeshellarg() {
 }
 
 #[test]
+fn configure_escapes_each_step() {
+    let dir = tempfile::tempdir().unwrap();
+    let socket = dir.path().join("configd.socket");
+    let received = fake_configd(&socket, Some(b"OK\n\n\0\0\0"));
+    let configd = Configd::new(&socket);
+    // Untrimmed, as configdRun() returns it.
+    assert_eq!(configd.configure("time'zone").unwrap(), "OK\n\n");
+    assert_eq!(
+        received.recv().unwrap(),
+        "ferrowall configure 'time'\\''zone'"
+    );
+}
+
+#[test]
 fn per_request_asks_once() {
     let dir = tempfile::tempdir().unwrap();
     let socket = dir.path().join("configd.socket");

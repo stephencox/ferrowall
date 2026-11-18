@@ -1,13 +1,24 @@
 // The pages the UI has, by their OPNsense URL: each Volt view's twin under views/ and each
 // legacy page's under www/ (STYLE.md). A URL not listed here opens in the PHP GUI.
-import type { ComponentType, LazyExoticComponent } from "react";
+import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
 /** A page, given its tab: the URL's fragment, as the stock pages read it. */
 export type Page = ComponentType<{ tab: string }>;
 
 export type Pages = ReadonlyMap<string, LazyExoticComponent<Page>>;
 
-export const pages: Pages = new Map();
+const page = (load: () => Promise<Page>) =>
+  lazy(() => load().then((component) => ({ default: component })));
+
+const cron = page(() =>
+  import("./views/cron/index").then((view) => view.CronIndex),
+);
+
+/** Each page by its URL; a key ending in `/*` takes the rest of the path as parameters. */
+export const pages: Pages = new Map([
+  ["/ui/cron", cron],
+  ["/ui/cron/item/open/*", cron],
+]);
 
 /** The page for `pathname`, one trailing `/` ignored. */
 export function pageFor(
@@ -18,5 +29,10 @@ export function pageFor(
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)
       : pathname;
-  return registry.get(path);
+  const exact = registry.get(path);
+  if (exact) return exact;
+  for (const [key, found] of registry) {
+    if (key.endsWith("/*") && path.startsWith(key.slice(0, -1))) return found;
+  }
+  return undefined;
 }

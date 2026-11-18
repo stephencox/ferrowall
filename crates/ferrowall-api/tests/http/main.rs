@@ -3,6 +3,7 @@
 
 mod api_auth;
 mod controller;
+mod cron;
 mod lab;
 mod language;
 mod login;

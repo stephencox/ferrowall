@@ -11,6 +11,7 @@ pub mod auth;
 pub mod backend;
 pub mod base;
 pub mod core;
+pub mod cron;
 pub mod forms;
 pub mod menu;
 pub mod mvc;
@@ -174,8 +175,8 @@ pub struct Connection {
 /// The API actions ferrowall answers.
 pub fn endpoints() -> Endpoints {
     let mut api = Endpoints::default();
-    api.route("core", "menu", "tree", core::menu::tree_action);
-    api.route("core", "menu", "search", core::menu::search_action);
+    core::routes(&mut api);
+    cron::routes(&mut api);
     api
 }
 

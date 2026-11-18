@@ -1,0 +1,20 @@
+[
+  ["GET", "/api/cron/settings/get"],
+  [
+    "POST",
+    "/api/cron/settings/search_jobs",
+    { "current": 1, "rowCount": 50, "sort": {} }
+  ],
+  [
+    "POST",
+    "/api/cron/settings/search_jobs",
+    {
+      "current": 1,
+      "rowCount": 50,
+      "sort": { "description": "desc" },
+      "searchPhrase": "firmware"
+    }
+  ],
+  ["GET", "/api/cron/settings/get_job"],
+  ["GET", "/api/cron/service/reconfigure"]
+]

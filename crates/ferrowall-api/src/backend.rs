@@ -66,6 +66,13 @@ impl Configd {
         self.run(action, true)
     }
 
+    /// One step of `ferrowall-configure.php`, the port's helper for the PHP configure
+    /// functions with no configd action or plugin hook (see PORT.md). configd fills an
+    /// action's parameters exactly, so each step is its own call.
+    pub fn configure(&self, step: &str) -> Result<String, Error> {
+        self.configd_run(&configdp("ferrowall configure", &[step]))
+    }
+
     /// `configd_run()` from async code: the blocking socket I/O runs on tokio's blocking
     /// pool, so a slow configd holds no worker.
     pub async fn run_async(&self, action: &str) -> Result<String, Error> {

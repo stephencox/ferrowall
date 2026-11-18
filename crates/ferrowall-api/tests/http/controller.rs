@@ -1,66 +1,16 @@
 //! The model controller, replaying the stock GUI's recorded answers of OPNsense's own Cron
-//! settings controller (an ApiMutableModelControllerBase over OPNsense\Cron\Cron) in the
-//! order they were recorded, the last ones to a user who reads German, and its save path.
+//! settings controller (an ApiMutableModelControllerBase over OPNsense\Cron\Cron, as
+//! `cron::settings` twins it) in the order they were recorded, the last ones to a user who reads German, and its save path.
 
-use std::future::Future;
-use std::pin::Pin;
 use std::time::Duration;
 
-use ferrowall_api::base::api_mutable_model_controller_base::ModelController;
-use ferrowall_api::mvc::router::{Call, Reply};
 use regex::Regex;
 use serde_json::{json, Value};
 
 use crate::lab::{basic, lab_with, recording, send, sign_in, Lab, LIMITED_PASSWORD, ROOT_PASSWORD};
 
-const CRON: ModelController = ModelController {
-    class: r"OPNsense\Cron\Cron",
-    name: "job",
-};
-
-type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
-
-fn param(call: &Call, at: usize) -> Option<String> {
-    call.route.params.get(at).cloned()
-}
-
-// The actions of controllers/OPNsense/Cron/Api/SettingsController.php that are the base's.
-fn get(call: Call) -> Action {
-    Box::pin(CRON.get(call))
-}
-fn set(call: Call) -> Action {
-    Box::pin(CRON.set(call))
-}
-fn get_job(call: Call) -> Action {
-    let uuid = param(&call, 0);
-    Box::pin(CRON.get_base(call, "job", "jobs.job", uuid))
-}
-fn add_job(call: Call) -> Action {
-    Box::pin(CRON.add_base(call, "job", "jobs.job"))
-}
-fn toggle_job(call: Call) -> Action {
-    let (uuids, enabled) = (param(&call, 0).unwrap_or_default(), param(&call, 1));
-    Box::pin(CRON.toggle_base(call, "jobs.job", uuids, enabled))
-}
-fn search_jobs(call: Call) -> Action {
-    Box::pin(CRON.search_base(call, "jobs.job", None, Some("description")))
-}
-/// delJobAction() for a job of origin `cron`, which is all the recording deletes.
-fn del_job(call: Call) -> Action {
-    let uuid = param(&call, 0).unwrap_or_default();
-    Box::pin(CRON.del_base(call, "jobs.job", uuid))
-}
-
 fn lab() -> Lab {
-    lab_with(&[
-        ("cron", "settings", "get", get),
-        ("cron", "settings", "set", set),
-        ("cron", "settings", "get_job", get_job),
-        ("cron", "settings", "add_job", add_job),
-        ("cron", "settings", "toggle_job", toggle_job),
-        ("cron", "settings", "search_jobs", search_jobs),
-        ("cron", "settings", "del_job", del_job),
-    ])
+    lab_with(&[])
 }
 
 fn mask(text: &str) -> String {

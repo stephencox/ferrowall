@@ -28,9 +28,19 @@ pub struct ModelController {
 
 /// Why an action stopped: a `UserException` (answered 500 with its message and title, as
 /// 26.7's api.php does), or anything else (500, details in the log).
-enum Failure {
+pub enum Failure {
     User { message: String, title: String },
     Other(Error),
+}
+
+impl Failure {
+    /// `throw new UserException($message)`, without a title.
+    pub fn user(message: impl Into<String>) -> Failure {
+        Failure::User {
+            message: message.into(),
+            title: String::new(),
+        }
+    }
 }
 
 impl From<Error> for Failure {
@@ -39,9 +49,69 @@ impl From<Error> for Failure {
     }
 }
 
-type Outcome = Result<Value, Failure>;
+pub type Outcome = Result<Value, Failure>;
 
-fn failed() -> Value {
+/// A controller's own action over its model, as a PHP controller's action works with
+/// `$this->getModel()`: the model loaded from the locked config, its context, and the
+/// base's validation and save.
+pub struct Edit<'a> {
+    pub model: Model,
+    pub ctx: &'a Context<'a>,
+    pub call: &'a Call,
+    controller: ModelController,
+    state: &'a AppState,
+    config: &'a mut Config,
+}
+
+impl Edit<'_> {
+    /// `validate($node, $prefix)`, changed fields only, as the base's actions call it.
+    pub fn validate(&self, node: Option<&str>, prefix: Option<&str>) -> Map<String, Value> {
+        self.controller
+            .validate(&self.model, self.ctx, node, prefix, false)
+    }
+
+    /// `save()`, with the model's own validation as `serializeToConfig()` runs it.
+    pub fn save(&mut self) -> Outcome {
+        self.controller.save(
+            self.state,
+            self.call,
+            self.config,
+            &self.model,
+            self.ctx,
+            false,
+        )
+    }
+
+    /// `delBase($path, $uuids)` within this action.
+    pub fn del_base(&mut self, path: &str, uuids: &str) -> Outcome {
+        let Some(array) = self.model.get_node_by_reference_mut(path) else {
+            return Ok(failed());
+        };
+        let mut result = failed();
+        let mut changed = false;
+        for uuid in uuids.split(',').filter(|_| !uuids.is_empty()) {
+            if array.del(uuid) {
+                changed = true;
+                result["result"] = json!("deleted");
+            } else {
+                result["result"] = json!("not found");
+            }
+        }
+        if changed {
+            self.controller.save(
+                self.state,
+                self.call,
+                self.config,
+                &self.model,
+                self.ctx,
+                true,
+            )?;
+        }
+        Ok(result)
+    }
+}
+
+pub fn failed() -> Value {
     json!({ "result": "failed" })
 }
 
@@ -211,6 +281,32 @@ impl ModelController {
             config.save(&call.revision(None))?;
         }
         Ok(json!({ "result": "saved" }))
+    }
+
+    /// Runs a controller's own `action` over the model, loaded from the locked config, off
+    /// the request workers, answering as the base's actions answer.
+    pub async fn edit(
+        self,
+        call: Call,
+        action: impl FnOnce(&mut Edit) -> Outcome + Send + 'static,
+    ) -> Reply {
+        Self::run(call, move |state, call| {
+            let mut config = Self::locked(state)?;
+            let doc = config.document.clone();
+            with_context(state, &doc, &call.catalog, |ctx| {
+                let model = self.load(state, ctx)?;
+                let mut edit = Edit {
+                    model,
+                    ctx,
+                    call,
+                    controller: self,
+                    state,
+                    config: &mut config,
+                };
+                action(&mut edit)
+            })
+        })
+        .await
     }
 
     /// `getAction()`: the model's nodes under its name, for a GET.
@@ -436,34 +532,11 @@ impl ModelController {
     /// `delBase()`: each of the comma-separated items removed, `deleted` or `not found` for
     /// the last one, and saved when any went.
     pub async fn del_base(self, call: Call, path: &'static str, uuids: String) -> Reply {
-        Self::run(call, move |state, call| {
-            if call.method != Method::POST {
-                return Ok(failed());
-            }
-            let mut config = Self::locked(state)?;
-            let doc = config.document.clone();
-            with_context(state, &doc, &call.catalog, |ctx| {
-                let mut model = self.load(state, ctx)?;
-                let Some(array) = model.get_node_by_reference_mut(path) else {
-                    return Ok(failed());
-                };
-                let mut result = failed();
-                let mut changed = false;
-                for uuid in uuids.split(',').filter(|_| !uuids.is_empty()) {
-                    if array.del(uuid) {
-                        changed = true;
-                        result["result"] = json!("deleted");
-                    } else {
-                        result["result"] = json!("not found");
-                    }
-                }
-                if changed {
-                    self.save(state, call, &mut config, &model, ctx, true)?;
-                }
-                Ok(result)
-            })
-        })
-        .await
+        if call.method != Method::POST {
+            return Reply::Json(StatusCode::OK, failed());
+        }
+        self.edit(call, move |edit| edit.del_base(path, &uuids))
+            .await
     }
 
     /// `toggleBase()`: each item's `enabled` set to `enabled`, or flipped without one (only

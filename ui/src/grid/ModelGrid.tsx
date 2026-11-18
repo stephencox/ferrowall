@@ -59,6 +59,8 @@ interface Props {
   /** The edit dialog's title. */
   title: string;
   apply?: string;
+  /** An item to open for editing straight away, as a page's `openDialog(uuid)` does. */
+  open?: string;
 }
 
 type Editing =
@@ -66,7 +68,14 @@ type Editing =
   | { kind: "edit"; uuid: string }
   | { kind: "copy"; uuid: string };
 
-export function ModelGrid({ grid, dialog, endpoints, title, apply }: Props) {
+export function ModelGrid({
+  grid,
+  dialog,
+  endpoints,
+  title,
+  apply,
+  open,
+}: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
   const [current, setCurrent] = useState(1);
@@ -76,7 +85,9 @@ export function ModelGrid({ grid, dialog, endpoints, title, apply }: Props) {
   const [phrase, setPhrase] = useState("");
   const [reloads, setReloads] = useState(0);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [editing, setEditing] = useState<Editing>();
+  const [editing, setEditing] = useState<Editing | undefined>(
+    open ? { kind: "edit", uuid: open } : undefined,
+  );
   const [removing, setRemoving] = useState<string[]>();
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
@@ -263,7 +274,7 @@ export function ModelGrid({ grid, dialog, endpoints, title, apply }: Props) {
             {result && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={columns.length + 2}>
-                  {t("No results found!")}
+                  {t("No results found")}
                 </TableCell>
               </TableRow>
             )}

@@ -137,7 +137,7 @@ describe("the grid", () => {
   test("an empty search says so", async () => {
     serve({ [endpoints.search]: () => recorded("cron_search_empty") });
     show();
-    expect(await screen.findByText("No results found!")).toBeVisible();
+    expect(await screen.findByText("No results found")).toBeVisible();
   });
 
   test("the edit dialog shows the recorded job", async () => {

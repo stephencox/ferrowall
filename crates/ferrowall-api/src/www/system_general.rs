@@ -3,7 +3,7 @@
 //! its writes to `$config`, then its backend steps: stale DNS host routes removed, the time
 //! zone and host name applied, the resolver, DNS and DHCP reloaded, and the filter.
 
-use ferrowall_model::{sprintf, Backend, Element, Error};
+use ferrowall_model::{sprintf, Element, Error};
 use serde_json::{json, Map, Value};
 
 use super::legacy::{isset, section, set, set_list, unset, values, Page, Saved, Step, Visit};
@@ -17,6 +17,11 @@ pub const PAGE: Page = Page {
     name: "system_general.php",
     get,
     post,
+    prefetch: &[
+        "interface gateways list '-l'",
+        "system list timezones",
+        "interface list ifconfig",
+    ],
 };
 
 /// A gateway as the page lists it (`gatewaysIndexedByName()`): its family and address.
@@ -30,11 +35,7 @@ struct Gateway {
 /// `interface gateways list -l`: each gateway as "name - address", or "name - family" when
 /// it has no address; the interface is the configured gateway's.
 fn gateways(visit: &Visit) -> Vec<Gateway> {
-    let answer = visit
-        .state
-        .configd
-        .configd_run(&configdp("interface gateways list", &["-l"]))
-        .unwrap_or_default();
+    let answer = visit.configd(&configdp("interface gateways list", &["-l"]));
     let listed: Map<String, Value> = match serde_json::from_str(&answer) {
         Ok(Value::Object(map)) => map,
         _ => Map::new(),
@@ -120,7 +121,7 @@ fn interfaces(visit: &Visit) -> Vec<Value> {
 }
 
 fn configd_map(visit: &Visit, action: &str) -> Map<String, Value> {
-    match serde_json::from_str(&visit.state.configd.configd_run(action).unwrap_or_default()) {
+    match serde_json::from_str(&visit.configd(action)) {
         Ok(Value::Object(map)) => map,
         _ => Map::new(),
     }

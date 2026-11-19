@@ -67,10 +67,21 @@ async fn the_syslog_controllers_answer_like_php_in_sequence() {
     let lab = lab();
     // The statistics are live counters; they have a test of their own.
     let checked = replay(&lab, |name| {
-        name.starts_with("syslog_") && name != "syslog_stats"
+        name.starts_with("syslog_")
+            && name != "syslog_stats"
+            && !name.starts_with("syslog_validation_")
     })
     .await;
     assert_eq!(checked, 13);
+}
+
+#[tokio::test]
+async fn a_destination_is_validated_as_the_syslog_model_validates_it() {
+    // Syslog::performValidation(): the transport's family against an address, and a
+    // certificate for TLS, on each changed field as the stock GUI answered.
+    let lab = lab();
+    let checked = replay(&lab, |name| name.starts_with("syslog_validation_")).await;
+    assert_eq!(checked, 3);
 }
 
 #[tokio::test]

@@ -206,13 +206,85 @@ async fn a_legacy_save_waits_for_the_config_lock() {
     tokio::time::sleep(Duration::from_millis(500)).await;
     assert!(!saving.is_finished(), "saved while the config was locked");
     assert!(!config(&lab).contains("<hostname>fw2</hostname>"));
-    held.unlock().unwrap();
+    // What the save validates against was asked of configd before the lock was taken, so
+    // a slow configd holds up no other writer.
+    let sent = lab.configd.sent();
+    for event in [
+        "system list timezones",
+        "interface gateways list '-l'",
+        "interface list ifconfig",
+    ] {
+        assert!(
+            sent.contains(&event.to_string()),
+            "{event} not asked first: {sent:?}"
+        );
+    }
+    // The other writer saves a change of its own; the page's save keeps it.
+    held.document.root.append_element("holder").set_text("kept");
+    held.save(&ferrowall_model::Revision::default()).unwrap();
     let answer = tokio::time::timeout(Duration::from_secs(10), saving)
         .await
         .unwrap()
         .unwrap();
     assert_eq!(answer.status, 200);
+    let saved = config(&lab);
+    assert!(saved.contains("<hostname>fw2</hostname>"));
+    assert!(saved.contains("<holder>kept</holder>"));
+}
+
+#[tokio::test]
+async fn a_save_fails_when_configd_cannot_answer() {
+    // configd's error for what the save validates against: the request fails, logged,
+    // rather than validating against an empty list.
+    let case = testdata("general_hostname.json");
+    let lab = lab(&case);
+    lab.configd
+        .answer("system list timezones", "Execute error\n");
+    let before = config(&lab);
+    let (status, answer) = post(
+        &lab,
+        PAGE,
+        "root",
+        ROOT_PASSWORD,
+        &form(&case["posted"]),
+        true,
+    )
+    .await;
+    assert_eq!(status, 500);
+    assert_eq!(
+        answer,
+        json!({"status": 500, "message": "Unexpected error, check log for details"})
+    );
+    assert_eq!(config(&lab), before);
+    assert!(pluginctl_log(&lab).is_empty());
+}
+
+#[tokio::test]
+async fn a_failed_configd_step_is_reported_after_the_save() {
+    // A configd step answering Execute error: the save stays, the step is named, the
+    // later steps run.
+    let case = testdata("general_hostname.json");
+    let lab = lab(&case);
+    lab.configd
+        .answer("ferrowall configure 'timezone'", "Execute error\n");
+    let (_, answer) = post(
+        &lab,
+        PAGE,
+        "root",
+        ROOT_PASSWORD,
+        &form(&case["posted"]),
+        true,
+    )
+    .await;
+    assert_eq!(answer["result"], "saved");
+    assert_eq!(
+        answer["failed_steps"],
+        json!(["ferrowall configure timezone"])
+    );
     assert!(config(&lab).contains("<hostname>fw2</hostname>"));
+    let sent = lab.configd.sent();
+    assert!(sent.contains(&"ferrowall configure 'hostname'".to_string()));
+    assert_eq!(sent.last().unwrap(), "filter reload");
 }
 
 #[tokio::test]

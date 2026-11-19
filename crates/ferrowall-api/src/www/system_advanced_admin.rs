@@ -4,7 +4,7 @@
 //! steps: the filter, the login settings, the resolver, DNS and DHCP, SSH restarted
 //! detached, and the web GUI restarted detached when PHP's comparison says it changed.
 
-use ferrowall_model::{sprintf, Backend, Document, Element, Error};
+use ferrowall_model::{sprintf, Document, Element, Error};
 use serde_json::{json, Map, Value};
 
 use super::legacy::{isset, section, set, unset, Page, Saved, Step, Visit};
@@ -14,6 +14,7 @@ pub const PAGE: Page = Page {
     name: "system_advanced_admin.php",
     get,
     post,
+    prefetch: &["system ssl ciphers"],
 };
 
 /// The SSH rekey limits the page offers, by value.
@@ -50,8 +51,7 @@ fn split(value: Option<String>, separator: char) -> Vec<String> {
 }
 
 fn configd_json(visit: &Visit, action: &str) -> Value {
-    serde_json::from_str(&visit.state.configd.configd_run(action).unwrap_or_default())
-        .unwrap_or(Value::Null)
+    serde_json::from_str(&visit.configd(action)).unwrap_or(Value::Null)
 }
 
 /// `listServers('WebGui')`: the local database and every configured server with a type
@@ -268,8 +268,9 @@ fn positive_number(text: &str) -> bool {
 
 /// `cert_get_purpose($crt)['server']`: whether the certificate is for TLS servers.
 fn for_servers(crt: &str) -> bool {
-    use base64::Engine;
-    let Ok(pem) = base64::engine::general_purpose::STANDARD.decode(crt.trim()) else {
+    // base64_decode() as PHP reads it: whitespace and line breaks in the stored value
+    // are skipped.
+    let Some(pem) = crate::php::base64_decode(crt) else {
         return false;
     };
     let Ok((_, pem)) = x509_parser::pem::parse_x509_pem(&pem) else {

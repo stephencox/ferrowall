@@ -129,9 +129,11 @@ fn own_validation(
     class: &str,
     model: &Model,
     ctx: &Context,
+    full: bool,
 ) -> Vec<ferrowall_model::validation::Message> {
     match class {
         r"OPNsense\Core\Firmware" => crate::core::firmware::validation(state, model, ctx),
+        r"OPNsense\Syslog\Syslog" => crate::syslog::settings::validation(model, ctx, full),
         _ => Vec::new(),
     }
 }
@@ -245,7 +247,7 @@ impl ModelController {
         let messages = model
             .perform_validation(ctx, full)
             .into_iter()
-            .chain(own_validation(state, self.class, model, ctx));
+            .chain(own_validation(state, self.class, model, ctx, full));
         for message in messages {
             let field = match node {
                 Some(node) if !message.field.contains(node) => continue,

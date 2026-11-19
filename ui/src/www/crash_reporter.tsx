@@ -32,6 +32,11 @@ interface Data {
   failed_steps?: string[];
 }
 
+interface Refused {
+  result: "failed";
+  input_errors: string[];
+}
+
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 export function CrashReporter() {
@@ -41,6 +46,7 @@ export function CrashReporter() {
   const [desc, setDesc] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
+  const [refused, setRefused] = useState<string[]>();
   const shown = (found: Data) => {
     setData(found);
     setEmail(text(found.pconfig.Email));
@@ -63,8 +69,12 @@ export function CrashReporter() {
     // The fields the form has: the description only with the report form.
     const body: Record<string, string> = { Submit: choice, Email: email };
     if (data.has_crashed && data.is_prod) body.Desc = desc;
+    setRefused(undefined);
     try {
-      shown(await call<Data>("POST", PAGE, body));
+      const answer = await call<Data | Refused>("POST", PAGE, body);
+      // A refused save (a read-only user) leaves the page as it was.
+      if ("result" in answer) setRefused(answer.input_errors);
+      else shown(answer);
     } catch (error: unknown) {
       setFailure(describe(error));
     } finally {
@@ -93,6 +103,15 @@ export function CrashReporter() {
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={2}>
         {failure && <Alert severity="error">{failure}</Alert>}
+        {refused && (
+          <Alert severity="error" role="alert">
+            <ul>
+              {refused.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          </Alert>
+        )}
         {(data.failed_steps ?? []).length > 0 && (
           <Alert severity="warning">
             {(data.failed_steps ?? []).join(", ")}

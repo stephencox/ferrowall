@@ -4,6 +4,8 @@
 //! config locked, a revision, saved), then the page's backend steps in order, each through an
 //! OPNsense entry point, every failure collected and reported after the save.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::path::Path;
 use std::process::Command;
 
@@ -23,6 +25,33 @@ pub struct Visit<'a> {
     pub host: &'a str,
     /// The request's `User-Agent` header (`$_SERVER['HTTP_USER_AGENT']`).
     pub user_agent: Option<&'a str>,
+    /// configd's answers to the page's `prefetch`, asked before the config was locked.
+    prefetched: HashMap<String, String>,
+    /// The first configd failure: the request's error, so nothing is decided on an answer
+    /// that never came.
+    failure: RefCell<Option<Error>>,
+}
+
+impl Visit<'_> {
+    /// configd's answer to `event`: the one fetched before the lock, or asked now. On a
+    /// failure the answer is empty and the request fails once the page returns.
+    pub fn configd(&self, event: &str) -> String {
+        use ferrowall_model::Backend;
+        if let Some(found) = self.prefetched.get(event) {
+            return found.clone();
+        }
+        match self.state.configd.configd_run(event) {
+            Ok(answer) => answer,
+            Err(err) => {
+                self.failure.borrow_mut().get_or_insert(err);
+                String::new()
+            }
+        }
+    }
+
+    fn failed(&self) -> Option<Error> {
+        self.failure.borrow_mut().take()
+    }
 }
 
 /// What a POST comes to.
@@ -103,6 +132,9 @@ pub struct Page {
     pub name: &'static str,
     pub get: fn(&Visit) -> Result<Value, Error>,
     pub post: fn(&mut Visit, &Value) -> Saved,
+    /// The configd actions a save validates against, asked before the config is locked so
+    /// a slow configd holds up no other writer.
+    pub prefetch: &'static [&'static str],
 }
 
 /// Every legacy page ferrowall answers.
@@ -140,8 +172,14 @@ pub fn get(
         catalog,
         host: client.host,
         user_agent: client.user_agent,
+        prefetched: HashMap::new(),
+        failure: RefCell::new(None),
     };
-    (page.get)(&visit)
+    let answer = (page.get)(&visit);
+    match visit.failed() {
+        Some(err) => Err(err),
+        None => answer,
+    }
 }
 
 /// The page's POST: validated against the locked config, written, then its steps run.
@@ -154,6 +192,11 @@ pub fn post(
     revision: &ferrowall_model::Revision,
     client: Client,
 ) -> Result<Value, Error> {
+    let mut prefetched = HashMap::new();
+    for event in page.prefetch {
+        use ferrowall_model::Backend;
+        prefetched.insert((*event).to_string(), state.configd.configd_run(event)?);
+    }
     let mut config = Config::open(&state.config_path)?;
     config.lock()?;
     let mut doc = config.document.clone();
@@ -163,8 +206,31 @@ pub fn post(
         catalog,
         host: client.host,
         user_agent: client.user_agent,
+        prefetched,
+        failure: RefCell::new(None),
     };
-    match (page.post)(&mut visit, posted) {
+    let saved = (page.post)(&mut visit, posted);
+    if let Some(err) = visit.failed() {
+        config.unlock()?;
+        return Err(err);
+    }
+    let writes = matches!(
+        saved,
+        Saved::Done { .. } | Saved::Page { write: Some(_), .. }
+    );
+    // write_config() refuses a user with `user-config-readonly`; the save is refused here
+    // outright, nothing written or run.
+    if writes
+        && user != "root"
+        && state
+            .acl()
+            .has_privilege(&config.document, user, "user-config-readonly")
+    {
+        config.unlock()?;
+        let refused = format!("User {user} denied for write access (user-config-readonly set)");
+        return Ok(json!({"result": "failed", "input_errors": [refused]}));
+    }
+    match saved {
         Saved::Invalid(errors) => {
             config.unlock()?;
             Ok(json!({"result": "failed", "input_errors": errors}))

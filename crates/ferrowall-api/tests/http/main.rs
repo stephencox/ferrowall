@@ -11,6 +11,7 @@ mod hasync;
 mod lab;
 mod language;
 mod legacy;
+mod legacy_readonly;
 mod log;
 mod login;
 mod routing;

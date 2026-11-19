@@ -20,6 +20,7 @@ pub const PAGE: Page = Page {
     name: "crash_reporter.php",
     get,
     post,
+    prefetch: &["ferrowall crash 'info'"],
 };
 
 /// The crash directory's entries the page never counts.
@@ -87,12 +88,7 @@ fn has_crash_report(visit: &Visit) -> bool {
 
 /// What `ferrowall crash info` answers: the program output the header carries.
 fn info(visit: &Visit) -> Value {
-    use ferrowall_model::Backend;
-    let answer = visit
-        .state
-        .configd
-        .configd_run(&crate::backend::configdp("ferrowall crash", &["info"]))
-        .unwrap_or_default();
+    let answer = visit.configd(&crate::backend::configdp("ferrowall crash", &["info"]));
     serde_json::from_str(answer.trim()).unwrap_or(Value::Null)
 }
 

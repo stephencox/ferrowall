@@ -836,5 +836,26 @@
   "method": "GET",
   "path": "/api/core/firmware/check",
   "client": "root"
+ },
+ {
+  "name": "syslog_validation_tls_no_cert",
+  "method": "POST",
+  "path": "/api/syslog/settings/add_destination",
+  "client": "root",
+  "body": "{\"destination\": {\"enabled\": \"1\", \"program\": \"\", \"level\": \"\", \"facility\": \"\", \"port\": \"514\", \"description\": \"x\", \"transport\": \"tls4\", \"hostname\": \"logs.example.org\", \"certificate\": \"\"}}"
+ },
+ {
+  "name": "syslog_validation_family",
+  "method": "POST",
+  "path": "/api/syslog/settings/add_destination",
+  "client": "root",
+  "body": "{\"destination\": {\"enabled\": \"1\", \"program\": \"\", \"level\": \"\", \"facility\": \"\", \"port\": \"514\", \"description\": \"x\", \"transport\": \"udp4\", \"hostname\": \"2001:db8::1\", \"certificate\": \"\"}}"
+ },
+ {
+  "name": "syslog_validation_family_tls6",
+  "method": "POST",
+  "path": "/api/syslog/settings/add_destination",
+  "client": "root",
+  "body": "{\"destination\": {\"enabled\": \"1\", \"program\": \"\", \"level\": \"\", \"facility\": \"\", \"port\": \"514\", \"description\": \"x\", \"transport\": \"tls6\", \"hostname\": \"192.0.2.1\", \"certificate\": \"\"}}"
  }
 ]

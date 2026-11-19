@@ -125,3 +125,23 @@ test("a development deployment shows the reports without the form", async () => 
   ).toBeVisible();
   expect(screen.getByText("panic: boom")).toBeVisible();
 });
+
+test("a refused submit shows why", async () => {
+  serve(crashed, {
+    result: "failed",
+    input_errors: [
+      "User readonly denied for write access (user-config-readonly set)",
+    ],
+  });
+  render(<CrashReporter />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Submit this report" }),
+  );
+  expect(
+    await screen.findByText(
+      "User readonly denied for write access (user-config-readonly set)",
+    ),
+  ).toBeVisible();
+  // The report stays as it was.
+  expect(screen.getByText("panic: boom")).toBeVisible();
+});

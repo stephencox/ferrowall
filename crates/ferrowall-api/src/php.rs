@@ -184,3 +184,45 @@ pub fn loose_eq(a: &str, b: &str) -> bool {
         _ => a == b,
     }
 }
+
+/// `base64_decode($text)` (not strict): characters outside the alphabet are skipped,
+/// padding is optional; `None` where PHP gives `false` (one character left over).
+pub fn base64_decode(text: &str) -> Option<Vec<u8>> {
+    use base64::engine::{general_purpose::GeneralPurpose, DecodePaddingMode};
+    use base64::Engine;
+    let kept: String = text
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '+' || *c == '/')
+        .collect();
+    if kept.len() % 4 == 1 {
+        return None;
+    }
+    let engine = GeneralPurpose::new(
+        &base64::alphabet::STANDARD,
+        base64::engine::GeneralPurposeConfig::new()
+            .with_decode_padding_mode(DecodePaddingMode::RequireNone)
+            .with_decode_allow_trailing_bits(true),
+    );
+    engine.decode(kept).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::base64_decode;
+
+    #[test]
+    fn base64_decode_skips_what_is_not_base64_as_php_does() {
+        // Stored certificates are wrapped and may carry spaces.
+        assert_eq!(
+            base64_decode("aGVs\nbG8g\r\n d29y bGQ="),
+            Some(b"hello world".to_vec())
+        );
+        assert_eq!(base64_decode("aGVsbG8"), Some(b"hello".to_vec()));
+        assert_eq!(
+            base64_decode("aGVsbG8g!d29ybGQ"),
+            Some(b"hello world".to_vec())
+        );
+        // One character left over is not a byte: PHP's false.
+        assert_eq!(base64_decode("aGVsb"), None);
+    }
+}

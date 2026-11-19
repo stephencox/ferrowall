@@ -17,6 +17,7 @@ pub const PAGE: Page = Page {
     name: "system_advanced_misc.php",
     get,
     post,
+    prefetch: &[],
 };
 
 /// `crypto_modules()`'s candidates, in its order.

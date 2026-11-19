@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["src/test/setup.ts"],
+    // Several page tests wait out the grids' search delay; on a busy host 5 s is too tight.
+    testTimeout: 20000,
   },
 });

@@ -21,17 +21,13 @@ const KEYS: [&str; 9] = [
     "origin",
 ];
 
-/// `opnsense-version -nv`: the core's name and version, read from its version file as the
-/// script reads them (reading runs nothing, so no configd action is needed).
+/// `opnsense-version -nv`: the product's id and version from the core's version file, as
+/// the script reads them (reading runs nothing, so no configd action is needed).
 fn version(state: &crate::AppState) -> [String; 2] {
-    let core: Value = std::fs::read_to_string(&state.version_file)
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or(Value::Null);
+    let core = super::core_version(state);
     let text = |key: &str| core.get(key).map(php::string).unwrap_or_default();
-    let line = format!("{} {}", text("CORE_NAME"), text("CORE_VERSION"));
-    let line = line.trim();
-    let mut parts = line.split(' ');
+    let line = format!("{} {}", text("product_id"), text("product_version"));
+    let mut parts = line.trim().split(' ');
     let mut next = || {
         parts
             .next()

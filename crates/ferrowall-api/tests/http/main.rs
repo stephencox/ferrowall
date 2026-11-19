@@ -3,6 +3,7 @@
 
 mod api_auth;
 mod controller;
+mod crash_reporter;
 mod cron;
 mod diagnostics;
 mod firmware;

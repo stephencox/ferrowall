@@ -61,6 +61,12 @@ pub struct AppState {
     pub kernel_dir: PathBuf,
     /// The core's version file, which `opnsense-version` reads.
     pub version_file: PathBuf,
+    /// `php_uname('v')`: the kernel's version string.
+    pub uname_version: String,
+    /// The crash reporter's files: `/var/crash`, PHP's error log, and the boot messages.
+    pub crash_dir: PathBuf,
+    pub php_errors_log: PathBuf,
+    pub dmesg_boot: PathBuf,
     /// `/usr/local/opnsense/www/themes`, the GUI themes General settings offers.
     pub themes_dir: PathBuf,
     /// `php_uname('s')` and `php_uname('r')`: the system's name and release.
@@ -101,6 +107,13 @@ impl AppState {
             themes_dir: PathBuf::from("/usr/local/opnsense/www/themes"),
             kernel_dir: PathBuf::from("/boot/kernel"),
             version_file: PathBuf::from("/usr/local/opnsense/version/core"),
+            uname_version: rustix::system::uname()
+                .version()
+                .to_string_lossy()
+                .into_owned(),
+            crash_dir: PathBuf::from("/var/crash"),
+            php_errors_log: PathBuf::from("/var/lib/php/tmp/PHP_errors.log"),
+            dmesg_boot: PathBuf::from("/var/run/dmesg.boot"),
             uname: {
                 let uname = rustix::system::uname();
                 (
@@ -402,6 +415,7 @@ impl Router {
         );
         let csrf = incoming.header("x-csrftoken").map(String::from);
         let host = incoming.header("host").unwrap_or("").to_string();
+        let user_agent = incoming.header("user-agent").map(String::from);
         tokio::task::spawn_blocking(move || {
             let request = www::legacy::Request {
                 method: &method,
@@ -410,6 +424,7 @@ impl Router {
                 remote,
                 csrf_header: csrf.as_deref(),
                 host: &host,
+                user_agent: user_agent.as_deref(),
                 body: &body,
             };
             www::legacy::answer(&state, &doc, session.as_mut(), &request)

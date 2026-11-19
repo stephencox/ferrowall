@@ -70,6 +70,15 @@ fn param(call: &Call, n: usize) -> String {
     call.route.params.get(n).cloned().unwrap_or_default()
 }
 
+/// The core's version file (`/usr/local/opnsense/version/core`), as `product` and
+/// `opnsense-version` read it.
+pub(crate) fn core_version(state: &AppState) -> Value {
+    std::fs::read_to_string(&state.version_file)
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or(Value::Null)
+}
+
 /// `formatBytes()`: a size in bytes in the largest binary unit it reaches, one decimal.
 fn format_bytes(bytes: f64) -> String {
     let units = [(5, "PiB"), (4, "TiB"), (3, "GiB"), (2, "MiB"), (1, "KiB")];

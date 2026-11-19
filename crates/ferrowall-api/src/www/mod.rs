@@ -2,6 +2,7 @@
 //! check every legacy page makes.
 
 pub mod authgui;
+pub mod crash_reporter;
 pub mod csrf;
 pub mod legacy;
 pub mod legacy_util;

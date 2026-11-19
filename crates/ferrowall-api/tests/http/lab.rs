@@ -256,14 +256,15 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         std::fs::write(kernel.join(format!("{module}.ko")), "").unwrap();
     }
     state.kernel_dir = kernel;
-    // The core's version file, with the throwaway VM's name and version.
-    let version = dir.path().join("version-core");
-    std::fs::write(
-        &version,
-        r#"{"CORE_NAME": "opnsense", "CORE_VERSION": "26.7", "CORE_ABI": "26.7"}"#,
-    )
-    .unwrap();
+    // The core's version file, the throwaway VM's.
+    let version =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/firmware/version-core.json");
     state.version_file = version;
+    // The crash reporter's files, none there to begin with, and the VM's kernel version.
+    state.crash_dir = dir.path().join("crash");
+    state.php_errors_log = dir.path().join("PHP_errors.log");
+    state.dmesg_boot = dir.path().join("dmesg.boot");
+    state.uname_version = "FreeBSD 15.1-RELEASE-p1 stable/26.7-n283674-12334a596709 SMP".into();
     let themes = dir.path().join("themes");
     std::fs::create_dir_all(themes.join("opnsense")).unwrap();
     state.themes_dir = themes;

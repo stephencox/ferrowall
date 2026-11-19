@@ -21,6 +21,8 @@ pub struct Visit<'a> {
     pub catalog: &'a Catalog,
     /// The request's `Host` header (`$_SERVER['HTTP_HOST']`).
     pub host: &'a str,
+    /// The request's `User-Agent` header (`$_SERVER['HTTP_USER_AGENT']`).
+    pub user_agent: Option<&'a str>,
 }
 
 /// What a POST comes to.
@@ -36,6 +38,13 @@ pub enum Saved {
     },
     /// Refused, with the page's input errors in its order; nothing is written or run.
     Invalid(Vec<String>),
+    /// A page that answers its own way: the config written only when it calls
+    /// `write_config($description)`, then its steps run, the failed ones added to `answer`.
+    Page {
+        answer: Value,
+        write: Option<&'static str>,
+        steps: Vec<Step>,
+    },
 }
 
 /// One backend step of a save, by the name a failure is reported under.
@@ -102,6 +111,7 @@ pub fn pages() -> &'static [Page] {
         super::system_general::PAGE,
         super::system_advanced_admin::PAGE,
         super::system_advanced_misc::PAGE,
+        super::crash_reporter::PAGE,
     ]
 }
 
@@ -109,14 +119,27 @@ pub fn page(name: &str) -> Option<&'static Page> {
     pages().iter().find(|page| page.name == name)
 }
 
+/// Who asked: the request's `Host` and `User-Agent`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Client<'a> {
+    pub host: &'a str,
+    pub user_agent: Option<&'a str>,
+}
+
 /// The page's GET, read from the current config.
-pub fn get(state: &AppState, page: &Page, catalog: &Catalog) -> Result<Value, Error> {
+pub fn get(
+    state: &AppState,
+    page: &Page,
+    catalog: &Catalog,
+    client: Client,
+) -> Result<Value, Error> {
     let mut doc = Config::open(&state.config_path)?.document;
     let visit = Visit {
         state,
         doc: &mut doc,
         catalog,
-        host: "",
+        host: client.host,
+        user_agent: client.user_agent,
     };
     (page.get)(&visit)
 }
@@ -129,7 +152,7 @@ pub fn post(
     catalog: &Catalog,
     posted: &Value,
     revision: &ferrowall_model::Revision,
-    host: &str,
+    client: Client,
 ) -> Result<Value, Error> {
     let mut config = Config::open(&state.config_path)?;
     config.lock()?;
@@ -138,12 +161,35 @@ pub fn post(
         state,
         doc: &mut doc,
         catalog,
-        host,
+        host: client.host,
+        user_agent: client.user_agent,
     };
     match (page.post)(&mut visit, posted) {
         Saved::Invalid(errors) => {
             config.unlock()?;
             Ok(json!({"result": "failed", "input_errors": errors}))
+        }
+        Saved::Page {
+            mut answer,
+            write,
+            steps,
+        } => {
+            if let Some(description) = write {
+                regroup(&mut doc.root);
+                config.document = doc;
+                let mut revision = revision.clone();
+                revision.description = Some(description.to_string());
+                config.save(&revision)?;
+            } else {
+                config.unlock()?;
+            }
+            let failed: Vec<String> = steps
+                .iter()
+                .filter(|step| !run(state, step))
+                .map(|step| step.name.clone())
+                .collect();
+            answer["failed_steps"] = json!(failed);
+            Ok(answer)
         }
         Saved::Done {
             message,
@@ -276,6 +322,7 @@ pub(crate) struct Request<'a> {
     pub remote: std::net::IpAddr,
     pub csrf_header: Option<&'a str>,
     pub host: &'a str,
+    pub user_agent: Option<&'a str>,
     pub body: &'a [u8],
 }
 
@@ -316,8 +363,12 @@ pub(crate) fn answer(
         return refuse(StatusCode::FORBIDDEN, "Forbidden");
     }
     let catalog = state.catalog(&language(doc, Some(&user)));
+    let client = Client {
+        host: request.host,
+        user_agent: request.user_agent,
+    };
     let answered = if *request.method == hyper::Method::GET {
-        get(state, page, &catalog)
+        get(state, page, &catalog, client)
     } else if *request.method == hyper::Method::POST {
         if !crate::mvc::security::check_form_token(session, None, request.csrf_header) {
             return refuse(StatusCode::FORBIDDEN, "CSRF check failed");
@@ -332,15 +383,7 @@ pub(crate) fn answer(
             description: None,
             api_token: None,
         };
-        post(
-            state,
-            page,
-            &user,
-            &catalog,
-            &posted,
-            &revision,
-            request.host,
-        )
+        post(state, page, &user, &catalog, &posted, &revision, client)
     } else {
         return refuse(StatusCode::METHOD_NOT_ALLOWED, "Method not allowed");
     };

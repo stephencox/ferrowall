@@ -134,18 +134,6 @@ fn recorded() -> Vec<Value> {
 /// these fails the same way.
 const UNPORTED: &[(&str, &str)] = &[
     (
-        r"OPNsense\Auth\Group",
-        r"class OPNsense\Auth\FieldTypes\GidField missing",
-    ),
-    (
-        r"OPNsense\Auth\Priv",
-        r"class OPNsense\Auth\FieldTypes\UidField missing",
-    ),
-    (
-        r"OPNsense\Auth\User",
-        r"class OPNsense\Auth\FieldTypes\UidField missing",
-    ),
-    (
         r"OPNsense\Diagnostics\PacketCapture",
         r"class OPNsense\Diagnostics\FieldTypes\InterfaceField missing",
     ),
@@ -555,4 +543,37 @@ fn failed_validation_on_save_is_logged_like_php() {
         "nothing is logged with validation disabled"
     );
     ferrowall_model::syslog::send_this_thread_to(None);
+}
+
+/// The first item of `array` added to `class` loaded from `config`, by the field `field`.
+fn added(class: &str, config: &str, array: &str, field: &str) -> String {
+    let definition = ModelDefinition::load(&testdata("models"), class).unwrap();
+    let document = Document::parse(config).unwrap();
+    with_context(&document, |ctx| {
+        let mut model = Model::load(&definition, ctx).unwrap();
+        let item = model
+            .get_node_by_reference_mut(array)
+            .unwrap()
+            .add(None)
+            .unwrap();
+        item.child(field).unwrap().value().to_string()
+    })
+}
+
+#[test]
+fn a_new_uid_and_gid_are_the_next_free_from_2000() {
+    let users = "<opnsense><system>\
+        <user uuid='a3f0b2c1-0000-4000-8000-000000000001'><uid>0</uid><name>root</name></user>\
+        <user uuid='a3f0b2c1-0000-4000-8000-000000000002'><uid>2000</uid><name>a</name></user>\
+        <user uuid='a3f0b2c1-0000-4000-8000-000000000003'><uid>2002</uid><name>b</name></user>\
+        </system></opnsense>";
+    assert_eq!(added(r"OPNsense\Auth\User", users, "user", "uid"), "2001");
+    let groups = "<opnsense><system>\
+        <group uuid='b3f0b2c1-0000-4000-8000-000000000001'><gid>1999</gid><name>admins</name></group>\
+        <group uuid='b3f0b2c1-0000-4000-8000-000000000002'><gid>2000</gid><name>x</name></group>\
+        </system></opnsense>";
+    assert_eq!(
+        added(r"OPNsense\Auth\Group", groups, "group", "gid"),
+        "2001"
+    );
 }

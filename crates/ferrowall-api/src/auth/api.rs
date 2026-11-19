@@ -46,3 +46,39 @@ pub fn authenticate(doc: &Document, key: &str, secret: &str) -> Option<User> {
         .then_some(user)
     })
 }
+
+/// `ApiKeyField::add()` over a user's stored `value`: a new key and secret (each 60 random
+/// bytes in base64), and the value with `key|crypt(secret, '$6$')` appended.
+pub fn new_key(value: &str) -> (String, String, String) {
+    use base64::Engine;
+    let random = || {
+        let mut bytes = [0u8; 60];
+        getrandom::fill(&mut bytes).expect("the system's random source");
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    };
+    let (key, secret) = (random(), random());
+    let hashed = password::sha512_crypt(&secret, "$6$");
+    let line = ferrowall_model::fields::auth::api_keys::with(value, &key, &hashed);
+    (key, secret, line)
+}
+
+#[cfg(test)]
+mod new_key_tests {
+    use super::new_key;
+
+    #[test]
+    fn an_api_secret_is_stored_as_sha512_crypt_and_verifies() {
+        let (key, secret, line) = new_key("");
+        assert_eq!(key.len(), 80, "base64 of 60 bytes");
+        assert_eq!(secret.len(), 80);
+        let (stored_key, hashed) = line.split_once('|').unwrap();
+        assert_eq!(stored_key, key);
+        assert!(hashed.starts_with("$6$$"), "{hashed}");
+        assert!(crate::auth::password::verify(&secret, hashed));
+        assert!(!crate::auth::password::verify("wrong", hashed));
+        // A second key goes on its own line after the first.
+        let (_, _, two) = new_key(&line);
+        assert_eq!(two.lines().count(), 2);
+        assert!(two.starts_with(&line));
+    }
+}

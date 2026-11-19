@@ -46,6 +46,11 @@ pub fn hash(password: &str, compliance: bool) -> String {
     }
 }
 
+/// `crypt($text, $setting)` for a `$6$` setting (an API key secret's is the empty salt).
+pub fn sha512_crypt(text: &str, setting: &str) -> String {
+    sha_crypt(text, setting).expect("a well-formed SHA-512 crypt setting")
+}
+
 /// crypt()'s base64 alphabet.
 const ITOA64: &[u8] = b"./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 

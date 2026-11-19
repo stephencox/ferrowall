@@ -33,6 +33,11 @@ fn load_fields(
 pub trait ModelSource: Debug + Send + Sync {
     /// The stored model's `getNodeContent()`, or `None` when there is no such model.
     fn node_content(&self, class: &str, ctx: &Context) -> Result<Option<Value>, Error>;
+
+    /// The privileges `ACL::getPrivList()` lists, each id with its untranslated name.
+    fn privileges(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
 }
 
 /// The models installed under a models directory, normally
@@ -86,6 +91,13 @@ impl ModelSource for InstalledModels {
     fn node_content(&self, class: &str, ctx: &Context) -> Result<Option<Value>, Error> {
         self.load_content(class, &[], ctx)
     }
+
+    fn privileges(&self) -> Vec<(String, String)> {
+        crate::acl::entries(&self.dir)
+            .into_iter()
+            .map(|entry| (entry.id, entry.name))
+            .collect()
+    }
 }
 
 /// The installed models as a model being loaded for its content sees them: with the chain
@@ -99,6 +111,10 @@ struct Chain<'a> {
 impl ModelSource for Chain<'_> {
     fn node_content(&self, class: &str, ctx: &Context) -> Result<Option<Value>, Error> {
         self.models.load_content(class, &self.chain, ctx)
+    }
+
+    fn privileges(&self) -> Vec<(String, String)> {
+        self.models.privileges()
     }
 }
 
@@ -210,12 +226,20 @@ impl Model {
     /// list this model's own items are taken from its current content first, as
     /// `ModelRelationField::getValidators()` reloads them.
     pub fn perform_validation(&self, ctx: &Context, full: bool) -> Vec<Message> {
-        if !self.own_relations {
-            return self.root.perform_validation(ctx, full);
-        }
-        let mut current = self.root.clone();
-        current.relate_to_own_model(&self.root.get_node_content(ctx));
-        current.perform_validation(ctx, full)
+        let mut messages = if self.own_relations {
+            let mut current = self.root.clone();
+            current.relate_to_own_model(&self.root.get_node_content(ctx));
+            current.perform_validation(ctx, full)
+        } else {
+            self.root.perform_validation(ctx, full)
+        };
+        messages.extend(crate::model_rules::validation(
+            &self.class,
+            &self.root,
+            ctx,
+            full,
+        ));
+        messages
     }
 
     /// `validate()`: the messages by field, `source` in each reference replaced by `target`,
@@ -404,8 +428,11 @@ fn parse_xml(
         let mut field = field_object(definition, &reference, ctx)?;
         let stored = section.and_then(|section| section.child(tag));
         if !field.is_container() {
-            if let Some(stored) = stored {
-                field.set_value(&stored.text());
+            if stored.is_some() {
+                let all: Vec<&Element> = section
+                    .map(|section| section.children_named(tag).collect())
+                    .unwrap_or_default();
+                field.load_xml(&all);
             }
         } else if field.is_array() {
             load_array(definition, section, &mut field, missing_uuids, ctx)?;

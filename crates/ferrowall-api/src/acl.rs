@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 use std::net::IpAddr;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use ferrowall_model::{Document, Element};
 use regex::Regex;
@@ -45,21 +45,11 @@ impl Acl {
     /// entry needs a `name`; a later module's entry replaces an earlier one with the same id,
     /// where the earlier one stood. Only entries with patterns grant anything.
     pub fn load(app_dir: &Path) -> Acl {
-        let mut tags: Vec<(String, Option<Vec<String>>)> = Vec::new();
-        for vendor in sorted_dirs(&app_dir.join("models")) {
-            for module in sorted_dirs(&vendor) {
-                for (id, patterns) in module_entries(&module) {
-                    match tags.iter_mut().find(|(existing, _)| *existing == id) {
-                        Some(entry) => entry.1 = patterns,
-                        None => tags.push((id, patterns)),
-                    }
-                }
-            }
-        }
-        let pages: Vec<(String, Vec<String>)> = tags
-            .into_iter()
-            .filter_map(|(id, patterns)| Some((id, patterns?)))
-            .collect();
+        let pages: Vec<(String, Vec<String>)> =
+            ferrowall_model::acl::entries(&app_dir.join("models"))
+                .into_iter()
+                .filter_map(|entry| Some((entry.id, entry.patterns?)))
+                .collect();
         let compiled = pages
             .iter()
             .flat_map(|(_, patterns)| patterns.iter().map(String::as_str))
@@ -203,36 +193,6 @@ impl Acl {
 }
 
 /// The ACL entries of one module: `(id, patterns)`, patterns `None` when the entry has none.
-fn module_entries(module: &Path) -> Vec<(String, Option<Vec<String>>)> {
-    let Ok(text) = std::fs::read_to_string(module.join("ACL/ACL.xml")) else {
-        return Vec::new();
-    };
-    let Ok(document) = Document::parse_keeping_blanks(&text) else {
-        return Vec::new();
-    };
-    if document.root.name != "acl" {
-        return Vec::new();
-    }
-    document
-        .root
-        .elements()
-        .filter(|entry| entry.child("name").is_some())
-        .map(|entry| {
-            let patterns = entry
-                .child("patterns")
-                .filter(|patterns| patterns.child("pattern").is_some())
-                .map(|patterns| {
-                    patterns
-                        .elements()
-                        .filter(|pattern| pattern.name == "pattern")
-                        .map(|pattern| pattern.text().trim().to_string())
-                        .collect()
-                });
-            (entry.name.clone(), patterns)
-        })
-        .collect()
-}
-
 /// `loadUserGroupRights()`: users by name (a later one with the same name replaces the
 /// earlier), and groups by name in the order first seen. A user is in a group whose `member`
 /// lists their uid.
@@ -411,17 +371,4 @@ fn percent_decode(text: &str) -> String {
         }
     }
     String::from_utf8_lossy(&out).into_owned()
-}
-
-/// The directories in `dir`, sorted by name as `glob()` sorts them.
-fn sorted_dirs(dir: &Path) -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.is_dir())
-        .collect();
-    dirs.sort();
-    dirs
 }

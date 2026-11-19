@@ -9,6 +9,7 @@
 //! ported with their area. Until then a model that uses one fails to load, naming the class.
 #![forbid(unsafe_code)]
 
+pub mod acl;
 mod backend;
 mod config;
 mod constraints;
@@ -16,6 +17,7 @@ mod definition;
 pub mod fields;
 pub mod gettext;
 mod model;
+mod model_rules;
 mod php;
 pub mod syslog;
 pub mod validation;

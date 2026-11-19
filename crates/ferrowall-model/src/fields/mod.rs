@@ -4,6 +4,7 @@
 //! `<module>/`.
 
 mod array_field;
+pub mod auth;
 mod auth_group_field;
 mod authentication_server_field;
 mod auto_number_field;
@@ -166,6 +167,14 @@ pub trait FieldType: Debug + Send + Sync {
         state.store(value);
     }
 
+    /// `setValue()` given the stored XML: every element of this field's tag in its section
+    /// (PHP's `SimpleXMLElement` of them). The first one's text, unless the class reads more.
+    fn load(&self, state: &mut FieldState, stored: &[&crate::Element]) {
+        if let Some(first) = stored.first() {
+            self.set_value(state, &first.text());
+        }
+    }
+
     /// `__toString()`.
     fn display(&self, state: &FieldState) -> String {
         state.value.clone()
@@ -188,6 +197,17 @@ pub trait FieldType: Debug + Send + Sync {
 
     /// The validators this class adds after `BaseField::getValidators()`'s.
     fn validators(&self, _state: &FieldState, _ctx: &Context) -> Vec<Validator> {
+        Vec::new()
+    }
+
+    /// Validators that read the field's siblings (`getParentNode()`) when validation runs,
+    /// after the others.
+    fn parent_validators(
+        &self,
+        _state: &FieldState,
+        _ctx: &Context,
+        _parent: &Field,
+    ) -> Vec<Validator> {
         Vec::new()
     }
 
@@ -249,6 +269,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         unique_id_field::UniqueIdField, update_only_text_field::UpdateOnlyTextField,
         url_field::UrlField, virtual_ip_field::VirtualIPField,
     };
+    if let Some(kind) = self::auth::field_type(class) {
+        return Some(kind);
+    }
     if let Some(kind) = self::core::field_type(class) {
         return Some(kind);
     }

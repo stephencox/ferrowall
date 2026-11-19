@@ -193,6 +193,11 @@ impl Field {
         self.kind.set_value(&mut self.state, value);
     }
 
+    /// `setValue()` from the stored XML: every element of this field's tag.
+    pub fn load_xml(&mut self, stored: &[&crate::Element]) {
+        self.kind.load(&mut self.state, stored);
+    }
+
     /// `__toString()`.
     pub fn display(&self) -> String {
         self.kind.display(&self.state)
@@ -499,7 +504,11 @@ impl Field {
                 ));
             }
         }
-        for validator in self.validators(ctx) {
+        let mut validators = self.validators(ctx);
+        if let Some(parent) = parent {
+            validators.extend(self.kind.parent_validators(&self.state, ctx, parent));
+        }
+        for validator in validators {
             checks.push((&self.state.reference, Check::Value(validator, self.value())));
         }
     }

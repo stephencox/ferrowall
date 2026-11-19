@@ -59,6 +59,8 @@ pub struct AppState {
     pub pluginctl: PathBuf,
     /// `/boot/kernel`, where Miscellaneous settings looks for the modules it offers.
     pub kernel_dir: PathBuf,
+    /// The core's version file, which `opnsense-version` reads.
+    pub version_file: PathBuf,
     /// `/usr/local/opnsense/www/themes`, the GUI themes General settings offers.
     pub themes_dir: PathBuf,
     /// `php_uname('s')` and `php_uname('r')`: the system's name and release.
@@ -98,6 +100,7 @@ impl AppState {
             pluginctl: PathBuf::from("/usr/local/sbin/pluginctl"),
             themes_dir: PathBuf::from("/usr/local/opnsense/www/themes"),
             kernel_dir: PathBuf::from("/boot/kernel"),
+            version_file: PathBuf::from("/usr/local/opnsense/version/core"),
             uname: {
                 let uname = rustix::system::uname();
                 (

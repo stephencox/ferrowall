@@ -256,6 +256,14 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         std::fs::write(kernel.join(format!("{module}.ko")), "").unwrap();
     }
     state.kernel_dir = kernel;
+    // The core's version file, with the throwaway VM's name and version.
+    let version = dir.path().join("version-core");
+    std::fs::write(
+        &version,
+        r#"{"CORE_NAME": "opnsense", "CORE_VERSION": "26.7", "CORE_ABI": "26.7"}"#,
+    )
+    .unwrap();
+    state.version_file = version;
     let themes = dir.path().join("themes");
     std::fs::create_dir_all(themes.join("opnsense")).unwrap();
     state.themes_dir = themes;

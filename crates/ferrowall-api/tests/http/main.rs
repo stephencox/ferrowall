@@ -5,6 +5,7 @@ mod api_auth;
 mod controller;
 mod cron;
 mod diagnostics;
+mod firmware;
 mod hasync;
 mod lab;
 mod language;

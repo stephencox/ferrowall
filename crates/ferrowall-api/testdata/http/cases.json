@@ -785,5 +785,56 @@
   "path": "/api/diagnostics/log/core/routing/clear",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "firmware_get",
+  "method": "GET",
+  "path": "/api/core/firmware/get",
+  "client": "root"
+ },
+ {
+  "name": "firmware_set_get",
+  "method": "GET",
+  "path": "/api/core/firmware/set",
+  "client": "root"
+ },
+ {
+  "name": "firmware_set",
+  "method": "POST",
+  "path": "/api/core/firmware/set",
+  "client": "root",
+  "body": "{\"firmware\": {\"mirror\": \"https://mirror.example.org/opn sense<x>\\u00e9\", \"flavour\": \"libressl\", \"plugins\": \"os-acme-client\", \"type\": \"\", \"subscription\": \"ab\\\"c\", \"reboot\": \"1\", \"aux\": \"0\"}}"
+ },
+ {
+  "name": "firmware_get_after",
+  "method": "GET",
+  "path": "/api/core/firmware/get",
+  "client": "root"
+ },
+ {
+  "name": "firmware_set_bad_bool",
+  "method": "POST",
+  "path": "/api/core/firmware/set",
+  "client": "root",
+  "body": "{\"firmware\": {\"reboot\": \"maybe\", \"aux\": \"x\"}}"
+ },
+ {
+  "name": "firmware_set_reset",
+  "method": "POST",
+  "path": "/api/core/firmware/set",
+  "client": "root",
+  "body": "{\"firmware\": {\"mirror\": \"\", \"flavour\": \"\", \"type\": \"\", \"subscription\": \"\", \"reboot\": \"0\", \"aux\": \"0\"}}"
+ },
+ {
+  "name": "firmware_running",
+  "method": "GET",
+  "path": "/api/core/firmware/running",
+  "client": "root"
+ },
+ {
+  "name": "firmware_check_get",
+  "method": "GET",
+  "path": "/api/core/firmware/check",
+  "client": "root"
  }
 ]

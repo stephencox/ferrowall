@@ -1,5 +1,6 @@
 //! Twins of `controllers/OPNsense/Core/Api/`.
 
+pub mod firmware;
 pub mod hasync;
 pub mod hasync_status;
 pub mod menu;
@@ -12,6 +13,7 @@ use crate::mvc::router::Endpoints;
 pub fn routes(api: &mut Endpoints) {
     api.route("core", "menu", "tree", menu::tree_action);
     api.route("core", "menu", "search", menu::search_action);
+    firmware::routes(api);
     hasync::routes(api);
     hasync_status::routes(api);
     service::routes(api);

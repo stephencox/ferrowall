@@ -67,7 +67,7 @@ impl Edit<'_> {
     /// `validate($node, $prefix)`, changed fields only, as the base's actions call it.
     pub fn validate(&self, node: Option<&str>, prefix: Option<&str>) -> Map<String, Value> {
         self.controller
-            .validate(&self.model, self.ctx, node, prefix, false)
+            .validate(self.state, &self.model, self.ctx, node, prefix, false)
     }
 
     /// `save()`, with the model's own validation as `serializeToConfig()` runs it.
@@ -120,6 +120,19 @@ impl Edit<'_> {
             )?;
         }
         Ok(result)
+    }
+}
+
+/// The messages a model class's own `performValidation()` adds after its fields' own.
+fn own_validation(
+    state: &AppState,
+    class: &str,
+    model: &Model,
+    ctx: &Context,
+) -> Vec<ferrowall_model::validation::Message> {
+    match class {
+        r"OPNsense\Core\Firmware" => crate::core::firmware::validation(state, model, ctx),
+        _ => Vec::new(),
     }
 }
 
@@ -217,6 +230,7 @@ impl ModelController {
     /// list, and a message already in it isn't added twice.
     fn validate(
         &self,
+        state: &AppState,
         model: &Model,
         ctx: &Context,
         node: Option<&str>,
@@ -228,7 +242,11 @@ impl ModelController {
         let prefix = prefix
             .filter(|prefix| !prefix.is_empty())
             .unwrap_or(self.name);
-        for message in model.perform_validation(ctx, full) {
+        let messages = model
+            .perform_validation(ctx, full)
+            .into_iter()
+            .chain(own_validation(state, self.class, model, ctx));
+        for message in messages {
             let field = match node {
                 Some(node) if !message.field.contains(node) => continue,
                 Some(node) => message.field.replace(node, prefix),
@@ -349,7 +367,7 @@ impl ModelController {
                 if let Some(values) = call.post.get(self.name) {
                     model.set_nodes(values)?;
                 }
-                let result = self.validate(&model, ctx, None, None, false);
+                let result = self.validate(state, &model, ctx, None, None, false);
                 if result["result"] == json!("") {
                     return self.save(state, call, &mut config, &model, ctx, true);
                 }
@@ -479,8 +497,14 @@ impl ModelController {
                 item.set_nodes(call.post.get(post_field).unwrap_or(&Value::Null))?;
                 let reference = item.state.reference.clone();
                 let uuid = item.attribute("uuid").unwrap_or_default().to_string();
-                let mut result =
-                    self.validate(&model, ctx, Some(&reference), Some(post_field), false);
+                let mut result = self.validate(
+                    state,
+                    &model,
+                    ctx,
+                    Some(&reference),
+                    Some(post_field),
+                    false,
+                );
                 if result.contains_key("validations") {
                     result.insert("result".into(), json!("failed"));
                     return Ok(Value::Object(result));
@@ -529,7 +553,7 @@ impl ModelController {
                     .ok_or_else(|| Error::Model(format!("no {reference}")))?;
                 item.set_nodes(call.post.get(post_field).unwrap_or(&Value::Null))?;
                 let mut result =
-                    self.validate(&model, ctx, Some(&reference), Some(post_field), true);
+                    self.validate(state, &model, ctx, Some(&reference), Some(post_field), true);
                 if result.contains_key("validations") {
                     result.insert("result".into(), json!("failed"));
                     return Ok(Value::Object(result));

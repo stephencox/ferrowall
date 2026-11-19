@@ -1,0 +1,103 @@
+{
+ "page": "system_advanced_admin.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "ssl-certref",
+   "6af95fb98f26c"
+  ],
+  [
+   "webguiport",
+   "8441"
+  ],
+  [
+   "session_timeout",
+   ""
+  ],
+  [
+   "althostnames",
+   ""
+  ],
+  [
+   "compression",
+   ""
+  ],
+  [
+   "loglighttpd",
+   "yes"
+  ],
+  [
+   "enablesshd",
+   "yes"
+  ],
+  [
+   "sshdpermitrootlogin",
+   "yes"
+  ],
+  [
+   "sshpasswordauth",
+   "yes"
+  ],
+  [
+   "sshport",
+   ""
+  ],
+  [
+   "ssh-rekeylimit",
+   ""
+  ],
+  [
+   "usevirtualterminal",
+   "yes"
+  ],
+  [
+   "primaryconsole",
+   "video"
+  ],
+  [
+   "secondaryconsole",
+   ""
+  ],
+  [
+   "serialspeed",
+   "115200"
+  ],
+  [
+   "disableconsolemenu",
+   "yes"
+  ],
+  [
+   "autologout",
+   ""
+  ],
+  [
+   "sudo_allow_wheel",
+   ""
+  ],
+  [
+   "sudo_allow_group",
+   ""
+  ],
+  [
+   "deployment",
+   ""
+  ],
+  [
+   "webguiproto",
+   "gopher"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "You must specify a valid web GUI protocol."
+ ],
+ "changes": {},
+ "restart_url": null
+}

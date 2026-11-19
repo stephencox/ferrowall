@@ -1,0 +1,107 @@
+{
+ "page": "system_advanced_admin.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "webguiproto",
+   "http"
+  ],
+  [
+   "ssl-certref",
+   "6af95fb98f26c"
+  ],
+  [
+   "webguiport",
+   "8441"
+  ],
+  [
+   "session_timeout",
+   ""
+  ],
+  [
+   "althostnames",
+   ""
+  ],
+  [
+   "compression",
+   ""
+  ],
+  [
+   "loglighttpd",
+   "yes"
+  ],
+  [
+   "enablesshd",
+   "yes"
+  ],
+  [
+   "sshdpermitrootlogin",
+   "yes"
+  ],
+  [
+   "sshpasswordauth",
+   "yes"
+  ],
+  [
+   "sshport",
+   ""
+  ],
+  [
+   "ssh-rekeylimit",
+   ""
+  ],
+  [
+   "usevirtualterminal",
+   "yes"
+  ],
+  [
+   "primaryconsole",
+   "video"
+  ],
+  [
+   "secondaryconsole",
+   ""
+  ],
+  [
+   "serialspeed",
+   "115200"
+  ],
+  [
+   "disableconsolemenu",
+   "yes"
+  ],
+  [
+   "autologout",
+   ""
+  ],
+  [
+   "sudo_allow_wheel",
+   ""
+  ],
+  [
+   "sudo_allow_group",
+   ""
+  ],
+  [
+   "deployment",
+   ""
+  ],
+  [
+   "ssl-ciphers[]",
+   "TLS_AES_256_GCM_SHA384"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "A TLS 1.3-compliant application MUST implement the TLS_AES_128_GCM_SHA256 according to RFC 8446."
+ ],
+ "changes": {},
+ "restart_url": null
+}

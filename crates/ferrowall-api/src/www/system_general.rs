@@ -460,6 +460,8 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
     steps.push(Step::configd("filter reload", &[]));
     Saved::Done {
         message: "The changes have been applied successfully.",
+        args: Vec::new(),
         steps,
+        extra: Map::new(),
     }
 }

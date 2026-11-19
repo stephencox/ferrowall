@@ -1,0 +1,104 @@
+{
+ "page": "system_advanced_admin.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "webguiproto",
+   "http"
+  ],
+  [
+   "ssl-certref",
+   "6af95fb98f26c"
+  ],
+  [
+   "webguiport",
+   "8441"
+  ],
+  [
+   "althostnames",
+   ""
+  ],
+  [
+   "compression",
+   ""
+  ],
+  [
+   "loglighttpd",
+   "yes"
+  ],
+  [
+   "enablesshd",
+   "yes"
+  ],
+  [
+   "sshdpermitrootlogin",
+   "yes"
+  ],
+  [
+   "sshpasswordauth",
+   "yes"
+  ],
+  [
+   "sshport",
+   ""
+  ],
+  [
+   "ssh-rekeylimit",
+   ""
+  ],
+  [
+   "usevirtualterminal",
+   "yes"
+  ],
+  [
+   "primaryconsole",
+   "video"
+  ],
+  [
+   "secondaryconsole",
+   ""
+  ],
+  [
+   "serialspeed",
+   "115200"
+  ],
+  [
+   "disableconsolemenu",
+   "yes"
+  ],
+  [
+   "sudo_allow_wheel",
+   ""
+  ],
+  [
+   "sudo_allow_group",
+   ""
+  ],
+  [
+   "deployment",
+   ""
+  ],
+  [
+   "session_timeout",
+   "abc"
+  ],
+  [
+   "autologout",
+   "-1"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Session timeout must be an integer value.",
+  "Inactivity timeout must be an integer value."
+ ],
+ "changes": {},
+ "restart_url": null
+}

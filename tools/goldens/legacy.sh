@@ -23,7 +23,7 @@ sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:
 trap 'pkill -f "127.0.0.1:$LOCAL:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
 
 python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" <<'PY'
-import html, html.parser, json, re, subprocess, sys, urllib.parse
+import html, html.parser, json, re, subprocess, sys, time, urllib.parse
 import xml.etree.ElementTree as ET
 
 cases_file, out, base, work, port, only = sys.argv[1:7]
@@ -32,13 +32,31 @@ ssh_opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/nul
             "-o", "LogLevel=ERROR"]
 PASSWORDS = {"root": "opnsense"}
 
+def retried(command, **kwargs):
+    """A save restarts sshd; SSH is tried again for a while."""
+    for attempt in range(20):
+        done = subprocess.run(command, capture_output=True, text=True, **kwargs)
+        if done.returncode == 0:
+            return done.stdout
+        time.sleep(3)
+    sys.exit(f"{command[3:6]} kept failing: {done.stderr}")
+
 def guest(command):
-    return subprocess.run(["sshpass", "-e", "ssh", *ssh_opts, "-p", port, "root@127.0.0.1", "sh"],
-                          input=command, capture_output=True, text=True, check=True).stdout
+    return retried(["sshpass", "-e", "ssh", *ssh_opts, "-p", port, "root@127.0.0.1", "sh"], input=command)
 
 def to_guest(local, remote):
-    subprocess.run(["sshpass", "-e", "scp", *ssh_opts, "-P", port, local, f"root@127.0.0.1:{remote}"],
-                   check=True, capture_output=True)
+    retried(["sshpass", "-e", "scp", *ssh_opts, "-P", port, local, f"root@127.0.0.1:{remote}"])
+
+def wait_for_gui():
+    """A save may restart the web GUI (detached, after 3 s); the next case waits for it."""
+    time.sleep(5)
+    for attempt in range(40):
+        done = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", base + "/"],
+                              capture_output=True, text=True)
+        if done.stdout.strip() in ("200", "302"):
+            return
+        time.sleep(2)
+    sys.exit("the stock GUI didn't come back")
 
 def curl(args, jar):
     command = ["curl", "-s", "-o", f"{work}/body", "-D", f"{work}/headers", "-w", "%{http_code}",
@@ -179,10 +197,15 @@ for case in json.load(open(cases_file)):
         if location:
             _, _, after_page = curl([urllib.parse.urljoin(page_url, location)], jar)
             message = info(after_page)
+        else:
+            message = info(answer)
+        # A page that restarts the web GUI sends the browser on to its new address.
+        restart = re.search(r"window\.location\.assign\('([^']*)'\)", answer)
         after = guest("cat /conf/config.xml")
         record = {"page": case["page"], "user": case.get("user", "root"), "replace": case.get("replace", []),
                   "posted": posted, "status": status, "location": location, "savemsg": message,
-                  "input_errors": errors(answer), "changes": changes(config, after)}
+                  "input_errors": errors(answer), "changes": changes(config, after),
+                  "restart_url": html.unescape(restart.group(1)) if restart else None}
         text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
         if re.search(r"PRIVATE KEY|\$6\$\$|\$2y\$", text):
             sys.exit(f"{case['name']} held a key or a hash; not written")
@@ -191,4 +214,8 @@ for case in json.load(open(cases_file)):
     finally:
         open(f"{work}/config.xml", "w").write(saved)
         to_guest(f"{work}/config.xml", "/conf/config.xml")
+        if case.get("restarts"):
+            # Put the services the save changed back as the saved config has them.
+            guest("configctl openssh restart >/dev/null; configctl webgui restart >/dev/null")
+            wait_for_gui()
 PY

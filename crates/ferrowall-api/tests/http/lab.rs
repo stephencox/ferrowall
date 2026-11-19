@@ -302,10 +302,14 @@ pub async fn send(
     headers: &[(&str, String)],
     body: &str,
 ) -> Answer {
-    let mut request = Request::builder()
-        .method(method)
-        .uri(uri)
-        .header("host", "localhost");
+    let mut request = Request::builder().method(method).uri(uri);
+    // `localhost`, unless the caller names its own.
+    if !headers
+        .iter()
+        .any(|(name, _)| name.eq_ignore_ascii_case("host"))
+    {
+        request = request.header("host", "localhost");
+    }
     for (name, value) in headers {
         request = request.header(*name, value);
     }

@@ -395,6 +395,7 @@ impl Router {
             incoming.body.clone(),
         );
         let csrf = incoming.header("x-csrftoken").map(String::from);
+        let host = incoming.header("host").unwrap_or("").to_string();
         tokio::task::spawn_blocking(move || {
             let request = www::legacy::Request {
                 method: &method,
@@ -402,6 +403,7 @@ impl Router {
                 uri: &uri,
                 remote,
                 csrf_header: csrf.as_deref(),
+                host: &host,
                 body: &body,
             };
             www::legacy::answer(&state, &doc, session.as_mut(), &request)

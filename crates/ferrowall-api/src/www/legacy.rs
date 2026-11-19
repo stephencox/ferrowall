@@ -19,15 +19,20 @@ pub struct Visit<'a> {
     pub state: &'a AppState,
     pub doc: &'a mut Document,
     pub catalog: &'a Catalog,
+    /// The request's `Host` header (`$_SERVER['HTTP_HOST']`).
+    pub host: &'a str,
 }
 
 /// What a POST comes to.
 pub enum Saved {
-    /// Written: the page's message (its msgid, translated in the language the saved config
-    /// gives the user, as the page shows it after its redirect) and the backend steps.
+    /// Written: the page's message (its msgid and `sprintf()` arguments, translated in the
+    /// language the saved config gives the user, as the page shows it after the save), the
+    /// backend steps, and what else the page answers (a reload address).
     Done {
         message: &'static str,
+        args: Vec<String>,
         steps: Vec<Step>,
+        extra: serde_json::Map<String, Value>,
     },
     /// Refused, with the page's input errors in its order; nothing is written or run.
     Invalid(Vec<String>),
@@ -42,6 +47,8 @@ pub struct Step {
 pub enum StepKind {
     /// A configd action, its parameters quoted.
     Configd(String),
+    /// A configd action run detached (`configd_run($action, true)`), not waited for.
+    ConfigdDetached(String),
     /// `pluginctl -c <hook>`, run directly (configd has no generic action for it).
     Pluginctl(&'static str),
     /// `ferrowall configure <step>` (port/files/ferrowall-configure.php).
@@ -54,6 +61,15 @@ impl Step {
         Step {
             name: event.clone(),
             run: StepKind::Configd(event),
+        }
+    }
+
+    /// `configd_run($event, true)`: the event as written, not waited for.
+    pub fn detached(event: &str) -> Step {
+        let event = event.to_string();
+        Step {
+            name: event.clone(),
+            run: StepKind::ConfigdDetached(event),
         }
     }
 
@@ -82,7 +98,10 @@ pub struct Page {
 
 /// Every legacy page ferrowall answers.
 pub fn pages() -> &'static [Page] {
-    &[super::system_general::PAGE]
+    &[
+        super::system_general::PAGE,
+        super::system_advanced_admin::PAGE,
+    ]
 }
 
 pub fn page(name: &str) -> Option<&'static Page> {
@@ -96,6 +115,7 @@ pub fn get(state: &AppState, page: &Page, catalog: &Catalog) -> Result<Value, Er
         state,
         doc: &mut doc,
         catalog,
+        host: "",
     };
     (page.get)(&visit)
 }
@@ -108,6 +128,7 @@ pub fn post(
     catalog: &Catalog,
     posted: &Value,
     revision: &ferrowall_model::Revision,
+    host: &str,
 ) -> Result<Value, Error> {
     let mut config = Config::open(&state.config_path)?;
     config.lock()?;
@@ -116,24 +137,36 @@ pub fn post(
         state,
         doc: &mut doc,
         catalog,
+        host,
     };
     match (page.post)(&mut visit, posted) {
         Saved::Invalid(errors) => {
             config.unlock()?;
             Ok(json!({"result": "failed", "input_errors": errors}))
         }
-        Saved::Done { message, steps } => {
+        Saved::Done {
+            message,
+            args,
+            steps,
+            extra,
+        } => {
             let language = crate::base::controller_root::language(&doc, Some(user));
             regroup(&mut doc.root);
             config.document = doc;
             config.save(revision)?;
-            let message = state.catalog(&language).gettext(message).to_string();
+            let catalog = state.catalog(&language);
+            let args: Vec<&str> = args.iter().map(String::as_str).collect();
+            let message = ferrowall_model::sprintf(catalog.gettext(message), &args);
             let failed: Vec<String> = steps
                 .iter()
                 .filter(|step| !run(state, step))
                 .map(|step| step.name.clone())
                 .collect();
-            Ok(json!({"result": "saved", "savemsg": message, "failed_steps": failed}))
+            let mut answer = json!({"result": "saved", "savemsg": message, "failed_steps": failed});
+            if let Value::Object(fields) = &mut answer {
+                fields.extend(extra);
+            }
+            Ok(answer)
         }
     }
 }
@@ -143,6 +176,7 @@ fn run(state: &AppState, step: &Step) -> bool {
     use ferrowall_model::Backend;
     match &step.run {
         StepKind::Configd(event) => state.configd.configd_run(event).is_ok(),
+        StepKind::ConfigdDetached(event) => state.configd.run_detached(event).is_ok(),
         StepKind::Configure(name) => state.configd.configure(name).is_ok(),
         StepKind::Pluginctl(hook) => pluginctl(&state.pluginctl, hook),
     }
@@ -240,6 +274,7 @@ pub(crate) struct Request<'a> {
     pub uri: &'a str,
     pub remote: std::net::IpAddr,
     pub csrf_header: Option<&'a str>,
+    pub host: &'a str,
     pub body: &'a [u8],
 }
 
@@ -296,7 +331,15 @@ pub(crate) fn answer(
             description: None,
             api_token: None,
         };
-        post(state, page, &user, &catalog, &posted, &revision)
+        post(
+            state,
+            page,
+            &user,
+            &catalog,
+            &posted,
+            &revision,
+            request.host,
+        )
     } else {
         return refuse(StatusCode::METHOD_NOT_ALLOWED, "Method not allowed");
     };

@@ -1,0 +1,108 @@
+{
+ "page": "system_advanced_admin.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "ssl-certref",
+   "6af95fb98f26c"
+  ],
+  [
+   "loglighttpd",
+   "yes"
+  ],
+  [
+   "enablesshd",
+   "yes"
+  ],
+  [
+   "sshdpermitrootlogin",
+   "yes"
+  ],
+  [
+   "sshpasswordauth",
+   "yes"
+  ],
+  [
+   "usevirtualterminal",
+   "yes"
+  ],
+  [
+   "primaryconsole",
+   "video"
+  ],
+  [
+   "secondaryconsole",
+   ""
+  ],
+  [
+   "serialspeed",
+   "115200"
+  ],
+  [
+   "disableconsolemenu",
+   "yes"
+  ],
+  [
+   "sudo_allow_wheel",
+   ""
+  ],
+  [
+   "sudo_allow_group",
+   ""
+  ],
+  [
+   "deployment",
+   ""
+  ],
+  [
+   "webguiport",
+   "0"
+  ],
+  [
+   "webguiproto",
+   ""
+  ],
+  [
+   "althostnames",
+   "a_b! c"
+  ],
+  [
+   "sshport",
+   "70000"
+  ],
+  [
+   "session_timeout",
+   "0"
+  ],
+  [
+   "autologout",
+   "x"
+  ],
+  [
+   "compression",
+   "2"
+  ],
+  [
+   "ssh-rekeylimit",
+   "bad"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "You must specify a valid web GUI protocol.",
+  "Alternate hostname a_b! is not a valid hostname.",
+  "You must specify a valid SSH port number.",
+  "Inactivity timeout must be an integer value.",
+  "Invalid compression value.",
+  "Invalid rekey limit option."
+ ],
+ "changes": {},
+ "restart_url": null
+}

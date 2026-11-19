@@ -1,0 +1,103 @@
+{
+ "page": "system_advanced_admin.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "webguiproto",
+   "http"
+  ],
+  [
+   "ssl-certref",
+   "6af95fb98f26c"
+  ],
+  [
+   "webguiport",
+   "8441"
+  ],
+  [
+   "session_timeout",
+   ""
+  ],
+  [
+   "compression",
+   ""
+  ],
+  [
+   "loglighttpd",
+   "yes"
+  ],
+  [
+   "enablesshd",
+   "yes"
+  ],
+  [
+   "sshdpermitrootlogin",
+   "yes"
+  ],
+  [
+   "sshpasswordauth",
+   "yes"
+  ],
+  [
+   "sshport",
+   ""
+  ],
+  [
+   "ssh-rekeylimit",
+   ""
+  ],
+  [
+   "usevirtualterminal",
+   "yes"
+  ],
+  [
+   "primaryconsole",
+   "video"
+  ],
+  [
+   "secondaryconsole",
+   ""
+  ],
+  [
+   "serialspeed",
+   "115200"
+  ],
+  [
+   "disableconsolemenu",
+   "yes"
+  ],
+  [
+   "autologout",
+   ""
+  ],
+  [
+   "sudo_allow_wheel",
+   ""
+  ],
+  [
+   "sudo_allow_group",
+   ""
+  ],
+  [
+   "deployment",
+   ""
+  ],
+  [
+   "althostnames",
+   "good bad_host!"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Alternate hostname bad_host! is not a valid hostname."
+ ],
+ "changes": {},
+ "restart_url": null
+}

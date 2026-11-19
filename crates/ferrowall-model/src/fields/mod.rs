@@ -119,7 +119,7 @@ impl SystemFiles {
         self.read[0].get_or_init(|| std::fs::read_to_string(&self.protocols).unwrap_or_default())
     }
 
-    pub(crate) fn services(&self) -> &str {
+    pub fn services(&self) -> &str {
         self.read[1].get_or_init(|| std::fs::read_to_string(&self.services).unwrap_or_default())
     }
 

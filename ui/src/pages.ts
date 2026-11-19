@@ -32,6 +32,11 @@ const hasyncStatus = page(() =>
 const general = page(() =>
   import("./www/system_general").then((view) => view.SystemGeneral),
 );
+const admin = page(() =>
+  import("./www/system_advanced_admin").then(
+    (view) => view.SystemAdvancedAdmin,
+  ),
+);
 const log = page(() =>
   import("./views/diagnostics/log").then((view) => view.DiagnosticsLog),
 );
@@ -80,6 +85,7 @@ export const pages: Pages = new Map([
   ["/ui/diagnostics/system/memory", memory],
   ["/ui/syslog", syslog],
   ["/system_general.php", general],
+  ["/system_advanced_admin.php", admin],
   ...SYSTEM_LOGS.map(
     (scope) => [`/ui/diagnostics/log/core/${scope}`, log] as const,
   ),

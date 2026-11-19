@@ -39,6 +39,8 @@
 require_once 'config.inc';
 require_once 'util.inc';
 require_once 'system.inc';
+/* system_login_configure() syncs the accounts with local_sync_accounts() */
+require_once 'auth.inc';
 
 $steps = [
     'timezone' => 'system_timezone_configure',

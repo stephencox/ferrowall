@@ -27,6 +27,7 @@ sha-crypt = { version = "0.6.0", default-features = false }
 argon2 = "0.6"
 jiff = "0.2"
 rustix = { version = "1", features = ["system"] }
+x509-parser = "0.18"
 md-5 = "0.10"
 getrandom = "0.3"
 regex = "1"

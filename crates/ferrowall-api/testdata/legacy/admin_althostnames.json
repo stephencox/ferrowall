@@ -1,0 +1,304 @@
+{
+ "page": "system_advanced_admin.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "webguiproto",
+   "http"
+  ],
+  [
+   "ssl-certref",
+   "6af95fb98f26c"
+  ],
+  [
+   "webguiport",
+   "8441"
+  ],
+  [
+   "session_timeout",
+   ""
+  ],
+  [
+   "compression",
+   ""
+  ],
+  [
+   "loglighttpd",
+   "yes"
+  ],
+  [
+   "enablesshd",
+   "yes"
+  ],
+  [
+   "sshdpermitrootlogin",
+   "yes"
+  ],
+  [
+   "sshpasswordauth",
+   "yes"
+  ],
+  [
+   "sshport",
+   ""
+  ],
+  [
+   "ssh-rekeylimit",
+   ""
+  ],
+  [
+   "usevirtualterminal",
+   "yes"
+  ],
+  [
+   "primaryconsole",
+   "video"
+  ],
+  [
+   "secondaryconsole",
+   ""
+  ],
+  [
+   "serialspeed",
+   "115200"
+  ],
+  [
+   "disableconsolemenu",
+   "yes"
+  ],
+  [
+   "autologout",
+   ""
+  ],
+  [
+   "sudo_allow_wheel",
+   ""
+  ],
+  [
+   "sudo_allow_group",
+   ""
+  ],
+  [
+   "deployment",
+   ""
+  ],
+  [
+   "althostnames",
+   "fw.example.test alt.internal"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "syslog": {
+   "": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ]
+  },
+  "system": {
+   "disableconsolemenu": [
+    {
+     "attrs": {},
+     "text": "1",
+     "children": []
+    }
+   ],
+   "primaryconsole": [
+    {
+     "attrs": {},
+     "text": "video",
+     "children": []
+    }
+   ],
+   "secondaryconsole": [],
+   "serialspeed": [
+    {
+     "attrs": {},
+     "text": "115200",
+     "children": []
+    }
+   ],
+   "serialusb": [],
+   "ssh": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "group",
+       {
+        "attrs": {},
+        "text": "admins",
+        "children": []
+       }
+      ],
+      [
+       "enabled",
+       {
+        "attrs": {},
+        "text": "enabled",
+        "children": []
+       }
+      ],
+      [
+       "permitrootlogin",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "passwordauth",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "noauto",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "interfaces",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "kex",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ciphers",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "macs",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "keys",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "keysig",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "rekeylimit",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ],
+   "webgui": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "protocol",
+       {
+        "attrs": {},
+        "text": "http",
+        "children": []
+       }
+      ],
+      [
+       "port",
+       {
+        "attrs": {},
+        "text": "8441",
+        "children": []
+       }
+      ],
+      [
+       "ssl-certref",
+       {
+        "attrs": {},
+        "text": "6af95fb98f26c",
+        "children": []
+       }
+      ],
+      [
+       "ssl-ciphers",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "interfaces",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "compression",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "althostnames",
+       {
+        "attrs": {},
+        "text": "fw.example.test alt.internal",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

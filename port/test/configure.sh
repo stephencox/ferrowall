@@ -16,6 +16,9 @@ service configd restart >/dev/null
 php -l /usr/local/ferrowall/libexec/ferrowall-configure.php
 # configd answers a failed script with its own "Execute error" (the reason goes to its log).
 test "$(configctl ferrowall configure nosuchstep | head -1)" = "Execute error"
-test "$(configctl ferrowall configure timezone)" = "OK"
+# Every step the helper offers runs through configd.
+for step in timezone hostname login kernel powerd; do
+  test "$(configctl ferrowall configure $step)" = "OK" || { echo "step $step failed"; exit 1; }
+done
 echo "configure helper: ok"
 GUEST

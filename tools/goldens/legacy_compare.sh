@@ -13,18 +13,37 @@ WORK=$(mktemp -d)
 sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:10642:127.0.0.1:8441" -L "127.0.0.1:10643:127.0.0.1:443" -p $PORT root@127.0.0.1
 trap 'pkill -f "127.0.0.1:10642:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
 python3 -I - "$ROOT/tools/goldens/legacy.cases.json" "$WORK" "$PORT" "${1:-}" <<'PY'
-import json, re, subprocess, sys, urllib.parse
+import json, re, subprocess, sys, time, urllib.parse
 cases_file, work, port, only = sys.argv[1:5]
 php, rust = "http://127.0.0.1:10642", "http://127.0.0.1:10643"
 ssh = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "PreferredAuthentications=password",
        "-o", "PubkeyAuthentication=no", "-o", "LogLevel=ERROR"]
+def retried(command, **kwargs):
+    """A save restarts sshd; SSH is tried again for a while."""
+    for attempt in range(20):
+        done = subprocess.run(command, capture_output=True, text=True, **kwargs)
+        if done.returncode == 0:
+            return done.stdout
+        time.sleep(3)
+    sys.exit(f"kept failing: {done.stderr}")
 def guest(command):
-    return subprocess.run(["sshpass", "-e", "ssh", *ssh, "-p", port, "root@127.0.0.1", "sh"], input=command,
-                          capture_output=True, text=True, check=True).stdout
+    return retried(["sshpass", "-e", "ssh", *ssh, "-p", port, "root@127.0.0.1", "sh"], input=command)
 def put(text):
     open(f"{work}/c.xml", "w").write(text)
-    subprocess.run(["sshpass", "-e", "scp", *ssh, "-P", port, f"{work}/c.xml", "root@127.0.0.1:/conf/config.xml"],
-                   check=True, capture_output=True)
+    retried(["sshpass", "-e", "scp", *ssh, "-P", port, f"{work}/c.xml", "root@127.0.0.1:/conf/config.xml"])
+def settle(case):
+    """A save may restart sshd and the web GUI; put both back as the config has them."""
+    if not case.get("restarts"):
+        return
+    guest("configctl openssh restart >/dev/null; configctl webgui restart >/dev/null")
+    time.sleep(5)
+    for attempt in range(40):
+        done = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", php + "/"],
+                              capture_output=True, text=True)
+        if done.stdout.strip() in ("200", "302"):
+            return
+        time.sleep(2)
+    sys.exit("the stock GUI didn't come back")
 def curl(args, jar):
     out = subprocess.run(["curl", "-s", "-o", f"{work}/body", "-w", "%{http_code}", "-c", jar, "-b", jar] + args,
                          capture_output=True, text=True, check=True).stdout
@@ -43,7 +62,7 @@ for case in json.load(open(cases_file)):
         continue
     recording = json.load(open(cases_file.replace("tools/goldens/legacy.cases.json",
                                                   f"crates/ferrowall-api/testdata/legacy/{case['name']}.json")))
-    if recording["status"] != 302:
+    if recording["input_errors"]:
         continue
     base = saved
     for old, new in case.get("replace", []):
@@ -59,6 +78,8 @@ for case in json.load(open(cases_file)):
         curl(["-X", "POST", "-H", "Content-Type: application/x-www-form-urlencoded", "--data-binary",
               urllib.parse.urlencode(posted + [csrf]), f"{php}/{case['page']}"], jar)
         after_php = guest("cat /conf/config.xml")
+        put(base)
+        settle(case)
         # ferrowall.
         put(base)
         jar = f"{work}/rust-{case['name']}"
@@ -84,5 +105,6 @@ for case in json.load(open(cases_file)):
             subprocess.run(["diff", f"{work}/{case['name']}.php.xml", f"{work}/{case['name']}.rust.xml"])
     finally:
         put(saved)
+        settle(case)
 sys.exit(1 if differ else 0)
 PY

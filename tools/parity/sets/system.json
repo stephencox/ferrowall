@@ -172,5 +172,33 @@
   ],
   ["GET", "/api/core/snapshots/set/e918b3ca-7846-3104-8c4d-feb016a9e618"],
   ["GET", "/api/core/snapshots/activate/e918b3ca-7846-3104-8c4d-feb016a9e618"],
-  ["GET", "/api/core/snapshots/add"]
+  ["GET", "/api/core/snapshots/add"],
+  ["GET", "/api/core/firmware/get"],
+  ["GET", "/api/core/firmware/get_options"],
+  ["GET", "/api/core/firmware/info"],
+  ["GET", "/api/core/firmware/running"],
+  ["GET", "/api/core/firmware/status"],
+  ["GET", "/api/core/firmware/upgradestatus"],
+  ["POST", "/api/core/firmware/changelog/26.7", {}],
+  ["POST", "/api/core/firmware/details/opnsense", {}],
+  ["POST", "/api/core/firmware/license/opnsense", {}],
+  ["POST", "/api/core/firmware/log/0", {}],
+  [
+    "POST",
+    "/api/core/firmware/set",
+    {
+      "firmware": {
+        "reboot": "maybe",
+        "aux": "x"
+      }
+    }
+  ],
+  ["GET", "/api/core/firmware/set"],
+  ["GET", "/api/core/firmware/check"],
+  ["GET", "/api/core/firmware/update"],
+  ["GET", "/api/core/firmware/reboot"],
+  ["GET", "/api/core/firmware/install/os-acme-client"],
+  ["GET", "/api/core/firmware/lock/opnsense"],
+  ["GET", "/api/core/firmware/syncPlugins"],
+  ["POST", "/api/core/firmware/lock/!!", {}]
 ]

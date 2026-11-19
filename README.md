@@ -16,11 +16,11 @@ same. The differences are bugs in the reference: the firmware Updates tab starts
 its own check, and three API answers differ in type. This branch fixes them, and matches every
 page and call, before it replaces `main`.
 
-So far the model layer (`crates/ferrowall-model`) loads, validates and saves the 26 core models
-that use only base field types, each matching what its own PHP class does. The other 33 wait on
-their area's field types: Auth (Group, Priv, User), Core (Tunables), Diagnostics
-(PacketCapture), Dnsmasq, Firewall (Alias, DNat, Filter, Group), IDS, Interfaces (Bridge, Gif,
-Gre, Lagg, Neighbor, NetworkInterface, Settings, Vip, Vlan), IPsec (IPsec, Swanctl), Kea
+So far the model layer (`crates/ferrowall-model`) loads, validates and saves 27 of the 59 core
+models, each matching what its own PHP class does. The other 32 wait on their area's field
+types: Auth (Group, Priv, User), Diagnostics (PacketCapture), Dnsmasq, Firewall (Alias, DNat,
+Filter, Group), IDS, Interfaces (Bridge, Gif, Gre, Lagg, Neighbor, NetworkInterface, Settings,
+Vip, Vlan), IPsec (IPsec, Swanctl), Kea
 (KeaDhcpv4, KeaDhcpv6), OpenVPN, Radvd, Routing (GatewayGroups, Gateways), Trust (Ca, Cert),
 Unbound and Wireguard (Client, Server). `Auth\Priv` uses base types only, but lists the users of
 `Auth\User`.
@@ -32,7 +32,15 @@ on, in the user's language from OPNsense's own catalogs.
 The UI (`ui/`) shows the full menu as the stock sidebar does, in the user's language (the same
 entries, names, links and order as the stock GUI for root, a limited user and a German user), with
 the settings forms and grids the areas will use. A page not ported yet, and any plugin's page,
-opens in the PHP GUI beside it. The areas come next.
+opens in the PHP GUI beside it.
+
+System, part 1: 28 of the System menu's 44 pages match the stock GUI on 26.7, with the same
+API answers and the same writes to `config.xml`: Settings (Cron, Tunables, Logging, General,
+Administration, Miscellaneous), High Availability (Settings, Status), Snapshots, the eight Log
+Files (Audit, Backend, Boot, General, Web GUI, Firmware, Gateways, Routing), Diagnostics
+(Services, Activity, Statistics, Routes: Status) and Firmware (Status, Settings, Changelog,
+Updates, Plugins, Packages, Reporter). Part 2 (Access, Trust, Gateways, Routes: Configuration
+and Configuration) comes next.
 
 ## Building
 

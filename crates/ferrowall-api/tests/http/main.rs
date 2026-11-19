@@ -18,5 +18,6 @@ mod shell;
 mod snapshots;
 mod syslog;
 mod system_advanced_admin;
+mod system_advanced_misc;
 mod system_general;
 mod tunables;

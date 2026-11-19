@@ -1,0 +1,66 @@
+{
+ "page": "system_advanced_misc.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "thermal_hardware",
+   ""
+  ],
+  [
+   "powerd_ac_mode",
+   "hadp"
+  ],
+  [
+   "powerd_battery_mode",
+   "hadp"
+  ],
+  [
+   "powerd_normal_mode",
+   "hadp"
+  ],
+  [
+   "max_mfs_var",
+   ""
+  ],
+  [
+   "max_mfs_tmp",
+   ""
+  ],
+  [
+   "use_swap_file",
+   "yes"
+  ],
+  [
+   "disablebeep",
+   "yes"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "disablebeep": [
+    {
+     "attrs": {},
+     "text": "1",
+     "children": []
+    }
+   ],
+   "use_swap_file": [
+    {
+     "attrs": {},
+     "text": "2048",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

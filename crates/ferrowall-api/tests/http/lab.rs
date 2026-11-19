@@ -249,6 +249,13 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     )
     .unwrap();
     state.pluginctl = pluginctl;
+    // /boot/kernel with the modules the Miscellaneous page looks for.
+    let kernel = dir.path().join("kernel");
+    std::fs::create_dir_all(&kernel).unwrap();
+    for module in ["hifn", "padlock", "qat", "safe", "amdtemp", "coretemp"] {
+        std::fs::write(kernel.join(format!("{module}.ko")), "").unwrap();
+    }
+    state.kernel_dir = kernel;
     let themes = dir.path().join("themes");
     std::fs::create_dir_all(themes.join("opnsense")).unwrap();
     state.themes_dir = themes;

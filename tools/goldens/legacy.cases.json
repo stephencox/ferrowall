@@ -400,5 +400,81 @@
    "compression": "2",
    "ssh-rekeylimit": "bad"
   }
+ },
+ {
+  "name": "misc_unchanged",
+  "page": "system_advanced_misc.php"
+ },
+ {
+  "name": "misc_powerd",
+  "page": "system_advanced_misc.php",
+  "set": {
+   "powerd_enable": "yes",
+   "powerd_ac_mode": "adp",
+   "powerd_battery_mode": "min",
+   "powerd_normal_mode": "max"
+  }
+ },
+ {
+  "name": "misc_crypto_thermal",
+  "page": "system_advanced_misc.php",
+  "set": {
+   "crypto_hardware[]": [
+    "qat",
+    "padlock"
+   ],
+   "thermal_hardware": "coretemp"
+  }
+ },
+ {
+  "name": "misc_crypto_unknown",
+  "page": "system_advanced_misc.php",
+  "set": {
+   "crypto_hardware[]": [
+    "nope"
+   ]
+  }
+ },
+ {
+  "name": "misc_thermal_unknown",
+  "page": "system_advanced_misc.php",
+  "set": {
+   "thermal_hardware": "nope"
+  }
+ },
+ {
+  "name": "misc_ramdisks",
+  "page": "system_advanced_misc.php",
+  "set": {
+   "use_mfs_var": "yes",
+   "max_mfs_var": " 25 ",
+   "use_mfs_tmp": "yes",
+   "max_mfs_tmp": "50"
+  }
+ },
+ {
+  "name": "misc_ramdisks_bad",
+  "page": "system_advanced_misc.php",
+  "set": {
+   "max_mfs_var": "abc",
+   "max_mfs_tmp": "150"
+  }
+ },
+ {
+  "name": "misc_swap_beep",
+  "page": "system_advanced_misc.php",
+  "set": {
+   "use_swap_file": "yes",
+   "disablebeep": "yes"
+  }
+ },
+ {
+  "name": "misc_many_errors",
+  "page": "system_advanced_misc.php",
+  "set": {
+   "thermal_hardware": "x",
+   "max_mfs_var": "-1",
+   "max_mfs_tmp": "x"
+  }
  }
 ]

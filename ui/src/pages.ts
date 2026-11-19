@@ -37,6 +37,9 @@ const admin = page(() =>
     (view) => view.SystemAdvancedAdmin,
   ),
 );
+const misc = page(() =>
+  import("./www/system_advanced_misc").then((view) => view.SystemAdvancedMisc),
+);
 const log = page(() =>
   import("./views/diagnostics/log").then((view) => view.DiagnosticsLog),
 );
@@ -86,6 +89,7 @@ export const pages: Pages = new Map([
   ["/ui/syslog", syslog],
   ["/system_general.php", general],
   ["/system_advanced_admin.php", admin],
+  ["/system_advanced_misc.php", misc],
   ...SYSTEM_LOGS.map(
     (scope) => [`/ui/diagnostics/log/core/${scope}`, log] as const,
   ),

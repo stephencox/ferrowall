@@ -101,6 +101,7 @@ pub fn pages() -> &'static [Page] {
     &[
         super::system_general::PAGE,
         super::system_advanced_admin::PAGE,
+        super::system_advanced_misc::PAGE,
     ]
 }
 

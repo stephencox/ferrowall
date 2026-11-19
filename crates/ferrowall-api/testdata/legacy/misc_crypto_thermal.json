@@ -1,0 +1,66 @@
+{
+ "page": "system_advanced_misc.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "powerd_ac_mode",
+   "hadp"
+  ],
+  [
+   "powerd_battery_mode",
+   "hadp"
+  ],
+  [
+   "powerd_normal_mode",
+   "hadp"
+  ],
+  [
+   "max_mfs_var",
+   ""
+  ],
+  [
+   "max_mfs_tmp",
+   ""
+  ],
+  [
+   "crypto_hardware[]",
+   "qat"
+  ],
+  [
+   "crypto_hardware[]",
+   "padlock"
+  ],
+  [
+   "thermal_hardware",
+   "coretemp"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "crypto_hardware": [
+    {
+     "attrs": {},
+     "text": "qat,padlock",
+     "children": []
+    }
+   ],
+   "thermal_hardware": [
+    {
+     "attrs": {},
+     "text": "coretemp",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

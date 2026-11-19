@@ -57,6 +57,8 @@ pub struct AppState {
     pub config_default: PathBuf,
     /// `pluginctl`, which the legacy pages run for the hooks configd has no action for.
     pub pluginctl: PathBuf,
+    /// `/boot/kernel`, where Miscellaneous settings looks for the modules it offers.
+    pub kernel_dir: PathBuf,
     /// `/usr/local/opnsense/www/themes`, the GUI themes General settings offers.
     pub themes_dir: PathBuf,
     /// `php_uname('s')` and `php_uname('r')`: the system's name and release.
@@ -95,6 +97,7 @@ impl AppState {
             config_default: PathBuf::from("/usr/local/etc/config.xml"),
             pluginctl: PathBuf::from("/usr/local/sbin/pluginctl"),
             themes_dir: PathBuf::from("/usr/local/opnsense/www/themes"),
+            kernel_dir: PathBuf::from("/boot/kernel"),
             uname: {
                 let uname = rustix::system::uname();
                 (

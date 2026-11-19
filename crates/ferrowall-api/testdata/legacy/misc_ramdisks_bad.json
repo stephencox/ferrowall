@@ -1,0 +1,44 @@
+{
+ "page": "system_advanced_misc.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "thermal_hardware",
+   ""
+  ],
+  [
+   "powerd_ac_mode",
+   "hadp"
+  ],
+  [
+   "powerd_battery_mode",
+   "hadp"
+  ],
+  [
+   "powerd_normal_mode",
+   "hadp"
+  ],
+  [
+   "max_mfs_var",
+   "abc"
+  ],
+  [
+   "max_mfs_tmp",
+   "150"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Memory usage percentage is not a number.",
+  "Memory usage percentage out of bounds."
+ ],
+ "changes": {},
+ "restart_url": null
+}

@@ -1,0 +1,76 @@
+{
+ "page": "system_advanced_misc.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "thermal_hardware",
+   ""
+  ],
+  [
+   "max_mfs_var",
+   ""
+  ],
+  [
+   "max_mfs_tmp",
+   ""
+  ],
+  [
+   "powerd_enable",
+   "yes"
+  ],
+  [
+   "powerd_ac_mode",
+   "adp"
+  ],
+  [
+   "powerd_battery_mode",
+   "min"
+  ],
+  [
+   "powerd_normal_mode",
+   "max"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "powerd_ac_mode": [
+    {
+     "attrs": {},
+     "text": "adp",
+     "children": []
+    }
+   ],
+   "powerd_battery_mode": [
+    {
+     "attrs": {},
+     "text": "min",
+     "children": []
+    }
+   ],
+   "powerd_enable": [
+    {
+     "attrs": {},
+     "text": "1",
+     "children": []
+    }
+   ],
+   "powerd_normal_mode": [
+    {
+     "attrs": {},
+     "text": "max",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

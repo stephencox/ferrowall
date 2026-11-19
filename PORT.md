@@ -40,3 +40,10 @@ read:
 > same settings without `rc.reload_all`?
 
 Whether and when to file it is Stephen's call.
+
+## What ferrowall reads directly
+
+System: Settings: Miscellaneous offers the crypto and thermal modules this system has,
+which the stock page finds with `file_exists("/boot/kernel/<name>.ko")`. ferrowall checks
+the same files itself: reading a file runs no program, so it needs no configd action or
+helper step.

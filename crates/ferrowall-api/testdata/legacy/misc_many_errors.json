@@ -1,0 +1,45 @@
+{
+ "page": "system_advanced_misc.php",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "powerd_ac_mode",
+   "hadp"
+  ],
+  [
+   "powerd_battery_mode",
+   "hadp"
+  ],
+  [
+   "powerd_normal_mode",
+   "hadp"
+  ],
+  [
+   "thermal_hardware",
+   "x"
+  ],
+  [
+   "max_mfs_var",
+   "-1"
+  ],
+  [
+   "max_mfs_tmp",
+   "x"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Memory usage percentage out of bounds.",
+  "Memory usage percentage is not a number.",
+  "Please select a valid Thermal Hardware Sensor."
+ ],
+ "changes": {},
+ "restart_url": null
+}

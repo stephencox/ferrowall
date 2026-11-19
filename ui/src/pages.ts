@@ -40,6 +40,9 @@ const admin = page(() =>
 const misc = page(() =>
   import("./www/system_advanced_misc").then((view) => view.SystemAdvancedMisc),
 );
+const reporter = page(() =>
+  import("./www/crash_reporter").then((view) => view.CrashReporter),
+);
 const log = page(() =>
   import("./views/diagnostics/log").then((view) => view.DiagnosticsLog),
 );
@@ -56,6 +59,9 @@ const SYSTEM_LOGS = [
   "system",
 ];
 
+const firmware = page(() =>
+  import("./views/core/firmware").then((view) => view.CoreFirmware),
+);
 const service = page(() =>
   import("./views/core/service").then((view) => view.CoreService),
 );
@@ -78,6 +84,7 @@ const routes = page(() =>
 export const pages: Pages = new Map([
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
+  ["/ui/core/firmware", firmware],
   ["/ui/core/hasync", hasync],
   ["/ui/core/hasync_status", hasyncStatus],
   ["/ui/core/service", service],
@@ -90,6 +97,7 @@ export const pages: Pages = new Map([
   ["/system_general.php", general],
   ["/system_advanced_admin.php", admin],
   ["/system_advanced_misc.php", misc],
+  ["/crash_reporter.php", reporter],
   ...SYSTEM_LOGS.map(
     (scope) => [`/ui/diagnostics/log/core/${scope}`, log] as const,
   ),

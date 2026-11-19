@@ -122,3 +122,18 @@ export function diagnosticsAnswer(action: string): unknown {
   if (!found) throw new Error(`no golden answer for ${action}`);
   return found.answer;
 }
+
+const firmware = import.meta.glob<
+  { case: { name: string }; answer: unknown }[]
+>("../../../crates/ferrowall-api/testdata/firmware/golden.json", {
+  eager: true,
+  import: "default",
+});
+
+/** PHP's answer to a firmware case, by its name, from the golden run on the VM. */
+export function firmwareAnswer(name: string): unknown {
+  const golden = Object.values(firmware)[0];
+  const found = golden?.find((entry) => entry.case.name === name);
+  if (!found) throw new Error(`no firmware answer for ${name}`);
+  return found.answer;
+}

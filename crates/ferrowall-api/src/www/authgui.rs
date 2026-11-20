@@ -331,8 +331,31 @@ async fn sign_in(
 ) -> Option<Response<Full<Bytes>>> {
     let found = state
         .auth
-        .authenticate(std::sync::Arc::clone(doc), Service::WebGui, user, password)
+        .authenticate(
+            std::sync::Arc::clone(doc),
+            Service::WebGui,
+            user,
+            password,
+            Some(crate::auth::authentication_factory::System {
+                config_path: state.config_path.clone(),
+                configd: state.configd.clone(),
+                // No one is signed in yet: PHP's context is `(root)@address` at the URI.
+                revision: ferrowall_model::Revision {
+                    username: format!("(root)@{}", visit.remote),
+                    uri: visit.uri.to_string(),
+                    extra: Vec::new(),
+                    description: None,
+                    api_token: None,
+                },
+            }),
+        )
         .await?;
+    // A directory sign-in may have saved the config (the user created, their groups synced):
+    // the rest is decided on it, as PHP's Config singleton has it.
+    let synced = ferrowall_model::Config::open(&state.config_path)
+        .map(|config| std::sync::Arc::new(config.document))
+        .unwrap_or_else(|_| std::sync::Arc::clone(doc));
+    let doc = &synced;
     state.sessions.regenerate(session);
     session.set("Username", found.name.clone());
     session.set("last_access", now());

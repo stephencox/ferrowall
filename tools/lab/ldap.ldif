@@ -1,0 +1,35 @@
+# The lab directory (dc=lab,dc=internal): two people and two groups. The passwords are
+# lab-only values, as the tests type them.
+dn: ou=people,dc=lab,dc=internal
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=groups,dc=lab,dc=internal
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=lisa,ou=people,dc=lab,dc=internal
+objectClass: inetOrgPerson
+uid: lisa
+cn: Lisa Lab
+sn: Lab
+mail: lisa@lab.internal
+userPassword: lisapass
+
+dn: uid=larry,ou=people,dc=lab,dc=internal
+objectClass: inetOrgPerson
+uid: larry
+cn: Larry Lab
+sn: Lab
+userPassword: larrypass
+
+dn: cn=admins,ou=groups,dc=lab,dc=internal
+objectClass: groupOfUniqueNames
+cn: admins
+uniqueMember: uid=lisa,ou=people,dc=lab,dc=internal
+
+dn: cn=staff,ou=groups,dc=lab,dc=internal
+objectClass: groupOfUniqueNames
+cn: staff
+uniqueMember: uid=lisa,ou=people,dc=lab,dc=internal
+uniqueMember: uid=larry,ou=people,dc=lab,dc=internal

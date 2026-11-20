@@ -4,6 +4,7 @@
 mod api_auth;
 mod auth_group_priv;
 mod auth_user;
+mod authenticators;
 mod controller;
 mod crash_reporter;
 mod cron;

@@ -4,9 +4,14 @@
 pub mod api;
 pub mod authentication_factory;
 pub mod group;
+pub mod group_sync;
+pub mod ldap;
 pub mod local;
+pub mod mschap;
 pub mod password;
 pub mod privileges;
+pub mod radius;
+pub mod totp;
 pub mod user;
 
 /// The Auth module's API controllers.

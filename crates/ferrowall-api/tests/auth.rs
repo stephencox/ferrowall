@@ -221,22 +221,23 @@ async fn authmode_tries_servers_in_order_and_logs_like_php() {
     let hash = password::hash("pw", false);
     let doc = Arc::new(
         Document::parse(&format!(
-            "<opnsense><system><webgui><authmode>Corporate LDAP,Local Database</authmode></webgui>\
-             <authserver><type>ldap</type><name>Corporate LDAP</name></authserver>\
+            "<opnsense><system><webgui><authmode>Guest Vouchers,Local Database</authmode></webgui>\
+             <authserver><type>voucher</type><name>Guest Vouchers</name></authserver>\
              <user><name>alice</name><uid>2000</uid><password>{hash}</password></user></system></opnsense>"
         ))
         .unwrap(),
     );
     let factory = AuthenticationFactory::new().with_log(&log);
     let user = factory
-        .authenticate(Arc::clone(&doc), Service::WebGui, "alice", "pw")
+        .authenticate(Arc::clone(&doc), Service::WebGui, "alice", "pw", None)
         .await;
     assert_eq!(user.unwrap().name, "alice");
     let unavailable = next_line(&lines);
     assert!(unavailable.contains(" audit "), "{unavailable}");
     assert!(
-        unavailable
-            .ends_with("authentication server Corporate LDAP (ldap) is not available in ferrowall"),
+        unavailable.ends_with(
+            "authentication server Guest Vouchers (voucher) is not available in ferrowall"
+        ),
         "{unavailable}"
     );
     let success = next_line(&lines);
@@ -248,7 +249,7 @@ async fn authmode_tries_servers_in_order_and_logs_like_php() {
 
     let started = Instant::now();
     assert!(factory
-        .authenticate(doc, Service::WebGui, "alice", "wrong")
+        .authenticate(doc, Service::WebGui, "alice", "wrong", None)
         .await
         .is_none());
     assert!(started.elapsed() >= Duration::from_secs(2));
@@ -296,7 +297,7 @@ async fn authentication_attempts_are_limited_like_phps_workers() {
             let (factory, doc) = (Arc::clone(&factory), Arc::clone(&doc));
             tokio::spawn(async move {
                 factory
-                    .authenticate(doc, Service::WebGui, "nobody", "guess")
+                    .authenticate(doc, Service::WebGui, "nobody", "guess", None)
                     .await
             })
         })

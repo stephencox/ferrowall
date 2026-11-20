@@ -8,9 +8,15 @@ use std::time::Instant;
 use tokio::sync::Semaphore;
 
 use ferrowall_model::syslog::{self, Facility, Severity};
-use ferrowall_model::{Document, Element};
+use ferrowall_model::Document;
 
+use super::group_sync;
+use super::ldap::Ldap;
+use super::radius::Radius;
+use super::totp::Totp;
 use super::{local, padded, text, User};
+use crate::backend::Configd;
+use ferrowall_model::syslog::log;
 
 const LOCAL_DATABASE: &str = "Local Database";
 const LOCAL_CLASS: &str = r"OPNsense\Auth\Local";
@@ -50,33 +56,309 @@ impl Service {
     }
 }
 
-/// What a server name stands for (`AuthenticationFactory::get()`).
-enum Server {
+/// What a server name stands for (`AuthenticationFactory::get()`): one of the connectors,
+/// set up from its `system/authserver` (`setProperties()`).
+#[derive(Debug, Clone)]
+pub enum Server {
     Local,
-    /// A configured server of a type ferrowall can't use yet: LDAP, RADIUS, TOTP and the
-    /// others come with the System › Access plan.
+    LocalTotp(Totp),
+    Ldap(Ldap),
+    LdapTotp(Ldap, Totp),
+    Radius(Radius),
+    /// A type ferrowall can't use yet: the captive portal's vouchers.
     Unavailable(String),
     Unknown,
 }
 
-fn server(doc: &Document, name: &str) -> Server {
+impl Server {
+    /// The connector's class, as the audit log names it.
+    pub fn class(&self) -> &'static str {
+        match self {
+            Server::Local | Server::Unavailable(_) | Server::Unknown => LOCAL_CLASS,
+            Server::LocalTotp(_) => r"OPNsense\Auth\LocalTOTP",
+            Server::Ldap(_) => r"OPNsense\Auth\LDAP",
+            Server::LdapTotp(..) => r"OPNsense\Auth\LDAPTOTP",
+            Server::Radius(_) => r"OPNsense\Auth\Radius",
+        }
+    }
+
+    /// `Base::authenticate()` pads a failure to two seconds; `Radius` has its own
+    /// `authenticate()`, which doesn't.
+    fn padded(&self) -> bool {
+        !matches!(self, Server::Radius(_))
+    }
+}
+
+/// The server named `name`.
+pub fn server(doc: &Document, name: &str) -> Server {
     if name == LOCAL_DATABASE {
         return Server::Local;
     }
     let configured = doc.root.child("system").and_then(|system| {
-        system
-            .elements()
-            .find(|child| {
-                child.name == "authserver"
-                    && text(child, "name") == name
-                    && !text(child, "type").is_empty()
-            })
-            .map(|authserver: &Element| text(authserver, "type"))
+        system.elements().find(|child| {
+            child.name == "authserver"
+                && text(child, "name") == name
+                && !text(child, "type").is_empty()
+        })
     });
-    match configured {
-        Some(kind) if kind == "local" => Server::Local,
-        Some(kind) => Server::Unavailable(kind),
-        None => Server::Unknown,
+    let Some(authserver) = configured else {
+        return Server::Unknown;
+    };
+    match text(authserver, "type").as_str() {
+        "local" => Server::Local,
+        "totp" => Server::LocalTotp(Totp::from_server(authserver)),
+        "ldap" => Server::Ldap(Ldap::from_server(authserver)),
+        "ldap-totp" => {
+            Server::LdapTotp(Ldap::from_server(authserver), Totp::from_server(authserver))
+        }
+        "radius" => Server::Radius(Radius::from_server(authserver)),
+        other => Server::Unavailable(other.to_string()),
+    }
+}
+
+/// Where a sign-in's group sync writes (`setGroupMembership()`): the config and configd.
+#[derive(Debug, Clone)]
+pub struct System {
+    pub config_path: PathBuf,
+    pub configd: Configd,
+    /// Who the sync's config save is by (`Config::getRevisionContext()` for the caller).
+    pub revision: ferrowall_model::Revision,
+}
+
+/// One server's answer for a user: the local user it signs in as (when it passed), and the
+/// connector's `getLastAuthProperties()` and `getLastAuthErrors()`.
+#[derive(Debug, Default)]
+pub struct Checked {
+    pub user: Option<User>,
+    pub properties: serde_json::Map<String, serde_json::Value>,
+    pub errors: serde_json::Map<String, serde_json::Value>,
+}
+
+/// The local user a directory user signs in as: their account when they have one (found
+/// case-insensitively when the server says so), else their name alone.
+fn signed_in(doc: &Document, name: &str, case_insensitive: bool) -> User {
+    group_sync::local_user(doc, name, case_insensitive).map_or_else(
+        || User {
+            name: name.to_string(),
+            uid: String::new(),
+            privileges: Vec::new(),
+            disabled: false,
+            expires: String::new(),
+            landing_page: None,
+            should_change_password: false,
+        },
+        User::from_element,
+    )
+}
+
+/// `TOTP::_authenticate()`'s first half: the password after a valid token, from the user's
+/// seed (found as the connector finds users).
+fn after_token<'a>(
+    doc: &Document,
+    totp: &Totp,
+    user: &str,
+    typed: &'a str,
+    case_insensitive: bool,
+) -> Option<&'a str> {
+    let seed =
+        group_sync::local_user(doc, user, case_insensitive).map(|found| text(found, "otp_seed"))?;
+    totp.password_after_token(&seed, typed, jiff::Timestamp::now().as_second())
+}
+
+fn ldap_check(
+    doc: &Document,
+    ldap: &Ldap,
+    user: &str,
+    password: &str,
+    system: Option<&System>,
+) -> Checked {
+    let answer = ldap.authenticate(user, password);
+    let mut checked = Checked {
+        user: None,
+        properties: answer.properties,
+        errors: answer.errors,
+    };
+    if !answer.bound {
+        return checked;
+    }
+    let groups = |list: &str| -> Vec<String> {
+        if super::php_empty(list) {
+            Vec::new()
+        } else {
+            list.to_lowercase().split(',').map(String::from).collect()
+        }
+    };
+    let mut fresh = None;
+    if let Some(system) = system {
+        if ldap.syncs_groups() {
+            let defaults = groups(&ldap.sync_default_groups);
+            let scope = if ldap.sync_memberof {
+                groups(&ldap.sync_memberof_groups)
+            } else {
+                defaults.clone()
+            };
+            let memberof = ldap.sync_memberof_values(&answer.memberof);
+            let target = group_sync::Target {
+                config_path: &system.config_path,
+                configd: &system.configd,
+                revision: &system.revision,
+            };
+            let _ = group_sync::set_group_membership(
+                &target,
+                &group_sync::Sync {
+                    user,
+                    memberof: &memberof,
+                    scope: &scope,
+                    create_user: ldap.sync_create_local_users,
+                    default_groups: &defaults,
+                    case_insensitive: ldap.case_insensitive,
+                },
+            );
+            fresh = ferrowall_model::Config::open(&system.config_path)
+                .ok()
+                .map(|config| config.document);
+        }
+    }
+    checked.user = Some(signed_in(
+        fresh.as_ref().unwrap_or(doc),
+        user,
+        ldap.case_insensitive,
+    ));
+    checked
+}
+
+fn radius_check(
+    doc: &Document,
+    radius: &Radius,
+    user: &str,
+    password: &str,
+    system: Option<&System>,
+) -> Checked {
+    let answer = radius.authenticate(user, password);
+    let mut checked = Checked {
+        properties: answer.properties,
+        ..Checked::default()
+    };
+    if let Some(error) = answer.error {
+        log(
+            Facility::Auth,
+            Severity::Error,
+            "audit",
+            &format!("RadiusError: {error}"),
+        );
+        checked
+            .errors
+            .insert("error".into(), serde_json::json!(error));
+    }
+    if !answer.accepted {
+        return checked;
+    }
+    let mut fresh = None;
+    if let Some(system) = system {
+        if radius.sync_memberof || radius.sync_create_local_users {
+            let class = checked
+                .properties
+                .get("class")
+                .map(crate::php::string)
+                .unwrap_or_default();
+            let scope = if radius.sync_memberof {
+                radius.sync_memberof_groups.clone()
+            } else {
+                radius.sync_default_groups.clone()
+            };
+            let target = group_sync::Target {
+                config_path: &system.config_path,
+                configd: &system.configd,
+                revision: &system.revision,
+            };
+            let _ = group_sync::set_group_membership(
+                &target,
+                &group_sync::Sync {
+                    user,
+                    memberof: &class,
+                    scope: &scope,
+                    create_user: radius.sync_create_local_users,
+                    default_groups: &radius.sync_default_groups,
+                    case_insensitive: false,
+                },
+            );
+            fresh = ferrowall_model::Config::open(&system.config_path)
+                .ok()
+                .map(|config| config.document);
+        }
+    }
+    checked.user = Some(signed_in(fresh.as_ref().unwrap_or(doc), user, false));
+    checked
+}
+
+/// An authentication connector (`IAuthConnector`): it checks a user, and keeps what it learnt
+/// about them for the asking. Its calls block (the directory and RADIUS answer over the
+/// network), so an async caller runs it off the runtime.
+pub trait Authenticator: Send {
+    /// `authenticate($username, $password)`, unpadded.
+    fn authenticate(&mut self, user: &str, password: &str) -> bool;
+    /// `getLastAuthProperties()`.
+    fn last_properties(&self) -> serde_json::Map<String, serde_json::Value>;
+    /// `getLastAuthErrors()`.
+    fn last_errors(&self) -> serde_json::Map<String, serde_json::Value>;
+}
+
+/// A configured server as an `Authenticator`.
+struct Connector {
+    doc: Arc<Document>,
+    server: Server,
+    system: Option<System>,
+    last: Checked,
+}
+
+impl Authenticator for Connector {
+    fn authenticate(&mut self, user: &str, password: &str) -> bool {
+        self.last = check(
+            &self.doc,
+            &self.server,
+            user,
+            password,
+            self.system.as_ref(),
+        );
+        self.last.user.is_some()
+    }
+
+    fn last_properties(&self) -> serde_json::Map<String, serde_json::Value> {
+        self.last.properties.clone()
+    }
+
+    fn last_errors(&self) -> serde_json::Map<String, serde_json::Value> {
+        self.last.errors.clone()
+    }
+}
+
+/// `$authenticator->authenticate($username, $password)` for one server, unpadded.
+pub fn check(
+    doc: &Document,
+    server: &Server,
+    user: &str,
+    password: &str,
+    system: Option<&System>,
+) -> Checked {
+    match server {
+        Server::Local => Checked {
+            user: local::authenticate(doc, user, password),
+            ..Checked::default()
+        },
+        Server::LocalTotp(totp) => Checked {
+            user: after_token(doc, totp, user, password, false)
+                .and_then(|password| local::authenticate(doc, user, password)),
+            ..Checked::default()
+        },
+        Server::Ldap(ldap) => ldap_check(doc, ldap, user, password, system),
+        Server::LdapTotp(ldap, totp) => {
+            match after_token(doc, totp, user, password, ldap.case_insensitive) {
+                Some(password) => ldap_check(doc, ldap, user, password, system),
+                None => Checked::default(),
+            }
+        }
+        Server::Radius(radius) => radius_check(doc, radius, user, password, system),
+        Server::Unavailable(_) | Server::Unknown => Checked::default(),
     }
 }
 
@@ -132,16 +414,38 @@ impl AuthenticationFactory {
         syslog::log_to(&self.log, Facility::Auth, severity, "audit", message);
     }
 
+    /// `get($authserver)`: the connector for a server name, when it names one ferrowall can
+    /// use.
+    pub fn get(
+        &self,
+        doc: Arc<Document>,
+        name: &str,
+        system: Option<System>,
+    ) -> Option<Box<dyn Authenticator>> {
+        let found = server(&doc, name);
+        if matches!(found, Server::Unknown | Server::Unavailable(_)) {
+            return None;
+        }
+        Some(Box::new(Connector {
+            doc,
+            server: found,
+            system,
+            last: Checked::default(),
+        }))
+    }
+
     pub async fn authenticate(
         &self,
         doc: Arc<Document>,
         service: Service,
         user: &str,
         password: &str,
+        system: Option<System>,
     ) -> Option<User> {
         let mut last_used = None;
         for name in service.servers(&doc) {
-            match server(&doc, &name) {
+            let found = server(&doc, &name);
+            match &found {
                 Server::Unknown => continue,
                 Server::Unavailable(kind) => {
                     self.audit(
@@ -152,31 +456,47 @@ impl AuthenticationFactory {
                     );
                     continue;
                 }
-                Server::Local => {}
+                _ => {}
             }
-            last_used = Some(LOCAL_CLASS);
-            let (checked_doc, checked_user, checked_password) =
-                (Arc::clone(&doc), user.to_string(), password.to_string());
-            let outcome = self
-                .attempt(move || {
-                    local::authenticate(&checked_doc, &checked_user, &checked_password)
-                })
-                .await;
-            if let Some(found) = outcome {
+            let class = found.class();
+            last_used = Some(class);
+            let padded = found.padded();
+            let (checked_doc, checked_user, checked_password, checked_system) = (
+                Arc::clone(&doc),
+                user.to_string(),
+                password.to_string(),
+                system.clone(),
+            );
+            let attempt = move || {
+                check(
+                    &checked_doc,
+                    &found,
+                    &checked_user,
+                    &checked_password,
+                    checked_system.as_ref(),
+                )
+                .user
+            };
+            let outcome = if padded {
+                self.attempt(attempt).await
+            } else {
+                tokio::task::spawn_blocking(attempt).await.ok().flatten()
+            };
+            if let Some(signed) = outcome {
                 self.audit(
                     Severity::Notice,
                     &format!(
-                        "user {user} authenticated successfully for {} [using {} + {LOCAL_CLASS}]",
+                        "user {user} authenticated successfully for {} [using {} + {class}]",
                         service.name(),
                         service.class()
                     ),
                 );
-                return Some(found);
+                return Some(signed);
             }
             self.audit(
                 Severity::Debug,
                 &format!(
-                    "user {user} failed authentication for {} on {} via {LOCAL_CLASS}",
+                    "user {user} failed authentication for {} on {} via {class}",
                     service.name(),
                     service.class()
                 ),

@@ -1,0 +1,6 @@
+# The lab's RADIUS users; rita's Class names her group as OPNsense's sync reads it.
+rita	Cleartext-Password := "ritapass"
+	Class := "cn=admins",
+	Session-Timeout := 3600
+
+ralph	Cleartext-Password := "ralphpass"

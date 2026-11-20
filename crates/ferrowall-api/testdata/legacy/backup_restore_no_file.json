@@ -1,0 +1,48 @@
+{
+ "page": "diag_backup.php",
+ "user": "root",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "backupcount",
+   ""
+  ],
+  [
+   "donotbackuprrd",
+   "on"
+  ],
+  [
+   "encrypt_password",
+   ""
+  ],
+  [
+   "encrypt_passconf",
+   ""
+  ],
+  [
+   "keepconsole",
+   "on"
+  ],
+  [
+   "flush_history",
+   "on"
+  ],
+  [
+   "decrypt_password",
+   ""
+  ],
+  [
+   "restore",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The configuration could not be restored (file upload error)."
+ ],
+ "changes": {},
+ "restart_url": null
+}

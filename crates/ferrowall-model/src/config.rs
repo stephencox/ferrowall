@@ -89,6 +89,25 @@ impl Config {
         Ok(())
     }
 
+    /// Whether this handle holds the exclusive lock.
+    pub fn is_locked(&self) -> bool {
+        self.locked
+    }
+
+    /// `Config::overwrite()` then `load()`: `xml` written over the file as it is, under the
+    /// exclusive lock (kept), and read back; nothing is changed when it doesn't parse.
+    pub fn overwrite(&mut self, xml: &str) -> Result<(), Error> {
+        let document = Document::parse(xml)?;
+        self.lock()?;
+        self.file.set_len(0)?;
+        self.file.seek(std::io::SeekFrom::Start(0))?;
+        self.file.write_all(xml.as_bytes())?;
+        self.file.flush()?;
+        fs::set_permissions(&self.path, fs::Permissions::from_mode(0o640))?;
+        self.document = document;
+        Ok(())
+    }
+
     pub fn unlock(&mut self) -> Result<(), Error> {
         self.file.unlock()?;
         self.locked = false;

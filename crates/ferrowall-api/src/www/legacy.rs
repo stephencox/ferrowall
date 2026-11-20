@@ -27,6 +27,8 @@ pub struct Visit<'a> {
     pub user_agent: Option<&'a str>,
     /// `Config::getRevisionContext()` for the request: who saves, from where, at what URI.
     pub revision: ferrowall_model::Revision,
+    /// The signed-in user (`$_SESSION['Username']`), empty for a GET.
+    pub user: &'a str,
     /// configd's answers to the page's `prefetch`, asked before the config was locked.
     prefetched: HashMap<String, String>,
     /// The first configd failure: the request's error, so nothing is decided on an answer
@@ -76,7 +78,15 @@ pub enum Saved {
         write: Option<Write>,
         steps: Vec<Step>,
     },
+    /// A page that writes more than once, with steps between (diag_backup.php's restore):
+    /// handed the locked config, it saves (which unlocks), locks again and runs its steps as
+    /// it needs, and answers its own way.
+    Custom(Custom),
 }
+
+/// [`Saved::Custom`]'s work: the locked config, the server, and the request's revision.
+pub type Custom =
+    Box<dyn FnOnce(&mut Config, &AppState, &ferrowall_model::Revision) -> Result<Value, Error>>;
 
 /// A page's `write_config()`: with no description (the revision's default, "<uri> made
 /// changes") or with its own.
@@ -159,6 +169,7 @@ pub fn pages() -> &'static [Page] {
         super::system_authservers::PAGE,
         super::system_authservers::PICKER,
         super::diag_authentication::PAGE,
+        super::diag_backup::PAGE,
     ]
 }
 
@@ -188,6 +199,7 @@ pub fn get(
         host: client.host,
         user_agent: client.user_agent,
         revision: ferrowall_model::Revision::default(),
+        user: "",
         prefetched: HashMap::new(),
         failure: RefCell::new(None),
     };
@@ -226,6 +238,7 @@ pub fn post(
         host: client.host,
         user_agent: client.user_agent,
         revision: revision.clone(),
+        user,
         prefetched,
         failure: RefCell::new(None),
     };
@@ -236,7 +249,7 @@ pub fn post(
     }
     let writes = matches!(
         saved,
-        Saved::Done { .. } | Saved::Page { write: Some(_), .. }
+        Saved::Done { .. } | Saved::Page { write: Some(_), .. } | Saved::Custom(_)
     );
     // write_config() refuses a user with `user-config-readonly`; the save is refused here
     // outright, nothing written or run.
@@ -255,30 +268,18 @@ pub fn post(
             config.unlock()?;
             Ok(json!({"result": "failed", "input_errors": errors}))
         }
-        Saved::Page {
-            mut answer,
-            write,
-            steps,
-        } => {
-            if let Some(write) = write {
-                regroup(&mut doc.root);
-                config.document = doc;
-                let mut revision = revision.clone();
-                if let Write::Described(description) = write {
-                    revision.description = Some(description);
-                }
-                config.save(&revision)?;
-            } else {
+        Saved::Custom(work) => {
+            let answer = work(&mut config, state, revision);
+            if config.is_locked() {
                 config.unlock()?;
             }
-            let failed: Vec<String> = steps
-                .iter()
-                .filter(|step| !run(state, step))
-                .map(|step| step.name.clone())
-                .collect();
-            answer["failed_steps"] = json!(failed);
-            Ok(answer)
+            answer
         }
+        Saved::Page {
+            answer,
+            write,
+            steps,
+        } => page_saved(state, &mut config, doc, revision, (answer, write, steps)),
         Saved::Done {
             message,
             args,
@@ -306,6 +307,34 @@ pub fn post(
     }
 }
 
+/// [`Saved::Page`]: the document written when the page wrote it, then its steps.
+fn page_saved(
+    state: &AppState,
+    config: &mut Config,
+    mut doc: Document,
+    revision: &ferrowall_model::Revision,
+    (mut answer, write, steps): (Value, Option<Write>, Vec<Step>),
+) -> Result<Value, Error> {
+    if let Some(write) = write {
+        regroup(&mut doc.root);
+        config.document = doc;
+        let mut revision = revision.clone();
+        if let Write::Described(description) = write {
+            revision.description = Some(description);
+        }
+        config.save(&revision)?;
+    } else {
+        config.unlock()?;
+    }
+    let failed: Vec<String> = steps
+        .iter()
+        .filter(|step| !run(state, step))
+        .map(|step| step.name.clone())
+        .collect();
+    answer["failed_steps"] = json!(failed);
+    Ok(answer)
+}
+
 /// A reading POST: the page's handler on the current config, unlocked; only its answer counts.
 fn read_post(
     state: &AppState,
@@ -323,6 +352,7 @@ fn read_post(
         host: client.host,
         user_agent: client.user_agent,
         revision: revision.clone(),
+        user: "",
         prefetched: HashMap::new(),
         failure: RefCell::new(None),
     };
@@ -333,7 +363,7 @@ fn read_post(
     Ok(match saved {
         Saved::Page { answer, .. } => answer,
         Saved::Invalid(errors) => json!({"result": "failed", "input_errors": errors}),
-        Saved::Done { .. } => Value::Null,
+        Saved::Done { .. } | Saved::Custom(_) => Value::Null,
     })
 }
 
@@ -357,7 +387,7 @@ fn pluginctl(program: &Path, hook: &str) -> bool {
 
 /// What `write_config()` does to the whole config, writing it from PHP's array: repeated
 /// elements, one list in the array, come out together at the first one's place.
-fn regroup(element: &mut Element) {
+pub(super) fn regroup(element: &mut Element) {
     let mut grouped: Vec<Node> = Vec::with_capacity(element.children.len());
     for node in std::mem::take(&mut element.children) {
         if let Node::Element(child) = &node {

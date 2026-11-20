@@ -1,0 +1,160 @@
+{
+ "page": "diag_backup.php",
+ "user": "root",
+ "replace": [],
+ "upload": {
+  "replace": [
+   [
+    "<if>vtnet0</if>",
+    "<if>vtnet0</if>\n      <descr>Restored LAN</descr>"
+   ]
+  ]
+ },
+ "posted": [
+  [
+   "backupcount",
+   ""
+  ],
+  [
+   "donotbackuprrd",
+   "on"
+  ],
+  [
+   "encrypt_password",
+   ""
+  ],
+  [
+   "encrypt_passconf",
+   ""
+  ],
+  [
+   "keepconsole",
+   "on"
+  ],
+  [
+   "flush_history",
+   "on"
+  ],
+  [
+   "decrypt_password",
+   ""
+  ],
+  [
+   "restorearea[]",
+   "interfaces"
+  ],
+  [
+   "restore",
+   "Save"
+  ],
+  [
+   "conffile",
+   "<upload>"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The configuration area has been restored.",
+ "input_errors": [],
+ "changes": {
+  "interfaces": {
+   "lan": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "enable",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "vtnet0",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Restored LAN",
+        "children": []
+       }
+      ],
+      [
+       "ipaddr",
+       {
+        "attrs": {},
+        "text": "10.0.2.15",
+        "children": []
+       }
+      ],
+      [
+       "subnet",
+       {
+        "attrs": {},
+        "text": "24",
+        "children": []
+       }
+      ],
+      [
+       "ipaddrv6",
+       {
+        "attrs": {},
+        "text": "idassoc6",
+        "children": []
+       }
+      ],
+      [
+       "subnetv6",
+       {
+        "attrs": {},
+        "text": "64",
+        "children": []
+       }
+      ],
+      [
+       "media",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mediaopt",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "track6-interface",
+       {
+        "attrs": {},
+        "text": "wan",
+        "children": []
+       }
+      ],
+      [
+       "track6-prefix-id",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

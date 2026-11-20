@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<opnsense>
+  <system>
+    <hostname>labgate</hostname>
+    <domain>internal</domain>
+    <descr>A sample, not a real config: "quotes", &amp;, ünïcode</descr>
+  </system>
+  <interfaces>
+    <lan>
+      <if>vtnet0</if>
+      <ipaddr>10.0.2.15</ipaddr>
+    </lan>
+  </interfaces>
+</opnsense>

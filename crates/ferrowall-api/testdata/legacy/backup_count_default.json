@@ -1,0 +1,59 @@
+{
+ "page": "diag_backup.php",
+ "user": "root",
+ "replace": [
+  [
+   "<hostname>labgate</hostname>",
+   "<hostname>labgate</hostname>\n    <backupcount>40</backupcount>"
+  ]
+ ],
+ "upload": null,
+ "posted": [
+  [
+   "donotbackuprrd",
+   "on"
+  ],
+  [
+   "encrypt_password",
+   ""
+  ],
+  [
+   "encrypt_passconf",
+   ""
+  ],
+  [
+   "rebootafterrestore",
+   "on"
+  ],
+  [
+   "keepconsole",
+   "on"
+  ],
+  [
+   "flush_history",
+   "on"
+  ],
+  [
+   "decrypt_password",
+   ""
+  ],
+  [
+   "backupcount",
+   ""
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "backupcount": []
+  }
+ },
+ "restart_url": null
+}

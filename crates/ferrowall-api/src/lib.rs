@@ -9,6 +9,7 @@
 pub mod acl;
 pub mod auth;
 pub mod backend;
+pub mod backup;
 pub mod base;
 pub mod core;
 pub mod cron;

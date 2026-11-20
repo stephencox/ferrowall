@@ -1,0 +1,52 @@
+{
+ "page": "diag_backup.php",
+ "user": "root",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "donotbackuprrd",
+   "on"
+  ],
+  [
+   "encrypt_password",
+   ""
+  ],
+  [
+   "encrypt_passconf",
+   ""
+  ],
+  [
+   "rebootafterrestore",
+   "on"
+  ],
+  [
+   "keepconsole",
+   "on"
+  ],
+  [
+   "flush_history",
+   "on"
+  ],
+  [
+   "decrypt_password",
+   ""
+  ],
+  [
+   "backupcount",
+   "-3"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Backup count must be greater than zero."
+ ],
+ "changes": {},
+ "restart_url": null
+}

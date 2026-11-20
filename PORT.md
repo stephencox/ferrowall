@@ -65,6 +65,35 @@ configd action for the header's program output and one for the upload (`system c
 info`, `system crash upload`, or names the maintainers prefer). Whether and when to ask is
 Stephen's call.
 
+## `ferrowall-backup.php`
+
+Installed as `/usr/local/ferrowall/libexec/ferrowall-backup.php`, with the configd action
+`ferrowall backup <step> <input>`, run the way the Trust helper is (its input a 0600 JSON
+file in a 0700 directory, removed after the call: a provider's settings may hold a
+password). System: Configuration: Backups (`www/diag_backup.php`) needs OPNsense code that
+26.7 offers no configd action for:
+
+| Step | Calls |
+|------|-------|
+| `providers` | `BackupFactory::listProviders()`: each provider's name and configuration fields (plugins provide them; a core box has none) |
+| `setup` | the page's "Setup/Test": `setConfiguration()`, `backup()` when the provider is enabled, then `system_cron_configure()` |
+| `rrd_export` | `rrd_export()`: the `<rrddata>` a download appends (rrdtool's dumps, deflated) |
+| `rrd_import` | `rrd_import()`: the RRD files back from a restored config's `<rrddata>` |
+| `mismatch` | `is_interface_mismatch(false)`: whether a restored config names devices this system lacks |
+
+The encryption (`OPNsense\Backup\Base::encrypt()` and `decrypt()`, which run `openssl enc`)
+is ported to Rust: it is computation. `convert_config()` after a restore is OPNsense's own
+programs (`pluginctl -M`, `pluginctl -i`, `firmware/register.php sync`), and the restore
+areas come from `pluginctl -X`; ferrowall runs those directly. `port/test/configure.sh`
+checks that an unknown step is refused and runs `providers`, `rrd_export` and `mismatch`
+through configd; `rrd_import` is checked by a full restore of a download with RRD data.
+
+### What would retire it
+
+configd actions for the RRD export and import (`system rrd export`, `system rrd import
+<file>`), one listing and one testing the backup providers (input from a file or stdin), and
+one answering the interface check.
+
 ## `ferrowall-trust.php`
 
 Installed as `/usr/local/ferrowall/libexec/ferrowall-trust.php`, with the configd action

@@ -118,3 +118,16 @@ fn simplexml_loading_keeps_blank_text() {
     let document = Document::parse("<form><help>\n  <![CDATA[a<b>]]>\n</help></form>").unwrap();
     assert_eq!(document.root.child("help").unwrap().text(), "a<b>");
 }
+
+/// libxml2 refuses text outside the root element and an XML declaration anywhere but the
+/// very start, so `simplexml_load_string()` (and a restore) fails on such a file.
+#[test]
+fn text_outside_the_root_and_a_late_declaration_are_refused() {
+    use ferrowall_model::Document;
+    assert!(Document::parse("not xml <?xml version=\"1.0\"?><opnsense/>").is_err());
+    assert!(Document::parse("junk<opnsense/>").is_err());
+    assert!(Document::parse("<opnsense/>trailing").is_err());
+    assert!(Document::parse(" <?xml version=\"1.0\"?><opnsense/>").is_err());
+    assert!(Document::parse("<?xml version=\"1.0\"?>\n<opnsense/>\n").is_ok());
+    assert!(Document::parse("\n  <opnsense/>  \n").is_ok());
+}

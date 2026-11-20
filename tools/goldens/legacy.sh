@@ -6,7 +6,9 @@
 # its CSRF field. It then records the page's input errors or, after the redirect, its saved
 # message, and what changed in /conf/config.xml: per section, the children whose text or
 # attributes changed (never a whole section, which would carry the users' key hashes). The
-# config is put back after every case.
+# config is put back after every case. A case's "upload" posts the form as multipart with a
+# file: the case's config with the upload's replacements, encrypted on the guest by
+# Local::encrypt() when it names a password ("encrypt").
 #
 #   sh tools/goldens/legacy.sh                  # every case
 #   sh tools/goldens/legacy.sh general_         # only the cases whose name starts so
@@ -53,6 +55,33 @@ def guest(command):
 
 def to_guest(local, remote):
     retried(["sshpass", "-e", "scp", *ssh_opts, "-P", port, local, f"root@127.0.0.1:{remote}"])
+
+def upload_for(case, config):
+    """A case's uploaded file: the case's config with the upload's replacements, encrypted by
+    OPNsense's own Local::encrypt() on the guest when the upload names a password."""
+    upload = case["upload"]
+    content = config
+    for old, new in upload.get("replace", []):
+        if old not in content:
+            sys.exit(f"{case['name']}: upload: {old!r} is not in the config")
+        content = content.replace(old, new, 1)
+    path = f"{work}/upload.xml"
+    open(path, "w").write(content)
+    if upload.get("encrypt"):
+        to_guest(path, "/tmp/legacy-upload.xml")
+        open(f"{work}/pass", "w").write(upload["encrypt"])
+        to_guest(f"{work}/pass", "/tmp/legacy-upload.pass")
+        open(f"{work}/encrypt.php", "w").write(
+            "<?php\nrequire_once 'script/load_phalcon.php';\n"
+            "echo (new OPNsense\\Backup\\Local())->encrypt(file_get_contents('/tmp/legacy-upload.xml'), "
+            "file_get_contents('/tmp/legacy-upload.pass'));\n")
+        to_guest(f"{work}/encrypt.php", "/tmp/legacy-encrypt.php")
+        encrypted = guest("cd /usr/local/opnsense/mvc && php /tmp/legacy-encrypt.php; "
+                          "rm -f /tmp/legacy-upload.xml /tmp/legacy-upload.pass /tmp/legacy-encrypt.php")
+        if "---- BEGIN config.xml ----" not in encrypted:
+            sys.exit(f"{case['name']}: the upload didn't encrypt")
+        open(path, "w").write(encrypted)
+    return path
 
 def wait_for_gui():
     """A save may restart the web GUI (detached, after 3 s); the next case waits for it."""
@@ -197,9 +226,21 @@ for case in json.load(open(cases_file)):
             for item in (value if isinstance(value, list) else [value]):
                 fields.append((name, item.replace("{totp}", totp_now())))
         posted = list(fields) + [(case.get("submit", "Submit"), "Save")]
-        body = urllib.parse.urlencode(posted + [form.csrf])
-        status, location, answer = curl(["-X", "POST", "-H", "Content-Type: application/x-www-form-urlencoded",
-                                         "--data-binary", body, page_url], jar)
+        if "upload" in case:
+            # A file upload: the form as multipart, the file under its field; the recording
+            # keeps only "<upload>" (the file is the config, hashes and all).
+            field = case["upload"].get("field", "conffile")
+            path = upload_for(case, config)
+            parts = []
+            for name, value in posted + [form.csrf]:
+                parts += ["--form-string", f"{name}={value}"]
+            status, location, answer = curl(["-X", "POST", *parts, "-F", f"{field}=@{path};filename=config.xml",
+                                             page_url], jar)
+            posted = posted + [(field, "<upload>")]
+        else:
+            body = urllib.parse.urlencode(posted + [form.csrf])
+            status, location, answer = curl(["-X", "POST", "-H", "Content-Type: application/x-www-form-urlencoded",
+                                             "--data-binary", body, page_url], jar)
         message = None
         if location:
             _, _, after_page = curl([urllib.parse.urljoin(page_url, location)], jar)
@@ -210,6 +251,7 @@ for case in json.load(open(cases_file)):
         restart = re.search(r"window\.location\.assign\('([^']*)'\)", answer)
         after = guest("cat /conf/config.xml")
         record = {"page": case["page"], "user": case.get("user", "root"), "replace": case.get("replace", []),
+                  "upload": case.get("upload"),
                   "posted": posted, "status": status, "location": location, "savemsg": message,
                   "input_errors": errors(answer), "changes": changes(config, after),
                   "restart_url": html.unescape(restart.group(1)) if restart else None}

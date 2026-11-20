@@ -1028,5 +1028,268 @@
    "username": "",
    "password": ""
   }
+ },
+ {
+  "name": "backup_count",
+  "page": "diag_backup.php",
+  "submit": "save",
+  "set": {
+   "backupcount": "25"
+  }
+ },
+ {
+  "name": "backup_count_default",
+  "page": "diag_backup.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<hostname>labgate</hostname>",
+    "<hostname>labgate</hostname>\n    <backupcount>40</backupcount>"
+   ]
+  ],
+  "set": {
+   "backupcount": ""
+  }
+ },
+ {
+  "name": "backup_count_bad",
+  "page": "diag_backup.php",
+  "submit": "save",
+  "set": {
+   "backupcount": "-3"
+  }
+ },
+ {
+  "name": "backup_restore_interfaces",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "set": {
+   "restorearea[]": "interfaces"
+  },
+  "upload": {
+   "replace": [
+    [
+     "<if>vtnet0</if>",
+     "<if>vtnet0</if>\n      <descr>Restored LAN</descr>"
+    ]
+   ]
+  }
+ },
+ {
+  "name": "backup_restore_routes",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "set": {
+   "restorearea[]": "staticroutes,gateways,OPNsense.Gateways"
+  },
+  "upload": {
+   "replace": [
+    [
+     "<Gateways version=\"1.0.0\" persisted_at=\"1794747274.08\" description=\"Gateways configuration\"/>",
+     "<Gateways version=\"1.0.0\" persisted_at=\"1794747274.08\" description=\"Gateways configuration\"><gateway_item uuid=\"9a3e7b10-0000-4000-8000-000000000001\"><disabled>0</disabled><name>RESTORED_GW</name><descr>From a backup</descr><interface>lan</interface><ipprotocol>inet</ipprotocol><gateway>10.0.2.2</gateway><defaultgw>0</defaultgw><fargw>0</fargw><monitor_disable>1</monitor_disable><monitor_noroute>0</monitor_noroute><monitor/><force_down>0</force_down><priority>255</priority><weight>1</weight><latencylow/><latencyhigh/><losslow/><losshigh/><interval/><time_period/><loss_interval/><data_length/></gateway_item></Gateways>"
+    ],
+    [
+     "<staticroutes version=\"1.0.1\" persisted_at=\"1794747274.05\" description=\"Static routes\"/>",
+     "<staticroutes version=\"1.0.1\" persisted_at=\"1794747274.05\" description=\"Static routes\"><route uuid=\"9a3e7b10-0000-4000-8000-000000000002\"><network>10.77.0.0/16</network><gateway>RESTORED_GW</gateway><descr>From a backup</descr><enabled>1</enabled></route></staticroutes>"
+    ]
+   ]
+  }
+ },
+ {
+  "name": "backup_restore_two_areas",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "set": {
+   "restorearea[]": [
+    "interfaces",
+    "OPNsense.cron"
+   ]
+  },
+  "upload": {
+   "replace": [
+    [
+     "<if>vtnet0</if>",
+     "<if>vtnet0</if>\n      <descr>Restored LAN</descr>"
+    ]
+   ]
+  }
+ },
+ {
+  "name": "backup_restore_missing_area",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "set": {
+   "restorearea[]": "bridges"
+  },
+  "upload": {
+   "replace": [
+    [
+     "<bridges version=\"1.0.0\" persisted_at=\"1794747273.26\" description=\"Bridge devices\"/>",
+     ""
+    ]
+   ]
+  }
+ },
+ {
+  "name": "backup_restore_whole",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "upload": {
+   "replace": [
+    [
+     "<hostname>labgate</hostname>",
+     "<hostname>restoredgate</hostname>"
+    ],
+    [
+     "<primaryconsole/>",
+     "<primaryconsole>serial</primaryconsole>"
+    ],
+    [
+     "<if>vtnet0</if>",
+     "<if>vtnet0</if>\n      <descr>Restored LAN</descr>"
+    ]
+   ]
+  }
+ },
+ {
+  "name": "backup_restore_whole_console",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore",
+   "keepconsole"
+  ],
+  "upload": {
+   "replace": [
+    [
+     "<hostname>labgate</hostname>",
+     "<hostname>restoredgate</hostname>"
+    ],
+    [
+     "<primaryconsole/>",
+     "<primaryconsole>serial</primaryconsole>"
+    ]
+   ]
+  }
+ },
+ {
+  "name": "backup_restore_whole_keep_history",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore",
+   "flush_history"
+  ],
+  "upload": {
+   "replace": [
+    [
+     "<hostname>labgate</hostname>",
+     "<hostname>restoredgate</hostname>"
+    ]
+   ]
+  }
+ },
+ {
+  "name": "backup_restore_encrypted",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "set": {
+   "decrypt": "on",
+   "decrypt_password": "lab-restore-pass"
+  },
+  "upload": {
+   "replace": [
+    [
+     "<hostname>labgate</hostname>",
+     "<hostname>restoredgate</hostname>"
+    ]
+   ],
+   "encrypt": "lab-restore-pass"
+  }
+ },
+ {
+  "name": "backup_restore_wrong_password",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "set": {
+   "decrypt": "on",
+   "decrypt_password": "not-the-password"
+  },
+  "upload": {
+   "replace": [
+    [
+     "<hostname>labgate</hostname>",
+     "<hostname>restoredgate</hostname>"
+    ]
+   ],
+   "encrypt": "lab-restore-pass"
+  }
+ },
+ {
+  "name": "backup_restore_no_password",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "set": {
+   "decrypt": "on"
+  },
+  "upload": {
+   "replace": [
+    [
+     "<hostname>labgate</hostname>",
+     "<hostname>restoredgate</hostname>"
+    ]
+   ]
+  }
+ },
+ {
+  "name": "backup_restore_no_file",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ]
+ },
+ {
+  "name": "backup_restore_not_xml",
+  "page": "diag_backup.php",
+  "submit": "restore",
+  "unset": [
+   "rebootafterrestore"
+  ],
+  "set": {
+   "restorearea[]": "interfaces"
+  },
+  "upload": {
+   "replace": [
+    [
+     "<?xml",
+     "not xml <?xml"
+    ]
+   ]
+  }
  }
 ]

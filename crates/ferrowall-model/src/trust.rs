@@ -33,10 +33,22 @@ fn quoted(text: &str) -> String {
 /// Runs `step` with `input` and answers the helper's JSON; configd's `Execute error` (the
 /// helper refused the step or its input) and an answer that is no JSON are errors.
 pub fn call(backend: &dyn Backend, dir: &Path, step: &str, input: &Value) -> Result<Value, Error> {
+    helper(backend, dir, "trust", step, input)
+}
+
+/// One of ferrowall's helpers (`ferrowall <helper> '<step>' '<path>'`, port/files/ferrowall-
+/// <helper>.php) run the same way: its input in a 0600 file in the 0700 `dir`, removed after.
+pub fn helper(
+    backend: &dyn Backend,
+    dir: &Path,
+    helper: &str,
+    step: &str,
+    input: &Value,
+) -> Result<Value, Error> {
     fs::create_dir_all(dir)?;
     fs::set_permissions(dir, fs::Permissions::from_mode(0o700))?;
     let name = format!(
-        "{step}-{}-{}.json",
+        "{helper}-{step}-{}-{}.json",
         std::process::id(),
         CALLS.fetch_add(1, Ordering::Relaxed)
     );
@@ -49,7 +61,7 @@ pub fn call(backend: &dyn Backend, dir: &Path, step: &str, input: &Value) -> Res
     file.write_all(input.to_string().as_bytes())?;
     drop(file);
     let action = format!(
-        "ferrowall trust {} {}",
+        "ferrowall {helper} {} {}",
         quoted(step),
         quoted(&input_file.0.to_string_lossy())
     );
@@ -57,7 +69,7 @@ pub fn call(backend: &dyn Backend, dir: &Path, step: &str, input: &Value) -> Res
     drop(input_file);
     let answer = answer.trim();
     if answer.starts_with("Execute error") {
-        return Err(Error::Model(format!("trust {step}: {answer}")));
+        return Err(Error::Model(format!("{helper} {step}: {answer}")));
     }
-    serde_json::from_str(answer).map_err(|_| Error::Model(format!("trust {step}: {answer}")))
+    serde_json::from_str(answer).map_err(|_| Error::Model(format!("{helper} {step}: {answer}")))
 }

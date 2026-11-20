@@ -275,12 +275,15 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     state.www_dir = www;
     state.config_default = dir.path().join("factory.xml");
     // pluginctl, as a script logging each hook it is asked for, failing the one named in
-    // `pluginctl.fail`.
+    // `pluginctl.fail`; `-X` lists the throwaway VM's sync areas.
     let pluginctl = dir.path().join("pluginctl");
     std::fs::write(
         &pluginctl,
         format!(
-            "#!/bin/sh\necho \"$2\" >> '{log}'\n[ -f '{fail}' ] && [ \"$(cat '{fail}')\" = \"$2\" ] && exit 1\nexit 0\n",
+            "#!/bin/sh\n[ \"$1\" = -X ] && exec cat '{areas}'\necho \"$2\" >> '{log}'\n[ -f '{fail}' ] && [ \"$(cat '{fail}')\" = \"$2\" ] && exit 1\nexit 0\n",
+            areas = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("testdata/backup/pluginctl-X.json")
+                .display(),
             log = dir.path().join("pluginctl.log").display(),
             fail = dir.path().join("pluginctl.fail").display(),
         ),

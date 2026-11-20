@@ -48,6 +48,9 @@ const backupHistory = page(() =>
 const defaults = page(() =>
   import("./views/core/defaults").then((view) => view.CoreDefaults),
 );
+const backups = page(() =>
+  import("./www/diag_backup").then((view) => view.DiagBackup),
+);
 const cron = page(() =>
   import("./views/cron/index").then((view) => view.CronIndex),
 );
@@ -156,6 +159,7 @@ export const pages: Pages = new Map([
   ["/system_advanced_misc.php", misc],
   ["/system_authservers.php", authservers],
   ["/diag_authentication.php", tester],
+  ["/diag_backup.php", backups],
   ["/crash_reporter.php", reporter],
   ...SYSTEM_LOGS.map(
     (scope) => [`/ui/diagnostics/log/core/${scope}`, log] as const,

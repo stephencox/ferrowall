@@ -293,11 +293,15 @@ impl Parser {
     fn run(mut self, xml: &str) -> Result<Document, Error> {
         let mut reader = Reader::from_str(xml);
         reader.config_mut().check_end_names = true;
+        // libxml2: the declaration only at the very start, and no text outside the root.
+        let declared_first = xml.trim_start_matches('\u{feff}').starts_with("<?xml");
+        let mut first = true;
         loop {
             let event = reader.read_event().map_err(|err| {
                 Error::Xml(format!("{err} at offset {}", reader.error_position()))
             })?;
             let ends_element = matches!(event, Event::End(_));
+            let was_first = std::mem::replace(&mut first, false);
             if let Some(blank) = self.pending_blank.take() {
                 if ends_element {
                     self.push(Node::Text(blank));
@@ -315,11 +319,19 @@ impl Parser {
                 }
                 Event::Text(text) => {
                     let text = text.unescape().map_err(|err| Error::Xml(err.to_string()))?;
+                    if self.open.is_empty() && !text.trim().is_empty() {
+                        return Err(xml_error("content outside the root element"));
+                    }
                     self.text(&text);
                 }
                 Event::CData(text) => self.push(Node::CData(utf8(&text)?)),
                 Event::Comment(text) => self.push(Node::Comment(utf8(&text)?)),
                 Event::PI(_) => return Err(xml_error("processing instructions are not supported")),
+                Event::Decl(_) if !(was_first && declared_first) => {
+                    return Err(xml_error(
+                        "XML declaration allowed only at the start of the document",
+                    ));
+                }
                 Event::Decl(_) | Event::DocType(_) => {}
                 Event::Eof => break,
             }

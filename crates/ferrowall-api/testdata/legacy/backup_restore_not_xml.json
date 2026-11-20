@@ -1,0 +1,63 @@
+{
+ "page": "diag_backup.php",
+ "user": "root",
+ "replace": [],
+ "upload": {
+  "replace": [
+   [
+    "<?xml",
+    "not xml <?xml"
+   ]
+  ]
+ },
+ "posted": [
+  [
+   "backupcount",
+   ""
+  ],
+  [
+   "donotbackuprrd",
+   "on"
+  ],
+  [
+   "encrypt_password",
+   ""
+  ],
+  [
+   "encrypt_passconf",
+   ""
+  ],
+  [
+   "keepconsole",
+   "on"
+  ],
+  [
+   "flush_history",
+   "on"
+  ],
+  [
+   "decrypt_password",
+   ""
+  ],
+  [
+   "restorearea[]",
+   "interfaces"
+  ],
+  [
+   "restore",
+   "Save"
+  ],
+  [
+   "conffile",
+   "<upload>"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The selected config file could not be parsed."
+ ],
+ "changes": {},
+ "restart_url": null
+}

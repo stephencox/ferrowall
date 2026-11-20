@@ -1,0 +1,63 @@
+{
+ "page": "diag_backup.php",
+ "user": "root",
+ "replace": [],
+ "upload": {
+  "replace": [
+   [
+    "<bridges version=\"1.0.0\" persisted_at=\"1794747273.26\" description=\"Bridge devices\"/>",
+    ""
+   ]
+  ]
+ },
+ "posted": [
+  [
+   "backupcount",
+   ""
+  ],
+  [
+   "donotbackuprrd",
+   "on"
+  ],
+  [
+   "encrypt_password",
+   ""
+  ],
+  [
+   "encrypt_passconf",
+   ""
+  ],
+  [
+   "keepconsole",
+   "on"
+  ],
+  [
+   "flush_history",
+   "on"
+  ],
+  [
+   "decrypt_password",
+   ""
+  ],
+  [
+   "restorearea[]",
+   "bridges"
+  ],
+  [
+   "restore",
+   "Save"
+  ],
+  [
+   "conffile",
+   "<upload>"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "At least one requested restore area could not be found: Bridge Devices."
+ ],
+ "changes": {},
+ "restart_url": null
+}

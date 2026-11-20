@@ -1,0 +1,63 @@
+{
+ "page": "diag_backup.php",
+ "user": "root",
+ "replace": [],
+ "upload": {
+  "replace": [
+   [
+    "<hostname>labgate</hostname>",
+    "<hostname>restoredgate</hostname>"
+   ]
+  ]
+ },
+ "posted": [
+  [
+   "backupcount",
+   ""
+  ],
+  [
+   "donotbackuprrd",
+   "on"
+  ],
+  [
+   "encrypt_password",
+   ""
+  ],
+  [
+   "encrypt_passconf",
+   ""
+  ],
+  [
+   "keepconsole",
+   "on"
+  ],
+  [
+   "decrypt_password",
+   ""
+  ],
+  [
+   "restore",
+   "Save"
+  ],
+  [
+   "conffile",
+   "<upload>"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The configuration has been restored.",
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "hostname": [
+    {
+     "attrs": {},
+     "text": "restoredgate",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

@@ -9,6 +9,8 @@ use std::time::Duration;
 use ldap3::{DerefAliases, LdapConn, LdapConnSettings, Scope, SearchEntry, SearchOptions};
 use serde_json::{json, Map, Value};
 
+use ferrowall_model::syslog::Facility;
+
 use super::text;
 
 /// `LDAP_OPT_X_TLS_CACERTFILE`: the system's trusted authorities.
@@ -38,6 +40,8 @@ pub struct Ldap {
     pub sync_memberof_groups: String,
     pub sync_default_groups: String,
     pub case_insensitive: bool,
+    /// Where its errors are logged: its caller's `openlog()`.
+    log_as: (Facility, &'static str),
 }
 
 /// What an attempt came to: bound as the user or not, the user's properties
@@ -165,7 +169,36 @@ impl Ldap {
             sync_memberof_groups: value("ldap_sync_memberof_groups"),
             sync_default_groups: value("ldap_sync_default_groups"),
             case_insensitive: set("caseInSensitiveUsernames"),
+            log_as: (Facility::Auth, "audit"),
         }
+    }
+
+    /// The picker's connector (`system_usermanager_settings_ldapacpicker.php`): a server from
+    /// the edit form's fields, searching the base DN (no containers) over the whole subtree.
+    /// Its URL rule is the server's: Standard and StartTLS on ldap://, anything else ldaps://.
+    pub fn picker(
+        host: &str,
+        port: &str,
+        urltype: &str,
+        base: &str,
+        bind_dn: &str,
+        bind_password: &str,
+    ) -> Ldap {
+        let fields = format!(
+            "<authserver><ldap_urltype>{}</ldap_urltype><ldap_port>{}</ldap_port><ldap_basedn>{}</ldap_basedn>\
+             <ldap_binddn>{}</ldap_binddn><ldap_bindpw>{}</ldap_bindpw><host>{}</host></authserver>",
+            xml(urltype), xml(port), xml(base), xml(bind_dn), xml(bind_password), xml(host)
+        );
+        let doc = ferrowall_model::Document::parse(&fields).expect("escaped fields parse");
+        Ldap {
+            log_as: (Facility::User, "opnsense"),
+            ..Ldap::from_server(&doc.root)
+        }
+    }
+
+    /// The facility and ident its errors are logged with.
+    pub fn log_target(&self) -> (Facility, &'static str) {
+        self.log_as
     }
 
     /// `connect($url, $dn, $password)`: a connection bound as `dn` (anonymously when empty),
@@ -196,7 +229,7 @@ impl Ldap {
                 } else {
                     "LDAP bind error"
                 };
-                log(message, &err.to_string(), error_string(-1));
+                log(self.log_as, message, &err.to_string(), error_string(-1));
                 errors.insert("ldap_error".into(), json!(error_string(-1)));
                 return None;
             }
@@ -207,7 +240,12 @@ impl Ldap {
             Ok(result) if result.rc == 0 => Some(conn),
             Ok(result) => {
                 let code = i64::from(result.rc);
-                log("LDAP bind error", &result.text, error_string(code));
+                log(
+                    self.log_as,
+                    "LDAP bind error",
+                    &result.text,
+                    error_string(code),
+                );
                 if !result.text.is_empty() {
                     errors.insert(
                         "error".into(),
@@ -218,7 +256,12 @@ impl Ldap {
                 None
             }
             Err(err) => {
-                log("LDAP bind error", &err.to_string(), error_string(-1));
+                log(
+                    self.log_as,
+                    "LDAP bind error",
+                    &err.to_string(),
+                    error_string(-1),
+                );
                 errors.insert("ldap_error".into(), json!(error_string(-1)));
                 None
             }
@@ -271,11 +314,18 @@ impl Ldap {
         let attributes: Vec<String> = ["displayName", "cn", "name", "mail"]
             .map(String::from)
             .to_vec();
-        Ok(self
+        let found: Vec<String> = self
             .search(&mut conn, "(|(ou=*)(cn=Users))", &attributes)
             .into_iter()
             .map(|entry| entry.dn)
-            .collect())
+            .collect();
+        log(
+            self.log_as,
+            &format!("LDAP containers search result count: {}", found.len()),
+            "",
+            error_string(0),
+        );
+        Ok(found)
     }
 
     /// `_authenticate($username, $password)`.
@@ -378,14 +428,21 @@ impl Ldap {
     }
 }
 
+/// Text for an XML element.
+fn xml(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
 /// `logLdapError()`'s line: `LOG_ERR`, the message with the diagnostic and the error.
-fn log(message: &str, diagnostic: &str, error: &str) {
-    use ferrowall_model::syslog::{log, Facility, Severity};
+fn log((facility, ident): (Facility, &str), message: &str, diagnostic: &str, error: &str) {
+    use ferrowall_model::syslog::Severity;
     let diagnostic = diagnostic.replace(['\n', '\r', '\t'], " ");
-    log(
-        Facility::Auth,
+    ferrowall_model::syslog::log(
+        facility,
         Severity::Error,
-        "audit",
+        ident,
         &format!("{message} [{diagnostic}; {error}]"),
     );
 }
@@ -398,6 +455,16 @@ mod tests {
         let doc = ferrowall_model::Document::parse(&format!("<authserver>{settings}</authserver>"))
             .unwrap();
         Ldap::from_server(&doc.root)
+    }
+
+    /// The connector logs as its caller's `openlog()` set: a login's `audit` (auth), a legacy
+    /// page's `opnsense` (user), as the picker is.
+    #[test]
+    fn the_picker_logs_as_a_legacy_page() {
+        use ferrowall_model::syslog::Facility;
+        assert_eq!(server("").log_target(), (Facility::Auth, "audit"));
+        let picker = Ldap::picker("127.0.0.1", "389", "TCP - Standard", "dc=x", "", "");
+        assert_eq!(picker.log_target(), (Facility::User, "opnsense"));
     }
 
     /// `_authenticate()`: groups follow memberOf only when the properties are read, and the

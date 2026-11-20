@@ -1,0 +1,325 @@
+{
+ "page": "system_authservers.php?act=edit&id=0",
+ "user": "root",
+ "replace": [
+  [
+   "<webgui>",
+   "<authserver><refid>5f1e00000aaa1</refid><type>ldap</type><name>Seed LDAP</name><host>ldap.example.test</host><ldap_port>389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>one</ldap_scope><ldap_basedn>dc=example,dc=test</ldap_basedn><ldap_authcn>ou=people,dc=example,dc=test</ldap_authcn><ldap_extended_query/><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=example,dc=test</ldap_binddn><ldap_bindpw>seedpass</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_attr_memberof/><ldap_sync_memberof>1</ldap_sync_memberof><ldap_sync_memberof_constraint/><ldap_sync_memberof_groups>admins</ldap_sync_memberof_groups><ldap_sync_default_groups/><ldap_sync_create_local_users/><caseInSensitiveUsernames/></authserver><webgui>"
+  ]
+ ],
+ "posted": [
+  [
+   "name",
+   "Seed LDAP"
+  ],
+  [
+   "type",
+   "ldap"
+  ],
+  [
+   "password_policy_duration",
+   "0"
+  ],
+  [
+   "password_policy_length",
+   "8"
+  ],
+  [
+   "ldap_host",
+   "ldap.example.test"
+  ],
+  [
+   "ldap_protver",
+   "3"
+  ],
+  [
+   "ldap_bindpw",
+   "seedpass"
+  ],
+  [
+   "ldap_basedn",
+   "dc=example,dc=test"
+  ],
+  [
+   "ldapauthcontainers",
+   "ou=people,dc=example,dc=test"
+  ],
+  [
+   "ldap_extended_query",
+   ""
+  ],
+  [
+   "ldap_attr_user",
+   "uid"
+  ],
+  [
+   "radius_host",
+   ""
+  ],
+  [
+   "radius_secret",
+   ""
+  ],
+  [
+   "radius_srvcs",
+   "both"
+  ],
+  [
+   "radius_auth_port",
+   ""
+  ],
+  [
+   "radius_acct_port",
+   ""
+  ],
+  [
+   "radius_timeout",
+   ""
+  ],
+  [
+   "radius_stationid",
+   ""
+  ],
+  [
+   "sync_memberof",
+   "on"
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "sync_memberof_groups[]",
+   "admins"
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "radius_protocol",
+   "PAP"
+  ],
+  [
+   "radius_nasipaddress",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "id",
+   "0"
+  ],
+  [
+   "ldap_port",
+   "636"
+  ],
+  [
+   "ldap_urltype",
+   "SSL - Encrypted"
+  ],
+  [
+   "ldap_binddn",
+   ""
+  ],
+  [
+   "ldap_scope",
+   "subtree"
+  ],
+  [
+   "sync_memberof_constraint",
+   "on"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/system_authservers.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "authserver": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "5f1e00000aaa1",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "ldap",
+        "children": []
+       }
+      ],
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "Seed LDAP",
+        "children": []
+       }
+      ],
+      [
+       "host",
+       {
+        "attrs": {},
+        "text": "ldap.example.test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_port",
+       {
+        "attrs": {},
+        "text": "636",
+        "children": []
+       }
+      ],
+      [
+       "ldap_urltype",
+       {
+        "attrs": {},
+        "text": "SSL - Encrypted",
+        "children": []
+       }
+      ],
+      [
+       "ldap_protver",
+       {
+        "attrs": {},
+        "text": "3",
+        "children": []
+       }
+      ],
+      [
+       "ldap_scope",
+       {
+        "attrs": {},
+        "text": "subtree",
+        "children": []
+       }
+      ],
+      [
+       "ldap_basedn",
+       {
+        "attrs": {},
+        "text": "dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_authcn",
+       {
+        "attrs": {},
+        "text": "ou=people,dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_extended_query",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ldap_attr_user",
+       {
+        "attrs": {},
+        "text": "uid",
+        "children": []
+       }
+      ],
+      [
+       "ldap_attr_memberof",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof_constraint",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof_groups",
+       {
+        "attrs": {},
+        "text": "admins",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_default_groups",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "caseInSensitiveUsernames",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

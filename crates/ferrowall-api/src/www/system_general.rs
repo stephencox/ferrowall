@@ -22,6 +22,7 @@ pub const PAGE: Page = Page {
         "system list timezones",
         "interface list ifconfig",
     ],
+    reads: false,
 };
 
 /// A gateway as the page lists it (`gatewaysIndexedByName()`): its family and address.

@@ -13,8 +13,7 @@ use ferrowall_api::backend::Configd;
 use ferrowall_model::{Config, Document};
 use md5::{Digest, Md5};
 
-#[path = "../support/ldap_wire.rs"]
-mod ldap_wire;
+use crate::ldap_wire;
 
 const SECRET: &[u8] = b"labsecret";
 

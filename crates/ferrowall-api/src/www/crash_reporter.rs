@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use ferrowall_model::{Element, Error};
 use serde_json::{json, Value};
 
-use super::legacy::{section, set, unset, Page, Saved, Step, Visit};
+use super::legacy::{section, set, unset, Page, Saved, Step, Visit, Write};
 use crate::php;
 
 pub const PAGE: Page = Page {
@@ -21,6 +21,7 @@ pub const PAGE: Page = Page {
     get,
     post,
     prefetch: &["ferrowall crash 'info'"],
+    reads: false,
 };
 
 /// The crash directory's entries the page never counts.
@@ -327,7 +328,7 @@ fn post(visit: &mut Visit, posted: &Value) -> Saved {
     );
     Saved::Page {
         answer,
-        write,
+        write: write.map(|description| Write::Described(description.to_string())),
         steps,
     }
 }

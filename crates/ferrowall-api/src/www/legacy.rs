@@ -68,12 +68,19 @@ pub enum Saved {
     /// Refused, with the page's input errors in its order; nothing is written or run.
     Invalid(Vec<String>),
     /// A page that answers its own way: the config written only when it calls
-    /// `write_config($description)`, then its steps run, the failed ones added to `answer`.
+    /// `write_config()`, then its steps run, the failed ones added to `answer`.
     Page {
         answer: Value,
-        write: Option<&'static str>,
+        write: Option<Write>,
         steps: Vec<Step>,
     },
+}
+
+/// A page's `write_config()`: with no description (the revision's default, "<uri> made
+/// changes") or with its own.
+pub enum Write {
+    Default,
+    Described(String),
 }
 
 /// One backend step of a save, by the name a failure is reported under.
@@ -135,6 +142,9 @@ pub struct Page {
     /// The configd actions a save validates against, asked before the config is locked so
     /// a slow configd holds up no other writer.
     pub prefetch: &'static [&'static str],
+    /// A POST that only reads (it answers from the network, say): the config is not locked,
+    /// nothing is written or run, and its answer is sent as it is.
+    pub reads: bool,
 }
 
 /// Every legacy page ferrowall answers.
@@ -144,6 +154,8 @@ pub fn pages() -> &'static [Page] {
         super::system_advanced_admin::PAGE,
         super::system_advanced_misc::PAGE,
         super::crash_reporter::PAGE,
+        super::system_authservers::PAGE,
+        super::system_authservers::PICKER,
     ]
 }
 
@@ -192,6 +204,9 @@ pub fn post(
     revision: &ferrowall_model::Revision,
     client: Client,
 ) -> Result<Value, Error> {
+    if page.reads {
+        return read_post(state, page, catalog, posted, client);
+    }
     let mut prefetched = HashMap::new();
     for event in page.prefetch {
         use ferrowall_model::Backend;
@@ -240,11 +255,13 @@ pub fn post(
             write,
             steps,
         } => {
-            if let Some(description) = write {
+            if let Some(write) = write {
                 regroup(&mut doc.root);
                 config.document = doc;
                 let mut revision = revision.clone();
-                revision.description = Some(description.to_string());
+                if let Write::Described(description) = write {
+                    revision.description = Some(description);
+                }
                 config.save(&revision)?;
             } else {
                 config.unlock()?;
@@ -282,6 +299,35 @@ pub fn post(
             Ok(answer)
         }
     }
+}
+
+/// A reading POST: the page's handler on the current config, unlocked; only its answer counts.
+fn read_post(
+    state: &AppState,
+    page: &Page,
+    catalog: &Catalog,
+    posted: &Value,
+    client: Client,
+) -> Result<Value, Error> {
+    let mut doc = Config::open(&state.config_path)?.document;
+    let mut visit = Visit {
+        state,
+        doc: &mut doc,
+        catalog,
+        host: client.host,
+        user_agent: client.user_agent,
+        prefetched: HashMap::new(),
+        failure: RefCell::new(None),
+    };
+    let saved = (page.post)(&mut visit, posted);
+    if let Some(err) = visit.failed() {
+        return Err(err);
+    }
+    Ok(match saved {
+        Saved::Page { answer, .. } => answer,
+        Saved::Invalid(errors) => json!({"result": "failed", "input_errors": errors}),
+        Saved::Done { .. } => Value::Null,
+    })
 }
 
 /// One step; `false` when it failed.

@@ -18,6 +18,7 @@ pub const PAGE: Page = Page {
     get,
     post,
     prefetch: &[],
+    reads: false,
 };
 
 /// `crypto_modules()`'s candidates, in its order.

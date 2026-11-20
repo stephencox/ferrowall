@@ -1,0 +1,292 @@
+{
+ "page": "system_authservers.php?act=new",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "password_policy_duration",
+   "0"
+  ],
+  [
+   "password_policy_length",
+   "8"
+  ],
+  [
+   "ldap_host",
+   ""
+  ],
+  [
+   "ldap_port",
+   ""
+  ],
+  [
+   "ldap_urltype",
+   "TCP - Standard"
+  ],
+  [
+   "ldap_protver",
+   "3"
+  ],
+  [
+   "ldap_binddn",
+   ""
+  ],
+  [
+   "ldap_bindpw",
+   ""
+  ],
+  [
+   "ldap_scope",
+   "one"
+  ],
+  [
+   "ldap_basedn",
+   ""
+  ],
+  [
+   "ldapauthcontainers",
+   ""
+  ],
+  [
+   "ldap_extended_query",
+   ""
+  ],
+  [
+   "ldap_tmpltype",
+   "open"
+  ],
+  [
+   "ldap_attr_user",
+   ""
+  ],
+  [
+   "radius_acct_port",
+   "1813"
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "sync_memberof_constraint",
+   "on"
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "type",
+   "radius"
+  ],
+  [
+   "name",
+   "Corp RADIUS"
+  ],
+  [
+   "radius_host",
+   "192.0.2.10"
+  ],
+  [
+   "radius_secret",
+   "labsecret"
+  ],
+  [
+   "radius_srvcs",
+   "auth"
+  ],
+  [
+   "radius_auth_port",
+   "11812"
+  ],
+  [
+   "radius_timeout",
+   ""
+  ],
+  [
+   "radius_protocol",
+   "MSCHAPv2"
+  ],
+  [
+   "radius_stationid",
+   "fw-lab"
+  ],
+  [
+   "radius_nasipaddress",
+   "192.0.2.1"
+  ],
+  [
+   "sync_memberof",
+   "on"
+  ],
+  [
+   "sync_default_groups[]",
+   "admins"
+  ],
+  [
+   "sync_create_local_users",
+   "on"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/system_authservers.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "authserver": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "6b0000928652a",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "radius",
+        "children": []
+       }
+      ],
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "Corp RADIUS",
+        "children": []
+       }
+      ],
+      [
+       "host",
+       {
+        "attrs": {},
+        "text": "192.0.2.10",
+        "children": []
+       }
+      ],
+      [
+       "radius_secret",
+       {
+        "attrs": {},
+        "text": "labsecret",
+        "children": []
+       }
+      ],
+      [
+       "radius_timeout",
+       {
+        "attrs": {},
+        "text": "5",
+        "children": []
+       }
+      ],
+      [
+       "radius_stationid",
+       {
+        "attrs": {},
+        "text": "fw-lab",
+        "children": []
+       }
+      ],
+      [
+       "radius_auth_port",
+       {
+        "attrs": {},
+        "text": "11812",
+        "children": []
+       }
+      ],
+      [
+       "sync_memberof",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "sync_memberof_groups",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "sync_default_groups",
+       {
+        "attrs": {},
+        "text": "admins",
+        "children": []
+       }
+      ],
+      [
+       "sync_create_local_users",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "radius_protocol",
+       {
+        "attrs": {},
+        "text": "MSCHAPv2",
+        "children": []
+       }
+      ],
+      [
+       "radius_nasipaddress",
+       {
+        "attrs": {},
+        "text": "192.0.2.1",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

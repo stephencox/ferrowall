@@ -128,6 +128,19 @@ pub const SIGN_INS: [(&str, &str, &str, &str); 3] = [
     ("a_wildcard_user", "", "*", "lisapass"),
 ];
 
+/// The picker's fields for the lab directory on `port`: host, port, transport, base DN, bind
+/// DN and password.
+pub fn picker(port: u16) -> [String; 6] {
+    [
+        "127.0.0.1".into(),
+        port.to_string(),
+        "TCP - Standard".into(),
+        "dc=lab,dc=internal".into(),
+        "cn=admin,dc=lab,dc=internal".into(),
+        "labadmin".into(),
+    ]
+}
+
 /// The config the sign-ins run against: the lab groups, and lisa as a local user (uid
 /// 2000) in neither.
 pub fn config(authmode: &str, servers: &str) -> String {

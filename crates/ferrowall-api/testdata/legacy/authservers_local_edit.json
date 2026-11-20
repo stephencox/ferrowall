@@ -1,0 +1,247 @@
+{
+ "page": "system_authservers.php?act=edit&id=0",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "name",
+   "Local Database"
+  ],
+  [
+   "type",
+   "local"
+  ],
+  [
+   "ldap_host",
+   ""
+  ],
+  [
+   "ldap_port",
+   ""
+  ],
+  [
+   "ldap_urltype",
+   "TCP - Standard"
+  ],
+  [
+   "ldap_protver",
+   "2"
+  ],
+  [
+   "ldap_binddn",
+   ""
+  ],
+  [
+   "ldap_bindpw",
+   ""
+  ],
+  [
+   "ldap_scope",
+   "one"
+  ],
+  [
+   "ldap_basedn",
+   ""
+  ],
+  [
+   "ldapauthcontainers",
+   ""
+  ],
+  [
+   "ldap_extended_query",
+   ""
+  ],
+  [
+   "ldap_attr_user",
+   ""
+  ],
+  [
+   "radius_host",
+   ""
+  ],
+  [
+   "radius_secret",
+   ""
+  ],
+  [
+   "radius_srvcs",
+   "both"
+  ],
+  [
+   "radius_auth_port",
+   ""
+  ],
+  [
+   "radius_acct_port",
+   ""
+  ],
+  [
+   "radius_timeout",
+   ""
+  ],
+  [
+   "radius_stationid",
+   ""
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "radius_protocol",
+   "PAP"
+  ],
+  [
+   "radius_nasipaddress",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "id",
+   "0"
+  ],
+  [
+   "enable_password_policy_constraints",
+   "on"
+  ],
+  [
+   "password_policy_length",
+   "10"
+  ],
+  [
+   "password_policy_duration",
+   "90"
+  ],
+  [
+   "password_policy_complexity",
+   "on"
+  ],
+  [
+   "password_policy_compliance",
+   "on"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/system_authservers.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "authserver": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "webgui": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "protocol",
+       {
+        "attrs": {},
+        "text": "http",
+        "children": []
+       }
+      ],
+      [
+       "port",
+       {
+        "attrs": {},
+        "text": "8441",
+        "children": []
+       }
+      ],
+      [
+       "ssl-certref",
+       {
+        "attrs": {},
+        "text": "6af95fb98f26c",
+        "children": []
+       }
+      ],
+      [
+       "password_policy_duration",
+       {
+        "attrs": {},
+        "text": "90",
+        "children": []
+       }
+      ],
+      [
+       "enable_password_policy_constraints",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "password_policy_complexity",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "password_policy_compliance",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "password_policy_length",
+       {
+        "attrs": {},
+        "text": "10",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

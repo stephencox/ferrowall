@@ -1,0 +1,348 @@
+{
+ "page": "system_authservers.php?act=new",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "password_policy_duration",
+   "0"
+  ],
+  [
+   "password_policy_length",
+   "8"
+  ],
+  [
+   "ldap_tmpltype",
+   "open"
+  ],
+  [
+   "radius_host",
+   ""
+  ],
+  [
+   "radius_secret",
+   ""
+  ],
+  [
+   "radius_srvcs",
+   "both"
+  ],
+  [
+   "radius_auth_port",
+   "1812"
+  ],
+  [
+   "radius_acct_port",
+   "1813"
+  ],
+  [
+   "radius_timeout",
+   ""
+  ],
+  [
+   "radius_stationid",
+   ""
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "sync_memberof_constraint",
+   "on"
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "radius_protocol",
+   "PAP"
+  ],
+  [
+   "radius_nasipaddress",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "type",
+   "ldap"
+  ],
+  [
+   "name",
+   "Corp LDAP"
+  ],
+  [
+   "ldap_host",
+   "ldap.example.test"
+  ],
+  [
+   "ldap_port",
+   "389"
+  ],
+  [
+   "ldap_urltype",
+   "TCP - Standard"
+  ],
+  [
+   "ldap_protver",
+   "3"
+  ],
+  [
+   "ldap_scope",
+   "subtree"
+  ],
+  [
+   "ldap_basedn",
+   "dc=example,dc=test"
+  ],
+  [
+   "ldapauthcontainers",
+   "ou=people,dc=example,dc=test"
+  ],
+  [
+   "ldap_attr_user",
+   "uid"
+  ],
+  [
+   "ldap_binddn",
+   "cn=admin,dc=example,dc=test"
+  ],
+  [
+   "ldap_bindpw",
+   "labadmin"
+  ],
+  [
+   "ldap_read_properties",
+   "on"
+  ],
+  [
+   "sync_memberof",
+   "on"
+  ],
+  [
+   "sync_memberof_groups[]",
+   "admins"
+  ],
+  [
+   "ldap_extended_query",
+   "memberOf=cn=vpn,dc=example,dc=test"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/system_authservers.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "authserver": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "6b0000919ee67",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "ldap",
+        "children": []
+       }
+      ],
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "Corp LDAP",
+        "children": []
+       }
+      ],
+      [
+       "host",
+       {
+        "attrs": {},
+        "text": "ldap.example.test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_port",
+       {
+        "attrs": {},
+        "text": "389",
+        "children": []
+       }
+      ],
+      [
+       "ldap_urltype",
+       {
+        "attrs": {},
+        "text": "TCP - Standard",
+        "children": []
+       }
+      ],
+      [
+       "ldap_protver",
+       {
+        "attrs": {},
+        "text": "3",
+        "children": []
+       }
+      ],
+      [
+       "ldap_scope",
+       {
+        "attrs": {},
+        "text": "subtree",
+        "children": []
+       }
+      ],
+      [
+       "ldap_basedn",
+       {
+        "attrs": {},
+        "text": "dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_authcn",
+       {
+        "attrs": {},
+        "text": "ou=people,dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_extended_query",
+       {
+        "attrs": {},
+        "text": "memberOf=cn=vpn,dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_attr_user",
+       {
+        "attrs": {},
+        "text": "uid",
+        "children": []
+       }
+      ],
+      [
+       "ldap_binddn",
+       {
+        "attrs": {},
+        "text": "cn=admin,dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_bindpw",
+       {
+        "attrs": {},
+        "text": "labadmin",
+        "children": []
+       }
+      ],
+      [
+       "ldap_read_properties",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "ldap_attr_memberof",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof_constraint",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof_groups",
+       {
+        "attrs": {},
+        "text": "admins",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_default_groups",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "caseInSensitiveUsernames",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

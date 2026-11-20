@@ -1,0 +1,216 @@
+{
+ "page": "system_authservers.php?act=new",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "password_policy_duration",
+   "0"
+  ],
+  [
+   "password_policy_length",
+   "8"
+  ],
+  [
+   "ldap_host",
+   ""
+  ],
+  [
+   "ldap_port",
+   ""
+  ],
+  [
+   "ldap_urltype",
+   "TCP - Standard"
+  ],
+  [
+   "ldap_protver",
+   "3"
+  ],
+  [
+   "ldap_binddn",
+   ""
+  ],
+  [
+   "ldap_bindpw",
+   ""
+  ],
+  [
+   "ldap_scope",
+   "one"
+  ],
+  [
+   "ldap_basedn",
+   ""
+  ],
+  [
+   "ldapauthcontainers",
+   ""
+  ],
+  [
+   "ldap_extended_query",
+   ""
+  ],
+  [
+   "ldap_tmpltype",
+   "open"
+  ],
+  [
+   "ldap_attr_user",
+   ""
+  ],
+  [
+   "radius_host",
+   ""
+  ],
+  [
+   "radius_secret",
+   ""
+  ],
+  [
+   "radius_srvcs",
+   "both"
+  ],
+  [
+   "radius_auth_port",
+   "1812"
+  ],
+  [
+   "radius_acct_port",
+   "1813"
+  ],
+  [
+   "radius_timeout",
+   ""
+  ],
+  [
+   "radius_stationid",
+   ""
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "sync_memberof_constraint",
+   "on"
+  ],
+  [
+   "radius_protocol",
+   "PAP"
+  ],
+  [
+   "radius_nasipaddress",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "type",
+   "totp"
+  ],
+  [
+   "name",
+   "Lab TOTP"
+  ],
+  [
+   "timeWindow",
+   "60"
+  ],
+  [
+   "graceperiod",
+   "20"
+  ],
+  [
+   "otpLength",
+   "8"
+  ],
+  [
+   "passwordFirst",
+   "1"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/system_authservers.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "authserver": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "6b0000936937b",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "totp",
+        "children": []
+       }
+      ],
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "Lab TOTP",
+        "children": []
+       }
+      ],
+      [
+       "otpLength",
+       {
+        "attrs": {},
+        "text": "8",
+        "children": []
+       }
+      ],
+      [
+       "timeWindow",
+       {
+        "attrs": {},
+        "text": "60",
+        "children": []
+       }
+      ],
+      [
+       "graceperiod",
+       {
+        "attrs": {},
+        "text": "20",
+        "children": []
+       }
+      ],
+      [
+       "passwordFirst",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

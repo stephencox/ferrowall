@@ -1,0 +1,176 @@
+{
+ "page": "system_authservers.php?act=new",
+ "user": "root",
+ "replace": [],
+ "posted": [
+  [
+   "password_policy_duration",
+   "0"
+  ],
+  [
+   "password_policy_length",
+   "8"
+  ],
+  [
+   "ldap_tmpltype",
+   "open"
+  ],
+  [
+   "radius_host",
+   ""
+  ],
+  [
+   "radius_secret",
+   ""
+  ],
+  [
+   "radius_srvcs",
+   "both"
+  ],
+  [
+   "radius_auth_port",
+   "1812"
+  ],
+  [
+   "radius_acct_port",
+   "1813"
+  ],
+  [
+   "radius_timeout",
+   ""
+  ],
+  [
+   "radius_stationid",
+   ""
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "sync_memberof_constraint",
+   "on"
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "radius_protocol",
+   "PAP"
+  ],
+  [
+   "radius_nasipaddress",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "type",
+   "ldap"
+  ],
+  [
+   "name",
+   ""
+  ],
+  [
+   "ldap_host",
+   ""
+  ],
+  [
+   "ldap_port",
+   ""
+  ],
+  [
+   "ldap_urltype",
+   "TCP - Standard"
+  ],
+  [
+   "ldap_protver",
+   "3"
+  ],
+  [
+   "ldap_scope",
+   "subtree"
+  ],
+  [
+   "ldap_basedn",
+   "dc=example,dc=test"
+  ],
+  [
+   "ldapauthcontainers",
+   ""
+  ],
+  [
+   "ldap_attr_user",
+   ""
+  ],
+  [
+   "ldap_binddn",
+   "cn=admin,dc=example,dc=test"
+  ],
+  [
+   "ldap_bindpw",
+   "labadmin"
+  ],
+  [
+   "ldap_read_properties",
+   "on"
+  ],
+  [
+   "sync_memberof",
+   "on"
+  ],
+  [
+   "sync_memberof_groups[]",
+   "admins"
+  ],
+  [
+   "ldap_extended_query",
+   "memberOf=cn=vpn,dc=example,dc=test"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The field Descriptive name is required.",
+  "The field Hostname or IP is required.",
+  "The field Port value is required.",
+  "The field User naming Attribute is required.",
+  "The field Authentication container is required.",
+  "A server name must be provided."
+ ],
+ "changes": {},
+ "restart_url": null
+}

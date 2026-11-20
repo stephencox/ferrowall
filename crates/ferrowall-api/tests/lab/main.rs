@@ -227,3 +227,45 @@ async fn records_the_ldap_exchanges() {
         assert_eq!(*mismatches.lock().unwrap(), Vec::<String>::new(), "{name}");
     }
 }
+
+/// Records `testdata/ldap/containers.json`: the picker's container search of the lab.
+#[test]
+fn records_the_ldap_containers() {
+    let (port, recorded) = ldap_record::record("127.0.0.1:10389");
+    let [host, port_text, urltype, base, bind_dn, bind_password] = ldap_wire::picker(port);
+    let ldap = ferrowall_api::auth::ldap::Ldap::picker(
+        &host,
+        &port_text,
+        &urltype,
+        &base,
+        &bind_dn,
+        &bind_password,
+    );
+    let mut found = ldap.list_containers().unwrap();
+    found.sort();
+    assert_eq!(
+        found,
+        [
+            "ou=groups,dc=lab,dc=internal",
+            "ou=people,dc=lab,dc=internal"
+        ]
+    );
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    let connections = recorded.lock().unwrap().clone();
+    assert!(connections.iter().all(|script| !script.is_empty()) && !connections.is_empty());
+    ldap_record::save("containers", &connections);
+    let (port, mismatches) = ldap_wire::replay(ldap_wire::load("containers"));
+    let [host, port_text, urltype, base, bind_dn, bind_password] = ldap_wire::picker(port);
+    let replayed = ferrowall_api::auth::ldap::Ldap::picker(
+        &host,
+        &port_text,
+        &urltype,
+        &base,
+        &bind_dn,
+        &bind_password,
+    )
+    .list_containers()
+    .unwrap();
+    assert_eq!(*mismatches.lock().unwrap(), Vec::<String>::new());
+    assert_eq!(replayed.len(), 2);
+}

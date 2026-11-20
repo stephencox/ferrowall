@@ -1,0 +1,265 @@
+{
+ "page": "system_authservers.php?act=edit&id=0",
+ "user": "root",
+ "replace": [
+  [
+   "<webgui>",
+   "<authserver><refid>5f1e00000bbb2</refid><type>radius</type><name>Seed RADIUS</name><host>radius.example.test</host><radius_secret>seedsecret</radius_secret><radius_timeout>5</radius_timeout><radius_stationid>fw1</radius_stationid><radius_auth_port>1812</radius_auth_port><sync_memberof/><sync_memberof_groups/><sync_default_groups/><sync_create_local_users/><radius_protocol>PAP</radius_protocol><radius_nasipaddress/></authserver><webgui>"
+  ]
+ ],
+ "posted": [
+  [
+   "name",
+   "Seed RADIUS"
+  ],
+  [
+   "type",
+   "radius"
+  ],
+  [
+   "password_policy_duration",
+   "0"
+  ],
+  [
+   "password_policy_length",
+   "8"
+  ],
+  [
+   "ldap_host",
+   ""
+  ],
+  [
+   "ldap_port",
+   ""
+  ],
+  [
+   "ldap_urltype",
+   "TCP - Standard"
+  ],
+  [
+   "ldap_protver",
+   "2"
+  ],
+  [
+   "ldap_binddn",
+   ""
+  ],
+  [
+   "ldap_bindpw",
+   ""
+  ],
+  [
+   "ldap_scope",
+   "one"
+  ],
+  [
+   "ldap_basedn",
+   ""
+  ],
+  [
+   "ldapauthcontainers",
+   ""
+  ],
+  [
+   "ldap_extended_query",
+   ""
+  ],
+  [
+   "ldap_attr_user",
+   ""
+  ],
+  [
+   "radius_host",
+   "radius.example.test"
+  ],
+  [
+   "radius_srvcs",
+   "auth"
+  ],
+  [
+   "radius_auth_port",
+   "1812"
+  ],
+  [
+   "radius_acct_port",
+   ""
+  ],
+  [
+   "radius_stationid",
+   "fw1"
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "radius_protocol",
+   "PAP"
+  ],
+  [
+   "radius_nasipaddress",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "id",
+   "0"
+  ],
+  [
+   "radius_secret",
+   ""
+  ],
+  [
+   "radius_timeout",
+   "7"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/system_authservers.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "authserver": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "5f1e00000bbb2",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "radius",
+        "children": []
+       }
+      ],
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "Seed RADIUS",
+        "children": []
+       }
+      ],
+      [
+       "host",
+       {
+        "attrs": {},
+        "text": "radius.example.test",
+        "children": []
+       }
+      ],
+      [
+       "radius_secret",
+       {
+        "attrs": {},
+        "text": "seedsecret",
+        "children": []
+       }
+      ],
+      [
+       "radius_timeout",
+       {
+        "attrs": {},
+        "text": "7",
+        "children": []
+       }
+      ],
+      [
+       "radius_stationid",
+       {
+        "attrs": {},
+        "text": "fw1",
+        "children": []
+       }
+      ],
+      [
+       "radius_auth_port",
+       {
+        "attrs": {},
+        "text": "1812",
+        "children": []
+       }
+      ],
+      [
+       "sync_memberof_groups",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "sync_default_groups",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "radius_protocol",
+       {
+        "attrs": {},
+        "text": "PAP",
+        "children": []
+       }
+      ],
+      [
+       "radius_nasipaddress",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

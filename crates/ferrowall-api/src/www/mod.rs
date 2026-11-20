@@ -8,4 +8,5 @@ pub mod legacy;
 pub mod legacy_util;
 pub mod system_advanced_admin;
 pub mod system_advanced_misc;
+pub mod system_authservers;
 pub mod system_general;

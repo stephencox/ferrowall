@@ -49,6 +49,9 @@ const admin = page(() =>
 const misc = page(() =>
   import("./www/system_advanced_misc").then((view) => view.SystemAdvancedMisc),
 );
+const authservers = page(() =>
+  import("./www/system_authservers").then((view) => view.SystemAuthservers),
+);
 const reporter = page(() =>
   import("./www/crash_reporter").then((view) => view.CrashReporter),
 );
@@ -109,6 +112,7 @@ export const pages: Pages = new Map([
   ["/system_general.php", general],
   ["/system_advanced_admin.php", admin],
   ["/system_advanced_misc.php", misc],
+  ["/system_authservers.php", authservers],
   ["/crash_reporter.php", reporter],
   ...SYSTEM_LOGS.map(
     (scope) => [`/ui/diagnostics/log/core/${scope}`, log] as const,

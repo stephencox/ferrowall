@@ -1,0 +1,447 @@
+{
+ "page": "system_authservers.php?act=edit&id=1",
+ "user": "root",
+ "replace": [
+  [
+   "<webgui>",
+   "<authserver><refid>5f1e00000aaa1</refid><type>ldap</type><name>Seed LDAP</name><host>ldap.example.test</host><ldap_port>389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>one</ldap_scope><ldap_basedn>dc=example,dc=test</ldap_basedn><ldap_authcn>ou=people,dc=example,dc=test</ldap_authcn><ldap_extended_query/><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=example,dc=test</ldap_binddn><ldap_bindpw>seedpass</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_attr_memberof/><ldap_sync_memberof>1</ldap_sync_memberof><ldap_sync_memberof_constraint/><ldap_sync_memberof_groups>admins</ldap_sync_memberof_groups><ldap_sync_default_groups/><ldap_sync_create_local_users/><caseInSensitiveUsernames/></authserver><authserver><refid>5f1e00000bbb2</refid><type>radius</type><name>Seed RADIUS</name><host>radius.example.test</host><radius_secret>seedsecret</radius_secret><radius_timeout>5</radius_timeout><radius_stationid>fw1</radius_stationid><radius_auth_port>1812</radius_auth_port><sync_memberof/><sync_memberof_groups/><sync_default_groups/><sync_create_local_users/><radius_protocol>PAP</radius_protocol><radius_nasipaddress/></authserver><webgui>"
+  ]
+ ],
+ "posted": [
+  [
+   "name",
+   "Seed RADIUS"
+  ],
+  [
+   "type",
+   "radius"
+  ],
+  [
+   "password_policy_duration",
+   "0"
+  ],
+  [
+   "password_policy_length",
+   "8"
+  ],
+  [
+   "ldap_host",
+   ""
+  ],
+  [
+   "ldap_port",
+   ""
+  ],
+  [
+   "ldap_urltype",
+   "TCP - Standard"
+  ],
+  [
+   "ldap_protver",
+   "2"
+  ],
+  [
+   "ldap_binddn",
+   ""
+  ],
+  [
+   "ldap_bindpw",
+   ""
+  ],
+  [
+   "ldap_scope",
+   "one"
+  ],
+  [
+   "ldap_basedn",
+   ""
+  ],
+  [
+   "ldapauthcontainers",
+   ""
+  ],
+  [
+   "ldap_extended_query",
+   ""
+  ],
+  [
+   "ldap_attr_user",
+   ""
+  ],
+  [
+   "radius_host",
+   "radius.example.test"
+  ],
+  [
+   "radius_auth_port",
+   "1812"
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "radius_protocol",
+   "PAP"
+  ],
+  [
+   "radius_nasipaddress",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "id",
+   "1"
+  ],
+  [
+   "radius_secret",
+   ""
+  ],
+  [
+   "radius_srvcs",
+   "both"
+  ],
+  [
+   "radius_acct_port",
+   "1813"
+  ],
+  [
+   "radius_stationid",
+   ""
+  ],
+  [
+   "radius_timeout",
+   "7"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/system_authservers.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "authserver": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "5f1e00000aaa1",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "ldap",
+        "children": []
+       }
+      ],
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "Seed LDAP",
+        "children": []
+       }
+      ],
+      [
+       "host",
+       {
+        "attrs": {},
+        "text": "ldap.example.test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_port",
+       {
+        "attrs": {},
+        "text": "389",
+        "children": []
+       }
+      ],
+      [
+       "ldap_urltype",
+       {
+        "attrs": {},
+        "text": "TCP - Standard",
+        "children": []
+       }
+      ],
+      [
+       "ldap_protver",
+       {
+        "attrs": {},
+        "text": "3",
+        "children": []
+       }
+      ],
+      [
+       "ldap_scope",
+       {
+        "attrs": {},
+        "text": "one",
+        "children": []
+       }
+      ],
+      [
+       "ldap_basedn",
+       {
+        "attrs": {},
+        "text": "dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_authcn",
+       {
+        "attrs": {},
+        "text": "ou=people,dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_extended_query",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ldap_attr_user",
+       {
+        "attrs": {},
+        "text": "uid",
+        "children": []
+       }
+      ],
+      [
+       "ldap_binddn",
+       {
+        "attrs": {},
+        "text": "cn=admin,dc=example,dc=test",
+        "children": []
+       }
+      ],
+      [
+       "ldap_bindpw",
+       {
+        "attrs": {},
+        "text": "seedpass",
+        "children": []
+       }
+      ],
+      [
+       "ldap_read_properties",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "ldap_attr_memberof",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof_constraint",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_memberof_groups",
+       {
+        "attrs": {},
+        "text": "admins",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_default_groups",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ldap_sync_create_local_users",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "caseInSensitiveUsernames",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "5f1e00000bbb2",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "radius",
+        "children": []
+       }
+      ],
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "Seed RADIUS",
+        "children": []
+       }
+      ],
+      [
+       "host",
+       {
+        "attrs": {},
+        "text": "radius.example.test",
+        "children": []
+       }
+      ],
+      [
+       "radius_secret",
+       {
+        "attrs": {},
+        "text": "seedsecret",
+        "children": []
+       }
+      ],
+      [
+       "radius_timeout",
+       {
+        "attrs": {},
+        "text": "7",
+        "children": []
+       }
+      ],
+      [
+       "radius_auth_port",
+       {
+        "attrs": {},
+        "text": "1812",
+        "children": []
+       }
+      ],
+      [
+       "sync_memberof_groups",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "sync_default_groups",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "radius_protocol",
+       {
+        "attrs": {},
+        "text": "PAP",
+        "children": []
+       }
+      ],
+      [
+       "radius_nasipaddress",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "radius_acct_port",
+       {
+        "attrs": {},
+        "text": "1813",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

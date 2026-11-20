@@ -8,8 +8,10 @@ use std::path::{Path, PathBuf};
 
 const SOCKET: &str = "/var/run/log";
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Facility {
+    /// The legacy pages' own messages (`openlog("opnsense", ..., LOG_USER)`).
+    User = 1,
     Auth = 4,
     /// configd and the config model's validation errors (`LOG_LOCAL2`).
     Local2 = 18,

@@ -476,5 +476,357 @@
    "max_mfs_var": "-1",
    "max_mfs_tmp": "x"
   }
+ },
+ {
+  "name": "authservers_ldap_new",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "ldap",
+   "name": "Corp LDAP",
+   "ldap_host": "ldap.example.test",
+   "ldap_port": "389",
+   "ldap_urltype": "TCP - Standard",
+   "ldap_protver": "3",
+   "ldap_scope": "subtree",
+   "ldap_basedn": "dc=example,dc=test",
+   "ldapauthcontainers": "ou=people,dc=example,dc=test",
+   "ldap_attr_user": "uid",
+   "ldap_binddn": "cn=admin,dc=example,dc=test",
+   "ldap_bindpw": "labadmin",
+   "ldap_read_properties": "on",
+   "sync_memberof": "on",
+   "sync_memberof_groups[]": [
+    "admins"
+   ],
+   "ldap_extended_query": "memberOf=cn=vpn,dc=example,dc=test"
+  }
+ },
+ {
+  "name": "authservers_radius_new",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "radius",
+   "name": "Corp RADIUS",
+   "radius_host": "192.0.2.10",
+   "radius_secret": "labsecret",
+   "radius_srvcs": "auth",
+   "radius_auth_port": "11812",
+   "radius_timeout": "",
+   "radius_protocol": "MSCHAPv2",
+   "radius_stationid": "fw-lab",
+   "radius_nasipaddress": "192.0.2.1",
+   "sync_memberof": "on",
+   "sync_default_groups[]": [
+    "admins"
+   ],
+   "sync_create_local_users": "on"
+  }
+ },
+ {
+  "name": "authservers_totp_new",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "totp",
+   "name": "Lab TOTP",
+   "timeWindow": "60",
+   "graceperiod": "20",
+   "otpLength": "8",
+   "passwordFirst": "1"
+  }
+ },
+ {
+  "name": "authservers_ldap_totp_new",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "ldap-totp",
+   "name": "Corp LDAP TOTP",
+   "ldap_host": "ldap.example.test",
+   "ldap_port": "389",
+   "ldap_urltype": "TCP - Standard",
+   "ldap_protver": "3",
+   "ldap_scope": "subtree",
+   "ldap_basedn": "dc=example,dc=test",
+   "ldapauthcontainers": "ou=people,dc=example,dc=test",
+   "ldap_attr_user": "uid",
+   "ldap_binddn": "cn=admin,dc=example,dc=test",
+   "ldap_bindpw": "labadmin",
+   "ldap_read_properties": "on",
+   "sync_memberof": "on",
+   "sync_memberof_groups[]": [
+    "admins"
+   ],
+   "ldap_extended_query": "memberOf=cn=vpn,dc=example,dc=test",
+   "timeWindow": "45",
+   "caseInSensitiveUsernames": "1"
+  }
+ },
+ {
+  "name": "authservers_voucher_new",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "voucher",
+   "name": "Guest Vouchers",
+   "simplePasswords": "1",
+   "usernameLength": "8",
+   "passwordLength": "10"
+  }
+ },
+ {
+  "name": "authservers_ldap_edit",
+  "page": "system_authservers.php?act=edit&id=0",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>5f1e00000aaa1</refid><type>ldap</type><name>Seed LDAP</name><host>ldap.example.test</host><ldap_port>389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>one</ldap_scope><ldap_basedn>dc=example,dc=test</ldap_basedn><ldap_authcn>ou=people,dc=example,dc=test</ldap_authcn><ldap_extended_query/><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=example,dc=test</ldap_binddn><ldap_bindpw>seedpass</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_attr_memberof/><ldap_sync_memberof>1</ldap_sync_memberof><ldap_sync_memberof_constraint/><ldap_sync_memberof_groups>admins</ldap_sync_memberof_groups><ldap_sync_default_groups/><ldap_sync_create_local_users/><caseInSensitiveUsernames/></authserver><webgui>"
+   ]
+  ],
+  "set": {
+   "ldap_port": "636",
+   "ldap_urltype": "SSL - Encrypted",
+   "ldap_binddn": "",
+   "ldap_scope": "subtree",
+   "sync_memberof_constraint": "on"
+  },
+  "unset": [
+   "ldap_read_properties"
+  ]
+ },
+ {
+  "name": "authservers_radius_edit",
+  "page": "system_authservers.php?act=edit&id=1",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>5f1e00000aaa1</refid><type>ldap</type><name>Seed LDAP</name><host>ldap.example.test</host><ldap_port>389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>one</ldap_scope><ldap_basedn>dc=example,dc=test</ldap_basedn><ldap_authcn>ou=people,dc=example,dc=test</ldap_authcn><ldap_extended_query/><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=example,dc=test</ldap_binddn><ldap_bindpw>seedpass</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_attr_memberof/><ldap_sync_memberof>1</ldap_sync_memberof><ldap_sync_memberof_constraint/><ldap_sync_memberof_groups>admins</ldap_sync_memberof_groups><ldap_sync_default_groups/><ldap_sync_create_local_users/><caseInSensitiveUsernames/></authserver><authserver><refid>5f1e00000bbb2</refid><type>radius</type><name>Seed RADIUS</name><host>radius.example.test</host><radius_secret>seedsecret</radius_secret><radius_timeout>5</radius_timeout><radius_stationid>fw1</radius_stationid><radius_auth_port>1812</radius_auth_port><sync_memberof/><sync_memberof_groups/><sync_default_groups/><sync_create_local_users/><radius_protocol>PAP</radius_protocol><radius_nasipaddress/></authserver><webgui>"
+   ]
+  ],
+  "set": {
+   "radius_secret": "",
+   "radius_srvcs": "both",
+   "radius_acct_port": "1813",
+   "radius_stationid": "",
+   "radius_timeout": "7"
+  }
+ },
+ {
+  "name": "authservers_local_edit",
+  "page": "system_authservers.php?act=edit&id=0",
+  "submit": "save",
+  "set": {
+   "enable_password_policy_constraints": "on",
+   "password_policy_length": "10",
+   "password_policy_duration": "90",
+   "password_policy_complexity": "on",
+   "password_policy_compliance": "on"
+  }
+ },
+ {
+  "name": "authservers_delete",
+  "page": "system_authservers.php",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>5f1e00000aaa1</refid><type>ldap</type><name>Seed LDAP</name><host>ldap.example.test</host><ldap_port>389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>one</ldap_scope><ldap_basedn>dc=example,dc=test</ldap_basedn><ldap_authcn>ou=people,dc=example,dc=test</ldap_authcn><ldap_extended_query/><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=example,dc=test</ldap_binddn><ldap_bindpw>seedpass</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_attr_memberof/><ldap_sync_memberof>1</ldap_sync_memberof><ldap_sync_memberof_constraint/><ldap_sync_memberof_groups>admins</ldap_sync_memberof_groups><ldap_sync_default_groups/><ldap_sync_create_local_users/><caseInSensitiveUsernames/></authserver><authserver><refid>5f1e00000bbb2</refid><type>radius</type><name>Seed RADIUS</name><host>radius.example.test</host><radius_secret>seedsecret</radius_secret><radius_timeout>5</radius_timeout><radius_stationid>fw1</radius_stationid><radius_auth_port>1812</radius_auth_port><sync_memberof/><sync_memberof_groups/><sync_default_groups/><sync_create_local_users/><radius_protocol>PAP</radius_protocol><radius_nasipaddress/></authserver><webgui>"
+   ]
+  ],
+  "set": {
+   "act": "del",
+   "id": "0"
+  }
+ },
+ {
+  "name": "authservers_bad_ldap_empty",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "ldap",
+   "name": "",
+   "ldap_host": "",
+   "ldap_port": "",
+   "ldap_urltype": "TCP - Standard",
+   "ldap_protver": "3",
+   "ldap_scope": "subtree",
+   "ldap_basedn": "dc=example,dc=test",
+   "ldapauthcontainers": "",
+   "ldap_attr_user": "",
+   "ldap_binddn": "cn=admin,dc=example,dc=test",
+   "ldap_bindpw": "labadmin",
+   "ldap_read_properties": "on",
+   "sync_memberof": "on",
+   "sync_memberof_groups[]": [
+    "admins"
+   ],
+   "ldap_extended_query": "memberOf=cn=vpn,dc=example,dc=test"
+  }
+ },
+ {
+  "name": "authservers_bad_host",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "ldap",
+   "name": "Corp LDAP",
+   "ldap_host": "bad host!",
+   "ldap_port": "389",
+   "ldap_urltype": "TCP - Standard",
+   "ldap_protver": "3",
+   "ldap_scope": "subtree",
+   "ldap_basedn": "dc=example,dc=test",
+   "ldapauthcontainers": "ou=people,dc=example,dc=test",
+   "ldap_attr_user": "uid",
+   "ldap_binddn": "cn=admin,dc=example,dc=test",
+   "ldap_bindpw": "labadmin",
+   "ldap_read_properties": "on",
+   "sync_memberof": "on",
+   "sync_memberof_groups[]": [
+    "admins"
+   ],
+   "ldap_extended_query": "memberOf=cn=vpn,dc=example,dc=test"
+  }
+ },
+ {
+  "name": "authservers_bad_duplicate",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>5f1e00000aaa1</refid><type>ldap</type><name>Seed LDAP</name><host>ldap.example.test</host><ldap_port>389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>one</ldap_scope><ldap_basedn>dc=example,dc=test</ldap_basedn><ldap_authcn>ou=people,dc=example,dc=test</ldap_authcn><ldap_extended_query/><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=example,dc=test</ldap_binddn><ldap_bindpw>seedpass</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_attr_memberof/><ldap_sync_memberof>1</ldap_sync_memberof><ldap_sync_memberof_constraint/><ldap_sync_memberof_groups>admins</ldap_sync_memberof_groups><ldap_sync_default_groups/><ldap_sync_create_local_users/><caseInSensitiveUsernames/></authserver><webgui>"
+   ]
+  ],
+  "set": {
+   "type": "ldap",
+   "name": "Seed LDAP",
+   "ldap_host": "ldap.example.test",
+   "ldap_port": "389",
+   "ldap_urltype": "TCP - Standard",
+   "ldap_protver": "3",
+   "ldap_scope": "subtree",
+   "ldap_basedn": "dc=example,dc=test",
+   "ldapauthcontainers": "ou=people,dc=example,dc=test",
+   "ldap_attr_user": "uid",
+   "ldap_binddn": "cn=admin,dc=example,dc=test",
+   "ldap_bindpw": "labadmin",
+   "ldap_read_properties": "on",
+   "sync_memberof": "on",
+   "sync_memberof_groups[]": [
+    "admins"
+   ],
+   "ldap_extended_query": "memberOf=cn=vpn,dc=example,dc=test"
+  }
+ },
+ {
+  "name": "authservers_bad_comma",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "ldap",
+   "name": "a,b",
+   "ldap_host": "ldap.example.test",
+   "ldap_port": "389",
+   "ldap_urltype": "TCP - Standard",
+   "ldap_protver": "3",
+   "ldap_scope": "subtree",
+   "ldap_basedn": "dc=example,dc=test",
+   "ldapauthcontainers": "ou=people,dc=example,dc=test",
+   "ldap_attr_user": "uid",
+   "ldap_binddn": "cn=admin,dc=example,dc=test",
+   "ldap_bindpw": "labadmin",
+   "ldap_read_properties": "on",
+   "sync_memberof": "on",
+   "sync_memberof_groups[]": [
+    "admins"
+   ],
+   "ldap_extended_query": "memberOf=cn=vpn,dc=example,dc=test"
+  }
+ },
+ {
+  "name": "authservers_bad_radius",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "radius",
+   "name": "Bad RADIUS",
+   "radius_host": "192.0.2.10",
+   "radius_secret": "",
+   "radius_srvcs": "auth",
+   "radius_auth_port": "1812",
+   "radius_timeout": "-1",
+   "radius_protocol": "XYZ",
+   "radius_nasipaddress": "x"
+  }
+ },
+ {
+  "name": "authservers_bad_create_users",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "ldap",
+   "name": "Corp LDAP",
+   "ldap_host": "ldap.example.test",
+   "ldap_port": "389",
+   "ldap_urltype": "TCP - Standard",
+   "ldap_protver": "3",
+   "ldap_scope": "subtree",
+   "ldap_basedn": "dc=example,dc=test",
+   "ldapauthcontainers": "ou=people,dc=example,dc=test",
+   "ldap_attr_user": "uid",
+   "ldap_binddn": "cn=admin,dc=example,dc=test",
+   "ldap_bindpw": "labadmin",
+   "ldap_read_properties": "on",
+   "sync_memberof_groups[]": [
+    "admins"
+   ],
+   "ldap_extended_query": "memberOf=cn=vpn,dc=example,dc=test",
+   "sync_create_local_users": "on"
+  },
+  "unset": [
+   "sync_memberof"
+  ]
+ },
+ {
+  "name": "authservers_bad_totp",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "totp",
+   "name": "Bad TOTP",
+   "otpLength": "7",
+   "timeWindow": "abc",
+   "graceperiod": "1.5"
+  }
+ },
+ {
+  "name": "authservers_bad_voucher",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "voucher",
+   "name": "Bad Vouchers",
+   "usernameLength": "0",
+   "passwordLength": "-1"
+  }
+ },
+ {
+  "name": "authservers_radius_first_edit",
+  "page": "system_authservers.php?act=edit&id=0",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>5f1e00000bbb2</refid><type>radius</type><name>Seed RADIUS</name><host>radius.example.test</host><radius_secret>seedsecret</radius_secret><radius_timeout>5</radius_timeout><radius_stationid>fw1</radius_stationid><radius_auth_port>1812</radius_auth_port><sync_memberof/><sync_memberof_groups/><sync_default_groups/><sync_create_local_users/><radius_protocol>PAP</radius_protocol><radius_nasipaddress/></authserver><webgui>"
+   ]
+  ],
+  "set": {
+   "radius_secret": "",
+   "radius_timeout": "7"
+  }
  }
 ]

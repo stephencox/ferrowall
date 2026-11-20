@@ -15,6 +15,7 @@ pub const PAGE: Page = Page {
     get,
     post,
     prefetch: &["system ssl ciphers"],
+    reads: false,
 };
 
 /// The SSH rekey limits the page offers, by value.

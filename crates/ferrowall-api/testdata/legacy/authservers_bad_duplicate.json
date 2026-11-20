@@ -1,0 +1,176 @@
+{
+ "page": "system_authservers.php?act=new",
+ "user": "root",
+ "replace": [
+  [
+   "<webgui>",
+   "<authserver><refid>5f1e00000aaa1</refid><type>ldap</type><name>Seed LDAP</name><host>ldap.example.test</host><ldap_port>389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>one</ldap_scope><ldap_basedn>dc=example,dc=test</ldap_basedn><ldap_authcn>ou=people,dc=example,dc=test</ldap_authcn><ldap_extended_query/><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=example,dc=test</ldap_binddn><ldap_bindpw>seedpass</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_attr_memberof/><ldap_sync_memberof>1</ldap_sync_memberof><ldap_sync_memberof_constraint/><ldap_sync_memberof_groups>admins</ldap_sync_memberof_groups><ldap_sync_default_groups/><ldap_sync_create_local_users/><caseInSensitiveUsernames/></authserver><webgui>"
+  ]
+ ],
+ "posted": [
+  [
+   "password_policy_duration",
+   "0"
+  ],
+  [
+   "password_policy_length",
+   "8"
+  ],
+  [
+   "ldap_tmpltype",
+   "open"
+  ],
+  [
+   "radius_host",
+   ""
+  ],
+  [
+   "radius_secret",
+   ""
+  ],
+  [
+   "radius_srvcs",
+   "both"
+  ],
+  [
+   "radius_auth_port",
+   "1812"
+  ],
+  [
+   "radius_acct_port",
+   "1813"
+  ],
+  [
+   "radius_timeout",
+   ""
+  ],
+  [
+   "radius_stationid",
+   ""
+  ],
+  [
+   "ldap_attr_memberof",
+   ""
+  ],
+  [
+   "sync_memberof_constraint",
+   "on"
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "otpLength",
+   "6"
+  ],
+  [
+   "timeWindow",
+   ""
+  ],
+  [
+   "graceperiod",
+   ""
+  ],
+  [
+   "radius_protocol",
+   "PAP"
+  ],
+  [
+   "radius_nasipaddress",
+   ""
+  ],
+  [
+   "usernameLength",
+   ""
+  ],
+  [
+   "passwordLength",
+   ""
+  ],
+  [
+   "type",
+   "ldap"
+  ],
+  [
+   "name",
+   "Seed LDAP"
+  ],
+  [
+   "ldap_host",
+   "ldap.example.test"
+  ],
+  [
+   "ldap_port",
+   "389"
+  ],
+  [
+   "ldap_urltype",
+   "TCP - Standard"
+  ],
+  [
+   "ldap_protver",
+   "3"
+  ],
+  [
+   "ldap_scope",
+   "subtree"
+  ],
+  [
+   "ldap_basedn",
+   "dc=example,dc=test"
+  ],
+  [
+   "ldapauthcontainers",
+   "ou=people,dc=example,dc=test"
+  ],
+  [
+   "ldap_attr_user",
+   "uid"
+  ],
+  [
+   "ldap_binddn",
+   "cn=admin,dc=example,dc=test"
+  ],
+  [
+   "ldap_bindpw",
+   "labadmin"
+  ],
+  [
+   "ldap_read_properties",
+   "on"
+  ],
+  [
+   "sync_memberof",
+   "on"
+  ],
+  [
+   "sync_memberof_groups[]",
+   "admins"
+  ],
+  [
+   "ldap_extended_query",
+   "memberOf=cn=vpn,dc=example,dc=test"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "An authentication server with the same name already exists."
+ ],
+ "changes": {},
+ "restart_url": null
+}

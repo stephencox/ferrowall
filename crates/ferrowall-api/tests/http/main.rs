@@ -13,6 +13,8 @@ mod firmware;
 mod hasync;
 mod lab;
 mod language;
+#[path = "../support/ldap_wire.rs"]
+mod ldap_wire;
 mod legacy;
 mod legacy_readonly;
 mod log;
@@ -25,5 +27,6 @@ mod snapshots;
 mod syslog;
 mod system_advanced_admin;
 mod system_advanced_misc;
+mod system_authservers;
 mod system_general;
 mod tunables;

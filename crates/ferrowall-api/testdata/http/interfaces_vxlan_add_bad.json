@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"vxlan.vxlanid\":\"Invalid integer value.\",\"vxlan.vxlanlocal\":\"Please specify a valid network segment or IP address.\",\"vxlan.vxlanremote\":\"Remote address -or- Multicast group has to be specified\",\"vxlan.vxlangroup\":\"Multicast group -or- Remote address has to be specified\"}}"
+}

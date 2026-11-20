@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"single\":{\"label\":\"Manual address\"},\"interfaces\":{\"items\":{\"lan\":\"LAN\"},\"title\":\"Interfaces\"},\"carp\":{\"items\":{\"lan_vip1\":\"10.0.2.241 (Lab CARP)\"},\"title\":\"CARP\"},\"ipalias\":{\"items\":{\"10.0.2.240\":\"10.0.2.240 (Lab alias)\"},\"title\":\"IP Alias\"}}"
+}

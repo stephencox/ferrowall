@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"local-addr\":\"10.0.2.240\",\"%local-addr\":\"10.0.2.240 (Lab alias)\",\"if\":\"\",\"ipaddr\":\"10.0.2.240\",\"greif\":\"gre1\",\"remote-addr\":\"192.0.2.30\",\"tunnel-local-addr\":\"10.99.30.1\",\"tunnel-remote-addr\":\"10.99.30.2\",\"tunnel-remote-net\":\"32\",\"descr\":\"From the alias\"},{\"uuid\":\"<uuid>\",\"local-addr\":\"lan_vip1\",\"%local-addr\":\"10.0.2.241 (Lab CARP)\",\"if\":\"lan_vip1\",\"ipaddr\":\"\",\"greif\":\"gre2\",\"remote-addr\":\"192.0.2.32\",\"tunnel-local-addr\":\"10.99.32.1\",\"tunnel-remote-addr\":\"10.99.32.2\",\"tunnel-remote-net\":\"32\",\"descr\":\"From the CARP VIP\"},{\"uuid\":\"<uuid>\",\"local-addr\":\"lan\",\"%local-addr\":\"LAN\",\"if\":\"lan\",\"ipaddr\":\"\",\"greif\":\"gre0\",\"remote-addr\":\"192.0.2.20\",\"tunnel-local-addr\":\"10.99.20.1\",\"tunnel-remote-addr\":\"10.99.20.2\",\"tunnel-remote-net\":\"32\",\"descr\":\"Lab GRE\"}],\"rowCount\":3,\"total\":3,\"current\":1}"
+}

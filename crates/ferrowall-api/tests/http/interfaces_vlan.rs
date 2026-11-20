@@ -5,6 +5,7 @@
 
 use serde_json::json;
 
+use crate::interfaces::assign;
 use crate::lab::{lab_with, replay, send, sign_in, Lab, ROOT_PASSWORD};
 
 const VLAN01: &str = "456aacd6-a89b-442e-80e2-9bac3746ee38";
@@ -46,18 +47,6 @@ fn stored(lab: &Lab) -> Vec<(String, String)> {
 /// `/tmp/.vlans.removed`, which reconfigure_vlans.php reads.
 fn removed(lab: &Lab) -> String {
     std::fs::read_to_string(lab.dir.path().join("tmp/.vlans.removed")).unwrap_or_default()
-}
-
-/// The guest step `interfaces_vlan_assigned_setup`: `vlan01` assigned as `opt1`.
-pub fn assign(lab: &Lab, key: &str, device: &str, descr: &str) {
-    let path = lab.dir.path().join("config.xml");
-    let mut config = ferrowall_model::Config::open(&path).unwrap();
-    config.lock().unwrap();
-    let interfaces = config.document.root.child_mut("interfaces").unwrap();
-    let node = interfaces.append_element(key);
-    node.append_element("if").set_text(device);
-    node.append_element("descr").set_text(descr);
-    config.save(&ferrowall_model::Revision::default()).unwrap();
 }
 
 #[tokio::test]

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"vxlan\":{\"deviceId\":\"1\",\"vxlanid\":\"\",\"vxlanlocal\":\"\",\"vxlanlocalport\":\"\",\"vxlanremote\":\"\",\"vxlanremoteport\":\"\",\"vxlangroup\":\"\",\"vxlandev\":{\"\":{\"value\":\"None\",\"selected\":1},\"lan\":{\"value\":\"LAN\",\"selected\":0}}}}"
+}

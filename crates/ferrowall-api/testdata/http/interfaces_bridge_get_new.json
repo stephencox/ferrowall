@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"bridge\":{\"bridgeif\":\"\",\"members\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"linklocal\":\"0\",\"enablestp\":\"0\",\"proto\":{\"rstp\":{\"value\":\"RSTP\",\"selected\":1},\"stp\":{\"value\":\"STP\",\"selected\":0}},\"stp\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"maxage\":\"\",\"fwdelay\":\"\",\"holdcnt\":\"\",\"maxaddr\":\"\",\"timeout\":\"\",\"span\":{\"\":{\"value\":\"None\",\"selected\":1},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"edge\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"autoedge\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"ptp\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"autoptp\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"static\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"private\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"descr\":\"\"}}"
+}

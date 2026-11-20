@@ -45,6 +45,21 @@ const interfaceVlan = page(() =>
 const interfaceLagg = page(() =>
   import("./views/interface/lagg").then((view) => view.InterfaceLagg),
 );
+const interfaceBridge = page(() =>
+  import("./views/interface/bridge").then((view) => view.InterfaceBridge),
+);
+const interfaceGif = page(() =>
+  import("./views/interface/gif").then((view) => view.InterfaceGif),
+);
+const interfaceGre = page(() =>
+  import("./views/interface/gre").then((view) => view.InterfaceGre),
+);
+const interfaceLoopback = page(() =>
+  import("./views/interface/loopback").then((view) => view.InterfaceLoopback),
+);
+const interfaceVxlan = page(() =>
+  import("./views/interface/vxlan").then((view) => view.InterfaceVxlan),
+);
 const routesIndex = page(() =>
   import("./views/routes/index").then((view) => view.RoutesIndex),
 );
@@ -150,6 +165,11 @@ export const pages: Pages = new Map([
   ["/ui/routes", routesIndex],
   ["/ui/interfaces/vlan", interfaceVlan],
   ["/ui/interfaces/lagg", interfaceLagg],
+  ["/ui/interfaces/bridge", interfaceBridge],
+  ["/ui/interfaces/gif", interfaceGif],
+  ["/ui/interfaces/gre", interfaceGre],
+  ["/ui/interfaces/loopback", interfaceLoopback],
+  ["/ui/interfaces/vxlan", interfaceVxlan],
   ["/ui/core/backup/history", backupHistory],
   ["/ui/core/backup/history/*", backupHistory],
   ["/ui/core/defaults", defaults],

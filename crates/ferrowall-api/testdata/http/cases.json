@@ -2543,5 +2543,452 @@
   "path": "/api/interfaces/lagg_settings/del_item/a2193195-0ae7-4667-b1ed-066e7b09cf83",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "interfaces_bridge_search",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_bridge_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/bridge_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_bridge_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/add_item",
+  "client": "root",
+  "body": "{\"bridge\": {\"members\": \"\", \"linklocal\": \"0\", \"enablestp\": \"0\", \"proto\": \"rstp\", \"stp\": \"lan\", \"maxage\": \"\", \"fwdelay\": \"\", \"holdcnt\": \"\", \"maxaddr\": \"\", \"timeout\": \"\", \"span\": \"\", \"edge\": \"\", \"autoedge\": \"\", \"ptp\": \"\", \"autoptp\": \"\", \"static\": \"\", \"private\": \"\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_bridge_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt1\"); $n->addChild(\"if\", \"vtnet1\"); $n->addChild(\"descr\", \"LABOPT\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_bridge_add",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/add_item",
+  "client": "root",
+  "body": "{\"bridge\": {\"members\": \"opt1\", \"linklocal\": \"0\", \"enablestp\": \"0\", \"proto\": \"rstp\", \"stp\": \"\", \"maxage\": \"\", \"fwdelay\": \"\", \"holdcnt\": \"\", \"maxaddr\": \"\", \"timeout\": \"\", \"span\": \"\", \"edge\": \"\", \"autoedge\": \"\", \"ptp\": \"\", \"autoptp\": \"\", \"static\": \"\", \"private\": \"\", \"descr\": \"Second bridge\"}}"
+ },
+ {
+  "name": "interfaces_bridge_add_span",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/add_item",
+  "client": "root",
+  "body": "{\"bridge\": {\"members\": \"opt1\", \"linklocal\": \"0\", \"enablestp\": \"0\", \"proto\": \"rstp\", \"stp\": \"\", \"maxage\": \"\", \"fwdelay\": \"\", \"holdcnt\": \"\", \"maxaddr\": \"\", \"timeout\": \"\", \"span\": \"opt1\", \"edge\": \"lan\", \"autoedge\": \"\", \"ptp\": \"\", \"autoptp\": \"\", \"static\": \"\", \"private\": \"\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_bridge_set",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"bridge\": {\"members\": \"opt1\", \"linklocal\": \"0\", \"enablestp\": \"1\", \"proto\": \"rstp\", \"stp\": \"opt1\", \"maxage\": \"\", \"fwdelay\": \"\", \"holdcnt\": \"\", \"maxaddr\": \"\", \"timeout\": \"\", \"span\": \"\", \"edge\": \"\", \"autoedge\": \"\", \"ptp\": \"\", \"autoptp\": \"\", \"static\": \"\", \"private\": \"\", \"descr\": \"Second bridge, STP\", \"bridgeif\": \"bridge9\"}}"
+ },
+ {
+  "name": "interfaces_bridge_get",
+  "method": "GET",
+  "path": "/api/interfaces/bridge_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_bridge_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_bridge_del_lab",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/del_item/e07226df-8ef5-4300-b510-b98257895ef3",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_bridge_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/bridge_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_bridge_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_bridge_in_use_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt2\"); $n->addChild(\"if\", \"bridge1\"); $n->addChild(\"descr\", \"LABBRIDGE\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_bridge_in_use_del",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gif_search",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gif_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/gif_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gif_if_options",
+  "method": "GET",
+  "path": "/api/interfaces/gif_settings/get_if_options",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gif_if_options_post",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/get_if_options",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gif_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/add_item",
+  "client": "root",
+  "body": "{\"gif\": {\"local-addr\": \"\", \"remote-addr\": \"\", \"tunnel-local-addr\": \"10.99.40.1\", \"tunnel-remote-addr\": \"fd00:40::2\", \"tunnel-remote-net\": \"32\", \"descr\": \"\", \"link1\": \"0\", \"link2\": \"0\"}}"
+ },
+ {
+  "name": "interfaces_gif_add",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/add_item",
+  "client": "root",
+  "body": "{\"gif\": {\"local-addr\": \"lan\", \"remote-addr\": \"192.0.2.30\", \"tunnel-local-addr\": \"10.99.30.1\", \"tunnel-remote-addr\": \"10.99.30.2\", \"tunnel-remote-net\": \"32\", \"descr\": \"Second GIF\", \"link1\": \"0\", \"link2\": \"0\"}}"
+ },
+ {
+  "name": "interfaces_gif_add_family",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/add_item",
+  "client": "root",
+  "body": "{\"gif\": {\"local-addr\": \"10.0.2.15\", \"remote-addr\": \"2001:db8::1\", \"tunnel-local-addr\": \"10.99.31.1\", \"tunnel-remote-addr\": \"10.99.31.2\", \"tunnel-remote-net\": \"32\", \"descr\": \"\", \"link1\": \"0\", \"link2\": \"0\"}}"
+ },
+ {
+  "name": "interfaces_gif_add_carp",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/add_item",
+  "client": "root",
+  "body": "{\"gif\": {\"local-addr\": \"lan_vip1\", \"remote-addr\": \"192.0.2.32\", \"tunnel-local-addr\": \"10.99.32.1\", \"tunnel-remote-addr\": \"10.99.32.2\", \"tunnel-remote-net\": \"32\", \"descr\": \"From the CARP VIP\", \"link1\": \"0\", \"link2\": \"0\"}}"
+ },
+ {
+  "name": "interfaces_gif_set",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"gif\": {\"local-addr\": \"10.0.2.240\", \"remote-addr\": \"192.0.2.30\", \"tunnel-local-addr\": \"10.99.30.1\", \"tunnel-remote-addr\": \"10.99.30.2\", \"tunnel-remote-net\": \"32\", \"descr\": \"From the alias\", \"link1\": \"0\", \"link2\": \"0\", \"gifif\": \"gif9\"}}"
+ },
+ {
+  "name": "interfaces_gif_get",
+  "method": "GET",
+  "path": "/api/interfaces/gif_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gif_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gif_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/gif_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gif_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gif_del",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/del_item/{uuid0},{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gif_in_use_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt1\"); $n->addChild(\"if\", \"gif0\"); $n->addChild(\"descr\", \"LABGIF\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_gif_in_use_del",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/del_item/a9abbb9e-d62e-4f4c-bded-e0ef169a1940",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gre_search",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gre_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/gre_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gre_if_options",
+  "method": "GET",
+  "path": "/api/interfaces/gre_settings/get_if_options",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gre_if_options_post",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/get_if_options",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gre_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/add_item",
+  "client": "root",
+  "body": "{\"gre\": {\"local-addr\": \"\", \"remote-addr\": \"\", \"tunnel-local-addr\": \"10.99.40.1\", \"tunnel-remote-addr\": \"fd00:40::2\", \"tunnel-remote-net\": \"32\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_gre_add",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/add_item",
+  "client": "root",
+  "body": "{\"gre\": {\"local-addr\": \"lan\", \"remote-addr\": \"192.0.2.30\", \"tunnel-local-addr\": \"10.99.30.1\", \"tunnel-remote-addr\": \"10.99.30.2\", \"tunnel-remote-net\": \"32\", \"descr\": \"Second GRE\"}}"
+ },
+ {
+  "name": "interfaces_gre_add_family",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/add_item",
+  "client": "root",
+  "body": "{\"gre\": {\"local-addr\": \"10.0.2.15\", \"remote-addr\": \"2001:db8::1\", \"tunnel-local-addr\": \"10.99.31.1\", \"tunnel-remote-addr\": \"10.99.31.2\", \"tunnel-remote-net\": \"32\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_gre_add_carp",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/add_item",
+  "client": "root",
+  "body": "{\"gre\": {\"local-addr\": \"lan_vip1\", \"remote-addr\": \"192.0.2.32\", \"tunnel-local-addr\": \"10.99.32.1\", \"tunnel-remote-addr\": \"10.99.32.2\", \"tunnel-remote-net\": \"32\", \"descr\": \"From the CARP VIP\"}}"
+ },
+ {
+  "name": "interfaces_gre_set",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"gre\": {\"local-addr\": \"10.0.2.240\", \"remote-addr\": \"192.0.2.30\", \"tunnel-local-addr\": \"10.99.30.1\", \"tunnel-remote-addr\": \"10.99.30.2\", \"tunnel-remote-net\": \"32\", \"descr\": \"From the alias\", \"greif\": \"gre9\"}}"
+ },
+ {
+  "name": "interfaces_gre_get",
+  "method": "GET",
+  "path": "/api/interfaces/gre_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gre_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gre_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/gre_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gre_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gre_del",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/del_item/{uuid0},{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gre_in_use_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt1\"); $n->addChild(\"if\", \"gre0\"); $n->addChild(\"descr\", \"LABGRE\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_gre_in_use_del",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/del_item/45dbed2f-5bc9-4b8e-963e-e5fbfa582946",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_loopback_search",
+  "method": "POST",
+  "path": "/api/interfaces/loopback_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_loopback_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/loopback_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_loopback_add",
+  "method": "POST",
+  "path": "/api/interfaces/loopback_settings/add_item",
+  "client": "root",
+  "body": "{\"loopback\": {\"description\": \"Lab loopback\"}}"
+ },
+ {
+  "name": "interfaces_loopback_add_second",
+  "method": "POST",
+  "path": "/api/interfaces/loopback_settings/add_item",
+  "client": "root",
+  "body": "{\"loopback\": {\"description\": \"Second loopback\"}}"
+ },
+ {
+  "name": "interfaces_loopback_set",
+  "method": "POST",
+  "path": "/api/interfaces/loopback_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"loopback\": {\"description\": \"Lab loopback, renamed\"}}"
+ },
+ {
+  "name": "interfaces_loopback_get",
+  "method": "GET",
+  "path": "/api/interfaces/loopback_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_loopback_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/loopback_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_loopback_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/loopback_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_loopback_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/loopback_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_loopback_del",
+  "method": "POST",
+  "path": "/api/interfaces/loopback_settings/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vxlan_search",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vxlan_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/vxlan_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vxlan_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vxlan\": {\"vxlanid\": \"99999999\", \"vxlanlocal\": \"nope\", \"vxlanlocalport\": \"\", \"vxlanremote\": \"\", \"vxlanremoteport\": \"\", \"vxlangroup\": \"\", \"vxlandev\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vxlan_add",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vxlan\": {\"vxlanid\": \"100\", \"vxlanlocal\": \"10.0.2.15\", \"vxlanlocalport\": \"\", \"vxlanremote\": \"192.0.2.40\", \"vxlanremoteport\": \"\", \"vxlangroup\": \"\", \"vxlandev\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vxlan_add_group",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vxlan\": {\"vxlanid\": \"101\", \"vxlanlocal\": \"10.0.2.15\", \"vxlanlocalport\": \"\", \"vxlanremote\": \"\", \"vxlanremoteport\": \"\", \"vxlangroup\": \"239.1.1.1\", \"vxlandev\": \"vtnet0\"}}"
+ },
+ {
+  "name": "interfaces_vxlan_set",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"vxlan\": {\"vxlanid\": \"102\", \"vxlanlocal\": \"10.0.2.15\", \"vxlanlocalport\": \"\", \"vxlanremote\": \"192.0.2.41\", \"vxlanremoteport\": \"4790\", \"vxlangroup\": \"\", \"vxlandev\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vxlan_get",
+  "method": "GET",
+  "path": "/api/interfaces/vxlan_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vxlan_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vxlan_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/vxlan_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vxlan_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vxlan_del",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vxlan_del_second",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/del_item/{uuid1}",
+  "client": "root",
+  "body": "{}"
  }
 ]

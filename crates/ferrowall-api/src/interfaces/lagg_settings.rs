@@ -5,14 +5,13 @@
 //! that an interface or a VLAN uses can't be deleted.
 
 use std::future::Future;
-use std::os::unix::fs::PermissionsExt;
 use std::pin::Pin;
 
 use ferrowall_model::Backend;
 use hyper::{Method, StatusCode};
 use serde_json::{json, Value};
 
-use super::{append_line, param};
+use super::{first_free, param, stash, stored};
 use crate::base::api_mutable_model_controller_base::{
     failed, Edit, Failure, ModelController, Outcome, Saving,
 };
@@ -43,35 +42,9 @@ pub(super) fn routes(api: &mut Endpoints) {
     });
 }
 
-/// `stashUpdate($laggif)`.
-fn stash(edit: &mut Edit, device: &str) -> Result<(), Failure> {
-    let (_, _, state, _, _) = edit.parts();
-    let path = state.system.tmp_dir().join(".lagg.todo");
-    append_line(&path, device)
-        .and_then(|()| std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o750)))
-        .map_err(|err| Failure::Other(ferrowall_model::Error::Model(err.to_string())))
-}
-
-fn devices(edit: &Edit) -> Vec<String> {
-    edit.model
-        .get_node_by_reference("lagg")
-        .into_iter()
-        .flat_map(|laggs| laggs.items())
-        .map(|(_, lagg)| {
-            lagg.child("laggif")
-                .map(|f| f.value().to_string())
-                .unwrap_or_default()
-        })
-        .collect()
-}
-
 /// `addItemAction()`: the first free `lagg<N>`.
 fn add_item(edit: &mut Edit) -> Outcome {
-    let taken = devices(edit);
-    let device = (0..)
-        .map(|at| format!("lagg{at}"))
-        .find(|name| !taken.contains(name))
-        .unwrap_or_default();
+    let device = first_free(edit, "lagg", "laggif", "lagg");
     let result = edit.add_base(
         "lagg",
         "lagg",
@@ -79,7 +52,7 @@ fn add_item(edit: &mut Edit) -> Outcome {
         Some(&json!({ "laggif": device })),
     )?;
     if result["result"] != "failed" {
-        stash(edit, &device)?;
+        stash(edit, ".lagg.todo", &device)?;
     }
     Ok(result)
 }
@@ -88,10 +61,7 @@ fn add_item(edit: &mut Edit) -> Outcome {
 fn set_item(call: Call) -> Action {
     let uuid = param(&call, 0).unwrap_or_default();
     Box::pin(LAGG.edit(call, move |edit| {
-        let stored = edit
-            .model
-            .get_node_by_reference(&format!("lagg.{uuid}.laggif"))
-            .map(|name| name.value().to_string());
+        let stored = stored(edit, &format!("lagg.{uuid}.laggif"));
         let overlay = stored.as_ref().map(|name| json!({ "laggif": name }));
         let result = edit.set_base(
             "lagg",
@@ -103,7 +73,7 @@ fn set_item(call: Call) -> Action {
         if result["result"] != "failed" {
             let device =
                 stored.unwrap_or_else(|| crate::php::string(&edit.call.post["lagg"]["laggif"]));
-            stash(edit, &device)?;
+            stash(edit, ".lagg.todo", &device)?;
         }
         Ok(result)
     }))
@@ -164,11 +134,7 @@ fn del_item(call: Call) -> Action {
     Box::pin(LAGG.edit(call, move |edit| -> Outcome {
         let mut removed = Vec::new();
         for uuid in uuids.split(',').filter(|_| !uuids.is_empty()) {
-            let device = edit
-                .model
-                .get_node_by_reference(&format!("lagg.{uuid}.laggif"))
-                .map(|name| name.value().to_string())
-                .unwrap_or_default();
+            let device = stored(edit, &format!("lagg.{uuid}.laggif")).unwrap_or_default();
             let used = uses(edit, &device);
             if !used.is_empty() {
                 let listed: String = used
@@ -197,7 +163,7 @@ fn del_item(call: Call) -> Action {
                 .is_some_and(|last| !crate::php::empty_text(last))
         {
             for device in removed {
-                stash(edit, &device)?;
+                stash(edit, ".lagg.todo", &device)?;
             }
         }
         Ok(result)

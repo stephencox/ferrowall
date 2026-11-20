@@ -74,5 +74,161 @@
  [
   "GET",
   "/api/interfaces/lagg_settings/reconfigure"
+ ],
+ [
+  "POST",
+  "/api/interfaces/bridge_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/bridge_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "descr": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/bridge_settings/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/bridge_settings/get_item/e07226df-8ef5-4300-b510-b98257895ef3"
+ ],
+ [
+  "GET",
+  "/api/interfaces/bridge_settings/reconfigure"
+ ],
+ [
+  "POST",
+  "/api/interfaces/gif_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/gif_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "descr": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/gif_settings/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/gif_settings/get_item/a9abbb9e-d62e-4f4c-bded-e0ef169a1940"
+ ],
+ [
+  "GET",
+  "/api/interfaces/gif_settings/reconfigure"
+ ],
+ [
+  "GET",
+  "/api/interfaces/gif_settings/get_if_options"
+ ],
+ [
+  "POST",
+  "/api/interfaces/gif_settings/get_if_options",
+  {}
+ ],
+ [
+  "POST",
+  "/api/interfaces/gre_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/gre_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "descr": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/gre_settings/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/gre_settings/get_item/45dbed2f-5bc9-4b8e-963e-e5fbfa582946"
+ ],
+ [
+  "GET",
+  "/api/interfaces/gre_settings/reconfigure"
+ ],
+ [
+  "GET",
+  "/api/interfaces/gre_settings/get_if_options"
+ ],
+ [
+  "POST",
+  "/api/interfaces/gre_settings/get_if_options",
+  {}
+ ],
+ [
+  "POST",
+  "/api/interfaces/loopback_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/loopback_settings/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/loopback_settings/reconfigure"
+ ],
+ [
+  "POST",
+  "/api/interfaces/vxlan_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/vxlan_settings/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vxlan_settings/reconfigure"
  ]
 ]

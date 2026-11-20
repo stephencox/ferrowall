@@ -499,6 +499,25 @@ pub async fn replay_masked(
     wanted: impl Fn(&str) -> bool,
     extra: impl Fn(&str) -> String,
 ) -> usize {
+    replay_guided(lab, wanted, extra, |_| {}).await
+}
+
+/// `replay()`, a `guest` case (a step on the VM) running `on_guest` with its name: the
+/// test's own equivalent of that step, the uuids made before it kept for what follows.
+pub async fn replay_with_guests(
+    lab: &Lab,
+    wanted: impl Fn(&str) -> bool,
+    on_guest: impl FnMut(&str),
+) -> usize {
+    replay_guided(lab, wanted, |text| text.to_string(), on_guest).await
+}
+
+async fn replay_guided(
+    lab: &Lab,
+    wanted: impl Fn(&str) -> bool,
+    extra: impl Fn(&str) -> String,
+    mut on_guest: impl FnMut(&str),
+) -> usize {
     let mut sessions = HashMap::new();
     for (client, user, password) in [
         ("root", "root", ROOT_PASSWORD),
@@ -519,6 +538,7 @@ pub async fn replay_masked(
         let name = case["name"].as_str().unwrap();
         // A step on the VM: the test sets up its own equivalent.
         if case.get("guest").is_some() {
+            on_guest(name);
             continue;
         }
         let php = recording(name);

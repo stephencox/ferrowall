@@ -7,8 +7,13 @@ import {
   stubFetch,
   type Sent,
 } from "../../test/recorded";
+import { InterfaceBridge } from "./bridge";
+import { InterfaceGif } from "./gif";
+import { InterfaceGre } from "./gre";
 import { InterfaceLagg } from "./lagg";
+import { InterfaceLoopback } from "./loopback";
 import { InterfaceVlan } from "./vlan";
+import { InterfaceVxlan } from "./vxlan";
 
 /** The stock answers of `<prefix>_<case>` for each endpoint of `api`, and form `form`. */
 function serve(api: string, form: string, prefix: string) {
@@ -26,7 +31,8 @@ function serve(api: string, form: string, prefix: string) {
         JSON.stringify(recordedForm(`OPNsense/Interfaces/${form}`, "grid")),
         { status: 200 },
       );
-    if (url === `${api}search_item` && method === "POST") return ok("search");
+    if (url.replace(/\/$/, "") === `${api}search_item` && method === "POST")
+      return ok("search_after");
     if (url === `${api}get_item/`) return ok("get_new");
     if (url === `${api}add_item/` && method === "POST") return ok("add");
     if (url === `${api}reconfigure` && method === "POST")
@@ -85,4 +91,36 @@ test("the vlan and lagg pages list, add and apply", async () => {
   );
   expect(within(edit).queryByLabelText("Fast timeout")).toBeNull();
   expect(within(edit).getByLabelText("Primary interface")).toBeVisible();
+});
+
+test("each device page lists, edits and applies", async () => {
+  for (const [name, Page, form, shown] of [
+    ["bridge", InterfaceBridge, "dialogBridge", "Second bridge, STP"],
+    ["gif", InterfaceGif, "dialogGif", "From the alias"],
+    ["gre", InterfaceGre, "dialogGre", "From the alias"],
+    // The device column, as loFormatter and vxlanFormatter draw it.
+    ["loopback", InterfaceLoopback, "dialogLoopback", "lo2"],
+    ["vxlan", InterfaceVxlan, "dialogVxlan", "vxlan1"],
+  ] as const) {
+    const api = `/api/interfaces/${name}_settings/`;
+    const sent = serve(api, form, `interfaces_${name}`);
+    const { unmount } = render(<Page />);
+    expect(await screen.findByText(shown)).toBeVisible();
+    // The tunnel pages ask where a tunnel may start, as the stock pages do.
+    expect(sent.some((request) => request.url === `${api}get_if_options`)).toBe(
+      ["gif", "gre"].includes(name),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Cancel",
+      }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() =>
+      expect(posted(sent, `${api}reconfigure`)).toHaveLength(1),
+    );
+    unmount();
+  }
 });

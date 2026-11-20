@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"deviceId\":\"1\",\"vxlanid\":\"102\",\"vxlanlocal\":\"10.0.2.15\",\"vxlanlocalport\":\"\",\"vxlanremote\":\"192.0.2.41\",\"vxlanremoteport\":\"4790\",\"vxlangroup\":\"\",\"vxlandev\":\"\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+}

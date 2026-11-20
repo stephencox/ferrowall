@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"deviceId\":\"1\",\"description\":\"Lab loopback, renamed\"},{\"uuid\":\"<uuid>\",\"deviceId\":\"2\",\"description\":\"Second loopback\"}],\"rowCount\":2,\"total\":2,\"current\":1}"
+}

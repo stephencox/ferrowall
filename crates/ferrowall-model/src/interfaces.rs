@@ -1,5 +1,5 @@
 //! The checks the Interfaces models' own `performValidation()` adds: `Vlan`, `Lagg`, `Bridge`,
-//! `Gif` and `Gre` (which share theirs), and `Vip`.
+//! `Gif` and `Gre` (which share theirs), `VxLan` and `Vip`.
 
 use crate::fields::interfaces::{config_interfaces, text};
 use crate::fields::Context;
@@ -205,6 +205,45 @@ pub(crate) fn tunnels(root: &Field, ctx: &Context, full: bool, array: &str) -> V
                 ctx,
                 format!("{key}.tunnel-remote-addr"),
                 "The remote address family has to match the one used in local.",
+            ));
+        }
+    }
+    messages
+}
+
+/// `VxLan::performValidation()`: a remote address or a multicast group, not both; a device
+/// only with a group, and then one is needed.
+pub(crate) fn vxlans(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
+    let mut messages = Vec::new();
+    for item in changed(root, "vxlan", full) {
+        let key = &item.state.reference;
+        let group = !php::empty(&value(item, "vxlangroup"));
+        let remote = !php::empty(&value(item, "vxlanremote"));
+        let device = !php::empty(&value(item, "vxlandev"));
+        if group == remote {
+            messages.push(message(
+                ctx,
+                format!("{key}.vxlanremote"),
+                "Remote address -or- Multicast group has to be specified",
+            ));
+            messages.push(message(
+                ctx,
+                format!("{key}.vxlangroup"),
+                "Multicast group -or- Remote address has to be specified",
+            ));
+        }
+        if remote && device {
+            messages.push(message(
+                ctx,
+                format!("{key}.vxlandev"),
+                "Remote address is specified, Device must be None",
+            ));
+        }
+        if group && !device {
+            messages.push(message(
+                ctx,
+                format!("{key}.vxlandev"),
+                "Multicast group is specified, a Device must also be specified",
             ));
         }
     }

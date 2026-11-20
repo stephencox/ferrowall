@@ -1,19 +1,31 @@
 //! `controllers/OPNsense/Interfaces/Api`: the devices (VLAN, LAGG, bridge, GIF, GRE,
 //! loopback, VXLAN), assignments, the overview, settings, neighbors and virtual IPs.
 
+mod bridge_settings;
+mod gif_settings;
+mod gre_settings;
 mod lagg_settings;
+mod loopback_settings;
 mod vlan_settings;
+mod vxlan_settings;
 
 use std::io::Write;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use ferrowall_model::Document;
 
+use crate::base::api_mutable_model_controller_base::{Edit, Failure};
 use crate::mvc::router::{Call, Endpoints};
 
 pub fn routes(api: &mut Endpoints) {
     vlan_settings::routes(api);
     lagg_settings::routes(api);
+    bridge_settings::routes(api);
+    gif_settings::routes(api);
+    gre_settings::routes(api);
+    loopback_settings::routes(api);
+    vxlan_settings::routes(api);
 }
 
 fn param(call: &Call, at: usize) -> Option<String> {
@@ -47,11 +59,18 @@ fn device_names(document: &Document) -> Vec<(String, String)> {
 
 /// Whether an interface is assigned to `device`.
 fn assigned(document: &Document, device: &str) -> bool {
+    assigned_as(document, device).is_some()
+}
+
+/// The first interface assigned to `device`: its key, and the node as `(string)$value`
+/// prints it in the "in use" messages (its own text, which is none).
+fn assigned_as(document: &Document, device: &str) -> Option<(String, String)> {
     let interfaces = document.root.child("interfaces");
     interfaces
         .iter()
         .flat_map(|interfaces| interfaces.elements())
-        .any(|node| node.child("if").map(|e| e.text()).unwrap_or_default() == device)
+        .find(|node| node.child("if").map(|e| e.text()).unwrap_or_default() == device)
+        .map(|node| (node.name.clone(), node.text()))
 }
 
 /// `file_put_contents($path, "{$line}\n", FILE_APPEND | LOCK_EX)`.
@@ -62,4 +81,42 @@ fn append_line(path: &Path, line: &str) -> std::io::Result<()> {
         .open(path)?;
     file.lock()?;
     file.write_all(format!("{line}\n").as_bytes())
+}
+
+/// A stored item's field (`getNodeByReference("<path>.<uuid>.<field>")`), `None` for no
+/// such item.
+fn stored(edit: &Edit, reference: &str) -> Option<String> {
+    edit.model
+        .get_node_by_reference(reference)
+        .map(|field| field.value().to_string())
+}
+
+/// The first `<prefix><N>` from 0 that no item of `path` has as its `field`, as the device
+/// controllers' `addItemAction()` loops.
+fn first_free(edit: &Edit, path: &str, field: &str, prefix: &str) -> String {
+    let taken: Vec<String> = edit
+        .model
+        .get_node_by_reference(path)
+        .into_iter()
+        .flat_map(|array| array.items())
+        .map(|(_, item)| {
+            item.child(field)
+                .map(|f| f.value().to_string())
+                .unwrap_or_default()
+        })
+        .collect();
+    (0..)
+        .map(|at| format!("{prefix}{at}"))
+        .find(|name| !taken.contains(name))
+        .unwrap_or_default()
+}
+
+/// `stashUpdate($device)`: the device appended to `/tmp/<file>`, mode 0750, for the
+/// device's configure action.
+fn stash(edit: &mut Edit, file: &str, device: &str) -> Result<(), Failure> {
+    let (_, _, state, _, _) = edit.parts();
+    let path = state.system.tmp_dir().join(file);
+    append_line(&path, device)
+        .and_then(|()| std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o750)))
+        .map_err(|err| Failure::Other(ferrowall_model::Error::Model(err.to_string())))
 }

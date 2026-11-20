@@ -204,10 +204,6 @@ const UNPORTED: &[(&str, &str)] = &[
     ),
 ];
 
-/// Results that come from a model class's own PHP overriding `BaseModel`, which its area
-/// plan ports: VxLan's `performValidation()` adds its own checks.
-const OVERRIDDEN: &[(&str, &str)] = &[(r"OPNsense\Interfaces\VxLan", "added_messages")];
-
 #[test]
 fn models_with_unported_fields_name_the_class() {
     let mut failing: Vec<(String, String)> = Vec::new();
@@ -240,9 +236,6 @@ fn model_matches_php_for_every_loadable_core_model() {
         let actual = run(&class);
         let expected = expected(record);
         for key in expected.as_object().unwrap().keys() {
-            if OVERRIDDEN.contains(&(class.as_str(), key.as_str())) {
-                continue;
-            }
             let (actual, expected) = (
                 serde_json::to_string_pretty(&actual[key]).unwrap(),
                 serde_json::to_string_pretty(&expected[key]).unwrap(),

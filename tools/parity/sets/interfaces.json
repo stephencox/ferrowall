@@ -408,5 +408,42 @@
  [
   "GET",
   "/api/interfaces/vip_settings/reconfigure"
+ ],
+ [
+  "POST",
+  "/api/diagnostics/interface/get_vip_status",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "mode": [
+    "carp"
+   ]
+  }
+ ],
+ [
+  "POST",
+  "/api/diagnostics/interface/get_vip_status",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/diagnostics/interface/get_pfsync_nodes",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/diagnostics/interface/carp_status/maintenance"
  ]
 ]

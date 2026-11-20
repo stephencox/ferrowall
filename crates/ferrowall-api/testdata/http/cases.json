@@ -3601,5 +3601,89 @@
   "path": "/api/interfaces/vip_settings/del_item/{uuid0},{uuid1}",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "diagnostics_vip_ifconfig",
+  "configd": "interface list ifconfig"
+ },
+ {
+  "name": "diagnostics_vip_carp",
+  "configd": "interface show carp"
+ },
+ {
+  "name": "diagnostics_vip_status_down",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/get_vip_status",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_vip_apply",
+  "guest": "configctl interface vip configure; sleep 10"
+ },
+ {
+  "name": "diagnostics_vip_ifconfig_up",
+  "configd": "interface list ifconfig"
+ },
+ {
+  "name": "diagnostics_vip_carp_up",
+  "configd": "interface show carp"
+ },
+ {
+  "name": "diagnostics_vip_status",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/get_vip_status",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_vip_status_alias",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/get_vip_status",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"mode\": [\"ipalias\"]}"
+ },
+ {
+  "name": "diagnostics_vip_pfsync",
+  "configd": "filter list pfsync json"
+ },
+ {
+  "name": "diagnostics_vip_pfsync_nodes",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/get_pfsync_nodes",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_vip_maintenance_get",
+  "method": "GET",
+  "path": "/api/diagnostics/interface/carp_status/maintenance",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_vip_maintenance",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/carp_status/maintenance",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_vip_settle",
+  "guest": "sleep 5"
+ },
+ {
+  "name": "diagnostics_vip_ifconfig_maintained",
+  "configd": "interface list ifconfig"
+ },
+ {
+  "name": "diagnostics_vip_carp_maintained",
+  "configd": "interface show carp"
+ },
+ {
+  "name": "diagnostics_vip_status_maintained",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/get_vip_status",
+  "client": "root",
+  "body": "{}"
  }
 ]

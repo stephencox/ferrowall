@@ -26,6 +26,16 @@ pub fn routes(api: &mut Endpoints) {
         "del_route",
         interface::del_route,
     );
+    for (action, handler) in [
+        (
+            "get_vip_status",
+            interface::get_vip_status as crate::mvc::router::Handler,
+        ),
+        ("carp_status", interface::carp_status),
+        ("get_pfsync_nodes", interface::get_pfsync_nodes),
+    ] {
+        api.route("diagnostics", "interface", action, handler);
+    }
     api.route_prefix("diagnostics", "log", log::call);
     system::routes(api);
 }

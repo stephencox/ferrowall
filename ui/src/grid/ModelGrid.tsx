@@ -4,6 +4,8 @@
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
+import CheckIcon from "@mui/icons-material/Check";
+import CloseIcon from "@mui/icons-material/Close";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
@@ -24,7 +26,7 @@ import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import TextField from "@mui/material/TextField";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import type { FieldRenderer, Shown } from "../forms/FormBody";
@@ -98,6 +100,8 @@ interface Props {
   onPhrase?: (phrase: string) => void;
   /** The phrase searched for at first (`initialSearchPhrase`). */
   initialPhrase?: string;
+  /** Given each search's whole answer, as a page's `responseHandler` reads it. */
+  onResult?: (answer: SearchResult & Record<string, unknown>) => void;
   /** Answers the searches here instead of `endpoints.search`, as a grid with `ajax: false`
    * pages, sorts and searches the rows it was given. */
   source?: (request: SearchRequest) => Promise<SearchResult>;
@@ -134,6 +138,7 @@ export function ModelGrid({
   rowCounts,
   onPhrase,
   initialPhrase = "",
+  onResult,
   jump,
   source,
   rowCommands,
@@ -146,6 +151,11 @@ export function ModelGrid({
     rowCounts?.[0] ?? ROW_COUNTS[0] ?? 50,
   );
   const [sort, setSort] = useState<{ column: string; dir: "asc" | "desc" }>();
+  // The page's responseHandler, kept current without searching again when it changes.
+  const resultHandler = useRef(onResult);
+  useEffect(() => {
+    resultHandler.current = onResult;
+  }, [onResult]);
   const [typed, setTyped] = useState(initialPhrase);
   const [phrase, setPhrase] = useState(initialPhrase);
   const [reloads, setReloads] = useState(0);
@@ -209,6 +219,9 @@ export function ModelGrid({
         );
     searched.then(
       (found) => {
+        resultHandler.current?.(
+          found as SearchResult & Record<string, unknown>,
+        );
         setResult(found);
         setFailure(undefined);
       },
@@ -312,6 +325,18 @@ export function ModelGrid({
     if (own) return own(row, column);
     if (column.formatter === "isodatetime")
       return isoDateTime(shownValue(row, id));
+    if (column.formatter === "boolean") {
+      // `parseInt(value, 2) === 1`: a check, else a cross.
+      const raw = row[id];
+      const shown =
+        typeof raw === "string" || typeof raw === "number" ? String(raw) : "";
+      const on = /^\+?0*1(?![01])/.test(shown.trim());
+      return on ? (
+        <CheckIcon fontSize="small" data-value="1" />
+      ) : (
+        <CloseIcon fontSize="small" data-value="0" />
+      );
+    }
     return decodeEntities(shownValue(row, id));
   };
   const offered = (row: Row): Command[] =>

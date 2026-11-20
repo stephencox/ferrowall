@@ -1,0 +1,4 @@
+{
+ "configd": "filter list pfsync json",
+ "body": "{\"nodes\":[{\"creatorid\":\"cdb66f26\",\"this\":1}],\"hostid\":\"cdb66f26\"}\n"
+}

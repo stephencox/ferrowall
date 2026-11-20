@@ -1,0 +1,4 @@
+{
+ "configd": "interface show carp",
+ "body": "{\"demotion\":\"240\",\"allow\":\"1\",\"maintenancemode\":true,\"status_msg\":\"\"}\n"
+}

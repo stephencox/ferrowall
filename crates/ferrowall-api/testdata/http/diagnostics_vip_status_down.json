@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"vhid\":\"1\",\"advbase\":\"1\",\"advskew\":\"0\",\"subnet\":\"10.0.2.241\",\"mode\":\"carp\",\"interface\":\"LAN\",\"status\":\"DISABLED\",\"status_txt\":\"DISABLED\",\"vhid_txt\":\"1 (freq. 1\\/0)\"}],\"carp\":{\"demotion\":\"0\",\"allow\":\"1\",\"maintenancemode\":false,\"status_msg\":\"\"}}"
+}

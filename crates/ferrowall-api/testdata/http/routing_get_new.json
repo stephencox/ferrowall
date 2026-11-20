@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"gateway_item\":{\"disabled\":\"0\",\"name\":\"\",\"descr\":\"\",\"interface\":{\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"ipprotocol\":{\"inet\":{\"value\":\"IPv4\",\"selected\":1},\"inet6\":{\"value\":\"IPv6\",\"selected\":0}},\"gateway\":\"\",\"defaultgw\":\"0\",\"fargw\":\"0\",\"monitor_disable\":\"1\",\"monitor_noroute\":\"0\",\"monitor_killstates\":\"0\",\"monitor_killstates_priority\":\"0\",\"monitor\":\"\",\"force_down\":\"0\",\"nosync\":\"0\",\"priority\":\"255\",\"weight\":\"1\",\"latencylow\":\"\",\"latencyhigh\":\"\",\"losslow\":\"\",\"losshigh\":\"\",\"interval\":\"\",\"time_period\":\"\",\"loss_interval\":\"\",\"data_length\":\"\"}}"
+}

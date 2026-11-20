@@ -9,6 +9,8 @@ use crate::Field;
 pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
     match class {
         r"OPNsense\Auth\User" => users(root, ctx, full),
+        r"OPNsense\Routing\GatewayGroups" => gateway_groups(root, ctx, full),
+        r"OPNsense\Routing\Gateways" => gateways(root, ctx, full),
         _ => Vec::new(),
     }
 }
@@ -46,6 +48,281 @@ fn users(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
                 message: ctx.catalog.gettext("A password is required").into(),
             });
         }
+    }
+    messages
+}
+
+/// `GatewayGroups::gatewaysInGroup($groupNode)`: the gateways of every tier.
+pub(crate) fn gateways_in_group(group: &Field) -> Vec<String> {
+    ["item", "item2", "item3", "item4", "item5"]
+        .iter()
+        .filter_map(|tier| group.child(tier))
+        .flat_map(|tier| {
+            tier.value()
+                .split(',')
+                .filter(|name| !crate::php::empty(name))
+                .map(str::to_string)
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// `GatewayGroups::performValidation()`: for each changed group (every one with `full`), its
+/// stored name is kept, some tier has a gateway, and no gateway has its name.
+fn gateway_groups(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
+    let mut messages = Vec::new();
+    let Some(groups) = root.child("gateway_group") else {
+        return messages;
+    };
+    let gateways =
+        crate::routing::gateways_indexed_by_name(ctx, crate::routing::Included::default());
+    let stored = ctx.document.root.child("gateways");
+    for (uuid, group) in groups.items() {
+        if !full && !group.is_changed() {
+            continue;
+        }
+        let key = &group.state.reference;
+        let new = group
+            .child("name")
+            .map(|name| name.value().to_string())
+            .unwrap_or_default();
+        for old in stored
+            .into_iter()
+            .flat_map(|gateways| gateways.children_named("gateway_group"))
+        {
+            if old.attr("uuid") == Some(uuid)
+                && old
+                    .child("name")
+                    .map(crate::Element::text)
+                    .unwrap_or_default()
+                    != new
+            {
+                messages.push(Message {
+                    field: format!("{key}.name"),
+                    message: ctx
+                        .catalog
+                        .gettext("Changing name on a gateway group is not allowed.")
+                        .into(),
+                });
+            }
+        }
+        if gateways_in_group(group).is_empty() {
+            for tier in ["item", "item2", "item3", "item4", "item5"] {
+                messages.push(Message {
+                    field: format!("{key}.{tier}"),
+                    message: ctx.catalog.gettext("At least one tier must be set.").into(),
+                });
+            }
+        }
+        if gateways.contains_key(&new) {
+            messages.push(Message {
+                field: format!("{key}.name"),
+                message: crate::php::sprintf(
+                    ctx.catalog.gettext("A gateway group cannot have the same name with a gateway '%s' please choose another name."),
+                    &[&new],
+                ),
+            });
+        }
+    }
+    messages
+}
+
+fn message(field: String, text: &str, ctx: &Context) -> Message {
+    Message {
+        field,
+        message: ctx.catalog.gettext(text).into(),
+    }
+}
+
+/// PHP's `intval()` of a field's text: its leading digits, else 0.
+fn intval(text: &str) -> i64 {
+    let text = text.trim_start();
+    let (sign, digits) = match text.strip_prefix('-') {
+        Some(rest) => (-1, rest),
+        None => (1, text.strip_prefix('+').unwrap_or(text)),
+    };
+    let digits: String = digits.chars().take_while(char::is_ascii_digit).collect();
+    digits.parse::<i64>().map_or(0, |value| sign * value)
+}
+
+fn value(item: &Field, tag: &str) -> String {
+    item.child(tag)
+        .map(|field| field.value().to_string())
+        .unwrap_or_default()
+}
+
+/// `validateNameChange()` and `validateDynamicMatch()`: a stored gateway keeps its name,
+/// and a dynamic one is only for an interface without a static address of its family.
+fn gateway_identity(
+    item: &Field,
+    uuid: &str,
+    stored: &[&crate::Element],
+    ctx: &Context,
+) -> Vec<Message> {
+    let mut messages = Vec::new();
+    let key = &item.state.reference;
+    let name = value(item, "name");
+    for old in stored {
+        let old_name = old
+            .child("name")
+            .map(crate::Element::text)
+            .unwrap_or_default();
+        if old.attr("uuid") == Some(uuid) && old_name != name {
+            messages.push(message(
+                format!("{key}.name"),
+                "Changing name on a gateway is not allowed.",
+                ctx,
+            ));
+        }
+    }
+    if value(item, "gateway").parse::<std::net::IpAddr>().is_err() {
+        let v4 = value(item, "ipprotocol") == "inet";
+        let address = ctx
+            .document
+            .root
+            .child("interfaces")
+            .and_then(|interfaces| interfaces.child(&value(item, "interface")))
+            .and_then(|iface| iface.child(if v4 { "ipaddr" } else { "ipaddrv6" }))
+            .map(crate::Element::text)
+            .unwrap_or_default();
+        if !address.is_empty() && address.parse::<std::net::IpAddr>().is_ok() {
+            messages.push(Message {
+                field: format!("{key}.gateway"),
+                message: crate::php::sprintf(
+                    ctx.catalog.gettext(
+                        "Dynamic gateway values cannot be specified for interfaces with a static %s configuration.",
+                    ),
+                    &[if v4 { "IPv4" } else { "IPv6" }],
+                ),
+            });
+        }
+    }
+    messages
+}
+
+/// The gateway and monitor addresses of the gateway's family, and a monitor no other
+/// gateway has (`monitors`: each gateway's, `unique:` without `monitor_noroute`).
+fn gateway_addresses(
+    item: &Field,
+    uuid: &str,
+    monitors: &[(String, String)],
+    ctx: &Context,
+) -> Vec<Message> {
+    let mut messages = Vec::new();
+    let key = &item.state.reference;
+    let family = value(item, "ipprotocol");
+    for field in ["gateway", "monitor"] {
+        let address = value(item, field);
+        if address.is_empty() || address == "dynamic" {
+            continue;
+        }
+        if family == "inet" && address.parse::<std::net::Ipv4Addr>().is_err() {
+            messages.push(message(
+                format!("{key}.{field}"),
+                "Invalid IPv4 address",
+                ctx,
+            ));
+        } else if family == "inet6" && address.parse::<std::net::Ipv6Addr>().is_err() {
+            messages.push(message(
+                format!("{key}.{field}"),
+                "Invalid IPv6 address",
+                ctx,
+            ));
+        } else if field == "monitor" {
+            let others: Vec<&str> = monitors
+                .iter()
+                .filter(|(other, _)| other != uuid)
+                .map(|(_, monitor)| monitor.as_str())
+                .collect();
+            let unique = format!("unique:{address}");
+            if others.contains(&unique.as_str())
+                || (crate::php::empty(&value(item, "monitor_noroute"))
+                    && others.contains(&address.as_str()))
+            {
+                messages.push(message(
+                    format!("{key}.monitor"),
+                    "This monitor IP address already exists.",
+                    ctx,
+                ));
+            }
+        }
+    }
+    messages
+}
+
+/// The monitor's thresholds as they apply (`calculateCurrent()`): low under high, and a
+/// time period of at least twice the probe and loss intervals.
+fn gateway_thresholds(item: &Field, ctx: &Context) -> Vec<Message> {
+    let mut messages = Vec::new();
+    let key = &item.state.reference;
+    let current = |property: &str| {
+        let own = value(item, property);
+        intval(if crate::php::empty(&own) {
+            crate::routing::dpinger_default(property)
+        } else {
+            &own
+        })
+    };
+    if current("latencylow") > current("latencyhigh") {
+        messages.push(message(
+            format!("{key}.latencyhigh"),
+            "The high latency threshold needs to be higher than the low latency threshold.",
+            ctx,
+        ));
+    }
+    if current("losslow") > current("losshigh") {
+        messages.push(message(
+            format!("{key}.losshigh"),
+            "The high Packet Loss threshold needs to be higher than the low Packet Loss threshold.",
+            ctx,
+        ));
+    }
+    if current("time_period") < 2 * (current("interval") + current("loss_interval")) {
+        messages.push(message(
+            format!("{key}.time_period"),
+            "The time period needs to be at least 2 times the sum of the probe interval and the loss interval.",
+            ctx,
+        ));
+    }
+    messages
+}
+
+/// `Gateways::performValidation()`: for each changed gateway (every one with `full`), its
+/// identity, its addresses, then its thresholds.
+fn gateways(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
+    let mut messages = Vec::new();
+    let Some(items) = root.child("gateway_item") else {
+        return messages;
+    };
+    let monitors: Vec<(String, String)> = items
+        .items()
+        .filter(|(_, item)| !value(item, "monitor").is_empty())
+        .map(|(uuid, item)| {
+            let unique = if crate::php::empty(&value(item, "monitor_noroute")) {
+                "unique:"
+            } else {
+                ""
+            };
+            (
+                uuid.to_string(),
+                format!("{unique}{}", value(item, "monitor")),
+            )
+        })
+        .collect();
+    let stored: Vec<&crate::Element> = ctx
+        .document
+        .root
+        .child("OPNsense")
+        .and_then(|opnsense| opnsense.child("Gateways"))
+        .map(|gateways| gateways.children_named("gateway_item").collect())
+        .unwrap_or_default();
+    for (uuid, item) in items.items() {
+        if !full && !item.is_changed() {
+            continue;
+        }
+        messages.extend(gateway_identity(item, uuid, &stored, ctx));
+        messages.extend(gateway_addresses(item, uuid, &monitors, ctx));
+        messages.extend(gateway_thresholds(item, ctx));
     }
     messages
 }

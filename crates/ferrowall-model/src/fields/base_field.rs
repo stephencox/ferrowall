@@ -31,6 +31,9 @@ pub struct FieldState {
     pub is_volatile: bool,
     /// Set by `eventPostLoading()`, once the stored values are in.
     pub loaded: bool,
+    /// Values this field's load gives its siblings, by tag (GatewayGroupItemField's tiers,
+    /// set on its parent's other fields as PHP's `setValue()` does).
+    pub(crate) assigns: Vec<(String, String)>,
 }
 
 /// `$internalInitialValue`: `false` until the first value arrives, then that value, or
@@ -129,6 +132,7 @@ impl Field {
                 is_static: false,
                 is_volatile: false,
                 loaded: false,
+                assigns: Vec::new(),
             },
             kind,
             children: Vec::new(),

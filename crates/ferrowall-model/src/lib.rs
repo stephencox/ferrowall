@@ -19,6 +19,7 @@ pub mod gettext;
 mod model;
 mod model_rules;
 mod php;
+pub mod routing;
 pub mod syslog;
 pub mod trust;
 pub mod validation;

@@ -445,7 +445,14 @@ fn parse_xml(
                 ctx,
             )?;
         }
+        let assigns = std::mem::take(&mut field.state.assigns);
         parent.add_child(tag, field);
+        // A field's load may set its siblings (`$this->getParentNode()->$property`).
+        for (sibling, value) in assigns {
+            if let Some(found) = parent.child_mut(&sibling) {
+                found.set_value(&value);
+            }
+        }
     }
     Ok(())
 }

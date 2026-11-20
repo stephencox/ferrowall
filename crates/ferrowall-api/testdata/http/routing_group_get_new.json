@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"gateway_group\":{\"name\":\"\",\"item2\":{\"LAN_GW\":{\"value\":\"LAN_GW - 10.0.2.2\",\"selected\":0},\"OFFNET_GW\":{\"value\":\"OFFNET_GW - 192.0.2.99\",\"selected\":0}},\"item3\":{\"LAN_GW\":{\"value\":\"LAN_GW - 10.0.2.2\",\"selected\":0},\"OFFNET_GW\":{\"value\":\"OFFNET_GW - 192.0.2.99\",\"selected\":0}},\"item4\":{\"LAN_GW\":{\"value\":\"LAN_GW - 10.0.2.2\",\"selected\":0},\"OFFNET_GW\":{\"value\":\"OFFNET_GW - 192.0.2.99\",\"selected\":0}},\"item5\":{\"LAN_GW\":{\"value\":\"LAN_GW - 10.0.2.2\",\"selected\":0},\"OFFNET_GW\":{\"value\":\"OFFNET_GW - 192.0.2.99\",\"selected\":0}},\"item\":{\"LAN_GW\":{\"value\":\"LAN_GW - 10.0.2.2\",\"selected\":0},\"OFFNET_GW\":{\"value\":\"OFFNET_GW - 192.0.2.99\",\"selected\":0}},\"trigger\":{\"down\":{\"value\":\"Member Down\",\"selected\":1},\"downloss\":{\"value\":\"Packet Loss\",\"selected\":0},\"downlatency\":{\"value\":\"High Latency\",\"selected\":0},\"downlosslatency\":{\"value\":\"Packet Loss and High Latency\",\"selected\":0}},\"poolopts\":{\"\":{\"value\":\"Default\",\"selected\":1},\"round-robin\":{\"value\":\"Round Robin\",\"selected\":0},\"round-robin sticky-address\":{\"value\":\"Round Robin with Sticky Address\",\"selected\":0}},\"descr\":\"\"}}"
+}

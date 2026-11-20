@@ -1,0 +1,70 @@
+[
+ [
+  "POST",
+  "/api/routing/settings/search_gateway",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/routing/settings/search_gateway",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "priority": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/routing/settings/get"
+ ],
+ [
+  "GET",
+  "/api/routing/settings/get_gateway"
+ ],
+ [
+  "GET",
+  "/api/routing/settings/get_gateway/7a3e7b10-0000-4000-8000-000000000001"
+ ],
+ [
+  "GET",
+  "/api/routing/settings/get_gateway/7a3e7b10-0000-4000-8000-000000000003"
+ ],
+ [
+  "GET",
+  "/api/routing/settings/get_gateway/LAN_IDASSOC6"
+ ],
+ [
+  "GET",
+  "/api/routing/settings/get_gateway/NO_SUCH_GW"
+ ],
+ [
+  "POST",
+  "/api/routing/group_settings/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/routing/group_settings/get"
+ ],
+ [
+  "GET",
+  "/api/routing/group_settings/get/7a3e7b10-0000-4000-8000-0000000000aa"
+ ],
+ [
+  "GET",
+  "/api/routing/settings/reconfigure"
+ ]
+]

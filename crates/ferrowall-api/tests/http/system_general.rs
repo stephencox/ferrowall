@@ -209,11 +209,7 @@ async fn a_legacy_save_waits_for_the_config_lock() {
     // What the save validates against was asked of configd before the lock was taken, so
     // a slow configd holds up no other writer.
     let sent = lab.configd.sent();
-    for event in [
-        "system list timezones",
-        "interface gateways list '-l'",
-        "interface list ifconfig",
-    ] {
+    for event in ["system list timezones", "interface list ifconfig"] {
         assert!(
             sent.contains(&event.to_string()),
             "{event} not asked first: {sent:?}"
@@ -403,4 +399,44 @@ async fn post(
     csrf: bool,
 ) -> (u16, Value) {
     crate::legacy::post(lab, page, user, password, body, csrf).await
+}
+
+/// The DNS gateways are the model's (`gatewaysIndexedByName()`), as the stock page reads
+/// them: a gateway added a moment ago is offered and accepted, though configd's cached
+/// gateway list doesn't name it yet.
+#[tokio::test]
+async fn a_gateway_added_just_now_is_accepted_as_a_dns_gateway() {
+    let case = testdata("general_dns_gateway.json");
+    let lab = lab(&case);
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let added = send(
+        &lab.router,
+        "POST",
+        "/api/routing/settings/add_gateway",
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("content-type", "application/json".to_string()),
+            ("x-csrftoken", token),
+        ],
+        &json!({"gateway_item": {"name": "NEW_GW", "interface": "lan", "ipprotocol": "inet",
+                "gateway": "10.0.2.7", "monitor_disable": "1"}})
+        .to_string(),
+    )
+    .await;
+    assert_eq!(added.status, 200);
+    assert!(added.body.contains("\"saved\""), "{}", added.body);
+    let mut posted = form(&case["posted"]);
+    posted["dns1"] = json!("192.0.2.53");
+    posted["dns1gw"] = json!("NEW_GW");
+    let (status, answer) = post(&lab, PAGE, "root", ROOT_PASSWORD, &posted, true).await;
+    assert_eq!(status, 200);
+    assert_eq!(answer["result"], "saved", "{answer}");
+    assert!(config(&lab).contains("<dns1gw>NEW_GW</dns1gw>"));
+    assert!(
+        !lab.configd
+            .sent()
+            .iter()
+            .any(|sent| sent.starts_with("interface gateways list")),
+        "the gateways are read from the model, not configd's cached list"
+    );
 }

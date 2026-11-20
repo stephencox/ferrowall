@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"gateway_item.gateway\":\"Dynamic gateway values cannot be specified for interfaces with a static IPv4 configuration.\"}}"
+}

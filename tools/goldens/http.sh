@@ -12,7 +12,10 @@
 #   sh tools/goldens/http.sh hasync_     # only the cases whose name starts so
 #
 # Each answer becomes <name>.json: the status, Content-Type, Location, the names of the
-# cookies set, and the body. Session ids and tokens never reach the files.
+# cookies set, and the body. Session ids and tokens never reach the files. A case with
+# "configd" records what configd answers that action with at that point instead (the
+# replay's fake configd answers so from there on); "wait" sleeps that many seconds first, for
+# configd's cached answers to expire.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CASES=$ROOT/crates/ferrowall-api/testdata/http/cases.json
@@ -40,9 +43,9 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
 done
 python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
 
-python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" <<'PY2'
-import base64, json, re, subprocess, sys
-cases, out, base, work, root_user, root_pass, limited_pass, only = sys.argv[1:9]
+python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" "$PORT" "$SSH_OPTS" <<'PY2'
+import base64, json, re, subprocess, sys, time
+cases, out, base, work, root_user, root_pass, limited_pass, only, port, ssh_opts = sys.argv[1:11]
 keys = json.load(open(f"{work}/keys.json"))
 
 def curl(args, jar=None):
@@ -84,6 +87,20 @@ secrets = [root_pass, limited_pass] + [k["key"] for k in keys.values()] + [k["se
 
 for case in json.load(open(cases)):
     if not case["name"].startswith(only):
+        continue
+    if "wait" in case:
+        # configd's cached answers (cache_ttl) left to expire first, so the case sees the
+        # config as it now is.
+        time.sleep(case["wait"])
+    if "configd" in case:
+        # What configd answers to `configd` at this point of the sequence (for the replay's
+        # fake configd from here on), as configctl prints it on the guest.
+        answer = subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",
+                                 "configctl -- " + case["configd"]], capture_output=True, text=True, check=True).stdout
+        with open(f"{out}/{case['name']}.json", "w") as f:
+            json.dump({"configd": case["configd"], "body": UUID.sub("<uuid>", answer)}, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        print(f"http/{case['name']}.json configd")
         continue
     client = case.get("client", "root" if case.get("session") else "anonymous")
     args, jar = ["-X", case["method"]], None

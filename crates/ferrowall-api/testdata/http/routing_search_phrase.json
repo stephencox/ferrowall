@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"disabled\":false,\"name\":\"LAN_GW\",\"descr\":\"Lab router\",\"interface\":\"lan\",\"ipprotocol\":\"inet\",\"gateway\":\"10.0.2.2\",\"defaultgw\":true,\"fargw\":\"0\",\"monitor_disable\":\"1\",\"monitor_noroute\":\"0\",\"monitor_killstates\":\"0\",\"monitor_killstates_priority\":\"0\",\"monitor\":\"\",\"force_down\":\"0\",\"nosync\":\"0\",\"priority\":\"200\",\"weight\":\"1\",\"latencylow\":\"\",\"current_latencylow\":\"200\",\"latencyhigh\":\"\",\"current_latencyhigh\":\"500\",\"losslow\":\"\",\"current_losslow\":\"10\",\"losshigh\":\"\",\"current_losshigh\":\"20\",\"interval\":\"\",\"current_interval\":\"1\",\"time_period\":\"\",\"current_time_period\":\"60\",\"loss_interval\":\"\",\"current_loss_interval\":\"4\",\"data_length\":\"\",\"current_data_length\":\"1\",\"uuid\":\"<uuid>\",\"if\":\"vtnet0\",\"attribute\":0,\"virtual\":false,\"upstream\":true,\"interface_descr\":\"LAN\",\"status\":\"Online\",\"delay\":\"~\",\"stddev\":\"~\",\"loss\":\"~\",\"label_class\":\"fa fa-plug text-success\"}]}"
+}

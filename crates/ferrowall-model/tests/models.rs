@@ -222,14 +222,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"class OPNsense\Radvd\FieldTypes\VipLinkLocalField missing",
     ),
     (
-        r"OPNsense\Routing\GatewayGroups",
-        r"class OPNsense\Routing\FieldTypes\GatewayGroupItemField missing",
-    ),
-    (
-        r"OPNsense\Routing\Gateways",
-        r"class OPNsense\Routing\FieldTypes\GatewayField missing",
-    ),
-    (
         r"OPNsense\Unbound\Unbound",
         r"class OPNsense\Unbound\FieldTypes\UnboundInterfaceField missing",
     ),
@@ -568,4 +560,56 @@ fn a_new_uid_and_gid_are_the_next_free_from_2000() {
         added(r"OPNsense\Auth\Group", groups, "group", "gid"),
         "2001"
     );
+}
+
+/// A legacy gateway group stores each gateway as `name|tier`: tier 1 loads into `item`, the
+/// others into `item2`..`item5`, as GatewayGroupItemField's `setValue()` sets its siblings.
+#[test]
+fn a_legacy_gateway_group_loads_its_tiers() {
+    let mut document = lab_with(None);
+    let group = Document::parse(
+        "<gateway_group><name>Pair</name><item>WAN_GW|1</item><item>BACKUP_GW|2</item>\
+         <item>THIRD_GW|2</item><item>FOURTH_GW|4</item><trigger>down</trigger></gateway_group>",
+    )
+    .unwrap()
+    .root;
+    let gateways = document.root.child_mut("gateways");
+    match gateways {
+        Some(gateways) => gateways
+            .children
+            .push(ferrowall_model::Node::Element(group)),
+        None => {
+            let mut gateways = ferrowall_model::Element::new("gateways");
+            gateways
+                .children
+                .push(ferrowall_model::Node::Element(group));
+            document
+                .root
+                .children
+                .push(ferrowall_model::Node::Element(gateways));
+        }
+    }
+    let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
+    let definition =
+        ModelDefinition::load(&testdata("models"), r"OPNsense\Routing\GatewayGroups").unwrap();
+    let ctx = Context {
+        document: &document,
+        system: &system,
+        backend: &RecordedConfigd,
+        models: &models,
+        catalog: ferrowall_model::gettext::Catalog::english(),
+    };
+    let model = Model::load(&definition, &ctx).unwrap();
+    let content = model.get_node_content(&ctx);
+    let item = content["gateway_group"]
+        .as_object()
+        .unwrap()
+        .values()
+        .next()
+        .unwrap();
+    assert_eq!(item["item"], "WAN_GW");
+    assert_eq!(item["item2"], "BACKUP_GW,THIRD_GW");
+    assert_eq!(item["item3"], "");
+    assert_eq!(item["item4"], "FOURTH_GW");
 }

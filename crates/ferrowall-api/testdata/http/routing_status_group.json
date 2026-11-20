@@ -1,0 +1,4 @@
+{
+ "configd": "interface gateways status",
+ "body": "{\"LAN_GW\":{\"name\":\"LAN_GW\",\"address\":\"10.0.2.2\",\"status\":\"none\",\"loss\":\"~\",\"delay\":\"~\",\"stddev\":\"~\",\"monitor\":\"~\",\"status_translated\":\"Online\"},\"OFFNET_GW\":{\"name\":\"OFFNET_GW\",\"address\":\"192.0.2.99\",\"status\":\"down\",\"loss\":\"~\",\"delay\":\"~\",\"stddev\":\"~\",\"monitor\":\"192.0.2.98\",\"status_translated\":\"Offline\"}}\n"
+}

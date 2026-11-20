@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"name\":\"Pair\",\"item2\":\"OFFNET_GW\",\"%item2\":\"OFFNET_GW - 192.0.2.99\",\"item3\":\"\",\"item4\":\"\",\"item5\":\"\",\"item\":\"LAN_GW\",\"%item\":\"LAN_GW - 10.0.2.2\",\"trigger\":\"down\",\"%trigger\":\"Member Down\",\"poolopts\":\"\",\"descr\":\"Lab pair\",\"gateways\":{\"1\":[{\"name\":\"LAN_GW\",\"address\":\"10.0.2.2\",\"status\":\"none\",\"loss\":\"~\",\"delay\":\"~\",\"stddev\":\"~\",\"monitor\":\"~\",\"status_translated\":\"Online\",\"label\":\"success\"}],\"2\":[{\"name\":\"OFFNET_GW\",\"address\":\"192.0.2.99\",\"status\":\"down\",\"loss\":\"~\",\"delay\":\"~\",\"stddev\":\"~\",\"monitor\":\"192.0.2.98\",\"status_translated\":\"Offline\",\"label\":\"danger\"}],\"3\":[],\"4\":[],\"5\":[]}}],\"rowCount\":1,\"total\":1,\"current\":1}"
+}

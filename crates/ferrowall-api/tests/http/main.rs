@@ -11,6 +11,7 @@ mod cron;
 mod diag_authentication;
 mod diagnostics;
 mod firmware;
+mod gateways;
 mod hasync;
 mod lab;
 mod language;

@@ -11,17 +11,12 @@ use super::legacy_util::{
     do_input_validation, empty, gen_subnet, ip_in_subnet, is_domain, is_hostname, is_ipaddr,
     is_ipaddrv4, is_ipaddrv6, list, subnet_family, text,
 };
-use crate::backend::configdp;
 
 pub const PAGE: Page = Page {
     name: "system_general.php",
     get,
     post,
-    prefetch: &[
-        "interface gateways list '-l'",
-        "system list timezones",
-        "interface list ifconfig",
-    ],
+    prefetch: &["system list timezones", "interface list ifconfig"],
     reads: false,
 };
 
@@ -33,50 +28,31 @@ struct Gateway {
     interface: String,
 }
 
-/// `interface gateways list -l`: each gateway as "name - address", or "name - family" when
-/// it has no address; the interface is the configured gateway's.
+/// `(new Gateways())->gatewaysIndexedByName()`: the enabled, active gateways, read from the
+/// config as it now is (configd's gateway list is cached for 20 seconds).
 fn gateways(visit: &Visit) -> Vec<Gateway> {
-    let answer = visit.configd(&configdp("interface gateways list", &["-l"]));
-    let listed: Map<String, Value> = match serde_json::from_str(&answer) {
-        Ok(Value::Object(map)) => map,
-        _ => Map::new(),
-    };
-    let configured: Vec<&Element> = visit
-        .doc
-        .root
-        .child("OPNsense")
-        .and_then(|opnsense| opnsense.child("Gateways"))
-        .map(|gateways| gateways.children_named("gateway_item").collect())
-        .unwrap_or_default();
-    listed
-        .iter()
-        .map(|(name, label)| {
-            let label = label.as_str().unwrap_or("");
-            let detail = label
-                .strip_prefix(&format!("{name} - "))
-                .unwrap_or("")
-                .to_string();
-            let (ipprotocol, gateway) = if is_ipaddrv4(&detail) {
-                ("inet".to_string(), detail)
-            } else if is_ipaddrv6(&detail) {
-                ("inet6".to_string(), detail)
-            } else {
-                (detail, String::new())
-            };
-            let interface = configured
-                .iter()
-                .find(|item| item.child("name").map(Element::text).as_deref() == Some(name))
-                .and_then(|item| item.child("interface"))
-                .map(Element::text)
-                .unwrap_or_default();
-            Gateway {
-                name: name.clone(),
-                ipprotocol,
-                gateway,
-                interface,
-            }
-        })
-        .collect()
+    crate::base::api_mutable_model_controller_base::with_context(
+        visit.state,
+        visit.doc,
+        visit.catalog,
+        |ctx| {
+            ferrowall_model::routing::gateways_indexed_by_name(
+                ctx,
+                ferrowall_model::routing::Included::default(),
+            )
+        },
+    )
+    .into_iter()
+    .map(|(name, gateway)| {
+        let field = |key: &str| gateway.get(key).map(crate::php::string).unwrap_or_default();
+        Gateway {
+            ipprotocol: field("ipprotocol"),
+            gateway: field("gateway"),
+            interface: field("interface"),
+            name,
+        }
+    })
+    .collect()
 }
 
 fn system<'a>(visit: &'a Visit) -> Option<&'a Element> {

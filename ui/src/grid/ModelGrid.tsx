@@ -4,6 +4,7 @@
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -79,6 +80,9 @@ interface Props {
   rowCommands?: (row: Row) => ReactNode;
   /** The commands a row offers, when the page's `commands` formatter narrows them. */
   commands?: (row: Row) => Command[];
+  /** The page's own `rowtoggle`, drawn as the stock play button ("Enable" or "Disable"):
+   * whether a row is on, and the value a click posts after its uuid (`data-value`). */
+  toggled?: (row: Row) => { on: boolean; value: string };
   /** The page's own buttons beside Add and Delete (`grid_commands`). */
   actions?: ReactNode;
   /** Changed by the page to search again, as its `bootgrid('reload')` does. */
@@ -119,6 +123,7 @@ export function ModelGrid({
   formatters,
   datakey,
   commands,
+  toggled,
   actions,
   reload: outside = 0,
   select = true,
@@ -266,12 +271,30 @@ export function ModelGrid({
   const cell = (row: Row, column: GridColumn) => {
     const id = column["column-id"];
     if (column.formatter === "rowtoggle" && endpoints.toggle) {
+      const url = `${endpoints.toggle}${uuidOf(row)}`;
+      const own = toggled?.(row);
+      if (own) {
+        const label = own.on ? t("Disable") : t("Enable");
+        return (
+          <IconButton
+            size="small"
+            title={label}
+            aria-label={label}
+            onClick={() => void act(`${url}/${own.value}`)}
+          >
+            <PlayArrowIcon
+              fontSize="small"
+              color={own.on ? "success" : "disabled"}
+            />
+          </IconButton>
+        );
+      }
       return (
         <Checkbox
           size="small"
           checked={shownValue(row, id) === "1"}
           slotProps={{ input: { "aria-label": column.label } }}
-          onChange={() => void act(`${endpoints.toggle ?? ""}${uuidOf(row)}`)}
+          onChange={() => void act(url)}
         />
       );
     }

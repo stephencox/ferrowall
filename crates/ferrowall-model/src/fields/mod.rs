@@ -36,6 +36,7 @@ mod numeric_field;
 mod option_field;
 mod port_field;
 mod protocol_field;
+mod routing;
 mod strict_text_field;
 mod text_field;
 mod trust;
@@ -85,6 +86,8 @@ pub struct SystemFiles {
     countries: PathBuf,
     /// Where the Trust helper's input files are written (0700, the files 0600).
     trust: PathBuf,
+    /// Where the interfaces' dynamic settings are kept (`/tmp/<if>_router[v6]`, Autoconf).
+    tmp: PathBuf,
     read: [OnceLock<String>; 3],
 }
 
@@ -98,6 +101,7 @@ impl SystemFiles {
             "/usr/local/opnsense/contrib/iana/tzdata-iso3166.tab".into(),
             "/var/lib/ferrowall/trust".into(),
         )
+        .with_tmp_dir("/tmp")
     }
 
     /// The same three files, all in `dir`.
@@ -109,6 +113,7 @@ impl SystemFiles {
             // Never beside the files (a test's testdata): a directory of this process's own.
             std::env::temp_dir().join(format!("ferrowall-trust-{}", std::process::id())),
         )
+        .with_tmp_dir(dir.join("tmp"))
     }
 
     fn with_paths(
@@ -122,6 +127,7 @@ impl SystemFiles {
             services,
             countries,
             trust,
+            tmp: PathBuf::new(),
             read: Default::default(),
         }
     }
@@ -129,6 +135,18 @@ impl SystemFiles {
     /// The Trust helper's input directory.
     pub fn trust_dir(&self) -> &Path {
         &self.trust
+    }
+
+    /// Where the interfaces' dynamic settings (Autoconf's files) are read from.
+    pub fn tmp_dir(&self) -> &Path {
+        &self.tmp
+    }
+
+    /// The same files, Autoconf's read from `dir`.
+    #[must_use]
+    pub fn with_tmp_dir(mut self, dir: impl Into<PathBuf>) -> SystemFiles {
+        self.tmp = dir.into();
+        self
     }
 
     /// The same files, the Trust helper's input going to `dir`.
@@ -297,6 +315,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::trust::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::routing::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::core::field_type(class) {

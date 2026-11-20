@@ -31,6 +31,14 @@ const authGroup = page(() =>
 const authPriv = page(() =>
   import("./views/auth/priv").then((view) => view.AuthPriv),
 );
+const routingConfiguration = page(() =>
+  import("./views/routing/configuration").then(
+    (view) => view.RoutingConfiguration,
+  ),
+);
+const routingGroups = page(() =>
+  import("./views/routing/groups").then((view) => view.RoutingGroups),
+);
 const cron = page(() =>
   import("./views/cron/index").then((view) => view.CronIndex),
 );
@@ -116,6 +124,8 @@ export const pages: Pages = new Map([
   ["/ui/trust/cert", trustCert],
   ["/ui/trust/crl", trustCrl],
   ["/ui/trust/settings", trustSettings],
+  ["/ui/routing/configuration", routingConfiguration],
+  ["/ui/routing/gateway_groups", routingGroups],
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
   ["/ui/core/firmware", firmware],

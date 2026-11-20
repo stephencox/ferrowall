@@ -1,0 +1,4 @@
+{
+ "configd": "interface gateways list -l",
+ "body": "{\"LAN_GW\":\"LAN_GW - 10.0.2.2\",\"OFFNET_GW\":\"OFFNET_GW - 192.0.2.99\"}\n"
+}

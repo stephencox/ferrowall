@@ -72,6 +72,11 @@ pub fn empty(value: Option<&Value>) -> bool {
     }
 }
 
+/// PHP's `empty()` of a string.
+pub fn empty_text(text: &str) -> bool {
+    text.is_empty() || text == "0"
+}
+
 /// `(int)filter_var($text, FILTER_SANITIZE_NUMBER_INT)`: the digits, `+` and `-` kept, and
 /// the leading integer of those.
 pub fn sanitized_int(text: &str) -> i64 {

@@ -474,6 +474,12 @@ pub async fn replay_masked(
     {
         let name = case["name"].as_str().unwrap();
         let php = recording(name);
+        // configd's answer on the VM from this point of the sequence on.
+        if let Some(action) = case["configd"].as_str() {
+            lab.configd
+                .answer(action, php["body"].as_str().unwrap().trim_end());
+            continue;
+        }
         let (session, token) = &sessions[case["client"].as_str().unwrap_or("root")];
         let mut headers = vec![
             ("cookie", format!("ferrowall_session={session}")),

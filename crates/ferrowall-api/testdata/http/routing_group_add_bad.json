@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"gateway_group.item\":\"At least one tier must be set.\",\"gateway_group.item2\":\"At least one tier must be set.\",\"gateway_group.item3\":\"At least one tier must be set.\",\"gateway_group.item4\":\"At least one tier must be set.\",\"gateway_group.item5\":\"At least one tier must be set.\",\"gateway_group.name\":\"A gateway group cannot have the same name with a gateway 'LAN_GW' please choose another name.\"}}"
+}

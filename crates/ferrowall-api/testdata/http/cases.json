@@ -1643,5 +1643,258 @@
   "path": "/api/trust/settings/set",
   "client": "root",
   "body": "{\"trust\": {\"store_intermediate_certs\": \"0\", \"install_crls\": \"0\", \"fetch_crls\": \"0\", \"enable_legacy_sect\": \"1\", \"enable_config_constraints\": \"0\", \"MinProtocol\": \"\"}}"
+ },
+ {
+  "name": "routing_ifconfig",
+  "configd": "interface list ifconfig"
+ },
+ {
+  "name": "routing_status_none",
+  "configd": "interface gateways status"
+ },
+ {
+  "name": "routing_search_none",
+  "method": "POST",
+  "path": "/api/routing/settings/search_gateway",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "routing_get_new",
+  "method": "GET",
+  "path": "/api/routing/settings/get_gateway",
+  "client": "root"
+ },
+ {
+  "name": "routing_add_bad",
+  "method": "POST",
+  "path": "/api/routing/settings/add_gateway",
+  "client": "root",
+  "body": "{\"gateway_item\": {\"disabled\": \"0\", \"name\": \"BAD GW\", \"descr\": \"\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"gateway\": \"fe80::1\", \"defaultgw\": \"0\", \"fargw\": \"0\", \"monitor_disable\": \"0\", \"monitor_noroute\": \"0\", \"monitor_killstates\": \"0\", \"monitor_killstates_priority\": \"0\", \"monitor\": \"300.1.1.1\", \"force_down\": \"0\", \"nosync\": \"0\", \"priority\": \"255\", \"weight\": \"1\", \"latencylow\": \"600\", \"latencyhigh\": \"500\", \"losslow\": \"30\", \"losshigh\": \"20\", \"interval\": \"5\", \"time_period\": \"5\", \"loss_interval\": \"\", \"data_length\": \"\"}}"
+ },
+ {
+  "name": "routing_add_lan",
+  "method": "POST",
+  "path": "/api/routing/settings/add_gateway",
+  "client": "root",
+  "body": "{\"gateway_item\": {\"disabled\": \"0\", \"name\": \"LAN_GW\", \"descr\": \"Lab router\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"gateway\": \"10.0.2.2\", \"defaultgw\": \"1\", \"fargw\": \"0\", \"monitor_disable\": \"1\", \"monitor_noroute\": \"0\", \"monitor_killstates\": \"0\", \"monitor_killstates_priority\": \"0\", \"monitor\": \"\", \"force_down\": \"0\", \"nosync\": \"0\", \"priority\": \"200\", \"weight\": \"1\", \"latencylow\": \"\", \"latencyhigh\": \"\", \"losslow\": \"\", \"losshigh\": \"\", \"interval\": \"\", \"time_period\": \"\", \"loss_interval\": \"\", \"data_length\": \"\"}}"
+ },
+ {
+  "name": "routing_add_far",
+  "method": "POST",
+  "path": "/api/routing/settings/add_gateway",
+  "client": "root",
+  "body": "{\"gateway_item\": {\"disabled\": \"0\", \"name\": \"OFFNET_GW\", \"descr\": \"Off the subnet\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"gateway\": \"192.0.2.99\", \"defaultgw\": \"0\", \"fargw\": \"0\", \"monitor_disable\": \"0\", \"monitor_noroute\": \"0\", \"monitor_killstates\": \"0\", \"monitor_killstates_priority\": \"0\", \"monitor\": \"192.0.2.98\", \"force_down\": \"0\", \"nosync\": \"0\", \"priority\": \"255\", \"weight\": \"1\", \"latencylow\": \"\", \"latencyhigh\": \"800\", \"losslow\": \"\", \"losshigh\": \"\", \"interval\": \"\", \"time_period\": \"\", \"loss_interval\": \"\", \"data_length\": \"\"}}"
+ },
+ {
+  "name": "routing_add_dup_monitor",
+  "method": "POST",
+  "path": "/api/routing/settings/add_gateway",
+  "client": "root",
+  "body": "{\"gateway_item\": {\"disabled\": \"0\", \"name\": \"DUP_GW\", \"descr\": \"\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"gateway\": \"10.0.2.3\", \"defaultgw\": \"0\", \"fargw\": \"0\", \"monitor_disable\": \"0\", \"monitor_noroute\": \"0\", \"monitor_killstates\": \"0\", \"monitor_killstates_priority\": \"0\", \"monitor\": \"192.0.2.98\", \"force_down\": \"0\", \"nosync\": \"0\", \"priority\": \"255\", \"weight\": \"1\", \"latencylow\": \"\", \"latencyhigh\": \"\", \"losslow\": \"\", \"losshigh\": \"\", \"interval\": \"\", \"time_period\": \"\", \"loss_interval\": \"\", \"data_length\": \"\"}}"
+ },
+ {
+  "name": "routing_add_dynamic_static",
+  "method": "POST",
+  "path": "/api/routing/settings/add_gateway",
+  "client": "root",
+  "body": "{\"gateway_item\": {\"disabled\": \"0\", \"name\": \"DYN_GW\", \"descr\": \"\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"gateway\": \"dynamic\", \"defaultgw\": \"0\", \"fargw\": \"0\", \"monitor_disable\": \"1\", \"monitor_noroute\": \"0\", \"monitor_killstates\": \"0\", \"monitor_killstates_priority\": \"0\", \"monitor\": \"\", \"force_down\": \"0\", \"nosync\": \"0\", \"priority\": \"255\", \"weight\": \"1\", \"latencylow\": \"\", \"latencyhigh\": \"\", \"losslow\": \"\", \"losshigh\": \"\", \"interval\": \"\", \"time_period\": \"\", \"loss_interval\": \"\", \"data_length\": \"\"}}"
+ },
+ {
+  "name": "routing_status_two",
+  "configd": "interface gateways status"
+ },
+ {
+  "name": "routing_search_two",
+  "method": "POST",
+  "path": "/api/routing/settings/search_gateway",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "routing_search_phrase",
+  "method": "POST",
+  "path": "/api/routing/settings/search_gateway",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {\"name\": \"desc\"}, \"searchPhrase\": \"lab\"}"
+ },
+ {
+  "name": "routing_get_lan",
+  "method": "GET",
+  "path": "/api/routing/settings/get_gateway/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "routing_get_by_name",
+  "method": "GET",
+  "path": "/api/routing/settings/get_gateway/LAN_GW",
+  "client": "root"
+ },
+ {
+  "name": "routing_get_missing",
+  "method": "GET",
+  "path": "/api/routing/settings/get_gateway/NO_SUCH_GW",
+  "client": "root"
+ },
+ {
+  "name": "routing_set_rename",
+  "method": "POST",
+  "path": "/api/routing/settings/set_gateway/{uuid0}",
+  "client": "root",
+  "body": "{\"gateway_item\": {\"disabled\": \"0\", \"name\": \"LAN_RENAMED\", \"descr\": \"\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"gateway\": \"10.0.2.2\", \"defaultgw\": \"0\", \"fargw\": \"0\", \"monitor_disable\": \"1\", \"monitor_noroute\": \"0\", \"monitor_killstates\": \"0\", \"monitor_killstates_priority\": \"0\", \"monitor\": \"\", \"force_down\": \"0\", \"nosync\": \"0\", \"priority\": \"255\", \"weight\": \"1\", \"latencylow\": \"\", \"latencyhigh\": \"\", \"losslow\": \"\", \"losshigh\": \"\", \"interval\": \"\", \"time_period\": \"\", \"loss_interval\": \"\", \"data_length\": \"\"}}"
+ },
+ {
+  "name": "routing_set_lan",
+  "method": "POST",
+  "path": "/api/routing/settings/set_gateway/{uuid0}",
+  "client": "root",
+  "body": "{\"gateway_item\": {\"disabled\": \"0\", \"name\": \"LAN_GW\", \"descr\": \"Lab router, edited\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"gateway\": \"10.0.2.2\", \"defaultgw\": \"1\", \"fargw\": \"0\", \"monitor_disable\": \"1\", \"monitor_noroute\": \"0\", \"monitor_killstates\": \"0\", \"monitor_killstates_priority\": \"0\", \"monitor\": \"\", \"force_down\": \"0\", \"nosync\": \"0\", \"priority\": \"200\", \"weight\": \"2\", \"latencylow\": \"\", \"latencyhigh\": \"\", \"losslow\": \"\", \"losshigh\": \"\", \"interval\": \"\", \"time_period\": \"\", \"loss_interval\": \"\", \"data_length\": \"\"}}"
+ },
+ {
+  "name": "routing_toggle_far",
+  "method": "POST",
+  "path": "/api/routing/settings/toggle_gateway/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "routing_toggle_far_on",
+  "method": "POST",
+  "path": "/api/routing/settings/toggle_gateway/{uuid1}/1",
+  "client": "root"
+ },
+ {
+  "name": "routing_toggle_far_again",
+  "method": "POST",
+  "path": "/api/routing/settings/toggle_gateway/{uuid1}/1",
+  "client": "root"
+ },
+ {
+  "name": "routing_gateway_list",
+  "configd": "interface gateways list -l",
+  "wait": 21
+ },
+ {
+  "name": "routing_group_search_none",
+  "method": "POST",
+  "path": "/api/routing/group_settings/search",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "routing_group_get_new",
+  "method": "GET",
+  "path": "/api/routing/group_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "routing_group_add_bad",
+  "method": "POST",
+  "path": "/api/routing/group_settings/add",
+  "client": "root",
+  "body": "{\"gateway_group\": {\"name\": \"LAN_GW\", \"item\": \"\", \"item2\": \"\", \"item3\": \"\", \"item4\": \"\", \"item5\": \"\", \"trigger\": \"down\", \"poolopts\": \"\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "routing_group_add",
+  "method": "POST",
+  "path": "/api/routing/group_settings/add",
+  "client": "root",
+  "body": "{\"gateway_group\": {\"name\": \"Pair\", \"item\": \"LAN_GW\", \"item2\": \"OFFNET_GW\", \"item3\": \"\", \"item4\": \"\", \"item5\": \"\", \"trigger\": \"down\", \"poolopts\": \"\", \"descr\": \"Lab pair\"}}"
+ },
+ {
+  "name": "routing_status_group",
+  "configd": "interface gateways status"
+ },
+ {
+  "name": "routing_group_search",
+  "method": "POST",
+  "path": "/api/routing/group_settings/search",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "routing_group_get",
+  "method": "GET",
+  "path": "/api/routing/group_settings/get/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "routing_group_set_rename",
+  "method": "POST",
+  "path": "/api/routing/group_settings/set/{uuid2}",
+  "client": "root",
+  "body": "{\"gateway_group\": {\"name\": \"Other\", \"item\": \"LAN_GW\", \"item2\": \"\", \"item3\": \"\", \"item4\": \"\", \"item5\": \"\", \"trigger\": \"down\", \"poolopts\": \"\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "routing_group_set",
+  "method": "POST",
+  "path": "/api/routing/group_settings/set/{uuid2}",
+  "client": "root",
+  "body": "{\"gateway_group\": {\"name\": \"Pair\", \"item\": \"LAN_GW\", \"item2\": \"\", \"item3\": \"OFFNET_GW\", \"item4\": \"\", \"item5\": \"\", \"trigger\": \"downloss\", \"poolopts\": \"\", \"descr\": \"Lab pair, edited\"}}"
+ },
+ {
+  "name": "routing_group_search_after",
+  "method": "POST",
+  "path": "/api/routing/group_settings/search",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "routing_del_in_group",
+  "method": "POST",
+  "path": "/api/routing/settings/del_gateway/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "routing_group_reconfigure_get",
+  "method": "GET",
+  "path": "/api/routing/group_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "routing_group_del",
+  "method": "POST",
+  "path": "/api/routing/group_settings/del/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "routing_del_lan",
+  "method": "POST",
+  "path": "/api/routing/settings/del_gateway/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "routing_del_far",
+  "method": "POST",
+  "path": "/api/routing/settings/del_gateway/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "routing_del_missing",
+  "method": "POST",
+  "path": "/api/routing/settings/del_gateway/00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
+  "name": "routing_reconfigure_get",
+  "method": "GET",
+  "path": "/api/routing/settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "routing_reconfigure",
+  "method": "POST",
+  "path": "/api/routing/settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "routing_status_end",
+  "configd": "interface gateways status"
+ },
+ {
+  "name": "routing_search_end",
+  "method": "POST",
+  "path": "/api/routing/settings/search_gateway",
+  "client": "root",
+  "body": "{}"
  }
 ]

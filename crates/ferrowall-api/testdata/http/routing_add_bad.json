@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"gateway_item.name\":\"A valid gateway name must be specified. The name may only consist of the characters \\\"a-zA-Z0-9_\\\" and must be less than 32 characters long.\",\"gateway_item.gateway\":\"Invalid IPv4 address\",\"gateway_item.monitor\":\"Invalid IPv4 address\",\"gateway_item.latencyhigh\":\"The high latency threshold needs to be higher than the low latency threshold.\",\"gateway_item.losshigh\":\"The high Packet Loss threshold needs to be higher than the low Packet Loss threshold.\",\"gateway_item.time_period\":\"The time period needs to be at least 2 times the sum of the probe interval and the loss interval.\"}}"
+}

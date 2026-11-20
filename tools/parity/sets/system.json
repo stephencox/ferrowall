@@ -227,5 +227,41 @@
   ["GET", "/api/auth/user/add_api_key/root"],
   ["GET", "/api/auth/user/del/x"],
   ["POST", "/api/auth/user/add_api_key/nobody", {}],
-  ["POST", "/api/auth/user/del_api_key/bm9zdWNo", {}]
+  ["POST", "/api/auth/user/del_api_key/bm9zdWNo", {}],
+  [
+    "POST",
+    "/api/auth/group/search/",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  ["GET", "/api/auth/group/get"],
+  ["GET", "/api/auth/group/del/x"],
+  [
+    "POST",
+    "/api/auth/priv/search/",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/auth/priv/search/",
+    {
+      "current": 1,
+      "rowCount": 5,
+      "sort": {
+        "name": "desc"
+      },
+      "searchPhrase": "backup"
+    }
+  ],
+  ["GET", "/api/auth/priv/get_item/page-all"],
+  ["GET", "/api/auth/priv/set_item/page-all"]
 ]

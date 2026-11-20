@@ -70,7 +70,10 @@ interface Props {
   /** The page's own markup for some of the dialog's fields, by field id. */
   renderers?: Record<string, FieldRenderer>;
   /** The page's own column formatters (UIBootgrid's `options.formatters`), by name. */
-  formatters?: Record<string, (row: Row) => ReactNode>;
+  formatters?: Record<string, (row: Row, column: GridColumn) => ReactNode>;
+  /** The row field that names a row in the endpoints' URLs (UIBootgrid's `datakey`), when
+   * it isn't the grid's identifier column. */
+  datakey?: string;
   /** A page's own commands for a row (UIBootgrid's `commands`), before the usual ones. */
   rowCommands?: (row: Row) => ReactNode;
   /** The commands a row offers, when the page's `commands` formatter narrows them. */
@@ -111,6 +114,7 @@ export function ModelGrid({
   shown,
   renderers,
   formatters,
+  datakey,
   commands,
   actions,
   reload: outside = 0,
@@ -140,6 +144,7 @@ export function ModelGrid({
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
   const key =
+    datakey ??
     grid.fields.find((column) => column.identifier === "true")?.["column-id"] ??
     "uuid";
   const columns = grid.fields.filter((column) => column.visible !== "false");
@@ -267,7 +272,7 @@ export function ModelGrid({
       );
     }
     const own = column.formatter && formatters?.[column.formatter];
-    if (own) return own(row);
+    if (own) return own(row, column);
     return decodeEntities(shownValue(row, id));
   };
   const offered = (row: Row): Command[] =>

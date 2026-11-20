@@ -13,6 +13,12 @@ const page = (load: () => Promise<Page>) =>
 const authUser = page(() =>
   import("./views/auth/user").then((view) => view.AuthUser),
 );
+const authGroup = page(() =>
+  import("./views/auth/group").then((view) => view.AuthGroup),
+);
+const authPriv = page(() =>
+  import("./views/auth/priv").then((view) => view.AuthPriv),
+);
 const cron = page(() =>
   import("./views/cron/index").then((view) => view.CronIndex),
 );
@@ -85,6 +91,8 @@ const routes = page(() =>
 
 /** Each page by its URL; a key ending in `/*` takes the rest of the path as parameters. */
 export const pages: Pages = new Map([
+  ["/ui/auth/group", authGroup],
+  ["/ui/auth/priv", authPriv],
   ["/ui/auth/user", authUser],
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],

@@ -5,13 +5,15 @@ use ferrowall_model::{Context, Field};
 use serde_json::{json, Map, Value};
 
 /// What a grid request asks for (`fetchBindRequest()`).
-pub(crate) struct Query {
+pub(crate) struct Query<'a> {
     pub fields: Vec<String>,
     pub items_per_page: i64,
     pub current: i64,
     pub sort_by: Vec<String>,
     pub descending: bool,
     pub tokens: Vec<String>,
+    /// The controller's `$filter_funct`: a record it rejects is no row.
+    pub filter: Option<&'a (dyn Fn(&Field) -> bool + Send + Sync)>,
 }
 
 /// PHP's `!=` between a value and its description: numerically when both are numbers.
@@ -25,7 +27,7 @@ fn differs(a: &str, b: &str) -> bool {
 /// `fetch()`: each item with a uuid as a row of its values (and `%field` descriptions where
 /// they differ), kept when every search token is in one of `fields` (description first),
 /// then paged: `rowCount` -1 is every row.
-pub(crate) fn fetch(array: &Field, ctx: &Context, query: &Query) -> Value {
+pub(crate) fn fetch(array: &Field, ctx: &Context, query: &Query<'_>) -> Value {
     let sort_by: Vec<&str> = query.sort_by.iter().map(String::as_str).collect();
     let mut rows = Vec::new();
     let mut index: i64 = 0;
@@ -33,6 +35,9 @@ pub(crate) fn fetch(array: &Field, ctx: &Context, query: &Query) -> Value {
         let Some(uuid) = record.attribute("uuid") else {
             continue;
         };
+        if query.filter.is_some_and(|filter| !filter(record)) {
+            continue;
+        }
         let mut row = Map::new();
         row.insert("uuid".into(), json!(uuid));
         let prefix = record.state.reference.len() + 1;

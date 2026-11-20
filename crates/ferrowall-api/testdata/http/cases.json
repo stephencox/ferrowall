@@ -1237,5 +1237,243 @@
   "path": "/api/trust/ca/search",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trust_cert_search_empty",
+  "method": "POST",
+  "path": "/api/trust/cert/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trust_cert_get_new",
+  "method": "GET",
+  "path": "/api/trust/cert/get",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_user_list",
+  "method": "GET",
+  "path": "/api/trust/cert/user_list",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_add_ca",
+  "method": "POST",
+  "path": "/api/trust/ca/add",
+  "client": "root",
+  "body": "{\"ca\": {\"refid\": \"6b2000000aaa1\", \"action\": \"internal\", \"descr\": \"Cert Lab CA\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"3650\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"Cert Lab CA\", \"ocsp_uri\": \"\", \"caref\": \"\", \"crt_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_ca_list",
+  "method": "GET",
+  "path": "/api/trust/cert/ca_list",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_add_server",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b2000000bbb1\", \"action\": \"internal\", \"descr\": \"Lab server\", \"caref\": \"6b2000000aaa1\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"server.lab.internal\", \"ocsp_uri\": \"\", \"altnames_dns\": \"server.lab.internal\\nwww.lab.internal\", \"altnames_ip\": \"192.0.2.10\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_add_client_local",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b2000000bbb2\", \"action\": \"internal\", \"descr\": \"Lab client\", \"caref\": \"6b2000000aaa1\", \"cert_type\": \"usr_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"local\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"root\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_add_csr",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b2000000bbb3\", \"action\": \"external\", \"descr\": \"Lab request\", \"caref\": \"\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"csr.lab.internal\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_add_import",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b2000000bbb4\", \"action\": \"import\", \"descr\": \"Imported\", \"caref\": \"\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nMIIDhDCCAmygAwIBAgIUZ8Q56FCHlneb4tuk9IZBD4jmfBcwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYwMTE5MDkzNzE0WjBsMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDEtMCsGA1UEAwwkZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgSW50ZXJt\\nZWRpYXRlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxAfFQmXpGPs+\\nZuE5rO9ST/4JLF6P9j9DEgGDw6YCQxDeHc+prlTkryYS6E6gPLFoI7uBdSdCY7Sg\\nHqwN8dqc93xKhI+xaoQgT17lYeTrxQEzJdYJysUgM1wGGKdAjFSyxPYRcRGnRCdH\\nEckdYD1MVR2DnuOgELB1rNhFwxdI6+wHpSKn9CogNW0pmSYptZcBxCMhUwK9x+sb\\naJ0VhFf5xOyfIFnC7GRwy9mRSFhanU+2n3Xi6TDDTSPZQ1E3dD0Ip2HFnDdNU8H3\\n4nQSXAlZqnIagDLLmrGQ716Jad1sRZtfBjo79M7476NVOlrB2VcmdfZyBa2yMUw0\\nYdFH2y/yGwIDAQABoyYwJDASBgNVHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQE\\nAwIBBjANBgkqhkiG9w0BAQsFAAOCAQEAV5w7OAtw23sTWyKAvT5KeK/OMVkTCyQ6\\n+zi7dXz1MSez7BbUte556QrR4i6u/rKys+3aYoG0Te2qggxHQNEQGLD62B/UPWGC\\nlNIx2oe1kibQMbUY9wxOd4cdmyP3fM2nhSOQ3vWYBv18Una96kGvCbQEd6bT4Z/m\\n+tZit8FMVNRyj19cUNqcfVcoUNhJZj6YioHZsN9vXJ547FRmJcWVu4ljhmDMr6qT\\n+azJ1cveSj2YyHgLL6tIeRBt5C6/QBIgQD9umioFrMCF7CUtt61Bd+1I982XYNVH\\n4JxbT5c8kSQEfc+uEB8BwSjxuA/K3BTKhrpjnMxhcZJ93qEGSOXRJg==\\n-----END CERTIFICATE-----\\n\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_add_sign_csr",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b2000000bbb5\", \"action\": \"sign_csr\", \"descr\": \"Signed request\", \"caref\": \"6b2000000aaa1\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"200\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"\", \"csr_payload\": \"-----BEGIN CERTIFICATE REQUEST-----\\nMIICoDCCAYgCAQAwWzELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFu\\nZDEXMBUGA1UECgwOZmVycm93YWxsIHRlc3QxHDAaBgNVBAMME3NpZ25lZC5sYWIu\\naW50ZXJuYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC73yJfH55e\\nq+QNiJagjHCKV5ELM3WFF4f8JI7qNSAIkqJEnM1+QjpqHcr86ANCVF8GvVyTFV2+\\ny3dm/+g9TV/uaYw2imALfBqHI22vBfso4IUizG5JXJVW+MoUNImvoW1FJvbOG0CO\\nMB7EJu62YTOc2kfBOOhHTYXsGXA9PWgGSCRnkHJ8GQDD20CY/46t28PmfTfdKG68\\n8U6Y8Q5kvMLLo/1A+T7YYVXJOgH3w0/iD6dT4rECZgImS4g1cU5425A7RvWLxkoj\\newAs1nihzzOrofkyMMDv4G5B2FUg6vXFzJxX+OzyT8z0tC+Ag30hvI+WwSo/H2tF\\nanl/bTFhUbz7AgMBAAGgADANBgkqhkiG9w0BAQsFAAOCAQEAjxYb98iMp5/yHfDa\\nNiHY7VHU8EzHOu65dS0IkmWa8We5AIIUmR7SujpYfOt2GbT+d0K1iCXEmfrf8jlP\\nTt+hcs+nvdsTZQofbvJ2pKCKP2QiGHfMpk+Sz5zgU2Ku3IxDwXKTkxOXrro9orrk\\nzSb9wqR9NMMr0jcJsBip8pF9d99nwhsWlErH6WuE2jFjbOD2FMk6zdDeHkQuWW8f\\ncDG5N2Ceoq/5UfvrHTBwqz6lb7p0YDYOd0JUixwF02RR2P/TtRNJ1tzvDxnXzlmW\\nxXj28fxhw2X06jaVu3bIVO9Dh06q4l2CPq8OrGcl1/kRjMVxGG1GQmEvAb/3Nj2p\\n7yK+JA==\\n-----END CERTIFICATE REQUEST-----\\n\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_add_bad_crt",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"\", \"action\": \"import\", \"descr\": \"Broken\", \"caref\": \"\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"not a certificate\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_add_bad_key",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"\", \"action\": \"import\", \"descr\": \"Bad key\", \"caref\": \"\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nMIIDhDCCAmygAwIBAgIUZ8Q56FCHlneb4tuk9IZBD4jmfBcwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYwMTE5MDkzNzE0WjBsMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDEtMCsGA1UEAwwkZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgSW50ZXJt\\nZWRpYXRlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxAfFQmXpGPs+\\nZuE5rO9ST/4JLF6P9j9DEgGDw6YCQxDeHc+prlTkryYS6E6gPLFoI7uBdSdCY7Sg\\nHqwN8dqc93xKhI+xaoQgT17lYeTrxQEzJdYJysUgM1wGGKdAjFSyxPYRcRGnRCdH\\nEckdYD1MVR2DnuOgELB1rNhFwxdI6+wHpSKn9CogNW0pmSYptZcBxCMhUwK9x+sb\\naJ0VhFf5xOyfIFnC7GRwy9mRSFhanU+2n3Xi6TDDTSPZQ1E3dD0Ip2HFnDdNU8H3\\n4nQSXAlZqnIagDLLmrGQ716Jad1sRZtfBjo79M7476NVOlrB2VcmdfZyBa2yMUw0\\nYdFH2y/yGwIDAQABoyYwJDASBgNVHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQE\\nAwIBBjANBgkqhkiG9w0BAQsFAAOCAQEAV5w7OAtw23sTWyKAvT5KeK/OMVkTCyQ6\\n+zi7dXz1MSez7BbUte556QrR4i6u/rKys+3aYoG0Te2qggxHQNEQGLD62B/UPWGC\\nlNIx2oe1kibQMbUY9wxOd4cdmyP3fM2nhSOQ3vWYBv18Una96kGvCbQEd6bT4Z/m\\n+tZit8FMVNRyj19cUNqcfVcoUNhJZj6YioHZsN9vXJ547FRmJcWVu4ljhmDMr6qT\\n+azJ1cveSj2YyHgLL6tIeRBt5C6/QBIgQD9umioFrMCF7CUtt61Bd+1I982XYNVH\\n4JxbT5c8kSQEfc+uEB8BwSjxuA/K3BTKhrpjnMxhcZJ93qEGSOXRJg==\\n-----END CERTIFICATE-----\\n\", \"csr_payload\": \"\", \"prv_payload\": \"not a key\"}}"
+ },
+ {
+  "name": "trust_cert_add_no_descr",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"\", \"action\": \"internal\", \"descr\": \"\", \"caref\": \"6b2000000aaa1\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"nameless.lab.internal\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_search",
+  "method": "POST",
+  "path": "/api/trust/cert/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trust_cert_search_carefs",
+  "method": "POST",
+  "path": "/api/trust/cert/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"carefs\": [\"6b2000000aaa1\"]}"
+ },
+ {
+  "name": "trust_cert_search_user",
+  "method": "POST",
+  "path": "/api/trust/cert/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"user\": [\"root\"]}"
+ },
+ {
+  "name": "trust_cert_get_server",
+  "method": "GET",
+  "path": "/api/trust/cert/get/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_get_csr",
+  "method": "GET",
+  "path": "/api/trust/cert/get/{uuid3}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_get_signed",
+  "method": "GET",
+  "path": "/api/trust/cert/get/{uuid5}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_raw_dump_server",
+  "method": "GET",
+  "path": "/api/trust/cert/raw_dump/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_raw_dump_csr",
+  "method": "GET",
+  "path": "/api/trust/cert/raw_dump/{uuid3}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_ca_info",
+  "method": "GET",
+  "path": "/api/trust/cert/ca_info/6b2000000aaa1",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_generate_crt",
+  "method": "POST",
+  "path": "/api/trust/cert/generate_file/{uuid1}/crt",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_generate_csr",
+  "method": "POST",
+  "path": "/api/trust/cert/generate_file/{uuid3}/csr",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_generate_prv",
+  "method": "POST",
+  "path": "/api/trust/cert/generate_file/{uuid1}/prv",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_generate_pkcs12",
+  "method": "POST",
+  "path": "/api/trust/cert/generate_file/{uuid1}/pkcs12",
+  "client": "root",
+  "body": "{\"password\": \"lab-only-pass\"}"
+ },
+ {
+  "name": "trust_cert_generate_missing",
+  "method": "POST",
+  "path": "/api/trust/cert/generate_file/{uuid3}/crt",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_reissue_server",
+  "method": "POST",
+  "path": "/api/trust/cert/set/{uuid1}",
+  "client": "root",
+  "body": "{\"cert\": {\"action\": \"reissue\", \"lifetime\": \"100\", \"descr\": \"Lab server reissued\"}}"
+ },
+ {
+  "name": "trust_cert_get_server_reissued",
+  "method": "GET",
+  "path": "/api/trust/cert/get/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_del_in_use",
+  "method": "POST",
+  "path": "/api/trust/cert/del/edbc6cc1-30de-4fc7-befa-d76f7d4444c3",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_del_signed",
+  "method": "POST",
+  "path": "/api/trust/cert/del/{uuid5}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_del_import",
+  "method": "POST",
+  "path": "/api/trust/cert/del/{uuid4}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_del_csr",
+  "method": "POST",
+  "path": "/api/trust/cert/del/{uuid3}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_del_client",
+  "method": "POST",
+  "path": "/api/trust/cert/del/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_del_server",
+  "method": "POST",
+  "path": "/api/trust/cert/del/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_del_ca",
+  "method": "POST",
+  "path": "/api/trust/ca/del/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_search_end",
+  "method": "POST",
+  "path": "/api/trust/cert/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

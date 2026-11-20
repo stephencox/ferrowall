@@ -501,6 +501,19 @@ impl ModelController {
         .await
     }
 
+    /// `searchBase()` with the controller's `$filter_funct` over each record.
+    pub async fn search_base_with(
+        self,
+        call: Call,
+        path: &'static str,
+        filter: impl Fn(&ferrowall_model::fields::Field) -> bool + Send + Sync + 'static,
+    ) -> Reply {
+        Self::run(call, move |state, call| {
+            self.search_filtered(state, call, path, None, None, Some(&filter))
+        })
+        .await
+    }
+
     /// `searchBase()`'s answer, for a controller that adds to its rows.
     pub fn search_value(
         &self,
@@ -509,6 +522,18 @@ impl ModelController {
         path: &str,
         fields: Option<&[&str]>,
         default_sort: Option<&str>,
+    ) -> Outcome {
+        self.search_filtered(state, call, path, fields, default_sort, None)
+    }
+
+    fn search_filtered(
+        &self,
+        state: &AppState,
+        call: &Call,
+        path: &str,
+        fields: Option<&[&str]>,
+        default_sort: Option<&str>,
+        filter: Option<&(dyn Fn(&ferrowall_model::fields::Field) -> bool + Send + Sync)>,
     ) -> Outcome {
         {
             let doc = Config::open(&state.config_path)?.document;
@@ -567,6 +592,7 @@ impl ModelController {
                     sort_by,
                     descending,
                     tokens,
+                    filter,
                 };
                 Ok(fetch(array, ctx, &query))
             })
@@ -836,4 +862,120 @@ impl ModelController {
         })
         .await
     }
+}
+
+/// `checkAndThrowValueInUse($token, $contains, $only_mvc, $exclude_refs, $title)`: the
+/// places in the config holding `token` (text containing it, or text equal to it), each
+/// named by the path from its model's root (an MVC item, by uuid) or from the config's root
+/// (a legacy section), refused unless `exclude` lists that path.
+pub fn check_value_in_use(
+    doc: &Document,
+    catalog: &ferrowall_model::gettext::Catalog,
+    token: &str,
+    contains: bool,
+    only_mvc: bool,
+    exclude: &[&str],
+    title: Option<&str>,
+) -> Result<(), Failure> {
+    let valid = (1..=255).contains(&token.len())
+        && token
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-');
+    if !valid {
+        return Err(Failure::User {
+            message: catalog.gettext("Invalid input token provided").into(),
+            title: catalog.gettext("Invalid token").into(),
+        });
+    }
+    // Each holder's ancestors, root first.
+    fn walk<'a>(
+        element: &'a ferrowall_model::Element,
+        matches: &dyn Fn(&str) -> bool,
+        ancestors: &mut Vec<&'a ferrowall_model::Element>,
+        found: &mut Vec<Vec<&'a ferrowall_model::Element>>,
+    ) {
+        let direct: String = element
+            .children
+            .iter()
+            .filter_map(|node| match node {
+                ferrowall_model::Node::Text(text) | ferrowall_model::Node::CData(text) => {
+                    Some(text.as_str())
+                }
+                _ => None,
+            })
+            .collect();
+        if !direct.is_empty() && matches(&direct) {
+            found.push(ancestors.clone());
+        }
+        ancestors.push(element);
+        for child in element.elements() {
+            walk(child, matches, ancestors, found);
+        }
+        ancestors.pop();
+    }
+    let matches = |text: &str| {
+        if contains {
+            text.contains(token)
+        } else {
+            text == token
+        }
+    };
+    let mut found = Vec::new();
+    walk(&doc.root, &matches, &mut Vec::new(), &mut found);
+    let mut message = String::new();
+    for ancestors in found {
+        // `$node->xpath("..")`: the holder's parent refers to the token.
+        let Some((referring, above)) = ancestors.split_last() else {
+            continue;
+        };
+        let mut path = vec![referring.name.clone()];
+        let mut model_root = None;
+        for parent in above.iter().rev() {
+            path.push(parent.name.clone());
+            if parent.attr("version").is_some() {
+                model_root = Some(*parent);
+                break;
+            }
+        }
+        path.reverse();
+        let is_mvc = model_root.is_some();
+        if !is_mvc {
+            // A legacy path loses the root element.
+            path.remove(0);
+        }
+        let backref = path.join(".");
+        let description = ["description", "descr", "name"]
+            .iter()
+            .filter_map(|key| referring.child(key).map(ferrowall_model::Element::text))
+            .find(|text| !text.is_empty() && text != "0")
+            .unwrap_or_default();
+        let uuid = referring.attr("uuid").filter(|uuid| !uuid.is_empty());
+        let usage = if is_mvc && uuid.is_some() && !exclude.contains(&backref.as_str()) {
+            Some((
+                path[0].clone(),
+                format!("{backref}.{}", uuid.unwrap_or_default()),
+            ))
+        } else if !only_mvc && !exclude.contains(&backref.as_str()) {
+            Some((referring.name.clone(), backref))
+        } else {
+            None
+        };
+        if let Some((module, reference)) = usage {
+            message.push_str(&ferrowall_model::sprintf(
+                catalog.gettext("%s - %s {%s}"),
+                &[&module, &description, &reference],
+            ));
+            message.push('\n');
+        }
+    }
+    if message.is_empty() {
+        return Ok(());
+    }
+    Err(Failure::User {
+        message,
+        title: title.map_or_else(
+            || catalog.gettext("Item in use by").to_string(),
+            str::to_string,
+        ),
+    })
 }

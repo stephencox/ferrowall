@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"valid_from\":1795169500,\"valid_to\":2110529500,\"name\":\"\\/C=NL\\/ST=Zuid-Holland\\/L=Middelharnis\\/O=ferrowall lab\\/CN=Cert Lab CA\",\"serialNumber\":\"0\",\"city\":\"Middelharnis\",\"issuer\":{\"city\":\"Middelharnis\",\"state\":\"Zuid-Holland\",\"organization\":\"ferrowall lab\",\"country\":\"NL\",\"commonname\":\"Cert Lab CA\"},\"state\":\"Zuid-Holland\",\"organization\":\"ferrowall lab\",\"country\":\"NL\",\"commonname\":\"Cert Lab CA\",\"rfc3280_purpose\":\"\",\"key_type\":\"prime256v1\",\"digest\":\"sha256\"}"
+}

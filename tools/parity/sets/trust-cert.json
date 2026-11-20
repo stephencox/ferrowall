@@ -1,0 +1,54 @@
+[
+ [
+  "POST",
+  "/api/trust/cert/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/trust/cert/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "carefs": [
+    "6b2000000aaa1"
+   ]
+  }
+ ],
+ [
+  "POST",
+  "/api/trust/cert/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "user": [
+    "root"
+   ]
+  }
+ ],
+ [
+  "GET",
+  "/api/trust/cert/get"
+ ],
+ [
+  "GET",
+  "/api/trust/cert/ca_list"
+ ],
+ [
+  "GET",
+  "/api/trust/cert/user_list"
+ ],
+ [
+  "GET",
+  "/api/trust/cert/ca_info/6b2000000aaa1"
+ ]
+]

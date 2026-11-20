@@ -141,6 +141,8 @@ for case in json.load(open(cases)):
     # config.xml keeps it (Trust's `prv`), each as one placeholder.
     body = re.sub(r'-----BEGIN (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----.*?-----END (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----(?:\\n)?',
                   "<private key>", body, flags=re.S)
+    # A PKCS#12 export holds its key (under a passphrase the case names): never kept.
+    body = re.sub(r'"payload_b64":"[^"]*"', '"payload_b64":"<pkcs12>"', body)
     body = re.sub(r'(?:LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tL|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVkt)[A-Za-z0-9+/=]*',
                   "<private key>", body)
     record = {"status": int(status), "content_type": header("Content-Type"),

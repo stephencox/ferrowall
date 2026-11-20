@@ -22,12 +22,12 @@ pub(crate) const CA: ModelController = ModelController {
     name: "ca",
 };
 
-const CERT: ModelController = ModelController {
+pub(super) const CERT: ModelController = ModelController {
     class: r"OPNsense\Trust\Cert",
     name: "cert",
 };
 
-type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
+pub(super) type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 
 pub fn routes(api: &mut Endpoints) {
     api.route("trust", "ca", "search", |call| {
@@ -46,39 +46,40 @@ pub fn routes(api: &mut Endpoints) {
     api.route("trust", "ca", "generate_file", generate_file);
 }
 
-fn param(call: &Call, index: usize) -> Option<String> {
+pub(super) fn param(call: &Call, index: usize) -> Option<String> {
     call.route.params.get(index).cloned()
 }
 
-fn base64(text: &str) -> String {
+pub(super) fn base64(text: &str) -> String {
     base64::engine::general_purpose::STANDARD.encode(text.as_bytes())
 }
 
-fn decoded(text: &str) -> String {
+pub(super) fn decoded(text: &str) -> String {
     crate::php::base64_decode(text)
         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
         .unwrap_or_default()
 }
 
 /// `$response['result'] != 'failed'` of an answer that came (a `UserException` never does).
-fn saved(reply: &Reply) -> bool {
+pub(super) fn saved(reply: &Reply) -> bool {
     matches!(reply, Reply::Json(status, answer)
         if *status == StatusCode::OK && answer.get("result") != Some(&json!("failed")))
 }
 
 /// `configdRun('system trust configure', true)`: not waited for.
-async fn configure(state: Arc<crate::AppState>) {
+pub(super) async fn configure(state: Arc<crate::AppState>) {
     let _ =
         tokio::task::spawn_blocking(move || state.configd.run_detached("system trust configure"))
             .await;
 }
 
-fn php_empty(text: &str) -> bool {
+pub(super) fn php_empty(text: &str) -> bool {
     text.is_empty() || text == "0"
 }
 
 /// A reading action over the CA model loaded from the current config.
-async fn read(
+pub(super) async fn read_model(
+    controller: ModelController,
     call: Call,
     work: impl FnOnce(&crate::AppState, &ferrowall_model::Model) -> Result<Value, Failure>
         + Send
@@ -91,12 +92,21 @@ async fn read(
             &doc,
             &call.catalog,
             |ctx| {
-                let model = CA.load(state, ctx)?;
+                let model = controller.load(state, ctx)?;
                 work(state, &model)
             },
         )
     })
     .await
+}
+
+async fn read(
+    call: Call,
+    work: impl FnOnce(&crate::AppState, &ferrowall_model::Model) -> Result<Value, Failure>
+        + Send
+        + 'static,
+) -> Reply {
+    read_model(CA, call, work).await
 }
 
 fn saving() -> Saving {
@@ -139,14 +149,14 @@ fn del(call: Call) -> Action {
     })
 }
 
-fn field(item: &ferrowall_model::fields::Field, name: &str) -> String {
+pub(super) fn field(item: &ferrowall_model::fields::Field, name: &str) -> String {
     item.child(name)
         .map(ferrowall_model::fields::Field::display)
         .unwrap_or_default()
 }
 
 /// `CaContainerField::dn()`.
-fn dn(item: &ferrowall_model::fields::Field) -> Map<String, Value> {
+pub(super) fn dn(item: &ferrowall_model::fields::Field) -> Map<String, Value> {
     [
         ("country", "countryName"),
         ("state", "stateOrProvinceName"),
@@ -165,7 +175,7 @@ fn dn(item: &ferrowall_model::fields::Field) -> Map<String, Value> {
 }
 
 /// `compare_issuer($subject, $issuer)`: every value of the subject is one of the issuer's.
-fn compare_issuer(subject: &Value, issuer: &Value) -> bool {
+pub(super) fn compare_issuer(subject: &Value, issuer: &Value) -> bool {
     let values = |names: &Value| -> Vec<Value> {
         names
             .as_object()
@@ -176,14 +186,14 @@ fn compare_issuer(subject: &Value, issuer: &Value) -> bool {
     values(subject).iter().all(|value| issuer.contains(value))
 }
 
-fn certificate_error(message: &str, call: &Call) -> Failure {
+pub(super) fn certificate_error(message: &str, call: &Call) -> Failure {
     Failure::User {
         message: call.catalog.gettext(message).to_string(),
         title: "Certificate error".into(),
     }
 }
 
-fn helper_failure(err: &ferrowall_model::Error) -> Failure {
+pub(super) fn helper_failure(err: &ferrowall_model::Error) -> Failure {
     Failure::Other(ferrowall_model::Error::Model(err.to_string()))
 }
 
@@ -209,7 +219,7 @@ fn ca_hook(hooked: &mut Hooked) -> Result<(), Failure> {
     }
 }
 
-fn put(item: &mut ferrowall_model::fields::Field, name: &str, value: &str) {
+pub(super) fn put(item: &mut ferrowall_model::fields::Field, name: &str, value: &str) {
     if let Some(child) = item.child_mut(name) {
         child.set_value(value);
     }
@@ -367,7 +377,7 @@ fn import(hooked: &mut Hooked, uuid: &str) -> Result<(), Failure> {
 
 /// Each of `pems` parsed (`None` for an empty or unreadable one), and whether `prv` reads as
 /// a private key (`None` when there is none to check), in one call to the helper.
-fn parse_all(
+pub(super) fn parse_all(
     state: &crate::AppState,
     pems: &[String],
     prv: &str,
@@ -401,7 +411,7 @@ fn parse_all(
 
 /// `Cert::linkCaRefs()`: each certificate's issuer by the CA whose subject it matches, the
 /// CAs with the longest subjects tried first.
-fn link_ca_refs(
+pub(super) fn link_ca_refs(
     cert_model: &mut ferrowall_model::Model,
     cas: &[(String, String, String)],
     ca_parsed: &[Option<Value>],
@@ -433,17 +443,17 @@ fn link_ca_refs(
 }
 
 /// A CA in the config by refid: `Store::getCACertificate()`.
-fn config_ca<'a>(doc: &'a Document, caref: &str) -> Option<&'a Element> {
+pub(super) fn config_ca<'a>(doc: &'a Document, caref: &str) -> Option<&'a Element> {
     doc.root
         .children_named("ca")
         .find(|ca| ca.child("refid").map(Element::text).as_deref() == Some(caref))
 }
 
-fn json_reply(value: Value) -> Reply {
+pub(super) fn json_reply(value: Value) -> Reply {
     Reply::Json(StatusCode::OK, value)
 }
 
-fn ca_info(call: Call) -> Action {
+pub(super) fn ca_info(call: Call) -> Action {
     Box::pin(async move {
         if call.method != Method::GET {
             return json_reply(json!([]));
@@ -488,7 +498,7 @@ fn raw_dump(call: Call) -> Action {
     })
 }
 
-fn ca_list(call: Call) -> Action {
+pub(super) fn ca_list(call: Call) -> Action {
     Box::pin(async move {
         if call.method != Method::GET {
             return json_reply(json!([]));

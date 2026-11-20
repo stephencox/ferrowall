@@ -113,7 +113,7 @@ fn is_refid(refid: &str) -> bool {
             .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-/// Every element (as its ancestors' names, nearest first) whose text is `text`:
+/// Every element (as its ancestors' names, root first) whose text is `text`:
 /// `xpath("//*[text() = '<text>']")`.
 fn holders(doc: &Document, text: &str) -> Vec<Vec<String>> {
     fn walk(
@@ -131,7 +131,7 @@ fn holders(doc: &Document, text: &str) -> Vec<Vec<String>> {
             })
             .collect();
         if direct == text {
-            found.push(ancestors.iter().rev().cloned().collect());
+            found.push(ancestors.clone());
         }
         ancestors.push(element.name.clone());
         for child in element.elements() {
@@ -142,4 +142,27 @@ fn holders(doc: &Document, text: &str) -> Vec<Vec<String>> {
     let mut found = Vec::new();
     walk(&doc.root, text, &mut Vec::new(), &mut found);
     found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::holders;
+
+    /// The places holding a refid, each by its ancestors from the root: a certificate's own
+    /// `<refid>` (`opnsense.cert`) and the GUI's `<ssl-certref>` (`opnsense.system.webgui`).
+    #[test]
+    fn holders_name_their_ancestors_from_the_root() {
+        let doc = crate::Document::parse(
+            "<opnsense><system><webgui><ssl-certref>6b2000000bbb1</ssl-certref></webgui></system>\
+             <cert><refid>6b2000000bbb1</refid></cert></opnsense>",
+        )
+        .unwrap();
+        assert_eq!(
+            holders(&doc, "6b2000000bbb1"),
+            [
+                vec!["opnsense", "system", "webgui"],
+                vec!["opnsense", "cert"]
+            ]
+        );
+    }
 }

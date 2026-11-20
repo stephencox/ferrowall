@@ -22,6 +22,8 @@ export interface Saved {
   result?: string;
   uuid?: string;
   validations?: Messages;
+  /** A key made for the browser only, handed back once (Trust's certificate add). */
+  private_key?: string;
 }
 
 interface Props {

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"exit_status\":0,\"stderr\":\"\",\"stdout\":\"Certificate Request:\\n    Data:\\n        Version: 1 (0x0)\\n        Subject: C=NL, ST=Zuid-Holland, L=Middelharnis, O=ferrowall lab, CN=csr.lab.internal\\n        Subject Public Key Info:\\n            Public Key Algorithm: id-ecPublicKey\\n                Public-Key: (256 bit)\\n                pub:\\n                    04:0a:3d:f2:6e:4b:ef:66:70:c9:42:44:96:34:24:\\n                    94:05:26:80:bc:c0:6f:68:f0:33:6a:90:12:8b:1b:\\n                    d1:ec:7a:25:15:cd:02:1a:eb:66:90:68:71:e3:a2:\\n                    73:2f:1f:00:95:82:80:b2:66:85:94:a3:7f:7e:8d:\\n                    0f:07:c0:b5:d8\\n                ASN1 OID: prime256v1\\n                NIST CURVE: P-256\\n        Attributes:\\n            Requested Extensions:\\n                X509v3 Basic Constraints: \\n                    CA:FALSE\\n                X509v3 Key Usage: \\n                    Digital Signature, Non Repudiation, Key Encipherment\\n    Signature Algorithm: ecdsa-with-SHA256\\n    Signature Value:\\n        30:45:02:21:00:c7:7e:1d:25:ad:95:a7:d4:b0:6f:f9:5d:c5:\\n        60:6f:d2:64:7e:81:29:84:22:4d:ae:53:af:b4:28:31:29:85:\\n        5c:02:20:5d:f6:9f:35:c5:b5:76:55:30:d8:c4:1d:97:60:43:\\n        c7:4f:cd:27:98:16:89:2a:b0:ce:24:d2:a8:dd:7c:6d:cb\\n\"}"
+}

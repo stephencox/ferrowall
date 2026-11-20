@@ -19,102 +19,28 @@ import OutlinedInput from "@mui/material/OutlinedInput";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
-import Box from "@mui/material/Box";
 import DownloadIcon from "@mui/icons-material/CloudDownload";
 import InfoIcon from "@mui/icons-material/Info";
 import { useId, useState, type ChangeEvent } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
-import { Field } from "../../forms/Field";
-import type { FieldRenderer, Shown } from "../../forms/FormBody";
 import type { FieldValue } from "../../forms/types";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
+import { byAction, download, InfoDialog, issuer, method } from "./shared";
 
 const API = "/api/trust/ca/";
 
-/** The chosen method, from a dropdown's value. */
-function chosen(value: FieldValue | undefined): string {
-  const first = Array.isArray(value) ? value[0] : value;
-  return typeof first === "string" ? first : "";
-}
-
-/** `$(".action")`: a row or section with the `action` class shows for its methods only. */
-const byAction: Shown = (field, values) => {
-  const classes = typeof field.style === "string" ? field.style.split(" ") : [];
-  if (!classes.includes("action")) return true;
-  return classes.includes(`action_${chosen(values["ca.action"])}`);
-};
-
-/** `download_content()`: `text` saved by the browser as `name`. */
-function download(text: string, name: string) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob([text], { type: "application/octet-stream" }),
-  );
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
-/** `ca_info`'s fields the view copies into the form, when the answer has them. */
-const COPIED = [
-  "city",
-  "state",
-  "country",
-  "name",
-  "email",
-  "organization",
-  "ocsp_uri",
-];
-
-/** The issuer, with the view's change handler: the chosen CA's subject fills the form. */
-const issuer: FieldRenderer = ({ field, value, model, onChange }) => (
-  <Field
-    field={field}
-    value={value}
-    options={model.options[field.id]}
-    placeholder={model.placeholders[field.id]}
-    showHelp={false}
-    onChange={(next) => {
-      onChange(field.id, next);
-      const caref = chosen(next);
-      call<Record<string, unknown>>("GET", `${API}ca_info/${caref}`).then(
-        (info) => {
-          if (info.name === undefined) return;
-          for (const name of COPIED) {
-            const found = info[name];
-            if (typeof found === "string" && found !== "")
-              onChange(`ca.${name}`, found);
-          }
-        },
-        () => undefined,
-      );
-    }}
-  />
-);
-
-/** The method: a stored CA (it has its validity) offers only "existing". */
-const method: FieldRenderer = ({ field, value, model, onChange }) => {
+/** A stored CA (it has its validity) offers only "existing" as its method. */
+function storedOnlyExisting(
+  values: Record<string, FieldValue>,
+): string[] | undefined {
   const stored =
-    typeof model.values["ca.valid_from"] === "string" &&
-    model.values["ca.valid_from"] !== "";
-  const options = model.options[field.id];
-  const offered = stored
-    ? options?.filter((option) => option.value === "existing")
-    : options;
-  return (
-    <Field
-      field={field}
-      value={value}
-      options={offered}
-      placeholder={model.placeholders[field.id]}
-      showHelp={false}
-      onChange={(next) => onChange(field.id, next)}
-    />
-  );
-};
+    typeof values["ca.valid_from"] === "string" &&
+    values["ca.valid_from"] !== "";
+  return stored ? ["existing"] : undefined;
+}
 
 interface Dump {
   stdout?: string;
@@ -182,7 +108,6 @@ export function TrustCa() {
   const [downloading, setDownloading] = useState<string>();
   const [failure, setFailure] = useState<string>();
   const failed = [dialog, grid].find((found) => found instanceof Error);
-  const titleId = useId();
 
   const showInfo = (uuid: string) => {
     call<Dump>("GET", `${API}raw_dump/${uuid}`).then(
@@ -210,8 +135,11 @@ export function TrustCa() {
               grid={grid}
               dialog={dialog}
               title={t("Edit Certificate")}
-              shown={byAction}
-              renderers={{ "ca.caref": issuer, "ca.action": method }}
+              shown={byAction("ca.action")}
+              renderers={{
+                "ca.caref": issuer(API, "ca", false),
+                "ca.action": method(storedOnlyExisting),
+              }}
               rowCommands={(row) => {
                 const uuid = typeof row.uuid === "string" ? row.uuid : "";
                 return (
@@ -245,25 +173,7 @@ export function TrustCa() {
             />
           )}
       {info !== undefined && (
-        <Dialog
-          open
-          onClose={() => setInfo(undefined)}
-          maxWidth="lg"
-          aria-labelledby={titleId}
-        >
-          <DialogTitle id={titleId}>{t("Certificate info")}</DialogTitle>
-          <DialogContent>
-            <Box
-              component="pre"
-              sx={{ fontFamily: "monospace", whiteSpace: "pre", m: 0 }}
-            >
-              {info}
-            </Box>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setInfo(undefined)}>{t("Close")}</Button>
-          </DialogActions>
-        </Dialog>
+        <InfoDialog text={info} onClose={() => setInfo(undefined)} />
       )}
       {downloading !== undefined && (
         <DownloadDialog

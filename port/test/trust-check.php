@@ -47,6 +47,8 @@ check(($parsed['x509'][0]['parsed']['commonname'] ?? '') === 'ferrowall lab CA'
     && ($parsed['x509'][0]['subject']['CN'] ?? '') === 'ferrowall lab CA', 'parse');
 $keys = step('parse', ['key' => [$ca['prv'], 'not a key']])['key'] ?? [];
 check($keys === [true, false], 'parse (keys)');
+$pairs = step('parse', ['pair' => [[$ca['crt'], $ca['prv']], [$ca['crt'], 'not a key']]])['pair'] ?? [];
+check($pairs === [true, false], 'parse (pairs)');
 check(strpos(step('dump', ['x509' => $ca['crt']])['stdout'] ?? '', 'Certificate:') !== false, 'dump');
 check(is_array(step('verify', ['cert' => $ca['crt']])), 'verify');
 

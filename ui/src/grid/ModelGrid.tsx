@@ -30,6 +30,7 @@ import type { FieldRenderer, Shown } from "../forms/FormBody";
 import type { FormDefinition, FormGrid, GridColumn } from "../forms/types";
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
+import type { Saved } from "../forms/ModelForm";
 import { EditDialog } from "./EditDialog";
 import {
   searchRequest,
@@ -95,6 +96,8 @@ interface Props {
   source?: (request: SearchRequest) => Promise<SearchResult>;
   /** A row to turn to (`setPageByRowId`), by its 1-based number; a new object each time. */
   jump?: { row: number };
+  /** Told each save's answer from the edit dialog (a page's `ajaxComplete` handler). */
+  onSaved?: (answer: Saved) => void;
 }
 
 export type Command = "edit" | "copy" | "delete";
@@ -125,6 +128,7 @@ export function ModelGrid({
   jump,
   source,
   rowCommands,
+  onSaved,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -304,7 +308,8 @@ export function ModelGrid({
           : (endpoints.add ?? "")
       }
       onClose={() => setEditing(undefined)}
-      onSaved={() => {
+      onSaved={(answer) => {
+        onSaved?.(answer);
         setEditing(undefined);
         reload();
       }}

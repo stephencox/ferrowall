@@ -32,4 +32,5 @@ mod system_authservers;
 mod system_general;
 mod trust_ca;
 mod trust_ca_fixture;
+mod trust_cert;
 mod tunables;

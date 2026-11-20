@@ -31,7 +31,8 @@ interface Props {
   get: string;
   save: string;
   onClose: () => void;
-  onSaved: () => void;
+  /** Told the save's answer (a page may read more from it, as cert.volt's key download). */
+  onSaved: (answer: Saved) => void;
   shown?: Shown;
   renderers?: Record<string, FieldRenderer>;
 }
@@ -78,7 +79,7 @@ export function EditDialog({
         setView((current) => revealed(form, current, answer.validations ?? {}));
         return;
       }
-      onSaved();
+      onSaved(answer);
     } catch (error: unknown) {
       setFailure(describe(error));
     } finally {

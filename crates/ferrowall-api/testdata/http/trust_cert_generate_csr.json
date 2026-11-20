@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"status\":\"ok\",\"descr\":\"Lab request\",\"payload\":\"-----BEGIN CERTIFICATE REQUEST-----\\nMIIBUjCB+QIBADBuMQswCQYDVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5k\\nMRUwEwYDVQQHDAxNaWRkZWxoYXJuaXMxFjAUBgNVBAoMDWZlcnJvd2FsbCBsYWIx\\nGTAXBgNVBAMMEGNzci5sYWIuaW50ZXJuYWwwWTATBgcqhkjOPQIBBggqhkjOPQMB\\nBwNCAAQKPfJuS+9mcMlCRJY0JJQFJoC8wG9o8DNqkBKLG9HseiUVzQIa62aQaHHj\\nonMvHwCVgoCyZoWUo39+jQ8HwLXYoCkwJwYJKoZIhvcNAQkOMRowGDAJBgNVHRME\\nAjAAMAsGA1UdDwQEAwIF4DAKBggqhkjOPQQDAgNIADBFAiEAx34dJa2Vp9Swb\\/ld\\nxWBv0mR+gSmEIk2uU6+0KDEphVwCIF32nzXFtXZVMNjEHZdgQ8dPzSeYFokqsM4k\\n0qjdfG3L\\n-----END CERTIFICATE REQUEST-----\\n\"}"
+}

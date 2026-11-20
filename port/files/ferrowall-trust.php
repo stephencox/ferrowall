@@ -16,7 +16,8 @@
  *   verify   Store::verify()       {cert}
  *   parse    Store::parseX509() / parseCSR()   {x509: [pem...], csr: [pem...]}: each x509 as
  *            {parsed, subject, issuer} (openssl_x509_parse()'s raw subject and issuer), or false;
- *            {key: [pem...]} answers whether each private key reads
+ *            {key: [pem...]} answers whether each private key reads, {pair: [[crt, key]...]}
+ *            whether each key belongs to its certificate
  *   dump     Store::dumpX509() / dumpCSR() / dumpCRL()   {x509|csr|crl: pem}
  *   pkcs12   Store::getPKCS12()    {certificate, private_key, friendly_name, passphrase, caref}
  *
@@ -124,6 +125,11 @@ switch ($step) {
         $result['key'] = [];
         foreach ($get('key', []) as $pem) {
             $result['key'][] = @openssl_pkey_get_private($pem) !== false;
+        }
+        /* Whether each [certificate, key] pair belongs together (openssl_x509_check_private_key()). */
+        $result['pair'] = [];
+        foreach ($get('pair', []) as $pair) {
+            $result['pair'][] = @openssl_x509_check_private_key($pair[0] ?? '', $pair[1] ?? '') !== false;
         }
         break;
     case 'dump':

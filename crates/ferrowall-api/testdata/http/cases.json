@@ -1896,5 +1896,192 @@
   "path": "/api/routing/settings/search_gateway",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "routes_add_gateway",
+  "method": "POST",
+  "path": "/api/routing/settings/add_gateway",
+  "client": "root",
+  "body": "{\"gateway_item\": {\"disabled\": \"0\", \"name\": \"RT_GW\", \"descr\": \"Route gateway\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"gateway\": \"10.0.2.2\", \"defaultgw\": \"0\", \"fargw\": \"0\", \"monitor_disable\": \"1\", \"monitor_noroute\": \"0\", \"monitor_killstates\": \"0\", \"monitor_killstates_priority\": \"0\", \"monitor\": \"\", \"force_down\": \"0\", \"nosync\": \"0\", \"priority\": \"255\", \"weight\": \"1\", \"latencylow\": \"\", \"latencyhigh\": \"\", \"losslow\": \"\", \"losshigh\": \"\", \"interval\": \"\", \"time_period\": \"\", \"loss_interval\": \"\", \"data_length\": \"\"}}"
+ },
+ {
+  "name": "routes_gateway_list",
+  "configd": "interface gateways list",
+  "wait": 21
+ },
+ {
+  "name": "routes_status",
+  "configd": "interface gateways status"
+ },
+ {
+  "name": "routes_search_none",
+  "method": "POST",
+  "path": "/api/routes/routes/searchroute",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "routes_get_new",
+  "method": "GET",
+  "path": "/api/routes/routes/getroute",
+  "client": "root"
+ },
+ {
+  "name": "routes_add_bad",
+  "method": "POST",
+  "path": "/api/routes/routes/addroute",
+  "client": "root",
+  "body": "{\"route\": {\"network\": \"10.9.0.0\", \"gateway\": \"NOPE\", \"descr\": \"\", \"enabled\": \"1\"}}"
+ },
+ {
+  "name": "routes_add_wrong_family",
+  "method": "POST",
+  "path": "/api/routes/routes/addroute",
+  "client": "root",
+  "body": "{\"route\": {\"network\": \"fd00:9::/64\", \"gateway\": \"RT_GW\", \"descr\": \"Wrong family\", \"enabled\": \"1\"}}"
+ },
+ {
+  "name": "routes_add",
+  "method": "POST",
+  "path": "/api/routes/routes/addroute",
+  "client": "root",
+  "body": "{\"route\": {\"network\": \"10.9.0.0/16\", \"gateway\": \"RT_GW\", \"descr\": \"Lab net\", \"enabled\": \"1\"}}"
+ },
+ {
+  "name": "routes_add_second",
+  "method": "POST",
+  "path": "/api/routes/routes/addroute",
+  "client": "root",
+  "body": "{\"route\": {\"network\": \"10.8.0.0/24\", \"gateway\": \"RT_GW\", \"descr\": \"Second\", \"enabled\": \"0\"}}"
+ },
+ {
+  "name": "routes_search",
+  "method": "POST",
+  "path": "/api/routes/routes/searchroute",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "routes_search_phrase",
+  "method": "POST",
+  "path": "/api/routes/routes/searchroute",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {\"network\": \"asc\"}, \"searchPhrase\": \"second\"}"
+ },
+ {
+  "name": "routes_get",
+  "method": "GET",
+  "path": "/api/routes/routes/getroute/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "routes_set_network",
+  "method": "POST",
+  "path": "/api/routes/routes/setroute/{uuid1}",
+  "client": "root",
+  "body": "{\"route\": {\"network\": \"10.10.0.0/16\", \"gateway\": \"RT_GW\", \"descr\": \"Lab net\", \"enabled\": \"1\"}}"
+ },
+ {
+  "name": "routes_set_again",
+  "method": "POST",
+  "path": "/api/routes/routes/setroute/{uuid1}",
+  "client": "root",
+  "body": "{\"route\": {\"network\": \"10.11.0.0/16\", \"gateway\": \"RT_GW\", \"descr\": \"Lab net, moved\", \"enabled\": \"1\"}}"
+ },
+ {
+  "name": "routes_set_bad",
+  "method": "POST",
+  "path": "/api/routes/routes/setroute/{uuid1}",
+  "client": "root",
+  "body": "{\"route\": {\"network\": \"fd00:9::/64\", \"gateway\": \"RT_GW\", \"descr\": \"\", \"enabled\": \"1\"}}"
+ },
+ {
+  "name": "routes_toggle",
+  "method": "POST",
+  "path": "/api/routes/routes/toggleroute/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "routes_toggle_off",
+  "method": "POST",
+  "path": "/api/routes/routes/toggleroute/{uuid1}/0",
+  "client": "root"
+ },
+ {
+  "name": "routes_toggle_both",
+  "method": "POST",
+  "path": "/api/routes/routes/toggleroute/{uuid1},{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "routes_toggle_get",
+  "method": "GET",
+  "path": "/api/routes/routes/toggleroute/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "routes_gateway_status",
+  "method": "GET",
+  "path": "/api/routes/gateway/status",
+  "client": "root"
+ },
+ {
+  "name": "routes_del_gateway_in_use",
+  "method": "POST",
+  "path": "/api/routing/settings/del_gateway/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "routes_del_second",
+  "method": "POST",
+  "path": "/api/routes/routes/delroute/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "routes_del_second_again",
+  "method": "POST",
+  "path": "/api/routes/routes/delroute/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "routes_search_after",
+  "method": "POST",
+  "path": "/api/routes/routes/searchroute",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "routes_configure_answer",
+  "configd": "interface routes configure"
+ },
+ {
+  "name": "routes_reconfigure_get",
+  "method": "GET",
+  "path": "/api/routes/routes/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "routes_reconfigure",
+  "method": "POST",
+  "path": "/api/routes/routes/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "routes_del",
+  "method": "POST",
+  "path": "/api/routes/routes/delroute/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "routes_del_gateway",
+  "method": "POST",
+  "path": "/api/routing/settings/del_gateway/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "routes_reconfigure_end",
+  "method": "POST",
+  "path": "/api/routes/routes/reconfigure",
+  "client": "root"
  }
 ]

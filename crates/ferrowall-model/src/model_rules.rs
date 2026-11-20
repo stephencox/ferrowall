@@ -11,6 +11,7 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         r"OPNsense\Auth\User" => users(root, ctx, full),
         r"OPNsense\Routing\GatewayGroups" => gateway_groups(root, ctx, full),
         r"OPNsense\Routing\Gateways" => gateways(root, ctx, full),
+        r"OPNsense\Routes\Route" => routes(root, ctx, full),
         _ => Vec::new(),
     }
 }
@@ -323,6 +324,62 @@ fn gateways(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
         messages.extend(gateway_identity(item, uuid, &stored, ctx));
         messages.extend(gateway_addresses(item, uuid, &monitors, ctx));
         messages.extend(gateway_thresholds(item, ctx));
+    }
+    messages
+}
+
+/// `Route::performValidation()`: for each changed route (every one with `full`) whose
+/// gateway is one of the list's (configd's, as the field offers them), the gateway's family
+/// (from the address its label ends with, or the family it names) is the network's; an IPv6
+/// gateway may carry an IPv4 network (RFC 5549).
+fn routes(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
+    let mut messages = Vec::new();
+    let Some(routes) = root.child("route") else {
+        return messages;
+    };
+    for (_, route) in routes.items() {
+        if !full && !route.is_changed() {
+            continue;
+        }
+        let network_family = if value(route, "network").contains(':') {
+            "inet6"
+        } else {
+            "inet"
+        };
+        let Some(gateway) = route.child("gateway") else {
+            continue;
+        };
+        let options = gateway.kind.node_data(&gateway.state, ctx);
+        let Some(label) = options
+            .get(gateway.value())
+            .map(|option| option["value"].as_str().unwrap_or_default().to_string())
+        else {
+            // "an invalid gateway ends up with another validation error"
+            continue;
+        };
+        let address = label
+            .rsplit('-')
+            .next()
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        let gateway_family = if address == "inet" || address == "inet6" {
+            address.clone()
+        } else if address.contains(':') {
+            "inet6".into()
+        } else {
+            "inet".into()
+        };
+        if gateway_family == "inet6" && network_family == "inet" {
+            continue;
+        }
+        if address.is_empty() || gateway_family != network_family {
+            messages.push(message(
+                gateway.state.reference.clone(),
+                "Specify a valid gateway from the list matching the networks ip protocol.",
+                ctx,
+            ));
+        }
     }
     messages
 }

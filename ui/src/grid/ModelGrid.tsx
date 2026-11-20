@@ -289,13 +289,16 @@ export function ModelGrid({
           </IconButton>
         );
       }
+      // `data-rowtoggle`: the row's switch, as the stock grid's toggle icon is.
       return (
-        <Checkbox
-          size="small"
-          checked={shownValue(row, id) === "1"}
-          slotProps={{ input: { "aria-label": column.label } }}
-          onChange={() => void act(url)}
-        />
+        <span data-rowtoggle="">
+          <Checkbox
+            size="small"
+            checked={shownValue(row, id) === "1"}
+            slotProps={{ input: { "aria-label": column.label } }}
+            onChange={() => void act(url)}
+          />
+        </span>
       );
     }
     const own = column.formatter && formatters?.[column.formatter];

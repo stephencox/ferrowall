@@ -21,6 +21,7 @@ mod legacy;
 mod legacy_readonly;
 mod log;
 mod login;
+mod routes;
 mod routing;
 mod service;
 mod session;

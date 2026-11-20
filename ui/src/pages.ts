@@ -39,6 +39,9 @@ const routingConfiguration = page(() =>
 const routingGroups = page(() =>
   import("./views/routing/groups").then((view) => view.RoutingGroups),
 );
+const routesIndex = page(() =>
+  import("./views/routes/index").then((view) => view.RoutesIndex),
+);
 const cron = page(() =>
   import("./views/cron/index").then((view) => view.CronIndex),
 );
@@ -126,6 +129,7 @@ export const pages: Pages = new Map([
   ["/ui/trust/settings", trustSettings],
   ["/ui/routing/configuration", routingConfiguration],
   ["/ui/routing/gateway_groups", routingGroups],
+  ["/ui/routes", routesIndex],
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
   ["/ui/core/firmware", firmware],

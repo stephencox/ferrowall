@@ -1,0 +1,48 @@
+[
+ [
+  "POST",
+  "/api/routes/routes/searchroute",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/routes/routes/searchroute",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "network": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/routes/routes/get"
+ ],
+ [
+  "GET",
+  "/api/routes/routes/getroute"
+ ],
+ [
+  "GET",
+  "/api/routes/routes/getroute/8a3e7b10-0000-4000-8000-000000000001"
+ ],
+ [
+  "GET",
+  "/api/routes/routes/getroute/8a3e7b10-0000-4000-8000-000000000002"
+ ],
+ [
+  "GET",
+  "/api/routes/routes/reconfigure"
+ ],
+ [
+  "GET",
+  "/api/routes/gateway/status"
+ ]
+]

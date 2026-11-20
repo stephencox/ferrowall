@@ -176,7 +176,7 @@ export async function signature({ key, mark }) {
   // Ticked boxes outside grids, menus and closed sections; grid rows are counted below.
   const notFormState =
     "table thead, .bootgrid-table thead, .tabulator-header, .services-colmenu, [role=listbox], .system-picker, " +
-    "details:not([open]), .dropdown-menu, .tabulator-row, .bootgrid-table tbody, .table-wrap tbody";
+    "details:not([open]), .dropdown-menu, .tabulator-row, .bootgrid-table tbody, .table-wrap tbody, [data-rowtoggle]";
   const checked = [
     ...formRoot.querySelectorAll(
       "input[type=checkbox], input[type=radio], [role=switch]",
@@ -191,18 +191,21 @@ export async function signature({ key, mark }) {
     )
     .map((el) => ({ row: rowLabel(el), own: ownLabel(el) }));
 
-  // Grid rows switched on and off: the stock rowtoggle icons, ferrowall's switches and buttons.
+  // Grid rows switched on and off: the stock rowtoggle icons, ferrowall's switches, buttons
+  // and ModelGrid's row toggles.
   const toggles = [
     ...root.querySelectorAll(
       ".tabulator-row [class*=fa-check-square-o], .tabulator-row [class*=fa-square-o], " +
         ".bootgrid-table tbody [class*=fa-check-square-o], .bootgrid-table tbody [class*=fa-square-o], " +
-        ".table-wrap tbody [role=switch], .table-wrap tbody button[title=Enabled], .table-wrap tbody button[title=Disabled]",
+        ".table-wrap tbody [role=switch], .table-wrap tbody button[title=Enabled], .table-wrap tbody button[title=Disabled], " +
+        "[data-rowtoggle] input[type=checkbox]",
     ),
   ].filter(visible);
   const isOn = (el) => {
     if (el.getAttribute("role") === "switch")
       return el.getAttribute("aria-checked") === "true";
     if (el.tagName === "BUTTON") return el.title === "Enabled";
+    if (el.tagName === "INPUT") return el.checked;
     return /fa-check-square-o/.test(el.className);
   };
   const rowsOn = toggles.filter(isOn).length;

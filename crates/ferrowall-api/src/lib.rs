@@ -17,6 +17,7 @@ pub mod forms;
 pub mod menu;
 pub mod mvc;
 pub mod php;
+pub mod routes;
 pub mod routing;
 pub mod server;
 mod shell;
@@ -223,6 +224,7 @@ pub fn endpoints() -> Endpoints {
     core::routes(&mut api);
     cron::routes(&mut api);
     routing::routes(&mut api);
+    routes::routes(&mut api);
     diagnostics::routes(&mut api);
     syslog::routes(&mut api);
     api

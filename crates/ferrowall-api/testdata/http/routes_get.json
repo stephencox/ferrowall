@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"route\":{\"network\":\"10.9.0.0\\/16\",\"gateway\":{\"Null4\":{\"value\":\"Null4 - 127.0.0.1\",\"selected\":0},\"Null6\":{\"value\":\"Null6 - ::1\",\"selected\":0},\"RT_GW\":{\"value\":\"RT_GW - 10.0.2.2\",\"selected\":1}},\"descr\":\"Lab net\",\"enabled\":\"1\"}}"
+}

@@ -293,7 +293,10 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     state.system = ferrowall_model::fields::SystemFiles::at(
         &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/system"),
     )
-    .with_trust_dir(dir.path().join("trust"));
+    .with_trust_dir(dir.path().join("trust"))
+    // `/tmp`: Autoconf's files, and what the routes leave for their apply.
+    .with_tmp_dir(dir.path().join("tmp"));
+    std::fs::create_dir_all(dir.path().join("tmp")).unwrap();
     state.sessions = SessionStore::new(dir.path().join("sessions"));
     state.locale_dir =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/locale");

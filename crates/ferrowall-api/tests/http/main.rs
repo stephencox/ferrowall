@@ -23,6 +23,7 @@ mod interfaces_devices;
 mod interfaces_lagg;
 mod interfaces_overview;
 mod interfaces_settings;
+mod interfaces_vip;
 mod interfaces_vlan;
 mod lab;
 mod language;

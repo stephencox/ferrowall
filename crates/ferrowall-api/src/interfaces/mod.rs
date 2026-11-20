@@ -10,6 +10,7 @@ mod loopback_settings;
 mod neighbor_settings;
 mod overview;
 mod settings;
+mod vip_settings;
 mod vlan_settings;
 mod vxlan_settings;
 
@@ -34,6 +35,7 @@ pub fn routes(api: &mut Endpoints) {
     overview::routes(api);
     settings::routes(api);
     neighbor_settings::routes(api);
+    vip_settings::routes(api);
 }
 
 fn param(call: &Call, at: usize) -> Option<String> {

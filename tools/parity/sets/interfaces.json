@@ -353,5 +353,60 @@
   "POST",
   "/api/hostdiscovery/service/status",
   {}
+ ],
+ [
+  "POST",
+  "/api/interfaces/vip_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/vip_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "descr": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/vip_settings/search_item/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "mode": [
+    "carp"
+   ]
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/vip_settings/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vip_settings/get_item/e249f237-189a-4ab7-b407-296ce6ee180d"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vip_settings/get_item/49c2be10-ac45-401e-a4e9-012a469fa947"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vip_settings/get_unused_vhid"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vip_settings/reconfigure"
  ]
 ]

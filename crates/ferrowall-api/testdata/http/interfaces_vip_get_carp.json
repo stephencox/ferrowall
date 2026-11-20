@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"vip\":{\"interface\":{\"lan\":{\"value\":\"LAN\",\"selected\":1},\"lo0\":{\"value\":\"Loopback\",\"selected\":0}},\"mode\":{\"ipalias\":{\"value\":\"IP Alias\",\"selected\":0},\"carp\":{\"value\":\"CARP\",\"selected\":1},\"proxyarp\":{\"value\":\"Proxy ARP\",\"selected\":0}},\"gateway\":\"\",\"noexpand\":\"0\",\"nobind\":\"0\",\"password\":\"labcarp\",\"vhid\":\"1\",\"advbase\":\"1\",\"advskew\":\"0\",\"peer\":\"\",\"peer6\":\"\",\"nosync\":\"0\",\"address\":\"10.0.2.241\\/24\",\"vhid_txt\":\"1 (freq. 1\\/0)\",\"descr\":\"Lab CARP\",\"network\":\"10.0.2.241\\/24\"}}"
+}

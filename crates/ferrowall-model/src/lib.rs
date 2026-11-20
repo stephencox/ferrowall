@@ -19,7 +19,7 @@ mod definition;
 pub mod fields;
 pub mod gettext;
 pub mod initial_setup;
-mod interfaces;
+pub mod interfaces;
 mod model;
 mod model_rules;
 pub mod network_interface;

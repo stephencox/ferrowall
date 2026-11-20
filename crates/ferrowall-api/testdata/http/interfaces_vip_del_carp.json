@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"Cannot delete CARP Virtual IP, IP Alias with VHID Group 1 still exists.\",\"errorTitle\":\"Error\"}"
+}

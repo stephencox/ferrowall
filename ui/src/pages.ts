@@ -79,6 +79,9 @@ const hostdiscoverySettings = page(() =>
     (view) => view.HostdiscoverySettings,
   ),
 );
+const interfaceVip = page(() =>
+  import("./views/interface/vip").then((view) => view.InterfaceVip),
+);
 const routesIndex = page(() =>
   import("./views/routes/index").then((view) => view.RoutesIndex),
 );
@@ -186,6 +189,7 @@ export const pages: Pages = new Map([
   ["/ui/interfaces/assignment", interfaceAssignment],
   ["/ui/interfaces/overview", interfaceOverview],
   ["/ui/interfaces/settings", interfaceSettings],
+  ["/ui/interfaces/vip", interfaceVip],
   ["/ui/interfaces/neighbor", interfaceNeighbor],
   ["/ui/hostdiscovery/settings", hostdiscoverySettings],
   ["/ui/interfaces/vlan", interfaceVlan],

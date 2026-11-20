@@ -3450,5 +3450,156 @@
   "method": "GET",
   "path": "/api/hostdiscovery/settings/get",
   "client": "root"
+ },
+ {
+  "name": "interfaces_vip_search",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vip_search_mode",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"mode\": [\"carp\"]}"
+ },
+ {
+  "name": "interfaces_vip_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/vip_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vip_get_alias",
+  "method": "GET",
+  "path": "/api/interfaces/vip_settings/get_item/e249f237-189a-4ab7-b407-296ce6ee180d",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vip_get_carp",
+  "method": "GET",
+  "path": "/api/interfaces/vip_settings/get_item/49c2be10-ac45-401e-a4e9-012a469fa947",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vip_unused_vhid",
+  "method": "GET",
+  "path": "/api/interfaces/vip_settings/get_unused_vhid",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vip_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/add_item",
+  "client": "root",
+  "body": "{\"vip\": {\"mode\": \"carp\", \"interface\": \"lan\", \"network\": \"10.0.2.0/24\", \"gateway\": \"\", \"peer\": \"\", \"peer6\": \"\", \"noexpand\": \"0\", \"nobind\": \"0\", \"password\": \"\", \"vhid\": \"1\", \"advbase\": \"1\", \"advskew\": \"0\", \"nosync\": \"0\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vip_add_bits",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/add_item",
+  "client": "root",
+  "body": "{\"vip\": {\"mode\": \"ipalias\", \"interface\": \"lan\", \"network\": \"10.0.2.250\", \"gateway\": \"\", \"peer\": \"\", \"peer6\": \"\", \"noexpand\": \"0\", \"nobind\": \"0\", \"password\": \"\", \"vhid\": \"\", \"advbase\": \"1\", \"advskew\": \"0\", \"nosync\": \"0\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vip_add_alias",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/add_item",
+  "client": "root",
+  "body": "{\"vip\": {\"mode\": \"ipalias\", \"interface\": \"lan\", \"network\": \"10.0.2.242/32\", \"gateway\": \"\", \"peer\": \"\", \"peer6\": \"\", \"noexpand\": \"0\", \"nobind\": \"0\", \"password\": \"\", \"vhid\": \"1\", \"advbase\": \"1\", \"advskew\": \"0\", \"nosync\": \"0\", \"descr\": \"Alias on VHID 1\"}}"
+ },
+ {
+  "name": "interfaces_vip_add_carp",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/add_item",
+  "client": "root",
+  "body": "{\"vip\": {\"mode\": \"carp\", \"interface\": \"lan\", \"network\": \"10.0.2.243/24\", \"gateway\": \"\", \"peer\": \"\", \"peer6\": \"\", \"noexpand\": \"0\", \"nobind\": \"0\", \"password\": \"labcarp\", \"vhid\": \"2\", \"advbase\": \"1\", \"advskew\": \"0\", \"nosync\": \"0\", \"descr\": \"Second CARP\"}}"
+ },
+ {
+  "name": "interfaces_vip_add_dup",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/add_item",
+  "client": "root",
+  "body": "{\"vip\": {\"mode\": \"ipalias\", \"interface\": \"lan\", \"network\": \"10.0.2.240/32\", \"gateway\": \"\", \"peer\": \"\", \"peer6\": \"\", \"noexpand\": \"0\", \"nobind\": \"0\", \"password\": \"\", \"vhid\": \"\", \"advbase\": \"1\", \"advskew\": \"0\", \"nosync\": \"0\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vip_unused_vhid_after",
+  "method": "GET",
+  "path": "/api/interfaces/vip_settings/get_unused_vhid",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vip_set_moved",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/set_item/{uuid1}",
+  "client": "root",
+  "body": "{\"vip\": {\"mode\": \"carp\", \"interface\": \"lan\", \"network\": \"10.0.2.244/24\", \"gateway\": \"\", \"peer\": \"\", \"peer6\": \"\", \"noexpand\": \"0\", \"nobind\": \"0\", \"password\": \"labcarp\", \"vhid\": \"2\", \"advbase\": \"1\", \"advskew\": \"0\", \"nosync\": \"0\", \"descr\": \"Second CARP, moved\"}}"
+ },
+ {
+  "name": "interfaces_vip_set_descr",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"vip\": {\"mode\": \"ipalias\", \"interface\": \"lan\", \"network\": \"10.0.2.242/32\", \"gateway\": \"\", \"peer\": \"\", \"peer6\": \"\", \"noexpand\": \"0\", \"nobind\": \"0\", \"password\": \"\", \"vhid\": \"1\", \"advbase\": \"1\", \"advskew\": \"0\", \"nosync\": \"0\", \"descr\": \"Alias on VHID 1, renamed\"}}"
+ },
+ {
+  "name": "interfaces_vip_get",
+  "method": "GET",
+  "path": "/api/interfaces/vip_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vip_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"descr\": \"asc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "interfaces_vip_del_carp",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/del_item/49c2be10-ac45-401e-a4e9-012a469fa947",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vip_nat_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $r = $c->object()->nat->outbound->addChild(\"rule\"); $r->addChild(\"interface\", \"lan\"); $r->addChild(\"target\", \"10.0.2.240\"); $r->addChild(\"descr\", \"Out through the alias\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_vip_del_used",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/del_item/e249f237-189a-4ab7-b407-296ce6ee180d",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vip_set_used",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/set_item/e249f237-189a-4ab7-b407-296ce6ee180d",
+  "client": "root",
+  "body": "{\"vip\": {\"mode\": \"ipalias\", \"interface\": \"lan\", \"network\": \"10.0.2.245/32\", \"gateway\": \"\", \"peer\": \"\", \"peer6\": \"\", \"noexpand\": \"0\", \"nobind\": \"0\", \"password\": \"\", \"vhid\": \"\", \"advbase\": \"1\", \"advskew\": \"0\", \"nosync\": \"0\", \"descr\": \"Lab alias\"}}"
+ },
+ {
+  "name": "interfaces_vip_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/vip_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vip_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vip_del",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/del_item/{uuid0},{uuid1}",
+  "client": "root",
+  "body": "{}"
  }
 ]

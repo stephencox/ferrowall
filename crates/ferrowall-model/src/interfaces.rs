@@ -480,3 +480,78 @@ fn check_mode(item: &Field, ctx: &Context, carp: &[(String, &Field)], messages: 
         _ => {}
     }
 }
+
+/// `Vip::whereUsed($address)`: each NAT rule (outbound or port forward) holding the address,
+/// described by its description. Every element whose text is the address is a use, its path
+/// read from the top-level section down, and the description the first `description`,
+/// `descr` or `name` from its parent up to the section's children.
+pub fn where_used(
+    document: &crate::Document,
+    catalog: &crate::gettext::Catalog,
+    address: &str,
+) -> Vec<String> {
+    // The PHP matches these as patterns, `.` matching any character.
+    const RELEVANT: [(&str, &str); 2] = [
+        (
+            "^nat.outbound.rule.",
+            "Address %s referenced by outbound nat rule \"%s\"",
+        ),
+        ("^nat.rule.", "Address %s referenced by port forward \"%s\""),
+    ];
+    let mut usages = Vec::new();
+    let mut chain = Vec::new();
+    uses(
+        &document.root,
+        &mut chain,
+        address,
+        &mut |chain, element| {
+            let mut path: Vec<&str> = chain
+                .iter()
+                .skip(1)
+                .map(|e: &&crate::Element| e.name.as_str())
+                .collect();
+            path.push(&element.name);
+            let joined = format!("{}\n", path.join("."));
+            // From the parent up to the section's children (two levels below the document).
+            let description = chain
+                .iter()
+                .skip(2)
+                .rev()
+                .find_map(|node| {
+                    ["description", "descr", "name"]
+                        .iter()
+                        .map(|tag| text(node, tag))
+                        .find(|found| !php::empty(found))
+                })
+                .unwrap_or_default();
+            for (pattern, message) in RELEVANT {
+                let matches = regex::Regex::new(pattern).is_ok_and(|found| found.is_match(&joined));
+                if matches {
+                    usages.push(php::sprintf(
+                        catalog.gettext(message),
+                        &[address, &description],
+                    ));
+                }
+            }
+        },
+    );
+    usages
+}
+
+/// Calls `found` for each element under `element` whose own text is `address`, with its
+/// ancestors from the root.
+fn uses<'a>(
+    element: &'a crate::Element,
+    chain: &mut Vec<&'a crate::Element>,
+    address: &str,
+    found: &mut dyn FnMut(&[&'a crate::Element], &'a crate::Element),
+) {
+    chain.push(element);
+    for child in element.elements() {
+        if child.text() == address {
+            found(chain, child);
+        }
+        uses(child, chain, address, found);
+    }
+    chain.pop();
+}

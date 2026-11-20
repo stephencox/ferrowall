@@ -640,7 +640,7 @@ impl ModelController {
         self.search_filtered(state, call, path, fields, default_sort, None)
     }
 
-    fn search_filtered(
+    pub fn search_filtered(
         &self,
         state: &AppState,
         call: &Call,

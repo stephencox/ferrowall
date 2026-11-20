@@ -96,6 +96,8 @@ interface Props {
   rowCounts?: number[];
   /** Told the search phrase each time it is searched for. */
   onPhrase?: (phrase: string) => void;
+  /** The phrase searched for at first (`initialSearchPhrase`). */
+  initialPhrase?: string;
   /** Answers the searches here instead of `endpoints.search`, as a grid with `ajax: false`
    * pages, sorts and searches the rows it was given. */
   source?: (request: SearchRequest) => Promise<SearchResult>;
@@ -131,6 +133,7 @@ export function ModelGrid({
   requestHandler,
   rowCounts,
   onPhrase,
+  initialPhrase = "",
   jump,
   source,
   rowCommands,
@@ -143,8 +146,8 @@ export function ModelGrid({
     rowCounts?.[0] ?? ROW_COUNTS[0] ?? 50,
   );
   const [sort, setSort] = useState<{ column: string; dir: "asc" | "desc" }>();
-  const [typed, setTyped] = useState("");
-  const [phrase, setPhrase] = useState("");
+  const [typed, setTyped] = useState(initialPhrase);
+  const [phrase, setPhrase] = useState(initialPhrase);
   const [reloads, setReloads] = useState(0);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [editing, setEditing] = useState<Editing | undefined>(

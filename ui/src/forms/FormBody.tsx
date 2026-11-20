@@ -8,6 +8,7 @@ import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
+import { Fragment, type ReactNode } from "react";
 import { useTranslations } from "../i18n";
 import { Field } from "./Field";
 import { Markup } from "./markup";
@@ -66,6 +67,14 @@ export function revealed(
   return next;
 }
 
+/** A page's own markup for one field, in place of the standard input. */
+export type FieldRenderer = (props: {
+  field: FieldDefinition;
+  value: FieldValue;
+  model: ModelData;
+  onChange: (id: string, value: FieldValue) => void;
+}) => ReactNode;
+
 interface Props {
   form: FormDefinition;
   model: ModelData;
@@ -74,6 +83,7 @@ interface Props {
   onView: (view: View) => void;
   onChange: (id: string, value: FieldValue) => void;
   shown?: Shown;
+  renderers?: Record<string, FieldRenderer>;
 }
 
 export function FormBody({
@@ -84,6 +94,7 @@ export function FormBody({
   onView,
   onChange,
   shown: rule,
+  renderers,
 }: Props) {
   const t = useTranslations();
   const fields = fieldsOf(form);
@@ -109,18 +120,32 @@ export function FormBody({
               <Markup html={section.label} />
             </Typography>
           )}
-          {shown.map((field) => (
-            <Field
-              key={field.id}
-              field={field}
-              value={model.values[field.id] ?? ""}
-              options={model.options[field.id]}
-              placeholder={model.placeholders[field.id]}
-              error={errors[field.id]}
-              showHelp={view.help}
-              onChange={(value) => onChange(field.id, value)}
-            />
-          ))}
+          {shown.map((field) => {
+            const own = renderers?.[field.id];
+            if (own)
+              return (
+                <Fragment key={field.id}>
+                  {own({
+                    field,
+                    value: model.values[field.id] ?? "",
+                    model,
+                    onChange,
+                  })}
+                </Fragment>
+              );
+            return (
+              <Field
+                key={field.id}
+                field={field}
+                value={model.values[field.id] ?? ""}
+                options={model.options[field.id]}
+                placeholder={model.placeholders[field.id]}
+                error={errors[field.id]}
+                showHelp={view.help}
+                onChange={(value) => onChange(field.id, value)}
+              />
+            );
+          })}
         </Stack>
       );
     });

@@ -200,5 +200,32 @@
   ["GET", "/api/core/firmware/install/os-acme-client"],
   ["GET", "/api/core/firmware/lock/opnsense"],
   ["GET", "/api/core/firmware/syncPlugins"],
-  ["POST", "/api/core/firmware/lock/!!", {}]
+  ["POST", "/api/core/firmware/lock/!!", {}],
+  ["GET", "/api/auth/user/get"],
+  [
+    "POST",
+    "/api/auth/user/search/",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/auth/user/search_api_key/",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  ["GET", "/api/auth/user/new_otp_seed"],
+  ["GET", "/api/auth/user/download"],
+  ["GET", "/api/auth/user/add_api_key/root"],
+  ["GET", "/api/auth/user/del/x"],
+  ["POST", "/api/auth/user/add_api_key/nobody", {}],
+  ["POST", "/api/auth/user/del_api_key/bm9zdWNo", {}]
 ]

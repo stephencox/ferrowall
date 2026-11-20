@@ -15,6 +15,7 @@ import { describe } from "../forms/describe";
 import {
   FormBody,
   revealed,
+  type FieldRenderer,
   type Messages,
   type Shown,
   type View,
@@ -32,6 +33,7 @@ interface Props {
   onClose: () => void;
   onSaved: () => void;
   shown?: Shown;
+  renderers?: Record<string, FieldRenderer>;
 }
 
 export function EditDialog({
@@ -42,6 +44,7 @@ export function EditDialog({
   onClose,
   onSaved,
   shown,
+  renderers,
 }: Props) {
   const t = useTranslations();
   const titleId = useId();
@@ -101,6 +104,7 @@ export function EditDialog({
             view={view}
             onView={setView}
             shown={shown}
+            renderers={renderers}
             onChange={(id, value) =>
               setModel({ ...model, values: { ...model.values, [id]: value } })
             }

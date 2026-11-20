@@ -26,7 +26,7 @@ import TextField from "@mui/material/TextField";
 import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
-import type { Shown } from "../forms/FormBody";
+import type { FieldRenderer, Shown } from "../forms/FormBody";
 import type { FormDefinition, FormGrid, GridColumn } from "../forms/types";
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
@@ -67,6 +67,8 @@ interface Props {
   open?: string;
   /** The page's rule for which of the dialog's fields show. */
   shown?: Shown;
+  /** The page's own markup for some of the dialog's fields, by field id. */
+  renderers?: Record<string, FieldRenderer>;
   /** The page's own column formatters (UIBootgrid's `options.formatters`), by name. */
   formatters?: Record<string, (row: Row) => ReactNode>;
   /** A page's own commands for a row (UIBootgrid's `commands`), before the usual ones. */
@@ -107,6 +109,7 @@ export function ModelGrid({
   apply,
   open,
   shown,
+  renderers,
   formatters,
   commands,
   actions,
@@ -275,10 +278,13 @@ export function ModelGrid({
         (command === "copy" && endpoints.add) ||
         (command === "delete" && endpoints.del),
     );
+  // A grid has its commands column with a dialog, or when the page gives it commands.
+  const commanded = Boolean(dialog || commands || rowCommands);
   const edit = editing && dialog && (
     <EditDialog
       title={title ?? ""}
       shown={shown}
+      renderers={renderers}
       form={dialog}
       get={
         editing.kind === "add"
@@ -352,14 +358,16 @@ export function ModelGrid({
                   {header(column)}
                 </TableCell>
               ))}
-              {dialog && <TableCell>{t("Commands")}</TableCell>}
+              {commanded && <TableCell>{t("Commands")}</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
             {result && rows.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={columns.length + (dialog ? 1 : 0) + (select ? 1 : 0)}
+                  colSpan={
+                    columns.length + (commanded ? 1 : 0) + (select ? 1 : 0)
+                  }
                 >
                   {t("No results found")}
                 </TableCell>
@@ -388,7 +396,7 @@ export function ModelGrid({
                       {cell(row, column)}
                     </TableCell>
                   ))}
-                  {dialog && (
+                  {commanded && (
                     <TableCell sx={{ whiteSpace: "nowrap" }}>
                       {rowCommands?.(row)}
                       {offered(row).includes("edit") && (

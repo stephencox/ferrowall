@@ -89,6 +89,8 @@ export const API_LIVE = {
   "/api/diagnostics/system/system_mbuf": { shape: true },
   // Each route's use counter moves.
   "/api/diagnostics/interface/get_routes/": { shape: true },
+  // A new random seed on every call.
+  "/api/auth/user/new_otp_seed": { shape: true },
   // A new key pair on every call.
   "/api/wireguard/server/key_pair": { shape: true },
 };

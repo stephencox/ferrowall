@@ -14,6 +14,8 @@ export interface ModelData {
   options: Record<string, Option[]>;
   /** The API's `%field` descriptions, which setFormData() shows as placeholders. */
   placeholders: Record<string, string>;
+  /** The answer itself, for what a page reads beside the form's fields. */
+  data?: unknown;
 }
 
 /** Types without an input, which getFormData() doesn't read. */
@@ -91,7 +93,7 @@ function selectData(node: unknown): { options: Option[]; selected: string[] } {
 }
 
 export function fromModel(data: unknown, form: FormDefinition): ModelData {
-  const model: ModelData = { values: {}, options: {}, placeholders: {} };
+  const model: ModelData = { values: {}, options: {}, placeholders: {}, data };
   for (const field of fieldsOf(form)) {
     if (["header", "subheader", "ignore", "buttons"].includes(field.type))
       continue;

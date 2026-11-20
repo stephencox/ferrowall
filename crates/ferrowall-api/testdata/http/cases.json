@@ -3359,7 +3359,7 @@
   "method": "POST",
   "path": "/api/interfaces/neighbor_settings/search_item",
   "client": "root",
-  "body": "{}"
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"etheraddr\": \"asc\"}, \"searchPhrase\": \"\"}"
  },
  {
   "name": "interfaces_neighbor_reconfigure_get",

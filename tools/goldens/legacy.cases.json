@@ -1580,5 +1580,27 @@
     ""
    ]
   ]
+ },
+ {
+  "name": "assignment_delete_with_rules",
+  "api": "/api/interfaces/assignment/reconfigure",
+  "ui": "/ui/interfaces/assignment",
+  "replace": [
+   [
+    "    </lan>",
+    "    </lan>\n    <opt2>\n      <if>vtnet1</if>\n      <descr>LABOPT</descr>\n    </opt2>"
+   ],
+   [
+    "    <scrub/>",
+    "    <scrub/>\n    <rule>\n      <type>pass</type>\n      <interface>opt2</interface>\n      <descr>Only opt2</descr>\n    </rule>\n    <rule>\n      <type>pass</type>\n      <interface>lan,opt2</interface>\n      <descr>LAN and opt2</descr>\n    </rule>"
+   ]
+  ],
+  "before": [
+   {
+    "api": "/api/interfaces/assignment/del_item/opt2",
+    "body": {}
+   }
+  ],
+  "body": {}
  }
 ]

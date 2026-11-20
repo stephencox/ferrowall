@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"lan\",\"descr\":\"\",\"%descr\":\"LAN\",\"identifier\":\"lan\",\"icon\":\"fa fa-plug text-success\",\"optgroup\":\"hardware\",\"if\":\"vtnet0\",\"%if\":\"vtnet0 (52:54:00:12:34:56)\",\"lock\":\"0\"},{\"uuid\":\"opt1\",\"descr\":\"LABOPT\",\"identifier\":\"opt1\",\"icon\":\"fa fa-plug text-success\",\"optgroup\":\"hardware\",\"if\":\"vtnet1\",\"%if\":\"vtnet1 (52:54:00:12:34:57)\",\"lock\":\"0\"}],\"rowCount\":2,\"total\":2,\"current\":1}"
+}

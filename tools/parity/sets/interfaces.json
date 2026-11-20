@@ -230,5 +230,47 @@
  [
   "GET",
   "/api/interfaces/vxlan_settings/reconfigure"
+ ],
+ [
+  "POST",
+  "/api/interfaces/assignment/search_item/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/assignment/search_item/",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "descr": "desc"
+   },
+   "searchPhrase": "lan"
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/assignment/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/assignment/get_item/lan"
+ ],
+ [
+  "GET",
+  "/api/interfaces/assignment/get_item/nope"
+ ],
+ [
+  "GET",
+  "/api/interfaces/assignment/reconfigure"
+ ],
+ [
+  "GET",
+  "/api/interfaces/assignment/del_item/lan"
  ]
 ]

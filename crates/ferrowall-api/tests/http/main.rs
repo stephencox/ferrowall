@@ -17,6 +17,7 @@ mod gateways;
 mod hasync;
 mod initial_setup;
 mod interfaces;
+mod interfaces_assignment;
 mod interfaces_devices;
 mod interfaces_lagg;
 mod interfaces_vlan;

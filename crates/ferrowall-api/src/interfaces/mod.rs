@@ -1,6 +1,7 @@
 //! `controllers/OPNsense/Interfaces/Api`: the devices (VLAN, LAGG, bridge, GIF, GRE,
 //! loopback, VXLAN), assignments, the overview, settings, neighbors and virtual IPs.
 
+mod assignment;
 mod bridge_settings;
 mod gif_settings;
 mod gre_settings;
@@ -19,6 +20,7 @@ use crate::base::api_mutable_model_controller_base::{Edit, Failure};
 use crate::mvc::router::{Call, Endpoints};
 
 pub fn routes(api: &mut Endpoints) {
+    assignment::routes(api);
     vlan_settings::routes(api);
     lagg_settings::routes(api);
     bridge_settings::routes(api);

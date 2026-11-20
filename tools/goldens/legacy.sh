@@ -9,7 +9,9 @@
 # config is put back after every case. A case's "upload" posts the form as multipart with a
 # file: the case's config with the upload's replacements, encrypted on the guest by
 # Local::encrypt() when it names a password ("encrypt"). A case with "api" posts its JSON
-# "body" to that API path instead and records the answer with the changes.
+# "body" to that API path instead and records the answer with the changes; its "before"
+# calls (each an "api" path and a "body") are posted first, their effect part of the case's
+# starting point.
 #
 #   sh tools/goldens/legacy.sh                  # every case
 #   sh tools/goldens/legacy.sh general_         # only the cases whose name starts so
@@ -223,12 +225,15 @@ for case in json.load(open(cases_file)):
             # changed are recorded.
             _, _, ui = curl([f"{base}{case.get('ui', '/ui/core/license')}"], jar)
             token = re.search(r'X-CSRFToken", "([^"]*)"', ui).group(1)
+            for call in case.get("before", []):
+                curl(["-X", "POST", "-H", "Content-Type: application/json", "-H", f"X-CSRFToken: {token}",
+                      "--data-binary", json.dumps(call.get("body", {})), f"{base}{call['api']}"], jar)
             status, _, answer = curl(["-X", "POST", "-H", "Content-Type: application/json", "-H", f"X-CSRFToken: {token}",
                                       "--data-binary", json.dumps(case.get("body", {})), f"{base}{case['api']}"], jar)
             time.sleep(case.get("settle", 0))
             after = guest("cat /conf/config.xml")
             record = {"api": case["api"], "user": case.get("user", "root"), "replace": case.get("replace", []),
-                      "body": case.get("body", {}), "status": status, "answer": json.loads(answer),
+                      "before": case.get("before", []), "body": case.get("body", {}), "status": status, "answer": json.loads(answer),
                       "changes": changes(config, after)}
             text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
             if re.search(r"PRIVATE KEY|\$6\$|\$2y\$", text):

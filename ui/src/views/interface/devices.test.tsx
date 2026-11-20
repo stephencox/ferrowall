@@ -7,6 +7,7 @@ import {
   stubFetch,
   type Sent,
 } from "../../test/recorded";
+import { InterfaceAssignment } from "./assignment";
 import { InterfaceBridge } from "./bridge";
 import { InterfaceGif } from "./gif";
 import { InterfaceGre } from "./gre";
@@ -16,7 +17,12 @@ import { InterfaceVlan } from "./vlan";
 import { InterfaceVxlan } from "./vxlan";
 
 /** The stock answers of `<prefix>_<case>` for each endpoint of `api`, and form `form`. */
-function serve(api: string, form: string, prefix: string) {
+function serve(
+  api: string,
+  form: string,
+  prefix: string,
+  search = "search_after",
+) {
   const FORM = `/ferrowall/forms/OPNsense/Interfaces/${form}`;
   return stubFetch(({ url, method }) => {
     const ok = (name: string) =>
@@ -32,7 +38,7 @@ function serve(api: string, form: string, prefix: string) {
         { status: 200 },
       );
     if (url.replace(/\/$/, "") === `${api}search_item` && method === "POST")
-      return ok("search_after");
+      return ok(search);
     if (url === `${api}get_item/`) return ok("get_new");
     if (url === `${api}add_item/` && method === "POST") return ok("add");
     if (url === `${api}reconfigure` && method === "POST")
@@ -123,4 +129,37 @@ test("each device page lists, edits and applies", async () => {
     );
     unmount();
   }
+});
+
+test("the assignments page adds, relinks and applies", async () => {
+  const API = "/api/interfaces/assignment/";
+  const sent = serve(
+    API,
+    "dialogAssignment",
+    "interfaces_assignment",
+    "search_applied",
+  );
+  render(<InterfaceAssignment />);
+  // The relinked interface, its device drawn by the grid's description.
+  const opt1 = (await screen.findByText("LABOPT relinked")).closest("tr");
+  if (!opt1) throw new Error("no row");
+  expect(within(opt1).getByText("vtnet2 (52:54:00:12:34:58)")).toBeVisible();
+  // The status column: the device's plug, green for a device that's there.
+  expect(opt1.querySelector('[data-testid="PowerIcon"]')).not.toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  const dialog = await screen.findByRole("dialog");
+  await userEvent.selectOptions(
+    await within(dialog).findByLabelText("Device"),
+    "vtnet1",
+  );
+  await userEvent.type(within(dialog).getByLabelText("Description"), "LABOPT");
+  await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(posted(sent, `${API}add_item/`)).toHaveLength(1));
+  expect(posted(sent, `${API}add_item/`)[0]).toMatchObject({
+    interface: { if: "vtnet1", descr: "LABOPT" },
+  });
+  await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+  await waitFor(() =>
+    expect(posted(sent, `${API}reconfigure`)).toHaveLength(1),
+  );
 });

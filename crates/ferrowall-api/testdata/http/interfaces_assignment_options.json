@@ -1,0 +1,4 @@
+{
+ "configd": "interface list assign-opts",
+ "body": "{\"vtnet0\":{\"value\":\"vtnet0 (52:54:00:12:34:56)\",\"optgroup\":\"hardware\",\"data\":{\"icon\":\"fa fa-plug text-success\"}},\"vtnet1\":{\"value\":\"vtnet1 (52:54:00:12:34:57)\",\"optgroup\":\"hardware\",\"data\":{\"icon\":\"fa fa-plug text-success\"}},\"vtnet2\":{\"value\":\"vtnet2 (52:54:00:12:34:58)\",\"optgroup\":\"hardware\",\"data\":{\"icon\":\"fa fa-plug text-success\"}}}\n\n\n"
+}

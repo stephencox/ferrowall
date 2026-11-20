@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"interface\":{\"descr\":\"GONE\",\"identifier\":\"opt9\",\"icon\":\"fa fa-plug text-muted\",\"optgroup\":\"\",\"if\":{\"vtnet0\":{\"value\":\"vtnet0 (52:54:00:12:34:56)\",\"optgroup\":\"hardware\",\"data\":{\"icon\":\"fa fa-plug text-success\"},\"selected\":0},\"vtnet1\":{\"value\":\"vtnet1 (52:54:00:12:34:57)\",\"optgroup\":\"hardware\",\"data\":{\"icon\":\"fa fa-plug text-success\"},\"selected\":0},\"vtnet2\":{\"value\":\"vtnet2 (52:54:00:12:34:58)\",\"optgroup\":\"hardware\",\"data\":{\"icon\":\"fa fa-plug text-success\"},\"selected\":0}},\"lock\":\"0\"}}"
+}

@@ -2990,5 +2990,169 @@
   "path": "/api/interfaces/vxlan_settings/del_item/{uuid1}",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_options",
+  "configd": "interface list assign-opts"
+ },
+ {
+  "name": "interfaces_assignment_search",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/assignment/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_assignment_get_lan",
+  "method": "GET",
+  "path": "/api/interfaces/assignment/get_item/lan",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_assignment_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/add_item",
+  "client": "root",
+  "body": "{\"interface\": {\"descr\": \"\", \"lock\": \"0\", \"if\": \"\"}}"
+ },
+ {
+  "name": "interfaces_assignment_add_taken",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/add_item",
+  "client": "root",
+  "body": "{\"interface\": {\"descr\": \"Twice\", \"lock\": \"0\", \"if\": \"vtnet0\"}}"
+ },
+ {
+  "name": "interfaces_assignment_add",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/add_item",
+  "client": "root",
+  "body": "{\"interface\": {\"descr\": \"LABOPT\", \"lock\": \"0\", \"if\": \"vtnet1\"}}"
+ },
+ {
+  "name": "interfaces_assignment_add_second",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/add_item",
+  "client": "root",
+  "body": "{\"interface\": {\"descr\": \"LABTWO\", \"lock\": \"0\", \"if\": \"vtnet2\"}}"
+ },
+ {
+  "name": "interfaces_assignment_search_added",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_del",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/del_item/opt2",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_search_pending",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_set_relink",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/set_item/opt1",
+  "client": "root",
+  "body": "{\"interface\": {\"descr\": \"LABOPT relinked\", \"lock\": \"0\", \"if\": \"vtnet2\"}}"
+ },
+ {
+  "name": "interfaces_assignment_get_relinked",
+  "method": "GET",
+  "path": "/api/interfaces/assignment/get_item/opt1",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_assignment_search_relinked",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/assignment/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_assignment_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_search_applied",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_del_bridged",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/del_item/lan",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_set_lock",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/set_item/opt1",
+  "client": "root",
+  "body": "{\"interface\": {\"descr\": \"LABOPT relinked\", \"lock\": \"1\", \"if\": \"vtnet2\"}}"
+ },
+ {
+  "name": "interfaces_assignment_del_locked",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/del_item/opt1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_missing_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt9\"); $n->addChild(\"if\", \"vtnet9\"); $n->addChild(\"descr\", \"GONE\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_assignment_search_missing",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_get_missing",
+  "method": "GET",
+  "path": "/api/interfaces/assignment/get_item/opt9",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_assignment_set_other",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/set_item/lan",
+  "client": "root",
+  "body": "{\"interface\": {\"descr\": \"LAN\", \"lock\": \"0\", \"if\": \"vtnet0\"}}"
+ },
+ {
+  "name": "interfaces_assignment_search_missing_after",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/search_item",
+  "client": "root",
+  "body": "{}"
  }
 ]

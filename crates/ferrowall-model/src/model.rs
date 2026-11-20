@@ -180,6 +180,10 @@ impl Model {
         if definition.class == r"OPNsense\Core\InitialSetup" {
             crate::initial_setup::init(&mut root, ctx)?;
         }
+        // NetworkInterface's own `__construct()`.
+        if definition.class == crate::network_interface::CLASS {
+            crate::network_interface::init(&mut root, ctx)?;
+        }
         // ModelRelationField lists its own model from that model's content.
         let content = root.get_node_content(ctx);
         let own_relations = root.relate_to_own_model(&content);
@@ -355,6 +359,11 @@ impl Model {
                 syslog::log(Facility::Local2, Severity::Error, "config", line);
             }
             return Err(Error::Validation(text));
+        }
+        // NetworkInterface writes the legacy section itself.
+        if self.class == crate::network_interface::CLASS {
+            crate::network_interface::serialize_to_config(&self.root, document, ctx)?;
+            return Ok(true);
         }
         if self.is_volatile() {
             return Ok(false);

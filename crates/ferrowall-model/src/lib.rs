@@ -21,6 +21,7 @@ pub mod initial_setup;
 mod interfaces;
 mod model;
 mod model_rules;
+pub mod network_interface;
 mod php;
 pub mod routing;
 pub mod syslog;

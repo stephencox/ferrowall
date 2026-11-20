@@ -1,0 +1,168 @@
+{
+ "api": "/api/interfaces/assignment/reconfigure",
+ "user": "root",
+ "replace": [
+  [
+   "    </lan>",
+   "    </lan>\n    <opt2>\n      <if>vtnet1</if>\n      <descr>LABOPT</descr>\n    </opt2>"
+  ],
+  [
+   "    <scrub/>",
+   "    <scrub/>\n    <rule>\n      <type>pass</type>\n      <interface>opt2</interface>\n      <descr>Only opt2</descr>\n    </rule>\n    <rule>\n      <type>pass</type>\n      <interface>lan,opt2</interface>\n      <descr>LAN and opt2</descr>\n    </rule>"
+  ]
+ ],
+ "before": [
+  {
+   "api": "/api/interfaces/assignment/del_item/opt2",
+   "body": {}
+  }
+ ],
+ "body": {},
+ "status": 200,
+ "answer": {
+  "status": "ok"
+ },
+ "changes": {
+  "filter": {
+   "rule": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "pass",
+        "children": []
+       }
+      ],
+      [
+       "interface",
+       {
+        "attrs": {},
+        "text": "lan",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "LAN and opt2",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "interfaces": {
+   "lan": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "enable",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "vtnet0",
+        "children": []
+       }
+      ],
+      [
+       "ipaddr",
+       {
+        "attrs": {},
+        "text": "10.0.2.15",
+        "children": []
+       }
+      ],
+      [
+       "subnet",
+       {
+        "attrs": {},
+        "text": "24",
+        "children": []
+       }
+      ],
+      [
+       "ipaddrv6",
+       {
+        "attrs": {},
+        "text": "idassoc6",
+        "children": []
+       }
+      ],
+      [
+       "subnetv6",
+       {
+        "attrs": {},
+        "text": "64",
+        "children": []
+       }
+      ],
+      [
+       "media",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mediaopt",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "track6-interface",
+       {
+        "attrs": {},
+        "text": "wan",
+        "children": []
+       }
+      ],
+      [
+       "track6-prefix-id",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "lock",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ],
+   "opt2": []
+  }
+ }
+}

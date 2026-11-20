@@ -60,6 +60,11 @@ const interfaceLoopback = page(() =>
 const interfaceVxlan = page(() =>
   import("./views/interface/vxlan").then((view) => view.InterfaceVxlan),
 );
+const interfaceAssignment = page(() =>
+  import("./views/interface/assignment").then(
+    (view) => view.InterfaceAssignment,
+  ),
+);
 const routesIndex = page(() =>
   import("./views/routes/index").then((view) => view.RoutesIndex),
 );
@@ -163,6 +168,7 @@ export const pages: Pages = new Map([
   ["/ui/routing/configuration", routingConfiguration],
   ["/ui/routing/gateway_groups", routingGroups],
   ["/ui/routes", routesIndex],
+  ["/ui/interfaces/assignment", interfaceAssignment],
   ["/ui/interfaces/vlan", interfaceVlan],
   ["/ui/interfaces/lagg", interfaceLagg],
   ["/ui/interfaces/bridge", interfaceBridge],

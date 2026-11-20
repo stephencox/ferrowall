@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"The interface is part of a bridge. Please remove it from the bridge to continue\",\"errorTitle\":\"[lan] in use\"}"
+}

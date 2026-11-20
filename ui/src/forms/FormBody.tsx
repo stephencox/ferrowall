@@ -74,6 +74,8 @@ export type FieldRenderer = (props: {
   field: FieldDefinition;
   value: FieldValue;
   model: ModelData;
+  /** The field's validation messages, as the form shows them under a field. */
+  error?: string | string[];
   onChange: (id: string, value: FieldValue) => void;
 }) => ReactNode;
 
@@ -132,6 +134,7 @@ export function FormBody({
                     field,
                     value: model.values[field.id] ?? "",
                     model,
+                    error: errors[field.id],
                     onChange,
                   })}
                 </Fragment>

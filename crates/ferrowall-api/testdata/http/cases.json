@@ -3270,5 +3270,185 @@
   "path": "/api/interfaces/overview/interfaces_info",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "interfaces_settings_duids",
+  "configd": "interface settings gen_duid '127.0.0.1'"
+ },
+ {
+  "name": "interfaces_settings_get",
+  "method": "GET",
+  "path": "/api/interfaces/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_settings_set_bad",
+  "method": "POST",
+  "path": "/api/interfaces/settings/set",
+  "client": "root",
+  "body": "{\"settings\": {\"dhcp6_duid\": \"00:01:zz\", \"dhcp6_ratimeout\": \"nope\"}}"
+ },
+ {
+  "name": "interfaces_settings_set",
+  "method": "POST",
+  "path": "/api/interfaces/settings/set",
+  "client": "root",
+  "body": "{\"settings\": {\"disablechecksumoffloading\": \"1\", \"dhcp6_duid\": \"00:01:00:01:2e:a1:b2:c3:52:54:00:12:34:56\", \"dhcp6_ratimeout\": \"10\"}}"
+ },
+ {
+  "name": "interfaces_settings_get_after",
+  "method": "GET",
+  "path": "/api/interfaces/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_settings_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_settings_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_neighbor_search",
+  "method": "POST",
+  "path": "/api/interfaces/neighbor_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_neighbor_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/neighbor_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_neighbor_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/neighbor_settings/add_item",
+  "client": "root",
+  "body": "{\"neighbor\": {\"etheraddr\": \"nope\", \"ipaddress\": \"10.0.2.300\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_neighbor_add",
+  "method": "POST",
+  "path": "/api/interfaces/neighbor_settings/add_item",
+  "client": "root",
+  "body": "{\"neighbor\": {\"etheraddr\": \"02:00:00:00:00:20\", \"ipaddress\": \"10.0.2.60\", \"descr\": \"Lab ARP two\"}}"
+ },
+ {
+  "name": "interfaces_neighbor_set",
+  "method": "POST",
+  "path": "/api/interfaces/neighbor_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"neighbor\": {\"etheraddr\": \"02:00:00:00:00:21\", \"ipaddress\": \"10.0.2.61\", \"descr\": \"Lab ARP two, moved\"}}"
+ },
+ {
+  "name": "interfaces_neighbor_get",
+  "method": "GET",
+  "path": "/api/interfaces/neighbor_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_neighbor_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/neighbor_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_neighbor_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/neighbor_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_neighbor_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/neighbor_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_neighbor_del",
+  "method": "POST",
+  "path": "/api/interfaces/neighbor_settings/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "hostdiscovery_get",
+  "method": "GET",
+  "path": "/api/hostdiscovery/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "hostdiscovery_set_bad",
+  "method": "POST",
+  "path": "/api/hostdiscovery/settings/set",
+  "client": "root",
+  "body": "{\"hostdiscovery\": {\"general\": {\"enabled\": \"2\"}}}"
+ },
+ {
+  "name": "hostdiscovery_status_answer",
+  "configd": "'hostwatch' status"
+ },
+ {
+  "name": "hostdiscovery_status",
+  "method": "POST",
+  "path": "/api/hostdiscovery/service/status",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "hostdiscovery_set",
+  "method": "POST",
+  "path": "/api/hostdiscovery/settings/set",
+  "client": "root",
+  "body": "{\"hostdiscovery\": {\"general\": {\"enabled\": \"1\"}}}"
+ },
+ {
+  "name": "hostdiscovery_reconfigure",
+  "method": "POST",
+  "path": "/api/hostdiscovery/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "hostdiscovery_wait",
+  "guest": "sleep 15"
+ },
+ {
+  "name": "hostdiscovery_status_running_answer",
+  "configd": "'hostwatch' status"
+ },
+ {
+  "name": "hostdiscovery_status_running",
+  "method": "POST",
+  "path": "/api/hostdiscovery/service/status",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "hostdiscovery_dump",
+  "configd": "hostwatch dump_full"
+ },
+ {
+  "name": "hostdiscovery_search",
+  "method": "POST",
+  "path": "/api/hostdiscovery/service/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"last_seen\": \"desc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "hostdiscovery_get_after",
+  "method": "GET",
+  "path": "/api/hostdiscovery/settings/get",
+  "client": "root"
  }
 ]

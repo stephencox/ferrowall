@@ -53,3 +53,19 @@ describe("fromModel and toModel", () => {
     expect(model.values["hasync.pfsyncpeerip"]).toBe("a &amp; <b>");
   });
 });
+
+/** setFormData(): a list of options without keys is keyed by position (the Interfaces
+ * settings' VLAN filter answers so), and its selection is kept. */
+test("an option list without keys is keyed by its positions", () => {
+  const form = recordedForm(
+    "OPNsense/Interfaces/dialogSettings",
+  ) as FormDefinition;
+  const answer = JSON.parse(
+    recording("interfaces_settings_get").body,
+  ) as unknown;
+  const model = fromModel(answer, form);
+  expect(model.values["settings.disablevlanhwfilter"]).toEqual(["2"]);
+  expect(
+    model.options["settings.disablevlanhwfilter"]?.map((o) => o.value),
+  ).toEqual(["0", "1", "2"]);
+});

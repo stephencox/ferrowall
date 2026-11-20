@@ -16,6 +16,7 @@ import { describe } from "./describe";
 import {
   FormBody,
   revealed,
+  type FieldRenderer,
   type Messages,
   type Shown,
   type View,
@@ -39,6 +40,8 @@ interface Props {
   apply?: string;
   /** The page's rule for which fields and sections show. */
   shown?: Shown;
+  /** The page's own markup for some of the fields, by field id. */
+  renderers?: Record<string, FieldRenderer>;
 }
 
 /** The form's body and its save, for a page whose own Apply saves it first. */
@@ -54,6 +57,7 @@ export function useModelForm(
   get: string,
   set: string,
   shown?: Shown,
+  renderers?: Record<string, FieldRenderer>,
 ): ModelFormState {
   const [model, setModel] = useState<ModelData>();
   const [errors, setErrors] = useState<Messages>({});
@@ -111,6 +115,7 @@ export function useModelForm(
         view={view}
         onView={setView}
         shown={shown}
+        renderers={renderers}
         onChange={(id, value) =>
           setModel((current) =>
             current
@@ -125,9 +130,9 @@ export function useModelForm(
   return { body, save, busy };
 }
 
-export function ModelForm({ form, get, set, apply, shown }: Props) {
+export function ModelForm({ form, get, set, apply, shown, renderers }: Props) {
   const t = useTranslations();
-  const { body, save, busy } = useModelForm(form, get, set, shown);
+  const { body, save, busy } = useModelForm(form, get, set, shown, renderers);
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
   const run = async () => {

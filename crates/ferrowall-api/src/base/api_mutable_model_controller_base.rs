@@ -561,17 +561,19 @@ impl ModelController {
 
     /// `getAction()`: the model's nodes under its name, for a GET.
     pub async fn get(self, call: Call) -> Reply {
-        Self::run(call, move |state, call| {
-            if call.method != Method::GET {
-                return Ok(json!([]));
-            }
-            let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, &call.catalog, |ctx| {
-                let model = self.load(state, ctx)?;
-                Ok(json!({ self.name: model.get_nodes(ctx) }))
-            })
+        Self::run(call, move |state, call| self.get_action(state, call)).await
+    }
+
+    /// `getAction()`'s answer, for a controller that adds to it.
+    pub fn get_action(&self, state: &AppState, call: &Call) -> Outcome {
+        if call.method != Method::GET {
+            return Ok(json!([]));
+        }
+        let doc = Config::open(&state.config_path)?.document;
+        with_context(state, &doc, &call.catalog, |ctx| {
+            let model = self.load(state, ctx)?;
+            Ok(json!({ self.name: model.get_nodes(ctx) }))
         })
-        .await
     }
 
     /// `setAction()`: the posted values set, validated (changed fields only) and saved.

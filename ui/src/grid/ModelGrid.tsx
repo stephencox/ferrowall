@@ -40,6 +40,7 @@ import {
   type SearchRequest,
   type SearchResult,
 } from "./search";
+import { isoDateTime } from "./datetime";
 
 /** The stock grid's page sizes; "All" is -1. */
 const ROW_COUNTS = [50, 100, 200, 500, 1000];
@@ -306,6 +307,8 @@ export function ModelGrid({
     }
     const own = column.formatter && formatters?.[column.formatter];
     if (own) return own(row, column);
+    if (column.formatter === "isodatetime")
+      return isoDateTime(shownValue(row, id));
     return decodeEntities(shownValue(row, id));
   };
   const offered = (row: Row): Command[] =>

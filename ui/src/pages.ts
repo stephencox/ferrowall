@@ -68,6 +68,17 @@ const interfaceAssignment = page(() =>
 const interfaceOverview = page(() =>
   import("./views/interface/overview").then((view) => view.InterfaceOverview),
 );
+const interfaceSettings = page(() =>
+  import("./views/interface/settings").then((view) => view.InterfaceSettings),
+);
+const interfaceNeighbor = page(() =>
+  import("./views/interface/neighbor").then((view) => view.InterfaceNeighbor),
+);
+const hostdiscoverySettings = page(() =>
+  import("./views/hostdiscovery/settings").then(
+    (view) => view.HostdiscoverySettings,
+  ),
+);
 const routesIndex = page(() =>
   import("./views/routes/index").then((view) => view.RoutesIndex),
 );
@@ -132,6 +143,7 @@ const SYSTEM_LOGS = [
   "boot",
   "configd",
   "gateways",
+  "hostwatch",
   "lighttpd",
   "pkg",
   "routing",
@@ -173,6 +185,9 @@ export const pages: Pages = new Map([
   ["/ui/routes", routesIndex],
   ["/ui/interfaces/assignment", interfaceAssignment],
   ["/ui/interfaces/overview", interfaceOverview],
+  ["/ui/interfaces/settings", interfaceSettings],
+  ["/ui/interfaces/neighbor", interfaceNeighbor],
+  ["/ui/hostdiscovery/settings", hostdiscoverySettings],
   ["/ui/interfaces/vlan", interfaceVlan],
   ["/ui/interfaces/lagg", interfaceLagg],
   ["/ui/interfaces/bridge", interfaceBridge],

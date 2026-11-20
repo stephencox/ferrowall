@@ -7,7 +7,9 @@ mod gif_settings;
 mod gre_settings;
 mod lagg_settings;
 mod loopback_settings;
+mod neighbor_settings;
 mod overview;
+mod settings;
 mod vlan_settings;
 mod vxlan_settings;
 
@@ -30,6 +32,8 @@ pub fn routes(api: &mut Endpoints) {
     loopback_settings::routes(api);
     vxlan_settings::routes(api);
     overview::routes(api);
+    settings::routes(api);
+    neighbor_settings::routes(api);
 }
 
 fn param(call: &Call, at: usize) -> Option<String> {
@@ -38,7 +42,7 @@ fn param(call: &Call, at: usize) -> Option<String> {
 
 /// Each configured interface's device with its description, or its key in capitals, as the
 /// controllers build `$ifnames` (a later interface on the same device wins).
-fn device_names(document: &Document) -> Vec<(String, String)> {
+pub(crate) fn device_names(document: &Document) -> Vec<(String, String)> {
     let mut names: Vec<(String, String)> = Vec::new();
     let interfaces = document.root.child("interfaces");
     for node in interfaces

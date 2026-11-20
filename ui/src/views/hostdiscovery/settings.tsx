@@ -1,0 +1,157 @@
+// views/OPNsense/Hostdiscovery/settings.volt: Neighbors: Automatic Discovery. The Settings
+// tab's `general` form, and the Discovered Hosts tab's grid (`hostdiscovery/service/search`,
+// newest first unless sorted; built when first shown, searched again each time). Apply saves
+// the form, then `hostdiscovery/service/reconfigure`, and signals the service widget; it is
+// hidden on the hosts tab. The URL's `#settings` or `#hosts` picks the tab.
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import LinearProgress from "@mui/material/LinearProgress";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import { useState } from "react";
+import { call } from "../../api";
+import { describe } from "../../forms/describe";
+import { useModelForm } from "../../forms/ModelForm";
+import type { FormDefinition, FormGrid } from "../../forms/types";
+import { useForm } from "../../forms/useForm";
+import { ModelGrid } from "../../grid/ModelGrid";
+import { useTranslations } from "../../i18n";
+import { ServiceControl } from "../../service/ServiceControl";
+
+const TABS = ["settings", "hosts"];
+
+function hostsGrid(t: (text: string) => string): FormGrid {
+  const column = (id: string, label: string, extra = {}) => ({
+    "column-id": id,
+    label,
+    type: "string",
+    visible: "true",
+    sortable: "true",
+    identifier: "false",
+    ...extra,
+  });
+  return {
+    edit_dialog_id: "",
+    table_id: "grid-hosts",
+    fields: [
+      column("interface_name", t("Interface")),
+      column("ip_address", t("IP Address")),
+      column("ether_address", t("MAC Address")),
+      column("organization_name", t("Organization")),
+      column("first_seen", t("First Seen"), { visible: "false" }),
+      column("last_seen", t("Last Seen"), { formatter: "isodatetime" }),
+    ],
+  };
+}
+
+function Settings({
+  form,
+  hidden,
+  onApplied,
+}: {
+  form: FormDefinition;
+  hidden: { form: boolean; bar: boolean };
+  onApplied: () => void;
+}) {
+  const t = useTranslations();
+  const general = useModelForm(
+    form,
+    "/api/hostdiscovery/settings/get",
+    "/api/hostdiscovery/settings/set",
+  );
+  const [applying, setApplying] = useState(false);
+  const [failure, setFailure] = useState<string>();
+  const apply = async () => {
+    setApplying(true);
+    setFailure(undefined);
+    try {
+      if (!(await general.save())) return;
+      await call<unknown>("POST", "/api/hostdiscovery/service/reconfigure", {});
+    } catch (error: unknown) {
+      setFailure(describe(error));
+    } finally {
+      setApplying(false);
+      onApplied();
+    }
+  };
+  return (
+    <>
+      <Paper variant="outlined" sx={{ p: 2 }} hidden={hidden.form}>
+        <Stack spacing={3}>{general.body}</Stack>
+      </Paper>
+      {!hidden.bar && (
+        <Stack spacing={1}>
+          {failure && <Alert severity="error">{failure}</Alert>}
+          <Box>
+            <Button
+              variant="contained"
+              disabled={applying || general.busy}
+              onClick={() => void apply()}
+              endIcon={applying ? <CircularProgress size={16} /> : undefined}
+            >
+              {t("Apply")}
+            </Button>
+          </Box>
+        </Stack>
+      )}
+    </>
+  );
+}
+
+export function HostdiscoverySettings({ tab }: { tab: string }) {
+  const t = useTranslations();
+  const named = TABS.indexOf(tab);
+  const [shown, setShown] = useState(named === -1 ? 0 : named);
+  const [applied, setApplied] = useState(0);
+  const [searched, setSearched] = useState(shown === 1 ? 1 : 0);
+  const form = useForm("OPNsense", "Hostdiscovery", "general");
+  const show = (next: number) => {
+    setShown(next);
+    window.history.pushState(null, "", `#${TABS[next] ?? ""}`);
+    if (next === 1) setSearched((count) => count + 1);
+  };
+  return (
+    <Stack spacing={2}>
+      <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
+        <ServiceControl service="hostdiscovery" refresh={applied} />
+      </Stack>
+      <Tabs value={shown} onChange={(_, next: number) => show(next)}>
+        <Tab label={t("Settings")} />
+        <Tab label={t("Discovered Hosts")} />
+      </Tabs>
+      {form instanceof Error && <Alert severity="error">{form.message}</Alert>}
+      {!form ? (
+        <LinearProgress />
+      ) : (
+        !(form instanceof Error) && (
+          <Settings
+            form={form}
+            hidden={{ form: shown !== 0, bar: shown === 1 }}
+            onApplied={() => setApplied((count) => count + 1)}
+          />
+        )
+      )}
+      {searched > 0 && (
+        <Box hidden={shown !== 1}>
+          <ModelGrid
+            grid={hostsGrid(t)}
+            reload={searched}
+            // "sort on last_seen by default"
+            requestHandler={(request) => ({
+              ...request,
+              sort:
+                Object.keys(request.sort).length === 0
+                  ? { last_seen: "desc" }
+                  : request.sort,
+            })}
+            endpoints={{ search: "/api/hostdiscovery/service/search", get: "" }}
+          />
+        </Box>
+      )}
+    </Stack>
+  );
+}

@@ -73,8 +73,16 @@ interface RawOption {
 
 /** A select's options and its selection, from either of the API's two shapes. */
 function selectData(node: unknown): { options: Option[]; selected: string[] } {
+  // A list whose first item has a `key` is sorted key/value pairs; any other list is keyed
+  // by position, as setFormData() reads it.
+  const keyed =
+    Array.isArray(node) &&
+    (node[0] as RawOption | undefined)?.key !== undefined;
   const entries: [string, RawOption][] = Array.isArray(node)
-    ? (node as RawOption[]).map((item) => [String(item.key ?? ""), item])
+    ? (node as RawOption[]).map((item, at) => [
+        keyed ? String(item.key ?? "") : String(at),
+        item,
+      ])
     : typeof node === "object" && node !== null
       ? Object.entries(node as Record<string, RawOption>)
       : [];

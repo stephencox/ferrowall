@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"settings.dhcp6_duid\":\"A valid DUID must be specified.\",\"settings.dhcp6_ratimeout\":[\"Invalid integer value.\"]}}"
+}

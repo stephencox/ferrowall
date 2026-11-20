@@ -77,6 +77,16 @@ try {
     $p12 = step('pkcs12', ['certificate' => $signed['crt'], 'private_key' => $csr['prv'],
         'friendly_name' => 'lab host', 'passphrase' => 'lab-only', 'caref' => $refid]);
     check(!empty($p12['payload']) && base64_decode($p12['payload'], true) !== false, 'pkcs12');
+    $crl = step('crl', ['crlmethod' => 'internal', 'ca_crt' => $ca['crt'], 'ca_prv' => $ca['prv'],
+        'revoked' => [['crt' => $signed['crt'], 'reason' => '1']], 'serial' => '1', 'lifetime' => '30']);
+    check(!empty($crl['text']), 'crl');
+    $dumped = step('dump', ['crl' => base64_decode($crl['text'])])['stdout'] ?? '';
+    $serial = strtoupper(ltrim(openssl_x509_parse($signed['crt'])['serialNumberHex'], '0'));
+    check(strpos(strtoupper($dumped), $serial) !== false && strpos($dumped, 'Key Compromise') !== false, 'crl (revoked serial)');
+    $bad = step('crl', ['crlmethod' => 'existing', 'text' => 'not a crl']);
+    check(isset($bad['validations']['crl.text']), 'crl (existing)');
+    $index = step('ocsp', ['certs' => [['refid' => 'r1', 'crt' => $signed['crt']]], 'revoked' => ['r1' => '1700000000']]);
+    check(strpos($index['payload'] ?? '', "R\t") === 0, 'ocsp');
 } finally {
     $config = Config::getInstance();
     $config->forceReload();

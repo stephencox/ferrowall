@@ -13,7 +13,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { useTranslations } from "../i18n";
 import { describe } from "./describe";
-import { FormBody, revealed, type Messages, type View } from "./FormBody";
+import {
+  FormBody,
+  revealed,
+  type Messages,
+  type Shown,
+  type View,
+} from "./FormBody";
 import { fromModel, toModel, type ModelData } from "./model";
 import type { FormDefinition } from "./types";
 
@@ -31,6 +37,8 @@ interface Props {
   get: string;
   set: string;
   apply?: string;
+  /** The page's rule for which fields and sections show. */
+  shown?: Shown;
 }
 
 /** The form's body and its save, for a page whose own Apply saves it first. */
@@ -45,6 +53,7 @@ export function useModelForm(
   form: FormDefinition,
   get: string,
   set: string,
+  shown?: Shown,
 ): ModelFormState {
   const [model, setModel] = useState<ModelData>();
   const [errors, setErrors] = useState<Messages>({});
@@ -101,8 +110,13 @@ export function useModelForm(
         errors={errors}
         view={view}
         onView={setView}
+        shown={shown}
         onChange={(id, value) =>
-          setModel({ ...model, values: { ...model.values, [id]: value } })
+          setModel((current) =>
+            current
+              ? { ...current, values: { ...current.values, [id]: value } }
+              : current,
+          )
         }
       />
       {failure && <Alert severity="error">{failure}</Alert>}
@@ -111,9 +125,9 @@ export function useModelForm(
   return { body, save, busy };
 }
 
-export function ModelForm({ form, get, set, apply }: Props) {
+export function ModelForm({ form, get, set, apply, shown }: Props) {
   const t = useTranslations();
-  const { body, save, busy } = useModelForm(form, get, set);
+  const { body, save, busy } = useModelForm(form, get, set, shown);
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
   const run = async () => {

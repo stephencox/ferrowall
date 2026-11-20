@@ -1475,5 +1475,173 @@
   "path": "/api/trust/cert/search",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trust_crl_add_ca",
+  "method": "POST",
+  "path": "/api/trust/ca/add",
+  "client": "root",
+  "body": "{\"ca\": {\"refid\": \"6b3000000aaa1\", \"action\": \"internal\", \"descr\": \"CRL Lab CA\", \"key_type\": \"2048\", \"digest\": \"sha256\", \"lifetime\": \"3650\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"CRL Lab CA\", \"ocsp_uri\": \"\", \"caref\": \"\", \"crt_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_crl_add_cert_a",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b3000000bbb1\", \"action\": \"internal\", \"descr\": \"revoked.lab.internal\", \"caref\": \"6b3000000aaa1\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"\", \"city\": \"\", \"organization\": \"\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"revoked.lab.internal\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_crl_add_cert_b",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b3000000bbb2\", \"action\": \"internal\", \"descr\": \"kept.lab.internal\", \"caref\": \"6b3000000aaa1\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"\", \"city\": \"\", \"organization\": \"\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"kept.lab.internal\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_crl_search",
+  "method": "POST",
+  "path": "/api/trust/crl/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trust_crl_get_none",
+  "method": "GET",
+  "path": "/api/trust/crl/get/6b3000000aaa1",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_get_unknown",
+  "method": "GET",
+  "path": "/api/trust/crl/get/6b3000000fff9",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_set_internal",
+  "method": "POST",
+  "path": "/api/trust/crl/set/6b3000000aaa1",
+  "client": "root",
+  "body": "{\"crl\": {\"crlmethod\": \"internal\", \"descr\": \"Lab CRL\", \"lifetime\": \"30\", \"serial\": \"\", \"revoked_reason_1\": \"6b3000000bbb1\"}}"
+ },
+ {
+  "name": "trust_crl_get_after",
+  "method": "GET",
+  "path": "/api/trust/crl/get/6b3000000aaa1",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_search_after",
+  "method": "POST",
+  "path": "/api/trust/crl/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trust_crl_raw_dump",
+  "method": "GET",
+  "path": "/api/trust/crl/raw_dump/6b3000000aaa1",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_ocsp",
+  "method": "GET",
+  "path": "/api/trust/crl/get_ocsp_info_data/6b3000000aaa1",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_set_both",
+  "method": "POST",
+  "path": "/api/trust/crl/set/6b3000000aaa1",
+  "client": "root",
+  "body": "{\"crl\": {\"crlmethod\": \"internal\", \"descr\": \"Lab CRL\", \"lifetime\": \"30\", \"serial\": \"\", \"revoked_reason_4\": \"6b3000000bbb1\", \"revoked_reason_0\": \"6b3000000bbb2\"}}"
+ },
+ {
+  "name": "trust_crl_get_both",
+  "method": "GET",
+  "path": "/api/trust/crl/get/6b3000000aaa1",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_set_bad",
+  "method": "POST",
+  "path": "/api/trust/crl/set/6b3000000aaa1",
+  "client": "root",
+  "body": "{\"crl\": {\"crlmethod\": \"nope\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "trust_crl_set_bad_import",
+  "method": "POST",
+  "path": "/api/trust/crl/set/6b3000000aaa1",
+  "client": "root",
+  "body": "{\"crl\": {\"crlmethod\": \"existing\", \"descr\": \"Imported\", \"text\": \"not a crl\"}}"
+ },
+ {
+  "name": "trust_crl_del",
+  "method": "POST",
+  "path": "/api/trust/crl/del/6b3000000aaa1",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_del_again",
+  "method": "POST",
+  "path": "/api/trust/crl/del/6b3000000aaa1",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_del_cert_b",
+  "method": "POST",
+  "path": "/api/trust/cert/del/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_del_cert_a",
+  "method": "POST",
+  "path": "/api/trust/cert/del/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "trust_crl_del_ca",
+  "method": "POST",
+  "path": "/api/trust/ca/del/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "trust_settings_get",
+  "method": "GET",
+  "path": "/api/trust/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "trust_settings_set",
+  "method": "POST",
+  "path": "/api/trust/settings/set",
+  "client": "root",
+  "body": "{\"trust\": {\"store_intermediate_certs\": \"1\", \"install_crls\": \"1\", \"fetch_crls\": \"1\", \"enable_legacy_sect\": \"0\", \"enable_config_constraints\": \"1\", \"MinProtocol\": \"TLSv1.2\"}}"
+ },
+ {
+  "name": "trust_settings_get_after",
+  "method": "GET",
+  "path": "/api/trust/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "trust_settings_set_bad",
+  "method": "POST",
+  "path": "/api/trust/settings/set",
+  "client": "root",
+  "body": "{\"trust\": {\"MinProtocol\": \"SSLv1\"}}"
+ },
+ {
+  "name": "trust_settings_reconfigure",
+  "method": "POST",
+  "path": "/api/trust/settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "trust_settings_set_back",
+  "method": "POST",
+  "path": "/api/trust/settings/set",
+  "client": "root",
+  "body": "{\"trust\": {\"store_intermediate_certs\": \"0\", \"install_crls\": \"0\", \"fetch_crls\": \"0\", \"enable_legacy_sect\": \"1\", \"enable_config_constraints\": \"0\", \"MinProtocol\": \"\"}}"
  }
 ]

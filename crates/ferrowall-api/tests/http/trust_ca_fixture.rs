@@ -212,3 +212,43 @@ pub fn install_cert(lab: &Lab) -> Arc<Mutex<Vec<(String, Value)>>> {
     });
     asked
 }
+
+/// A stand-in certificate for the revocation sequence (its PEMs are never in an answer).
+pub const FAKE_CERT: &str = "-----BEGIN CERTIFICATE-----\nFAKECERT\n-----END CERTIFICATE-----\n";
+
+/// The helper for the revocation sequence (`trust_crl_`): `create` answers a stand-in, `crl`
+/// the list PHP signed for that many revoked certificates (or the import's refusal), `ocsp`
+/// and `dump` PHP's answers.
+pub fn install_crl(lab: &Lab) -> Arc<Mutex<Vec<(String, Value)>>> {
+    let signed = |name: &str| {
+        recorded_body(name)["crl"]["text"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+    let (one, two) = (signed("trust_crl_get_after"), signed("trust_crl_get_both"));
+    let ocsp = recorded_body("trust_crl_ocsp");
+    let dump = recorded_body("trust_crl_raw_dump");
+    let asked: Arc<Mutex<Vec<(String, Value)>>> = Arc::default();
+    let seen = Arc::clone(&asked);
+    lab.configd.handle(move |action| {
+        let (step, path) = trust_call(action)?;
+        let input: Value = serde_json::from_str(&std::fs::read_to_string(&path).ok()?).ok()?;
+        seen.lock().unwrap().push((step.clone(), input.clone()));
+        let answer = match step.as_str() {
+            "create" => json!({"crt": FAKE_CERT, "prv": FAKE_KEY, "serial": "1"}),
+            "parse" => json!({"x509": input["x509"].as_array().map(|items| items.iter().map(|_| json!(false)).collect::<Vec<_>>()).unwrap_or_default(), "csr": [], "key": [], "pair": []}),
+            "crl" if input["crlmethod"] == "existing" => json!({"validations": {"crl.text": "Invalid CRL provided."}}),
+            "crl" => {
+                use base64::Engine;
+                let text = if input["revoked"].as_array().map_or(0, Vec::len) > 1 { &two } else { &one };
+                json!({"text": base64::engine::general_purpose::STANDARD.encode(text)})
+            }
+            "ocsp" => ocsp.clone(),
+            "dump" => dump.clone(),
+            _ => return Some("Execute error".into()),
+        };
+        Some(answer.to_string())
+    });
+    asked
+}

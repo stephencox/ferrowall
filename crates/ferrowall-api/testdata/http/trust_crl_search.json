@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"descr\":\"CRL Lab CA\",\"refid\":\"6b3000000aaa1\"}]}"
+}

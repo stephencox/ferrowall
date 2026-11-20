@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"payload\":\"R\\t271222104251Z\\t261120104251Z\\t01\\tunknown\\t\\/C=NL\\/CN=revoked.lab.internal\\nV\\t271222104251Z\\t\\t02\\tunknown\\t\\/C=NL\\/CN=kept.lab.internal\\n\"}"
+}

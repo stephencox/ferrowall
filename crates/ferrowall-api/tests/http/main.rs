@@ -33,4 +33,6 @@ mod system_general;
 mod trust_ca;
 mod trust_ca_fixture;
 mod trust_cert;
+mod trust_crl;
+mod trust_settings;
 mod tunables;

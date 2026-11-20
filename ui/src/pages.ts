@@ -19,6 +19,12 @@ const trustCa = page(() =>
 const trustCert = page(() =>
   import("./views/trust/cert").then((view) => view.TrustCert),
 );
+const trustCrl = page(() =>
+  import("./views/trust/crl").then((view) => view.TrustCrl),
+);
+const trustSettings = page(() =>
+  import("./views/trust/settings").then((view) => view.TrustSettings),
+);
 const authGroup = page(() =>
   import("./views/auth/group").then((view) => view.AuthGroup),
 );
@@ -108,6 +114,8 @@ export const pages: Pages = new Map([
   ["/ui/auth/user", authUser],
   ["/ui/trust/ca", trustCa],
   ["/ui/trust/cert", trustCert],
+  ["/ui/trust/crl", trustCrl],
+  ["/ui/trust/settings", trustSettings],
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
   ["/ui/core/firmware", firmware],

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"crl\":{\"caref\":\"6b3000000aaa1\",\"descr\":\"\",\"serial\":\"0\",\"lifetime\":\"9999\",\"crlmethod\":{\"internal\":{\"value\":\"Internal\",\"selected\":\"1\"},\"existing\":{\"value\":\"Import existing\",\"selected\":\"0\"}},\"revoked_reason_0\":{\"6b3000000bbb1\":{\"value\":\"revoked.lab.internal\",\"selected\":\"0\"},\"6b3000000bbb2\":{\"value\":\"kept.lab.internal\",\"selected\":\"0\"}},\"revoked_reason_1\":{\"6b3000000bbb1\":{\"value\":\"revoked.lab.internal\",\"selected\":\"0\"},\"6b3000000bbb2\":{\"value\":\"kept.lab.internal\",\"selected\":\"0\"}},\"revoked_reason_2\":{\"6b3000000bbb1\":{\"value\":\"revoked.lab.internal\",\"selected\":\"0\"},\"6b3000000bbb2\":{\"value\":\"kept.lab.internal\",\"selected\":\"0\"}},\"revoked_reason_3\":{\"6b3000000bbb1\":{\"value\":\"revoked.lab.internal\",\"selected\":\"0\"},\"6b3000000bbb2\":{\"value\":\"kept.lab.internal\",\"selected\":\"0\"}},\"revoked_reason_4\":{\"6b3000000bbb1\":{\"value\":\"revoked.lab.internal\",\"selected\":\"0\"},\"6b3000000bbb2\":{\"value\":\"kept.lab.internal\",\"selected\":\"0\"}},\"revoked_reason_5\":{\"6b3000000bbb1\":{\"value\":\"revoked.lab.internal\",\"selected\":\"0\"},\"6b3000000bbb2\":{\"value\":\"kept.lab.internal\",\"selected\":\"0\"}},\"revoked_reason_6\":{\"6b3000000bbb1\":{\"value\":\"revoked.lab.internal\",\"selected\":\"0\"},\"6b3000000bbb2\":{\"value\":\"kept.lab.internal\",\"selected\":\"0\"}}}}"
+}

@@ -19,13 +19,14 @@ export function chosen(value: FieldValue | undefined): string {
   return typeof first === "string" ? first : "";
 }
 
-/** `$(".action")`: a row or section with the `action` class shows for its methods only. */
-export function byAction(methodField: string): Shown {
+/** `$(".action")`: a row or section with the `action` class (or `name`) shows for its
+ * methods only. */
+export function byAction(methodField: string, name = "action"): Shown {
   return (field, values) => {
     const classes =
       typeof field.style === "string" ? field.style.split(" ") : [];
-    if (!classes.includes("action")) return true;
-    return classes.includes(`action_${chosen(values[methodField])}`);
+    if (!classes.includes(name)) return true;
+    return classes.includes(`${name}_${chosen(values[methodField])}`);
   };
 }
 

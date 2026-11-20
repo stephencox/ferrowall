@@ -24,8 +24,10 @@ import {
 export type Messages = Record<string, string | string[]>;
 
 /** A page's own rule for which fields show, given the values (a page's change handlers). */
+/** A page's rule for what shows: each field, and each section by its header (whose
+ * `style` the page's script toggles, as ca.volt's `.action` headers). */
 export type Shown = (
-  field: FieldDefinition,
+  field: FieldDefinition | Section,
   values: Record<string, FieldValue>,
 ) => boolean;
 
@@ -103,6 +105,7 @@ export function FormBody({
     list.map((section, index) => {
       // base_form.volt marks only an advanced section's title row; its fields show by
       // their own `advanced`.
+      if (rule && section.type && !rule(section, model.values)) return null;
       const titled = view.advanced || !isSet(section.advanced);
       const shown = section.children.filter(
         (field) =>

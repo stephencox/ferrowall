@@ -1,0 +1,4 @@
+{"x509":[{"parsed":{"valid_from":1794727865,"valid_to":1829028665,"name":"\/CN=OPNsense.internal\/C=NL\/ST=Zuid-Holland\/L=Middelharnis\/O=OPNsense self-signed web certificate","serialNumber":"0x0A41E220C85E55786B854E09C2BF9721E0C94E95","city":"Middelharnis","issuer":{"city":"Middelharnis","state":"Zuid-Holland","organization":"OPNsense self-signed web certificate","country":"NL","commonname":"OPNsense.internal"},"state":"Zuid-Holland","organization":"OPNsense self-signed web certificate","country":"NL","commonname":"OPNsense.internal","altnames_dns":"OPNsense.internal","rfc3280_purpose":"id-kp-serverAuth","cert_type":"server_cert","key_type":4096,"digest":"sha256"},"subject":{"CN":"OPNsense.internal","C":"NL","ST":"Zuid-Holland","L":"Middelharnis","O":"OPNsense self-signed web certificate"},"issuer":{"CN":"OPNsense.internal","C":"NL","ST":"Zuid-Holland","L":"Middelharnis","O":"OPNsense self-signed web certificate"}}],"csr":[]}
+
+
+

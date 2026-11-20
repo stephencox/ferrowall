@@ -23,6 +23,14 @@ pub struct RecordedConfigd;
 
 impl Backend for RecordedConfigd {
     fn configd_run(&self, action: &str) -> Result<String, Error> {
+        // The Trust helper's input path differs on every call: its step names the recording.
+        let action = match action.strip_prefix("ferrowall trust '") {
+            Some(rest) => format!(
+                "ferrowall trust {}",
+                rest.split('\'').next().unwrap_or_default()
+            ),
+            None => action.to_string(),
+        };
         let file = testdata("configd").join(format!("{}.json", action.replace(' ', "_")));
         std::fs::read_to_string(&file)
             .map_err(|_| Error::Model(format!("configd: unknown action {action}")))

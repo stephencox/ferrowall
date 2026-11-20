@@ -1,0 +1,180 @@
+{
+ "-----BEGIN CERTIFICATE-----\nMIIDhDCCAmygAwIBAgIUZ8Q56FCHlneb4tuk9IZBD4jmfBcwDQYJKoZIhvcNAQEL\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYwMTE5MDkzNzE0WjBsMQswCQYD\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\nbGwgdGVzdDEtMCsGA1UEAwwkZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgSW50ZXJt\nZWRpYXRlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxAfFQmXpGPs+\nZuE5rO9ST/4JLF6P9j9DEgGDw6YCQxDeHc+prlTkryYS6E6gPLFoI7uBdSdCY7Sg\nHqwN8dqc93xKhI+xaoQgT17lYeTrxQEzJdYJysUgM1wGGKdAjFSyxPYRcRGnRCdH\nEckdYD1MVR2DnuOgELB1rNhFwxdI6+wHpSKn9CogNW0pmSYptZcBxCMhUwK9x+sb\naJ0VhFf5xOyfIFnC7GRwy9mRSFhanU+2n3Xi6TDDTSPZQ1E3dD0Ip2HFnDdNU8H3\n4nQSXAlZqnIagDLLmrGQ716Jad1sRZtfBjo79M7476NVOlrB2VcmdfZyBa2yMUw0\nYdFH2y/yGwIDAQABoyYwJDASBgNVHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQE\nAwIBBjANBgkqhkiG9w0BAQsFAAOCAQEAV5w7OAtw23sTWyKAvT5KeK/OMVkTCyQ6\n+zi7dXz1MSez7BbUte556QrR4i6u/rKys+3aYoG0Te2qggxHQNEQGLD62B/UPWGC\nlNIx2oe1kibQMbUY9wxOd4cdmyP3fM2nhSOQ3vWYBv18Una96kGvCbQEd6bT4Z/m\n+tZit8FMVNRyj19cUNqcfVcoUNhJZj6YioHZsN9vXJ547FRmJcWVu4ljhmDMr6qT\n+azJ1cveSj2YyHgLL6tIeRBt5C6/QBIgQD9umioFrMCF7CUtt61Bd+1I982XYNVH\n4JxbT5c8kSQEfc+uEB8BwSjxuA/K3BTKhrpjnMxhcZJ93qEGSOXRJg==\n-----END CERTIFICATE-----\n": {
+  "parsed": {
+   "valid_from": 1795167434,
+   "valid_to": 2399967434,
+   "name": "/C=NL/ST=Zuid-Holland/O=ferrowall test/CN=ferrowall Test External Intermediate",
+   "serialNumber": "0x67C439E8508796779BE2DBA4F486410F88E67C17",
+   "state": "Zuid-Holland",
+   "issuer": {
+    "state": "Zuid-Holland",
+    "organization": "ferrowall test",
+    "country": "NL",
+    "commonname": "ferrowall Test External Root"
+   },
+   "organization": "ferrowall test",
+   "country": "NL",
+   "commonname": "ferrowall Test External Intermediate",
+   "rfc3280_purpose": "",
+   "key_type": 2048,
+   "digest": "sha256"
+  },
+  "subject": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "O": "ferrowall test",
+   "CN": "ferrowall Test External Intermediate"
+  },
+  "issuer": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "O": "ferrowall test",
+   "CN": "ferrowall Test External Root"
+  }
+ },
+ "-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIBATANBgkqhkiG9w0BAQsFADBpMQswCQYDVQQGEwJOTDEV\nMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRUwEwYDVQQHDAxNaWRkZWxoYXJuaXMxFjAU\nBgNVBAoMDWZlcnJvd2FsbCBsYWIxFDASBgNVBAMMC0xhYiBSb290IENBMB4XDTI2\nMTEyMDA5MzgyMFoXDTMxMTExOTA5MzgyMFowcTELMAkGA1UEBhMCTkwxFTATBgNV\nBAgMDFp1aWQtSG9sbGFuZDEVMBMGA1UEBwwMTWlkZGVsaGFybmlzMRYwFAYDVQQK\nDA1mZXJyb3dhbGwgbGFiMRwwGgYDVQQDDBNMYWIgSW50ZXJtZWRpYXRlIENBMIIB\nIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtMM1HD6lEX5vVyQAk/KtVoxO\nJ+1VBycYGAY75frGgGZ/Gj8QBOikMMgbw4HSmrlbfGAPL9+QeyJdvcKsx4wXLW04\nfM+rNWv4uknuYgc7WcigHIZQEuyOOD0WP313KgRtt54ds9QGZRl2DnaoDBptrFuK\nAUhGi8f7Rx3Q2ih4BIKE+aFqGsPaigpkXk/0JFt3jWuR3DvrYNgU5osFEWSjkxpC\ni3Rm3IFPVJQR0wUps3LCb5ezbn7L/OamN4LL9LFKZBFrREEbxKuRwDDl9HeQ+DFh\nO3Luj+WCBRabhU3JEjeVWOST28wWYIC4s/Qy4kVfmSSoA/af98X0xPgVJ5Bj+wID\nAQABo4HUMIHRMDcGCWCGSAGG+EIBDQQqFihPUE5zZW5zZSBHZW5lcmF0ZWQgQ2Vy\ndGlmaWNhdGUgQXV0aG9yaXR5MB0GA1UdDgQWBBRlBBpUitKTNQUxiX9mcaCMX5cu\n/TAfBgNVHSMEGDAWgBQ4yq7cZbPW8pDfUxUnUSxmZovgFzAPBgNVHRMBAf8EBTAD\nAQH/MA4GA1UdDwEB/wQEAwIBhjA1BggrBgEFBQcBAQQpMCcwJQYIKwYBBQUHMAGG\nGWh0dHA6Ly9vY3NwLmxhYi5pbnRlcm5hbC8wDQYJKoZIhvcNAQELBQADggEBAJy4\nHEhTAdvFDmEZ0LaKI4Brpspef+Gu/OgvRY+T4NCKadv2c9ubfFiB0Ye9CMsvjJ64\nq3f9urLrBvcdQk2bAbENO0s2sioRxRlyYs/jsD+EcFqN2BONoRFm0AARhIDw5gwn\nwQ2d8IsETIkNzu/oP+N4Mi7U7Ri/5hKjJjktjY7KFHkPkIARVO1dgTz7YTII55FT\nT4FWz6Fu4DvStP//XH6Fx+u3PEAwqASSLpO/cZ2OPP6nP5cNsdD+fqdCV3w/6EAN\n7/EJR2zKCIorGASXlQT4Xpo+2hBdMx2Dq++tlsVv82XbcFA37M8LVeKMYjd/s7u8\naWGXJqsDgGcq91gaxyU=\n-----END CERTIFICATE-----\n": {
+  "parsed": {
+   "valid_from": 1795167500,
+   "valid_to": 1952847500,
+   "name": "/C=NL/ST=Zuid-Holland/L=Middelharnis/O=ferrowall lab/CN=Lab Intermediate CA",
+   "serialNumber": "1",
+   "city": "Middelharnis",
+   "issuer": {
+    "city": "Middelharnis",
+    "state": "Zuid-Holland",
+    "organization": "ferrowall lab",
+    "country": "NL",
+    "commonname": "Lab Root CA"
+   },
+   "state": "Zuid-Holland",
+   "organization": "ferrowall lab",
+   "country": "NL",
+   "commonname": "Lab Intermediate CA",
+   "ocsp_uri": "http://ocsp.lab.internal/",
+   "rfc3280_purpose": "",
+   "key_type": 2048,
+   "digest": "sha256"
+  },
+  "subject": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "L": "Middelharnis",
+   "O": "ferrowall lab",
+   "CN": "Lab Intermediate CA"
+  },
+  "issuer": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "L": "Middelharnis",
+   "O": "ferrowall lab",
+   "CN": "Lab Root CA"
+  }
+ },
+ "-----BEGIN CERTIFICATE-----\nMIID6zCCAtOgAwIBAgIBADANBgkqhkiG9w0BAQsFADBpMQswCQYDVQQGEwJOTDEV\nMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRUwEwYDVQQHDAxNaWRkZWxoYXJuaXMxFjAU\nBgNVBAoMDWZlcnJvd2FsbCBsYWIxFDASBgNVBAMMC0xhYiBSb290IENBMB4XDTI2\nMTEyMDA5MzgxOVoXDTM2MTExNzA5MzgxOVowaTELMAkGA1UEBhMCTkwxFTATBgNV\nBAgMDFp1aWQtSG9sbGFuZDEVMBMGA1UEBwwMTWlkZGVsaGFybmlzMRYwFAYDVQQK\nDA1mZXJyb3dhbGwgbGFiMRQwEgYDVQQDDAtMYWIgUm9vdCBDQTCCASIwDQYJKoZI\nhvcNAQEBBQADggEPADCCAQoCggEBALHbPIuDO/tvI8Vp67g2Srg/4uNUBTtgh2uX\njRmn9jl9cRsahcIy57U8XpvhYlTXq8QCGSrQC5Nmg2AeDZ4Sl4i8Jor1kHL0rPbu\nWGjH8OpoMO6m1rX+NtsMCzzhFdAi8zHAAcnURbA2C3nNSaUlC1z0A2q4JfQmhZnP\nVakydgRkn2y2JRqnnDvjSYgKROFYoEJegGT+2TUO1A9L0ikUxpCA2telHkpEZiWo\nknokDwyIzngg9/oEcgsBMhYQjb8wp9LF5G0ioQ8C2n7CPA6sb5RBOcHQO3uK4nAQ\n08mcLW9/AxJJARgvDO7PijtVTS/69Fw7nPbFJcSognUdnmYtco0CAwEAAaOBnTCB\nmjA3BglghkgBhvhCAQ0EKhYoT1BOc2Vuc2UgR2VuZXJhdGVkIENlcnRpZmljYXRl\nIEF1dGhvcml0eTAdBgNVHQ4EFgQUOMqu3GWz1vKQ31MVJ1EsZmaL4BcwHwYDVR0j\nBBgwFoAUOMqu3GWz1vKQ31MVJ1EsZmaL4BcwDwYDVR0TAQH/BAUwAwEB/zAOBgNV\nHQ8BAf8EBAMCAYYwDQYJKoZIhvcNAQELBQADggEBAIip+4MtXVHaf+hA0RKjP4rC\nkD9IPYWF2vqcKUOj8KXAi+/YHHtjzEkZaMvKyrFLZE1HoS71TZ9maM6TTqRAhgy/\nkurpSMlrMtSgfi8lPFeANazB/RFv85Ojm7j8fUmhTSERQ8OB+PvA6hVXUBeaC9F9\nCiBj451lUVYDF5FkYcN13R1fUQMscoJ1QgOWYKCdKSG6fUAMlZvGkD2lR/1bsx4X\nUPZCLQbjvZqLTUnUhcZeOTVuwx2oH1GP4yXWLPyaX3qcEFrTAPKF/9JDzXvxXpeH\nugnvr4NF/35fH81obM0cmPDGNp/bIWBCo0S0F1Dag9sFkErQGda58iN0XNvHK2c=\n-----END CERTIFICATE-----\n": {
+  "parsed": {
+   "valid_from": 1795167499,
+   "valid_to": 2110527499,
+   "name": "/C=NL/ST=Zuid-Holland/L=Middelharnis/O=ferrowall lab/CN=Lab Root CA",
+   "serialNumber": "0",
+   "city": "Middelharnis",
+   "issuer": {
+    "city": "Middelharnis",
+    "state": "Zuid-Holland",
+    "organization": "ferrowall lab",
+    "country": "NL",
+    "commonname": "Lab Root CA"
+   },
+   "state": "Zuid-Holland",
+   "organization": "ferrowall lab",
+   "country": "NL",
+   "commonname": "Lab Root CA",
+   "rfc3280_purpose": "",
+   "key_type": 2048,
+   "digest": "sha256"
+  },
+  "subject": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "L": "Middelharnis",
+   "O": "ferrowall lab",
+   "CN": "Lab Root CA"
+  },
+  "issuer": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "L": "Middelharnis",
+   "O": "ferrowall lab",
+   "CN": "Lab Root CA"
+  }
+ },
+ "-----BEGIN CERTIFICATE-----\nMIIC+zCCAeOgAwIBAgIBAjANBgkqhkiG9w0BAQsFADBpMQswCQYDVQQGEwJOTDEV\nMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRUwEwYDVQQHDAxNaWRkZWxoYXJuaXMxFjAU\nBgNVBAoMDWZlcnJvd2FsbCBsYWIxFDASBgNVBAMMC0xhYiBSb290IENBMB4XDTI2\nMTEyMDA5MzgyMFoXDTI3MTEyMDA5MzgyMFowbTELMAkGA1UEBhMCTkwxFTATBgNV\nBAgMDFp1aWQtSG9sbGFuZDEVMBMGA1UEBwwMTWlkZGVsaGFybmlzMRYwFAYDVQQK\nDA1mZXJyb3dhbGwgbGFiMRgwFgYDVQQDDA9MYWIgT0NTUCBzaWduZXIwWTATBgcq\nhkjOPQIBBggqhkjOPQMBBwNCAAQyuAh2jsykkNfh9rDZwMlP1g67VGhdmVBvVDvj\nTW7rrbzkddcinRvBVK2pnVhYQUV423J6Kf/bU9nX9krZH7hZo3UwczAJBgNVHRME\nAjAAMB0GA1UdDgQWBBSd+Kv+5YGxPvMKg2DcdCeruLvihDAfBgNVHSMEGDAWgBQ4\nyq7cZbPW8pDfUxUnUSxmZovgFzAOBgNVHQ8BAf8EBAMCB4AwFgYDVR0lAQH/BAww\nCgYIKwYBBQUHAwkwDQYJKoZIhvcNAQELBQADggEBAINJo6qC2k0fGPKF6qL4GKmM\n7OfWDOAoPofrVHqPPX9JIxFBtO8/6jRclBbifuiTlhyf3Msr7f0eB/I4oXBn5eye\ndcGUpnzxb3D2CH4udvxM/bDNLfKEXCeas/2HYf2Mqbg+oN0cdI2n0BaSRSWWvn88\nMjB2vQwG328UPfM0xldw5YI3sKeiQN4qxtlCk60TIy4QHj96fy3G87irlZ59lfYC\njEFEI8+y45vsctNwzB73menVbt7QjeMdp9qjzX/0qFesnBv1wa9ouadB+uUEeqIZ\ntw4UvyBSwNSteMZgYoGIVErQeDGwE4JScqVM9cj2roQFiizdxtK5vE4AbwoDJMw=\n-----END CERTIFICATE-----\n": {
+  "parsed": {
+   "valid_from": 1795167500,
+   "valid_to": 1826703500,
+   "name": "/C=NL/ST=Zuid-Holland/L=Middelharnis/O=ferrowall lab/CN=Lab OCSP signer",
+   "serialNumber": "2",
+   "city": "Middelharnis",
+   "issuer": {
+    "city": "Middelharnis",
+    "state": "Zuid-Holland",
+    "organization": "ferrowall lab",
+    "country": "NL",
+    "commonname": "Lab Root CA"
+   },
+   "state": "Zuid-Holland",
+   "organization": "ferrowall lab",
+   "country": "NL",
+   "commonname": "Lab OCSP signer",
+   "rfc3280_purpose": "id-kp-OCSPSigning",
+   "key_type": "prime256v1",
+   "digest": "sha256"
+  },
+  "subject": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "L": "Middelharnis",
+   "O": "ferrowall lab",
+   "CN": "Lab OCSP signer"
+  },
+  "issuer": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "L": "Middelharnis",
+   "O": "ferrowall lab",
+   "CN": "Lab Root CA"
+  }
+ },
+ "-----BEGIN CERTIFICATE-----\nMIIDmDCCAoCgAwIBAgIUSwPjwk+Wd28gzxwMsufaU6imAOgwDQYJKoZIhvcNAQEL\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYxMTE1MDkzNzE0WjBkMQswCQYD\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\nbGwgdGVzdDElMCMGA1UEAwwcZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgUm9vdDCC\nASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKYY+m1HL3t0OSnhcd/svdQk\nm/Ms9srJxvxW/5Tnx+/fZyX45mp7ReDcfCrTQRpwei9wdCDZxbswgT3jB2BZffOk\n9z+u3JR+MKF7KYFQuymaqz95CqDK7k+nXWgU6SDdrKu3j1hYoiw575XVfPDjC+Wn\ne4f+VKxQpyAZKdkW7zjrac87EDxD8kCDPHYvYyGJ5lTsir4A0QKIBv3TB6g5KFX9\nvIEgMMygH7V6U62I1nF4CssXS0WC09OEr4y3PkQiT8f/CD3crtAdrV3NHRQebuvG\nGjcU1NVcReQakSF+IhZsJ9bXKXACeoQgNt+d3o88IU4wZzYM4oxqaHmpXHaEo5cC\nAwEAAaNCMEAwHQYDVR0OBBYEFMS3jYKFFjIxtJAcht18Nt/qOc+VMA8GA1UdEwEB\n/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMA0GCSqGSIb3DQEBCwUAA4IBAQBOJn2n\nGv5PcpW1JJNHKV1csOeUGkxijY645K63gG6zjARTud0zGfc5zt72nK0AWBnu4iBF\nSlDr+EmU5OVj203HdPiYsaBaieZZA9iBgjwXFYTLAFP7qAaZul7H9fSNqXUhoGYQ\nL7TBUkSlltY+mJfe9yyXVOktH8XPhL17vjr6dtUW0OBK5XWe78CcZyZ4GuIbKoo1\nWYYU8c/xgVY6nMLDP50Xtj7OFho1AWt12sWQ2BZutSaSkCCGf/xkXNXlhm/kLSuN\n1ijJ5PyybcayY9ccCrMaISrX9WKI05JJRPkAkxZgdOn5tx2sWlJaLG/BjSl9rx+x\niNVQzGu0dvb8L+vu\n-----END CERTIFICATE-----\n": {
+  "parsed": {
+   "valid_from": 1795167434,
+   "valid_to": 2425887434,
+   "name": "/C=NL/ST=Zuid-Holland/O=ferrowall test/CN=ferrowall Test External Root",
+   "serialNumber": "0x4B03E3C24F96776F20CF1C0CB2E7DA53A8A600E8",
+   "state": "Zuid-Holland",
+   "issuer": {
+    "state": "Zuid-Holland",
+    "organization": "ferrowall test",
+    "country": "NL",
+    "commonname": "ferrowall Test External Root"
+   },
+   "organization": "ferrowall test",
+   "country": "NL",
+   "commonname": "ferrowall Test External Root",
+   "rfc3280_purpose": "",
+   "key_type": 2048,
+   "digest": "sha256"
+  },
+  "subject": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "O": "ferrowall test",
+   "CN": "ferrowall Test External Root"
+  },
+  "issuer": {
+   "C": "NL",
+   "ST": "Zuid-Holland",
+   "O": "ferrowall test",
+   "CN": "ferrowall Test External Root"
+  }
+ }
+}

@@ -21,6 +21,7 @@ pub mod server;
 mod shell;
 mod static_files;
 pub mod syslog;
+pub mod trust;
 pub mod www;
 
 use std::collections::HashMap;
@@ -217,6 +218,7 @@ pub struct Connection {
 pub fn endpoints() -> Endpoints {
     let mut api = Endpoints::default();
     auth::routes(&mut api);
+    trust::routes(&mut api);
     core::routes(&mut api);
     cron::routes(&mut api);
     diagnostics::routes(&mut api);

@@ -54,11 +54,15 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
+/// A test's answerer for actions its fixed answers can't name (a call's own input path).
+pub type Handler = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
+
 /// What the fake configd was sent, and the answers a test gives it for particular actions.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct FakeConfigd {
     sent: Arc<Mutex<Vec<String>>>,
     answers: Arc<Mutex<HashMap<String, String>>>,
+    handlers: Arc<Mutex<Vec<Handler>>>,
 }
 
 impl FakeConfigd {
@@ -73,6 +77,12 @@ impl FakeConfigd {
             .lock()
             .unwrap()
             .insert(action.to_string(), answer.to_string());
+    }
+
+    /// Asks `handler` about every action without a fixed answer; it answers or passes
+    /// (`None`), run while the caller waits, so it sees what the call left on disk.
+    pub fn handle(&self, handler: impl Fn(&str) -> Option<String> + Send + Sync + 'static) {
+        self.handlers.lock().unwrap().push(Arc::new(handler));
     }
 }
 
@@ -93,6 +103,8 @@ fn fake_configd(socket: &Path) -> FakeConfigd {
             let action = String::from_utf8_lossy(&buffer[..length]).into_owned();
             seen.sent.lock().unwrap().push(action.clone());
             let given = seen.answers.lock().unwrap().get(&action).cloned();
+            let handlers: Vec<Handler> = seen.handlers.lock().unwrap().clone();
+            let given = given.or_else(|| handlers.iter().find_map(|handler| handler(&action)));
             let answer = given.unwrap_or_else(|| {
                 std::fs::read_to_string(recorded.join(format!("{}.json", action.replace(' ', "_"))))
                     .unwrap_or_else(|_| "Action not allowed or missing\n".to_string())
@@ -280,7 +292,8 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     state.uname = ("FreeBSD".into(), "15.1-RELEASE-p1".into());
     state.system = ferrowall_model::fields::SystemFiles::at(
         &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/system"),
-    );
+    )
+    .with_trust_dir(dir.path().join("trust"));
     state.sessions = SessionStore::new(dir.path().join("sessions"));
     state.locale_dir =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/locale");

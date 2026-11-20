@@ -1,0 +1,28 @@
+[
+ [
+  "POST",
+  "/api/trust/ca/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/trust/ca/get"
+ ],
+ [
+  "GET",
+  "/api/trust/ca/ca_list"
+ ],
+ [
+  "GET",
+  "/api/trust/ca/ca_info/6b1000000aaa1"
+ ],
+ [
+  "GET",
+  "/api/trust/ca/ca_info/6b1000000eee5"
+ ]
+]

@@ -15,7 +15,7 @@ use super::legacy::{set, set_list, unset, Page, Saved, Visit, Write};
 use super::legacy_util::{do_input_validation, empty, is_hostname, is_ipaddr, list, text};
 use crate::auth::authentication_factory::{server, Server};
 use crate::auth::ldap::Ldap;
-use crate::php::loose_eq;
+use crate::php::{loose_eq, uniqid};
 
 pub const PAGE: Page = Page {
     name: "system_authservers.php",
@@ -725,14 +725,6 @@ fn validate(visit: &Visit, post: &Value, id: Option<usize>) -> Vec<String> {
         errors.push(catalog.gettext("In order to automatically create users, a group policy needs to be configured (either choosing default groups and/or fetching the ones from the provider with the Synchronize groups option) otherwise you will end up with empty users.").into());
     }
     errors
-}
-
-/// `uniqid()`: the time as 8 + 5 hex digits.
-fn uniqid() -> String {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default();
-    format!("{:08x}{:05x}", now.as_secs(), now.subsec_micros())
 }
 
 /// `$server[$key] = true|false`: true is `1`, false is left out of the config.

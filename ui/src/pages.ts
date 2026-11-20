@@ -13,6 +13,9 @@ const page = (load: () => Promise<Page>) =>
 const authUser = page(() =>
   import("./views/auth/user").then((view) => view.AuthUser),
 );
+const trustCa = page(() =>
+  import("./views/trust/ca").then((view) => view.TrustCa),
+);
 const authGroup = page(() =>
   import("./views/auth/group").then((view) => view.AuthGroup),
 );
@@ -100,6 +103,7 @@ export const pages: Pages = new Map([
   ["/ui/auth/group", authGroup],
   ["/ui/auth/priv", authPriv],
   ["/ui/auth/user", authUser],
+  ["/ui/trust/ca", trustCa],
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
   ["/ui/core/firmware", firmware],

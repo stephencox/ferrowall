@@ -30,6 +30,8 @@ export interface FieldDefinition {
 export interface Section {
   type: string | false;
   label?: string;
+  /** The header's `style`: classes a page's rule may show or hide the whole section by. */
+  style?: string | false;
   advanced?: Flag;
   collapse?: Flag;
   children: FieldDefinition[];

@@ -20,6 +20,7 @@ mod model;
 mod model_rules;
 mod php;
 pub mod syslog;
+pub mod trust;
 pub mod validation;
 mod xml;
 

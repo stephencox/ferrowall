@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"caref\":\"6b1000000aaa1\",\"descr\":\"Lab Root CA\"},{\"caref\":\"6b1000000bbb2\",\"descr\":\"Lab Intermediate CA\"},{\"caref\":\"6b1000000ccc3\",\"descr\":\"Lab OCSP signer\"},{\"caref\":\"6b1000000ddd4\",\"descr\":\"External Root\"},{\"caref\":\"6b1000000eee5\",\"descr\":\"External Intermediate\"}],\"count\":5}"
+}

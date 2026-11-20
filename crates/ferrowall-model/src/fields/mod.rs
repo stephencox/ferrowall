@@ -38,6 +38,7 @@ mod port_field;
 mod protocol_field;
 mod strict_text_field;
 mod text_field;
+mod trust;
 mod unique_id_field;
 mod update_only_text_field;
 mod url_field;
@@ -82,6 +83,8 @@ pub struct SystemFiles {
     protocols: PathBuf,
     services: PathBuf,
     countries: PathBuf,
+    /// Where the Trust helper's input files are written (0700, the files 0600).
+    trust: PathBuf,
     read: [OnceLock<String>; 3],
 }
 
@@ -93,6 +96,7 @@ impl SystemFiles {
             "/etc/services".into(),
             // AppConfig's contribDir, as CountryField reads it.
             "/usr/local/opnsense/contrib/iana/tzdata-iso3166.tab".into(),
+            "/var/lib/ferrowall/trust".into(),
         )
     }
 
@@ -102,16 +106,36 @@ impl SystemFiles {
             dir.join("protocols"),
             dir.join("services"),
             dir.join("tzdata-iso3166.tab"),
+            // Never beside the files (a test's testdata): a directory of this process's own.
+            std::env::temp_dir().join(format!("ferrowall-trust-{}", std::process::id())),
         )
     }
 
-    fn with_paths(protocols: PathBuf, services: PathBuf, countries: PathBuf) -> SystemFiles {
+    fn with_paths(
+        protocols: PathBuf,
+        services: PathBuf,
+        countries: PathBuf,
+        trust: PathBuf,
+    ) -> SystemFiles {
         SystemFiles {
             protocols,
             services,
             countries,
+            trust,
             read: Default::default(),
         }
+    }
+
+    /// The Trust helper's input directory.
+    pub fn trust_dir(&self) -> &Path {
+        &self.trust
+    }
+
+    /// The same files, the Trust helper's input going to `dir`.
+    #[must_use]
+    pub fn with_trust_dir(mut self, dir: impl Into<PathBuf>) -> SystemFiles {
+        self.trust = dir.into();
+        self
     }
 
     /// `/etc/protocols`; a file that can't be read gives no options, as
@@ -270,6 +294,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         url_field::UrlField, virtual_ip_field::VirtualIPField,
     };
     if let Some(kind) = self::auth::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::trust::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::core::field_type(class) {

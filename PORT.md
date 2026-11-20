@@ -65,6 +65,38 @@ configd action for the header's program output and one for the upload (`system c
 info`, `system crash upload`, or names the maintainers prefer). Whether and when to ask is
 Stephen's call.
 
+## `ferrowall-trust.php`
+
+Installed as `/usr/local/ferrowall/libexec/ferrowall-trust.php`, with the configd action
+`ferrowall trust <step> <input>`. System: Trust makes keys, signs certificates and exports
+PKCS#12 through PHP's openssl extension in `OPNsense\Trust\Store`; 26.7 has no configd
+action for any of it. Each step calls the `Store` function of the same purpose and prints
+its answer as JSON. Its input (subjects, keys, signing requests, passphrases) is a JSON
+file ferrowall writes 0600 in a 0700 directory (`/var/lib/ferrowall/trust`) and removes
+after the call, whatever its outcome, so no key or passphrase is ever an argument configd
+sees or logs.
+
+| Step | Calls |
+|------|-------|
+| `create` | `Store::createCert()`: a new key and a certificate (self-signed, signed by a CA, or a signing request), and the issuing CA's serial after signing |
+| `sign` | `Store::signCert()`: a signing request signed by a CA, and its serial |
+| `reissue` | `Store::reIssueCert()`: a certificate made again from its key, and the CA's serial |
+| `verify` | `Store::verify()` |
+| `parse` | `Store::parseX509()` with `openssl_x509_parse()`'s raw subject and issuer, `Store::parseCSR()`, and whether each private key reads (`openssl_pkey_get_private()`) |
+| `dump` | `Store::dumpX509()`, `dumpCSR()` or `dumpCRL()` |
+| `pkcs12` | `Store::getPKCS12()`, the export base64 |
+
+`Store` reads a signing CA from the config on disk and counts its serial up in its own copy
+of the config; the helper answers that serial and ferrowall saves it. `port/test/configure.sh`
+runs every step through configd on the throwaway VM with a lab CA it adds for the check and
+removes after (`port/test/trust-check.php`), and checks that an unknown step is refused.
+
+### What would retire it
+
+`Store`'s functions behind configd actions (`system trust create`, `system trust sign`, …,
+or names the maintainers prefer) that read their input from a file or stdin, so a key never
+needs a PHP process of the GUI. Whether and when to ask is Stephen's call.
+
 ## What ferrowall reads directly
 
 System: Settings: Miscellaneous offers the crypto and thermal modules this system has,

@@ -106,7 +106,12 @@ export function EditDialog({
             shown={shown}
             renderers={renderers}
             onChange={(id, value) =>
-              setModel({ ...model, values: { ...model.values, [id]: value } })
+              // From the latest values: a page's renderer may change several fields at once.
+              setModel((current) =>
+                current
+                  ? { ...current, values: { ...current.values, [id]: value } }
+                  : current,
+              )
             }
           />
         ) : (

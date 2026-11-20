@@ -206,6 +206,14 @@ pub fn base64_decode(text: &str) -> Option<Vec<u8>> {
     engine.decode(kept).ok()
 }
 
+/// `uniqid()`: the time as 8 + 5 hex digits.
+pub fn uniqid() -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    format!("{:08x}{:05x}", now.as_secs(), now.subsec_micros())
+}
+
 #[cfg(test)]
 mod tests {
     use super::base64_decode;

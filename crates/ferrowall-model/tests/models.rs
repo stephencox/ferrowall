@@ -230,14 +230,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"class OPNsense\Routing\FieldTypes\GatewayField missing",
     ),
     (
-        r"OPNsense\Trust\Ca",
-        r"class OPNsense\Trust\FieldTypes\CAsField missing",
-    ),
-    (
-        r"OPNsense\Trust\Cert",
-        r"class OPNsense\Trust\FieldTypes\CertificatesField missing",
-    ),
-    (
         r"OPNsense\Unbound\Unbound",
         r"class OPNsense\Unbound\FieldTypes\UnboundInterfaceField missing",
     ),

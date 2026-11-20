@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"valid_from\":1795167499,\"valid_to\":2110527499,\"name\":\"\\/C=NL\\/ST=Zuid-Holland\\/L=Middelharnis\\/O=ferrowall lab\\/CN=Lab Root CA\",\"serialNumber\":\"0\",\"city\":\"Middelharnis\",\"issuer\":{\"city\":\"Middelharnis\",\"state\":\"Zuid-Holland\",\"organization\":\"ferrowall lab\",\"country\":\"NL\",\"commonname\":\"Lab Root CA\"},\"state\":\"Zuid-Holland\",\"organization\":\"ferrowall lab\",\"country\":\"NL\",\"commonname\":\"Lab Root CA\",\"rfc3280_purpose\":\"\",\"key_type\":2048,\"digest\":\"sha256\"}"
+}

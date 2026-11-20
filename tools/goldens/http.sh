@@ -137,6 +137,12 @@ for case in json.load(open(cases)):
     body = UUID.sub("<uuid>", body)
     # Password and API secret hashes (crypt()'s $2y$, $6$, $5$, $1$) never reach the files.
     body = re.sub(r'\$(?:2[aby]|6|5|1)\$(?:\\.|[^"\\;\s<])+', "<hash>", body)
+    # Private keys never reach the files: a PEM key (JSON-escaped), and base64 of one as
+    # config.xml keeps it (Trust's `prv`), each as one placeholder.
+    body = re.sub(r'-----BEGIN (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----.*?-----END (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----(?:\\n)?',
+                  "<private key>", body, flags=re.S)
+    body = re.sub(r'(?:LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tL|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVkt)[A-Za-z0-9+/=]*',
+                  "<private key>", body)
     record = {"status": int(status), "content_type": header("Content-Type"),
               "location": header("Location"), "cookies": cookies, "body": body}
     with open(f"{out}/{case['name']}.json", "w") as f:
@@ -144,7 +150,7 @@ for case in json.load(open(cases)):
         f.write("\n")
     print(f"http/{case['name']}.json {status}")
 PY2
-if grep -lE 'PRIVATE KEY|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS' "$OUT"/*.json; then
+if grep -lE 'PRIVATE KEY-----|BEGIN ENCRYPTED|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVkt|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS' "$OUT"/*.json; then
   echo "a recording holds a private key" >&2
   exit 1
 fi

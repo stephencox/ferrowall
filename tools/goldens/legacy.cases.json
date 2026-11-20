@@ -1131,12 +1131,12 @@
    "rebootafterrestore"
   ],
   "set": {
-   "restorearea[]": "bridges"
+   "restorearea[]": "schedules"
   },
   "upload": {
    "replace": [
     [
-     "<bridges version=\"1.0.0\" persisted_at=\"1794747273.26\" description=\"Bridge devices\"/>",
+     "<schedules/>",
      ""
     ]
    ]

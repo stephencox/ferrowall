@@ -20,10 +20,12 @@ mod core;
 mod country_field;
 mod csv_list_field;
 mod description_field;
+mod diagnostics;
 mod email_field;
 mod hostname_field;
 mod integer_field;
 mod interface_field;
+pub mod interfaces;
 mod ip_port_field;
 mod ipsec;
 mod json_field;
@@ -327,6 +329,12 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::routing::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::interfaces::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::diagnostics::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::core::field_type(class) {

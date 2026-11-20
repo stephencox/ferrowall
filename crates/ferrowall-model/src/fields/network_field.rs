@@ -1,8 +1,6 @@
 //! `FieldTypes/NetworkField.php`: IP addresses or networks in CIDR form, of one or both
 //! families; `any` passes unless wildcards are turned off.
 
-use std::net::IpAddr;
-
 use serde_json::Value;
 
 use super::base_set_field::BaseSet;
@@ -54,7 +52,7 @@ impl NetworkField {
                 }
                 let mask = php::intval(parts[1]);
                 let limit = if parts[0].contains(':') { 128 } else { 32 };
-                if mask > limit || (self.strict && !is_subnet_strict(item)) {
+                if mask > limit || (self.strict && !php::is_subnet_strict(item)) {
                     return false;
                 }
                 parts[0]
@@ -65,31 +63,6 @@ impl NetworkField {
             };
             php::filter_ip(address, v4, v6)
         })
-    }
-}
-
-/// `Util::isSubnetStrict()`: a valid subnet with no host bits set.
-fn is_subnet_strict(network: &str) -> bool {
-    let Some((address, mask)) = network.split_once('/') else {
-        return false;
-    };
-    let Ok(address) = address.parse::<IpAddr>() else {
-        return false;
-    };
-    if !php::ctype_digit(mask) {
-        return false;
-    }
-    let mask = php::intval(mask);
-    match address {
-        IpAddr::V4(address) if mask <= 32 => {
-            let bits = u32::from(address);
-            mask == 32 || bits & (u32::MAX >> mask) == 0
-        }
-        IpAddr::V6(address) if mask <= 128 => {
-            let bits = u128::from(address);
-            mask == 128 || bits & (u128::MAX >> mask) == 0
-        }
-        _ => false,
     }
 }
 

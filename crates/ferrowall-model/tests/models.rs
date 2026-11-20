@@ -129,21 +129,23 @@ fn recorded() -> Vec<Value> {
     golden("models.php.json").as_array().unwrap().clone()
 }
 
-/// Models that load, but whose own `performValidation()` (which changes the model) isn't
-/// ported yet, until their area plan ports it: what it does.
-const UNPORTED_RULES: &[(&str, &str)] = &[(
-    r"OPNsense\IPsec\IPsec",
-    "keySize and keyFingerprint set from each changed key pair's parsed keys",
-)];
+/// Models that load, but whose own class code (a `performValidation()` that changes the
+/// model, or a constructor) isn't ported yet, until their area plan ports it: what it does.
+const UNPORTED_RULES: &[(&str, &str)] = &[
+    (
+        r"OPNsense\IPsec\IPsec",
+        "keySize and keyFingerprint set from each changed key pair's parsed keys",
+    ),
+    (
+        r"OPNsense\Interfaces\NetworkInterface",
+        "__construct() building the items from <interfaces> and the pending todo file",
+    ),
+];
 
 /// Models whose fields aren't all ported: they fail to load with PHP's own error for the
 /// first missing class, until their area plan ports it. A model that relates to one of
 /// these fails the same way.
 const UNPORTED: &[(&str, &str)] = &[
-    (
-        r"OPNsense\Diagnostics\PacketCapture",
-        r"class OPNsense\Diagnostics\FieldTypes\InterfaceField missing",
-    ),
     (
         r"OPNsense\Dnsmasq\Dnsmasq",
         r"class OPNsense\Dnsmasq\FieldTypes\HostnameField missing",
@@ -167,42 +169,6 @@ const UNPORTED: &[(&str, &str)] = &[
     (
         r"OPNsense\IDS\IDS",
         r"class OPNsense\IDS\FieldTypes\PolicyRulesField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\Bridge",
-        r"class OPNsense\Interfaces\FieldTypes\BridgeMemberField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\Gif",
-        r"class OPNsense\Interfaces\FieldTypes\LinkAddressField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\Gre",
-        r"class OPNsense\Interfaces\FieldTypes\LinkAddressField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\Lagg",
-        r"class OPNsense\Interfaces\FieldTypes\LaggInterfaceField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\Neighbor",
-        r"class OPNsense\Interfaces\FieldTypes\NeighborField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\NetworkInterface",
-        r"class OPNsense\Interfaces\FieldTypes\IfDescField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\Settings",
-        r"class OPNsense\Interfaces\FieldTypes\DUIDField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\Vip",
-        r"class OPNsense\Interfaces\FieldTypes\VipField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\Vlan",
-        r"class OPNsense\Interfaces\FieldTypes\VlanInterfaceField missing",
     ),
     (
         r"OPNsense\IPsec\Swanctl",

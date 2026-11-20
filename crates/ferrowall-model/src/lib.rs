@@ -18,6 +18,7 @@ mod definition;
 pub mod fields;
 pub mod gettext;
 pub mod initial_setup;
+mod interfaces;
 mod model;
 mod model_rules;
 mod php;

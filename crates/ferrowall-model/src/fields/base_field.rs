@@ -31,8 +31,9 @@ pub struct FieldState {
     pub is_volatile: bool,
     /// Set by `eventPostLoading()`, once the stored values are in.
     pub loaded: bool,
-    /// Values this field's load gives its siblings, by tag (GatewayGroupItemField's tiers,
-    /// set on its parent's other fields as PHP's `setValue()` does).
+    /// Values this field's load or set gives its siblings, by tag (GatewayGroupItemField's
+    /// tiers, LinkAddressField's `if` and `ipaddr`), set on its parent's other fields as
+    /// PHP's `setValue()` does.
     pub(crate) assigns: Vec<(String, String)>,
 }
 
@@ -438,6 +439,13 @@ impl Field {
                     )));
                 }
                 child.set_value(&php_string(input));
+                // `setValue()` may set siblings (`$this->getParentNode()->$property`).
+                let assigns = std::mem::take(&mut child.state.assigns);
+                for (sibling, value) in assigns {
+                    if let Some(found) = self.child_mut(&sibling) {
+                        found.set_value(&value);
+                    }
+                }
             }
         }
         if self.is_array() {

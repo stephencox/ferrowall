@@ -125,7 +125,9 @@ record_configd() {
 import pathlib, re, sys
 # Besides the models' option lists, the actions the area controllers read.
 found = {"configd actions json", "system list shells", "syslog stats", "syslog status",
-         "system sysctl gather", "system sysctl defaults", "openssh query", "system ssl ciphers"}
+         "system sysctl gather", "system sysctl defaults", "openssh query", "system ssl ciphers",
+         # Interfaces' DeviceField, VlanInterfaceField, LaggInterfaceField and InterfaceField.
+         "interface list assign-opts", "interface list ifconfig"}
 for path in pathlib.Path(sys.argv[1]).rglob("*.xml"):
     found.update(a.strip() for a in re.findall(r"<ConfigdPopulateAct>([^<]+)<", path.read_text()))
 print("\n".join(sorted(found)))

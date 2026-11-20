@@ -442,6 +442,11 @@ pub(crate) fn ctype_digit(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
 }
 
+/// `ctype_xdigit()`: every byte a hex digit, and at least one.
+pub(crate) fn ctype_xdigit(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
 /// `preg_split('/\s+/', $text)`: empty pieces at either end are kept, as PHP keeps them.
 pub(crate) fn split_whitespace_runs(text: &str) -> Vec<&str> {
     static RUNS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
@@ -570,6 +575,46 @@ pub(crate) fn is_subnet(network: &str) -> bool {
     }
     let limit = if address.contains(':') { 128 } else { 32 };
     intval(bits) <= limit
+}
+
+/// `Util::isSubnetStrict()`: a valid subnet with no host bits set.
+pub(crate) fn is_subnet_strict(network: &str) -> bool {
+    let Some((address, mask)) = network.split_once('/') else {
+        return false;
+    };
+    let Ok(address) = address.parse::<std::net::IpAddr>() else {
+        return false;
+    };
+    if !ctype_digit(mask) {
+        return false;
+    }
+    let mask = intval(mask);
+    match address {
+        std::net::IpAddr::V4(address) if mask <= 32 => {
+            let bits = u32::from(address);
+            mask == 32 || bits & (u32::MAX >> mask) == 0
+        }
+        std::net::IpAddr::V6(address) if mask <= 128 => {
+            let bits = u128::from(address);
+            mask == 128 || bits & (u128::MAX >> mask) == 0
+        }
+        _ => false,
+    }
+}
+
+/// `Util::isIpAddress()`: `filter_var($address, FILTER_VALIDATE_IP)`.
+pub(crate) fn is_ip_address(address: &str) -> bool {
+    filter_ip(address, true, true)
+}
+
+/// `Util::isLinkLocal()`: an IPv6 link-local address, by its first group (`fe80::/10`).
+pub(crate) fn is_link_local(address: &str) -> bool {
+    let bytes = address.as_bytes();
+    bytes.len() >= 5
+        && bytes[..2].eq_ignore_ascii_case(b"fe")
+        && matches!(bytes[2].to_ascii_lowercase(), b'8' | b'9' | b'a' | b'b')
+        && bytes[3].is_ascii_hexdigit()
+        && bytes[4] == b':'
 }
 
 /// `microtime(true)`: seconds with microsecond resolution.

@@ -5,7 +5,7 @@
  "upload": {
   "replace": [
    [
-    "<bridges version=\"1.0.0\" persisted_at=\"1794747273.26\" description=\"Bridge devices\"/>",
+    "<schedules/>",
     ""
    ]
   ]
@@ -41,7 +41,7 @@
   ],
   [
    "restorearea[]",
-   "bridges"
+   "schedules"
   ],
   [
    "restore",
@@ -56,7 +56,7 @@
  "location": null,
  "savemsg": null,
  "input_errors": [
-  "At least one requested restore area could not be found: Bridge Devices."
+  "At least one requested restore area could not be found: Firewall Schedules."
  ],
  "changes": {},
  "restart_url": null

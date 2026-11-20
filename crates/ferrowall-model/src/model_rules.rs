@@ -13,6 +13,12 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         r"OPNsense\Routing\Gateways" => gateways(root, ctx, full),
         r"OPNsense\Routes\Route" => routes(root, ctx, full),
         r"OPNsense\Core\InitialSetup" => crate::initial_setup::validation(root, ctx),
+        r"OPNsense\Interfaces\Bridge" => crate::interfaces::bridges(root, ctx, full),
+        r"OPNsense\Interfaces\Gif" => crate::interfaces::tunnels(root, ctx, full, "gif"),
+        r"OPNsense\Interfaces\Gre" => crate::interfaces::tunnels(root, ctx, full, "gre"),
+        r"OPNsense\Interfaces\Lagg" => crate::interfaces::laggs(root, ctx, full),
+        r"OPNsense\Interfaces\Vip" => crate::interfaces::vips(root, ctx, full),
+        r"OPNsense\Interfaces\Vlan" => crate::interfaces::vlans(root, ctx, full),
         _ => Vec::new(),
     }
 }

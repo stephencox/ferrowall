@@ -511,7 +511,18 @@
     </IDS>
     <Interfaces>
       <loopbacks version="1.0.0" persisted_at="1794747273.57" description="Loopback configuration"/>
-      <neighbors version="1.0.0" persisted_at="1794747273.60" description="Neighbor configuration"/>
+      <neighbors version="1.0.0" persisted_at="1795206487.54" description="Neighbor configuration">
+        <neighbor uuid="3ff8ab4d-d526-4803-ade5-888f62752e15">
+          <etheraddr>02:00:00:00:00:10</etheraddr>
+          <ipaddress>10.0.2.50</ipaddress>
+          <descr>Lab ARP</descr>
+        </neighbor>
+        <neighbor uuid="ff16237b-bb5d-4e19-8dad-d52a9676a5ec">
+          <etheraddr>02:00:00:00:00:11</etheraddr>
+          <ipaddress>fd00:2::50</ipaddress>
+          <descr>Lab NDP</descr>
+        </neighbor>
+      </neighbors>
       <settings version="1.0.0" persisted_at="1794727855.14" description="Global interface settings">
         <disablechecksumoffloading>1</disablechecksumoffloading>
         <disablesegmentationoffloading>1</disablesegmentationoffloading>
@@ -915,12 +926,123 @@
   <sysctl version="1.0.2" persisted_at="1794775715.98" description="System Tunables"/>
   <openvpn/>
   <ifgroups version="1.0.0" persisted_at="1794747622.12" description="Firewall interface groups"/>
-  <bridges version="1.0.0" persisted_at="1794747273.26" description="Bridge devices"/>
-  <gifs version="1.0.0" persisted_at="1794747273.29" description="GIF devices"/>
-  <gres version="1.0.0" persisted_at="1794747273.32" description="GRE devices"/>
-  <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
-  <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
-  <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
+  <bridges version="1.0.0" persisted_at="1795206487.27" description="Bridge devices">
+    <bridged uuid="e07226df-8ef5-4300-b510-b98257895ef3">
+      <bridgeif>bridge0</bridgeif>
+      <members>lan</members>
+      <linklocal>0</linklocal>
+      <enablestp>0</enablestp>
+      <proto>rstp</proto>
+      <stp/>
+      <maxage/>
+      <fwdelay/>
+      <holdcnt/>
+      <maxaddr/>
+      <timeout/>
+      <span/>
+      <edge/>
+      <autoedge/>
+      <ptp/>
+      <autoptp/>
+      <static/>
+      <private/>
+      <descr>Lab bridge</descr>
+    </bridged>
+  </bridges>
+  <gifs version="1.0.0" persisted_at="1795206487.33" description="GIF devices">
+    <gif uuid="a9abbb9e-d62e-4f4c-bded-e0ef169a1940">
+      <if>lan</if>
+      <ipaddr/>
+      <gifif>gif0</gifif>
+      <remote-addr>192.0.2.10</remote-addr>
+      <tunnel-local-addr>10.99.10.1</tunnel-local-addr>
+      <tunnel-remote-addr>10.99.10.2</tunnel-remote-addr>
+      <tunnel-remote-net>32</tunnel-remote-net>
+      <descr>Lab GIF</descr>
+      <link1>0</link1>
+      <link2>0</link2>
+    </gif>
+  </gifs>
+  <gres version="1.0.0" persisted_at="1795206487.36" description="GRE devices">
+    <gre uuid="45dbed2f-5bc9-4b8e-963e-e5fbfa582946">
+      <if>lan</if>
+      <ipaddr/>
+      <greif>gre0</greif>
+      <remote-addr>192.0.2.20</remote-addr>
+      <tunnel-local-addr>10.99.20.1</tunnel-local-addr>
+      <tunnel-remote-addr>10.99.20.2</tunnel-remote-addr>
+      <tunnel-remote-net>32</tunnel-remote-net>
+      <descr>Lab GRE</descr>
+    </gre>
+  </gres>
+  <laggs version="1.0.0" persisted_at="1795206487.23" description="LAGG devices">
+    <lagg uuid="a2193195-0ae7-4667-b1ed-066e7b09cf83">
+      <laggif>lagg0</laggif>
+      <members>vtnet2</members>
+      <primary_member/>
+      <proto>failover</proto>
+      <lacp_fast_timeout>0</lacp_fast_timeout>
+      <use_flowid/>
+      <lagghash/>
+      <lacp_strict/>
+      <mtu/>
+      <descr>Lab LAGG</descr>
+    </lagg>
+  </laggs>
+  <virtualip version="1.0.1" persisted_at="1795206487.43" description="Virtual IP configuration">
+    <vip uuid="e249f237-189a-4ab7-b407-296ce6ee180d">
+      <interface>lan</interface>
+      <mode>ipalias</mode>
+      <subnet>10.0.2.240</subnet>
+      <subnet_bits>32</subnet_bits>
+      <gateway/>
+      <noexpand>0</noexpand>
+      <nobind>0</nobind>
+      <password/>
+      <vhid/>
+      <advbase>1</advbase>
+      <advskew>0</advskew>
+      <peer/>
+      <peer6/>
+      <nosync>0</nosync>
+      <descr>Lab alias</descr>
+    </vip>
+    <vip uuid="49c2be10-ac45-401e-a4e9-012a469fa947">
+      <interface>lan</interface>
+      <mode>carp</mode>
+      <subnet>10.0.2.241</subnet>
+      <subnet_bits>24</subnet_bits>
+      <gateway/>
+      <noexpand>0</noexpand>
+      <nobind>0</nobind>
+      <password>labcarp</password>
+      <vhid>1</vhid>
+      <advbase>1</advbase>
+      <advskew>0</advskew>
+      <peer/>
+      <peer6/>
+      <nosync>0</nosync>
+      <descr>Lab CARP</descr>
+    </vip>
+  </virtualip>
+  <vlans version="1.0.0" persisted_at="1795206486.77" description="VLAN configuration">
+    <vlan uuid="456aacd6-a89b-442e-80e2-9bac3746ee38">
+      <if>vtnet1</if>
+      <tag>10</tag>
+      <pcp>0</pcp>
+      <proto/>
+      <descr>Lab VLAN</descr>
+      <vlanif>vlan01</vlanif>
+    </vlan>
+    <vlan uuid="824fe4ab-a909-430a-a29b-354b732e1262">
+      <if>vlan01</if>
+      <tag>20</tag>
+      <pcp>0</pcp>
+      <proto/>
+      <descr>Lab QinQ</descr>
+      <vlanif>qinq01</vlanif>
+    </vlan>
+  </vlans>
   <staticroutes version="1.0.1" persisted_at="1794747274.05" description="Static routes"/>
   <cert uuid="edbc6cc1-30de-4fc7-befa-d76f7d4444c3">
     <refid>6af95fb98f26c</refid>

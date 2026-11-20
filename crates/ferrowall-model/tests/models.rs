@@ -239,15 +239,8 @@ const UNPORTED: &[(&str, &str)] = &[
 ];
 
 /// Results that come from a model class's own PHP overriding `BaseModel`, which its area
-/// plan ports: InitialSetup's `init()` fills the wizard from the config, and VxLan's
-/// `performValidation()` adds its own checks.
-const OVERRIDDEN: &[(&str, &str)] = &[
-    (r"OPNsense\Core\InitialSetup", "nodes"),
-    (r"OPNsense\Core\InitialSetup", "content"),
-    (r"OPNsense\Core\InitialSetup", "xml"),
-    (r"OPNsense\Core\InitialSetup", "messages_full"),
-    (r"OPNsense\Interfaces\VxLan", "added_messages"),
-];
+/// plan ports: VxLan's `performValidation()` adds its own checks.
+const OVERRIDDEN: &[(&str, &str)] = &[(r"OPNsense\Interfaces\VxLan", "added_messages")];
 
 #[test]
 fn models_with_unported_fields_name_the_class() {

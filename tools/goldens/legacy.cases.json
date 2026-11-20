@@ -1291,5 +1291,294 @@
     ]
    ]
   }
+ },
+ {
+  "name": "wizard_wan_off",
+  "api": "/api/core/initial_setup/configure",
+  "ui": "/ui/core/initial_setup",
+  "restarts": true,
+  "body": {
+   "wizard": {
+    "hostname": "wizgate",
+    "domain": "lab.internal",
+    "language": "en_US",
+    "dns_servers": "9.9.9.9,1.1.1.1",
+    "dnsallowoverride": "0",
+    "unbound": {
+     "enabled": "1",
+     "dnssec": "1",
+     "dnssecstripped": "0"
+    },
+    "timezone": "Pacific/Auckland",
+    "interfaces": {
+     "wan": {
+      "disable": "1",
+      "ipv4_type": "dhcp",
+      "spoofmac": "",
+      "mtu": "",
+      "mss": "",
+      "ipaddr": "",
+      "gateway": "",
+      "dhcphostname": "",
+      "pppoe_username": "",
+      "pppoe_password": "",
+      "pppoe_provider": "",
+      "blockpriv": "1",
+      "blockbogons": "1"
+     },
+     "lan": {
+      "ipaddr": "10.0.2.15/24",
+      "disable": "0",
+      "configure_dhcp": "1"
+     }
+    },
+    "deployment_type": {
+     "multiwan": "0",
+     "dhcp_dns_registration": "1",
+     "maxthreads": "1"
+    },
+    "password": "",
+    "password_confirm": ""
+   }
+  }
+ },
+ {
+  "name": "wizard_static_wan",
+  "api": "/api/core/initial_setup/configure",
+  "ui": "/ui/core/initial_setup",
+  "restarts": true,
+  "replace": [
+   [
+    "    </lan>",
+    "    </lan>\n    <wan>\n      <if>vtnet1</if>\n      <enable>1</enable>\n      <ipaddr>dhcp</ipaddr>\n    </wan>"
+   ]
+  ],
+  "body": {
+   "wizard": {
+    "hostname": "wizgate",
+    "domain": "lab.internal",
+    "language": "en_US",
+    "dns_servers": "9.9.9.9,1.1.1.1",
+    "dnsallowoverride": "0",
+    "unbound": {
+     "enabled": "1",
+     "dnssec": "1",
+     "dnssecstripped": "0"
+    },
+    "timezone": "Pacific/Auckland",
+    "interfaces": {
+     "wan": {
+      "disable": "0",
+      "ipv4_type": "static",
+      "spoofmac": "02:00:00:00:00:01",
+      "mtu": "1500",
+      "mss": "",
+      "ipaddr": "192.0.2.10/24",
+      "gateway": "192.0.2.1",
+      "dhcphostname": "",
+      "pppoe_username": "",
+      "pppoe_password": "",
+      "pppoe_provider": "",
+      "blockpriv": "1",
+      "blockbogons": "1"
+     },
+     "lan": {
+      "ipaddr": "10.0.2.15/24",
+      "disable": "0",
+      "configure_dhcp": "1"
+     }
+    },
+    "deployment_type": {
+     "multiwan": "1",
+     "dhcp_dns_registration": "0",
+     "maxthreads": "0"
+    },
+    "password": "",
+    "password_confirm": ""
+   }
+  }
+ },
+ {
+  "name": "wizard_dhcp_wan",
+  "api": "/api/core/initial_setup/configure",
+  "ui": "/ui/core/initial_setup",
+  "restarts": true,
+  "replace": [
+   [
+    "    </lan>",
+    "    </lan>\n    <wan>\n      <if>vtnet1</if>\n      <enable>1</enable>\n      <ipaddr>dhcp</ipaddr>\n    </wan>"
+   ]
+  ],
+  "body": {
+   "wizard": {
+    "hostname": "wizgate",
+    "domain": "lab.internal",
+    "language": "en_US",
+    "dns_servers": "9.9.9.9,1.1.1.1",
+    "dnsallowoverride": "0",
+    "unbound": {
+     "enabled": "1",
+     "dnssec": "1",
+     "dnssecstripped": "0"
+    },
+    "timezone": "Pacific/Auckland",
+    "interfaces": {
+     "wan": {
+      "disable": "0",
+      "ipv4_type": "dhcp",
+      "spoofmac": "",
+      "mtu": "",
+      "mss": "",
+      "ipaddr": "",
+      "gateway": "",
+      "dhcphostname": "wizgate-wan",
+      "pppoe_username": "",
+      "pppoe_password": "",
+      "pppoe_provider": "",
+      "blockpriv": "1",
+      "blockbogons": "1"
+     },
+     "lan": {
+      "ipaddr": "10.0.2.15/24",
+      "disable": "0",
+      "configure_dhcp": "0"
+     }
+    },
+    "deployment_type": {
+     "multiwan": "0",
+     "dhcp_dns_registration": "0",
+     "maxthreads": "1"
+    },
+    "password": "",
+    "password_confirm": ""
+   }
+  }
+ },
+ {
+  "name": "wizard_pppoe_wan",
+  "api": "/api/core/initial_setup/configure",
+  "ui": "/ui/core/initial_setup",
+  "restarts": true,
+  "replace": [
+   [
+    "    </lan>",
+    "    </lan>\n    <wan>\n      <if>vtnet1</if>\n      <enable>1</enable>\n      <ipaddr>dhcp</ipaddr>\n    </wan>"
+   ]
+  ],
+  "body": {
+   "wizard": {
+    "hostname": "wizgate",
+    "domain": "lab.internal",
+    "language": "en_US",
+    "dns_servers": "9.9.9.9,1.1.1.1",
+    "dnsallowoverride": "0",
+    "unbound": {
+     "enabled": "1",
+     "dnssec": "1",
+     "dnssecstripped": "0"
+    },
+    "timezone": "Pacific/Auckland",
+    "interfaces": {
+     "wan": {
+      "disable": "0",
+      "ipv4_type": "pppoe",
+      "spoofmac": "",
+      "mtu": "",
+      "mss": "",
+      "ipaddr": "",
+      "gateway": "",
+      "dhcphostname": "",
+      "pppoe_username": "labuser",
+      "pppoe_password": "lab-pppoe-pass",
+      "pppoe_provider": "",
+      "blockpriv": "1",
+      "blockbogons": "1"
+     },
+     "lan": {
+      "ipaddr": "10.0.2.15/24",
+      "disable": "0",
+      "configure_dhcp": "1"
+     }
+    },
+    "deployment_type": {
+     "multiwan": "0",
+     "dhcp_dns_registration": "1",
+     "maxthreads": "1"
+    },
+    "password": "",
+    "password_confirm": ""
+   }
+  }
+ },
+ {
+  "name": "wizard_invalid",
+  "api": "/api/core/initial_setup/configure",
+  "ui": "/ui/core/initial_setup",
+  "body": {
+   "wizard": {
+    "hostname": "bad host",
+    "domain": "lab.internal",
+    "language": "en_US",
+    "dns_servers": "9.9.9.9,1.1.1.1",
+    "dnsallowoverride": "0",
+    "unbound": {
+     "enabled": "1",
+     "dnssec": "1",
+     "dnssecstripped": "0"
+    },
+    "timezone": "Pacific/Auckland",
+    "interfaces": {
+     "wan": {
+      "disable": "0",
+      "ipv4_type": "pppoe",
+      "spoofmac": "",
+      "mtu": "",
+      "mss": "",
+      "ipaddr": "",
+      "gateway": "",
+      "dhcphostname": "",
+      "pppoe_username": "",
+      "pppoe_password": "",
+      "pppoe_provider": "",
+      "blockpriv": "1",
+      "blockbogons": "1"
+     },
+     "lan": {
+      "ipaddr": "10.0.2.15/28",
+      "disable": "0",
+      "configure_dhcp": "1"
+     }
+    },
+    "deployment_type": {
+     "multiwan": "0",
+     "dhcp_dns_registration": "1",
+     "maxthreads": "1"
+    },
+    "password": "one",
+    "password_confirm": "two"
+   }
+  }
+ },
+ {
+  "name": "wizard_abort",
+  "api": "/api/core/initial_setup/abort",
+  "ui": "/ui/core/initial_setup",
+  "replace": [
+   [
+    "<trigger_initial_wizard/>",
+    "<trigger_initial_wizard/>"
+   ]
+  ]
+ },
+ {
+  "name": "wizard_abort_none",
+  "api": "/api/core/initial_setup/abort",
+  "ui": "/ui/core/initial_setup",
+  "replace": [
+   [
+    "<trigger_initial_wizard/>",
+    ""
+   ]
+  ]
  }
 ]

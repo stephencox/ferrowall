@@ -1,0 +1,62 @@
+{
+ "api": "/api/core/initial_setup/configure",
+ "user": "root",
+ "replace": [],
+ "body": {
+  "wizard": {
+   "hostname": "bad host",
+   "domain": "lab.internal",
+   "language": "en_US",
+   "dns_servers": "9.9.9.9,1.1.1.1",
+   "dnsallowoverride": "0",
+   "unbound": {
+    "enabled": "1",
+    "dnssec": "1",
+    "dnssecstripped": "0"
+   },
+   "timezone": "Pacific/Auckland",
+   "interfaces": {
+    "wan": {
+     "disable": "0",
+     "ipv4_type": "pppoe",
+     "spoofmac": "",
+     "mtu": "",
+     "mss": "",
+     "ipaddr": "",
+     "gateway": "",
+     "dhcphostname": "",
+     "pppoe_username": "",
+     "pppoe_password": "",
+     "pppoe_provider": "",
+     "blockpriv": "1",
+     "blockbogons": "1"
+    },
+    "lan": {
+     "ipaddr": "10.0.2.15/28",
+     "disable": "0",
+     "configure_dhcp": "1"
+    }
+   },
+   "deployment_type": {
+    "multiwan": "0",
+    "dhcp_dns_registration": "1",
+    "maxthreads": "1"
+   },
+   "password": "one",
+   "password_confirm": "two"
+  }
+ },
+ "status": 200,
+ "answer": {
+  "result": "failed",
+  "validations": {
+   "wizard.hostname": "[bad host] is not a valid IP address or hostname.",
+   "wizard.password": "The passwords do not match.",
+   "wizard.interfaces.wan.pppoe_username": "A username is required.",
+   "wizard.interfaces.wan.pppoe_password": "A password is required.",
+   "wizard.interfaces.lan.configure_dhcp": "Automatic DHCP server configuration is only supported for networks larger than /27.",
+   "wizard.interfaces.wan.disable": "Unable to enable this interface as it is not attached to a device, please assign first and run the wizard again."
+  }
+ },
+ "changes": {}
+}

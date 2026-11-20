@@ -60,14 +60,14 @@ impl InstalledModels {
 
     /// The models as defaults are written from them: a stand-in for each field class not
     /// ported.
-    pub(crate) fn with_stand_ins(dir: impl Into<PathBuf>) -> InstalledModels {
+    pub fn with_stand_ins(dir: impl Into<PathBuf>) -> InstalledModels {
         InstalledModels {
             dir: dir.into(),
             stand_ins: true,
         }
     }
 
-    pub(crate) fn definition(&self, class: &str) -> Result<ModelDefinition, Error> {
+    pub fn definition(&self, class: &str) -> Result<ModelDefinition, Error> {
         let definition = ModelDefinition::load(&self.dir, class)?;
         Ok(if self.stand_ins {
             definition.with_stand_ins(&|class| crate::fields::field_type(class).is_some())
@@ -176,6 +176,10 @@ impl Model {
         };
         let (mut root, missing_uuids) =
             load_fields(&definition.class, &definition.items, section, ctx)?;
+        // `BaseModel::init()`, which a model class may override.
+        if definition.class == r"OPNsense\Core\InitialSetup" {
+            crate::initial_setup::init(&mut root, ctx)?;
+        }
         // ModelRelationField lists its own model from that model's content.
         let content = root.get_node_content(ctx);
         let own_relations = root.relate_to_own_model(&content);

@@ -237,7 +237,7 @@ fn scrambled() -> String {
 
 /// Password compliance mode (`enable_password_policy_constraints` and
 /// `password_policy_compliance`): SHA-512 crypt instead of bcrypt.
-fn compliance(doc: &Document) -> bool {
+pub(crate) fn compliance(doc: &Document) -> bool {
     let webgui = doc
         .root
         .child("system")

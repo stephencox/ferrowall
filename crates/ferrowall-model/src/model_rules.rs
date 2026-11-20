@@ -12,6 +12,7 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         r"OPNsense\Routing\GatewayGroups" => gateway_groups(root, ctx, full),
         r"OPNsense\Routing\Gateways" => gateways(root, ctx, full),
         r"OPNsense\Routes\Route" => routes(root, ctx, full),
+        r"OPNsense\Core\InitialSetup" => crate::initial_setup::validation(root, ctx),
         _ => Vec::new(),
     }
 }

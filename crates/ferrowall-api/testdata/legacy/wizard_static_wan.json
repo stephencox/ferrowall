@@ -1,0 +1,1398 @@
+{
+ "api": "/api/core/initial_setup/configure",
+ "user": "root",
+ "replace": [
+  [
+   "    </lan>",
+   "    </lan>\n    <wan>\n      <if>vtnet1</if>\n      <enable>1</enable>\n      <ipaddr>dhcp</ipaddr>\n    </wan>"
+  ]
+ ],
+ "body": {
+  "wizard": {
+   "hostname": "wizgate",
+   "domain": "lab.internal",
+   "language": "en_US",
+   "dns_servers": "9.9.9.9,1.1.1.1",
+   "dnsallowoverride": "0",
+   "unbound": {
+    "enabled": "1",
+    "dnssec": "1",
+    "dnssecstripped": "0"
+   },
+   "timezone": "Pacific/Auckland",
+   "interfaces": {
+    "wan": {
+     "disable": "0",
+     "ipv4_type": "static",
+     "spoofmac": "02:00:00:00:00:01",
+     "mtu": "1500",
+     "mss": "",
+     "ipaddr": "192.0.2.10/24",
+     "gateway": "192.0.2.1",
+     "dhcphostname": "",
+     "pppoe_username": "",
+     "pppoe_password": "",
+     "pppoe_provider": "",
+     "blockpriv": "1",
+     "blockbogons": "1"
+    },
+    "lan": {
+     "ipaddr": "10.0.2.15/24",
+     "disable": "0",
+     "configure_dhcp": "1"
+    }
+   },
+   "deployment_type": {
+    "multiwan": "1",
+    "dhcp_dns_registration": "0",
+    "maxthreads": "0"
+   },
+   "password": "",
+   "password_confirm": ""
+  }
+ },
+ "status": 200,
+ "answer": {
+  "status": "done"
+ },
+ "changes": {
+  "OPNsense": {
+   "Gateways": [
+    {
+     "attrs": {
+      "description": "Gateways configuration",
+      "persisted_at": "1795182055.64",
+      "version": "1.0.0"
+     },
+     "text": "",
+     "children": [
+      [
+       "gateway_item",
+       {
+        "attrs": {
+         "uuid": "5287b609-1d99-4084-ac5c-f544052468d3"
+        },
+        "text": "",
+        "children": [
+         [
+          "disabled",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "name",
+          {
+           "attrs": {},
+           "text": "WAN_GW",
+           "children": []
+          }
+         ],
+         [
+          "descr",
+          {
+           "attrs": {},
+           "text": "WAN Gateway",
+           "children": []
+          }
+         ],
+         [
+          "interface",
+          {
+           "attrs": {},
+           "text": "wan",
+           "children": []
+          }
+         ],
+         [
+          "ipprotocol",
+          {
+           "attrs": {},
+           "text": "inet",
+           "children": []
+          }
+         ],
+         [
+          "gateway",
+          {
+           "attrs": {},
+           "text": "192.0.2.1",
+           "children": []
+          }
+         ],
+         [
+          "defaultgw",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "fargw",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "monitor_disable",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "monitor_noroute",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "monitor_killstates",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "monitor_killstates_priority",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "monitor",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "force_down",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "nosync",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "priority",
+          {
+           "attrs": {},
+           "text": "255",
+           "children": []
+          }
+         ],
+         [
+          "weight",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "latencylow",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "latencyhigh",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "losslow",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "losshigh",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "interval",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "time_period",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "loss_interval",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "data_length",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "unboundplus": [
+    {
+     "attrs": {
+      "description": "Unbound configuration",
+      "persisted_at": "1794775715.80",
+      "version": "1.0.15"
+     },
+     "text": "",
+     "children": [
+      [
+       "general",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "enabled",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "port",
+          {
+           "attrs": {},
+           "text": "53",
+           "children": []
+          }
+         ],
+         [
+          "stats",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "active_interface",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "dnssec",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "dns64",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "dns64prefix",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "noarecords",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "regdhcp",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "regdhcpdomain",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "regdhcpstatic",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "noreglladdr6",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "noregrecords",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "txtsupport",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "cacheflush",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "safesearch",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "local_zone_type",
+          {
+           "attrs": {},
+           "text": "transparent",
+           "children": []
+          }
+         ],
+         [
+          "outgoing_interface",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "enable_wpad",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "advanced",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "hideidentity",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "hideversion",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "prefetch",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "prefetchkey",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "dnssecstripped",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "belownxdomain",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "aggressivensec",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "serveexpired",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "serveexpiredreplyttl",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "serveexpiredttl",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "serveexpiredttlreset",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "serveexpiredclienttimeout",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "qnameminstrict",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "extendedstatistics",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "logqueries",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "logreplies",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "logtagqueryreply",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "logservfail",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "loglocalactions",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "logverbosity",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "valloglevel",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "privatedomain",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "privateaddress",
+          {
+           "attrs": {},
+           "text": "0.0.0.0/8,10.0.0.0/8,100.64.0.0/10,169.254.0.0/16,172.16.0.0/12,192.0.2.0/24,192.168.0.0/16,198.18.0.0/15,198.51.100.0/24,203.0.113.0/24,233.252.0.0/24,::1/128,2001:db8::/32,fc00::/8,fd00::/8,fe80::/10",
+           "children": []
+          }
+         ],
+         [
+          "insecuredomain",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "msgcachesize",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "rrsetcachesize",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "outgoingnumtcp",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "incomingnumtcp",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "numqueriesperthread",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "outgoingrange",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "jostletimeout",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "discardtimeout",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "cachemaxttl",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "cachemaxnegativettl",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "cacheminttl",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "infrahostttl",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "infrakeepprobing",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ],
+         [
+          "infracachenumhosts",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ],
+         [
+          "unwantedreplythreshold",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "acls",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "default_action",
+          {
+           "attrs": {},
+           "text": "allow",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "dnsbl",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "forwarding",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "enabled",
+          {
+           "attrs": {},
+           "text": "0",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "dots",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "hosts",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "aliases",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "dnsmasq": {
+   "dhcp_ranges": [
+    {
+     "attrs": {
+      "uuid": "8e56459b-ac2e-431a-b0b5-85aae7fc3862"
+     },
+     "text": "",
+     "children": [
+      [
+       "interface",
+       {
+        "attrs": {},
+        "text": "lan",
+        "children": []
+       }
+      ],
+      [
+       "set_tag",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "start_addr",
+       {
+        "attrs": {},
+        "text": "::1000",
+        "children": []
+       }
+      ],
+      [
+       "end_addr",
+       {
+        "attrs": {},
+        "text": "::2000",
+        "children": []
+       }
+      ],
+      [
+       "subnet_mask",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "constructor",
+       {
+        "attrs": {},
+        "text": "lan",
+        "children": []
+       }
+      ],
+      [
+       "mode",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "prefix_len",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "lease_time",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "domain_type",
+       {
+        "attrs": {},
+        "text": "range",
+        "children": []
+       }
+      ],
+      [
+       "domain",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "nosync",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ],
+      [
+       "ra_mode",
+       {
+        "attrs": {},
+        "text": "slaac",
+        "children": []
+       }
+      ],
+      [
+       "ra_priority",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ra_mtu",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ra_interval",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ra_router_lifetime",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "description",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {
+      "uuid": "2ae5b25e-c114-44f9-9ff4-e74b8407462c"
+     },
+     "text": "",
+     "children": [
+      [
+       "interface",
+       {
+        "attrs": {},
+        "text": "lan",
+        "children": []
+       }
+      ],
+      [
+       "set_tag",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "start_addr",
+       {
+        "attrs": {},
+        "text": "10.0.2.41",
+        "children": []
+       }
+      ],
+      [
+       "end_addr",
+       {
+        "attrs": {},
+        "text": "10.0.2.245",
+        "children": []
+       }
+      ],
+      [
+       "subnet_mask",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "constructor",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mode",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "prefix_len",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "lease_time",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "domain_type",
+       {
+        "attrs": {},
+        "text": "range",
+        "children": []
+       }
+      ],
+      [
+       "domain",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "nosync",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ],
+      [
+       "ra_mode",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ra_priority",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ra_mtu",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ra_interval",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ra_router_lifetime",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "description",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ],
+   "port": [
+    {
+     "attrs": {},
+     "text": "0",
+     "children": []
+    }
+   ]
+  },
+  "interfaces": {
+   "lan": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "enable",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "vtnet0",
+        "children": []
+       }
+      ],
+      [
+       "ipaddr",
+       {
+        "attrs": {},
+        "text": "10.0.2.15",
+        "children": []
+       }
+      ],
+      [
+       "subnet",
+       {
+        "attrs": {},
+        "text": "24",
+        "children": []
+       }
+      ],
+      [
+       "ipaddrv6",
+       {
+        "attrs": {},
+        "text": "idassoc6",
+        "children": []
+       }
+      ],
+      [
+       "subnetv6",
+       {
+        "attrs": {},
+        "text": "64",
+        "children": []
+       }
+      ],
+      [
+       "media",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mediaopt",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "track6-interface",
+       {
+        "attrs": {},
+        "text": "wan",
+        "children": []
+       }
+      ],
+      [
+       "track6-prefix-id",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ],
+      [
+       "blockpriv",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ],
+      [
+       "blockbogons",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ],
+   "wan": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "vtnet1",
+        "children": []
+       }
+      ],
+      [
+       "enable",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "ipaddr",
+       {
+        "attrs": {},
+        "text": "192.0.2.10",
+        "children": []
+       }
+      ],
+      [
+       "subnet",
+       {
+        "attrs": {},
+        "text": "24",
+        "children": []
+       }
+      ],
+      [
+       "spoofmac",
+       {
+        "attrs": {},
+        "text": "02:00:00:00:00:01",
+        "children": []
+       }
+      ],
+      [
+       "mtu",
+       {
+        "attrs": {},
+        "text": "1500",
+        "children": []
+       }
+      ],
+      [
+       "mss",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "blockpriv",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "blockbogons",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "system": {
+   "dnsallowoverride": [
+    {
+     "attrs": {},
+     "text": "0",
+     "children": []
+    }
+   ],
+   "dnsserver": [
+    {
+     "attrs": {},
+     "text": "9.9.9.9",
+     "children": []
+    },
+    {
+     "attrs": {},
+     "text": "1.1.1.1",
+     "children": []
+    }
+   ],
+   "domain": [
+    {
+     "attrs": {},
+     "text": "lab.internal",
+     "children": []
+    }
+   ],
+   "hostname": [
+    {
+     "attrs": {},
+     "text": "wizgate",
+     "children": []
+    }
+   ],
+   "language": [
+    {
+     "attrs": {},
+     "text": "en_US",
+     "children": []
+    }
+   ],
+   "timezone": [
+    {
+     "attrs": {},
+     "text": "Pacific/Auckland",
+     "children": []
+    }
+   ]
+  },
+  "trigger_initial_wizard": {
+   "": []
+  }
+ }
+}

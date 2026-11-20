@@ -51,6 +51,9 @@ const defaults = page(() =>
 const backups = page(() =>
   import("./www/diag_backup").then((view) => view.DiagBackup),
 );
+const initialSetup = page(() =>
+  import("./views/core/initial_setup").then((view) => view.CoreInitialSetup),
+);
 const cron = page(() =>
   import("./views/cron/index").then((view) => view.CronIndex),
 );
@@ -142,6 +145,7 @@ export const pages: Pages = new Map([
   ["/ui/core/backup/history", backupHistory],
   ["/ui/core/backup/history/*", backupHistory],
   ["/ui/core/defaults", defaults],
+  ["/ui/core/initial_setup", initialSetup],
   ["/ui/cron", cron],
   ["/ui/cron/item/open/*", cron],
   ["/ui/core/firmware", firmware],

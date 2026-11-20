@@ -15,6 +15,7 @@ mod diagnostics;
 mod firmware;
 mod gateways;
 mod hasync;
+mod initial_setup;
 mod lab;
 mod language;
 #[path = "../support/ldap_wire.rs"]

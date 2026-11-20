@@ -8,7 +8,8 @@
 # attributes changed (never a whole section, which would carry the users' key hashes). The
 # config is put back after every case. A case's "upload" posts the form as multipart with a
 # file: the case's config with the upload's replacements, encrypted on the guest by
-# Local::encrypt() when it names a password ("encrypt").
+# Local::encrypt() when it names a password ("encrypt"). A case with "api" posts its JSON
+# "body" to that API path instead and records the answer with the changes.
 #
 #   sh tools/goldens/legacy.sh                  # every case
 #   sh tools/goldens/legacy.sh general_         # only the cases whose name starts so
@@ -217,6 +218,24 @@ for case in json.load(open(cases_file)):
     to_guest(f"{work}/config.xml", "/conf/config.xml")
     try:
         jar = sign_in(case.get("user", "root"))
+        if "api" in case:
+            # An API call: JSON with the CSRF token a UI page carries; its answer and what it
+            # changed are recorded.
+            _, _, ui = curl([f"{base}{case.get('ui', '/ui/core/license')}"], jar)
+            token = re.search(r'X-CSRFToken", "([^"]*)"', ui).group(1)
+            status, _, answer = curl(["-X", "POST", "-H", "Content-Type: application/json", "-H", f"X-CSRFToken: {token}",
+                                      "--data-binary", json.dumps(case.get("body", {})), f"{base}{case['api']}"], jar)
+            time.sleep(case.get("settle", 0))
+            after = guest("cat /conf/config.xml")
+            record = {"api": case["api"], "user": case.get("user", "root"), "replace": case.get("replace", []),
+                      "body": case.get("body", {}), "status": status, "answer": json.loads(answer),
+                      "changes": changes(config, after)}
+            text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
+            if re.search(r"PRIVATE KEY|\$6\$|\$2y\$", text):
+                sys.exit(f"{case['name']} held a key or a hash; not written")
+            open(f"{out}/{case['name']}.json", "w").write(text)
+            print(f"legacy/{case['name']}.json {status} api")
+            continue
         page_url = f"{base}/{case['page']}"
         _, _, page = curl([page_url], jar)
         form = Form()

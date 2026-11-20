@@ -6,6 +6,7 @@ pub mod diff;
 pub mod firmware;
 pub mod hasync;
 pub mod hasync_status;
+pub mod initial_setup;
 pub mod menu;
 pub mod service;
 pub mod snapshots;
@@ -21,6 +22,7 @@ pub fn routes(api: &mut Endpoints) {
     firmware::routes(api);
     hasync::routes(api);
     hasync_status::routes(api);
+    initial_setup::routes(api);
     service::routes(api);
     snapshots::routes(api);
     tunables::routes(api);

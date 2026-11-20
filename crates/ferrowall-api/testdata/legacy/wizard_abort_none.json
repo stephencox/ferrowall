@@ -1,0 +1,16 @@
+{
+ "api": "/api/core/initial_setup/abort",
+ "user": "root",
+ "replace": [
+  [
+   "<trigger_initial_wizard/>",
+   ""
+  ]
+ ],
+ "body": {},
+ "status": 200,
+ "answer": {
+  "result": "done"
+ },
+ "changes": {}
+}

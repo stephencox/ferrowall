@@ -17,6 +17,7 @@ mod constraints;
 mod definition;
 pub mod fields;
 pub mod gettext;
+pub mod initial_setup;
 mod model;
 mod model_rules;
 mod php;

@@ -2256,5 +2256,30 @@
   "method": "POST",
   "path": "/api/core/backup/revert_backup/config-1795000004.4.xml",
   "client": "root"
+ },
+ {
+  "name": "initial_setup_get",
+  "method": "GET",
+  "path": "/api/core/initial_setup/get",
+  "client": "root"
+ },
+ {
+  "name": "initial_setup_set_bad",
+  "method": "POST",
+  "path": "/api/core/initial_setup/set",
+  "client": "root",
+  "body": "{\"wizard\": {\"hostname\": \"bad host\", \"password\": \"one\", \"password_confirm\": \"two\", \"interfaces\": {\"lan\": {\"ipaddr\": \"10.0.2.15/28\", \"configure_dhcp\": \"1\"}}}}"
+ },
+ {
+  "name": "initial_setup_configure_get",
+  "method": "GET",
+  "path": "/api/core/initial_setup/configure",
+  "client": "root"
+ },
+ {
+  "name": "initial_setup_get_after",
+  "method": "GET",
+  "path": "/api/core/initial_setup/get",
+  "client": "root"
  }
 ]

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"priv\":{\"users\":{\"<uuid>\":{\"value\":\"deutsch\",\"selected\":0},\"<uuid>\":{\"value\":\"limited\",\"selected\":0},\"<uuid>\":{\"value\":\"readonly\",\"selected\":1},\"<uuid>\":{\"value\":\"root\",\"selected\":0}},\"groups\":{\"<uuid>\":{\"value\":\"admins\",\"selected\":1}},\"id\":\"page-all\"}}"
+}

@@ -143,6 +143,28 @@ impl Edit<'_> {
         )
     }
 
+    /// `Config::getInstance()->save()`: the locked config as other models left it, saved
+    /// whatever this controller's own model holds (refused for a read-only user).
+    pub fn save_config(&mut self) -> Outcome {
+        let user = self
+            .call
+            .user
+            .as_ref()
+            .map_or("", |user| user.name.as_str());
+        if self
+            .state
+            .acl()
+            .has_privilege(&self.config.document, user, "user-config-readonly")
+        {
+            return Err(Failure::User {
+                message: format!("User {user} denied for write access (user-config-readonly set)"),
+                title: "General access".into(),
+            });
+        }
+        self.config.save(&self.call.revision(self.audit.clone()))?;
+        Ok(json!({ "result": "saved" }))
+    }
+
     /// The model loaded again from the locked config (`$this->modelHandle = null`).
     pub fn reload(&mut self) -> Result<(), Error> {
         self.model = self.controller.load(self.state, self.ctx)?;

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":3,\"rowCount\":3,\"current\":1,\"rows\":[{\"id\":\"page-diagnostics-backup-restore\",\"name\":\"System: Configuration: Backups\",\"match\":\"diag_backup.php*\",\"users\":[\"limited\",\"deutsch\"],\"groups\":[]},{\"id\":\"page-status-habackup\",\"name\":\"Status: HA backup\",\"match\":\"ui\\/core\\/hasync_status\\napi\\/core\\/hasync_status\\/*\",\"users\":[],\"groups\":[]},{\"id\":\"page-diagnostics-configurationhistory\",\"name\":\"Diagnostics: Configuration History\",\"match\":\"ui\\/core\\/backup\\/history*\\napi\\/core\\/backup\\/*\",\"users\":[],\"groups\":[]}]}"
+}

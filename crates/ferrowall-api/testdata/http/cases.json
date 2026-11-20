@@ -963,5 +963,104 @@
   "path": "/api/auth/user/del_api_key/bm9zdWNoa2V5",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "auth_group_search",
+  "method": "POST",
+  "path": "/api/auth/group/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "auth_group_get_new",
+  "method": "GET",
+  "path": "/api/auth/group/get",
+  "client": "root"
+ },
+ {
+  "name": "auth_group_add",
+  "method": "POST",
+  "path": "/api/auth/group/add",
+  "client": "root",
+  "body": "{\"group\": {\"name\": \"ops\", \"description\": \"Ops\", \"priv\": \"page-diagnostics-backup-restore\", \"member\": \"2000\", \"source_networks\": \"\"}}"
+ },
+ {
+  "name": "auth_group_get",
+  "method": "GET",
+  "path": "/api/auth/group/get/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "auth_group_set",
+  "method": "POST",
+  "path": "/api/auth/group/set/{uuid0}",
+  "client": "root",
+  "body": "{\"group\": {\"name\": \"ops\", \"description\": \"Ops team\", \"priv\": \"page-diagnostics-backup-restore\", \"member\": \"2000,2001\", \"source_networks\": \"\"}}"
+ },
+ {
+  "name": "auth_group_search_after",
+  "method": "POST",
+  "path": "/api/auth/group/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "auth_group_add_invalid",
+  "method": "POST",
+  "path": "/api/auth/group/add",
+  "client": "root",
+  "body": "{\"group\": {\"name\": \"bad name!\", \"description\": \"Ops\", \"priv\": \"page-diagnostics-backup-restore\", \"member\": \"9999\", \"source_networks\": \"\"}}"
+ },
+ {
+  "name": "auth_group_add_duplicate",
+  "method": "POST",
+  "path": "/api/auth/group/add",
+  "client": "root",
+  "body": "{\"group\": {\"name\": \"admins\", \"description\": \"Ops\", \"priv\": \"page-diagnostics-backup-restore\", \"member\": \"2000\", \"source_networks\": \"\"}}"
+ },
+ {
+  "name": "auth_group_del_get",
+  "method": "GET",
+  "path": "/api/auth/group/del/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "auth_group_del",
+  "method": "POST",
+  "path": "/api/auth/group/del/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "auth_priv_search",
+  "method": "POST",
+  "path": "/api/auth/priv/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "auth_priv_search_phrase",
+  "method": "POST",
+  "path": "/api/auth/priv/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 5, \"sort\": {\"name\": \"desc\"}, \"searchPhrase\": \"backup\"}"
+ },
+ {
+  "name": "auth_priv_get_item",
+  "method": "GET",
+  "path": "/api/auth/priv/get_item/page-diagnostics-backup-restore",
+  "client": "root"
+ },
+ {
+  "name": "auth_priv_get_item_all",
+  "method": "GET",
+  "path": "/api/auth/priv/get_item/page-all",
+  "client": "root"
+ },
+ {
+  "name": "auth_priv_set_item_get",
+  "method": "GET",
+  "path": "/api/auth/priv/set_item/page-all",
+  "client": "root"
  }
 ]

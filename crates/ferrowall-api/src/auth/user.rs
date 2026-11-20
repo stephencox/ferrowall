@@ -293,25 +293,7 @@ fn user_hook(hooked: &mut Hooked) -> Result<(), Failure> {
         set_field(&mut groups, &format!("group.{uuid}.member"), members);
     }
     groups.serialize_to_config(hooked.document, hooked.ctx, false, true)?;
-    let caller = user_name(hooked.call);
-    if !hooked.state.acl().is_page_accessible(
-        hooked.document,
-        &caller,
-        hooked.call.remote,
-        "/api/auth/user",
-        false,
-    ) {
-        return Err(Failure::User {
-            message: ferrowall_model::sprintf(
-                hooked
-                    .call
-                    .catalog
-                    .gettext("User %s can not lock itself out"),
-                &[&caller],
-            ),
-            title: hooked.call.catalog.gettext("Usermanager").into(),
-        });
-    }
+    super::group::lock_out_check(hooked.state, hooked.call, hooked.document, "/api/auth/user")?;
     let scramble = !crate::php::empty(Some(&json!(field_value(
         hooked.model,
         &format!("{reference}.scrambled_password")

@@ -116,6 +116,12 @@ pub struct Lab {
 /// A local user signing in with `LIMITED_PASSWORD`, with `fields` besides.
 fn add_user(system: &mut ferrowall_model::Element, fields: &[(&str, &str)]) {
     let user = system.append_element("user");
+    // A fixed uuid from the uid, as every stored user has one.
+    let uid = fields
+        .iter()
+        .find(|(name, _)| *name == "uid")
+        .map_or("0", |(_, uid)| *uid);
+    user.set_attr("uuid", format!("a1b2c3d4-0000-4000-8000-00000000{uid:0>4}"));
     user.append_element("scope").set_text("user");
     user.append_element("password")
         .set_text(&password::hash(LIMITED_PASSWORD, false));

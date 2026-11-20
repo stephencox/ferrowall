@@ -49,6 +49,19 @@ use mvc::router::{ui_page_exists, Call, Endpoints, Reply, Route};
 /// restore, a firmware file) will stream when their areas are ported.
 pub const MAX_BODY: usize = 4 * 1024 * 1024;
 
+/// A backup restore's body (System: Configuration: Backups posts the whole file): the stock
+/// page's `post_max_size` (200M), and room for the file's JSON escaping.
+pub const UPLOAD_BODY: usize = 256 * 1024 * 1024;
+
+/// The largest body read for a request: [`UPLOAD_BODY`] for the restore's POST only.
+pub fn body_limit(method: &hyper::Method, path: &str) -> usize {
+    if method == hyper::Method::POST && path == "/ferrowall/www/diag_backup.php" {
+        UPLOAD_BODY
+    } else {
+        MAX_BODY
+    }
+}
+
 /// What every request reads: where OPNsense's MVC tree, `config.xml` and the UI are, configd,
 /// and the ACL read from the MVC tree.
 #[derive(Debug)]
@@ -295,7 +308,8 @@ impl Router {
             .map(|connection| connection.local);
         let (mut parts, body) = request.into_parts();
         normalize_headers(&mut parts);
-        let Ok(body) = Limited::new(body, MAX_BODY).collect().await else {
+        let limit = body_limit(&parts.method, &path);
+        let Ok(body) = Limited::new(body, limit).collect().await else {
             return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, "").map(AnyBody::from);
         };
         let incoming = Incoming {

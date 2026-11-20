@@ -23,7 +23,7 @@ use tokio::sync::Semaphore;
 use tokio_rustls::TlsAcceptor;
 
 use crate::mvc::response::{response, HTML};
-use crate::{Connection, Router, MAX_BODY};
+use crate::{Connection, Router};
 
 /// How long a client may take, and how many connections are served at once. Requests are
 /// read before anyone has signed in, so these bound what an anonymous client can hold.
@@ -168,7 +168,8 @@ pub async fn serve_with(
     }
 }
 
-/// One request: its body read within `body_time` and [`MAX_BODY`], then routed.
+/// One request: its body read within `body_time` and its limit ([`crate::body_limit`]), then
+/// routed.
 async fn answer(
     router: Router,
     request: hyper::Request<hyper::body::Incoming>,
@@ -180,7 +181,8 @@ async fn answer(
     if let Some(connection) = connection {
         parts.extensions.insert(connection);
     }
-    let body = match tokio::time::timeout(body_time, Limited::new(body, MAX_BODY).collect()).await {
+    let limit = crate::body_limit(&parts.method, parts.uri.path());
+    let body = match tokio::time::timeout(body_time, Limited::new(body, limit).collect()).await {
         Ok(Ok(body)) => body.to_bytes(),
         Ok(Err(_)) => return response(StatusCode::PAYLOAD_TOO_LARGE, HTML, "").map(AnyBody::from),
         Err(_) => {

@@ -68,8 +68,53 @@ pub fn helper(
     let answer = backend.configd_run(&action)?;
     drop(input_file);
     let answer = answer.trim();
+    // configd's own refusal, its first line only; any other answer may hold what the helper
+    // made (a key, an export) and never goes into an error, which is logged.
     if answer.starts_with("Execute error") {
-        return Err(Error::Model(format!("{helper} {step}: {answer}")));
+        let first = answer.lines().next().unwrap_or_default();
+        return Err(Error::Model(format!("{helper} {step}: {first}")));
     }
-    serde_json::from_str(answer).map_err(|_| Error::Model(format!("{helper} {step}: {answer}")))
+    serde_json::from_str(answer).map_err(|_| {
+        Error::Model(format!(
+            "{helper} {step}: the answer is not JSON ({} bytes)",
+            answer.len()
+        ))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::helper;
+    use crate::{Backend, Error};
+
+    /// configd answering what PHP printed: a warning before the helper's JSON.
+    #[derive(Debug)]
+    struct Noisy;
+
+    impl Backend for Noisy {
+        fn configd_run(&self, _action: &str) -> Result<String, Error> {
+            Ok("Deprecated: something in config.inc\n{\"crt\":\"x\",\"prv\":\"-----BEGIN PRIVATE KEY-----\\nsecret\\n-----END PRIVATE KEY-----\"}".into())
+        }
+    }
+
+    /// An answer that isn't JSON fails, and the error (which is logged) never carries it:
+    /// it may hold a key the helper made.
+    #[test]
+    fn a_garbled_answer_is_an_error_without_its_text() {
+        let dir = tempfile::tempdir().unwrap();
+        let err = helper(
+            &Noisy,
+            dir.path(),
+            "trust",
+            "create",
+            &serde_json::json!({}),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            !err.contains("PRIVATE KEY") && !err.contains("secret"),
+            "{err}"
+        );
+        assert!(err.contains("trust create"), "{err}");
+    }
 }

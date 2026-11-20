@@ -105,6 +105,25 @@ describe("the grid", () => {
     );
   });
 
+  test("a page turned right after loading stays turned", async () => {
+    const page = JSON.parse(recording("cron_search_all").body) as Record<
+      string,
+      unknown
+    >;
+    const sent = serve({
+      [endpoints.search]: () =>
+        new Response(JSON.stringify({ ...page, rowCount: 50, total: 120 }), {
+          status: 200,
+        }),
+    });
+    show();
+    await screen.findByText("zeta");
+    await userEvent.click(screen.getByRole("button", { name: /next page/i }));
+    // Past the search delay, with nothing typed: still the second page.
+    await new Promise((resolve) => setTimeout(resolve, 1300));
+    expect(searches(sent).at(-1)).toBe('{"current":2,"rowCount":50,"sort":{}}');
+  });
+
   test("the search phrase is sent", async () => {
     const sent = serve({
       [endpoints.search]: ({ body }) =>

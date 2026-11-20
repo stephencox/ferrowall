@@ -136,16 +136,19 @@ fn server_groups(sync: &Sync) -> Vec<(String, String)> {
         .map(|group| (group.clone(), group.clone()))
         .collect();
     for member in sync.memberof.split('\n') {
-        if member.len() >= 3 && member[..3].eq_ignore_ascii_case("cn=") {
-            let name = member[3..]
-                .split(',')
-                .next()
-                .unwrap_or_default()
-                .to_lowercase();
-            match server.iter_mut().find(|(key, _)| *key == name) {
-                Some(entry) => entry.1 = member.to_string(),
-                None => server.push((name, member.to_string())),
-            }
+        // `strncasecmp($member, "cn=", 3)`: by bytes, so a line starting with wider
+        // characters is simply no match.
+        let Some(rest) = member
+            .get(..3)
+            .filter(|start| start.eq_ignore_ascii_case("cn="))
+            .and(member.get(3..))
+        else {
+            continue;
+        };
+        let name = rest.split(',').next().unwrap_or_default().to_lowercase();
+        match server.iter_mut().find(|(key, _)| *key == name) {
+            Some(entry) => entry.1 = member.to_string(),
+            None => server.push((name, member.to_string())),
         }
     }
     server
@@ -219,5 +222,29 @@ fn relink(
                 None => group.append_element("member").set_text(&updated),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{server_groups, Sync};
+
+    /// A memberOf line is read whatever its first characters are: one starting with letters
+    /// beyond ASCII is no group, and doesn't stop the others.
+    #[test]
+    fn a_group_line_with_wide_characters_is_skipped() {
+        let sync = Sync {
+            user: "lisa",
+            memberof: "ÄÖgruppe\nCN=Admins,ou=groups,dc=lab\nÄ",
+            scope: &[],
+            create_user: false,
+            default_groups: &[],
+            case_insensitive: false,
+        };
+        let groups: Vec<String> = server_groups(&sync)
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect();
+        assert_eq!(groups, ["admins"]);
     }
 }

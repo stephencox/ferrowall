@@ -158,13 +158,16 @@ export function ModelGrid({
     "uuid";
   const columns = grid.fields.filter((column) => column.visible !== "false");
 
+  // A phrase typed searches a second after the last key, from the first page; nothing typed
+  // (the grid just loaded, or the phrase is back to what it was) changes no page.
   useEffect(() => {
+    if (typed === phrase) return;
     const timer = setTimeout(() => {
       setPhrase(typed);
       setCurrent(1);
     }, SEARCH_DELAY);
     return () => clearTimeout(timer);
-  }, [typed]);
+  }, [typed, phrase]);
 
   // A new jump turns to its row's page; a new page size alone doesn't.
   const [jumped, setJumped] = useState(jump);

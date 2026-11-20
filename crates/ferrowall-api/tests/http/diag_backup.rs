@@ -228,3 +228,37 @@ async fn the_get_lists_the_areas_and_the_space_used() {
     let used = page["space_used"].as_str().unwrap();
     assert!(used.ends_with('K'), "{used}");
 }
+
+/// A restore carries the whole file in its body: the page takes what the stock page's
+/// `post_max_size` does (200 MB, with room for the JSON), while every other request stays
+/// within the usual limit.
+#[tokio::test]
+async fn a_large_restore_upload_is_read() {
+    let lab = crate::lab::lab_with(&[]);
+    let big = "x".repeat(6 * 1024 * 1024);
+    let (status, answer) = post(
+        &lab,
+        PAGE,
+        "root",
+        ROOT_PASSWORD,
+        &json!({"save": "Save", "backupcount": "25", "padding": big}),
+        true,
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(answer["result"], "saved", "{answer}");
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let elsewhere = send(
+        &lab.router,
+        "POST",
+        "/api/cron/settings/set",
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("content-type", "application/json".to_string()),
+            ("x-csrftoken", token),
+        ],
+        &json!({"padding": big}).to_string(),
+    )
+    .await;
+    assert_eq!(elsewhere.status, 413);
+}

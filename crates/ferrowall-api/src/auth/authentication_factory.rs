@@ -18,7 +18,7 @@ use super::{local, padded, text, User};
 use crate::backend::Configd;
 use ferrowall_model::syslog::log;
 
-const LOCAL_DATABASE: &str = "Local Database";
+pub const LOCAL_DATABASE: &str = "Local Database";
 const LOCAL_CLASS: &str = r"OPNsense\Auth\Local";
 
 /// A service that signs users in.
@@ -84,7 +84,7 @@ impl Server {
 
     /// `Base::authenticate()` pads a failure to two seconds; `Radius` has its own
     /// `authenticate()`, which doesn't.
-    fn padded(&self) -> bool {
+    pub(crate) fn padded(&self) -> bool {
         !matches!(self, Server::Radius(_))
     }
 }
@@ -293,14 +293,17 @@ fn radius_check(
 
 /// An authentication connector (`IAuthConnector`): it checks a user, and keeps what it learnt
 /// about them for the asking. Its calls block (the directory and RADIUS answer over the
-/// network), so an async caller runs it off the runtime.
+/// network, and a failure is padded as PHP's is), so an async caller runs it off the runtime.
 pub trait Authenticator: Send {
-    /// `authenticate($username, $password)`, unpadded.
+    /// `authenticate($username, $password)`.
     fn authenticate(&mut self, user: &str, password: &str) -> bool;
     /// `getLastAuthProperties()`.
     fn last_properties(&self) -> serde_json::Map<String, serde_json::Value>;
     /// `getLastAuthErrors()`.
     fn last_errors(&self) -> serde_json::Map<String, serde_json::Value>;
+    /// `getUserName($username)`: the local user's own spelling when names match
+    /// case-insensitively, `None` when there is no such user; the name as given otherwise.
+    fn user_name(&self, user: &str) -> Option<String>;
 }
 
 /// A configured server as an `Authenticator`.
@@ -312,7 +315,10 @@ struct Connector {
 }
 
 impl Authenticator for Connector {
+    /// `Base::authenticate()`: a failure answers no earlier than two seconds after the
+    /// attempt began (`Radius` has its own, unpadded).
     fn authenticate(&mut self, user: &str, password: &str) -> bool {
+        let started = std::time::Instant::now();
         self.last = check(
             &self.doc,
             &self.server,
@@ -320,7 +326,22 @@ impl Authenticator for Connector {
             password,
             self.system.as_ref(),
         );
-        self.last.user.is_some()
+        let passed = self.last.user.is_some();
+        if !passed && self.server.padded() {
+            if let Some(left) = std::time::Duration::from_secs(2).checked_sub(started.elapsed()) {
+                std::thread::sleep(left);
+            }
+        }
+        passed
+    }
+
+    fn user_name(&self, user: &str) -> Option<String> {
+        match &self.server {
+            Server::Ldap(ldap) | Server::LdapTotp(ldap, _) if ldap.case_insensitive => {
+                group_sync::local_user(&self.doc, user, true).map(|found| text(found, "name"))
+            }
+            _ => Some(user.to_string()),
+        }
     }
 
     fn last_properties(&self) -> serde_json::Map<String, serde_json::Value> {

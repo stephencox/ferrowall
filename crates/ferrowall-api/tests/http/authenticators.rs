@@ -79,7 +79,7 @@ fn verified(request: &[u8]) -> bool {
 
 /// A RADIUS server on a free port: Access-Accept (with Class `cn=admins`) or Access-Reject,
 /// each signed with a Message-Authenticator first, as FreeRADIUS 3.2 answers.
-fn responder() -> u16 {
+pub(crate) fn responder() -> u16 {
     let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
     let port = socket.local_addr().unwrap().port();
     std::thread::spawn(move || {

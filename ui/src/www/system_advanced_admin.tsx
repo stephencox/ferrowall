@@ -40,6 +40,7 @@ import { call } from "../api";
 import { describe } from "../forms/describe";
 import { Markup } from "../forms/markup";
 import { useTranslations } from "../i18n";
+import { InputErrors } from "./InputErrors";
 
 const PAGE = "/ferrowall/www/system_advanced_admin.php";
 
@@ -296,14 +297,7 @@ export function SystemAdvancedAdmin() {
   return (
     <Stack spacing={2}>
       {answer?.result === "failed" && (
-        <Alert severity="error" role="alert">
-          <p>{t("The following input errors were detected:")}</p>
-          <ul>
-            {(answer.input_errors ?? []).map((error) => (
-              <li key={error}>{error}</li>
-            ))}
-          </ul>
-        </Alert>
+        <InputErrors errors={answer.input_errors ?? []} />
       )}
       {answer?.result === "saved" && !restart && answer.savemsg && (
         <Alert severity="info">

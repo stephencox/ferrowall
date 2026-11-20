@@ -4,6 +4,7 @@
 pub mod authgui;
 pub mod crash_reporter;
 pub mod csrf;
+pub mod diag_authentication;
 pub mod legacy;
 pub mod legacy_util;
 pub mod system_advanced_admin;

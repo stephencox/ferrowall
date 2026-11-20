@@ -108,6 +108,36 @@ impl Acl {
         masks
     }
 
+    /// `userUrlMasks()`, as the Tester lists them: the user's own patterns (any network),
+    /// then each of their groups' patterns with the group's `source_networks`.
+    pub fn user_url_masks(&self, doc: &Document, user: &str) -> Vec<(String, Vec<String>)> {
+        let (users, groups) = rights(doc);
+        let Some(rights) = users.get(user) else {
+            return Vec::new();
+        };
+        let patterns = |privileges: &[String]| -> Vec<String> {
+            privileges
+                .iter()
+                .filter_map(|id| self.page(id))
+                .flat_map(|patterns| patterns.iter().cloned())
+                .collect()
+        };
+        let mut masks: Vec<(String, Vec<String>)> = patterns(&rights.privileges)
+            .into_iter()
+            .map(|mask| (mask, Vec::new()))
+            .collect();
+        for name in &rights.groups {
+            if let Some(group) = groups.iter().find(|group| group.name == *name) {
+                masks.extend(
+                    patterns(&group.privileges)
+                        .into_iter()
+                        .map(|mask| (mask, group.source_networks.clone())),
+                );
+            }
+        }
+        masks
+    }
+
     /// `isPageAccessible()`. `should_change_password` is the session's
     /// `user_shouldChangePassword`.
     pub fn is_page_accessible(

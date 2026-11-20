@@ -112,7 +112,7 @@ pub fn load(name: &str) -> Vec<Vec<Exchange>> {
 }
 
 /// The recorded sign-ins: name, the server's further settings, the user and the password.
-pub const SIGN_INS: [(&str, &str, &str, &str); 3] = [
+pub const SIGN_INS: [(&str, &str, &str, &str); 4] = [
     (
         "lisa_signs_in",
         "<ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof>",
@@ -126,6 +126,12 @@ pub const SIGN_INS: [(&str, &str, &str, &str); 3] = [
         "wrong",
     ),
     ("a_wildcard_user", "", "*", "lisapass"),
+    (
+        "nobody_unknown",
+        "<ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof>",
+        "nobody",
+        "x",
+    ),
 ];
 
 /// The picker's fields for the lab directory on `port`: host, port, transport, base DN, bind

@@ -32,6 +32,13 @@ ssh_opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/nul
             "-o", "LogLevel=ERROR"]
 PASSWORDS = {"root": "opnsense"}
 
+def totp_now(seed="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"):
+    """`{totp}` in a case: the RFC 6238 token for the lab seed now (the tests compute their own)."""
+    import base64, hashlib, hmac, struct
+    digest = hmac.new(base64.b32decode(seed), struct.pack(">Q", int(time.time()) // 30), hashlib.sha1).digest()
+    offset = digest[19] & 15
+    return "%06d" % ((struct.unpack(">I", digest[offset:offset + 4])[0] & 0x7fffffff) % 1000000)
+
 def retried(command, **kwargs):
     """A save restarts sshd; SSH is tried again for a while."""
     for attempt in range(20):
@@ -188,7 +195,7 @@ for case in json.load(open(cases_file)):
         fields = [(n, v) for n, v in form.fields if n not in case.get("set", {}) and n not in case.get("unset", [])]
         for name, value in case.get("set", {}).items():
             for item in (value if isinstance(value, list) else [value]):
-                fields.append((name, item))
+                fields.append((name, item.replace("{totp}", totp_now())))
         posted = list(fields) + [(case.get("submit", "Submit"), "Save")]
         body = urllib.parse.urlencode(posted + [form.csrf])
         status, location, answer = curl(["-X", "POST", "-H", "Content-Type: application/x-www-form-urlencoded",

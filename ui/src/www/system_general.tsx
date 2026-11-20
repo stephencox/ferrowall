@@ -34,6 +34,7 @@ import {
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { InputErrors } from "./InputErrors";
 
 const PAGE = "/ferrowall/www/system_general.php";
 const SERVERS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -252,14 +253,7 @@ export function SystemGeneral() {
   return (
     <Stack spacing={2}>
       {answer?.result === "failed" && (
-        <Alert severity="error" role="alert">
-          <p>{t("The following input errors were detected:")}</p>
-          <ul>
-            {(answer.input_errors ?? []).map((error) => (
-              <li key={error}>{error}</li>
-            ))}
-          </ul>
-        </Alert>
+        <InputErrors errors={answer.input_errors ?? []} />
       )}
       {answer?.result === "saved" && answer.savemsg && (
         <Alert severity="info">{answer.savemsg}</Alert>

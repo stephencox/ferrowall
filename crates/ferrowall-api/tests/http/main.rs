@@ -8,6 +8,7 @@ mod authenticators;
 mod controller;
 mod crash_reporter;
 mod cron;
+mod diag_authentication;
 mod diagnostics;
 mod firmware;
 mod hasync;

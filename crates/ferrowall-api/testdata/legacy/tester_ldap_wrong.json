@@ -1,0 +1,41 @@
+{
+ "page": "diag_authentication.php",
+ "user": "root",
+ "replace": [
+  [
+   "<webgui>",
+   "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+  ],
+  [
+   "<name>root</name>",
+   "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+  ]
+ ],
+ "posted": [
+  [
+   "authmode",
+   "Lab LDAP"
+  ],
+  [
+   "username",
+   "lisa"
+  ],
+  [
+   "password",
+   "wrong"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Authentication failed.",
+  "ldap_error: Invalid credentials"
+ ],
+ "changes": {},
+ "restart_url": null
+}

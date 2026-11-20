@@ -290,7 +290,6 @@ impl Radius {
     fn properties(&self, reply: &[u8], attributes: &[(usize, u8)]) -> Map<String, Value> {
         let mut properties = Map::new();
         let mut routes: Vec<Value> = Vec::new();
-        let mut classes: Vec<String> = Vec::new();
         for (at, kind) in attributes {
             let length = usize::from(reply[20 + at + 1]);
             let data = &reply[20 + at + 2..20 + at + length];
@@ -321,16 +320,23 @@ impl Radius {
                 }
                 FRAMED_ROUTE => routes.push(json!(String::from_utf8_lossy(data))),
                 CLASS if self.sync_memberof => {
-                    classes.push(String::from_utf8_lossy(data).into_owned())
+                    // `class` takes its place at the first Class; later ones join it.
+                    let class = String::from_utf8_lossy(data).into_owned();
+                    match properties.get_mut("class") {
+                        Some(Value::String(joined)) => {
+                            joined.push('\n');
+                            joined.push_str(&class);
+                        }
+                        _ => {
+                            properties.insert("class".into(), json!(class));
+                        }
+                    }
                 }
                 _ => {}
             }
         }
         if !routes.is_empty() {
             properties.insert("Framed-Route".into(), Value::Array(routes));
-        }
-        if !classes.is_empty() {
-            properties.insert("class".into(), json!(classes.join("\n")));
         }
         properties
     }

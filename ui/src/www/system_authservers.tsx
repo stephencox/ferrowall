@@ -44,6 +44,7 @@ import {
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { InputErrors } from "./InputErrors";
 
 const PAGE = "/ferrowall/www/system_authservers.php";
 const PICKER = "/ferrowall/www/system_usermanager_settings_ldapacpicker.php";
@@ -485,16 +486,7 @@ export function SystemAuthservers() {
 
   const failed = (
     <>
-      {errors && (
-        <Alert severity="error" role="alert">
-          <p>{t("The following input errors were detected:")}</p>
-          <ul>
-            {errors.map((error) => (
-              <li key={error}>{error}</li>
-            ))}
-          </ul>
-        </Alert>
-      )}
+      {errors && <InputErrors errors={errors} />}
       {failure && <Alert severity="error">{failure}</Alert>}
     </>
   );

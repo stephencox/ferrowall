@@ -25,6 +25,8 @@ pub struct Visit<'a> {
     pub host: &'a str,
     /// The request's `User-Agent` header (`$_SERVER['HTTP_USER_AGENT']`).
     pub user_agent: Option<&'a str>,
+    /// `Config::getRevisionContext()` for the request: who saves, from where, at what URI.
+    pub revision: ferrowall_model::Revision,
     /// configd's answers to the page's `prefetch`, asked before the config was locked.
     prefetched: HashMap<String, String>,
     /// The first configd failure: the request's error, so nothing is decided on an answer
@@ -156,6 +158,7 @@ pub fn pages() -> &'static [Page] {
         super::crash_reporter::PAGE,
         super::system_authservers::PAGE,
         super::system_authservers::PICKER,
+        super::diag_authentication::PAGE,
     ]
 }
 
@@ -184,6 +187,7 @@ pub fn get(
         catalog,
         host: client.host,
         user_agent: client.user_agent,
+        revision: ferrowall_model::Revision::default(),
         prefetched: HashMap::new(),
         failure: RefCell::new(None),
     };
@@ -205,7 +209,7 @@ pub fn post(
     client: Client,
 ) -> Result<Value, Error> {
     if page.reads {
-        return read_post(state, page, catalog, posted, client);
+        return read_post(state, page, catalog, posted, revision, client);
     }
     let mut prefetched = HashMap::new();
     for event in page.prefetch {
@@ -221,6 +225,7 @@ pub fn post(
         catalog,
         host: client.host,
         user_agent: client.user_agent,
+        revision: revision.clone(),
         prefetched,
         failure: RefCell::new(None),
     };
@@ -307,6 +312,7 @@ fn read_post(
     page: &Page,
     catalog: &Catalog,
     posted: &Value,
+    revision: &ferrowall_model::Revision,
     client: Client,
 ) -> Result<Value, Error> {
     let mut doc = Config::open(&state.config_path)?.document;
@@ -316,6 +322,7 @@ fn read_post(
         catalog,
         host: client.host,
         user_agent: client.user_agent,
+        revision: revision.clone(),
         prefetched: HashMap::new(),
         failure: RefCell::new(None),
     };

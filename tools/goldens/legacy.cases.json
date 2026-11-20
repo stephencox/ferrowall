@@ -828,5 +828,205 @@
    "radius_secret": "",
    "radius_timeout": "7"
   }
+ },
+ {
+  "name": "tester_local_ok",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Local Database",
+   "username": "root",
+   "password": "opnsense"
+  }
+ },
+ {
+  "name": "tester_local_wrong",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Local Database",
+   "username": "root",
+   "password": "wrong"
+  }
+ },
+ {
+  "name": "tester_ldap_ok",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Lab LDAP",
+   "username": "lisa",
+   "password": "lisapass"
+  }
+ },
+ {
+  "name": "tester_ldap_wrong",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Lab LDAP",
+   "username": "lisa",
+   "password": "wrong"
+  }
+ },
+ {
+  "name": "tester_ldap_unknown_user",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Lab LDAP",
+   "username": "nobody",
+   "password": "x"
+  }
+ },
+ {
+  "name": "tester_radius_ok",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Lab RADIUS",
+   "username": "rita",
+   "password": "ritapass"
+  }
+ },
+ {
+  "name": "tester_radius_wrong",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Lab RADIUS",
+   "username": "rita",
+   "password": "wrong"
+  }
+ },
+ {
+  "name": "tester_totp_ok",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Lab TOTP",
+   "username": "root",
+   "password": "{totp}opnsense"
+  }
+ },
+ {
+  "name": "tester_bad_server",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Nope",
+   "username": "root",
+   "password": "opnsense"
+  }
+ },
+ {
+  "name": "tester_bad_empty",
+  "page": "diag_authentication.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<webgui>",
+    "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+   ],
+   [
+    "<name>root</name>",
+    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+   ]
+  ],
+  "set": {
+   "authmode": "Local Database",
+   "username": "",
+   "password": ""
+  }
  }
 ]

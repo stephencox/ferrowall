@@ -1,0 +1,107 @@
+{
+ "page": "diag_authentication.php",
+ "user": "root",
+ "replace": [
+  [
+   "<webgui>",
+   "<authserver><refid>ldap10389</refid><type>ldap</type><name>Lab LDAP</name><host>10.0.2.2</host><ldap_port>10389</ldap_port><ldap_urltype>TCP - Standard</ldap_urltype><ldap_protver>3</ldap_protver><ldap_scope>subtree</ldap_scope><ldap_basedn>dc=lab,dc=internal</ldap_basedn><ldap_authcn>ou=people,dc=lab,dc=internal</ldap_authcn><ldap_attr_user>uid</ldap_attr_user><ldap_binddn>cn=admin,dc=lab,dc=internal</ldap_binddn><ldap_bindpw>labadmin</ldap_bindpw><ldap_read_properties>1</ldap_read_properties><ldap_sync_memberof>1</ldap_sync_memberof></authserver><authserver><refid>radlab</refid><type>radius</type><name>Lab RADIUS</name><host>10.0.2.2</host><radius_auth_port>11812</radius_auth_port><radius_secret>labsecret</radius_secret><radius_protocol>PAP</radius_protocol><radius_timeout>3</radius_timeout><sync_memberof>1</sync_memberof></authserver><authserver><refid>totplab</refid><type>totp</type><name>Lab TOTP</name></authserver><user><name>lisa</name><uid>2500</uid><scope>user</scope></user><webgui>"
+  ],
+  [
+   "<name>root</name>",
+   "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
+  ]
+ ],
+ "posted": [
+  [
+   "authmode",
+   "Lab LDAP"
+  ],
+  [
+   "username",
+   "lisa"
+  ],
+  [
+   "password",
+   "lisapass"
+  ],
+  [
+   "save",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "User: lisa authenticated successfully.This user is a member of these groups:  admins May access the following locations, depending on source address: UriNetworks*Attributes received from server: dn => uid=lisa,ou=people,dc=lab,dc=internalobjectclass => inetOrgPersonuid => lisacn => Lisa Labsn => Labmail => lisa@lab.internaluserpassword => lisapassmemberof => cn=admins,ou=groups,dc=lab,dc=internalcn=staff,ou=groups,dc=lab,dc=internal",
+ "input_errors": [],
+ "changes": {
+  "system": {
+   "group": [
+    {
+     "attrs": {
+      "uuid": "ef8297b8-93a7-4dc4-889a-def98734126d"
+     },
+     "text": "",
+     "children": [
+      [
+       "gid",
+       {
+        "attrs": {},
+        "text": "1999",
+        "children": []
+       }
+      ],
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "admins",
+        "children": []
+       }
+      ],
+      [
+       "scope",
+       {
+        "attrs": {},
+        "text": "system",
+        "children": []
+       }
+      ],
+      [
+       "description",
+       {
+        "attrs": {},
+        "text": "System Administrators",
+        "children": []
+       }
+      ],
+      [
+       "priv",
+       {
+        "attrs": {},
+        "text": "page-all",
+        "children": []
+       }
+      ],
+      [
+       "member",
+       {
+        "attrs": {},
+        "text": "0,2500",
+        "children": []
+       }
+      ],
+      [
+       "source_networks",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null
+}

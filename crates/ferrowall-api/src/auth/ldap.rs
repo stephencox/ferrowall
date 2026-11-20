@@ -379,9 +379,10 @@ impl Ldap {
                 .ok()
                 .and_then(|result| result.success().ok())
                 .and_then(|(entries, _)| entries.into_iter().next())
-                .map(SearchEntry::construct);
-            if let Some(entry) = read {
-                for (name, values) in entry.attrs {
+                .and_then(ordered);
+            if let Some(attributes) = read {
+                for (name, values) in attributes {
+                    // ldap_get_entries() lower-cases the names; a multi-valued one is joined.
                     let name = name.to_lowercase();
                     let joined = values.join("\n");
                     if name == self.memberof_attribute.to_lowercase() {
@@ -426,6 +427,27 @@ impl Ldap {
             .collect::<Vec<_>>()
             .join("\n")
     }
+}
+
+/// An entry's attributes in the order the server sent them (`ldap_get_entries()` keeps it;
+/// `SearchEntry` is a map), values as text.
+fn ordered(entry: ldap3::ResultEntry) -> Option<Vec<(String, Vec<String>)>> {
+    let mut parts = entry.0.match_id(4)?.expect_constructed()?.into_iter();
+    parts.next()?;
+    let mut found = Vec::new();
+    for attribute in parts.next()?.expect_constructed()? {
+        let mut pair = attribute.expect_constructed()?.into_iter();
+        let name = String::from_utf8_lossy(&pair.next()?.expect_primitive()?).into_owned();
+        let values = pair
+            .next()?
+            .expect_constructed()?
+            .into_iter()
+            .filter_map(|value| value.expect_primitive())
+            .map(|value| String::from_utf8_lossy(&value).into_owned())
+            .collect();
+        found.push((name, values));
+    }
+    Some(found)
 }
 
 /// Text for an XML element.

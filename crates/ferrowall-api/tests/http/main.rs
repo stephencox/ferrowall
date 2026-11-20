@@ -2,6 +2,7 @@
 //! compared with the stock GUI's recorded one (tools/goldens/http.sh).
 
 mod api_auth;
+mod auth_user;
 mod controller;
 mod crash_reporter;
 mod cron;

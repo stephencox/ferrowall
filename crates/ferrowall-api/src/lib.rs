@@ -216,6 +216,7 @@ pub struct Connection {
 /// The API actions ferrowall answers.
 pub fn endpoints() -> Endpoints {
     let mut api = Endpoints::default();
+    auth::routes(&mut api);
     core::routes(&mut api);
     cron::routes(&mut api);
     diagnostics::routes(&mut api);

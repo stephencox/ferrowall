@@ -153,6 +153,10 @@ impl Field {
     /// right-aligned and text left-aligned in 30 columns, compared with `strnatcasecmp()`.
     /// PHP's sort is stable, so items that compare equal keep their order.
     pub fn sorted_by(&self, fields: &[&str], descending: bool, ctx: &Context) -> Vec<&Field> {
+        // Without fields PHP returns the items as they are, unsorted.
+        if fields.is_empty() {
+            return self.items().map(|(_, item)| item).collect();
+        }
         let mut keyed: Vec<(String, &Field)> = self
             .items()
             .map(|(uuid, item)| {

@@ -158,19 +158,13 @@ fn write_config(dir: &Path) -> (PathBuf, String, String) {
         "{limited_key}|{}",
         password::sha_crypt(&limited_secret, "$6$").unwrap()
     );
-    add_user(
-        system,
-        &[
-            ("name", "readonly"),
-            ("uid", "2002"),
-            ("priv", "page-all,user-config-readonly"),
-        ],
-    );
+    // As tools/goldens/http_setup.php adds them on the VM: limited, readonly, deutsch,
+    // numbered from 2000.
     add_user(
         system,
         &[
             ("name", "limited"),
-            ("uid", "2001"),
+            ("uid", "2000"),
             ("priv", "page-diagnostics-backup-restore"),
             ("apikeys", &limited_keys),
         ],
@@ -178,8 +172,16 @@ fn write_config(dir: &Path) -> (PathBuf, String, String) {
     add_user(
         system,
         &[
+            ("name", "readonly"),
+            ("uid", "2001"),
+            ("priv", "page-all,user-config-readonly"),
+        ],
+    );
+    add_user(
+        system,
+        &[
             ("name", "deutsch"),
-            ("uid", "2003"),
+            ("uid", "2002"),
             ("priv", "page-diagnostics-backup-restore,page-system-cron"),
             ("language", "de_DE"),
         ],
@@ -412,16 +414,28 @@ pub fn basic(key: &str) -> String {
 
 /// Generated uuids, as http.sh masks them in its recordings.
 pub fn mask(text: &str) -> String {
-    regex::Regex::new("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
-        .unwrap()
-        .replace_all(text, "<uuid>")
-        .into_owned()
+    let uuids =
+        regex::Regex::new("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+            .unwrap();
+    // As http.sh masks crypt() hashes in the recordings.
+    let hashes = regex::Regex::new(r#"\$(?:2[aby]|6|5|1)\$(?:\\.|[^"\\;\s<])+"#).unwrap();
+    let text = uuids.replace_all(text, "<uuid>");
+    hashes.replace_all(&text, "<hash>").into_owned()
 }
 
 /// Sends the recorded cases `wanted` picks, in recording order, each as its client (root,
 /// `readonly` or `deutsch`), with the uuids the adds answered put into later paths as
 /// http.sh does, and checks each answer against the stock GUI's. Returns how many ran.
 pub async fn replay(lab: &Lab, wanted: impl Fn(&str) -> bool) -> usize {
+    replay_masked(lab, wanted, |text| text.to_string()).await
+}
+
+/// `replay()` with `extra` applied to both answers first, for values that change with time.
+pub async fn replay_masked(
+    lab: &Lab,
+    wanted: impl Fn(&str) -> bool,
+    extra: impl Fn(&str) -> String,
+) -> usize {
     let mut sessions = HashMap::new();
     for (client, user, password) in [
         ("root", "root", ROOT_PASSWORD),
@@ -480,8 +494,8 @@ pub async fn replay(lab: &Lab, wanted: impl Fn(&str) -> bool) -> usize {
             "{name}: content type"
         );
         assert_eq!(
-            mask(&ours.body),
-            php["body"].as_str().unwrap(),
+            extra(&mask(&ours.body)),
+            extra(php["body"].as_str().unwrap()),
             "{name}: body"
         );
         checked += 1;

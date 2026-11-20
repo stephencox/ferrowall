@@ -135,6 +135,8 @@ for case in json.load(open(cases)):
     except ValueError:
         pass
     body = UUID.sub("<uuid>", body)
+    # Password and API secret hashes (crypt()'s $2y$, $6$, $5$, $1$) never reach the files.
+    body = re.sub(r'\$(?:2[aby]|6|5|1)\$(?:\\.|[^"\\;\s<])+', "<hash>", body)
     record = {"status": int(status), "content_type": header("Content-Type"),
               "location": header("Location"), "cookies": cookies, "body": body}
     with open(f"{out}/{case['name']}.json", "w") as f:

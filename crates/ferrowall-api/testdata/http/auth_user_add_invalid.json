@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"user.name\":\"A username must contain a maximum of 32 alphanumeric characters.\",\"user.expires\":\"Invalid expiration date format; use MM\\/DD\\/YYYY instead.\",\"user.password\":\"A password is required\"}}"
+}

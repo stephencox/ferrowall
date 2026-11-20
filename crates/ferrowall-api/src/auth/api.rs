@@ -8,6 +8,19 @@ use ferrowall_model::{Document, Element};
 
 use super::{local, password, text, User};
 
+/// A user's `<apikeys>` as `ApiKeyField` holds it: one `key|crypt` line per key.
+pub fn stored_keys(user: &Element) -> String {
+    user.child("apikeys")
+        .map(|apikeys| {
+            keys(apikeys)
+                .into_iter()
+                .map(|(key, hashed)| format!("{key}|{hashed}"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        })
+        .unwrap_or_default()
+}
+
 /// The `(key, crypt)` pairs of one user's `<apikeys>`.
 fn keys(apikeys: &Element) -> Vec<(String, String)> {
     let items: Vec<&Element> = apikeys

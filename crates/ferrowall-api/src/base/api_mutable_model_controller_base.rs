@@ -51,6 +51,52 @@ impl From<Error> for Failure {
 
 pub type Outcome = Result<Value, Failure>;
 
+/// What a controller's `setBaseHook()` works with: the model with the item just set, the
+/// item's reference, and the locked config, into which another model's changes go before
+/// the save (as `$groupmdl->serializeToConfig()` does).
+pub struct Hooked<'a> {
+    pub state: &'a AppState,
+    pub call: &'a Call,
+    pub ctx: &'a Context<'a>,
+    pub model: &'a mut Model,
+    pub reference: &'a str,
+    pub document: &'a mut Document,
+}
+
+/// `setBaseHook()`: runs after validation, before the save; a `Failure` stops the save.
+pub type Hook = fn(&mut Hooked) -> Result<(), Failure>;
+
+/// How a controller's add and set save: its hook, and `setSaveAuditMessage()`'s message.
+#[derive(Default)]
+pub struct Saving {
+    pub hook: Option<Hook>,
+    pub audit: Option<String>,
+}
+
+impl Saving {
+    fn hook(
+        &self,
+        state: &AppState,
+        call: &Call,
+        ctx: &Context,
+        model: &mut Model,
+        reference: &str,
+        document: &mut Document,
+    ) -> Result<(), Failure> {
+        let Some(hook) = self.hook else {
+            return Ok(());
+        };
+        hook(&mut Hooked {
+            state,
+            call,
+            ctx,
+            model,
+            reference,
+            document,
+        })
+    }
+}
+
 /// A controller's own action over its model, as a PHP controller's action works with
 /// `$this->getModel()`: the model loaded from the locked config, its context, and the
 /// base's validation and save.
@@ -61,6 +107,8 @@ pub struct Edit<'a> {
     controller: ModelController,
     state: &'a AppState,
     config: &'a mut Config,
+    /// `setSaveAuditMessage()`: the description the saved revision carries.
+    pub audit: Option<String>,
 }
 
 impl Edit<'_> {
@@ -78,8 +126,43 @@ impl Edit<'_> {
             self.config,
             &self.model,
             self.ctx,
-            false,
+            (false, self.audit.as_deref()),
         )
+    }
+
+    /// `save(false, true)`: the model saved without its own validation, as the base's
+    /// add, set and delete save it.
+    pub fn save_unvalidated(&mut self) -> Outcome {
+        self.controller.save(
+            self.state,
+            self.call,
+            self.config,
+            &self.model,
+            self.ctx,
+            (true, self.audit.as_deref()),
+        )
+    }
+
+    /// The model loaded again from the locked config (`$this->modelHandle = null`).
+    pub fn reload(&mut self) -> Result<(), Error> {
+        self.model = self.controller.load(self.state, self.ctx)?;
+        Ok(())
+    }
+
+    /// The model, the locked config, and what a `setBaseHook()` needs besides, at once.
+    pub fn parts(&mut self) -> (&mut Model, &mut Document, &AppState, &Call, &Context<'_>) {
+        (
+            &mut self.model,
+            &mut self.config.document,
+            self.state,
+            self.call,
+            self.ctx,
+        )
+    }
+
+    /// The locked config as it will be saved: another model's changes go into it first.
+    pub fn document(&mut self) -> &mut Document {
+        &mut self.config.document
     }
 
     /// `BaseModel::Default()`: the model as an empty config would load it, its fields at
@@ -116,7 +199,7 @@ impl Edit<'_> {
                 self.config,
                 &self.model,
                 self.ctx,
-                true,
+                (true, self.audit.as_deref()),
             )?;
         }
         Ok(result)
@@ -297,7 +380,7 @@ impl ModelController {
         config: &mut Config,
         model: &Model,
         ctx: &Context,
-        disable_validation: bool,
+        (disable_validation, audit): (bool, Option<&str>),
     ) -> Outcome {
         let user = call.user.as_ref().map_or("", |user| user.name.as_str());
         if state
@@ -310,7 +393,7 @@ impl ModelController {
             });
         }
         if model.serialize_to_config(&mut config.document, ctx, false, disable_validation)? {
-            config.save(&call.revision(None))?;
+            config.save(&call.revision(audit.map(String::from)))?;
         }
         Ok(json!({ "result": "saved" }))
     }
@@ -334,6 +417,7 @@ impl ModelController {
                     controller: self,
                     state,
                     config: &mut config,
+                    audit: None,
                 };
                 action(&mut edit)
             })
@@ -371,7 +455,7 @@ impl ModelController {
                 }
                 let result = self.validate(state, &model, ctx, None, None, false);
                 if result["result"] == json!("") {
-                    return self.save(state, call, &mut config, &model, ctx, true);
+                    return self.save(state, call, &mut config, &model, ctx, (true, None));
                 }
                 Ok(Value::Object(result))
             })
@@ -390,6 +474,21 @@ impl ModelController {
         default_sort: Option<&'static str>,
     ) -> Reply {
         Self::run(call, move |state, call| {
+            self.search_value(state, call, path, fields, default_sort)
+        })
+        .await
+    }
+
+    /// `searchBase()`'s answer, for a controller that adds to its rows.
+    pub fn search_value(
+        &self,
+        state: &AppState,
+        call: &Call,
+        path: &str,
+        fields: Option<&[&str]>,
+        default_sort: Option<&str>,
+    ) -> Outcome {
+        {
             let doc = Config::open(&state.config_path)?.document;
             with_context(state, &doc, &call.catalog, |ctx| {
                 let model = self.load(state, ctx)?;
@@ -449,8 +548,7 @@ impl ModelController {
                 };
                 Ok(fetch(array, ctx, &query))
             })
-        })
-        .await
+        }
     }
 
     /// `getBase()`: an item's nodes under `key`, or a new item's defaults without a uuid.
@@ -462,6 +560,21 @@ impl ModelController {
         uuid: Option<String>,
     ) -> Reply {
         Self::run(call, move |state, call| {
+            self.get_value(state, call, key, path, uuid.as_deref())
+        })
+        .await
+    }
+
+    /// `getBase()`'s answer, for a controller that adds to it.
+    pub fn get_value(
+        &self,
+        state: &AppState,
+        call: &Call,
+        key: &str,
+        path: &str,
+        uuid: Option<&str>,
+    ) -> Outcome {
+        {
             let doc = Config::open(&state.config_path)?.document;
             with_context(state, &doc, &call.catalog, |ctx| {
                 let mut model = self.load(state, ctx)?;
@@ -478,12 +591,23 @@ impl ModelController {
                     }
                 }
             })
-        })
-        .await
+        }
     }
 
     /// `addBase()`: a new item from the posted values, validated as an item and saved.
     pub async fn add_base(self, call: Call, post_field: &'static str, path: &'static str) -> Reply {
+        self.add_base_with(call, post_field, path, Saving::default())
+            .await
+    }
+
+    /// `addBase()` with the controller's `setBaseHook()` and audit message.
+    pub async fn add_base_with(
+        self,
+        call: Call,
+        post_field: &'static str,
+        path: &'static str,
+        saving: Saving,
+    ) -> Reply {
         Self::run(call, move |state, call| {
             if !has_post(call, post_field) {
                 return Ok(failed());
@@ -511,7 +635,22 @@ impl ModelController {
                     result.insert("result".into(), json!("failed"));
                     return Ok(Value::Object(result));
                 }
-                self.save(state, call, &mut config, &model, ctx, true)?;
+                saving.hook(
+                    state,
+                    call,
+                    ctx,
+                    &mut model,
+                    &reference,
+                    &mut config.document,
+                )?;
+                self.save(
+                    state,
+                    call,
+                    &mut config,
+                    &model,
+                    ctx,
+                    (true, saving.audit.as_deref()),
+                )?;
                 Ok(json!({ "result": "saved", "uuid": uuid }))
             })
         })
@@ -526,6 +665,19 @@ impl ModelController {
         post_field: &'static str,
         path: &'static str,
         uuid: Option<String>,
+    ) -> Reply {
+        self.set_base_with(call, post_field, path, uuid, Saving::default())
+            .await
+    }
+
+    /// `setBase()` with the controller's `setBaseHook()` and audit message.
+    pub async fn set_base_with(
+        self,
+        call: Call,
+        post_field: &'static str,
+        path: &'static str,
+        uuid: Option<String>,
+        saving: Saving,
     ) -> Reply {
         Self::run(call, move |state, call| {
             let Some(uuid) = uuid.filter(|uuid| !uuid.is_empty()) else {
@@ -560,7 +712,22 @@ impl ModelController {
                     result.insert("result".into(), json!("failed"));
                     return Ok(Value::Object(result));
                 }
-                self.save(state, call, &mut config, &model, ctx, true)?;
+                saving.hook(
+                    state,
+                    call,
+                    ctx,
+                    &mut model,
+                    &reference,
+                    &mut config.document,
+                )?;
+                self.save(
+                    state,
+                    call,
+                    &mut config,
+                    &model,
+                    ctx,
+                    (true, saving.audit.as_deref()),
+                )?;
                 Ok(json!({ "result": "saved" }))
             })
         })
@@ -640,7 +807,7 @@ impl ModelController {
                     result["changed"] = json!(changed);
                 }
                 if changed {
-                    self.save(state, call, &mut config, &model, ctx, true)?;
+                    self.save(state, call, &mut config, &model, ctx, (true, None))?;
                 }
                 Ok(result)
             })

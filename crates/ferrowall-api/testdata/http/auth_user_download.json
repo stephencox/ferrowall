@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "name;disabled;expires;shell;pwd_changed_at;landing_page;comment;email;apikeys;priv;language;group_memberships;descr\nroot;0;;;;;;;;;;1999;\"System Administrator\"\nlimited;0;;;;;;;;page-diagnostics-backup-restore;;;\nreadonly;0;;;;;;;;page-all,user-config-readonly;;;\ndeutsch;0;;;;;;;;page-diagnostics-backup-restore,page-system-cron;de_DE;;\nalice;0;12/31/2030;;1795116611.0589;;;alice@example.org;;page-all;;;\"Alice B\"\n"
+}

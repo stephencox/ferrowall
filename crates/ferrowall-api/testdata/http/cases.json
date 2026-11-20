@@ -857,5 +857,111 @@
   "path": "/api/syslog/settings/add_destination",
   "client": "root",
   "body": "{\"destination\": {\"enabled\": \"1\", \"program\": \"\", \"level\": \"\", \"facility\": \"\", \"port\": \"514\", \"description\": \"x\", \"transport\": \"tls6\", \"hostname\": \"192.0.2.1\", \"certificate\": \"\"}}"
+ },
+ {
+  "name": "auth_user_search",
+  "method": "POST",
+  "path": "/api/auth/user/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "auth_user_get_new",
+  "method": "GET",
+  "path": "/api/auth/user/get",
+  "client": "root"
+ },
+ {
+  "name": "auth_user_add",
+  "method": "POST",
+  "path": "/api/auth/user/add",
+  "client": "root",
+  "body": "{\"user\": {\"name\": \"alice\", \"password\": \"Secret-pw-1\", \"descr\": \"Alice\", \"group_memberships\": \"1999\", \"priv\": \"page-diagnostics-backup-restore\", \"shell\": \"\", \"scope\": \"user\", \"disabled\": \"0\", \"expires\": \"\", \"email\": \"alice@example.org\", \"comment\": \"\", \"landing_page\": \"\", \"language\": \"\", \"otp_seed\": \"\", \"authorizedkeys\": \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest alice\", \"dashboard\": \"\"}}"
+ },
+ {
+  "name": "auth_user_get",
+  "method": "GET",
+  "path": "/api/auth/user/get/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "auth_user_set",
+  "method": "POST",
+  "path": "/api/auth/user/set/{uuid0}",
+  "client": "root",
+  "body": "{\"user\": {\"name\": \"alice\", \"password\": \"\", \"descr\": \"Alice B\", \"group_memberships\": \"\", \"priv\": \"page-all\", \"shell\": \"\", \"scope\": \"user\", \"disabled\": \"0\", \"expires\": \"12/31/2030\", \"email\": \"alice@example.org\", \"comment\": \"\", \"landing_page\": \"\", \"language\": \"\", \"otp_seed\": \"\", \"authorizedkeys\": \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest alice\", \"dashboard\": \"\"}}"
+ },
+ {
+  "name": "auth_user_get_after",
+  "method": "GET",
+  "path": "/api/auth/user/get/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "auth_user_search_after",
+  "method": "POST",
+  "path": "/api/auth/user/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "auth_user_add_invalid",
+  "method": "POST",
+  "path": "/api/auth/user/add",
+  "client": "root",
+  "body": "{\"user\": {\"name\": \"bad name!\", \"password\": \"\", \"descr\": \"Alice\", \"group_memberships\": \"1999\", \"priv\": \"page-diagnostics-backup-restore\", \"shell\": \"/bin/sh\", \"scope\": \"user\", \"disabled\": \"0\", \"expires\": \"someday\", \"email\": \"alice@example.org\", \"comment\": \"\", \"landing_page\": \"\", \"language\": \"\", \"otp_seed\": \"\", \"authorizedkeys\": \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest alice\", \"dashboard\": \"\"}}"
+ },
+ {
+  "name": "auth_user_add_root_name",
+  "method": "POST",
+  "path": "/api/auth/user/add",
+  "client": "root",
+  "body": "{\"user\": {\"name\": \"alice\", \"password\": \"Secret-pw-1\", \"descr\": \"Alice\", \"group_memberships\": \"1999\", \"priv\": \"page-diagnostics-backup-restore\", \"shell\": \"\", \"scope\": \"user\", \"disabled\": \"0\", \"expires\": \"\", \"email\": \"alice@example.org\", \"comment\": \"\", \"landing_page\": \"\", \"language\": \"\", \"otp_seed\": \"\", \"authorizedkeys\": \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest alice\", \"dashboard\": \"\"}}"
+ },
+ {
+  "name": "auth_user_download",
+  "method": "GET",
+  "path": "/api/auth/user/download",
+  "client": "root"
+ },
+ {
+  "name": "auth_user_del_get",
+  "method": "GET",
+  "path": "/api/auth/user/del/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "auth_user_del",
+  "method": "POST",
+  "path": "/api/auth/user/del/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "auth_user_search_end",
+  "method": "POST",
+  "path": "/api/auth/user/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "auth_user_add_api_key_get",
+  "method": "GET",
+  "path": "/api/auth/user/add_api_key/root",
+  "client": "root"
+ },
+ {
+  "name": "auth_user_add_api_key_nobody",
+  "method": "POST",
+  "path": "/api/auth/user/add_api_key/nobody",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "auth_user_del_api_key_unknown",
+  "method": "POST",
+  "path": "/api/auth/user/del_api_key/bm9zdWNoa2V5",
+  "client": "root",
+  "body": "{}"
  }
 ]

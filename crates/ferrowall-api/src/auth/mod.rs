@@ -5,6 +5,12 @@ pub mod api;
 pub mod authentication_factory;
 pub mod local;
 pub mod password;
+pub mod user;
+
+/// The Auth module's API controllers.
+pub fn routes(api: &mut crate::mvc::router::Endpoints) {
+    user::routes(api);
+}
 
 use std::time::{Duration, Instant};
 

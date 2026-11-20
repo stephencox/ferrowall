@@ -34,13 +34,16 @@ entries, names, links and order as the stock GUI for root, a limited user and a 
 the settings forms and grids the areas will use. A page not ported yet, and any plugin's page,
 opens in the PHP GUI beside it.
 
-System, part 1: 28 of the System menu's 44 pages match the stock GUI on 26.7, with the same
-API answers and the same writes to `config.xml`: Settings (Cron, Tunables, Logging, General,
-Administration, Miscellaneous), High Availability (Settings, Status), Snapshots, the eight Log
-Files (Audit, Backend, Boot, General, Web GUI, Firmware, Gateways, Routing), Diagnostics
-(Services, Activity, Statistics, Routes: Status) and Firmware (Status, Settings, Changelog,
-Updates, Plugins, Packages, Reporter). Part 2 (Access, Trust, Gateways, Routes: Configuration
-and Configuration) comes next.
+System: all 44 pages of the System menu match the stock GUI on 26.7, with the same API answers
+and the same writes to `config.xml`: Access (Users, Groups, Privileges, Servers, Tester),
+Configuration (Backups, Defaults, History, Wizard), Firmware (Status, Settings, Changelog,
+Updates, Plugins, Packages, Reporter, its log), Gateways (Configuration, Group, its log), High
+Availability (Settings, Status), Routes (Configuration, Status, its log), Settings
+(Administration, Cron, General, Logging, Miscellaneous, Tunables), Snapshots, Trust
+(Authorities, Certificates, Revocation, Settings), the Log Files (Audit, Backend, Boot,
+General, Web GUI), and Diagnostics (Activity, Services, Statistics). Sign-in takes every 26.7 server type (local, LDAP, RADIUS with PAP or
+MS-CHAPv2, TOTP and their combinations) but Voucher, which comes with the Captive Portal.
+Interfaces comes next.
 
 ## Building
 

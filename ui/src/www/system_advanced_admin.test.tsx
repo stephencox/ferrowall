@@ -102,6 +102,17 @@ test("the page shows its sections and saves what the stock form posts", async ()
   // The protocol is a pair of radios; empty lists say what they mean.
   expect(screen.getByRole("radio", { name: "HTTP" })).toBeChecked();
   expect(screen.getAllByText("All (recommended)")).toHaveLength(2);
+  // A chosen server is named as bootstrap-select names it.
+  expect(screen.getAllByText("Local Database")).toHaveLength(1);
+  await userEvent.selectOptions(
+    screen.getByLabelText("Server"),
+    "Local Database",
+  );
+  expect(screen.getAllByText("Local Database")).toHaveLength(2);
+  await userEvent.deselectOptions(
+    screen.getByLabelText("Server"),
+    "Local Database",
+  );
   // The SSH algorithms are behind their button; the sudo groups name wheel too.
   expect(screen.queryByLabelText("Key exchange algorithms")).toBeNull();
   await userEvent.click(

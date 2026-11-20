@@ -30,6 +30,7 @@ import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import {
+  Fragment,
   useEffect,
   useId,
   useState,
@@ -666,7 +667,21 @@ function Multiple({
           </option>
         ))}
       </NativeSelect>
-      {value.length === 0 && <FormHelperText>{none}</FormHelperText>}
+      {/* bootstrap-select's button: "Nothing selected", or the chosen options in order. */}
+      <FormHelperText>
+        {value.length === 0
+          ? none
+          : options
+              .filter(([option]) => value.includes(option))
+              .map(([option, text], at) => (
+                // Each option its own node and the separator between, as bootstrap-select
+                // builds the button's title.
+                <Fragment key={option}>
+                  {at > 0 && ", "}
+                  <span>{text}</span>
+                </Fragment>
+              ))}
+      </FormHelperText>
     </FormControl>
   );
 }

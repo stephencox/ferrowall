@@ -237,12 +237,21 @@ pub fn urlencode(text: &str) -> String {
 
 /// `htmlspecialchars($text, ENT_QUOTES | ENT_HTML401)`.
 pub fn htmlspecialchars(text: &str) -> String {
+    escape(text, true)
+}
+
+/// `htmlspecialchars($text, ENT_NOQUOTES | ENT_HTML401)`: quotes kept as they are.
+pub fn htmlspecialchars_noquotes(text: &str) -> String {
+    escape(text, false)
+}
+
+fn escape(text: &str, quotes: bool) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
             '&' => out.push_str("&amp;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&#039;"),
+            '"' if quotes => out.push_str("&quot;"),
+            '\'' if quotes => out.push_str("&#039;"),
             '<' => out.push_str("&lt;"),
             '>' => out.push_str("&gt;"),
             _ => out.push(c),

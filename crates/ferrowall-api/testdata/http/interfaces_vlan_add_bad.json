@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"vlan.tag\":\"A value is required.\",\"vlan.if\":[\"A value is required.\",\"VLAN can not be assigned to itself.\"],\"vlan.vlanif\":\"VLAN can not be assigned to itself.\"}}"
+}

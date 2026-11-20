@@ -8,13 +8,38 @@
 #   - a static ARP and a static NDP neighbor.
 # Nothing is reconfigured: the items are only in config.xml, and the guest's network stays as
 # it was. vtnet0 (LAN, which carries SSH) is never a parent or a member.
-#   sh tools/goldens/interfaces_seed.sh          # seed, and print the sections they fill
-# `scratch.sh reset` undoes it.
+#   sh tools/goldens/interfaces_seed.sh          # seed through the API, as the lab was made
+#   sh tools/goldens/interfaces_seed.sh lab      # the lab's own sections, before http.sh
+# The `lab` form puts crates/ferrowall-model/testdata/xml/lab.in.xml's vlans, laggs, bridges,
+# gifs, gres, virtualip and neighbors into the VM's config.xml, everything else kept, so the
+# stock answers http.sh records start from what the replays load. `scratch.sh reset` undoes
+# either.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORT=10122
 SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
 export SSHPASS="${PARITY_PASS:-opnsense}"
+if [ "${1:-}" = lab ]; then
+  WORK=$(mktemp -d)
+  trap 'rm -rf "$WORK"' EXIT
+  sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
+  python3 -I - "$ROOT/crates/ferrowall-model/testdata/xml/lab.in.xml" "$WORK/config.xml" <<'PY'
+import re, sys
+lab = open(sys.argv[1]).read()
+path = sys.argv[2]
+config = open(path).read()
+for tag, indent in [("vlans", "  "), ("laggs", "  "), ("bridges", "  "), ("gifs", "  "),
+                    ("gres", "  "), ("virtualip", "  "), ("neighbors", "      ")]:
+    pattern = re.compile(rf"\n{indent}<{tag}\b[^>]*?(?:/>|>.*?\n{indent}</{tag}>)", re.S)
+    found = pattern.search(lab)
+    assert found and pattern.search(config), tag
+    config = pattern.sub(lambda _: found.group(0), config, count=1)
+open(path, "w").write(config)
+PY
+  sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml
+  echo "the lab's interfaces sections installed"
+  exit 0
+fi
 sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
 sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu

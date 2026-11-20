@@ -39,6 +39,12 @@ const routingConfiguration = page(() =>
 const routingGroups = page(() =>
   import("./views/routing/groups").then((view) => view.RoutingGroups),
 );
+const interfaceVlan = page(() =>
+  import("./views/interface/vlan").then((view) => view.InterfaceVlan),
+);
+const interfaceLagg = page(() =>
+  import("./views/interface/lagg").then((view) => view.InterfaceLagg),
+);
 const routesIndex = page(() =>
   import("./views/routes/index").then((view) => view.RoutesIndex),
 );
@@ -142,6 +148,8 @@ export const pages: Pages = new Map([
   ["/ui/routing/configuration", routingConfiguration],
   ["/ui/routing/gateway_groups", routingGroups],
   ["/ui/routes", routesIndex],
+  ["/ui/interfaces/vlan", interfaceVlan],
+  ["/ui/interfaces/lagg", interfaceLagg],
   ["/ui/core/backup/history", backupHistory],
   ["/ui/core/backup/history/*", backupHistory],
   ["/ui/core/defaults", defaults],

@@ -199,6 +199,118 @@ impl Edit<'_> {
         Ok(())
     }
 
+    /// `addBase($post_field, $path, $overlay)` within this action: a new item from the
+    /// posted values, then the overlay's (`setNodes()` again), validated as an item and saved.
+    pub fn add_base(
+        &mut self,
+        post_field: &str,
+        path: &str,
+        saving: &Saving,
+        overlay: Option<&Value>,
+    ) -> Outcome {
+        if !has_post(self.call, post_field) {
+            return Ok(failed());
+        }
+        let array = self
+            .model
+            .get_node_by_reference_mut(path)
+            .ok_or_else(|| Error::Model(format!("no {path}")))?;
+        let item: &mut Field = array.add(None)?;
+        item.set_nodes(self.call.post.get(post_field).unwrap_or(&Value::Null))?;
+        if let Some(overlay) = overlay {
+            item.set_nodes(overlay)?;
+        }
+        let reference = item.state.reference.clone();
+        let uuid = item.attribute("uuid").unwrap_or_default().to_string();
+        match self.validated_save(&reference, post_field, saving, false)? {
+            Some(failed) => Ok(failed),
+            None => Ok(json!({ "result": "saved", "uuid": uuid })),
+        }
+    }
+
+    /// `setBase($post_field, $path, $uuid, $overlay)` within this action: the item's posted
+    /// values (a new item when a valid uuid isn't found), then the overlay's, validated in
+    /// full as an item and saved.
+    pub fn set_base(
+        &mut self,
+        post_field: &str,
+        path: &str,
+        uuid: Option<&str>,
+        saving: &Saving,
+        overlay: Option<&Value>,
+    ) -> Outcome {
+        let Some(uuid) = uuid.filter(|uuid| !uuid.is_empty()) else {
+            return Ok(failed());
+        };
+        if !has_post(self.call, post_field) {
+            return Ok(failed());
+        }
+        let reference = format!("{path}.{uuid}");
+        if self.model.get_node_by_reference(&reference).is_none() {
+            if !is_uuid(uuid) {
+                return Ok(failed());
+            }
+            match self.model.get_node_by_reference_mut(path) {
+                Some(array) if array.is_array() => {
+                    array.add(Some(uuid))?;
+                }
+                _ => return Ok(failed()),
+            }
+        }
+        let item = self
+            .model
+            .get_node_by_reference_mut(&reference)
+            .ok_or_else(|| Error::Model(format!("no {reference}")))?;
+        item.set_nodes(self.call.post.get(post_field).unwrap_or(&Value::Null))?;
+        if let Some(overlay) = overlay {
+            item.set_nodes(overlay)?;
+        }
+        match self.validated_save(&reference, post_field, saving, true)? {
+            Some(failed) => Ok(failed),
+            None => Ok(json!({ "result": "saved" })),
+        }
+    }
+
+    /// The item's validation (in full for a set), then the hook and the save; the failed
+    /// answer when a field didn't validate.
+    fn validated_save(
+        &mut self,
+        reference: &str,
+        post_field: &str,
+        saving: &Saving,
+        full: bool,
+    ) -> Result<Option<Value>, Failure> {
+        let mut result = self.controller.validate(
+            self.state,
+            &self.model,
+            self.ctx,
+            Some(reference),
+            Some(post_field),
+            full,
+        );
+        if result.contains_key("validations") {
+            result.insert("result".into(), json!("failed"));
+            return Ok(Some(Value::Object(result)));
+        }
+        saving.hook(
+            self.state,
+            self.call,
+            self.ctx,
+            &mut self.model,
+            reference,
+            &mut self.config.document,
+        )?;
+        self.controller.save(
+            self.state,
+            self.call,
+            self.config,
+            &self.model,
+            self.ctx,
+            (true, saving.audit.as_deref()),
+        )?;
+        Ok(None)
+    }
+
     /// `delBase($path, $uuids)` within this action.
     pub fn del_base(&mut self, path: &str, uuids: &str) -> Outcome {
         let Some(array) = self.model.get_node_by_reference_mut(path) else {
@@ -656,51 +768,8 @@ impl ModelController {
         path: &'static str,
         saving: Saving,
     ) -> Reply {
-        Self::run(call, move |state, call| {
-            if !has_post(call, post_field) {
-                return Ok(failed());
-            }
-            let mut config = Self::locked(state)?;
-            let doc = config.document.clone();
-            with_context(state, &doc, &call.catalog, |ctx| {
-                let mut model = self.load(state, ctx)?;
-                let array = model
-                    .get_node_by_reference_mut(path)
-                    .ok_or_else(|| Error::Model(format!("no {path}")))?;
-                let item: &mut Field = array.add(None)?;
-                item.set_nodes(call.post.get(post_field).unwrap_or(&Value::Null))?;
-                let reference = item.state.reference.clone();
-                let uuid = item.attribute("uuid").unwrap_or_default().to_string();
-                let mut result = self.validate(
-                    state,
-                    &model,
-                    ctx,
-                    Some(&reference),
-                    Some(post_field),
-                    false,
-                );
-                if result.contains_key("validations") {
-                    result.insert("result".into(), json!("failed"));
-                    return Ok(Value::Object(result));
-                }
-                saving.hook(
-                    state,
-                    call,
-                    ctx,
-                    &mut model,
-                    &reference,
-                    &mut config.document,
-                )?;
-                self.save(
-                    state,
-                    call,
-                    &mut config,
-                    &model,
-                    ctx,
-                    (true, saving.audit.as_deref()),
-                )?;
-                Ok(json!({ "result": "saved", "uuid": uuid }))
-            })
+        self.edit(call, move |edit| {
+            edit.add_base(post_field, path, &saving, None)
         })
         .await
     }
@@ -727,57 +796,8 @@ impl ModelController {
         uuid: Option<String>,
         saving: Saving,
     ) -> Reply {
-        Self::run(call, move |state, call| {
-            let Some(uuid) = uuid.filter(|uuid| !uuid.is_empty()) else {
-                return Ok(failed());
-            };
-            if !has_post(call, post_field) {
-                return Ok(failed());
-            }
-            let mut config = Self::locked(state)?;
-            let doc = config.document.clone();
-            with_context(state, &doc, &call.catalog, |ctx| {
-                let mut model = self.load(state, ctx)?;
-                let reference = format!("{path}.{uuid}");
-                if model.get_node_by_reference(&reference).is_none() {
-                    if !is_uuid(&uuid) {
-                        return Ok(failed());
-                    }
-                    match model.get_node_by_reference_mut(path) {
-                        Some(array) if array.is_array() => {
-                            array.add(Some(&uuid))?;
-                        }
-                        _ => return Ok(failed()),
-                    }
-                }
-                let item = model
-                    .get_node_by_reference_mut(&reference)
-                    .ok_or_else(|| Error::Model(format!("no {reference}")))?;
-                item.set_nodes(call.post.get(post_field).unwrap_or(&Value::Null))?;
-                let mut result =
-                    self.validate(state, &model, ctx, Some(&reference), Some(post_field), true);
-                if result.contains_key("validations") {
-                    result.insert("result".into(), json!("failed"));
-                    return Ok(Value::Object(result));
-                }
-                saving.hook(
-                    state,
-                    call,
-                    ctx,
-                    &mut model,
-                    &reference,
-                    &mut config.document,
-                )?;
-                self.save(
-                    state,
-                    call,
-                    &mut config,
-                    &model,
-                    ctx,
-                    (true, saving.audit.as_deref()),
-                )?;
-                Ok(json!({ "result": "saved" }))
-            })
+        self.edit(call, move |edit| {
+            edit.set_base(post_field, path, uuid.as_deref(), &saving, None)
         })
         .await
     }

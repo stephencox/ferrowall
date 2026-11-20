@@ -1,0 +1,78 @@
+[
+ [
+  "POST",
+  "/api/interfaces/vlan_settings/search_item",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/vlan_settings/search_item",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "tag": "desc"
+   },
+   "searchPhrase": "q"
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/vlan_settings/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vlan_settings/get_item/456aacd6-a89b-442e-80e2-9bac3746ee38"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vlan_settings/get_item/824fe4ab-a909-430a-a29b-354b732e1262"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vlan_settings/get_item/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "GET",
+  "/api/interfaces/vlan_settings/reconfigure"
+ ],
+ [
+  "POST",
+  "/api/interfaces/lagg_settings/search_item",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/lagg_settings/search_item",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "laggif": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/lagg_settings/get_item"
+ ],
+ [
+  "GET",
+  "/api/interfaces/lagg_settings/get_item/a2193195-0ae7-4667-b1ed-066e7b09cf83"
+ ],
+ [
+  "GET",
+  "/api/interfaces/lagg_settings/reconfigure"
+ ]
+]

@@ -2281,5 +2281,267 @@
   "method": "GET",
   "path": "/api/core/initial_setup/get",
   "client": "root"
+ },
+ {
+  "name": "interfaces_vlan_ifconfig",
+  "configd": "interface list ifconfig"
+ },
+ {
+  "name": "interfaces_vlan_search",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/vlan_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vlan_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"\", \"tag\": \"\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"\", \"vlanif\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vlan_add",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vtnet1\", \"tag\": \"30\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"Lab VLAN 30\", \"vlanif\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vlan_add_named",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vtnet1\", \"tag\": \"40\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"\", \"vlanif\": \"vlan0.40\"}}"
+ },
+ {
+  "name": "interfaces_vlan_add_qinq",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vlan02\", \"tag\": \"5\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"\", \"vlanif\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vlan_add_bad_name",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vtnet1\", \"tag\": \"50\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"\", \"vlanif\": \"foo50\"}}"
+ },
+ {
+  "name": "interfaces_vlan_add_itself",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/add_item",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vlan07\", \"tag\": \"60\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"\", \"vlanif\": \"vlan07\"}}"
+ },
+ {
+  "name": "interfaces_vlan_set_tag",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vtnet1\", \"tag\": \"31\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"Lab VLAN 31\", \"vlanif\": \"\"}}"
+ },
+ {
+  "name": "interfaces_vlan_set_rename_parent",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vtnet1\", \"tag\": \"31\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"\", \"vlanif\": \"vlan09\"}}"
+ },
+ {
+  "name": "interfaces_vlan_del_parent",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_del_qinq",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/del_item/{uuid2}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_set_rename",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vtnet1\", \"tag\": \"31\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"\", \"vlanif\": \"vlan09\"}}"
+ },
+ {
+  "name": "interfaces_vlan_get",
+  "method": "GET",
+  "path": "/api/interfaces/vlan_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vlan_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/vlan_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vlan_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_del_two",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/del_item/{uuid0},{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_assigned_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt1\"); $n->addChild(\"if\", \"vlan01\"); $n->addChild(\"descr\", \"LABVLAN\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_vlan_assigned_search",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_assigned_rename",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/set_item/456aacd6-a89b-442e-80e2-9bac3746ee38",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vtnet1\", \"tag\": \"10\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"Lab VLAN\", \"vlanif\": \"vlan05\"}}"
+ },
+ {
+  "name": "interfaces_vlan_assigned_del_parent",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/del_item/456aacd6-a89b-442e-80e2-9bac3746ee38",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_assigned_del_qinq",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/del_item/824fe4ab-a909-430a-a29b-354b732e1262",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_assigned_rename_alone",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/set_item/456aacd6-a89b-442e-80e2-9bac3746ee38",
+  "client": "root",
+  "body": "{\"vlan\": {\"if\": \"vtnet1\", \"tag\": \"10\", \"pcp\": \"0\", \"proto\": \"\", \"descr\": \"Lab VLAN\", \"vlanif\": \"vlan05\"}}"
+ },
+ {
+  "name": "interfaces_vlan_assigned_del",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/del_item/456aacd6-a89b-442e-80e2-9bac3746ee38",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_lagg_ifconfig",
+  "configd": "interface list ifconfig"
+ },
+ {
+  "name": "interfaces_lagg_search",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_lagg_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/lagg_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_lagg_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/add_item",
+  "client": "root",
+  "body": "{\"lagg\": {\"members\": \"\", \"primary_member\": \"\", \"proto\": \"nope\", \"lacp_fast_timeout\": \"0\", \"use_flowid\": \"\", \"lagghash\": \"\", \"lacp_strict\": \"\", \"mtu\": \"\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_lagg_add_primary",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/add_item",
+  "client": "root",
+  "body": "{\"lagg\": {\"members\": \"vtnet1\", \"primary_member\": \"vtnet2\", \"proto\": \"lacp\", \"lacp_fast_timeout\": \"0\", \"use_flowid\": \"\", \"lagghash\": \"\", \"lacp_strict\": \"\", \"mtu\": \"\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "interfaces_lagg_add",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/add_item",
+  "client": "root",
+  "body": "{\"lagg\": {\"members\": \"vtnet1\", \"primary_member\": \"\", \"proto\": \"failover\", \"lacp_fast_timeout\": \"0\", \"use_flowid\": \"\", \"lagghash\": \"\", \"lacp_strict\": \"\", \"mtu\": \"\", \"descr\": \"Second LAGG\"}}"
+ },
+ {
+  "name": "interfaces_lagg_set",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"lagg\": {\"members\": \"vtnet1\", \"primary_member\": \"\", \"proto\": \"loadbalance\", \"lacp_fast_timeout\": \"0\", \"use_flowid\": \"\", \"lagghash\": \"\", \"lacp_strict\": \"\", \"mtu\": \"\", \"descr\": \"Second LAGG, balanced\", \"laggif\": \"lagg7\"}}"
+ },
+ {
+  "name": "interfaces_lagg_get",
+  "method": "GET",
+  "path": "/api/interfaces/lagg_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_lagg_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_lagg_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_lagg_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/lagg_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_lagg_del",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_lagg_in_use_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $v = $c->object()->vlans->addChild(\"vlan\"); $v->addAttribute(\"uuid\", \"0c6a2f5e-3d1b-4c8e-9f70-1a2b3c4d5e6f\"); $v->addChild(\"if\", \"lagg0\"); $v->addChild(\"tag\", \"70\"); $v->addChild(\"pcp\", \"0\"); $v->addChild(\"proto\"); $v->addChild(\"descr\", \"On the LAGG\"); $v->addChild(\"vlanif\", \"vlan03\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_lagg_in_use_del",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/del_item/a2193195-0ae7-4667-b1ed-066e7b09cf83",
+  "client": "root",
+  "body": "{}"
  }
 ]

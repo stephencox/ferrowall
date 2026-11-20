@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"vlan.if\":[\"Option [] not in list.\",\"VLAN can not be assigned to itself.\"],\"vlan.vlanif\":[\"The device name prefix \\\"qinq\\\" is required.\",\"VLAN can not be assigned to itself.\"]}}"
+}

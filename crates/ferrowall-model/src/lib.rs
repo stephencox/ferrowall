@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 pub mod acl;
+pub mod autoconf;
 mod backend;
 mod config;
 pub mod config_maintenance;

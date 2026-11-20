@@ -3154,5 +3154,121 @@
   "path": "/api/interfaces/assignment/search_item",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "interfaces_overview_ifconfig",
+  "configd": "interface list ifconfig ''"
+ },
+ {
+  "name": "interfaces_overview_routes",
+  "configd": "interface routes list -n json"
+ },
+ {
+  "name": "interfaces_overview_address",
+  "configd": "interface address"
+ },
+ {
+  "name": "interfaces_overview_info",
+  "method": "POST",
+  "path": "/api/interfaces/overview/interfaces_info",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "interfaces_overview_info_search",
+  "method": "POST",
+  "path": "/api/interfaces/overview/interfaces_info",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {\"device\": \"desc\"}, \"searchPhrase\": \"vtnet\"}"
+ },
+ {
+  "name": "interfaces_overview_ifconfig_lan",
+  "configd": "interface list ifconfig 'vtnet0'"
+ },
+ {
+  "name": "interfaces_overview_stats_lan",
+  "configd": "interface list stats 'vtnet0'"
+ },
+ {
+  "name": "interfaces_overview_macdb",
+  "configd": "interface list macdb"
+ },
+ {
+  "name": "interfaces_overview_get_lan",
+  "method": "GET",
+  "path": "/api/interfaces/overview/get_interface/vtnet0",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_overview_get_none",
+  "method": "GET",
+  "path": "/api/interfaces/overview/get_interface",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_overview_ifconfig_nope",
+  "configd": "interface list ifconfig 'nope'"
+ },
+ {
+  "name": "interfaces_overview_stats_nope",
+  "configd": "interface list stats 'nope'"
+ },
+ {
+  "name": "interfaces_overview_get_nope",
+  "method": "GET",
+  "path": "/api/interfaces/overview/get_interface/nope",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_overview_stats",
+  "configd": "interface list stats ''"
+ },
+ {
+  "name": "interfaces_overview_export",
+  "method": "GET",
+  "path": "/api/interfaces/overview/export",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_overview_assign",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt1\"); $n->addChild(\"if\", \"vtnet1\"); $n->addChild(\"descr\", \"LABOPT\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_overview_info_assigned",
+  "method": "POST",
+  "path": "/api/interfaces/overview/interfaces_info",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_overview_reload_get",
+  "method": "GET",
+  "path": "/api/interfaces/overview/reload_interface/opt1",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_overview_reload_none",
+  "method": "POST",
+  "path": "/api/interfaces/overview/reload_interface",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_overview_reload",
+  "method": "POST",
+  "path": "/api/interfaces/overview/reload_interface/opt1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_overview_missing_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt9\"); $n->addChild(\"if\", \"vtnet9\"); $n->addChild(\"descr\", \"GONE\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_overview_info_missing",
+  "method": "POST",
+  "path": "/api/interfaces/overview/interfaces_info",
+  "client": "root",
+  "body": "{}"
  }
 ]

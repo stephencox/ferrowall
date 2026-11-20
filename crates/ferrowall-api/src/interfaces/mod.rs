@@ -7,6 +7,7 @@ mod gif_settings;
 mod gre_settings;
 mod lagg_settings;
 mod loopback_settings;
+mod overview;
 mod vlan_settings;
 mod vxlan_settings;
 
@@ -28,6 +29,7 @@ pub fn routes(api: &mut Endpoints) {
     gre_settings::routes(api);
     loopback_settings::routes(api);
     vxlan_settings::routes(api);
+    overview::routes(api);
 }
 
 fn param(call: &Call, at: usize) -> Option<String> {

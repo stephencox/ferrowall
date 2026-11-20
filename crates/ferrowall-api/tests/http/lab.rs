@@ -512,7 +512,8 @@ pub async fn replay_with_guests(
     replay_guided(lab, wanted, |text| text.to_string(), on_guest).await
 }
 
-async fn replay_guided(
+/// `replay_masked()` and `replay_with_guests()` together.
+pub async fn replay_guided(
     lab: &Lab,
     wanted: impl Fn(&str) -> bool,
     extra: impl Fn(&str) -> String,

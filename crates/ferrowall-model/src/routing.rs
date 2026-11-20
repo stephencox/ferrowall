@@ -115,18 +115,9 @@ fn convert_type(family: &str, iface: &Element) -> Option<String> {
     (!address.is_empty() && address != "0" && !is_ip(&address)).then_some(address)
 }
 
-/// `Autoconf::getRouter($if, $ipproto)`: `/tmp/<if>[:slaac]_router[v6]`, trimmed.
+/// `Autoconf::getRouter($if, $ipproto)`; an empty file offers none (`$router != null`).
 fn router(tmp: &Path, device: &str, family: &str) -> Option<String> {
-    let suffix = if family == "inet6" { "v6" } else { "" };
-    for slaac in ["", ":slaac"] {
-        let file = tmp.join(format!("{device}{slaac}_router{suffix}"));
-        if let Ok(found) = std::fs::read_to_string(&file) {
-            let found = found.trim().to_string();
-            // `$router != null`: an empty file offers none.
-            return (!found.is_empty()).then_some(found);
-        }
-    }
-    None
+    crate::autoconf::get(tmp, device, "router", family).filter(|found| !found.is_empty())
 }
 
 /// `gatewayIterator()`: the MVC gateways as records (each setting, its `current_` value
@@ -423,6 +414,23 @@ pub fn get_gateways(ctx: &Context) -> Vec<Record> {
         }
     }
     gateways
+}
+
+/// `getInterfaceGateway($interface, $ipproto)`: the address of the first enabled, live,
+/// non-loopback gateway of that family bound to the interface.
+pub fn get_interface_gateway(ctx: &Context, interface: &str, family: &str) -> Option<String> {
+    let empty = |gw: &Record, key: &str| crate::php::empty(&text(gw.get(key)));
+    get_gateways(ctx)
+        .into_iter()
+        .filter(|gw| {
+            empty(gw, "disabled")
+                && empty(gw, "defunct")
+                && text(gw.get("ipprotocol")) == family
+                && empty(gw, "is_loopback")
+                && !empty(gw, "gateway")
+        })
+        .find(|gw| !empty(gw, "interface") && text(gw.get("interface")) == interface)
+        .map(|gw| text(gw.get("gateway")))
 }
 
 /// `gatewaysIndexedByName($disabled, $localhost, $inactive)`.

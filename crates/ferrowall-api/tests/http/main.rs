@@ -20,6 +20,7 @@ mod interfaces;
 mod interfaces_assignment;
 mod interfaces_devices;
 mod interfaces_lagg;
+mod interfaces_overview;
 mod interfaces_vlan;
 mod lab;
 mod language;

@@ -272,5 +272,39 @@
  [
   "GET",
   "/api/interfaces/assignment/del_item/lan"
+ ],
+ [
+  "POST",
+  "/api/interfaces/overview/interfaces_info",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/interfaces/overview/interfaces_info",
+  {
+   "current": 1,
+   "rowCount": 7,
+   "sort": {
+    "device": "desc"
+   },
+   "searchPhrase": "lan"
+  }
+ ],
+ [
+  "GET",
+  "/api/interfaces/overview/get_interface"
+ ],
+ [
+  "GET",
+  "/api/interfaces/overview/get_interface/nope"
+ ],
+ [
+  "GET",
+  "/api/interfaces/overview/reload_interface/lan"
  ]
 ]

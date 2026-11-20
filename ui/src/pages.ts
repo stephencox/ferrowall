@@ -65,6 +65,9 @@ const interfaceAssignment = page(() =>
     (view) => view.InterfaceAssignment,
   ),
 );
+const interfaceOverview = page(() =>
+  import("./views/interface/overview").then((view) => view.InterfaceOverview),
+);
 const routesIndex = page(() =>
   import("./views/routes/index").then((view) => view.RoutesIndex),
 );
@@ -169,6 +172,7 @@ export const pages: Pages = new Map([
   ["/ui/routing/gateway_groups", routingGroups],
   ["/ui/routes", routesIndex],
   ["/ui/interfaces/assignment", interfaceAssignment],
+  ["/ui/interfaces/overview", interfaceOverview],
   ["/ui/interfaces/vlan", interfaceVlan],
   ["/ui/interfaces/lagg", interfaceLagg],
   ["/ui/interfaces/bridge", interfaceBridge],

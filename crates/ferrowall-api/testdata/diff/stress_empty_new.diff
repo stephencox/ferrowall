@@ -1,0 +1,8 @@
+--- stress_empty_new.old	2026-11-20 12:15:53.338345000 +0000
++++ stress_empty_new.new	2026-11-20 12:15:53.338335000 +0000
+@@ -1,5 +0,0 @@
+-line 1
+-line 2
+-line 3
+-line 4
+-line 5

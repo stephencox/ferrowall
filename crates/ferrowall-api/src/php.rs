@@ -219,6 +219,38 @@ pub fn uniqid() -> String {
     format!("{:08x}{:05x}", now.as_secs(), now.subsec_micros())
 }
 
+/// `urlencode()`: letters, digits and `-_.` as they are, a space as `+`, every other byte
+/// as `%XX`.
+pub fn urlencode(text: &str) -> String {
+    let mut out = String::new();
+    for byte in text.bytes() {
+        match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.' => {
+                out.push(char::from(byte))
+            }
+            b' ' => out.push('+'),
+            _ => out.push_str(&format!("%{byte:02X}")),
+        }
+    }
+    out
+}
+
+/// `htmlspecialchars($text, ENT_QUOTES | ENT_HTML401)`.
+pub fn htmlspecialchars(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#039;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::base64_decode;

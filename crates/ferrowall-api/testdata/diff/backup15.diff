@@ -1,0 +1,27 @@
+--- backup15.old	2026-11-20 12:15:53.308162000 +0000
++++ backup15.new	2026-11-20 12:15:53.310687000 +0000
+@@ -985,7 +985,7 @@
+   <revision>
+     <username>root@127.0.0.1</username>
+     <description>/api/routes/routes/setroute/c69c801b-0410-42b5-a819-b27818fa51ff made changes</description>
+-    <time>1795175155.08</time>
++    <time>1795175155.09</time>
+   </revision>
+   <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
+     <disablepreempt>0</disablepreempt>
+@@ -1009,11 +1009,11 @@
+   <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
+   <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
+   <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
+-  <staticroutes version="1.0.1" persisted_at="1795175155.08" description="Static routes">
+-    <route uuid="c69c801b-0410-42b5-a819-b27818fa51ff">
+-      <network>10.10.0.0/16</network>
++  <staticroutes version="1.0.1" persisted_at="1795175155.09" description="Static routes">
++    <route uuid="c69c801b-0410-42b5-a819-b27818fa51ff">
++      <network>10.11.0.0/16</network>
+       <gateway>RT_GW</gateway>
+-      <descr>Lab net</descr>
++      <descr>Lab net, moved</descr>
+       <enabled>1</enabled>
+     </route>
+     <route uuid="208f2a34-737b-412c-9a6e-c5e75bf66420">

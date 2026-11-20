@@ -1,0 +1,35 @@
+--- stress_moved.old	2026-11-20 12:15:53.338421000 +0000
++++ stress_moved.new	2026-11-20 12:15:53.338412000 +0000
+@@ -7,17 +7,6 @@
+ line 7
+ line 8
+ line 9
+-line 10
+-line 11
+-line 12
+-line 13
+-line 14
+-line 15
+-line 16
+-line 17
+-line 18
+-line 19
+-line 20
+ line 21
+ line 22
+ line 23
+@@ -58,3 +47,14 @@
+ line 58
+ line 59
+ line 60
++line 10
++line 11
++line 12
++line 13
++line 14
++line 15
++line 16
++line 17
++line 18
++line 19
++line 20

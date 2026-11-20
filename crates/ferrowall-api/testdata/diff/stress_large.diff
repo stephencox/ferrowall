@@ -1,0 +1,189 @@
+--- stress_large.old	2026-11-20 12:15:53.338402000 +0000
++++ stress_large.new	2026-11-20 12:15:53.338387000 +0000
+@@ -1,4 +1,5 @@
+ <entry id="0">value 5</entry>
++<entry id="new1">inserted</entry>
+ <entry id="1">value 2</entry>
+ <entry id="2">value 6</entry>
+ <entry id="3">value 0</entry>
+@@ -10,7 +11,7 @@
+ <entry id="9">value 0</entry>
+ <entry id="10">value 8</entry>
+ <entry id="11">value 3</entry>
+-<entry id="12">value 0</entry>
++<entry id="12">VALUE 0</entry>
+ <entry id="13">value 1</entry>
+ <entry id="14">value 6</entry>
+ <entry id="15">value 6</entry>
+@@ -47,7 +48,7 @@
+ <entry id="46">value 9</entry>
+ <entry id="47">value 3</entry>
+ <entry id="48">value 5</entry>
+-<entry id="49">value 1</entry>
++<entry id="49">VALUE 1</entry>
+ <entry id="50">value 8</entry>
+ <entry id="51">value 1</entry>
+ <entry id="52">value 9</entry>
+@@ -64,6 +65,7 @@
+ <entry id="63">value 5</entry>
+ <entry id="64">value 4</entry>
+ <entry id="65">value 3</entry>
++<entry id="new66">inserted</entry>
+ <entry id="66">value 2</entry>
+ <entry id="67">value 3</entry>
+ <entry id="68">value 1</entry>
+@@ -76,7 +78,7 @@
+ <entry id="75">value 4</entry>
+ <entry id="76">value 9</entry>
+ <entry id="77">value 1</entry>
+-<entry id="78">value 1</entry>
++<entry id="78">VALUE 1</entry>
+ <entry id="79">value 8</entry>
+ <entry id="80">value 6</entry>
+ <entry id="81">value 2</entry>
+@@ -120,7 +122,9 @@
+ <entry id="119">value 2</entry>
+ <entry id="120">value 3</entry>
+ <entry id="121">value 6</entry>
++<entry id="new122">inserted</entry>
+ <entry id="122">value 6</entry>
++<entry id="new123">inserted</entry>
+ <entry id="123">value 7</entry>
+ <entry id="124">value 1</entry>
+ <entry id="125">value 2</entry>
+@@ -198,7 +202,6 @@
+ <entry id="197">value 9</entry>
+ <entry id="198">value 5</entry>
+ <entry id="199">value 7</entry>
+-<entry id="200">value 1</entry>
+ <entry id="201">value 1</entry>
+ <entry id="202">value 7</entry>
+ <entry id="203">value 7</entry>
+@@ -257,6 +260,7 @@
+ <entry id="256">value 1</entry>
+ <entry id="257">value 3</entry>
+ <entry id="258">value 1</entry>
++<entry id="new259">inserted</entry>
+ <entry id="259">value 3</entry>
+ <entry id="260">value 7</entry>
+ <entry id="261">value 3</entry>
+@@ -279,7 +283,7 @@
+ <entry id="278">value 1</entry>
+ <entry id="279">value 6</entry>
+ <entry id="280">value 7</entry>
+-<entry id="281">value 6</entry>
++<entry id="281">VALUE 6</entry>
+ <entry id="282">value 1</entry>
+ <entry id="283">value 2</entry>
+ <entry id="284">value 2</entry>
+@@ -294,7 +298,6 @@
+ <entry id="293">value 7</entry>
+ <entry id="294">value 5</entry>
+ <entry id="295">value 2</entry>
+-<entry id="296">value 8</entry>
+ <entry id="297">value 8</entry>
+ <entry id="298">value 2</entry>
+ <entry id="299">value 0</entry>
+@@ -321,7 +324,6 @@
+ <entry id="320">value 5</entry>
+ <entry id="321">value 7</entry>
+ <entry id="322">value 9</entry>
+-<entry id="323">value 8</entry>
+ <entry id="324">value 6</entry>
+ <entry id="325">value 8</entry>
+ <entry id="326">value 2</entry>
+@@ -330,27 +332,26 @@
+ <entry id="329">value 8</entry>
+ <entry id="330">value 8</entry>
+ <entry id="331">value 0</entry>
+-<entry id="332">value 7</entry>
++<entry id="332">VALUE 7</entry>
+ <entry id="333">value 2</entry>
+ <entry id="334">value 9</entry>
+ <entry id="335">value 0</entry>
+ <entry id="336">value 2</entry>
+ <entry id="337">value 2</entry>
+ <entry id="338">value 2</entry>
+-<entry id="339">value 7</entry>
+ <entry id="340">value 9</entry>
+ <entry id="341">value 1</entry>
+ <entry id="342">value 8</entry>
+ <entry id="343">value 0</entry>
+ <entry id="344">value 5</entry>
+ <entry id="345">value 8</entry>
++<entry id="new346">inserted</entry>
+ <entry id="346">value 8</entry>
+ <entry id="347">value 8</entry>
+ <entry id="348">value 7</entry>
+ <entry id="349">value 1</entry>
+ <entry id="350">value 8</entry>
+ <entry id="351">value 0</entry>
+-<entry id="352">value 3</entry>
+ <entry id="353">value 3</entry>
+ <entry id="354">value 4</entry>
+ <entry id="355">value 0</entry>
+@@ -367,7 +368,6 @@
+ <entry id="366">value 9</entry>
+ <entry id="367">value 8</entry>
+ <entry id="368">value 3</entry>
+-<entry id="369">value 4</entry>
+ <entry id="370">value 7</entry>
+ <entry id="371">value 8</entry>
+ <entry id="372">value 8</entry>
+@@ -379,11 +379,11 @@
+ <entry id="378">value 8</entry>
+ <entry id="379">value 3</entry>
+ <entry id="380">value 7</entry>
+-<entry id="381">value 2</entry>
++<entry id="381">VALUE 2</entry>
+ <entry id="382">value 6</entry>
+ <entry id="383">value 1</entry>
+ <entry id="384">value 6</entry>
+-<entry id="385">value 7</entry>
++<entry id="385">VALUE 7</entry>
+ <entry id="386">value 5</entry>
+ <entry id="387">value 1</entry>
+ <entry id="388">value 3</entry>
+@@ -397,14 +397,15 @@
+ <entry id="396">value 2</entry>
+ <entry id="397">value 4</entry>
+ <entry id="398">value 2</entry>
++<entry id="new399">inserted</entry>
+ <entry id="399">value 7</entry>
+ <entry id="400">value 3</entry>
+ <entry id="401">value 1</entry>
+-<entry id="402">value 6</entry>
+ <entry id="403">value 7</entry>
+ <entry id="404">value 2</entry>
+ <entry id="405">value 3</entry>
+ <entry id="406">value 2</entry>
++<entry id="new407">inserted</entry>
+ <entry id="407">value 6</entry>
+ <entry id="408">value 8</entry>
+ <entry id="409">value 6</entry>
+@@ -424,7 +425,7 @@
+ <entry id="423">value 6</entry>
+ <entry id="424">value 5</entry>
+ <entry id="425">value 8</entry>
+-<entry id="426">value 9</entry>
++<entry id="426">VALUE 9</entry>
+ <entry id="427">value 4</entry>
+ <entry id="428">value 8</entry>
+ <entry id="429">value 1</entry>
+@@ -436,7 +437,7 @@
+ <entry id="435">value 4</entry>
+ <entry id="436">value 0</entry>
+ <entry id="437">value 2</entry>
+-<entry id="438">value 4</entry>
++<entry id="438">VALUE 4</entry>
+ <entry id="439">value 2</entry>
+ <entry id="440">value 6</entry>
+ <entry id="441">value 4</entry>
+@@ -601,7 +602,6 @@
+ <entry id="600">value 2</entry>
+ <entry id="601">value 5</entry>
+ <entry id="602">value 1</entry>
+-<entry id="603">value 6</entry>
+ <entry id="604">value 7</entry>
+ <entry id="605">value 8</entry>
+ <entry id="606">value 0</entry>

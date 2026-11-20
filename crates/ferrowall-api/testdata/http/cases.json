@@ -2083,5 +2083,178 @@
   "method": "POST",
   "path": "/api/routes/routes/reconfigure",
   "client": "root"
+ },
+ {
+  "name": "history_seed",
+  "guest": "sh /tmp/history-seed/seed.sh"
+ },
+ {
+  "name": "history_providers",
+  "method": "GET",
+  "path": "/api/core/backup/providers",
+  "client": "root"
+ },
+ {
+  "name": "history_backups",
+  "method": "GET",
+  "path": "/api/core/backup/backups/this",
+  "client": "root"
+ },
+ {
+  "name": "history_backups_unknown",
+  "method": "GET",
+  "path": "/api/core/backup/backups/elsewhere",
+  "client": "root"
+ },
+ {
+  "name": "history_diff",
+  "method": "GET",
+  "path": "/api/core/backup/diff/this/config-1795000002.2.xml/config-1795000001.1.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_diff_later",
+  "method": "GET",
+  "path": "/api/core/backup/diff/this/config-1795000003.3.xml/config-1795000002.2.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_diff_reversed",
+  "method": "GET",
+  "path": "/api/core/backup/diff/this/config-1795000001.1.xml/config-1795000003.3.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_diff_same",
+  "method": "GET",
+  "path": "/api/core/backup/diff/this/config-1795000002.2.xml/config-1795000002.2.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_diff_missing",
+  "method": "GET",
+  "path": "/api/core/backup/diff/this/config-1795000002.2.xml/config-1.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_download",
+  "method": "GET",
+  "path": "/api/core/backup/download/this/config-1795000001.1.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_download_newest",
+  "method": "GET",
+  "path": "/api/core/backup/download/this",
+  "client": "root"
+ },
+ {
+  "name": "history_download_missing",
+  "method": "GET",
+  "path": "/api/core/backup/download/this/config-1.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_delete_get",
+  "method": "GET",
+  "path": "/api/core/backup/delete_backup/config-1795000003.3.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_delete_readonly",
+  "method": "POST",
+  "path": "/api/core/backup/delete_backup/config-1795000003.3.xml",
+  "client": "readonly"
+ },
+ {
+  "name": "history_delete_missing",
+  "method": "POST",
+  "path": "/api/core/backup/delete_backup/config-1.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_delete",
+  "method": "POST",
+  "path": "/api/core/backup/delete_backup/config-1795000003.3.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_backups_after",
+  "method": "GET",
+  "path": "/api/core/backup/backups/this",
+  "client": "root"
+ },
+ {
+  "name": "history_revert_get",
+  "method": "GET",
+  "path": "/api/core/backup/revert_backup/config-1795000001.1.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_revert_missing",
+  "method": "POST",
+  "path": "/api/core/backup/revert_backup/config-1.xml",
+  "client": "root"
+ },
+ {
+  "name": "history_defaults_get",
+  "method": "GET",
+  "path": "/api/core/defaults/get",
+  "client": "root"
+ },
+ {
+  "name": "history_defaults_sections",
+  "method": "GET",
+  "path": "/api/core/defaults/get_installed_sections",
+  "client": "root"
+ },
+ {
+  "name": "history_defaults_reset_get",
+  "method": "GET",
+  "path": "/api/core/defaults/reset",
+  "client": "root"
+ },
+ {
+  "name": "history_defaults_reset_none",
+  "method": "POST",
+  "path": "/api/core/defaults/reset",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "history_defaults_reset_readonly",
+  "method": "POST",
+  "path": "/api/core/defaults/reset",
+  "client": "readonly",
+  "body": "{\"items\": [\"OPNsense.cron\"]}"
+ },
+ {
+  "name": "history_defaults_reset",
+  "method": "POST",
+  "path": "/api/core/defaults/reset",
+  "client": "root",
+  "body": "{\"items\": [\"OPNsense.cron\", \"OPNsense.Gateways\"]}"
+ },
+ {
+  "name": "history_defaults_factory_get",
+  "method": "GET",
+  "path": "/api/core/defaults/factory_defaults",
+  "client": "root"
+ },
+ {
+  "name": "history_defaults_factory_readonly",
+  "method": "POST",
+  "path": "/api/core/defaults/factory_defaults",
+  "client": "readonly"
+ },
+ {
+  "name": "history_seed_revert",
+  "guest": "cp /tmp/cfg.before /conf/backup/config-1795000004.4.xml"
+ },
+ {
+  "name": "history_revert",
+  "method": "POST",
+  "path": "/api/core/backup/revert_backup/config-1795000004.4.xml",
+  "client": "root"
  }
 ]

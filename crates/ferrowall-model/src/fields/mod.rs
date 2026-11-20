@@ -25,6 +25,7 @@ mod hostname_field;
 mod integer_field;
 mod interface_field;
 mod ip_port_field;
+mod ipsec;
 mod json_field;
 mod json_key_value_store_field;
 mod legacy_link_field;
@@ -198,6 +199,11 @@ pub trait FieldType: Debug + Send + Sync {
         None
     }
 
+    /// Whether a new field is required before any setter (`$internalIsRequired`).
+    fn initial_required(&self) -> bool {
+        false
+    }
+
     /// A setter of this class (`<Mask>` calls `setMask()`), named in lower case. `false`
     /// when the class has no such setter, which drops it as `getFieldObject()` does.
     fn configure(&mut self, _setter: &str, _data: &OptionData) -> Result<bool, Error> {
@@ -312,6 +318,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         url_field::UrlField, virtual_ip_field::VirtualIPField,
     };
     if let Some(kind) = self::auth::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::ipsec::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::trust::field_type(class) {

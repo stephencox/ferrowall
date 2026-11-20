@@ -45,11 +45,35 @@ pub trait ModelSource: Debug + Send + Sync {
 #[derive(Debug)]
 pub struct InstalledModels {
     dir: PathBuf,
+    /// Field classes not ported get stand-ins (`ModelDefinition::with_stand_ins()`), for
+    /// writing defaults.
+    stand_ins: bool,
 }
 
 impl InstalledModels {
     pub fn new(dir: impl Into<PathBuf>) -> InstalledModels {
-        InstalledModels { dir: dir.into() }
+        InstalledModels {
+            dir: dir.into(),
+            stand_ins: false,
+        }
+    }
+
+    /// The models as defaults are written from them: a stand-in for each field class not
+    /// ported.
+    pub(crate) fn with_stand_ins(dir: impl Into<PathBuf>) -> InstalledModels {
+        InstalledModels {
+            dir: dir.into(),
+            stand_ins: true,
+        }
+    }
+
+    pub(crate) fn definition(&self, class: &str) -> Result<ModelDefinition, Error> {
+        let definition = ModelDefinition::load(&self.dir, class)?;
+        Ok(if self.stand_ins {
+            definition.with_stand_ins(&|class| crate::fields::field_type(class).is_some())
+        } else {
+            definition
+        })
     }
 
     /// Loads `class` for its content, its own relations resolved through a source that
@@ -81,7 +105,7 @@ impl InstalledModels {
             models: &nested,
             ..*ctx
         };
-        let definition = ModelDefinition::load(&self.dir, class)?;
+        let definition = self.definition(class)?;
         let model = Model::load(&definition, &ctx)?;
         Ok(Some(model.get_node_content(&ctx)))
     }
@@ -175,6 +199,15 @@ impl Model {
 
     pub fn class(&self) -> &str {
         &self.class
+    }
+
+    /// The `version` the stored section had (`0.0.0` without one), written back on save.
+    pub(crate) fn stored_version(&self) -> Option<&str> {
+        self.stored_version.as_deref()
+    }
+
+    pub(crate) fn set_stored_version(&mut self, version: Option<String>) {
+        self.stored_version = version;
     }
 
     /// `isVolatile()`.

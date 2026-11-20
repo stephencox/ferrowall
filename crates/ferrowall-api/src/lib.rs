@@ -86,6 +86,8 @@ pub struct AppState {
     pub auth: auth::authentication_factory::AuthenticationFactory,
     /// `/usr/local/share/locale`, where OPNsense installs its catalogs.
     pub locale_dir: PathBuf,
+    /// The box's time zone (`/etc/localtime`), as PHP's `date()` and diff print times.
+    pub zone: jiff::tz::TimeZone,
     acl: Mutex<(Instant, Arc<acl::Acl>)>,
     catalogs: Mutex<HashMap<String, Arc<Catalog>>>,
 }
@@ -132,6 +134,7 @@ impl AppState {
             sessions: mvc::session::SessionStore::installed(),
             auth: auth::authentication_factory::AuthenticationFactory::new(),
             locale_dir: PathBuf::from("/usr/local/share/locale"),
+            zone: jiff::tz::TimeZone::system(),
             acl: Mutex::new((Instant::now(), acl)),
             catalogs: Mutex::new(HashMap::new()),
         }

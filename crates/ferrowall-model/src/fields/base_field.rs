@@ -123,7 +123,7 @@ impl Field {
                 value: initial.clone(),
                 initial: Initial::Unset,
                 default: initial,
-                required: false,
+                required: kind.initial_required(),
                 change_case: kind.initial_change_case(),
                 message: None,
                 constraints: None,

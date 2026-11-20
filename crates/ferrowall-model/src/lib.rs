@@ -12,6 +12,7 @@
 pub mod acl;
 mod backend;
 mod config;
+pub mod config_maintenance;
 mod constraints;
 mod definition;
 pub mod fields;

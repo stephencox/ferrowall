@@ -111,6 +111,13 @@ impl Element {
         }
     }
 
+    /// `SimpleXMLElement::asXML()` of this element: unformatted.
+    pub fn as_xml(&self) -> String {
+        let mut out = String::new();
+        write_element(&mut out, self, 0, false);
+        out
+    }
+
     pub fn attr(&self, key: &str) -> Option<&str> {
         self.attributes
             .iter()

@@ -213,6 +213,28 @@ fn write_config(dir: &Path) -> (PathBuf, String, String) {
     )
 }
 
+/// Each model's PHP class declaration, as the throwaway VM has it: ConfigMaintenance maps
+/// the models whose class extends BaseModel.
+fn write_model_classes(models: &Path) {
+    let recorded: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/goldens/defaults.php.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for (path, declaration) in recorded["classes"].as_object().unwrap() {
+        let file = models.join(path);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(
+            file,
+            format!("<?php\n\n{}\n{{\n}}\n", declaration.as_str().unwrap()),
+        )
+        .unwrap();
+    }
+}
+
 /// The lab, its API answering `extra` routes besides ferrowall's own.
 pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)]) -> Lab {
     let dir = tempfile::tempdir().unwrap();
@@ -233,6 +255,7 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/models"),
         &app.join("models"),
     );
+    write_model_classes(&app.join("models"));
     let www = dir.path().join("www");
     std::fs::create_dir_all(&www).unwrap();
     std::fs::write(www.join("firewall_nat_out.php"), "").unwrap();
@@ -298,6 +321,8 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     .with_tmp_dir(dir.path().join("tmp"));
     std::fs::create_dir_all(dir.path().join("tmp")).unwrap();
     state.sessions = SessionStore::new(dir.path().join("sessions"));
+    // The throwaway VM's zone.
+    state.zone = jiff::tz::TimeZone::UTC;
     state.locale_dir =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/locale");
     let state = Arc::new(state);
@@ -318,6 +343,8 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
 #[derive(Debug)]
 pub struct Answer {
     pub status: u16,
+    /// Every header, by its lowercase name.
+    pub headers: Vec<(String, String)>,
     pub content_type: Option<String>,
     pub location: Option<String>,
     pub cookies: Vec<String>,
@@ -380,9 +407,20 @@ pub async fn answer(router: &Router, request: Request<Full<Bytes>>, remote: Sock
         .iter()
         .map(|value| value.to_str().unwrap().to_string())
         .collect();
+    let headers = response
+        .headers()
+        .iter()
+        .map(|(name, value)| {
+            (
+                name.as_str().to_string(),
+                value.to_str().unwrap_or_default().to_string(),
+            )
+        })
+        .collect();
     let body = response.into_body().collect().await.unwrap().to_bytes();
     Answer {
         status,
+        headers,
         content_type,
         location,
         cookies,
@@ -476,6 +514,10 @@ pub async fn replay_masked(
         .filter(|case| wanted(case["name"].as_str().unwrap()))
     {
         let name = case["name"].as_str().unwrap();
+        // A step on the VM: the test sets up its own equivalent.
+        if case.get("guest").is_some() {
+            continue;
+        }
         let php = recording(name);
         // configd's answer on the VM from this point of the sequence on.
         if let Some(action) = case["configd"].as_str() {

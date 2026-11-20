@@ -129,6 +129,13 @@ fn recorded() -> Vec<Value> {
     golden("models.php.json").as_array().unwrap().clone()
 }
 
+/// Models that load, but whose own `performValidation()` (which changes the model) isn't
+/// ported yet, until their area plan ports it: what it does.
+const UNPORTED_RULES: &[(&str, &str)] = &[(
+    r"OPNsense\IPsec\IPsec",
+    "keySize and keyFingerprint set from each changed key pair's parsed keys",
+)];
+
 /// Models whose fields aren't all ported: they fail to load with PHP's own error for the
 /// first missing class, until their area plan ports it. A model that relates to one of
 /// these fails the same way.
@@ -198,10 +205,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"class OPNsense\Interfaces\FieldTypes\VlanInterfaceField missing",
     ),
     (
-        r"OPNsense\IPsec\IPsec",
-        r"class OPNsense\IPsec\FieldTypes\CharonLogLevelField missing",
-    ),
-    (
         r"OPNsense\IPsec\Swanctl",
         r"class OPNsense\IPsec\FieldTypes\ConnnectionField missing",
     ),
@@ -268,7 +271,11 @@ fn model_matches_php_for_every_loadable_core_model() {
     let mut differences = Vec::new();
     for record in recorded() {
         let class = record["class"].as_str().unwrap().to_string();
-        if UNPORTED.iter().any(|(unported, _)| *unported == class) {
+        if UNPORTED
+            .iter()
+            .chain(UNPORTED_RULES)
+            .any(|(unported, _)| *unported == class)
+        {
             continue;
         }
         let actual = run(&class);
@@ -289,7 +296,7 @@ fn model_matches_php_for_every_loadable_core_model() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 59 - UNPORTED.len());
+    assert_eq!(checked, 59 - UNPORTED.len() - UNPORTED_RULES.len());
     assert!(differences.is_empty(), "{}", differences.join("\n\n"));
 }
 

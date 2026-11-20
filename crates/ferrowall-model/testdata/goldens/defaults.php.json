@@ -1,0 +1,654 @@
+{
+    "classes": {
+        "OPNsense/Auth/Group.php": "namespace OPNsense\\Auth;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass Group extends BaseModel",
+        "OPNsense/Auth/Priv.php": "namespace OPNsense\\Auth;\nuse OPNsense\\Base\\BaseModel;\nclass Priv extends BaseModel",
+        "OPNsense/Auth/User.php": "namespace OPNsense\\Auth;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass User extends BaseModel",
+        "OPNsense/CaptivePortal/CaptivePortal.php": "namespace OPNsense\\CaptivePortal;\nuse OPNsense\\Base\\BaseModel;\nclass CaptivePortal extends BaseModel",
+        "OPNsense/Core/ACL/ACL.php": "namespace OPNsense\\Core\\ACL;\nclass ACL",
+        "OPNsense/Core/Firmware.php": "namespace OPNsense\\Core;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Firmware extends BaseModel",
+        "OPNsense/Core/Hasync.php": "namespace OPNsense\\Core;\nuse OPNsense\\Base\\BaseModel;\nclass Hasync extends BaseModel",
+        "OPNsense/Core/InitialSetup.php": "namespace OPNsense\\Core;\nuse OPNsense\\Auth\\User;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Dnsmasq\\Dnsmasq;\nuse OPNsense\\Firewall\\Util;\nuse OPNsense\\Routing\\Gateways;\nclass InitialSetup extends BaseModel",
+        "OPNsense/Core/Tunables.php": "namespace OPNsense\\Core;\nuse OPNsense\\Base\\BaseModel;\nclass Tunables extends BaseModel",
+        "OPNsense/Cron/Cron.php": "namespace OPNsense\\Cron;\nuse OPNsense\\Base\\BaseModel;\nclass Cron extends BaseModel",
+        "OPNsense/DHCRelay/DHCRelay.php": "namespace OPNsense\\DHCRelay;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass DHCRelay extends BaseModel",
+        "OPNsense/Diagnostics/DnsDiagnostics.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass DnsDiagnostics extends BaseModel",
+        "OPNsense/Diagnostics/Lvtemplate.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass Lvtemplate extends BaseModel",
+        "OPNsense/Diagnostics/Netflow.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass Netflow extends BaseModel",
+        "OPNsense/Diagnostics/PacketCapture.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass PacketCapture extends BaseModel",
+        "OPNsense/Diagnostics/Ping.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass Ping extends BaseModel",
+        "OPNsense/Diagnostics/Portprobe.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass Portprobe extends BaseModel",
+        "OPNsense/Diagnostics/SystemHealth.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass SystemHealth extends BaseModel",
+        "OPNsense/Diagnostics/Traceroute.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass Traceroute extends BaseModel",
+        "OPNsense/Dnsmasq/Dnsmasq.php": "namespace OPNsense\\Dnsmasq;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Backend;\nuse OPNsense\\Firewall\\Util;\nclass Dnsmasq extends BaseModel",
+        "OPNsense/Firewall/Alias.php": "namespace OPNsense\\Firewall;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Firewall\\Util;\nuse OPNsense\\Base\\Messages\\Message;\nclass Alias extends BaseModel",
+        "OPNsense/Firewall/Category.php": "namespace OPNsense\\Firewall;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass Category extends BaseModel",
+        "OPNsense/Firewall/DNat.php": "namespace OPNsense\\Firewall;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Firewall\\Util;\nclass DNat extends BaseModel",
+        "OPNsense/Firewall/Filter.php": "namespace OPNsense\\Firewall;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Firewall\\Util;\nuse OPNsense\\TrafficShaper\\TrafficShaper;\nclass Filter extends BaseModel",
+        "OPNsense/Firewall/Group.php": "namespace OPNsense\\Firewall;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass Group extends BaseModel",
+        "OPNsense/Firewall/Menu/Menu.php": "namespace OPNsense\\Firewall\\Menu;\nuse OPNsense\\Base\\Menu\\MenuContainer;\nuse OPNsense\\Core\\Config;\nclass Menu extends MenuContainer",
+        "OPNsense/Hostdiscovery/Hostwatch.php": "namespace OPNsense\\Hostdiscovery;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Hostwatch extends BaseModel",
+        "OPNsense/IDS/IDS.php": "namespace OPNsense\\IDS;\nuse OPNsense\\Base\\BaseModel;\nclass IDS extends BaseModel",
+        "OPNsense/IPsec/IPsec.php": "namespace OPNsense\\IPsec;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass IPsec extends BaseModel",
+        "OPNsense/IPsec/Swanctl.php": "namespace OPNsense\\IPsec;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Firewall\\Util;\nclass Swanctl extends BaseModel",
+        "OPNsense/Interfaces/Bridge.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass Bridge extends BaseModel",
+        "OPNsense/Interfaces/Gif.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Firewall\\Util;\nclass Gif extends BaseModel",
+        "OPNsense/Interfaces/Gre.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Firewall\\Util;\nclass Gre extends BaseModel",
+        "OPNsense/Interfaces/Lagg.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Lagg extends BaseModel",
+        "OPNsense/Interfaces/Loopback.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nclass Loopback extends BaseModel",
+        "OPNsense/Interfaces/Menu/Menu.php": "namespace OPNsense\\Interfaces\\Menu;\nuse OPNsense\\Base\\Menu\\MenuContainer;\nuse OPNsense\\Core\\Config;\nclass Menu extends MenuContainer",
+        "OPNsense/Interfaces/Neighbor.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nclass Neighbor extends BaseModel",
+        "OPNsense/Interfaces/NetworkInterface.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Core\\FileObject;\nclass NetworkInterface extends BaseModel",
+        "OPNsense/Interfaces/Settings.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nclass Settings extends BaseModel",
+        "OPNsense/Interfaces/Vip.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Firewall\\Util;\nclass Vip extends BaseModel",
+        "OPNsense/Interfaces/Vlan.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass Vlan extends BaseModel",
+        "OPNsense/Interfaces/VxLan.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass VxLan extends BaseModel",
+        "OPNsense/Kea/KeaCtrlAgent.php": "namespace OPNsense\\Kea;\nuse OPNsense\\Core\\File;\nuse OPNsense\\Base\\BaseModel;\nclass KeaCtrlAgent extends BaseModel",
+        "OPNsense/Kea/KeaDdns.php": "namespace OPNsense\\Kea;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\File;\nclass KeaDdns extends BaseModel",
+        "OPNsense/Kea/KeaDhcpv4.php": "namespace OPNsense\\Kea;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Core\\Backend;\nuse OPNsense\\Core\\File;\nuse OPNsense\\Firewall\\Util;\nclass KeaDhcpv4 extends BaseModel",
+        "OPNsense/Kea/KeaDhcpv6.php": "namespace OPNsense\\Kea;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Core\\Backend;\nuse OPNsense\\Core\\File;\nuse OPNsense\\Firewall\\Util;\nuse OPNsense\\Interface\\Idassoc;\nclass KeaDhcpv6 extends BaseModel",
+        "OPNsense/Monit/Monit.php": "namespace OPNsense\\Monit;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Monit extends BaseModel",
+        "OPNsense/OpenVPN/Export.php": "namespace OPNsense\\OpenVPN;\nuse OPNsense\\Base\\BaseModel;\nclass Export extends BaseModel",
+        "OPNsense/OpenVPN/OpenVPN.php": "namespace OPNsense\\OpenVPN;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Trust\\Store;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Core\\File;\nuse OPNsense\\Firewall\\Util;\nclass OpenVPN extends BaseModel",
+        "OPNsense/Radvd/Radvd.php": "namespace OPNsense\\Radvd;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Radvd extends BaseModel",
+        "OPNsense/Routes/Route.php": "namespace OPNsense\\Routes;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass Route extends BaseModel",
+        "OPNsense/Routing/GatewayGroups.php": "namespace OPNsense\\Routing;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Config;\nclass GatewayGroups extends BaseModel",
+        "OPNsense/Routing/Gateways.php": "namespace OPNsense\\Routing;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Firewall\\Util;\nuse OPNsense\\Interface\\Autoconf;\nuse OPNsense\\Base\\Messages\\Message;\nclass Gateways extends BaseModel",
+        "OPNsense/Syslog/Syslog.php": "namespace OPNsense\\Syslog;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Firewall\\Util;\nclass Syslog extends BaseModel",
+        "OPNsense/TrafficShaper/TrafficShaper.php": "namespace OPNsense\\TrafficShaper;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass TrafficShaper extends BaseModel",
+        "OPNsense/Trust/Ca.php": "namespace OPNsense\\Trust;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass Ca extends BaseModel",
+        "OPNsense/Trust/Cert.php": "namespace OPNsense\\Trust;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Cert extends BaseModel",
+        "OPNsense/Trust/General.php": "namespace OPNsense\\Trust;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass General extends BaseModel",
+        "OPNsense/Unbound/Unbound.php": "namespace OPNsense\\Unbound;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Backend;\nclass Unbound extends BaseModel",
+        "OPNsense/Wireguard/Client.php": "namespace OPNsense\\Wireguard;\nuse OPNsense\\Base\\BaseModel;\nclass Client extends BaseModel",
+        "OPNsense/Wireguard/General.php": "namespace OPNsense\\Wireguard;\nuse OPNsense\\Base\\BaseModel;\nclass General extends BaseModel",
+        "OPNsense/Wireguard/Server.php": "namespace OPNsense\\Wireguard;\nuse OPNsense\\Base\\BaseModel;\nclass Server extends BaseModel"
+    },
+    "map": {
+        "OPNsense.DHCRelay": {
+            "description": "DHCRelay configuration",
+            "class": "OPNsense\\DHCRelay\\DHCRelay"
+        },
+        "OPNsense.Firewall.Alias": {
+            "description": "Firewall aliases",
+            "class": "OPNsense\\Firewall\\Alias"
+        },
+        "OPNsense.Firewall.Category": {
+            "description": "Firewall categories",
+            "class": "OPNsense\\Firewall\\Category"
+        },
+        "OPNsense.Firewall.Filter": {
+            "description": "Firewall rules (new)",
+            "class": "OPNsense\\Firewall\\Filter"
+        },
+        "OPNsense.Firewall.Lvtemplate": {
+            "description": "Firewall Live View filter templates",
+            "class": "OPNsense\\Diagnostics\\Lvtemplate"
+        },
+        "OPNsense.Gateways": {
+            "description": "Gateways configuration",
+            "class": "OPNsense\\Routing\\Gateways"
+        },
+        "OPNsense.Hostwatch": {
+            "description": "Host discovery",
+            "class": "OPNsense\\Hostdiscovery\\Hostwatch"
+        },
+        "OPNsense.IDS": {
+            "description": "Intrusion detection",
+            "class": "OPNsense\\IDS\\IDS"
+        },
+        "OPNsense.IPsec": {
+            "description": "IPsec settings",
+            "class": "OPNsense\\IPsec\\IPsec"
+        },
+        "OPNsense.Interfaces.loopbacks": {
+            "description": "Loopback configuration",
+            "class": "OPNsense\\Interfaces\\Loopback"
+        },
+        "OPNsense.Interfaces.neighbors": {
+            "description": "Neighbor configuration",
+            "class": "OPNsense\\Interfaces\\Neighbor"
+        },
+        "OPNsense.Interfaces.settings": {
+            "description": "Global interface settings",
+            "class": "OPNsense\\Interfaces\\Settings"
+        },
+        "OPNsense.Interfaces.vxlans": {
+            "description": "VXLAN configuration",
+            "class": "OPNsense\\Interfaces\\VxLan"
+        },
+        "OPNsense.Kea.ctrl_agent": {
+            "description": "Kea Control Agent configuration",
+            "class": "OPNsense\\Kea\\KeaCtrlAgent"
+        },
+        "OPNsense.Kea.ddns": {
+            "description": "Kea Dynamic DNS configuration",
+            "class": "OPNsense\\Kea\\KeaDdns"
+        },
+        "OPNsense.Kea.dhcp4": {
+            "description": "Kea DHCPv4 configuration",
+            "class": "OPNsense\\Kea\\KeaDhcpv4"
+        },
+        "OPNsense.Kea.dhcp6": {
+            "description": "Kea DHCPv6 configuration",
+            "class": "OPNsense\\Kea\\KeaDhcpv6"
+        },
+        "OPNsense.Netflow": {
+            "description": "NetFlow configuration",
+            "class": "OPNsense\\Diagnostics\\Netflow"
+        },
+        "OPNsense.OpenVPN": {
+            "description": "OpenVPN",
+            "class": "OPNsense\\OpenVPN\\OpenVPN"
+        },
+        "OPNsense.OpenVPNExport": {
+            "description": "OpenVPN export presets",
+            "class": "OPNsense\\OpenVPN\\Export"
+        },
+        "OPNsense.Swanctl": {
+            "description": "IPsec connections",
+            "class": "OPNsense\\IPsec\\Swanctl"
+        },
+        "OPNsense.Syslog": {
+            "description": "System logging settings",
+            "class": "OPNsense\\Syslog\\Syslog"
+        },
+        "OPNsense.SystemHealth": {
+            "description": "RRD graphing backend configuration",
+            "class": "OPNsense\\Diagnostics\\SystemHealth"
+        },
+        "OPNsense.TrafficShaper": {
+            "description": "Traffic shaper",
+            "class": "OPNsense\\TrafficShaper\\TrafficShaper"
+        },
+        "OPNsense.captiveportal": {
+            "description": "Captive portal application model",
+            "class": "OPNsense\\CaptivePortal\\CaptivePortal"
+        },
+        "OPNsense.cron": {
+            "description": "Cron settings",
+            "class": "OPNsense\\Cron\\Cron"
+        },
+        "OPNsense.monit": {
+            "description": "Monit settings",
+            "class": "OPNsense\\Monit\\Monit"
+        },
+        "OPNsense.radvd": {
+            "description": "Radvd configuration",
+            "class": "OPNsense\\Radvd\\Radvd"
+        },
+        "OPNsense.trust.general": {
+            "description": "Trust general settings",
+            "class": "OPNsense\\Trust\\General"
+        },
+        "OPNsense.unboundplus": {
+            "description": "Unbound configuration",
+            "class": "OPNsense\\Unbound\\Unbound"
+        },
+        "OPNsense.wireguard.client": {
+            "description": "WireGuard peer configuration",
+            "class": "OPNsense\\Wireguard\\Client"
+        },
+        "OPNsense.wireguard.general": {
+            "description": "WireGuard configuration",
+            "class": "OPNsense\\Wireguard\\General"
+        },
+        "OPNsense.wireguard.server": {
+            "description": "WireGuard instance configuration",
+            "class": "OPNsense\\Wireguard\\Server"
+        },
+        "bridges": {
+            "description": "Bridge devices",
+            "class": "OPNsense\\Interfaces\\Bridge"
+        },
+        "ca": {
+            "description": "Certificate authorities",
+            "class": "OPNsense\\Trust\\Ca"
+        },
+        "cert": {
+            "description": "Certificates",
+            "class": "OPNsense\\Trust\\Cert"
+        },
+        "dnsmasq": {
+            "description": "Dnsmasq DNS and DHCP",
+            "class": "OPNsense\\Dnsmasq\\Dnsmasq"
+        },
+        "gateways.gateway_group": {
+            "description": "Gateway group configuration",
+            "class": "OPNsense\\Routing\\GatewayGroups"
+        },
+        "gifs": {
+            "description": "GIF devices",
+            "class": "OPNsense\\Interfaces\\Gif"
+        },
+        "gres": {
+            "description": "GRE devices",
+            "class": "OPNsense\\Interfaces\\Gre"
+        },
+        "hasync": {
+            "description": "HA sync",
+            "class": "OPNsense\\Core\\Hasync"
+        },
+        "ifgroups": {
+            "description": "Firewall interface groups",
+            "class": "OPNsense\\Firewall\\Group"
+        },
+        "laggs": {
+            "description": "LAGG devices",
+            "class": "OPNsense\\Interfaces\\Lagg"
+        },
+        "nat.rule": {
+            "description": "Destination NAT (port-forward)",
+            "class": "OPNsense\\Firewall\\DNat"
+        },
+        "staticroutes": {
+            "description": "Static routes",
+            "class": "OPNsense\\Routes\\Route"
+        },
+        "sysctl": {
+            "description": "System Tunables",
+            "class": "OPNsense\\Core\\Tunables"
+        },
+        "system.firmware": {
+            "description": "Firmware settings",
+            "class": "OPNsense\\Core\\Firmware"
+        },
+        "system.group": {
+            "description": "Group configuration",
+            "class": "OPNsense\\Auth\\Group"
+        },
+        "system.user": {
+            "description": "User configuration",
+            "class": "OPNsense\\Auth\\User"
+        },
+        "virtualip": {
+            "description": "Virtual IP configuration",
+            "class": "OPNsense\\Interfaces\\Vip"
+        },
+        "vlans": {
+            "description": "VLAN configuration",
+            "class": "OPNsense\\Interfaces\\Vlan"
+        }
+    },
+    "sections": [
+        {
+            "description": "Bridge devices",
+            "installed": "1",
+            "id": "bridges"
+        },
+        {
+            "description": "Captive portal application model",
+            "installed": "1",
+            "id": "OPNsense.captiveportal"
+        },
+        {
+            "description": "Certificates",
+            "installed": "1",
+            "id": "cert"
+        },
+        {
+            "description": "Cron settings",
+            "installed": "1",
+            "id": "OPNsense.cron"
+        },
+        {
+            "description": "DHCRelay configuration",
+            "installed": "1",
+            "id": "OPNsense.DHCRelay"
+        },
+        {
+            "description": "Dnsmasq DNS and DHCP",
+            "installed": "1",
+            "id": "dnsmasq"
+        },
+        {
+            "description": "Firewall aliases",
+            "installed": "1",
+            "id": "OPNsense.Firewall.Alias"
+        },
+        {
+            "description": "Firewall categories",
+            "installed": "1",
+            "id": "OPNsense.Firewall.Category"
+        },
+        {
+            "description": "Firewall interface groups",
+            "installed": "1",
+            "id": "ifgroups"
+        },
+        {
+            "description": "Firewall Live View filter templates",
+            "installed": "1",
+            "id": "OPNsense.Firewall.Lvtemplate"
+        },
+        {
+            "description": "Firewall rules (new)",
+            "installed": "1",
+            "id": "OPNsense.Firewall.Filter"
+        },
+        {
+            "description": "Firmware settings",
+            "installed": "1",
+            "id": "system.firmware"
+        },
+        {
+            "description": "Gateways configuration",
+            "installed": "1",
+            "id": "OPNsense.Gateways"
+        },
+        {
+            "description": "GIF devices",
+            "installed": "1",
+            "id": "gifs"
+        },
+        {
+            "description": "Global interface settings",
+            "installed": "1",
+            "id": "OPNsense.Interfaces.settings"
+        },
+        {
+            "description": "GRE devices",
+            "installed": "1",
+            "id": "gres"
+        },
+        {
+            "description": "Group configuration",
+            "installed": "1",
+            "id": "system.group"
+        },
+        {
+            "description": "HA sync",
+            "installed": "1",
+            "id": "hasync"
+        },
+        {
+            "description": "Host discovery",
+            "installed": "1",
+            "id": "OPNsense.Hostwatch"
+        },
+        {
+            "description": "Intrusion detection",
+            "installed": "1",
+            "id": "OPNsense.IDS"
+        },
+        {
+            "description": "IPsec connections",
+            "installed": "1",
+            "id": "OPNsense.Swanctl"
+        },
+        {
+            "description": "IPsec settings",
+            "installed": "1",
+            "id": "OPNsense.IPsec"
+        },
+        {
+            "description": "Kea Control Agent configuration",
+            "installed": "1",
+            "id": "OPNsense.Kea.ctrl_agent"
+        },
+        {
+            "description": "Kea DHCPv4 configuration",
+            "installed": "1",
+            "id": "OPNsense.Kea.dhcp4"
+        },
+        {
+            "description": "Kea DHCPv6 configuration",
+            "installed": "1",
+            "id": "OPNsense.Kea.dhcp6"
+        },
+        {
+            "description": "Kea Dynamic DNS configuration",
+            "installed": "1",
+            "id": "OPNsense.Kea.ddns"
+        },
+        {
+            "description": "LAGG devices",
+            "installed": "1",
+            "id": "laggs"
+        },
+        {
+            "description": "Loopback configuration",
+            "installed": "1",
+            "id": "OPNsense.Interfaces.loopbacks"
+        },
+        {
+            "description": "Monit settings",
+            "installed": "1",
+            "id": "OPNsense.monit"
+        },
+        {
+            "description": "Neighbor configuration",
+            "installed": "1",
+            "id": "OPNsense.Interfaces.neighbors"
+        },
+        {
+            "description": "NetFlow configuration",
+            "installed": "1",
+            "id": "OPNsense.Netflow"
+        },
+        {
+            "description": "OpenVPN",
+            "installed": "1",
+            "id": "OPNsense.OpenVPN"
+        },
+        {
+            "description": "OpenVPN export presets",
+            "installed": "1",
+            "id": "OPNsense.OpenVPNExport"
+        },
+        {
+            "description": "Radvd configuration",
+            "installed": "1",
+            "id": "OPNsense.radvd"
+        },
+        {
+            "description": "RRD graphing backend configuration",
+            "installed": "1",
+            "id": "OPNsense.SystemHealth"
+        },
+        {
+            "description": "Static routes",
+            "installed": "1",
+            "id": "staticroutes"
+        },
+        {
+            "description": "System logging settings",
+            "installed": "1",
+            "id": "OPNsense.Syslog"
+        },
+        {
+            "description": "System Tunables",
+            "installed": "1",
+            "id": "sysctl"
+        },
+        {
+            "description": "Traffic shaper",
+            "installed": "1",
+            "id": "OPNsense.TrafficShaper"
+        },
+        {
+            "description": "Trust general settings",
+            "installed": "1",
+            "id": "OPNsense.trust.general"
+        },
+        {
+            "description": "Unbound configuration",
+            "installed": "1",
+            "id": "OPNsense.unboundplus"
+        },
+        {
+            "description": "User configuration",
+            "installed": "1",
+            "id": "system.user"
+        },
+        {
+            "description": "Virtual IP configuration",
+            "installed": "1",
+            "id": "virtualip"
+        },
+        {
+            "description": "VLAN configuration",
+            "installed": "1",
+            "id": "vlans"
+        },
+        {
+            "description": "VXLAN configuration",
+            "installed": "1",
+            "id": "OPNsense.Interfaces.vxlans"
+        },
+        {
+            "description": "WireGuard configuration",
+            "installed": "1",
+            "id": "OPNsense.wireguard.general"
+        },
+        {
+            "description": "WireGuard instance configuration",
+            "installed": "1",
+            "id": "OPNsense.wireguard.server"
+        },
+        {
+            "description": "WireGuard peer configuration",
+            "installed": "1",
+            "id": "OPNsense.wireguard.client"
+        }
+    ],
+    "reset": {
+        "bridges": [
+            "<bridges version=\"1.0.0\" persisted_at=\"<time>\" description=\"Bridge devices\"/>"
+        ],
+        "OPNsense.captiveportal": [
+            "<captiveportal version=\"1.0.5\" persisted_at=\"<time>\" description=\"Captive portal application model\"><zones/><templates/></captiveportal>"
+        ],
+        "cert": [],
+        "OPNsense.cron": [
+            "<cron version=\"1.0.4\" persisted_at=\"<time>\" description=\"Cron settings\"><jobs/></cron>"
+        ],
+        "OPNsense.DHCRelay": [
+            "<DHCRelay version=\"1.0.1\" persisted_at=\"<time>\" description=\"DHCRelay configuration\"/>"
+        ],
+        "dnsmasq": [
+            "<dnsmasq version=\"1.0.9\" persisted_at=\"<time>\" description=\"Dnsmasq DNS and DHCP\"><enable>0</enable><regdhcp>0</regdhcp><regdhcpstatic>0</regdhcpstatic><dhcpfirst>0</dhcpfirst><strict_order>0</strict_order><domain_needed>0</domain_needed><no_private_reverse>0</no_private_reverse><no_resolv>0</no_resolv><log_queries>0</log_queries><no_hosts>0</no_hosts><strictbind>0</strictbind><dnssec>0</dnssec><regdhcpdomain/><interface/><port/><dns_forward_max/><cache_size/><local_ttl/><add_mac/><add_subnet>0</add_subnet><strip_subnet>0</strip_subnet><dhcp><no_interface/><fqdn>1</fqdn><domain/><local>1</local><lease_max/><authoritative>0</authoritative><default_fw_rules>1</default_fw_rules><reply_delay/><enable_ra>0</enable_ra><host_ping>1</host_ping><nosync>0</nosync><log_dhcp>0</log_dhcp><log_quiet>0</log_quiet></dhcp><no_ident>1</no_ident></dnsmasq>"
+        ],
+        "OPNsense.Firewall.Alias": [
+            "<Alias version=\"1.0.1\" persisted_at=\"<time>\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases/></Alias>"
+        ],
+        "OPNsense.Firewall.Category": [
+            "<Category version=\"1.0.0\" persisted_at=\"<time>\" description=\"Firewall categories\"><categories/></Category>"
+        ],
+        "ifgroups": [
+            "<ifgroups version=\"1.0.0\" persisted_at=\"<time>\" description=\"Firewall interface groups\"/>"
+        ],
+        "OPNsense.Firewall.Lvtemplate": [
+            "<Lvtemplate version=\"0.0.1\" persisted_at=\"<time>\" description=\"Firewall Live View filter templates\"><templates/></Lvtemplate>"
+        ],
+        "OPNsense.Firewall.Filter": [
+            "<Filter version=\"1.0.5\" persisted_at=\"<time>\" description=\"Firewall rules (new)\"><general/><rules/><snatrules/><npt/><onetoone/></Filter>"
+        ],
+        "system.firmware": [
+            "<firmware version=\"1.0.1\" persisted_at=\"<time>\" description=\"Firmware settings\"><mirror/><flavour/><plugins/><type/><subscription/><reboot>0</reboot><aux>0</aux></firmware>"
+        ],
+        "OPNsense.Gateways": [
+            "<Gateways version=\"1.0.0\" persisted_at=\"<time>\" description=\"Gateways configuration\"/>"
+        ],
+        "gifs": [
+            "<gifs version=\"1.0.0\" persisted_at=\"<time>\" description=\"GIF devices\"/>"
+        ],
+        "OPNsense.Interfaces.settings": [
+            "<settings version=\"1.0.0\" persisted_at=\"<time>\" description=\"Global interface settings\"><disablechecksumoffloading>1</disablechecksumoffloading><disablesegmentationoffloading>1</disablesegmentationoffloading><disablelargereceiveoffloading>1</disablelargereceiveoffloading><disablevlanhwfilter>2</disablevlanhwfilter><disableipv6>0</disableipv6><dhcp6_norelease>0</dhcp6_norelease><dhcp6_debug>0</dhcp6_debug><dhcp6_duid/><dhcp6_ratimeout>10</dhcp6_ratimeout></settings>"
+        ],
+        "gres": [
+            "<gres version=\"1.0.0\" persisted_at=\"<time>\" description=\"GRE devices\"/>"
+        ],
+        "system.group": [],
+        "hasync": [
+            "<hasync version=\"1.0.2\" persisted_at=\"<time>\" description=\"HA sync\"><disablepreempt>0</disablepreempt><disconnectppps>0</disconnectppps><pfsyncinterface/><pfsyncpeerip/><pfsyncversion>1400</pfsyncversion><pfsyncdefer>0</pfsyncdefer><synchronizetoip/><verifypeer>0</verifypeer><username/><password/><syncitems/></hasync>"
+        ],
+        "OPNsense.Hostwatch": [
+            "<Hostwatch version=\"1.0.0\" persisted_at=\"<time>\" description=\"Host discovery\"><general><enabled>1</enabled><promisc>0</promisc><verbose>0</verbose><skip_nets/><expire4_interval/><expire6_interval/><interface/></general></Hostwatch>"
+        ],
+        "OPNsense.IDS": [
+            "<IDS version=\"1.1.2\" persisted_at=\"<time>\" description=\"Intrusion detection\"><rules/><policies/><userDefinedRules/><files/><fileTags/><general><enabled>0</enabled><mode>pcap</mode><divert_listeners>1</divert_listeners><promisc>0</promisc><interfaces>wan</interfaces><homenet>192.168.0.0/16,10.0.0.0/8,172.16.0.0/12</homenet><defaultPacketSize/><UpdateCron/><AlertLogrotate>W0D23</AlertLogrotate><AlertSaveLogs>4</AlertSaveLogs><MPMAlgo/><detect><Profile/><toclient_groups/><toserver_groups/></detect><syslog>0</syslog><syslog_eve>0</syslog_eve><LogPayload>0</LogPayload><verbosity/><eveLog><http><enable>0</enable><extended>0</extended><dumpAllHeaders/></http><tls><enable>0</enable><extended>0</extended><sessionResumption>0</sessionResumption><custom/></tls></eveLog></general></IDS>"
+        ],
+        "OPNsense.Swanctl": [
+            "<Swanctl version=\"1.0.0\" persisted_at=\"<time>\" description=\"IPsec connections\"><Connections/><locals/><remotes/><children/><Pools/><VTIs/><SPDs/></Swanctl>"
+        ],
+        "OPNsense.IPsec": [
+            "<IPsec version=\"1.0.5\" persisted_at=\"<time>\" description=\"IPsec settings\"><general><enabled/><preferred_oldsa>0</preferred_oldsa><disablevpnrules>0</disablevpnrules><passthrough_networks/><user_source/><local_group/></general><charon><max_ikev1_exchanges/><threads>16</threads><ikesa_table_size>32</ikesa_table_size><ikesa_table_segments>4</ikesa_table_segments><init_limit_half_open>1000</init_limit_half_open><ignore_acquire_ts>1</ignore_acquire_ts><install_routes>0</install_routes><cisco_unity>0</cisco_unity><make_before_break>0</make_before_break><retransmit_tries/><retransmit_timeout/><retransmit_base/><retransmit_jitter/><retransmit_limit/><reqid_base/><syslog><daemon><ike_name>1</ike_name><log_level>0</log_level><app>1</app><asn>1</asn><cfg>1</cfg><chd>1</chd><dmn>1</dmn><enc>1</enc><esp>1</esp><ike>1</ike><imc>1</imc><imv>1</imv><job>1</job><knl>1</knl><lib>1</lib><mgr>1</mgr><net>1</net><pts>1</pts><tls>1</tls><tnc>1</tnc></daemon></syslog><plugins><attr><subnet/><split-include/><x_28674/><x_28675/><x_28672/><x_28673>0</x_28673><x_28679/><dns/><nbns/></attr><eap-radius><servers/><accounting>0</accounting><class_group>0</class_group></eap-radius><xauth-pam><pam_service>ipsec</pam_service><session>0</session><trim_email>1</trim_email></xauth-pam></plugins></charon><keyPairs/><preSharedKeys/></IPsec>"
+        ],
+        "OPNsense.Kea.ctrl_agent": [
+            "<ctrl_agent version=\"0.0.1\" persisted_at=\"<time>\" description=\"Kea Control Agent configuration\"><general><enabled>0</enabled><http_host>127.0.0.1</http_host><http_port>8000</http_port></general></ctrl_agent>"
+        ],
+        "OPNsense.Kea.dhcp4": [
+            "<dhcp4 version=\"1.0.5\" persisted_at=\"<time>\" description=\"Kea DHCPv4 configuration\"><general><enabled>0</enabled><manual_config>0</manual_config><interfaces/><service_sockets_max_retries/><service_sockets_retry_wait_time/><valid_lifetime>4000</valid_lifetime><decline_probation_period/><fwrules>1</fwrules><dhcp_socket_type>raw</dhcp_socket_type><compatibility/></general><lexpire><hold_reclaimed_time/><reclaim_timer_wait_time/><flush_reclaimed_timer_wait_time/><max_reclaim_time/><max_reclaim_leases/><unwarned_reclaim_cycles/></lexpire><ha><enabled>0</enabled><this_server_name/><max_unacked_clients>2</max_unacked_clients></ha><subnets/><reservations/><options/><ha_peers/></dhcp4>"
+        ],
+        "OPNsense.Kea.dhcp6": [
+            "<dhcp6 version=\"1.0.2\" persisted_at=\"<time>\" description=\"Kea DHCPv6 configuration\"><general><enabled>0</enabled><manual_config>0</manual_config><interfaces/><service_sockets_max_retries/><service_sockets_retry_wait_time/><valid_lifetime>4000</valid_lifetime><decline_probation_period/><mac_sources>ipv6-link-local</mac_sources><fwrules>1</fwrules></general><lexpire><hold_reclaimed_time/><reclaim_timer_wait_time/><flush_reclaimed_timer_wait_time/><max_reclaim_time/><max_reclaim_leases/><unwarned_reclaim_cycles/></lexpire><ha><enabled>0</enabled><this_server_name/><max_unacked_clients>2</max_unacked_clients></ha><subnets/><reservations/><options/><pd_pools/><ha_peers/></dhcp6>"
+        ],
+        "OPNsense.Kea.ddns": [
+            "<ddns version=\"1.0.0\" persisted_at=\"<time>\" description=\"Kea Dynamic DNS configuration\"><general><enabled>0</enabled><manual_config>0</manual_config><server_ip>127.0.0.1</server_ip><server_port>53001</server_port></general></ddns>"
+        ],
+        "laggs": [
+            "<laggs version=\"1.0.0\" persisted_at=\"<time>\" description=\"LAGG devices\"/>"
+        ],
+        "OPNsense.Interfaces.loopbacks": [
+            "<loopbacks version=\"1.0.0\" persisted_at=\"<time>\" description=\"Loopback configuration\"/>"
+        ],
+        "OPNsense.monit": [
+            "<monit version=\"1.0.14\" persisted_at=\"<time>\" description=\"Monit settings\"><general><enabled>0</enabled><interval>120</interval><startdelay>120</startdelay><mailserver>127.0.0.1</mailserver><port>25</port><username/><password/><ssl>0</ssl><sslversion>auto</sslversion><sslverify>1</sslverify><logfile/><statefile/><eventqueuePath/><eventqueueSlots/><httpdEnabled>0</httpdEnabled><httpdUsername>root</httpdUsername><httpdPassword/><httpdPort>2812</httpdPort><httpdAllow/><mmonitUrl/><mmonitTimeout>5</mmonitTimeout><mmonitRegisterCredentials>1</mmonitRegisterCredentials></general></monit>"
+        ],
+        "OPNsense.Interfaces.neighbors": [
+            "<neighbors version=\"1.0.0\" persisted_at=\"<time>\" description=\"Neighbor configuration\"/>"
+        ],
+        "OPNsense.Netflow": [
+            "<Netflow version=\"1.0.1\" persisted_at=\"<time>\" description=\"NetFlow configuration\"><capture><interfaces/><egress_only/><version>v9</version><targets/></capture><collect><enable>0</enable></collect><activeTimeout>1800</activeTimeout><inactiveTimeout>15</inactiveTimeout></Netflow>"
+        ],
+        "OPNsense.OpenVPN": [
+            "<OpenVPN version=\"1.0.1\" persisted_at=\"<time>\" description=\"OpenVPN\"><Overwrites/><Instances/><StaticKeys/></OpenVPN>"
+        ],
+        "OPNsense.OpenVPNExport": [
+            "<OpenVPNExport version=\"0.0.1\" persisted_at=\"<time>\" description=\"OpenVPN export presets\"><servers/></OpenVPNExport>"
+        ],
+        "OPNsense.radvd": [
+            "<radvd version=\"1.0.1\" persisted_at=\"<time>\" description=\"Radvd configuration\"/>"
+        ],
+        "OPNsense.SystemHealth": [
+            "<SystemHealth version=\"1.0.0\" persisted_at=\"<time>\" description=\"RRD graphing backend configuration\"><enabled>1</enabled></SystemHealth>"
+        ],
+        "staticroutes": [
+            "<staticroutes version=\"1.0.1\" persisted_at=\"<time>\" description=\"Static routes\"/>"
+        ],
+        "OPNsense.Syslog": [
+            "<Syslog version=\"1.0.2\" persisted_at=\"<time>\" description=\"System logging settings\"><general><enabled>1</enabled><loglocal>1</loglocal><maxpreserve>31</maxpreserve><maxfilesize/></general><destinations/></Syslog>"
+        ],
+        "sysctl": [
+            "<sysctl version=\"1.0.2\" persisted_at=\"<time>\" description=\"System Tunables\"/>"
+        ],
+        "OPNsense.TrafficShaper": [
+            "<TrafficShaper version=\"1.0.3\" persisted_at=\"<time>\" description=\"Traffic shaper\"><pipes/><queues/><rules/></TrafficShaper>"
+        ],
+        "OPNsense.trust.general": [
+            "<general version=\"1.0.1\" persisted_at=\"<time>\" description=\"Trust general settings\"><store_intermediate_certs>0</store_intermediate_certs><install_crls>0</install_crls><fetch_crls>0</fetch_crls><enable_legacy_sect>1</enable_legacy_sect><enable_config_constraints>0</enable_config_constraints><CipherString/><Ciphersuites/><SignatureAlgorithms/><groups/><MinProtocol/><MinProtocol_DTLS/></general>"
+        ],
+        "OPNsense.unboundplus": [
+            "<unboundplus version=\"1.0.15\" persisted_at=\"<time>\" description=\"Unbound configuration\"><general><enabled>0</enabled><port>53</port><stats>0</stats><active_interface/><dnssec>0</dnssec><dns64>0</dns64><dns64prefix/><noarecords>0</noarecords><regdhcp>0</regdhcp><regdhcpdomain/><regdhcpstatic>0</regdhcpstatic><noreglladdr6>0</noreglladdr6><noregrecords>0</noregrecords><txtsupport>0</txtsupport><cacheflush>0</cacheflush><safesearch>0</safesearch><local_zone_type>transparent</local_zone_type><outgoing_interface/><enable_wpad>0</enable_wpad></general><advanced><hideidentity>0</hideidentity><hideversion>0</hideversion><prefetch>0</prefetch><prefetchkey>0</prefetchkey><dnssecstripped>0</dnssecstripped><belownxdomain>1</belownxdomain><aggressivensec>1</aggressivensec><serveexpired>0</serveexpired><serveexpiredreplyttl/><serveexpiredttl/><serveexpiredttlreset>0</serveexpiredttlreset><serveexpiredclienttimeout/><qnameminstrict>0</qnameminstrict><extendedstatistics>0</extendedstatistics><logqueries>0</logqueries><logreplies>0</logreplies><logtagqueryreply>0</logtagqueryreply><logservfail>0</logservfail><loglocalactions>0</loglocalactions><logverbosity>1</logverbosity><valloglevel>0</valloglevel><privatedomain/><privateaddress>0.0.0.0/8,10.0.0.0/8,100.64.0.0/10,169.254.0.0/16,172.16.0.0/12,192.0.2.0/24,192.168.0.0/16,198.18.0.0/15,198.51.100.0/24,203.0.113.0/24,233.252.0.0/24,::1/128,2001:db8::/32,fc00::/8,fd00::/8,fe80::/10</privateaddress><insecuredomain/><msgcachesize/><rrsetcachesize/><outgoingnumtcp/><incomingnumtcp/><numqueriesperthread/><outgoingrange/><jostletimeout/><discardtimeout/><cachemaxttl/><cachemaxnegativettl/><cacheminttl/><infrahostttl/><infrakeepprobing>0</infrakeepprobing><infracachenumhosts/><unwantedreplythreshold/></advanced><acls><default_action>allow</default_action></acls><dnsbl/><forwarding><enabled>0</enabled></forwarding><dots/><hosts/><aliases/></unboundplus>"
+        ],
+        "system.user": [],
+        "virtualip": [
+            "<virtualip version=\"1.0.1\" persisted_at=\"<time>\" description=\"Virtual IP configuration\"/>"
+        ],
+        "vlans": [
+            "<vlans version=\"1.0.0\" persisted_at=\"<time>\" description=\"VLAN configuration\"/>"
+        ],
+        "OPNsense.Interfaces.vxlans": [
+            "<vxlans version=\"1.0.2\" persisted_at=\"<time>\" description=\"VXLAN configuration\"/>"
+        ],
+        "OPNsense.wireguard.general": [
+            "<general version=\"0.0.1\" persisted_at=\"<time>\" description=\"WireGuard configuration\"><enabled>0</enabled></general>"
+        ],
+        "OPNsense.wireguard.server": [
+            "<server version=\"1.0.1\" persisted_at=\"<time>\" description=\"WireGuard instance configuration\"><servers/></server>"
+        ],
+        "OPNsense.wireguard.client": [
+            "<client version=\"1.0.0\" persisted_at=\"<time>\" description=\"WireGuard peer configuration\"><clients/></client>"
+        ]
+    }
+}

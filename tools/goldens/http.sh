@@ -15,7 +15,7 @@
 # cookies set, and the body. Session ids and tokens never reach the files. A case with
 # "configd" records what configd answers that action with at that point instead (the
 # replay's fake configd answers so from there on); "wait" sleeps that many seconds first, for
-# configd's cached answers to expire.
+# configd's cached answers to expire; "guest" runs a command on the guest there instead.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CASES=$ROOT/crates/ferrowall-api/testdata/http/cases.json
@@ -92,6 +92,13 @@ for case in json.load(open(cases)):
         # configd's cached answers (cache_ttl) left to expire first, so the case sees the
         # config as it now is.
         time.sleep(case["wait"])
+    if "guest" in case:
+        # A step on the guest at this point of the sequence (state the cases need, such as
+        # files a page reads), with nothing recorded; the replay's test sets the same up.
+        subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",
+                        case["guest"]], check=True, capture_output=True)
+        print(f"guest: {case['guest']}")
+        continue
     if "configd" in case:
         # What configd answers to `configd` at this point of the sequence (for the replay's
         # fake configd from here on), as configctl prints it on the guest.

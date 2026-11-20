@@ -1,0 +1,29 @@
+--- backup04.old	2026-11-20 12:15:53.251926000 +0000
++++ backup04.new	2026-11-20 12:15:53.254374000 +0000
+@@ -984,8 +984,8 @@
+   </OPNsense>
+   <revision>
+     <username>root@127.0.0.1</username>
+-    <description>/api/routes/routes/delroute/1138c1ce-a5b2-42f8-b866-88aa79803b88 made changes</description>
+-    <time>1795174610.94</time>
++    <description>/api/routes/routes/delroute/63b4bce5-18ba-403d-8867-dde7b567707d made changes</description>
++    <time>1795174611.74</time>
+   </revision>
+   <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
+     <disablepreempt>0</disablepreempt>
+@@ -1009,14 +1009,7 @@
+   <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
+   <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
+   <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
+-  <staticroutes version="1.0.1" persisted_at="1795174610.94" description="Static routes">
+-    <route uuid="63b4bce5-18ba-403d-8867-dde7b567707d">
+-      <network>10.11.0.0/16</network>
+-      <gateway>RT_GW</gateway>
+-      <descr>Lab net, moved</descr>
+-      <enabled>0</enabled>
+-    </route>
+-  </staticroutes>
++  <staticroutes version="1.0.1" persisted_at="1795174611.74" description="Static routes"/>
+   <cert uuid="edbc6cc1-30de-4fc7-befa-d76f7d4444c3">
+     <refid>6af95fb98f26c</refid>
+     <descr>Web GUI TLS certificate</descr>

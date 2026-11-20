@@ -97,6 +97,30 @@ impl ModelDefinition {
         })
     }
 
+    /// The same definition with a stand-in for each field class `known` doesn't know: an
+    /// `ArrayField` where its children are fields (they have a `type`), a `TextField`
+    /// otherwise. For writing a model's defaults, which need only each field's default and
+    /// whether it holds items.
+    pub(crate) fn with_stand_ins(&self, known: &dyn Fn(&str) -> bool) -> ModelDefinition {
+        let items = self
+            .items
+            .iter()
+            .map(|item| {
+                let mut element = item.element.clone();
+                stand_in(&mut element, &self.class, known);
+                NodeDefinition {
+                    class: field_class(element.attr("type").unwrap_or_default(), &self.class),
+                    element,
+                    ..item.clone()
+                }
+            })
+            .collect();
+        ModelDefinition {
+            items,
+            ..self.clone()
+        }
+    }
+
     /// The class of every model with a mount under `models_dir`, sorted.
     pub fn all(models_dir: &Path) -> Vec<String> {
         let mut files = Vec::new();
@@ -160,6 +184,26 @@ fn node_definitions(parent: &Element, model_class: &str) -> Vec<NodeDefinition> 
 /// `BaseModel::getFieldObject()`: no type is a plain container, a bare name is a base
 /// field type, `.\Name` is a field type of the model's own module, and anything else with
 /// a backslash is already a class name.
+fn stand_in(element: &mut Element, model_class: &str, known: &dyn Fn(&str) -> bool) {
+    let class = field_class(element.attr("type").unwrap_or_default(), model_class);
+    let holds_fields = element.elements().any(|child| child.attr("type").is_some());
+    if !known(&class) {
+        element.set_attr(
+            "type",
+            if holds_fields {
+                "ArrayField"
+            } else {
+                "TextField"
+            },
+        );
+    }
+    if holds_fields || class.ends_with(r"\ContainerField") || class.ends_with(r"\ArrayField") {
+        for child in element.elements_mut() {
+            stand_in(child, model_class, known);
+        }
+    }
+}
+
 fn field_class(type_name: &str, model_class: &str) -> String {
     if type_name.is_empty() {
         return r"OPNsense\Base\FieldTypes\ContainerField".to_string();

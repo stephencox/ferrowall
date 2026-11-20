@@ -1,0 +1,31 @@
+--- backup01.old	2026-11-20 12:15:53.236897000 +0000
++++ backup01.new	2026-11-20 12:15:53.239412000 +0000
+@@ -984,8 +984,8 @@
+   </OPNsense>
+   <revision>
+     <username>root@127.0.0.1</username>
+-    <description>/api/routes/routes/setroute/63b4bce5-18ba-403d-8867-dde7b567707d made changes</description>
+-    <time>1795174610.82</time>
++    <description>/api/routes/routes/toggleroute/1138c1ce-a5b2-42f8-b866-88aa79803b88 made changes</description>
++    <time>1795174610.84</time>
+   </revision>
+   <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
+     <disablepreempt>0</disablepreempt>
+@@ -1009,7 +1009,7 @@
+   <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
+   <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
+   <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
+-  <staticroutes version="1.0.1" persisted_at="1795174610.82" description="Static routes">
++  <staticroutes version="1.0.1" persisted_at="1795174610.84" description="Static routes">
+     <route uuid="63b4bce5-18ba-403d-8867-dde7b567707d">
+       <network>10.11.0.0/16</network>
+       <gateway>RT_GW</gateway>
+@@ -1020,7 +1020,7 @@
+       <network>10.8.0.0/24</network>
+       <gateway>RT_GW</gateway>
+       <descr>Second</descr>
+-      <enabled>0</enabled>
++      <enabled>1</enabled>
+     </route>
+   </staticroutes>
+   <cert uuid="edbc6cc1-30de-4fc7-befa-d76f7d4444c3">

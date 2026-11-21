@@ -73,6 +73,11 @@ pub fn empty(value: Option<&Value>) -> bool {
 }
 
 /// PHP's `empty()` of a string.
+/// PHP's `trim()`: spaces, tabs, newlines, carriage returns, NUL and vertical tabs.
+pub fn trim(text: &str) -> &str {
+    text.trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B'])
+}
+
 pub fn empty_text(text: &str) -> bool {
     text.is_empty() || text == "0"
 }

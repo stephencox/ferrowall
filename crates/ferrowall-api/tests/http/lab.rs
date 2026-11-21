@@ -619,3 +619,35 @@ pub async fn replay_guided(
     }
     checked
 }
+
+/// The lab's config with the model crate's `firewall_lab.xml` sections in their places
+/// (`<nat>`, `<filter>` and `<ifgroups>`; Alias, Category and Filter under
+/// `OPNsense/Firewall`), as `firewall_seed.sh lab` puts them on the VM before the firewall
+/// recordings.
+pub fn with_firewall_lab(lab: &Lab) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    let sections = ferrowall_model::Document::parse(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/xml/firewall_lab.xml"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for section in sections.root.elements() {
+        let parent = match section.name.as_str() {
+            "Alias" | "Category" | "Filter" => config.document.find_or_create("OPNsense/Firewall"),
+            _ => &mut config.document.root,
+        };
+        let slot = parent
+            .children
+            .iter_mut()
+            .find(
+                |node| matches!(node, ferrowall_model::Node::Element(e) if e.name == section.name),
+            )
+            .expect("the lab has each firewall section");
+        *slot = ferrowall_model::Node::Element(section.clone());
+    }
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+}

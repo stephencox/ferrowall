@@ -21,6 +21,7 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         r"OPNsense\Interfaces\Vip" => crate::interfaces::vips(root, ctx, full),
         r"OPNsense\Interfaces\Vlan" => crate::interfaces::vlans(root, ctx, full),
         r"OPNsense\Interfaces\VxLan" => crate::interfaces::vxlans(root, ctx, full),
+        r"OPNsense\Firewall\Alias" => crate::firewall::alias::validation(root, ctx, full),
         _ => Vec::new(),
     }
 }

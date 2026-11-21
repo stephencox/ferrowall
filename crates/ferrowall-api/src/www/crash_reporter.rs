@@ -31,11 +31,6 @@ const TOO_BIG: u64 = 450_000;
 /// The most of PHP's error log the page shows.
 const PHP_ERRORS_MAX: u64 = 1024 * 1024;
 
-/// PHP's `trim()`: spaces, tabs, newlines, carriage returns, NUL and vertical tabs.
-fn trim(text: &str) -> &str {
-    text.trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B'])
-}
-
 /// `glob("$dir/*")`: the entries not starting with a dot, sorted.
 fn glob(dir: &Path) -> Vec<PathBuf> {
     let mut found: Vec<PathBuf> = std::fs::read_dir(dir)
@@ -135,7 +130,7 @@ fn header(visit: &Visit) -> String {
 /// each crash file by its path.
 fn reports(visit: &Visit, header: &str) -> Vec<Value> {
     let report = |title: &str, content: &str| json!({"title": title, "content": content});
-    let mut reports = vec![report("System Information", trim(header))];
+    let mut reports = vec![report("System Information", crate::php::trim(header))];
     let log = &visit.state.php_errors_log;
     if log.exists() && !is_link(log) {
         let text = read(log);
@@ -151,12 +146,12 @@ fn reports(visit: &Visit, header: &str) -> Vec<Value> {
             text
         };
         if !php::empty(Some(&json!(text))) {
-            reports.push(report("PHP Errors", trim(&text)));
+            reports.push(report("PHP Errors", crate::php::trim(&text)));
         }
     }
     let dmesg = read(&visit.state.dmesg_boot);
     if !php::empty(Some(&json!(dmesg))) {
-        reports.push(report("dmesg.boot", trim(&dmesg)));
+        reports.push(report("dmesg.boot", crate::php::trim(&dmesg)));
     }
     let dir = &visit.state.crash_dir;
     for path in glob(dir) {
@@ -170,7 +165,7 @@ fn reports(visit: &Visit, header: &str) -> Vec<Value> {
                 .gettext("File too big to process. It will not be submitted automatically.");
             reports.push(report(&title, message));
         } else {
-            reports.push(report(&title, trim(&read(&path))));
+            reports.push(report(&title, crate::php::trim(&read(&path))));
         }
     }
     reports
@@ -271,7 +266,7 @@ fn send(
             std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o750))
         });
     let text = |key: &str| posted.get(key).map(php::string).unwrap_or_default();
-    let email = trim(&text("Email")).to_string();
+    let email = crate::php::trim(&text("Email")).to_string();
     let mut write = None;
     if email.is_empty() {
         if contact(visit).is_some() {
@@ -285,7 +280,7 @@ fn send(
             write = Some("Updated crash reporter contact email.");
         }
     }
-    let desc = trim(&text("Desc")).to_string();
+    let desc = crate::php::trim(&text("Desc")).to_string();
     if !php::empty(Some(&json!(desc))) {
         header.push_str(&format!("Description\n\n{desc}"));
     }

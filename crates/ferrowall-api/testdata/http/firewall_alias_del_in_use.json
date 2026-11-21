@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"Cannot delete alias lab_renamed. Currently in use by \\n[filter.rule.0/source.address] Lab legacy rule\\n[nat.rule.0/target] Lab port forward\\n[OPNsense.Firewall.Filter.rules.rule.2/source_net] \\n[aliases.alias.<uuid>] \\n[aliases.alias.<uuid>] Lab network group\\n[aliases.alias.<uuid>] \",\"errorTitle\":\"Alias in use\"}"
+}

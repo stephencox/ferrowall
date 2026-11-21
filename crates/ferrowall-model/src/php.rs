@@ -571,7 +571,7 @@ pub(crate) fn htmlspecialchars(text: &str) -> String {
 
 /// PHP's comparison of two array keys, as `ksort()` uses it: numerically when both are
 /// numeric, byte for byte otherwise.
-pub(crate) fn compare_keys(a: &str, b: &str) -> std::cmp::Ordering {
+pub fn compare_keys(a: &str, b: &str) -> std::cmp::Ordering {
     match (numeric_value(a), numeric_value(b)) {
         (Some(a), Some(b)) => a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal),
         _ => a.cmp(b),

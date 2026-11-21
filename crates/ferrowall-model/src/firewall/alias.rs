@@ -140,8 +140,12 @@ pub fn where_used(doc: &Document, name: &str) -> Vec<(String, String)> {
     result
 }
 
-/// The list with its duplicates dropped (`array_unique()`) and the first `old` replaced.
-fn renamed(list: &str, separator: char, old: &str, new: &str) -> String {
+/// The list (split at `separator`) when it names `old`: its duplicates dropped
+/// (`array_unique()`) and the first `old` replaced by `new`, as `refactor()` rewrites it.
+pub fn renamed_in(list: &str, separator: char, old: &str, new: &str) -> Option<String> {
+    if !list.split(separator).any(|item| item == old) {
+        return None;
+    }
     let mut items: Vec<&str> = Vec::new();
     for item in list.split(separator) {
         if !items.contains(&item) {
@@ -151,7 +155,7 @@ fn renamed(list: &str, separator: char, old: &str, new: &str) -> String {
     if let Some(at) = items.iter().position(|item| *item == old) {
         items[at] = new;
     }
-    items.join(&separator.to_string())
+    Some(items.join(&separator.to_string()))
 }
 
 /// `refactor($oldname, $newname)`: every reference in the legacy sections and the MVC rules,
@@ -162,9 +166,8 @@ pub fn refactor(doc: &mut Document, old: &str, new: &str) {
             let Some(element) = field_mut(item, path) else {
                 continue;
             };
-            let value = element.text();
-            if value.split(',').any(|listed| listed == old) {
-                element.set_text(&renamed(&value, ',', old, new));
+            if let Some(renamed) = renamed_in(&element.text(), ',', old, new) {
+                element.set_text(&renamed);
             }
         }
     }
@@ -175,9 +178,8 @@ pub fn refactor(doc: &mut Document, old: &str, new: &str) {
         let Some(content) = alias.child_mut("content") else {
             continue;
         };
-        let value = content.text();
-        if value.split('\n').any(|item| item == old) {
-            content.set_text(&renamed(&value, '\n', old, new));
+        if let Some(renamed) = renamed_in(&content.text(), '\n', old, new) {
+            content.set_text(&renamed);
         }
     }
 }
@@ -194,4 +196,62 @@ pub fn names(ctx: &Context) -> Vec<String> {
             .map(|(name, _)| name),
     );
     names
+}
+
+/// `performValidation()`'s own checks: a URL alias's credentials for its authentication type,
+/// for each changed alias (every one with `full`).
+pub(crate) fn validation(
+    root: &crate::fields::Field,
+    ctx: &Context,
+    full: bool,
+) -> Vec<crate::validation::Message> {
+    static TOKEN: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        // PCRE's `$` also matches before a final newline.
+        regex::Regex::new(r"^[A-Za-z0-9\-_.]+\n?$").expect("the pattern is valid")
+    });
+    let mut messages = Vec::new();
+    let Some(aliases) = root
+        .child("aliases")
+        .and_then(|aliases| aliases.child("alias"))
+    else {
+        return messages;
+    };
+    for (_, alias) in aliases.items() {
+        if !full && !alias.is_changed() {
+            continue;
+        }
+        let value = |tag: &str| {
+            alias
+                .child(tag)
+                .map(|field| field.value().to_string())
+                .unwrap_or_default()
+        };
+        let (username, password) = (value("username"), value("password"));
+        let empty = crate::php::empty;
+        let message = match value("authtype").as_str() {
+            "Basic" if empty(&username) || empty(&password) => {
+                Some("Please provide a username and password when Basic auth is selected")
+            }
+            "Bearer" if empty(&password) => {
+                Some("Please provide an API token when Bearer auth is selected")
+            }
+            "Bearer" if password.len() > 512 => Some("Invalid token length"),
+            "Bearer" if !TOKEN.is_match(&password) => Some("Illegal characters in token"),
+            "Header" if empty(&username) || empty(&password) => {
+                Some("Please provide a header key and value when Header auth is selected")
+            }
+            "Header" if username.len() > 255 => Some("Invalid key length"),
+            "Header" if password.len() > 512 => Some("Invalid value length"),
+            "Header" if !TOKEN.is_match(&username) => Some("Illegal characters in key"),
+            "Header" if !TOKEN.is_match(&password) => Some("Illegal characters in value"),
+            _ => None,
+        };
+        if let Some(message) = message {
+            messages.push(crate::validation::Message {
+                field: format!("{}.authtype", alias.state.reference),
+                message: ctx.catalog.gettext(message).into(),
+            });
+        }
+    }
+    messages
 }

@@ -39,8 +39,8 @@ pub use definition::{ModelDefinition, Mount, NodeDefinition, OptionData};
 pub use fields::{Context, Field};
 pub use model::{InstalledModels, Model, ModelSource};
 pub use php::{
-    generate_uuid, is_link_local, is_numeric, serialize, sprintf, strnatcasecmp, strnatcmp,
-    unserialize, Pattern,
+    compare_keys, generate_uuid, is_link_local, is_numeric, serialize, sprintf, strnatcasecmp,
+    strnatcmp, unserialize, Pattern,
 };
 pub use xml::{Document, Element, Node};
 

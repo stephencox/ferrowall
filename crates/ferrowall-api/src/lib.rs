@@ -14,6 +14,7 @@ pub mod base;
 pub mod core;
 pub mod cron;
 pub mod diagnostics;
+pub mod firewall;
 pub mod forms;
 pub mod hostdiscovery;
 pub mod interfaces;
@@ -254,6 +255,7 @@ pub fn endpoints() -> Endpoints {
     routing::routes(&mut api);
     routes::routes(&mut api);
     interfaces::routes(&mut api);
+    firewall::routes(&mut api);
     hostdiscovery::routes(&mut api);
     diagnostics::routes(&mut api);
     syslog::routes(&mut api);

@@ -384,7 +384,7 @@ pub fn failed() -> Value {
 }
 
 /// A request parameter as `$this->request->get()` reads it: the body first, then the query.
-fn parameter(call: &Call, name: &str) -> Option<Value> {
+pub(crate) fn parameter(call: &Call, name: &str) -> Option<Value> {
     call.post
         .get(name)
         .cloned()
@@ -568,6 +568,37 @@ impl ModelController {
             let doc = config.document.clone();
             with_context(state, &doc, &call.catalog, |ctx| {
                 let model = self.load(state, ctx)?;
+                let mut edit = Edit {
+                    model,
+                    ctx,
+                    call,
+                    controller: self,
+                    state,
+                    config: &mut config,
+                    audit: None,
+                };
+                action(&mut edit)
+            })
+        })
+        .await
+    }
+
+    /// `edit()`, but the fields check against `view` of the locked config rather than the
+    /// config itself, while the model loads from the config: what a lookup sees once the
+    /// controller has changed the model it reads (Firewall's `Util::attachAliasObject()`).
+    /// `None` from `view` sees the config as it is.
+    pub async fn edit_seeing(
+        self,
+        call: Call,
+        view: impl FnOnce(&Document, &Call) -> Option<Document> + Send + 'static,
+        action: impl FnOnce(&mut Edit) -> Outcome + Send + 'static,
+    ) -> Reply {
+        Self::run(call, move |state, call| {
+            let mut config = Self::locked(state)?;
+            let doc = config.document.clone();
+            let seen = view(&doc, call).unwrap_or_else(|| doc.clone());
+            let model = with_context(state, &doc, &call.catalog, |ctx| self.load(state, ctx))?;
+            with_context(state, &seen, &call.catalog, |ctx| {
                 let mut edit = Edit {
                     model,
                     ctx,

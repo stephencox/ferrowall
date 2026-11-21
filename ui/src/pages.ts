@@ -79,6 +79,9 @@ const hostdiscoverySettings = page(() =>
     (view) => view.HostdiscoverySettings,
   ),
 );
+const firewallAlias = page(() =>
+  import("./views/firewall/alias").then((view) => view.FirewallAlias),
+);
 const interfaceVip = page(() =>
   import("./views/interface/vip").then((view) => view.InterfaceVip),
 );
@@ -247,6 +250,8 @@ export const pages: Pages = new Map([
   ["/ui/interfaces/overview", interfaceOverview],
   ["/ui/interfaces/settings", interfaceSettings],
   ["/ui/interfaces/vip", interfaceVip],
+  ["/ui/firewall/alias", firewallAlias],
+  ["/ui/firewall/alias/index/*", firewallAlias],
   ["/ui/diagnostics/interface/vip", diagnosticsVip],
   ["/ui/diagnostics/interface/arp", diagnosticsArp],
   ["/ui/diagnostics/interface/ndp", diagnosticsNdp],

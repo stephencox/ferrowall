@@ -121,3 +121,23 @@ test("entries of a live list may hold lists that are empty in some of them", () 
   const answer = '{"rows":[{"size":[1]},{"size":[]}]}';
   assert.deepEqual(apiCompare(answer, answer, { shape: true }), []);
 });
+
+test("a key mask lets that field's value differ wherever it is", () => {
+  const php =
+    '{"rows":[{"name":"a","eval_nomatch":"43"},{"name":"b","eval_nomatch":"7"}]}';
+  const rust =
+    '{"rows":[{"name":"a","eval_nomatch":"18"},{"name":"b","eval_nomatch":"9"}]}';
+  assert.deepEqual(apiCompare(php, rust, { keys: ["eval_nomatch"] }), []);
+  // The other fields still count, and the key must still be there (in each row).
+  assert.equal(
+    apiCompare(php, rust.replace('"b"', '"c"'), { keys: ["eval_nomatch"] })
+      .length,
+    1,
+  );
+  assert.equal(
+    apiCompare(php, '{"rows":[{"name":"a"},{"name":"b"}]}', {
+      keys: ["eval_nomatch"],
+    }).length,
+    2,
+  );
+});

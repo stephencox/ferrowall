@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"alias.content\":[\"Entry \\\"x;id\\\" is not a valid hostname, IP address or range.\",\"Entry \\\"$(id)\\\" is not a valid hostname, IP address or range.\",\"Entry \\\"{\\\" is not a valid hostname, IP address or range.\",\"Entry \\\"&lt;b&gt;\\\" is not a valid hostname, IP address or range.\",\"Entry \\\"192.0.2.1 ;reboot\\\" is not a valid hostname, IP address or range.\"]}}"
+}

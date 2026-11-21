@@ -71,6 +71,22 @@ export const TEXT_FURNITURE = [/^showing # to # of # entries$/];
  * whose values are generated afresh on every read; `shape` marks live answers (counters,
  * process and state lists) that are compared by their keys and nesting only.
  */
+/** The alias table counters AliasField fills in from `filter diag table_size`. */
+const ALIAS_COUNTERS = [
+  "current_items",
+  "last_updated",
+  "eval_nomatch",
+  "eval_match",
+  "in_block_p",
+  "in_block_b",
+  "in_pass_p",
+  "in_pass_b",
+  "out_block_p",
+  "out_block_b",
+  "out_pass_p",
+  "out_pass_b",
+];
+
 export const API_LIVE = {
   // A fresh random DUID is offered when none is stored.
   "/api/interfaces/settings/get": { values: [".duids.uuid", ".duids.en"] },
@@ -93,4 +109,6 @@ export const API_LIVE = {
   "/api/auth/user/new_otp_seed": { shape: true },
   // A new key pair on every call.
   "/api/wireguard/server/key_pair": { shape: true },
+  // Each table's size and counters move with every packet pf checks against it.
+  "/api/firewall/alias/search_item": { keys: ALIAS_COUNTERS },
 };

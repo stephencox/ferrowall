@@ -1,0 +1,189 @@
+[
+  [
+    "POST",
+    "/api/firewall/alias/search_item",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/search_item",
+    {
+      "current": 2,
+      "rowCount": 3,
+      "sort": {
+        "name": "desc"
+      },
+      "searchPhrase": "lab"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/search_item",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "type": [
+        "host",
+        "network"
+      ]
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/search_item",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "category": [
+        "17a36811-f22a-4bd4-aa9e-157af0447e76"
+      ]
+    }
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_item/7afba05f-28ca-4a5b-bc47-40734051d420"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_item/01ff5424-1824-47d9-be20-43ed70d8d5e6"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_item/7513e204-3c8c-4da0-a704-4e0c58b0376e"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_item"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_item/00000000-0000-4000-8000-000000000000"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/list_categories",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/list_countries"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/list_user_groups"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/list_network_aliases"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_alias_u_u_i_d/lab_hosts"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_alias_u_u_i_d/__lan_network"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_alias_u_u_i_d/nope"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/add_item",
+    {
+      "alias": {
+        "enabled": "1",
+        "name": "par_ports",
+        "type": "port",
+        "content": "80\n0\n1:2:3",
+        "description": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/add_item",
+    {
+      "alias": {
+        "enabled": "1",
+        "name": "par_hostile",
+        "type": "host",
+        "content": "x;id\n$(id)\n{",
+        "description": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/add_item",
+    {
+      "alias": {
+        "enabled": "1",
+        "name": "pass",
+        "type": "host",
+        "content": "192.0.2.1",
+        "description": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/add_item",
+    {
+      "alias": {
+        "enabled": "1",
+        "name": "lab_hosts",
+        "type": "host",
+        "content": "192.0.2.1",
+        "description": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/add_item",
+    {
+      "alias": {
+        "enabled": "1",
+        "name": "par_url",
+        "type": "url",
+        "content": "https://192.0.2.1/x.txt",
+        "description": "",
+        "authtype": "Basic"
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/set_item/7afba05f-28ca-4a5b-bc47-40734051d420",
+    {
+      "alias": {
+        "content": "x;id"
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/del_item/7afba05f-28ca-4a5b-bc47-40734051d420",
+    {}
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/del_item/d10ac1e5-3e5a-447b-951a-1eb8282139da",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/reconfigure"
+  ]
+]

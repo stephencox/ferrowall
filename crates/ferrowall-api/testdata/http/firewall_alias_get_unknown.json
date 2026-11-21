@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"alias\":{\"content\":{\"lab_hosts\":{\"selected\":0,\"value\":\"lab_hosts\",\"description\":\"Lab hosts\"},\"lab_nets\":{\"selected\":0,\"value\":\"lab_nets\",\"description\":\"Lab networks\"},\"lab_ports\":{\"selected\":0,\"value\":\"lab_ports\",\"description\":\"Lab ports\"},\"lab_nested\":{\"selected\":0,\"value\":\"lab_nested\",\"description\":\"\"},\"lab_macs\":{\"selected\":0,\"value\":\"lab_macs\",\"description\":\"Lab MACs\"},\"lab_url\":{\"selected\":0,\"value\":\"lab_url\",\"description\":\"Lab URL\"},\"lab_table\":{\"selected\":0,\"value\":\"lab_table\",\"description\":\"Lab URL table\"},\"lab_geo\":{\"selected\":0,\"value\":\"lab_geo\",\"description\":\"Lab GeoIP\"},\"lab_group6\":{\"selected\":0,\"value\":\"lab_group6\",\"description\":\"Lab dynamic IPv6\"},\"lab_admins\":{\"selected\":0,\"value\":\"lab_admins\",\"description\":\"Lab admins\"},\"lab_netgroup\":{\"selected\":0,\"value\":\"lab_netgroup\",\"description\":\"Lab network group\"},\"__lan_network\":{\"selected\":0,\"value\":\"__lan_network\",\"description\":\"lan net\"},\"__lo0_network\":{\"selected\":0,\"value\":\"__lo0_network\",\"description\":\"Loopback net\"},\"bogons\":{\"selected\":0,\"value\":\"bogons\",\"description\":\"bogon networks (internal)\"},\"bogonsv6\":{\"selected\":0,\"value\":\"bogonsv6\",\"description\":\"bogon networks IPv6 (internal)\"},\"virusprot\":{\"selected\":0,\"value\":\"virusprot\",\"description\":\"overload table for rate limiting (internal)\"},\"sshlockout\":{\"selected\":0,\"value\":\"sshlockout\",\"description\":\"abuse lockout table (internal)\"}}}}"
+}

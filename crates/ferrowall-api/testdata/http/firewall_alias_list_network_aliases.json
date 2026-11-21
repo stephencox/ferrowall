@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"__lan_network\":{\"name\":\"__lan_network\",\"description\":\"lan net\"},\"__lo0_network\":{\"name\":\"__lo0_network\",\"description\":\"Loopback net\"},\"lab_admins\":{\"name\":\"lab_admins\",\"description\":\"Lab admins\"},\"lab_geo\":{\"name\":\"lab_geo\",\"description\":\"Lab GeoIP\"},\"lab_group6\":{\"name\":\"lab_group6\",\"description\":\"Lab dynamic IPv6\"},\"lab_hosts\":{\"name\":\"lab_hosts\",\"description\":\"Lab hosts\"},\"lab_macs\":{\"name\":\"lab_macs\",\"description\":\"Lab MACs\"},\"lab_nested\":{\"name\":\"lab_nested\",\"description\":\"\"},\"lab_netgroup\":{\"name\":\"lab_netgroup\",\"description\":\"Lab network group\"},\"lab_nets\":{\"name\":\"lab_nets\",\"description\":\"Lab networks\"},\"lab_table\":{\"name\":\"lab_table\",\"description\":\"Lab URL table\"},\"lab_url\":{\"name\":\"lab_url\",\"description\":\"Lab URL\"}}"
+}

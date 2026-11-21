@@ -4040,5 +4040,286 @@
   "path": "/api/diagnostics/packet_capture/remove/{uuid0}",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "firewall_alias_search",
+  "method": "POST",
+  "path": "/api/firewall/alias/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_alias_search_page",
+  "method": "POST",
+  "path": "/api/firewall/alias/search_item",
+  "client": "root",
+  "body": "{\"current\": 2, \"rowCount\": 3, \"sort\": {\"name\": \"desc\"}, \"searchPhrase\": \"lab\"}"
+ },
+ {
+  "name": "firewall_alias_search_type",
+  "method": "POST",
+  "path": "/api/firewall/alias/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"host\", \"network\"]}"
+ },
+ {
+  "name": "firewall_alias_get_hosts",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_item/7afba05f-28ca-4a5b-bc47-40734051d420",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_get_admins",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_item/01ff5424-1824-47d9-be20-43ed70d8d5e6",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_get_new",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_item",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_get_unknown",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_item/00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_list_categories",
+  "method": "GET",
+  "path": "/api/firewall/alias/list_categories",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_list_countries",
+  "method": "GET",
+  "path": "/api/firewall/alias/list_countries",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_list_user_groups",
+  "method": "GET",
+  "path": "/api/firewall/alias/list_user_groups",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_list_network_aliases",
+  "method": "GET",
+  "path": "/api/firewall/alias/list_network_aliases",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_uuid",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_alias_u_u_i_d/lab_hosts",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_uuid_nope",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_alias_u_u_i_d/nope",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_uuid_hostile",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_alias_u_u_i_d/x%3Bid",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_add_host",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_host\", \"type\": \"host\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"192.0.2.50\\nrec.example\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"Recorded host\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_nested",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_group\", \"type\": \"networkgroup\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"lab_hosts\\nrec_host\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_bad_ports",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_ports\", \"type\": \"port\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"80\\n0\\n1:2:3\\nlab_hosts\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_hostile",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_hostile\", \"type\": \"host\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"x;id\\n$(id)\\n{\\n<b>\\n192.0.2.1 ;reboot\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_reserved",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"pass\", \"type\": \"host\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"192.0.2.1\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_bad_name",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"1abc\", \"type\": \"host\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"192.0.2.1\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_duplicate",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"lab_hosts\", \"type\": \"host\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"192.0.2.1\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_dynipv6",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_dyn\", \"type\": \"dynipv6host\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"::2000\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_bearer",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_url\", \"type\": \"url\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"https://192.0.2.1/x.txt\", \"password\": \"bad token\", \"username\": \"\", \"authtype\": \"Bearer\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_header",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_url2\", \"type\": \"url\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"https://192.0.2.1/y.txt\", \"password\": \"\", \"username\": \"X-Key\", \"authtype\": \"Header\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_add_readonly",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "readonly",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_ro\", \"type\": \"host\", \"proto\": \"\", \"interface\": \"\", \"counters\": \"0\", \"updatefreq\": \"\", \"content\": \"192.0.2.1\", \"password\": \"\", \"username\": \"\", \"authtype\": \"\", \"expire\": \"\", \"categories\": \"\", \"description\": \"\", \"path_expression\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_set_category",
+  "method": "POST",
+  "path": "/api/firewall/alias/set_item/433cab71-fe8b-403a-9541-980f0e4f1ab6",
+  "client": "root",
+  "body": "{\"alias\": {\"categories\": \"17a36811-f22a-4bd4-aa9e-157af0447e76\"}}"
+ },
+ {
+  "name": "firewall_alias_search_category",
+  "method": "POST",
+  "path": "/api/firewall/alias/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"category\": [\"17a36811-f22a-4bd4-aa9e-157af0447e76\"]}"
+ },
+ {
+  "name": "firewall_alias_set_rename",
+  "method": "POST",
+  "path": "/api/firewall/alias/set_item/7afba05f-28ca-4a5b-bc47-40734051d420",
+  "client": "root",
+  "body": "{\"alias\": {\"name\": \"lab_renamed\"}}"
+ },
+ {
+  "name": "firewall_alias_get_nested_renamed",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_item/7513e204-3c8c-4da0-a704-4e0c58b0376e",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_set_hostile",
+  "method": "POST",
+  "path": "/api/firewall/alias/set_item/433cab71-fe8b-403a-9541-980f0e4f1ab6",
+  "client": "root",
+  "body": "{\"alias\": {\"content\": \"192.0.2.0/24\\nx;id\\n$(id)\"}}"
+ },
+ {
+  "name": "firewall_alias_toggle",
+  "method": "POST",
+  "path": "/api/firewall/alias/toggle_item/a14de7e8-473a-42c0-b64b-923f4c573821",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_toggle_on",
+  "method": "POST",
+  "path": "/api/firewall/alias/toggle_item/a14de7e8-473a-42c0-b64b-923f4c573821/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_del_in_use",
+  "method": "POST",
+  "path": "/api/firewall/alias/del_item/7afba05f-28ca-4a5b-bc47-40734051d420",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_del_ports_in_use",
+  "method": "POST",
+  "path": "/api/firewall/alias/del_item/d10ac1e5-3e5a-447b-951a-1eb8282139da",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_del_two",
+  "method": "POST",
+  "path": "/api/firewall/alias/del_item/a14de7e8-473a-42c0-b64b-923f4c573821,7afba05f-28ca-4a5b-bc47-40734051d420",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_del_unused",
+  "method": "POST",
+  "path": "/api/firewall/alias/del_item/a14de7e8-473a-42c0-b64b-923f4c573821",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_del_unknown",
+  "method": "POST",
+  "path": "/api/firewall/alias/del_item/00000000-0000-4000-8000-000000000000",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_reconfigure_get",
+  "method": "GET",
+  "path": "/api/firewall/alias/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_reconfigure",
+  "method": "POST",
+  "path": "/api/firewall/alias/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_add_self",
+  "method": "POST",
+  "path": "/api/firewall/alias/add_item",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"name\": \"rec_self\", \"type\": \"host\", \"content\": \"rec_self\", \"description\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_set_self",
+  "method": "POST",
+  "path": "/api/firewall/alias/set_item/ba178d13-d66b-43fb-ab56-4ed437c7f311",
+  "client": "root",
+  "body": "{\"alias\": {\"name\": \"rec_self\", \"type\": \"host\", \"content\": \"rec_self\", \"authtype\": \"\"}}"
+ },
+ {
+  "name": "firewall_alias_search_after",
+  "method": "POST",
+  "path": "/api/firewall/alias/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

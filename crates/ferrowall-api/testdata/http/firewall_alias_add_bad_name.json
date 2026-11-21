@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"alias.name\":\"The name must start with a letter or single underscore, be less than 32 characters and only consist of alphanumeric characters or underscores.\"}}"
+}

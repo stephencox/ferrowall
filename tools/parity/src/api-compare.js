@@ -157,6 +157,8 @@ function walk(php, rust, path, mask, out) {
       );
     return;
   }
+  // A live field (a table's counters) may differ wherever it is, but must be there.
+  if (mask.keys.includes(path.slice(path.lastIndexOf(".") + 1))) return;
   // PHP's API answers mix numbers and numeric strings for the same field; a client reads both.
   if (!mask.shape && php !== rust && String(php) !== String(rust)) {
     out.push(`${path}: PHP ${show(php)} ferrowall ${show(rust)}`);
@@ -166,8 +168,9 @@ function walk(php, rust, path, mask, out) {
 /**
  * @param {string} phpText the stock GUI's answer
  * @param {string} rustText ferrowall's answer
- * @param {{ values?: string[], shape?: boolean }} mask paths whose values may differ, or
- *   `shape` for answers that are live (counters, process lists) and differ on every read
+ * @param {{ values?: string[], keys?: string[], shape?: boolean }} mask paths whose values
+ *   may differ, field names whose values may differ wherever they are, or `shape` for
+ *   answers that are live (counters, process lists) and differ on every read
  * @returns {string[]} the differences; empty when the answers are the same
  */
 export function apiCompare(phpText, rustText, mask = {}) {
@@ -198,7 +201,11 @@ export function apiCompare(phpText, rustText, mask = {}) {
     php.value,
     rust.value,
     "",
-    { values: mask.values ?? [], shape: mask.shape ?? false },
+    {
+      values: mask.values ?? [],
+      keys: mask.keys ?? [],
+      shape: mask.shape ?? false,
+    },
     out,
   );
   return out;

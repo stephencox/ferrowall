@@ -141,3 +141,31 @@ test("a key mask lets that field's value differ wherever it is", () => {
     2,
   );
 });
+
+test("a list mask compares that live list by its entries' shape only", () => {
+  // A list of mixed entries (a pipe, then a queue), each with a live list of flows.
+  const php =
+    '{"items":[{"pipe":"1","flows":[{"bytes":"5"}]},{"queue":"1.1","flows":[]}]}';
+  const rust =
+    '{"items":[{"pipe":"1","flows":[]},{"queue":"1.1","flows":[{"bytes":"9"},{"bytes":"2"}]}]}';
+  assert.deepEqual(apiCompare(php, rust, { lists: ["flows"] }), []);
+  // The other entries still compare one by one: a queue where the pipe was is a difference.
+  assert.equal(
+    apiCompare(php, rust.replace('"pipe"', '"queue"'), { lists: ["flows"] })
+      .length,
+    1,
+  );
+  // An entry of the live list must still look like the stock one, when there is one.
+  assert.equal(
+    apiCompare(php, rust.replace('{"bytes":"9"}', '{"size":"9"}'), {
+      lists: ["flows"],
+    }).length,
+    0,
+  );
+  assert.equal(
+    apiCompare('{"flows":[{"bytes":"5"}]}', '{"flows":[{"size":"9"}]}', {
+      lists: ["flows"],
+    }).length,
+    1,
+  );
+});

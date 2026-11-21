@@ -16,9 +16,9 @@ same. The differences are bugs in the reference: the firmware Updates tab starts
 its own check, and three API answers differ in type. This branch fixes them, and matches every
 page and call, before it replaces `main`.
 
-So far the model layer (`crates/ferrowall-model`) loads, validates and saves 46 of the 59 core
-models, each matching what its own PHP class does. The other 13 wait on their area's field
-types: Dnsmasq, Firewall (DNat, Filter), IDS, IPsec (Swanctl, and IPsec's key
+So far the model layer (`crates/ferrowall-model`) loads, validates and saves 48 of the 59 core
+models, each matching what its own PHP class does. The other 11 wait on their area's field
+types: Dnsmasq, IDS, IPsec (Swanctl, and IPsec's key
 pairs, whose size and fingerprint aren't set yet), Kea (KeaDhcpv4, KeaDhcpv6), OpenVPN, Radvd,
 Unbound and Wireguard (Client, Server).
 
@@ -54,7 +54,13 @@ Firewall, part 1: the objects, the diagnostics and the shaper match the stock GU
 the same API answers and the same writes to `config.xml`: Aliases (the editor for every type,
 GeoIP, import and export, table sizes, Apply), Categories, Groups, Diagnostics (Aliases, States,
 Sessions, Statistics), the Log Files (Live View with its filter templates, Overview, General,
-Plain View) and the Shaper (Pipes, Queues, Rules, Status). Rules and NAT come next.
+Plain View) and the Shaper (Pipes, Queues, Rules, Status).
+
+Firewall, part 2: the rules match the stock GUI too: Rules (every interface tab, the tree by
+rule type and category, Inspect's statistics, moves within a priority group, CSV import and
+export, Apply), NAT (Source NAT with its mode, Destination NAT with the anti-lockout rules,
+One-to-One, NPTv6) and the Migration assistant. The legacy pages (Outbound NAT, Schedules,
+Normalization, Settings: Advanced, the rule lookup) come next.
 
 ## Building
 

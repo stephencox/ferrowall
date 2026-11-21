@@ -126,6 +126,12 @@ export const API_LIVE = {
   "/api/firewall/alias/get_table_size": {
     keys: [...ALIAS_COUNTERS, "count", "updated"],
   },
+  // The pipes' and queues' packet and byte counters, their rules' last access, and their
+  // live flows.
+  "/api/trafficshaper/service/statistics": {
+    keys: ["pkts", "bytes", "accessed", "accessed_epoch", "flows"],
+    lists: ["flows"],
+  },
   // Inspect merges each rule's pf counters.
   "/api/firewall/filter/search_rule": {
     keys: ["pf_rules", "evaluations", "packets", "bytes", "states"],

@@ -124,6 +124,22 @@ function walk(php, rust, path, mask, out) {
     return;
   }
   if (Array.isArray(php)) {
+    // A live list named by the `lists` mask (a queue's flows) is held to its entries' shape
+    // only, as a whole answer is with `shape`.
+    const listKey = path.slice(path.lastIndexOf(".") + 1);
+    if (!mask.shape && mask.lists.includes(listKey)) {
+      if (php.length)
+        rust.forEach((item, index) =>
+          walk(
+            php[0],
+            item,
+            `${path}[${index}]`,
+            { ...mask, shape: true, entry: true },
+            out,
+          ),
+        );
+      return;
+    }
     if (mask.shape) {
       // A live list (processes, states, counters) changes length between two reads; every
       // entry must still look like the stock one. Only a list at the same place in both
@@ -168,9 +184,10 @@ function walk(php, rust, path, mask, out) {
 /**
  * @param {string} phpText the stock GUI's answer
  * @param {string} rustText ferrowall's answer
- * @param {{ values?: string[], keys?: string[], shape?: boolean }} mask paths whose values
- *   may differ, field names whose values may differ wherever they are, or `shape` for
- *   answers that are live (counters, process lists) and differ on every read
+ * @param {{ values?: string[], keys?: string[], lists?: string[], shape?: boolean }} mask
+ *   paths whose values may differ, field names whose values may differ wherever they are,
+ *   names of live lists compared by their entries' shape, or `shape` for answers that are
+ *   live (counters, process lists) and differ on every read
  * @returns {string[]} the differences; empty when the answers are the same
  */
 export function apiCompare(phpText, rustText, mask = {}) {
@@ -204,6 +221,7 @@ export function apiCompare(phpText, rustText, mask = {}) {
     {
       values: mask.values ?? [],
       keys: mask.keys ?? [],
+      lists: mask.lists ?? [],
       shape: mask.shape ?? false,
     },
     out,

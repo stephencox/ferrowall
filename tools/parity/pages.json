@@ -220,6 +220,7 @@
   "/ui/diagnostics/log/core/ipsec#search",
   "/ui/dnsmasq/leases#search",
   "/ui/firewall/alias/index/",
+  "/ui/firewall/alias/index/lab_hosts",
   "/ui/firewall/filter/",
   "/ui/firewall/filter/#interface",
   "/ui/firewall/source_nat/",

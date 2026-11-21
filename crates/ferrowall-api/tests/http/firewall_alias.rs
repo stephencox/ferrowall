@@ -28,7 +28,7 @@ fn alias_lab() -> Lab {
 /// A table's size and counters move with every packet pf checks against it.
 fn counters(text: &str) -> String {
     let pattern = Regex::new(
-        r#""(current_items|last_updated|eval_nomatch|eval_match|(in|out)_(block|pass)_[pb])":"[^"]*""#,
+        r#""(current_items|last_updated|count|updated|eval_nomatch|eval_match|(in|out)_(block|pass)_[pb])": ?("[^"]*"|-?[0-9.]+|null)"#,
     )
     .unwrap();
     pattern
@@ -185,4 +185,97 @@ async fn a_failed_alias_refresh_reports_its_messages() {
     let sent = lab.configd.sent();
     assert!(sent.iter().any(|event| event == "filter refresh_aliases"));
     assert!(!sent.iter().any(|event| event == "cron restart"));
+}
+
+#[tokio::test]
+async fn alias_export_and_geoip_answer_like_php() {
+    let lab = alias_lab();
+    let io = |name: &str| name.starts_with("firewall_alias_io_");
+    assert_eq!(replay_masked(&lab, io, counters).await, 24);
+}
+
+/// POSTs `body` to `path` as root, the answer as its status and JSON.
+async fn post(lab: &Lab, path: &str, body: &Value) -> (u16, Value) {
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let answer = send(
+        &lab.router,
+        "POST",
+        path,
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("x-csrftoken", token),
+            ("content-type", "application/json".into()),
+        ],
+        &body.to_string(),
+    )
+    .await;
+    (
+        answer.status,
+        serde_json::from_str(&answer.body).unwrap_or(Value::Null),
+    )
+}
+
+#[tokio::test]
+async fn an_import_saves_all_or_nothing_as_php_does() {
+    let lab = alias_lab();
+    let before = config(&lab);
+    // A valid alias beside an invalid one: neither saved, the message by the file's key.
+    let mixed = json!({"data": {"aliases": {"alias": {
+        "file-d": {"name": "imp_d", "type": "host", "content": "192.0.2.1"},
+        "file-e": {"name": "imp_e", "type": "port", "content": "0"},
+    }}}});
+    let (_, answer) = post(&lab, "/api/firewall/alias/import", &mixed).await;
+    assert_eq!(answer["status"], "failed");
+    assert_eq!(answer["new"], 2);
+    assert!(answer["validations"]["file-e.content"].is_string());
+    assert_eq!(config(&lab), before);
+    // An alias nesting another of the same file is valid: the checks see the import.
+    let nested = json!({"data": {"aliases": {"alias": {
+        "file-a": {"name": "imp_a", "type": "host", "content": "192.0.2.60"},
+        "file-b": {"name": "imp_b", "type": "networkgroup", "content": "imp_a\nlab_hosts"},
+    }}}});
+    let (_, answer) = post(&lab, "/api/firewall/alias/import", &nested).await;
+    assert_eq!(answer, json!({"existing": 0, "new": 2, "status": "ok"}));
+    let doc = document(&lab);
+    let names: Vec<String> = doc
+        .find("OPNsense/Firewall/Alias/aliases/alias")
+        .iter()
+        .filter_map(|alias| alias.child("name").map(|name| name.text()))
+        .collect();
+    assert!(names.contains(&"imp_a".to_string()) && names.contains(&"imp_b".to_string()));
+}
+
+#[tokio::test]
+async fn the_alias_update_runs_only_its_two_actions() {
+    let lab = alias_lab();
+    lab.configd.answer("filter update 'geoip'", "OK");
+    lab.configd.answer("filter update 'bogons'", "OK");
+    for action in ["geoip", "bogons"] {
+        let (status, answer) = post(
+            &lab,
+            &format!("/api/firewall/alias/update/{action}"),
+            &json!({}),
+        )
+        .await;
+        assert_eq!(status, 200);
+        assert_eq!(
+            answer,
+            json!({"status": "ok", "message": "Update completed"})
+        );
+    }
+    for path in ["update/x", "update", "update/geoip;id"] {
+        let (_, answer) = post(&lab, &format!("/api/firewall/alias/{path}"), &json!({})).await;
+        assert_eq!(
+            answer,
+            json!({"status": "failed", "message": "Error updating action"}),
+            "{path}"
+        );
+    }
+    let updates: Vec<String> = lab
+        .configd
+        .sent()
+        .into_iter()
+        .filter(|event| event.starts_with("filter update"))
+        .collect();
+    assert_eq!(updates, ["filter update 'geoip'", "filter update 'bogons'"]);
 }

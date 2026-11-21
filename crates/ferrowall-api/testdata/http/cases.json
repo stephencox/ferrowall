@@ -4321,5 +4321,174 @@
   "path": "/api/firewall/alias/search_item",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_alias_io_export",
+  "method": "GET",
+  "path": "/api/firewall/alias/export",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_io_export_ids",
+  "method": "GET",
+  "path": "/api/firewall/alias/export?ids=7afba05f-28ca-4a5b-bc47-40734051d420,d10ac1e5-3e5a-447b-951a-1eb8282139da",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_io_export_post",
+  "method": "POST",
+  "path": "/api/firewall/alias/export",
+  "client": "root",
+  "body": "{\"ids\": [\"7afba05f-28ca-4a5b-bc47-40734051d420\"]}"
+ },
+ {
+  "name": "firewall_alias_io_export_put",
+  "method": "PUT",
+  "path": "/api/firewall/alias/export",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_io_geoip_stats",
+  "configd": "filter geoip stats"
+ },
+ {
+  "name": "firewall_alias_io_geoip",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_geo_ip",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_io_geoip_post",
+  "method": "POST",
+  "path": "/api/firewall/alias/get_geo_ip",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_io_table_size_answer",
+  "configd": "filter diag table_size"
+ },
+ {
+  "name": "firewall_alias_io_table_size",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_table_size",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_io_set_geoip_bad",
+  "method": "POST",
+  "path": "/api/firewall/alias/set",
+  "client": "root",
+  "body": "{\"alias\": {\"geoip\": {\"url\": \"not a url\"}}}"
+ },
+ {
+  "name": "firewall_alias_io_set_geoip",
+  "method": "POST",
+  "path": "/api/firewall/alias/set",
+  "client": "root",
+  "body": "{\"alias\": {\"geoip\": {\"url\": \"https://192.0.2.1/geoip.zip\"}}}"
+ },
+ {
+  "name": "firewall_alias_io_geoip_after",
+  "method": "GET",
+  "path": "/api/firewall/alias/get_geo_ip",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_io_update_unknown",
+  "method": "POST",
+  "path": "/api/firewall/alias/update/x",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_io_update_get",
+  "method": "GET",
+  "path": "/api/firewall/alias/update/geoip",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_io_import_none",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_io_import_empty",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": []}}}"
+ },
+ {
+  "name": "firewall_alias_io_import_get",
+  "method": "GET",
+  "path": "/api/firewall/alias/import",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_io_import_valid",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": {\"file-a\": {\"enabled\": \"1\", \"name\": \"imp_a\", \"type\": \"host\", \"content\": \"192.0.2.60\", \"description\": \"\"}, \"file-b\": {\"enabled\": \"1\", \"name\": \"imp_b\", \"type\": \"networkgroup\", \"content\": \"imp_a\\nlab_hosts\", \"description\": \"\"}}}}}"
+ },
+ {
+  "name": "firewall_alias_io_import_existing",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": {\"file-p\": {\"enabled\": \"1\", \"name\": \"lab_ports\", \"type\": \"port\", \"content\": \"81\", \"description\": \"\"}, \"file-c\": {\"enabled\": \"1\", \"name\": \"imp_c\", \"type\": \"host\", \"content\": \"192.0.2.1\", \"description\": \"\"}}}}}"
+ },
+ {
+  "name": "firewall_alias_io_import_internal",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": {\"file-i\": {\"enabled\": \"1\", \"name\": \"__x_network\", \"type\": \"internal\", \"content\": \"\", \"description\": \"\"}}}}}"
+ },
+ {
+  "name": "firewall_alias_io_import_static_name",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": {\"file-s\": {\"enabled\": \"1\", \"name\": \"bogons\", \"type\": \"host\", \"content\": \"192.0.2.70\", \"description\": \"\"}}}}}"
+ },
+ {
+  "name": "firewall_alias_io_import_partly_invalid",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": {\"file-d\": {\"enabled\": \"1\", \"name\": \"imp_d\", \"type\": \"host\", \"content\": \"192.0.2.1\", \"description\": \"\"}, \"file-e\": {\"enabled\": \"1\", \"name\": \"imp_e\", \"type\": \"port\", \"content\": \"0\\nx;id\", \"description\": \"\"}}}}}"
+ },
+ {
+  "name": "firewall_alias_io_import_duplicate",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": {\"file-f1\": {\"enabled\": \"1\", \"name\": \"imp_f\", \"type\": \"host\", \"content\": \"192.0.2.80\", \"description\": \"\"}, \"file-f2\": {\"enabled\": \"1\", \"name\": \"imp_f\", \"type\": \"host\", \"content\": \"192.0.2.81\", \"description\": \"\"}}}}}"
+ },
+ {
+  "name": "firewall_alias_io_import_missing_nested",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": {\"file-g\": {\"enabled\": \"1\", \"name\": \"imp_g\", \"type\": \"networkgroup\", \"content\": \"nope\", \"description\": \"\"}}}}}"
+ },
+ {
+  "name": "firewall_alias_io_import_unknown_field",
+  "method": "POST",
+  "path": "/api/firewall/alias/import",
+  "client": "root",
+  "body": "{\"data\": {\"aliases\": {\"alias\": {\"file-h\": {\"enabled\": \"1\", \"name\": \"imp_h\", \"type\": \"host\", \"content\": \"192.0.2.1\", \"description\": \"\", \"bogus\": \"x\"}}}}}"
+ },
+ {
+  "name": "firewall_alias_io_search_after",
+  "method": "POST",
+  "path": "/api/firewall/alias/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

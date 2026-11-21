@@ -185,5 +185,103 @@
   [
     "GET",
     "/api/firewall/alias/reconfigure"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/export"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/export?ids=7afba05f-28ca-4a5b-bc47-40734051d420,d10ac1e5-3e5a-447b-951a-1eb8282139da"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/export",
+    {
+      "ids": [
+        "7afba05f-28ca-4a5b-bc47-40734051d420"
+      ]
+    }
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_geo_ip"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/get_geo_ip",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/get_table_size"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/set",
+    {
+      "alias": {
+        "geoip": {
+          "url": "not a url"
+        }
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/update/x",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/alias/update/geoip"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/import",
+    {}
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/import",
+    {
+      "data": {
+        "aliases": {
+          "alias": {
+            "file-d": {
+              "name": "par_d",
+              "type": "host",
+              "content": "192.0.2.1"
+            },
+            "file-e": {
+              "name": "par_e",
+              "type": "port",
+              "content": "0"
+            }
+          }
+        }
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias/import",
+    {
+      "data": {
+        "aliases": {
+          "alias": {
+            "file-g": {
+              "name": "par_g",
+              "type": "networkgroup",
+              "content": "nope"
+            }
+          }
+        }
+      }
+    }
   ]
 ]

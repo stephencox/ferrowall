@@ -28,6 +28,49 @@ pub fn php_json_encode(value: &Value, unescaped_slashes: bool) -> String {
     out
 }
 
+/// `json_encode($value, JSON_PRETTY_PRINT)`: four spaces a level, `": "` after a key, an
+/// empty list or object on one line, otherwise as [`php_json_encode`].
+pub fn php_json_pretty(value: &Value) -> String {
+    let mut out = String::new();
+    pretty(&mut out, value, 0);
+    out
+}
+
+fn pretty(out: &mut String, value: &Value, depth: usize) {
+    let indent = |out: &mut String, depth: usize| out.push_str(&"    ".repeat(depth));
+    match value {
+        Value::Array(items) if !items.is_empty() => {
+            out.push_str("[\n");
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    out.push_str(",\n");
+                }
+                indent(out, depth + 1);
+                pretty(out, item, depth + 1);
+            }
+            out.push('\n');
+            indent(out, depth);
+            out.push(']');
+        }
+        Value::Object(entries) if !entries.is_empty() => {
+            out.push_str("{\n");
+            for (index, (key, item)) in entries.iter().enumerate() {
+                if index > 0 {
+                    out.push_str(",\n");
+                }
+                indent(out, depth + 1);
+                encode_string(out, key, false);
+                out.push_str(": ");
+                pretty(out, item, depth + 1);
+            }
+            out.push('\n');
+            indent(out, depth);
+            out.push('}');
+        }
+        _ => encode(out, value, false),
+    }
+}
+
 fn encode(out: &mut String, value: &Value, unescaped_slashes: bool) {
     match value {
         Value::Null => out.push_str("null"),

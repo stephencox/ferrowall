@@ -251,6 +251,7 @@ export const pages: Pages = new Map([
   ["/ui/interfaces/settings", interfaceSettings],
   ["/ui/interfaces/vip", interfaceVip],
   ["/ui/firewall/alias", firewallAlias],
+  ["/ui/firewall/alias/index", firewallAlias],
   ["/ui/firewall/alias/index/*", firewallAlias],
   ["/ui/diagnostics/interface/vip", diagnosticsVip],
   ["/ui/diagnostics/interface/arp", diagnosticsArp],

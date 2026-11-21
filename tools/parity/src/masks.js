@@ -111,4 +111,9 @@ export const API_LIVE = {
   "/api/wireguard/server/key_pair": { shape: true },
   // Each table's size and counters move with every packet pf checks against it.
   "/api/firewall/alias/search_item": { keys: ALIAS_COUNTERS },
+  "/api/firewall/alias/export": { keys: ALIAS_COUNTERS },
+  "/api/firewall/alias/get": { keys: ALIAS_COUNTERS },
+  "/api/firewall/alias/get_table_size": {
+    keys: [...ALIAS_COUNTERS, "count", "updated"],
+  },
 };

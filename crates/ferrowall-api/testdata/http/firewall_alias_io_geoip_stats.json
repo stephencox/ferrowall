@@ -1,0 +1,4 @@
+{
+ "configd": "filter geoip stats",
+ "body": "{\"address_count\":0,\"file_count\":0,\"timestamp\":null,\"locations_filename\":null,\"address_sources\":{\"IPv4\":null,\"IPv6\":null}}\n\n\n"
+}

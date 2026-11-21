@@ -109,6 +109,8 @@ interface Props {
   jump?: { row: number };
   /** Told each save's answer from the edit dialog (a page's `ajaxComplete` handler). */
   onSaved?: (answer: Saved) => void;
+  /** Told the selected rows' keys each time they change (`getSelectedRows`). */
+  onSelect?: (keys: string[]) => void;
 }
 
 export type Command = "edit" | "copy" | "delete";
@@ -143,6 +145,7 @@ export function ModelGrid({
   source,
   rowCommands,
   onSaved,
+  onSelect,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -160,6 +163,7 @@ export function ModelGrid({
   const [phrase, setPhrase] = useState(initialPhrase);
   const [reloads, setReloads] = useState(0);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => onSelect?.([...selected]), [selected, onSelect]);
   const [editing, setEditing] = useState<Editing | undefined>(
     open ? { kind: "edit", uuid: open } : undefined,
   );

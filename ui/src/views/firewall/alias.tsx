@@ -11,6 +11,11 @@
 //   hours; the credentials the authorization type asks for;
 // - `/ui/firewall/alias/index/<name>` opens that alias (`indexAction($selected)`).
 import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
 import Box from "@mui/material/Box";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
@@ -22,13 +27,26 @@ import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
+import TableFooter from "@mui/material/TableFooter";
 import TableRow from "@mui/material/TableRow";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { call } from "../../api";
 import { Field } from "../../forms/Field";
 import type { FieldRenderer, Shown } from "../../forms/FormBody";
+import { useModelForm } from "../../forms/ModelForm";
+import { useForm } from "../../forms/useForm";
+import { describe } from "../../forms/describe";
 import type {
   FieldDefinition,
   FieldValue,
@@ -40,6 +58,7 @@ import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { useLocation } from "../../navigation";
+import { download } from "../trust/shared";
 
 const API = "/api/firewall/alias/";
 
@@ -519,6 +538,172 @@ function selectedName(path: string): string {
   return found?.[1] ? decodeURIComponent(found[1]) : "";
 }
 
+/** `get_aliases_stat()`: how full pf's tables are, as the bar beside the service status. */
+function TableSize({ reload }: { reload: number }) {
+  const t = useTranslations();
+  const [size, setSize] = useState<{ used: number; size: number }>();
+  useEffect(() => {
+    call<{ used: number; size: number }>("GET", `${API}get_table_size`).then(
+      setSize,
+      () => undefined,
+    );
+  }, [reload]);
+  const percent = size ? Math.round((100 * size.used) / size.size) : 0;
+  const colour =
+    percent > 50 ? "orangered" : percent > 30 ? "yellowgreen" : "greenyellow";
+  return (
+    <Box
+      title={t("Current Tables Entries/Firewall Maximum Table Entries")}
+      sx={{ position: "relative", border: 1, borderColor: "divider" }}
+    >
+      <Box sx={{ width: `${String(percent)}%`, bgcolor: colour, height: 20 }} />
+      <Typography
+        variant="caption"
+        sx={{ position: "absolute", inset: 0, textAlign: "center" }}
+      >
+        {size
+          ? `${String(percent)}% (${String(size.used)}/${String(size.size)})`
+          : t("loading data..")}
+      </Typography>
+    </Box>
+  );
+}
+
+/** The GeoIP settings form, its save given to the page's Apply (`onPreAction`). */
+function GeoipSettings({
+  form,
+  savingRef,
+}: {
+  form: FormDefinition;
+  savingRef: RefObject<(() => Promise<boolean>) | undefined>;
+}) {
+  const { body, save } = useModelForm(form, `${API}get_geo_ip`, `${API}set`);
+  useEffect(() => {
+    savingRef.current = save;
+  });
+  return body;
+}
+
+/** The Actions tab's update buttons (SimpleActionButton). */
+function UpdateButton({ action, label }: { action: string; label: string }) {
+  const t = useTranslations();
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string>();
+  return (
+    <>
+      <Button
+        variant="contained"
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          setFailure(undefined);
+          call("POST", `${API}update/${action}`, {}).then(
+            () => setBusy(false),
+            (error: unknown) => {
+              setBusy(false);
+              setFailure(describe(error));
+            },
+          );
+        }}
+      >
+        {label}
+      </Button>
+      {failure && (
+        <Alert severity="error">
+          {t(
+            action === "geoip"
+              ? "Error updating GeoIP"
+              : "Error updating bogons",
+          )}
+          : {failure}
+        </Alert>
+      )}
+    </>
+  );
+}
+
+/** The import dialog: a JSON file posted as `data`, the refusals listed by source. */
+function ImportDialog({
+  onClose,
+  onImported,
+}: {
+  onClose: () => void;
+  onImported: () => void;
+}) {
+  const t = useTranslations();
+  const [file, setFile] = useState<File>();
+  const [messages, setMessages] = useState<[string, string][]>();
+  const upload = async () => {
+    setMessages(undefined);
+    if (!file) return;
+    let data: unknown;
+    try {
+      data = JSON.parse(await file.text()) as unknown;
+    } catch (error: unknown) {
+      setMessages([["*", String(error)]]);
+      return;
+    }
+    const answer = await call<{ validations?: Record<string, string> }>(
+      "POST",
+      `${API}import`,
+      { data },
+    );
+    if (answer.validations !== undefined)
+      setMessages(Object.entries(answer.validations));
+    else {
+      onImported();
+      onClose();
+    }
+  };
+  return (
+    <Dialog open onClose={onClose} aria-labelledby="import-aliases">
+      <DialogTitle id="import-aliases">{t("Import aliases")}</DialogTitle>
+      <DialogContent>
+        <input
+          type="file"
+          aria-label={t("Import file")}
+          onChange={(event) => setFile(event.target.files?.[0])}
+        />
+        {messages && (
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>{t("source")}</TableCell>
+                <TableCell>{t("message")}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {messages.map(([source, message]) => (
+                <TableRow key={source}>
+                  <TableCell>{source}</TableCell>
+                  <TableCell>{message}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={2}>
+                  {t(
+                    "Please note that none of the aliases provided are imported due to the errors above",
+                  )}
+                </TableCell>
+              </TableRow>
+            </TableFooter>
+          </Table>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button aria-label={t("Import")} onClick={() => void upload()}>
+          {t("Import")}
+        </Button>
+        <Button onClick={onClose}>{t("Close")}</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+const TABS = ["aliases", "geoip", "actions"] as const;
+
 export function FirewallAlias() {
   const t = useTranslations();
   const { path } = useLocation();
@@ -533,6 +718,38 @@ export function FirewallAlias() {
   const [looked, setLooked] = useState(selectedName(path) === "");
   const [reload, setReload] = useState(0);
   const [failure, setFailure] = useState<string>();
+  const [tab, setTab] = useState<(typeof TABS)[number]>(() => {
+    const hash = window.location.hash.slice(1);
+    return (TABS as readonly string[]).includes(hash)
+      ? (hash as (typeof TABS)[number])
+      : "aliases";
+  });
+  const [notice, setNotice] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [applying, setApplying] = useState(false);
+  const saving = useRef<() => Promise<boolean>>(undefined);
+  const geoipForm = useForm("OPNsense", "Firewall", "geoIPSettings");
+
+  // loadSettings(): a GeoIP alias without a source to fetch from gets the page's notice.
+  useEffect(() => {
+    call<{
+      alias?: {
+        geoip?: {
+          usages?: number;
+          subscription?: boolean;
+          address_count?: number;
+        };
+      };
+    }>("GET", `${API}get_geo_ip`).then(
+      (found) => {
+        const geoip = found.alias?.geoip;
+        if (geoip?.usages && !geoip.subscription && !geoip.address_count)
+          setNotice(true);
+      },
+      () => undefined,
+    );
+  }, []);
 
   useEffect(() => {
     const failed = (error: unknown) =>
@@ -661,43 +878,145 @@ export function FirewallAlias() {
       </FormControl>
     </Stack>
   );
+  const exported = () => {
+    call<{ aliases?: unknown }>(
+      "POST",
+      `${API}export`,
+      selection.length > 0 ? { ids: selection } : {},
+    ).then(
+      (data) => {
+        if (data.aliases)
+          download(JSON.stringify(data, null, 2), "aliases.json");
+      },
+      (error: unknown) => setFailure(describe(error)),
+    );
+  };
+  const apply = async () => {
+    setApplying(true);
+    try {
+      if (saving.current && !(await saving.current())) return;
+      await call("POST", `${API}reconfigure`, {});
+      setReload((count) => count + 1);
+    } catch (error: unknown) {
+      setFailure(describe(error));
+    } finally {
+      setApplying(false);
+    }
+  };
   return (
     <Stack spacing={2}>
-      {filters}
-      <ModelGrid
-        grid={grid(t)}
-        dialog={dialog(t)}
-        title={t("Edit Alias")}
-        apply={`${API}reconfigure`}
-        open={open}
-        shown={shown}
-        renderers={{
-          "alias.type": (props) => <TypeRow props={props} />,
-          "alias.content": content,
-          "alias.updatefreq": (props) => <Frequency props={props} />,
-          "alias.authtype": (props) => <Authorization props={props} />,
+      <TableSize reload={reload} />
+      <Tabs
+        value={tab}
+        onChange={(_, chosen: (typeof TABS)[number]) => {
+          setTab(chosen);
+          window.history.pushState(null, "", `#${chosen}`);
         }}
-        formatters={formatters}
-        commands={(row) => (dynamic(row) ? [] : ["edit", "copy", "delete"])}
-        toggled={(row) => ({
-          on: dynamic(row) || row.enabled === "1",
-          value: row.enabled === "1" ? "0" : "1",
-        })}
-        requestHandler={() => ({
-          ...(types.length > 0 ? { type: types } : {}),
-          ...(chosen.length > 0 ? { category: chosen } : {}),
-        })}
-        reload={reload}
-        onSaved={() => setReload((count) => count + 1)}
-        endpoints={{
-          search: `${API}search_item`,
-          get: `${API}get_item/`,
-          set: `${API}set_item/`,
-          add: `${API}add_item/`,
-          del: `${API}del_item/`,
-          toggle: `${API}toggle_item/`,
-        }}
-      />
+      >
+        <Tab value="aliases" label={t("Aliases")} />
+        <Tab value="geoip" label={t("GeoIP settings")} />
+        <Tab value="actions" label={t("Actions")} />
+      </Tabs>
+      <Box hidden={tab !== "aliases"}>
+        <Stack spacing={2}>
+          {filters}
+          <ModelGrid
+            grid={grid(t)}
+            dialog={dialog(t)}
+            title={t("Edit Alias")}
+            open={open}
+            shown={shown}
+            renderers={{
+              "alias.type": (props) => <TypeRow props={props} />,
+              "alias.content": content,
+              "alias.updatefreq": (props) => <Frequency props={props} />,
+              "alias.authtype": (props) => <Authorization props={props} />,
+            }}
+            formatters={formatters}
+            commands={(row) => (dynamic(row) ? [] : ["edit", "copy", "delete"])}
+            requestHandler={() => ({
+              ...(types.length > 0 ? { type: types } : {}),
+              ...(chosen.length > 0 ? { category: chosen } : {}),
+            })}
+            reload={reload}
+            onSaved={() => setReload((count) => count + 1)}
+            onSelect={setSelection}
+            actions={
+              <>
+                <Button
+                  size="small"
+                  aria-label={t("download")}
+                  title={t("download")}
+                  onClick={exported}
+                >
+                  {t("download")}
+                </Button>
+                <Button
+                  size="small"
+                  aria-label={t("upload")}
+                  title={t("upload")}
+                  onClick={() => setImporting(true)}
+                >
+                  {t("upload")}
+                </Button>
+              </>
+            }
+            endpoints={{
+              search: `${API}search_item`,
+              get: `${API}get_item/`,
+              set: `${API}set_item/`,
+              add: `${API}add_item/`,
+              del: `${API}del_item/`,
+              toggle: `${API}toggle_item/`,
+            }}
+          />
+        </Stack>
+      </Box>
+      <Box hidden={tab !== "geoip"}>
+        {geoipForm instanceof Error ? (
+          <Alert severity="error">{geoipForm.message}</Alert>
+        ) : geoipForm ? (
+          <GeoipSettings form={geoipForm} savingRef={saving} />
+        ) : (
+          <LinearProgress />
+        )}
+      </Box>
+      <Box hidden={tab !== "actions"}>
+        <Stack direction="row" spacing={1}>
+          <UpdateButton action="geoip" label={t("Update GeoIP")} />
+          <UpdateButton action="bogons" label={t("Update bogons")} />
+        </Stack>
+      </Box>
+      <Box>
+        <Button
+          variant="contained"
+          disabled={applying}
+          onClick={() => void apply()}
+        >
+          {t("Apply")}
+        </Button>
+      </Box>
+      {importing && (
+        <ImportDialog
+          onClose={() => setImporting(false)}
+          onImported={() => setReload((count) => count + 1)}
+        />
+      )}
+      <Dialog
+        open={notice}
+        onClose={() => setNotice(false)}
+        aria-labelledby="geoip-notice"
+      >
+        <DialogTitle id="geoip-notice">{t("GeoIP")}</DialogTitle>
+        <DialogContent>
+          {t(
+            "In order to use GeoIP, you need to configure a source in the GeoIP settings tab",
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setNotice(false)}>{t("Close")}</Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 }

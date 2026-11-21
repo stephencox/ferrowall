@@ -286,6 +286,11 @@ impl Model {
         self.root.flat_nodes()
     }
 
+    /// The model's own node, its fields below it.
+    pub fn root(&self) -> &Field {
+        &self.root
+    }
+
     /// `getNodeByReference()`.
     pub fn get_node_by_reference(&self, reference: &str) -> Option<&Field> {
         self.root.find(reference)

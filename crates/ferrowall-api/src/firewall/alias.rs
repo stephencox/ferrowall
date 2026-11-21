@@ -74,6 +74,20 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "alias", "reconfigure", |call| {
         Box::pin(reconfigure(call))
     });
+    api.route("firewall", "alias", "get", |call| Box::pin(ALIAS.get(call)));
+    api.route("firewall", "alias", "set", |call| Box::pin(ALIAS.set(call)));
+    api.route("firewall", "alias", "get_table_size", |call| {
+        Box::pin(read(call, |state, _| {
+            let answer = state.configd.configd_run("filter diag table_size")?;
+            Ok(serde_json::from_str(&answer).unwrap_or(Value::Null))
+        }))
+    });
+    api.route("firewall", "alias", "get_geo_i_p", |call| {
+        Box::pin(get_geoip(call))
+    });
+    api.route("firewall", "alias", "update", |call| Box::pin(update(call)));
+    api.route("firewall", "alias", "export", |call| Box::pin(export(call)));
+    api.route("firewall", "alias", "import", |call| Box::pin(import(call)));
 }
 
 async fn read(
@@ -510,4 +524,253 @@ async fn reconfigure(call: Call) -> Reply {
         Ok(json!({ "status": "ok" }))
     })
     .await
+}
+
+/// `getGeoIPAction()`: the GeoIP settings, how many aliases use GeoIP, whether the firmware
+/// mirror is a subscription one, and `filter geoip stats` merged in.
+async fn get_geoip(call: Call) -> Reply {
+    ModelController::run(call, |state, call| {
+        if call.method != Method::GET {
+            return Ok(json!([]));
+        }
+        let doc = Config::open(&state.config_path)?.document;
+        loaded(state, call, |model, ctx| {
+            let mut geoip = match model
+                .get_node_by_reference("geoip")
+                .map(|node| node.get_nodes(ctx))
+            {
+                Some(Value::Object(nodes)) => nodes,
+                _ => Map::new(),
+            };
+            let usages = aliases(model)
+                .into_iter()
+                .filter(|(_, item)| value(item, "type") == "geoip")
+                .count();
+            geoip.insert("usages".into(), json!(usages));
+            let mirror = doc
+                .find("system/firmware/mirror")
+                .first()
+                .map(|mirror| mirror.text())
+                .unwrap_or_default();
+            if !crate::php::empty_text(&mirror) {
+                geoip.insert(
+                    "subscription".into(),
+                    json!(mirror.contains("opnsense-update.deciso.com")),
+                );
+            }
+            geoip.insert("address_count".into(), json!(0));
+            let stats = state
+                .configd
+                .configd_run("filter geoip stats")
+                .unwrap_or_default();
+            if let Ok(Value::Object(stats)) = serde_json::from_str::<Value>(&stats) {
+                // array_merge(): string keys replace in place, new ones follow.
+                for (key, stat) in stats {
+                    geoip.insert(key, stat);
+                }
+            }
+            Ok(json!({ "alias": { "geoip": geoip } }))
+        })
+    })
+    .await
+}
+
+/// `updateAction($action)`: `filter update` for GeoIP or the bogons, nothing else.
+async fn update(call: Call) -> Reply {
+    ModelController::run(call, |state, call| {
+        let action = param(call, 0).unwrap_or_default();
+        if call.method == Method::POST && matches!(action.as_str(), "geoip" | "bogons") {
+            state
+                .configd
+                .configd_run(&crate::backend::configdp("filter update", &[&action]))?;
+            return Ok(json!({
+                "status": "ok",
+                "message": call.catalog.gettext("Update completed"),
+            }));
+        }
+        Ok(json!({
+            "status": "failed",
+            "message": call.catalog.gettext("Error updating action"),
+        }))
+    })
+    .await
+}
+
+/// `getRawNodes()`: every value as stored text, containers as objects (the dynamic aliases
+/// and the counters too).
+fn raw_nodes(node: &Field) -> Value {
+    let entries: Map<String, Value> = node
+        .items()
+        .map(|(key, child)| {
+            let value = if child.is_container() {
+                raw_nodes(child)
+            } else {
+                json!(child.value())
+            };
+            (key.to_string(), value)
+        })
+        .collect();
+    if entries.is_empty() {
+        json!([])
+    } else {
+        Value::Object(entries)
+    }
+}
+
+/// `exportAction()`: the aliases `ids` names (a list, or comma separated), or the whole
+/// model, as the JSON download the page saves.
+async fn export(call: Call) -> Reply {
+    let state = std::sync::Arc::clone(&call.state);
+    let method = call.method.clone();
+    let ids = match parameter(&call, "ids") {
+        Some(Value::Array(ids)) => ids.iter().map(crate::php::string).collect(),
+        Some(ids) if !crate::php::empty(Some(&ids)) => crate::php::string(&ids)
+            .split(',')
+            .map(String::from)
+            .collect(),
+        _ => Vec::new(),
+    };
+    if method != Method::GET && method != Method::POST {
+        return Reply::Error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({ "errorMessage": "Unsupported request type", "errorTitle": "" }),
+        );
+    }
+    let payload = tokio::task::spawn_blocking(move || {
+        loaded(&state, &call, |model, _| {
+            Ok(if ids.is_empty() {
+                raw_nodes(model.root())
+            } else {
+                let picked: Map<String, Value> = aliases(model)
+                    .into_iter()
+                    .filter(|(key, _)| ids.iter().any(|id| id == key))
+                    .map(|(key, item)| (key.to_string(), raw_nodes(item)))
+                    .collect();
+                json!({ "aliases": { "alias": picked } })
+            })
+        })
+    })
+    .await;
+    match payload {
+        Ok(Ok(payload)) => {
+            let text = crate::mvc::response::php_json_pretty(&payload);
+            let (sender, chunks) = tokio::sync::mpsc::channel(1);
+            let _ = sender.send(bytes::Bytes::from(text)).await;
+            Reply::Stream(crate::mvc::stream::Streamed {
+                headers: vec![("content-type", "application/json; charset=UTF-8".into())],
+                chunks,
+            })
+        }
+        _ => Reply::Error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({ "errorMessage": "Unexpected error, check log for details" }),
+        ),
+    }
+}
+
+/// `importAction()`: each alias of the file set on the alias of its name (or a new one; an
+/// internal one skipped), then validated with the aliases as imported, saved only when
+/// every one is valid; the messages keyed by the file's own keys.
+async fn import(call: Call) -> Reply {
+    if call.method != Method::POST {
+        return Reply::Error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({ "errorMessage": "Unsupported request type", "errorTitle": "" }),
+        );
+    }
+    let data = call.post.get("data").cloned().unwrap_or(Value::Null);
+    let entries: Vec<(String, Value)> = match data.pointer("/aliases/alias") {
+        Some(Value::Object(entries)) => entries
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect(),
+        Some(Value::Array(entries)) => entries
+            .iter()
+            .enumerate()
+            .map(|(at, entry)| (at.to_string(), entry.clone()))
+            .collect(),
+        _ => Vec::new(),
+    };
+    let mut result = Map::new();
+    result.insert("existing".into(), json!(0));
+    result.insert("new".into(), json!(0));
+    result.insert("status".into(), json!("failed"));
+    if entries.is_empty() {
+        return Reply::Json(StatusCode::OK, Value::Object(result));
+    }
+    ALIAS
+        .edit(call, move |edit| {
+            let mut mapping: Vec<(String, String)> = Vec::new();
+            let (model, _, state, call, ctx) = edit.parts();
+            for (file_key, content) in &entries {
+                let Value::Object(content) = content else {
+                    continue;
+                };
+                let name = crate::php::string(content.get("name").unwrap_or(&Value::Null));
+                let kind = crate::php::string(content.get("type").unwrap_or(&Value::Null));
+                if crate::php::empty(content.get("name")) || kind == "internal" {
+                    continue;
+                }
+                let found = aliases(model)
+                    .into_iter()
+                    .find(|(_, item)| value(item, "name") == name)
+                    .map(|(key, _)| key.to_string());
+                let key = match found {
+                    Some(key) => {
+                        bump(&mut result, "existing");
+                        key
+                    }
+                    None => {
+                        let array = model
+                            .get_node_by_reference_mut(ITEMS)
+                            .ok_or_else(|| Error::Model(format!("no {ITEMS}")))?;
+                        let added = array.add(None)?;
+                        bump(&mut result, "new");
+                        added.attribute("uuid").unwrap_or_default().to_string()
+                    }
+                };
+                let item = model
+                    .get_node_by_reference_mut(&format!("{ITEMS}.{key}"))
+                    .ok_or_else(|| Error::Model(format!("no {ITEMS}.{key}")))?;
+                for (prop, given) in content {
+                    let field = item.child_mut(prop).ok_or_else(|| {
+                        Error::Model(format!("{prop} not an attribute of {ITEMS}.{key}"))
+                    })?;
+                    field.set_value(&crate::php::string(given));
+                }
+                mapping.retain(|(node, _)| *node != key);
+                mapping.push((key, file_key.clone()));
+            }
+            // Util::attachAliasObject($this->getModel()): the checks see the aliases as
+            // imported.
+            let mut view = ctx.document.clone();
+            model.serialize_to_config(&mut view, ctx, false, true)?;
+            let messages = with_context(state, &view, &call.catalog, |seen| {
+                model.perform_validation(seen, false)
+            });
+            let mut validations = Map::new();
+            for message in messages {
+                let parts: Vec<&str> = message.field.split('.').collect();
+                let node = parts.len().checked_sub(2).map_or("", |at| parts[at]);
+                let field = parts.last().copied().unwrap_or_default();
+                let file_key = mapping
+                    .iter()
+                    .find(|(key, _)| key == node)
+                    .map_or("", |(_, file)| file.as_str());
+                validations.insert(format!("{file_key}.{field}"), json!(message.message));
+            }
+            if validations.is_empty() {
+                result.insert("status".into(), json!("ok"));
+                edit.save_unvalidated()?;
+            } else {
+                result.insert("validations".into(), Value::Object(validations));
+            }
+            Ok(Value::Object(result))
+        })
+        .await
+}
+
+fn bump(result: &mut Map<String, Value>, key: &str) {
+    let count = result.get(key).and_then(Value::as_i64).unwrap_or(0);
+    result.insert(key.into(), json!(count + 1));
 }

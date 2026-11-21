@@ -1,7 +1,12 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
-import { recording, stubFetch, type Sent } from "../../test/recorded";
+import { beforeEach, expect, test, vi } from "vitest";
+import {
+  recordedForm,
+  recording,
+  stubFetch,
+  type Sent,
+} from "../../test/recorded";
 import { FirewallAlias } from "./alias";
 
 const API = "/api/firewall/alias/";
@@ -28,6 +33,10 @@ function serve() {
   return stubFetch(({ url, method }) => {
     const ok = (name: string) =>
       new Response(recording(`firewall_alias_${name}`).body, { status: 200 });
+    const io = (name: string) =>
+      new Response(recording(`firewall_alias_io_${name}`).body, {
+        status: 200,
+      });
     const path = url.replace(/\/$/, "");
     if (path === `${API}search_item` && method === "POST") return search();
     if (path === `${API}list_categories`) return ok("list_categories");
@@ -47,8 +56,33 @@ function serve() {
     if (path === `${API}add_item` && method === "POST") return ok("add_host");
     if (path === `${API}reconfigure` && method === "POST")
       return ok("reconfigure");
+    if (path === `${API}get_geo_ip`) return io("geoip");
+    if (path === `${API}get_table_size`) return io("table_size");
+    if (path === `${API}set` && method === "POST") return io("set_geoip");
+    if (path === `${API}export` && method === "POST") return io("export");
+    if (path === `${API}import` && method === "POST")
+      return io("import_partly_invalid");
+    if (path === `${API}update/geoip` && method === "POST")
+      return new Response(
+        JSON.stringify({ status: "ok", message: "Update completed" }),
+        { status: 200 },
+      );
+    if (path === "/ferrowall/forms/OPNsense/Firewall/geoIPSettings")
+      return new Response(
+        JSON.stringify(recordedForm("OPNsense/Firewall/geoIPSettings")),
+        { status: 200 },
+      );
     return new Response("", { status: 404 });
   });
+}
+
+/** The lab's GeoIP alias has no source to fetch from, so the page first says so. */
+async function dismissNotice() {
+  const notice = await screen.findByRole("dialog", { name: "GeoIP" });
+  await userEvent.click(within(notice).getByRole("button", { name: "Close" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", { name: "GeoIP" })).toBeNull(),
+  );
 }
 
 const posted = (sent: Sent[], url: string) =>
@@ -59,11 +93,24 @@ const posted = (sent: Sent[], url: string) =>
     )
     .map((request) => JSON.parse(request.body ?? "{}") as unknown);
 
-beforeEach(() => window.history.replaceState({}, "", "/ui/firewall/alias"));
+beforeEach(() => {
+  window.history.replaceState({}, "", "/ui/firewall/alias");
+  vi.stubGlobal(
+    "URL",
+    Object.assign(URL, {
+      createObjectURL: () => "blob:x",
+      revokeObjectURL: () => undefined,
+    }),
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+    () => undefined,
+  );
+});
 
 test("the alias page lists, edits and applies", async () => {
   const sent = serve();
   render(<FirewallAlias />);
+  await dismissNotice();
   const hosts = (await screen.findByText("lab_hosts")).closest("tr");
   if (!hosts) throw new Error("no row");
   expect(within(hosts).getByText("Lab hosts")).toBeVisible();
@@ -100,6 +147,7 @@ test("the alias page lists, edits and applies", async () => {
 test("the type and category filters go with each search", async () => {
   const sent = serve();
   render(<FirewallAlias />);
+  await dismissNotice();
   await screen.findByText("lab_hosts");
   await userEvent.selectOptions(screen.getByLabelText("Filter type"), [
     "host",
@@ -115,6 +163,7 @@ test("the type and category filters go with each search", async () => {
 test("the alias editor shows the content widget for each type", async () => {
   serve();
   render(<FirewallAlias />);
+  await dismissNotice();
   await screen.findByText("lab_hosts");
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
   const dialog = await screen.findByRole("dialog");
@@ -157,6 +206,67 @@ test("the page opens the alias its path names", async () => {
   serve();
   window.history.replaceState({}, "", "/ui/firewall/alias/index/lab_hosts");
   render(<FirewallAlias />);
-  const dialog = await screen.findByRole("dialog");
+  await dismissNotice();
+  const dialog = await screen.findByRole("dialog", { name: "Edit Alias" });
   expect(await within(dialog).findByLabelText("Name")).toHaveValue("lab_hosts");
+});
+
+test("the alias page imports, exports, updates and saves geoip", async () => {
+  const sent = serve();
+  render(<FirewallAlias />);
+  // A GeoIP alias without a source configured: the page says so first.
+  const notice = await screen.findByRole("dialog", { name: "GeoIP" });
+  expect(
+    within(notice).getByText(
+      "In order to use GeoIP, you need to configure a source in the GeoIP settings tab",
+    ),
+  ).toBeVisible();
+  await dismissNotice();
+  expect(await screen.findByText("0% (3/6070500)")).toBeVisible();
+
+  // Every alias exported, then a file with an invalid alias refused with its message.
+  await userEvent.click(screen.getByRole("button", { name: "download" }));
+  await waitFor(() => expect(posted(sent, `${API}export`)).toHaveLength(1));
+  await userEvent.click(screen.getByRole("button", { name: "upload" }));
+  const upload = await screen.findByRole("dialog", { name: "Import aliases" });
+  const file = new File(
+    [JSON.stringify({ aliases: { alias: { "file-e": { name: "imp_e" } } } })],
+    "aliases.json",
+    { type: "application/json" },
+  );
+  await userEvent.upload(within(upload).getByLabelText("Import file"), file);
+  await userEvent.click(within(upload).getByRole("button", { name: "Import" }));
+  expect(await within(upload).findByText("file-e.content")).toBeVisible();
+  expect(
+    within(upload).getByText(
+      "Please note that none of the aliases provided are imported due to the errors above",
+    ),
+  ).toBeVisible();
+  expect(posted(sent, `${API}import`)[0]).toEqual({
+    data: { aliases: { alias: { "file-e": { name: "imp_e" } } } },
+  });
+  await userEvent.click(within(upload).getByRole("button", { name: "Close" }));
+
+  // The GeoIP source is saved with Apply, before the reconfigure.
+  await userEvent.click(screen.getByRole("tab", { name: "GeoIP settings" }));
+  const url = await screen.findByLabelText("Url");
+  await userEvent.type(url, "https://192.0.2.1/geoip.zip");
+  await userEvent.click(screen.getByRole("tab", { name: "Actions" }));
+  await userEvent.click(screen.getByRole("button", { name: "Update GeoIP" }));
+  await waitFor(() =>
+    expect(posted(sent, `${API}update/geoip`)).toHaveLength(1),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+  await waitFor(() =>
+    expect(posted(sent, `${API}reconfigure`)).toHaveLength(1),
+  );
+  expect(posted(sent, `${API}set`)[0]).toMatchObject({
+    alias: { geoip: { url: "https://192.0.2.1/geoip.zip" } },
+  });
+  const order = sent
+    .filter((request) => request.method === "POST")
+    .map((request) => request.url.replace(/\/$/, ""));
+  expect(order.indexOf(`${API}set`)).toBeLessThan(
+    order.indexOf(`${API}reconfigure`),
+  );
 });

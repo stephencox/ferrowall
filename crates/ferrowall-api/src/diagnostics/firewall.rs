@@ -481,7 +481,7 @@ async fn query_pf_top(call: Call) -> Reply {
             None,
             None,
             Some(&mut filter),
-            Some(clauses),
+            Some(clauses.into_iter().map(|clause| vec![clause]).collect()),
         ))
     })
     .await

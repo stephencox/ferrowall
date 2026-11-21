@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"single\":{\"label\":\"Single port or range\"},\"aliases\":{\"label\":\"Aliases\",\"items\":{\"lab_ports\":\"lab_ports\"}},\"ports\":{\"label\":\"Ports\",\"items\":{\"\":\"any\",\"afs3-fileserver\":\"AFS3-FILESERVER (7000)\",\"aol\":\"AOL (5190)\",\"auth\":\"AUTH (113)\",\"avt-profile-1\":\"AVT-PROFILE-1 (5004)\",\"cvsup\":\"CVSUP (5999)\",\"domain\":\"DOMAIN (53)\",\"ftp\":\"FTP (21)\",\"hbci\":\"HBCI (3000)\",\"http\":\"HTTP (80)\",\"https\":\"HTTPS (443)\",\"igmpv3lite\":\"IGMPV3LITE (465)\",\"imap\":\"IMAP (143)\",\"imaps\":\"IMAPS (993)\",\"ipsec-msft\":\"IPSEC-MSFT (10000)\",\"ipsec-nat-t\":\"IPSEC-NAT-T (4500)\",\"isakmp\":\"ISAKMP (500)\",\"l2f\":\"L2F (1701)\",\"ldap\":\"LDAP (389)\",\"microsoft-ds\":\"MICROSOFT-DS (445)\",\"ms-streaming\":\"MS-STREAMING (1755)\",\"ms-wbt-server\":\"MS-WBT-SERVER (3389)\",\"msnp\":\"MSNP (1863)\",\"nat-stun-port\":\"NAT-STUN-PORT (3478)\",\"netbios-dgm\":\"NETBIOS-DGM (138)\",\"netbios-ns\":\"NETBIOS-NS (137)\",\"netbios-ssn\":\"NETBIOS-SSN (139)\",\"nntp\":\"NNTP (119)\",\"ntp\":\"NTP (123)\",\"openvpn\":\"OPENVPN (1194)\",\"pop3\":\"POP3 (110)\",\"pop3s\":\"POP3S (995)\",\"pptp\":\"PPTP (1723)\",\"radius\":\"RADIUS (1812)\",\"radius-acct\":\"RADIUS-ACCT (1813)\",\"rfb\":\"RFB (5900)\",\"sip\":\"SIP (5060)\",\"smtp\":\"SMTP (25)\",\"snmp\":\"SNMP (161)\",\"snmptrap\":\"SNMPTRAP (162)\",\"ssh\":\"SSH (22)\",\"submission\":\"SUBMISSION (587)\",\"telnet\":\"TELNET (23)\",\"teredo\":\"TEREDO (3544)\",\"tftp\":\"TFTP (69)\",\"urd\":\"URD (465)\",\"wins\":\"WINS (1512)\"}}}"
+}

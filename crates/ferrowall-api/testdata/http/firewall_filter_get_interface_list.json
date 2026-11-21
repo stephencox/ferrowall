@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"floating\":{\"label\":\"Floating\",\"icon\":\"fa fa-layer-group fa-fw text-primary\",\"items\":[{\"value\":\"__floating\",\"label\":\"Floating\",\"type\":\"floating\"}]},\"groups\":{\"label\":\"Groups\",\"icon\":\"fa fa-sitemap fa-fw text-warning\",\"items\":[{\"value\":\"lab_group\",\"label\":\"lab_group\",\"type\":\"group\"}]},\"interfaces\":{\"label\":\"Interfaces\",\"icon\":\"fa fa-ethernet fa-fw text-info\",\"items\":[{\"value\":\"lan\",\"label\":\"LAN\",\"type\":\"interface\"}]},\"any\":{\"label\":\"Any\",\"icon\":\"fa fa-globe-europe fa-fw\",\"items\":[{\"value\":\"__any\",\"label\":\"All rules\",\"type\":\"any\"}]}}"
+}

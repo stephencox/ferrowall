@@ -83,6 +83,15 @@ fn split_clauses(phrase: &str) -> Vec<String> {
     clauses
 }
 
+/// The clauses from `searchPhrase`, one item each.
+fn posted_clauses(post: &Value) -> Vec<Vec<String>> {
+    let phrase = post.get("searchPhrase").map(php_string).unwrap_or_default();
+    split_clauses(&phrase)
+        .into_iter()
+        .map(|clause| vec![clause])
+        .collect()
+}
+
 /// A numeric string as PHP 8 reads one for comparison: optional whitespace around a number.
 fn numeric(text: &str) -> Option<f64> {
     let trimmed = text.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'));
@@ -190,10 +199,14 @@ fn slice<T: Clone>(list: &[T], offset: i64, length: i64) -> Vec<T> {
     list[start..end].to_vec()
 }
 
-/// Whether the record holds every clause, in any of `fields` (all of them when none).
-fn matches(record: &Map<String, Value>, clauses: &[String], fields: Option<&[&str]>) -> bool {
-    clauses.iter().all(|clause| {
-        let clause = clause.to_lowercase();
+/// Whether the record holds every clause (one of a clause's items), in any of `fields` (all
+/// of them when none).
+fn matches(record: &Map<String, Value>, clauses: &[Vec<String>], fields: Option<&[&str]>) -> bool {
+    clauses.iter().all(|alternatives| {
+        let alternatives: Vec<String> = alternatives
+            .iter()
+            .map(|clause| clause.to_lowercase())
+            .collect();
         record.iter().any(|(name, value)| {
             if fields.is_some_and(|fields| !fields.is_empty() && !fields.contains(&name.as_str())) {
                 return false;
@@ -206,7 +219,10 @@ fn matches(record: &Map<String, Value>, clauses: &[String], fields: Option<&[&st
                 }
                 other => php_string(other),
             };
-            text.to_lowercase().contains(&clause)
+            let text = text.to_lowercase();
+            alternatives
+                .iter()
+                .any(|clause| text.contains(clause.as_str()))
         })
     })
 }
@@ -235,15 +251,16 @@ pub fn search_recordset_base(
     search_recordset_clauses(post, records, fields, default_sort, filter, None)
 }
 
-/// `searchRecordsetBase()` with `$search_clauses` given (each must be in a record), or
-/// without, the clauses from `searchPhrase`.
+/// `searchRecordsetBase()` with `$search_clauses` given (each must be in a record; a clause
+/// of several items is found when any of them is), or without, the clauses from
+/// `searchPhrase`.
 pub fn search_recordset_clauses(
     post: &Value,
     records: &Value,
     fields: Option<&[&str]>,
     default_sort: Option<&str>,
     mut filter: Option<&mut Filter<'_>>,
-    given: Option<Vec<String>>,
+    given: Option<Vec<Vec<String>>>,
 ) -> Value {
     let mut records: Vec<(Key, Value)> = entries(records)
         .into_iter()
@@ -257,10 +274,7 @@ pub fn search_recordset_clauses(
     let current = posted_int(post, "current", 1);
     let offset = (current - 1).saturating_mul(per_page);
     let entry_keys: Vec<Key> = records.iter().map(|(key, _)| key.clone()).collect();
-    let clauses = given.unwrap_or_else(|| {
-        let phrase = post.get("searchPhrase").map(php_string).unwrap_or_default();
-        split_clauses(&phrase)
-    });
+    let clauses = given.unwrap_or_else(|| posted_clauses(post));
 
     let (mut sort_key, mut descending) = (default_sort.map(String::from), false);
     if let Some(Value::Object(sort)) = post.get("sort") {

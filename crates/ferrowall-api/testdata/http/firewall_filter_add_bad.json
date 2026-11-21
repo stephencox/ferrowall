@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"rule.source_port\":\"Source ports are only valid for tcp or udp type rules.\",\"rule.destination_net\":\"Destination address type should match selected TCP\\/IP protocol version.\",\"rule.source_net\":\"Any can not be combined with other aliases\"}}"
+}

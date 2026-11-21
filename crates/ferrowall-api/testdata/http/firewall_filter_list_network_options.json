@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"single\":{\"label\":\"Single host or Network\"},\"aliases\":{\"label\":\"Aliases\",\"items\":{\"bogons\":\"bogons\",\"bogonsv6\":\"bogonsv6\",\"lab_admins\":\"lab_admins\",\"lab_geo\":\"lab_geo\",\"lab_group6\":\"lab_group6\",\"lab_hosts\":\"lab_hosts\",\"lab_macs\":\"lab_macs\",\"lab_nested\":\"lab_nested\",\"lab_netgroup\":\"lab_netgroup\",\"lab_nets\":\"lab_nets\",\"lab_table\":\"lab_table\",\"lab_url\":\"lab_url\",\"sshlockout\":\"sshlockout\",\"virusprot\":\"virusprot\"}},\"networks\":{\"label\":\"Networks\",\"items\":{\"any\":\"any\",\"(self)\":\"This Firewall\",\"lab_group\":\"lab_group network\",\"lanip\":\"LAN address\",\"lan\":\"LAN network\",\"lo0\":\"Loopback network\"}}}"
+}

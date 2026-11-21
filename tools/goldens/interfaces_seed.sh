@@ -12,6 +12,7 @@
 #   sh tools/goldens/interfaces_seed.sh lab      # the lab's own sections, before http.sh
 #   sh tools/goldens/interfaces_seed.sh wireless # the wtap radios and the lab's clone device
 #   sh tools/goldens/interfaces_seed.sh wireless-lab
+#   sh tools/goldens/interfaces_seed.sh interfaces-lab  # interfaces_lab.xml's sections, for parity
 # `wireless` loads wtap(4) and makes the radios wtap0 and wtap1 with the WTAPIOCTLCRT ioctl
 # (_IOW('W', 1, int)) from the guest's python3, as 26.7 ships no wtap tool, then the ad-hoc
 # clone wtap0_wlan1 as _interfaces_wlan_clone() makes it: system state only, for the
@@ -63,6 +64,27 @@ done
 ifconfig wtap0_wlan1 >/dev/null 2>&1 || ifconfig wlan create wlandev wtap0 wlanmode adhoc bssid name wtap0_wlan1 >/dev/null
 echo "radio: $(sysctl -n net.wlan.devices); clone: $(ifconfig -l | tr ' ' '\n' | grep _wlan)"
 GUEST
+  exit 0
+fi
+if [ "${1:-}" = interfaces-lab ]; then
+  WORK=$(mktemp -d)
+  trap 'rm -rf "$WORK"' EXIT
+  sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
+  python3 -I - "$ROOT/crates/ferrowall-api/testdata/legacy/interfaces_lab.xml" "$WORK/config.xml" <<'PY'
+import re, sys
+lab, path = open(sys.argv[1]).read(), sys.argv[2]
+config = open(path).read()
+for tag in ("interfaces", "ppps", "wireless"):
+    pattern = re.compile(rf"\n  <{tag}\b[^>]*?(?:/>|>.*?\n  </{tag}>)", re.S)
+    section = pattern.search(lab).group(0)
+    if pattern.search(config):
+        config = pattern.sub(lambda _: section, config, count=1)
+    else:
+        config = config.replace("\n</opnsense>", f"{section}\n</opnsense>", 1)
+open(path, "w").write(config)
+PY
+  sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml
+  echo "interfaces_lab.xml's sections installed"
   exit 0
 fi
 if [ "${1:-}" = wireless-lab ]; then

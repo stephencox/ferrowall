@@ -194,6 +194,7 @@
   "/interfaces_ppps_edit.php?id=",
   "/interfaces_wireless_edit.php",
   "/interfaces_wireless_edit.php?id=",
+  "/interfaces_wireless_edit.php?id=0",
   "/status_wireless.php",
   "/status_wireless.php?if=",
   "/system_advanced_firewall.php#bypassstaticroutes",

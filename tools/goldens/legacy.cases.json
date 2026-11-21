@@ -1602,5 +1602,187 @@
    }
   ],
   "body": {}
+ },
+ {
+  "name": "wireless_add_adhoc",
+  "page": "interfaces_wireless_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "if": "wtap0",
+   "mode": "adhoc",
+   "descr": "Second"
+  }
+ },
+ {
+  "name": "wireless_add_bss",
+  "page": "interfaces_wireless_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "if": "wtap1",
+   "descr": "Station"
+  }
+ },
+ {
+  "name": "wireless_empty_mode",
+  "page": "interfaces_wireless_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "if": "wtap0",
+   "mode": ""
+  }
+ },
+ {
+  "name": "wireless_empty_parent",
+  "page": "interfaces_wireless_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "if": "",
+   "mode": "adhoc"
+  }
+ },
+ {
+  "name": "wireless_assigned_parent",
+  "page": "interfaces_wireless_edit.php?id=0",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "id": "0",
+   "if": "wtap1",
+   "mode": "adhoc"
+  }
+ },
+ {
+  "name": "wireless_assigned_mode",
+  "page": "interfaces_wireless_edit.php?id=0",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "id": "0",
+   "mode": "bss"
+  }
+ },
+ {
+  "name": "wireless_assigned_descr",
+  "page": "interfaces_wireless_edit.php?id=0",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "id": "0",
+   "descr": "Renamed"
+  }
+ },
+ {
+  "name": "wireless_spare_parent",
+  "page": "interfaces_wireless_edit.php?id=1",
+  "lab": "interfaces",
+  "replace": [
+   [
+    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
+    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <clone>\n      <if>wtap0</if>\n      <mode>adhoc</mode>\n      <descr>Spare</descr>\n      <cloneif>wtap0_wlan2</cloneif>\n    </clone>"
+   ]
+  ],
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "id": "1",
+   "if": "wtap1",
+   "mode": "adhoc"
+  }
+ },
+ {
+  "name": "wireless_unknown_id",
+  "page": "interfaces_wireless_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "id": "99",
+   "if": "wtap1",
+   "mode": "adhoc",
+   "descr": "Unknown id"
+  }
+ },
+ {
+  "name": "wireless_parent_shell",
+  "page": "interfaces_wireless_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "if": "wtap0;id",
+   "mode": "adhoc"
+  }
+ },
+ {
+  "name": "wireless_resorted",
+  "page": "interfaces_wireless_edit.php?id=0",
+  "lab": "interfaces",
+  "replace": [
+   [
+    "<wireless>\n    <clone>",
+    "<wireless>\n    <clone>\n      <if>wtap1</if>\n      <mode>adhoc</mode>\n      <descr>First</descr>\n      <cloneif>wtap1_wlan5</cloneif>\n    </clone>\n    <clone>"
+   ]
+  ],
+  "configd": [
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "id": "0",
+   "descr": "Now second"
+  }
+ },
+ {
+  "name": "wireless_delete_spare",
+  "page": "interfaces_wireless.php",
+  "lab": "interfaces",
+  "replace": [
+   [
+    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
+    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <clone>\n      <if>wtap0</if>\n      <mode>adhoc</mode>\n      <descr>Spare</descr>\n      <cloneif>wtap0_wlan2</cloneif>\n    </clone>"
+   ]
+  ],
+  "set": {
+   "action": "del",
+   "id": "1"
+  }
+ },
+ {
+  "name": "wireless_delete_assigned",
+  "page": "interfaces_wireless.php",
+  "lab": "interfaces",
+  "set": {
+   "action": "del",
+   "id": "0"
+  }
+ },
+ {
+  "name": "wireless_delete_unknown",
+  "page": "interfaces_wireless.php",
+  "lab": "interfaces",
+  "set": {
+   "action": "del",
+   "id": "9"
+  }
  }
 ]

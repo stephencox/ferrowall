@@ -1,0 +1,30 @@
+{
+ "page": "interfaces_wireless.php",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "action",
+   "del"
+  ],
+  [
+   "id",
+   "0"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "This wireless clone cannot be deleted because it is assigned to interface 'opt3'."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {}
+}

@@ -171,6 +171,21 @@ pub fn list(post: &Value, name: &str) -> Vec<String> {
     }
 }
 
+/// guiconfig.inc's `$wlan_modes`: a wireless mode's label, untranslated as the pages show
+/// it (an unknown mode shows nothing).
+pub const WLAN_MODES: &[(&str, &str)] = &[
+    ("bss", "Infrastructure (BSS)"),
+    ("adhoc", "Ad-hoc (IBSS)"),
+    ("hostap", "Access Point"),
+];
+
+pub fn wlan_mode(mode: &str) -> &'static str {
+    WLAN_MODES
+        .iter()
+        .find(|(known, _)| *known == mode)
+        .map_or("", |(_, label)| label)
+}
+
 /// `is_subsystem_dirty($subsystem)`: a change saved but not yet applied
 /// (`/tmp/<subsystem>.dirty`).
 pub fn is_subsystem_dirty(tmp: &std::path::Path, subsystem: &str) -> bool {

@@ -6,6 +6,8 @@ pub mod crash_reporter;
 pub mod csrf;
 pub mod diag_authentication;
 pub mod diag_backup;
+pub mod interfaces_wireless;
+pub mod interfaces_wireless_edit;
 pub mod legacy;
 pub mod legacy_util;
 pub mod system_advanced_admin;

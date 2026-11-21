@@ -1,0 +1,123 @@
+{
+ "page": "interfaces_wireless_edit.php",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "cloneif",
+   ""
+  ],
+  [
+   "id",
+   "99"
+  ],
+  [
+   "if",
+   "wtap1"
+  ],
+  [
+   "mode",
+   "adhoc"
+  ],
+  [
+   "descr",
+   "Unknown id"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/interfaces_wireless.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "wireless": {
+   "clone": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "wtap0",
+        "children": []
+       }
+      ],
+      [
+       "mode",
+       {
+        "attrs": {},
+        "text": "adhoc",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Lab radio",
+        "children": []
+       }
+      ],
+      [
+       "cloneif",
+       {
+        "attrs": {},
+        "text": "wtap0_wlan1",
+        "children": []
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "wtap1",
+        "children": []
+       }
+      ],
+      [
+       "mode",
+       {
+        "attrs": {},
+        "text": "adhoc",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Unknown id",
+        "children": []
+       }
+      ],
+      [
+       "cloneif",
+       {
+        "attrs": {},
+        "text": "wtap1_wlan1",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "system sysctl values net.wlan.devices": "{\"net.wlan.devices\":\"wtap1 wtap0\"}\n"
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "page": "interfaces_wireless_edit.php?id=0",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "descr",
+   "Lab radio"
+  ],
+  [
+   "cloneif",
+   "wtap0_wlan1"
+  ],
+  [
+   "id",
+   "0"
+  ],
+  [
+   "if",
+   "wtap1"
+  ],
+  [
+   "mode",
+   "adhoc"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "This wireless clone cannot be modified because it is still assigned as an interface."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {
+  "system sysctl values net.wlan.devices": "{\"net.wlan.devices\":\"wtap1 wtap0\"}\n"
+ }
+}

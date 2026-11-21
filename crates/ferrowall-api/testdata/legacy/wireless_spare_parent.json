@@ -1,0 +1,128 @@
+{
+ "page": "interfaces_wireless_edit.php?id=1",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [
+  [
+   "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
+   "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <clone>\n      <if>wtap0</if>\n      <mode>adhoc</mode>\n      <descr>Spare</descr>\n      <cloneif>wtap0_wlan2</cloneif>\n    </clone>"
+  ]
+ ],
+ "upload": null,
+ "posted": [
+  [
+   "descr",
+   "Spare"
+  ],
+  [
+   "cloneif",
+   "wtap0_wlan2"
+  ],
+  [
+   "id",
+   "1"
+  ],
+  [
+   "if",
+   "wtap1"
+  ],
+  [
+   "mode",
+   "adhoc"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/interfaces_wireless.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "wireless": {
+   "clone": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "wtap0",
+        "children": []
+       }
+      ],
+      [
+       "mode",
+       {
+        "attrs": {},
+        "text": "adhoc",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Lab radio",
+        "children": []
+       }
+      ],
+      [
+       "cloneif",
+       {
+        "attrs": {},
+        "text": "wtap0_wlan1",
+        "children": []
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "wtap1",
+        "children": []
+       }
+      ],
+      [
+       "mode",
+       {
+        "attrs": {},
+        "text": "adhoc",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Spare",
+        "children": []
+       }
+      ],
+      [
+       "cloneif",
+       {
+        "attrs": {},
+        "text": "wtap1_wlan1",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "system sysctl values net.wlan.devices": "{\"net.wlan.devices\":\"wtap1 wtap0\"}\n"
+ }
+}

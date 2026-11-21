@@ -131,6 +131,14 @@ const defaults = page(() =>
 const backups = page(() =>
   import("./www/diag_backup").then((view) => view.DiagBackup),
 );
+const wireless = page(() =>
+  import("./www/interfaces_wireless").then((view) => view.InterfacesWireless),
+);
+const wirelessEdit = page(() =>
+  import("./www/interfaces_wireless").then(
+    (view) => view.InterfacesWirelessEdit,
+  ),
+);
 const initialSetup = page(() =>
   import("./views/core/initial_setup").then((view) => view.CoreInitialSetup),
 );
@@ -267,6 +275,8 @@ export const pages: Pages = new Map([
   ["/system_authservers.php", authservers],
   ["/diag_authentication.php", tester],
   ["/diag_backup.php", backups],
+  ["/interfaces_wireless.php", wireless],
+  ["/interfaces_wireless_edit.php", wirelessEdit],
   ["/crash_reporter.php", reporter],
   ...SYSTEM_LOGS.map(
     (scope) => [`/ui/diagnostics/log/core/${scope}`, log] as const,

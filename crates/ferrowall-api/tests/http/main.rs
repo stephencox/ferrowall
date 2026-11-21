@@ -29,6 +29,7 @@ mod interfaces_overview;
 mod interfaces_settings;
 mod interfaces_vip;
 mod interfaces_vlan;
+mod interfaces_wireless;
 mod lab;
 mod language;
 #[path = "../support/ldap_wire.rs"]

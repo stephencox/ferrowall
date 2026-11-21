@@ -118,6 +118,42 @@ async fn a_ppp_password_never_reaches_configd() {
 }
 
 #[tokio::test]
+async fn the_edit_page_gives_only_the_edited_links_password() {
+    let lab = lab(&testdata("ppps_add_pppoe.json"));
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let cookie = ("cookie", format!("ferrowall_session={session}"));
+    for (query, shown) in [
+        ("?id=0", true),
+        ("", false),
+        ("?id=1", false),
+        ("?id=x", false),
+    ] {
+        let answer = send(
+            &lab.router,
+            "GET",
+            &format!("{EDIT}{query}"),
+            std::slice::from_ref(&cookie),
+            "",
+        )
+        .await;
+        assert_eq!(answer.status, 200, "{query}");
+        let page: Value = serde_json::from_str(&answer.body).unwrap();
+        // The stock page renders the one link it edits, or a new one.
+        assert_eq!(
+            page["pconfig"]["password"] == "lab-ppp-secret",
+            shown,
+            "{query}"
+        );
+        assert_eq!(answer.body.contains("lab-ppp-secret"), shown, "{query}");
+        assert_eq!(
+            page["id"],
+            if shown { Value::from(0) } else { Value::Null },
+            "{query}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn an_unknown_ppp_id_edits_a_new_link() {
     let case = testdata("ppps_unknown_id.json");
     let (lab, before, answer) = replay(&case).await;

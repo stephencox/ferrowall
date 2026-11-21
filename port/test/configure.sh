@@ -62,12 +62,22 @@ echo "backup helper: ok"
 test "$(configctl ferrowall interfaces nosuchstep | head -1)" = "Execute error"
 test "$(configctl ferrowall interfaces list wtap0_wlan1 nosuchlist | head -1)" = "Execute error"
 test "$(configctl ferrowall interfaces destroy vtnet0 | head -1)" = "Execute error"
+# clone remakes a device in another mode by destroying it first: only a wireless clone of
+# the named radio, never another device (a loopback made for the check, then removed).
+ifconfig lo9 create
+test "$(configctl ferrowall interfaces clone lo9 wtap0 adhoc | head -1)" = "Execute error"
+ifconfig lo9 >/dev/null || { echo "lo9 destroyed"; exit 1; }
+ifconfig lo9 destroy
 ifconfig vtnet0 | head -1 | grep -q '<UP,' || { echo "vtnet0 is down"; exit 1; }
 configctl ferrowall interfaces list wtap0_wlan1 caps | grep -q '^drivercaps=' || { echo "no caps"; exit 1; }
 configctl ferrowall interfaces list wtap0_wlan1 chan | grep -q '^Channel' || { echo "no channels"; exit 1; }
 # A clone wtap supports (ad-hoc) is made and named; one it doesn't (bss) answers nothing.
 test "$(configctl ferrowall interfaces clone wtap0_wlan7 wtap0 adhoc)" = "wtap0_wlan7"
 ifconfig wtap0_wlan7 destroy
+# interfaces.php names the interface's own device as the parent ($wlcfg['if']), its radio
+# the base of that, and its mode test's clone ends in "_".
+test "$(configctl ferrowall interfaces clone wtap0_wlan1_ wtap0_wlan1 adhoc)" = "wtap0_wlan1_"
+ifconfig wtap0_wlan1_ destroy
 test -z "$(configctl ferrowall interfaces clone wtap0_wlan8 wtap0 bss)"
 if ifconfig wtap0_wlan8 >/dev/null 2>&1; then echo "a bss clone was made"; exit 1; fi
 echo "interfaces helper: ok"

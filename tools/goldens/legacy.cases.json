@@ -3574,6 +3574,38 @@
   }
  },
  {
+  "name": "ifpage_wifi_disable",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <enable>1</enable>\n      <descr>LABWIFI</descr>\n      <wireless>\n        <mode>bss</mode>\n        <ssid>lab</ssid>\n        <standard>11g</standard>\n        <channel>6</channel>\n      </wireless>"
+   ],
+   [
+    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
+    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <interfaces>\n      <wtap0>\n        <standard>11b</standard>\n        <channel>1</channel>\n      </wtap0>\n    </interfaces>"
+   ]
+  ],
+  "unset": [
+   "enable"
+  ],
+  "set": {
+   "descr": "LABWIFI"
+  }
+ },
+ {
   "name": "status_wireless_opt3",
   "fetch": "status_wireless.php?if=opt3",
   "lab": "interfaces",

@@ -14,6 +14,7 @@ import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { navigate, useLocation } from "../navigation";
+import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
 import { Dhcp, Ppp } from "./interfaces/ipv4";
 import { Dhcp6, PD_LENGTHS, SixRd, Track } from "./interfaces/ipv6";
@@ -55,6 +56,7 @@ interface Answer {
   location?: string;
   redirect?: string;
   input_errors?: string[];
+  failed_steps?: string[];
 }
 
 /** The selects' values as a browser has them: an option the select lacks is its first. */
@@ -284,6 +286,7 @@ export function Interfaces() {
   const [form, setForm] = useState<Form>();
   const [errors, setErrors] = useState<string[]>();
   const [failure, setFailure] = useState<string>();
+  const [failedSteps, setFailedSteps] = useState<string[]>();
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(0);
 
@@ -313,12 +316,14 @@ export function Interfaces() {
   const send = async (body: Record<string, string>) => {
     setBusy(true);
     setFailure(undefined);
+    setFailedSteps(undefined);
     try {
       const answer = await call<Answer>("POST", `${PAGE}${query}`, body);
       if (answer.redirect) navigate(answer.redirect);
       else if (answer.result === "failed") setErrors(answer.input_errors);
       else {
         setErrors(undefined);
+        setFailedSteps(answer.failed_steps);
         if (answer.location && answer.location !== path)
           navigate(answer.location);
         setLoaded((count) => count + 1);
@@ -359,6 +364,7 @@ export function Interfaces() {
         </Alert>
       )}
       {errors && <InputErrors errors={errors} />}
+      <FailedSteps steps={failedSteps} />
       {failure && <Alert severity="error">{failure}</Alert>}
       {busy && <LinearProgress />}
       <Section title={t("Basic configuration")}>

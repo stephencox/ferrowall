@@ -230,12 +230,15 @@ fn port_list(visit: &Visit) -> Vec<Value> {
         .collect()
 }
 
+/// The link `?id=` names, or a new one, as the page fills `$pconfig`: only that link's
+/// settings (and its password) go to the browser.
 fn get(visit: &Visit) -> Result<Value, Error> {
     let links = ppps(visit.doc);
     let next = ptpid_next(&links);
+    let id = posted_id(&visit.query, links.len());
     Ok(json!({
-        "ppps": links.iter().map(|ppp| pconfig(Some(ppp), next)).collect::<Vec<_>>(),
-        "new": pconfig(None, next),
+        "id": id,
+        "pconfig": pconfig(id.and_then(|id| links.get(id)), next),
         "serial": serial_devices(visit),
         "ports": port_list(visit),
         "types": PTP_TYPES.iter().map(|(kind, label)| json!([kind, label])).collect::<Vec<_>>(),

@@ -173,3 +173,9 @@ helper step.
 System: Firmware: Status reads the product's id and version from the core's version file
 (`/usr/local/opnsense/version/core`), as `opnsense-version -nv` does; the Reporter reads the
 product's name, version, hash and architecture from the same file, as `product` does.
+
+Interfaces: an interface's DHCP and DHCPv6 "Configuration Override" checks that the posted
+file exists, as `file_exists()` does on the stock page. This is the one path ferrowall takes
+from a request: it is only tested for existence, never opened, and both pages put it behind
+`page-interfaces`, while saving an override at all needs `page-all` (the page reports both
+errors, and so does ferrowall).

@@ -39,6 +39,7 @@ import { call, form } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { navigate } from "../navigation";
+import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
 import { Confirm, PageLink } from "./links";
 
@@ -58,6 +59,7 @@ interface Row {
 interface Answer {
   result: string;
   input_errors?: string[];
+  failed_steps?: string[];
 }
 
 export function InterfacesPpps() {
@@ -150,8 +152,8 @@ export function InterfacesPpps() {
 type Values = Record<string, unknown>;
 
 interface EditData {
-  ppps: Values[];
-  new: Values;
+  id: number | null;
+  pconfig: Values;
   serial: { port: string; descr: string }[];
   ports: { port: string; mac: string | null }[];
   types: [string, string][];
@@ -197,14 +199,6 @@ const text = (value: unknown) =>
 const items = (value: unknown) => (Array.isArray(value) ? value.map(text) : []);
 const checked = (value: unknown) =>
   value === true || (text(value) !== "" && text(value) !== "0");
-
-/** `isset($_GET['id']) && !empty($a_ppps[$_GET['id']])`: the link the page edits. */
-function editedId(search: string, count: number): number | undefined {
-  const id = new URLSearchParams(search).get("id") ?? "";
-  return /^(0|[1-9][0-9]*)$/.test(id) && Number(id) < count
-    ? Number(id)
-    : undefined;
-}
 
 /** The page's script: the endpoint's lines, sorted as `Array.sort()` sorts them. */
 async function lines(fields?: Record<string, string>): Promise<string[]> {
@@ -280,20 +274,20 @@ export function InterfacesPppsEdit() {
   });
   const [errors, setErrors] = useState<string[]>();
   const [failure, setFailure] = useState<string>();
+  const [failedSteps, setFailedSteps] = useState<string[]>();
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    call<EditData>("GET", EDIT).then(
+    // The page edits the link `?id=` names, or a new one; its GET says which.
+    call<EditData>("GET", `${EDIT}${window.location.search}`).then(
       (found) => {
-        const edited = editedId(window.location.search, found.ppps.length);
-        const shown = edited === undefined ? found.new : found.ppps[edited];
+        const shown = found.pconfig;
         setData(found);
-        setId(edited);
-        if (shown)
-          setValues({
-            ...shown,
-            type: text(shown.type) || (found.types[0]?.[0] ?? ""),
-          });
+        setId(found.id ?? undefined);
+        setValues({
+          ...shown,
+          type: text(shown.type) || (found.types[0]?.[0] ?? ""),
+        });
       },
       (error: unknown) => setFailure(describe(error)),
     );
@@ -407,6 +401,8 @@ export function InterfacesPppsEdit() {
     try {
       const answer = await call<Answer>("POST", EDIT, body);
       if (answer.result === "failed") setErrors(answer.input_errors);
+      // Saved, but the link wasn't reconfigured: stay, and say which step failed.
+      else if (answer.failed_steps?.length) setFailedSteps(answer.failed_steps);
       else navigate(LIST_PAGE);
     } catch (error: unknown) {
       setFailure(describe(error));
@@ -445,6 +441,7 @@ export function InterfacesPppsEdit() {
   return (
     <Stack spacing={2}>
       {errors && <InputErrors errors={errors} />}
+      <FailedSteps steps={failedSteps} />
       {failure && <Alert severity="error">{failure}</Alert>}
       {busy && <LinearProgress />}
       <Paper variant="outlined">

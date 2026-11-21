@@ -373,7 +373,7 @@ async fn wireless_saves_write_what_php_writes() {
         assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
         checked += 1;
     }
-    assert_eq!(checked, 4);
+    assert_eq!(checked, 5);
 }
 
 #[tokio::test]

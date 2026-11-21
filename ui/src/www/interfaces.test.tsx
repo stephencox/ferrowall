@@ -361,3 +361,25 @@ test("a select with nothing to offer shows the stock picker's placeholder", asyn
   expect(await screen.findByText("IPv6 Identity Association")).toBeVisible();
   expect(screen.getByText("Nothing selected")).toBeVisible();
 });
+
+test("an apply whose backend step fails says so and keeps the banner", async () => {
+  stubFetch(({ url, method }) => {
+    if (method === "GET" && url.startsWith(PAGE))
+      return new Response(JSON.stringify(page(true)));
+    if (method === "POST")
+      return new Response(
+        JSON.stringify({
+          result: "saved",
+          location: "/interfaces.php?if=opt1",
+          failed_steps: ["ferrowall interfaces apply"],
+        }),
+      );
+    return new Response("", { status: 404 });
+  });
+  render(<Interfaces />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Apply changes" }),
+  );
+  expect(await screen.findByText(/ferrowall interfaces apply/)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Apply changes" })).toBeVisible();
+});

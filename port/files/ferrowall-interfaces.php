@@ -91,7 +91,17 @@ switch ($step) {
         break;
     case 'clone':
         /* interfaces_wireless_edit.php and interfaces.php's mode test: the device, or nothing */
-        $wlcfg = ['if' => $argv[3] ?? ''];
+        $parent = $argv[3] ?? '';
+        /*
+         * _interfaces_wlan_clone() destroys a device that is in another mode to remake it, so
+         * only the radio's own clones (`<radio>_wlan<n>`) or the mode test's (`..._`) are taken.
+         * The parent is the radio, or (interfaces.php's $wlcfg['if']) one of its clones.
+         */
+        $radio = interface_get_wireless_base($parent);
+        if ($radio === '' || !preg_match('/^' . preg_quote($radio, '/') . '_wlan[0-9]+_?$/', $device)) {
+            refuse("not a wireless clone of {$radio}: {$device}");
+        }
+        $wlcfg = ['if' => $parent];
         if (($argv[4] ?? '') !== '') {
             /* without one, _interfaces_wlan_clone() takes bss, as for an interface's config */
             $wlcfg['mode'] = $argv[4];

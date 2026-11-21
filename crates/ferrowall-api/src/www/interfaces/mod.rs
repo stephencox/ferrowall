@@ -21,7 +21,8 @@ pub use ipv6::{store_type6, validate_type6};
 
 use ferrowall_model::interfaces_inc::{
     config_section, get_interface_list, get_real_interfaces, interface_parent_devices,
-    interface_ppps_capable, is_ipaddr_configured, legacy_config_get_interfaces, set_config_section,
+    interface_ppps_capable, interface_sync_wireless_clones, is_ipaddr_configured,
+    legacy_config_get_interfaces, set_config_section,
 };
 use ferrowall_model::{is_numeric, serialize, sprintf, unserialize, Error};
 use serde_json::{json, Map, Value};
@@ -486,6 +487,18 @@ fn disable(visit: &mut Visit, name: &str, form: &Form) -> Saved {
         iface.shift_remove("lock");
     } else {
         iface.insert("lock".into(), json!(true));
+    }
+    if let Some(wireless) = iface.get_mut("wireless") {
+        // config_read_array('interfaces', $if, 'wireless'), then the clone's settings synced in.
+        if !wireless.is_object() {
+            *wireless = json!({});
+        }
+        let mut synced = Value::Object(iface);
+        interface_sync_wireless_clones(visit.doc, &mut synced, false);
+        iface = match synced {
+            Value::Object(entries) => entries,
+            _ => Map::new(),
+        };
     }
     iface.insert("descr".into(), json!(clean_descr(form)));
     all.insert(name.into(), Value::Object(iface.clone()));

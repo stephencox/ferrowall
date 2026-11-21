@@ -99,8 +99,19 @@ function serve(answer: unknown = { result: "saved", savemsg: null }) {
           ppps: [{ id: 0, if: "pppoe0", ports: "vtnet2", descr: "Lab PPPoE" }],
         }),
       );
-    if (url === EDIT && method === "GET")
-      return new Response(JSON.stringify(edit));
+    if (url.startsWith(EDIT) && method === "GET") {
+      // The page's own pick: the link `?id=` names, or a new one.
+      const id = new URLSearchParams(url.slice(EDIT.length)).get("id");
+      const { ppps, new: fresh, ...rest } = edit;
+      const link = id === null ? undefined : ppps[Number(id)];
+      return new Response(
+        JSON.stringify({
+          ...rest,
+          id: link ? Number(id) : null,
+          pconfig: link ?? fresh,
+        }),
+      );
+    }
     if (url === PROVIDERS)
       return new Response(provider(method === "POST" ? body : undefined));
     if (method === "POST") return new Response(JSON.stringify(answer));
@@ -222,4 +233,18 @@ test("editing a link keeps its id and a modem fills from its provider", async ()
   expect(screen.getByLabelText("Access Point Name (APN)")).toHaveValue(
     "internet",
   );
+});
+
+test("a saved link whose reconfigure fails stays on the page and says so", async () => {
+  serve({
+    result: "saved",
+    failed_steps: ["ferrowall interfaces ppps 'opt2'"],
+  });
+  window.history.replaceState({}, "", "/interfaces_ppps_edit.php?id=0");
+  render(<InterfacesPppsEdit />);
+  await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+  expect(
+    await screen.findByText(/ferrowall interfaces ppps 'opt2'/),
+  ).toBeVisible();
+  expect(window.location.pathname).toBe("/interfaces_ppps_edit.php");
 });

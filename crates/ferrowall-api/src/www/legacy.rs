@@ -428,18 +428,29 @@ fn run(state: &AppState, step: &Step) -> bool {
 }
 
 /// `file_safe($file, $text, $mode)` (util.inc), the temporary file made with its mode, so
-/// a file that holds secrets is never readable to others on the way.
+/// a file that holds secrets is never readable to others on the way. As `tempnam()` does,
+/// the temporary name is random and made exclusively: a file or symlink someone left at a
+/// name is never written through, and two saves at once never share one.
 fn file_safe(path: &Path, contents: &str, mode: u32) -> std::io::Result<()> {
     use std::io::Write as _;
     use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
     let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let temp = path.with_file_name(format!(".{name}-{}", std::process::id()));
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(mode)
-        .open(&temp)?;
+    let (temp, mut file) = loop {
+        let mut unique = [0u8; 8];
+        getrandom::fill(&mut unique).map_err(|err| std::io::Error::other(err.to_string()))?;
+        let suffix: String = unique.iter().map(|byte| format!("{byte:02x}")).collect();
+        let temp = path.with_file_name(format!(".{name}-{suffix}"));
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(mode)
+            .open(&temp)
+        {
+            Ok(file) => break (temp, file),
+            Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(err) => return Err(err),
+        }
+    };
     file.write_all(contents.as_bytes())?;
     // `mode()` is masked by the umask; the file's mode is set as given, as chmod() does.
     file.set_permissions(std::fs::Permissions::from_mode(mode))?;
@@ -637,5 +648,24 @@ mod tests {
             Step::interfaces("apply", &[]).name,
             "ferrowall interfaces apply"
         );
+    }
+
+    #[test]
+    fn a_state_file_is_never_written_through_a_planted_temporary_file() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(".interfaces.apply");
+        let victim = dir.path().join("victim");
+        std::fs::write(&victim, "kept").unwrap();
+        // Where a predictable temporary name would be, a symlink a local user left.
+        let planted = dir
+            .path()
+            .join(format!("..interfaces.apply-{}", std::process::id()));
+        std::os::unix::fs::symlink(&victim, &planted).unwrap();
+        file_safe(&path, "secret", 0o600).unwrap();
+        assert_eq!(std::fs::read_to_string(&victim).unwrap(), "kept");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "secret");
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
     }
 }

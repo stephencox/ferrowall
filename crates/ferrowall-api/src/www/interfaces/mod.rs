@@ -12,6 +12,9 @@
 //! passwords (26.7 leaves it 0644, upstream-php-bugs #11).
 
 mod apply;
+mod ipv4;
+
+pub use ipv4::{store_type4, validate_type4};
 
 use ferrowall_model::interfaces_inc::{
     config_section, get_interface_list, get_real_interfaces, interface_parent_devices,
@@ -593,23 +596,6 @@ fn loose_eq(posted: Option<&Value>, setting: &Value) -> bool {
     }
 }
 
-/// `validate_type4`: the checks of the IPv4 configuration type.
-pub fn validate_type4(visit: &Visit, _name: &str, form: &Form, errors: &mut Vec<String>) {
-    let posted = Value::Object(form.clone());
-    if text(&posted, "type") == "staticv4" {
-        do_input_validation(
-            &posted,
-            &[
-                ("ipaddr", "IPv4 address"),
-                ("subnet", "Subnet bit count"),
-                ("gateway", "Gateway"),
-            ],
-            visit.catalog,
-            errors,
-        );
-    }
-}
-
 /// `validate_type6`: the checks of the IPv6 configuration type.
 pub fn validate_type6(visit: &Visit, _name: &str, form: &Form, errors: &mut Vec<String>) {
     let posted = Value::Object(form.clone());
@@ -837,21 +823,12 @@ fn validate_generic(visit: &Visit, name: &str, form: &Form, errors: &mut Vec<Str
     }
 }
 
-/// `store_type4`: the IPv4 configuration type's settings in `$new_config`.
-pub fn store_type4(form: &Form, new_config: &mut Map<String, Value>) {
-    let posted = Value::Object(form.clone());
-    if text(&posted, "type") == "staticv4" {
-        new_config.insert("ipaddr".into(), posted["ipaddr"].clone());
-        new_config.insert("subnet".into(), posted["subnet"].clone());
-        if text(&posted, "gateway") != "none" {
-            new_config.insert("gateway".into(), posted["gateway"].clone());
-        }
-    }
-}
-
 /// `store_type6`: the IPv6 configuration type's settings in `$new_config`.
 pub fn store_type6(form: &Form, new_config: &mut Map<String, Value>) {
     let posted = Value::Object(form.clone());
+    if text(&posted, "type6") == "pppoev6" {
+        new_config.insert("ipaddrv6".into(), json!("pppoev6"));
+    }
     if text(&posted, "type6") == "staticv6" {
         new_config.insert("ipaddrv6".into(), posted["ipaddrv6"].clone());
         new_config.insert("subnetv6".into(), posted["subnetv6"].clone());

@@ -141,3 +141,88 @@ test("an interface that isn't assigned goes to the assignments", async () => {
     expect(window.location.pathname).toBe("/ui/interfaces/assignment"),
   );
 });
+
+function serveWith(
+  changes: Record<string, unknown>,
+  extra: Record<string, unknown> = {},
+) {
+  return stubFetch(({ url, method }) => {
+    if (method === "GET" && url.startsWith(PAGE))
+      return new Response(
+        JSON.stringify({
+          ...page(false),
+          ...extra,
+          pconfig: { ...pconfig, ...changes },
+        }),
+      );
+    if (method === "POST")
+      return new Response(
+        JSON.stringify({
+          result: "saved",
+          location: "/interfaces.php?if=opt1",
+          failed_steps: [],
+        }),
+      );
+    return new Response("", { status: 404 });
+  });
+}
+
+test("the dhcp section switches between basic advanced and file", async () => {
+  const sent = serveWith({
+    enable: true,
+    type: "dhcp",
+    adv_dhcp_pt_timeout: "",
+    adv_dhcp_pt_reboot: "",
+  });
+  render(<Interfaces />);
+  expect(await screen.findByText("DHCP client configuration")).toBeVisible();
+  expect(screen.getByLabelText("Hostname")).toBeVisible();
+  expect(screen.getByLabelText("Alias IPv4 address")).toBeVisible();
+  expect(screen.queryByLabelText("Timeout")).toBeNull();
+  await userEvent.click(screen.getByRole("radio", { name: "Advanced" }));
+  // Basic's alias goes; the hostname is in both modes.
+  expect(screen.queryByLabelText("Alias IPv4 address")).toBeNull();
+  expect(screen.getByLabelText("Hostname")).toBeVisible();
+  await userEvent.click(
+    screen.getByRole("radio", { name: "OPNsense Default" }),
+  );
+  expect(screen.getByLabelText("Timeout")).toHaveValue("60");
+  expect(screen.getByLabelText("Retry")).toHaveValue("15");
+  expect(screen.getByLabelText("Initial Interval")).toHaveValue("1");
+  // The stock preset's selector misses Reboot (upstream-php-bugs #21).
+  expect(screen.getByLabelText("Reboot")).toHaveValue("");
+  await userEvent.click(screen.getByRole("radio", { name: "Override" }));
+  await userEvent.type(
+    screen.getByLabelText("Configuration File Override"),
+    "/etc/hosts",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(posted(sent)).toHaveLength(1));
+  expect(posted(sent)[0]).toMatchObject({
+    type: "dhcp",
+    adv_dhcp_config_file_override: "file",
+    adv_dhcp_config_file_override_path: "/etc/hosts",
+    adv_dhcp_pt_values: "OPNsense",
+  });
+  expect(posted(sent)[0]).not.toHaveProperty("adv_dhcp_config_advanced");
+});
+
+test("a pppoe interface links to its point-to-point link", async () => {
+  serveWith(
+    { enable: true, type: "pppoe", ports: "vtnet2", if: "pppoe0" },
+    {
+      pppid: 0,
+      types4: [
+        ["none", "None"],
+        ["pppoe", "PPPoE"],
+      ],
+    },
+  );
+  render(<Interfaces />);
+  expect(await screen.findByText("Point-to-Point configuration")).toBeVisible();
+  expect(screen.getByText("vtnet2")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Click here" })).toHaveAttribute(
+    "href",
+    "/interfaces_ppps_edit.php?id=0",
+  );
+});

@@ -25,6 +25,11 @@ const SAVES: &[&str] = &[
     "hardware",
     "disable",
     "two_saves",
+    "dhcp4_basic",
+    "dhcp4_advanced",
+    "dhcp4_override",
+    "ppp_pppoe",
+    "ppp_pppoe_v6",
 ];
 
 fn path(case: &Value) -> String {
@@ -108,7 +113,7 @@ async fn interface_messages_are_phps_in_order() {
         assert!(!pending(&lab).exists(), "{name}");
         checked += 1;
     }
-    assert_eq!(checked, 11);
+    assert_eq!(checked, 15);
 }
 
 #[tokio::test]
@@ -213,4 +218,89 @@ async fn an_unknown_interface_is_redirected_and_never_written() {
     assert_eq!(config(&lab), before);
     assert!(!pending(&lab).exists());
     assert!(!dirty(&lab).exists());
+}
+
+#[tokio::test]
+async fn a_pppoe_interface_offers_pppoe_and_pppoev6_only() {
+    let case = testdata("ifpage_ppp_pppoe.json");
+    let lab = new_lab(&case);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let cookie = ("cookie", format!("ferrowall_session={session}"));
+    let get = |name: &'static str| {
+        let cookie = cookie.clone();
+        let lab = &lab;
+        async move {
+            let answer = send(
+                &lab.router,
+                "GET",
+                &format!("{PAGE}?if={name}"),
+                &[cookie],
+                "",
+            )
+            .await;
+            serde_json::from_str::<Value>(&answer.body).unwrap()
+        }
+    };
+    let keys = |list: &Value| -> Vec<String> {
+        list.as_array()
+            .unwrap()
+            .iter()
+            .map(|pair| pair[0].as_str().unwrap().to_string())
+            .collect()
+    };
+    let ppp = get("opt2").await;
+    assert_eq!(keys(&ppp["types4"]), ["none", "pppoe"]);
+    assert_eq!(
+        keys(&ppp["types6"]),
+        [
+            "none",
+            "staticv6",
+            "dhcp6",
+            "linklocal",
+            "slaac",
+            "pppoev6",
+            "6rd",
+            "6to4",
+            "idassoc6",
+            "track6"
+        ]
+    );
+    assert_eq!(ppp["pconfig"]["ports"], "vtnet2");
+    assert_eq!(ppp["pppid"], 0);
+    let plain = get("opt1").await;
+    assert_eq!(keys(&plain["types4"]), ["none", "staticv4", "dhcp"]);
+}
+
+#[tokio::test]
+async fn the_advanced_dhcp_options_are_refused_to_a_non_admin() {
+    let case = testdata("ifpage_dhcp4_advanced.json");
+    let lab = new_lab(&case);
+    // The lab's limited user, allowed this page (page-interfaces) but not page-all.
+    let file = lab.dir.path().join("config.xml");
+    let xml = std::fs::read_to_string(&file).unwrap();
+    let limited = "<priv>page-diagnostics-backup-restore</priv>";
+    assert!(xml.contains(limited));
+    let xml = xml.replacen(
+        limited,
+        &format!("{limited}<priv>page-interfaces</priv>"),
+        1,
+    );
+    std::fs::write(&file, xml).unwrap();
+    let before = config(&lab);
+    let (status, answer) = post(
+        &lab,
+        &path(&case),
+        "limited",
+        crate::lab::LIMITED_PASSWORD,
+        &form(&case["posted"]),
+        true,
+    )
+    .await;
+    assert_eq!(status, 200, "{answer}");
+    // `userIsAdmin($_SESSION['Username'])`, the message as interfaces.php has it.
+    assert_eq!(
+        answer["input_errors"],
+        serde_json::json!(["Advanced options may only be edited by system administrators due to the increased possibility of privilege escalation."])
+    );
+    assert_eq!(config(&lab), before);
 }

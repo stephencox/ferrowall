@@ -15,6 +15,7 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { navigate, useLocation } from "../navigation";
 import { InputErrors } from "./InputErrors";
+import { Dhcp, Ppp } from "./interfaces/ipv4";
 import {
   bits,
   CheckRow,
@@ -69,6 +70,13 @@ function withSelects(data: Data): Form {
   choose("gateway", ["none", ...data.gateways4.map(([name]) => name)]);
   choose("gatewayv6", ["none", ...data.gateways6.map(([name]) => name)]);
   if (data.hardware) choose("disablevlanhwfilter", ["0", "1", "2"]);
+  choose(
+    "alias-subnet",
+    bits(32).map(([value]) => value),
+  );
+  choose("dhcpvlanprio", ["", "1", "0", "2", "3", "4", "5", "6", "7"]);
+  // The presets' radio starts at "Saved Cfg", whatever was saved.
+  form.adv_dhcp_pt_values = "SavedCfg";
   return form;
 }
 
@@ -365,6 +373,12 @@ export function Interfaces() {
         <>
           <Generic {...shared} data={data} />
           {data.hardware && <Hardware {...shared} />}
+          {text(form.type) === "dhcp" && (
+            <Dhcp {...shared} saved={data.pconfig} />
+          )}
+          {["ppp", "pppoe", "pptp", "l2tp"].includes(text(form.type)) && (
+            <Ppp {...shared} pppid={data.pppid} />
+          )}
           {text(form.type) === "staticv4" && (
             <Static {...shared} v6={false} gateways={data.gateways4} />
           )}

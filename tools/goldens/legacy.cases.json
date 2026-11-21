@@ -2540,5 +2540,177 @@
    "apply": "Apply changes",
    "if": "opt1"
   }
+ },
+ {
+  "name": "ifpage_dhcp4_basic",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "unset": [
+   "dhcpoverridemtu"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "dhcp",
+   "dhcphostname": "fw-lab",
+   "alias-address": "192.0.2.50",
+   "alias-subnet": "24",
+   "dhcprejectfrom": "192.0.2.1",
+   "dhcpvlanprio": "3"
+  }
+ },
+ {
+  "name": "ifpage_dhcp4_advanced",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "dhcp",
+   "adv_dhcp_config_advanced": "advanced",
+   "adv_dhcp_pt_timeout": "60",
+   "adv_dhcp_pt_retry": "15",
+   "adv_dhcp_pt_select_timeout": "0",
+   "adv_dhcp_pt_reboot": "10",
+   "adv_dhcp_pt_backoff_cutoff": "120",
+   "adv_dhcp_pt_initial_interval": "10",
+   "adv_dhcp_pt_values": "OPNsense",
+   "adv_dhcp_send_options": "dhcp-class-identifier \"lab\"",
+   "adv_dhcp_request_options": "subnet-mask, routers",
+   "adv_dhcp_required_options": "routers",
+   "adv_dhcp_option_modifiers": "supersede domain-name \"lab.test\""
+  }
+ },
+ {
+  "name": "ifpage_dhcp4_override",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "dhcp",
+   "adv_dhcp_config_file_override": "file",
+   "adv_dhcp_config_file_override_path": "/etc/hosts"
+  }
+ },
+ {
+  "name": "ifpage_dhcp4_override_missing",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "dhcp",
+   "adv_dhcp_config_file_override": "file",
+   "adv_dhcp_config_file_override_path": "/nonexistent/dhclient.conf"
+  }
+ },
+ {
+  "name": "ifpage_dhcp4_bad_reject",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "dhcp",
+   "dhcprejectfrom": "192.0.2.1,nothost"
+  }
+ },
+ {
+  "name": "ifpage_dhcp4_bad_hostname",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "dhcp",
+   "dhcphostname": "bad_host!"
+  }
+ },
+ {
+  "name": "ifpage_dhcp4_bad_alias",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "dhcp",
+   "alias-address": "192.0.2.500"
+  }
+ },
+ {
+  "name": "ifpage_ppp_pppoe",
+  "page": "interfaces.php?if=opt2",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "pppoe"
+  }
+ },
+ {
+  "name": "ifpage_ppp_pppoe_v6",
+  "page": "interfaces.php?if=opt2",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "pppoe",
+   "type6": "pppoev6"
+  }
  }
 ]

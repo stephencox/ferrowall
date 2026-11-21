@@ -20,37 +20,16 @@ type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 /// `getInterfaceNames()`: each device by its interface's description, or its key in
 /// capitals, in natural order of the names (`natcasesort()`).
 async fn ordered_names(call: &Call) -> Vec<(String, String)> {
-    let mut names: Vec<(String, String)> = Vec::new();
-    if let Ok(doc) = call.state.document().await {
-        for node in doc
-            .root
-            .child("interfaces")
-            .iter()
-            .flat_map(|i| i.elements())
-        {
-            let text = |name: &str| {
-                node.child(name)
-                    .map(ferrowall_model::Element::text)
-                    .unwrap_or_default()
-            };
-            let descr = text("descr");
-            let name = if php::empty_text(&descr) {
-                node.name.to_ascii_uppercase()
-            } else {
-                descr
-            };
-            let device = text("if");
-            match names.iter_mut().find(|(found, _)| *found == device) {
-                Some(entry) => entry.1 = name,
-                None => names.push((device, name)),
-            }
-        }
-    }
+    let mut names = match call.state.document().await {
+        Ok(doc) => crate::interfaces::device_names(&doc),
+        Err(_) => Vec::new(),
+    };
     names.sort_by(|(_, a), (_, b)| ferrowall_model::strnatcasecmp(a, b));
     names
 }
 
-async fn interface_names(call: &Call) -> HashMap<String, String> {
+/// Each device by its interface's description, or its key in capitals.
+pub(crate) async fn interface_names(call: &Call) -> HashMap<String, String> {
     ordered_names(call).await.into_iter().collect()
 }
 
@@ -127,7 +106,7 @@ pub fn del_route(call: Call) -> Action {
 }
 
 /// configd's answer as JSON, `null` when it isn't.
-async fn decoded(call: &Call, action: &str) -> Value {
+pub(crate) async fn decoded(call: &Call, action: &str) -> Value {
     call.state
         .configd
         .run_async(action)

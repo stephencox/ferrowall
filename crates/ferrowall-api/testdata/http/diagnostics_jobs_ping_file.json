@@ -1,0 +1,4 @@
+{
+ "guest": "cat /tmp/ping/*.json",
+ "body": "{\"hostname\":\"127.0.0.1\",\"fam\":\"ip\",\"source_address\":\"\",\"packetsize\":\"\",\"disable_frag\":\"0\",\"interval\":\"1\",\"description\":\"lab\\/ping \\u2013 \\u00fc\"}"
+}

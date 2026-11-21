@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"interface\":\"vtnet0\",\"description\":\"lab capture\",\"promiscuous\":\"0\",\"fam\":\"ip\",\"protocol_not\":\"0\",\"protocol\":\"ICMP\",\"host\":\"\",\"port_not\":\"0\",\"port\":\"\",\"snaplen\":\"\",\"count\":\"6\",\"id\":\"<uuid>\",\"status\":\"stopped\"}]}"
+}

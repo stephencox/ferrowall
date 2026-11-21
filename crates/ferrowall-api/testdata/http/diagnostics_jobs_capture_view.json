@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"settings\":{\"interface\":\"vtnet0\",\"description\":\"lab capture\",\"promiscuous\":\"0\",\"fam\":\"ip\",\"protocol_not\":\"0\",\"protocol\":\"ICMP\",\"host\":\"\",\"port_not\":\"0\",\"port\":\"\",\"snaplen\":\"\",\"count\":\"6\"},\"status\":\"ok\",\"interfaces\":{\"vtnet0\":{\"rows\":[{\"timestamp\":\"2026-11-21T00:45:22.799672\",\"esrc\":\"52:54:00:12:34:56\",\"edst\":\"52:55:0a:00:02:02\",\"raw\":\"IPv4, length 98: 10.0.2.15 &gt; 10.0.2.2: ICMP echo request, id 32516, seq 0, length 64\\n\",\"fam\":\"ip\"},{\"timestamp\":\"2026-11-21T00:45:22.799781\",\"esrc\":\"52:55:0a:00:02:02\",\"edst\":\"52:54:00:12:34:56\",\"raw\":\"IPv4, length 98: 10.0.2.2 &gt; 10.0.2.15: ICMP echo reply, id 32516, seq 0, length 64\\n\",\"fam\":\"ip\"},{\"timestamp\":\"2026-11-21T00:45:23.809842\",\"esrc\":\"52:54:00:12:34:56\",\"edst\":\"52:55:0a:00:02:02\",\"raw\":\"IPv4, length 98: 10.0.2.15 &gt; 10.0.2.2: ICMP echo request, id 32516, seq 1, length 64\\n\",\"fam\":\"ip\"},{\"timestamp\":\"2026-11-21T00:45:23.810254\",\"esrc\":\"52:55:0a:00:02:02\",\"edst\":\"52:54:00:12:34:56\",\"raw\":\"IPv4, length 98: 10.0.2.2 &gt; 10.0.2.15: ICMP echo reply, id 32516, seq 1, length 64\\n\",\"fam\":\"ip\"},{\"timestamp\":\"2026-11-21T00:45:24.859781\",\"esrc\":\"52:54:00:12:34:56\",\"edst\":\"52:55:0a:00:02:02\",\"raw\":\"IPv4, length 98: 10.0.2.15 &gt; 10.0.2.2: ICMP echo request, id 32516, seq 2, length 64\\n\",\"fam\":\"ip\"},{\"timestamp\":\"2026-11-21T00:45:24.860224\",\"esrc\":\"52:55:0a:00:02:02\",\"edst\":\"52:54:00:12:34:56\",\"raw\":\"IPv4, length 98: 10.0.2.2 &gt; 10.0.2.15: ICMP echo reply, id 32516, seq 2, length 64\\n\",\"fam\":\"ip\"}],\"name\":\"LAN\"}}}"
+}

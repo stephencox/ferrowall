@@ -1,0 +1,4 @@
+{
+ "configd": "interface capture macinfo 52:54:00:12:34:56",
+ "body": "{\"status\":\"ok\",\"ip\":[\"10.0.2.15\"],\"ip6\":[],\"org\":\"***\"}\n"
+}

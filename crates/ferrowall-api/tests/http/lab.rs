@@ -102,7 +102,15 @@ fn fake_configd(socket: &Path) -> FakeConfigd {
             let length = stream.read(&mut buffer).unwrap_or(0);
             let action = String::from_utf8_lossy(&buffer[..length]).into_owned();
             seen.sent.lock().unwrap().push(action.clone());
-            let given = seen.answers.lock().unwrap().get(&action).cloned();
+            // An answer given for the action as configctl takes it (no quotes) fits the
+            // quoted one configdpRun() sends too.
+            let given = {
+                let answers = seen.answers.lock().unwrap();
+                answers
+                    .get(&action)
+                    .or_else(|| answers.get(&action.replace('\'', "")))
+                    .cloned()
+            };
             let handlers: Vec<Handler> = seen.handlers.lock().unwrap().clone();
             let given = given.or_else(|| handlers.iter().find_map(|handler| handler(&action)));
             let answer = given.unwrap_or_else(|| {
@@ -545,8 +553,12 @@ pub async fn replay_guided(
         let php = recording(name);
         // configd's answer on the VM from this point of the sequence on.
         if let Some(action) = case["configd"].as_str() {
+            let mut action = action.to_string();
+            for (index, uuid) in made.iter().enumerate() {
+                action = action.replace(&format!("{{uuid{index}}}"), uuid);
+            }
             lab.configd
-                .answer(action, php["body"].as_str().unwrap().trim_end());
+                .answer(&action, php["body"].as_str().unwrap().trim_end());
             continue;
         }
         let (session, token) = &sessions[case["client"].as_str().unwrap_or("root")];

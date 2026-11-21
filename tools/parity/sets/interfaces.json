@@ -523,5 +523,92 @@
     }
    }
   }
+ ],
+ [
+  "GET",
+  "/api/diagnostics/ping/get"
+ ],
+ [
+  "GET",
+  "/api/diagnostics/packet_capture/get"
+ ],
+ [
+  "POST",
+  "/api/diagnostics/ping/search_jobs",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/diagnostics/packet_capture/search_jobs",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/diagnostics/ping/set",
+  {
+   "ping": {
+    "settings": {
+     "hostname": "x; reboot",
+     "fam": "ip",
+     "source_address": "",
+     "packetsize": "",
+     "disable_frag": "0",
+     "interval": "500",
+     "description": ""
+    }
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/diagnostics/packet_capture/set",
+  {
+   "packetcapture": {
+    "settings": {
+     "interface": "",
+     "description": "",
+     "promiscuous": "0",
+     "fam": "ip",
+     "protocol_not": "0",
+     "protocol": "any",
+     "host": "",
+     "port_not": "0",
+     "port": "",
+     "snaplen": "",
+     "count": "-1"
+    }
+   }
+  }
+ ],
+ [
+  "GET",
+  "/api/diagnostics/ping/start/nothing"
+ ],
+ [
+  "POST",
+  "/api/diagnostics/ping/remove/nothing",
+  {}
+ ],
+ [
+  "GET",
+  "/api/diagnostics/packet_capture/download/nothing"
+ ],
+ [
+  "GET",
+  "/api/diagnostics/packet_capture/mac_info/52:54:00:12:34:56"
+ ],
+ [
+  "GET",
+  "/api/diagnostics/packet_capture/view/nothing"
  ]
 ]

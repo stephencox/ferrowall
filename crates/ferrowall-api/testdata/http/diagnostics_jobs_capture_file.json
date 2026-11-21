@@ -1,0 +1,4 @@
+{
+ "guest": "cat /tmp/captures/*.json",
+ "body": "{\"interface\":\"vtnet0\",\"description\":\"lab capture\",\"promiscuous\":\"0\",\"fam\":\"ip\",\"protocol_not\":\"0\",\"protocol\":\"ICMP\",\"host\":\"\",\"port_not\":\"0\",\"port\":\"\",\"snaplen\":\"\",\"count\":\"6\"}"
+}

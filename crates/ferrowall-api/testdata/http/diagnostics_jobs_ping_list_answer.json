@@ -1,0 +1,4 @@
+{
+ "configd": "interface ping list",
+ "body": "{\"jobs\":[{\"hostname\":\"127.0.0.1\",\"fam\":\"ip\",\"source_address\":\"\",\"packetsize\":\"\",\"disable_frag\":\"0\",\"interval\":\"1\",\"description\":\"lab\\/ping \\u2013 \\u00fc\",\"id\":\"<uuid>\",\"status\":\"stopped\",\"loss\":null,\"send\":null,\"received\":null,\"min\":null,\"max\":null,\"avg\":null,\"std-dev\":null,\"last_error\":null}],\"status\":\"ok\"}\n"
+}

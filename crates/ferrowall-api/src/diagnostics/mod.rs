@@ -3,7 +3,10 @@
 pub mod activity;
 pub mod dns_diagnostics;
 pub mod interface;
+pub mod jobs;
 pub mod log;
+pub mod packet_capture;
+pub mod ping;
 pub mod portprobe;
 pub mod system;
 pub mod traceroute;
@@ -63,4 +66,6 @@ pub fn routes(api: &mut Endpoints) {
     dns_diagnostics::routes(api);
     portprobe::routes(api);
     traceroute::routes(api);
+    ping::routes(api);
+    packet_capture::routes(api);
 }

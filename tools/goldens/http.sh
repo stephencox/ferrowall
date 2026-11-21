@@ -95,15 +95,24 @@ for case in json.load(open(cases)):
     if "guest" in case:
         # A step on the guest at this point of the sequence (state the cases need, such as
         # files a page reads), with nothing recorded; the replay's test sets the same up.
-        subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",
-                        case["guest"]], check=True, capture_output=True)
+        ran = subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",
+                              case["guest"]], check=True, capture_output=True, text=True)
+        if case.get("record"):
+            # What the step printed (a file the stock GUI left, say), kept for the test.
+            with open(f"{out}/{case['name']}.json", "w") as f:
+                json.dump({"guest": case["guest"], "body": UUID.sub("<uuid>", ran.stdout)}, f, indent=1, ensure_ascii=False)
+                f.write("\n")
         print(f"guest: {case['guest']}")
         continue
     if "configd" in case:
         # What configd answers to `configd` at this point of the sequence (for the replay's
         # fake configd from here on), as configctl prints it on the guest.
+        # A job an earlier case made is named by its uuid ({uuid0}…), as in a path.
+        action = case["configd"]
+        for index, uuid in enumerate(made):
+            action = action.replace("{uuid%d}" % index, uuid)
         answer = subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",
-                                 "configctl -- " + case["configd"]], capture_output=True, text=True, check=True).stdout
+                                 "configctl -- " + action], capture_output=True, text=True, check=True).stdout
         with open(f"{out}/{case['name']}.json", "w") as f:
             json.dump({"configd": case["configd"], "body": UUID.sub("<uuid>", answer)}, f, indent=1, ensure_ascii=False)
             f.write("\n")

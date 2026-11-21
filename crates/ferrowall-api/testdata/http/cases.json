@@ -3869,5 +3869,176 @@
   "method": "GET",
   "path": "/api/diagnostics/traceroute/set",
   "client": "root"
+ },
+ {
+  "name": "diagnostics_jobs_ping_get",
+  "method": "GET",
+  "path": "/api/diagnostics/ping/get",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_jobs_ping_set_invalid",
+  "method": "POST",
+  "path": "/api/diagnostics/ping/set",
+  "client": "root",
+  "body": "{\"ping\": {\"settings\": {\"hostname\": \"x; reboot\", \"fam\": \"ip\", \"source_address\": \"\", \"packetsize\": \"\", \"disable_frag\": \"0\", \"interval\": \"500\", \"description\": \"lab/ping – ü\"}}}"
+ },
+ {
+  "name": "diagnostics_jobs_ping_start_get",
+  "method": "GET",
+  "path": "/api/diagnostics/ping/start/nothing",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_jobs_ping_set",
+  "method": "POST",
+  "path": "/api/diagnostics/ping/set",
+  "client": "root",
+  "body": "{\"ping\": {\"settings\": {\"hostname\": \"127.0.0.1\", \"fam\": \"ip\", \"source_address\": \"\", \"packetsize\": \"\", \"disable_frag\": \"0\", \"interval\": \"1\", \"description\": \"lab/ping – ü\"}}}"
+ },
+ {
+  "name": "diagnostics_jobs_ping_file",
+  "guest": "cat /tmp/ping/*.json",
+  "record": true
+ },
+ {
+  "name": "diagnostics_jobs_ping_start",
+  "method": "POST",
+  "path": "/api/diagnostics/ping/start/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_jobs_ping_running",
+  "guest": "sleep 3"
+ },
+ {
+  "name": "diagnostics_jobs_ping_stop",
+  "method": "POST",
+  "path": "/api/diagnostics/ping/stop/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_jobs_ping_list_answer",
+  "configd": "interface ping list"
+ },
+ {
+  "name": "diagnostics_jobs_ping_search_jobs",
+  "method": "POST",
+  "path": "/api/diagnostics/ping/search_jobs",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_jobs_ping_remove",
+  "method": "POST",
+  "path": "/api/diagnostics/ping/remove/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_jobs_ping_remove_again",
+  "method": "POST",
+  "path": "/api/diagnostics/ping/remove/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_jobs_capture_get",
+  "method": "GET",
+  "path": "/api/diagnostics/packet_capture/get",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_jobs_capture_set_invalid",
+  "method": "POST",
+  "path": "/api/diagnostics/packet_capture/set",
+  "client": "root",
+  "body": "{\"packetcapture\": {\"settings\": {\"interface\": \"\", \"description\": \"lab capture\", \"promiscuous\": \"0\", \"fam\": \"ip\", \"protocol_not\": \"0\", \"protocol\": \"icmp\", \"host\": \"\", \"port_not\": \"0\", \"port\": \"\", \"snaplen\": \"\", \"count\": \"-1\"}}}"
+ },
+ {
+  "name": "diagnostics_jobs_capture_set",
+  "method": "POST",
+  "path": "/api/diagnostics/packet_capture/set",
+  "client": "root",
+  "body": "{\"packetcapture\": {\"settings\": {\"interface\": \"vtnet0\", \"description\": \"lab capture\", \"promiscuous\": \"0\", \"fam\": \"ip\", \"protocol_not\": \"0\", \"protocol\": \"icmp\", \"host\": \"\", \"port_not\": \"0\", \"port\": \"\", \"snaplen\": \"\", \"count\": \"6\"}}}"
+ },
+ {
+  "name": "diagnostics_jobs_capture_file",
+  "guest": "cat /tmp/captures/*.json",
+  "record": true
+ },
+ {
+  "name": "diagnostics_jobs_capture_start",
+  "method": "POST",
+  "path": "/api/diagnostics/packet_capture/start/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_jobs_capture_traffic",
+  "guest": "ping -c 3 10.0.2.2 >/dev/null; sleep 2"
+ },
+ {
+  "name": "diagnostics_jobs_capture_stop",
+  "method": "POST",
+  "path": "/api/diagnostics/packet_capture/stop/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_jobs_capture_view_answer",
+  "configd": "interface capture view {uuid0} normal"
+ },
+ {
+  "name": "diagnostics_jobs_capture_view",
+  "method": "GET",
+  "path": "/api/diagnostics/packet_capture/view/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_jobs_capture_macinfo_answer",
+  "configd": "interface capture macinfo 52:54:00:12:34:56"
+ },
+ {
+  "name": "diagnostics_jobs_capture_mac_info",
+  "method": "GET",
+  "path": "/api/diagnostics/packet_capture/mac_info/52:54:00:12:34:56",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_jobs_capture_list_answer",
+  "configd": "interface capture list"
+ },
+ {
+  "name": "diagnostics_jobs_capture_search_jobs",
+  "method": "POST",
+  "path": "/api/diagnostics/packet_capture/search_jobs",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_jobs_capture_archive_answer",
+  "configd": "interface capture archive {uuid0}"
+ },
+ {
+  "name": "diagnostics_jobs_capture_download",
+  "method": "GET",
+  "path": "/api/diagnostics/packet_capture/download/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_jobs_capture_download_none",
+  "method": "GET",
+  "path": "/api/diagnostics/packet_capture/download/nothing",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_jobs_capture_remove",
+  "method": "POST",
+  "path": "/api/diagnostics/packet_capture/remove/{uuid0}",
+  "client": "root",
+  "body": "{}"
  }
 ]

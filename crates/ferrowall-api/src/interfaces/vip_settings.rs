@@ -190,7 +190,8 @@ fn get_item(call: Call) -> Action {
     let uuid = param(&call, 0);
     Box::pin(ModelController::run(call, move |state, call| {
         let mut answer = VIP.get_value(state, call, "vip", "vip", uuid.as_deref())?;
-        let Some(vip) = answer["vip"].as_object_mut() else {
+        // A VIP that isn't there is `[]`, which has no `vip` to index.
+        let Some(vip) = answer.get_mut("vip").and_then(Value::as_object_mut) else {
             return Ok(answer);
         };
         let subnet = vip

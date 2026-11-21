@@ -139,3 +139,20 @@ async fn a_subnet_message_is_shown_on_the_network_field() {
         .unwrap()
         .contains(r#""vip.network":["#));
 }
+
+/// A VIP that isn't there is answered as `getBase()` answers it, `[]` (found by the area's
+/// parity run, on a VM whose VIPs have other uuids).
+#[tokio::test]
+async fn a_vip_that_isnt_there_is_an_empty_answer() {
+    let lab = vip_lab();
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let answer = send(
+        &lab.router,
+        "GET",
+        "/api/interfaces/vip_settings/get_item/00000000-0000-4000-8000-000000000001",
+        &[("cookie", format!("ferrowall_session={session}"))],
+        "",
+    )
+    .await;
+    assert_eq!((answer.status, answer.body.as_str()), (200, "[]"));
+}

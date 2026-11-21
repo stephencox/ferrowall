@@ -3,10 +3,12 @@
 //! searches and lists, adds of each kind and the ones PHP refuses, a category set, a rename
 //! the rules follow, toggles, deletes of aliases in use and not, and Apply.
 
-use regex::Regex;
 use serde_json::{json, Value};
 
-use crate::lab::{lab_with, replay_masked, send, sign_in, with_firewall_lab, Lab, ROOT_PASSWORD};
+use crate::lab::{
+    lab_with, replay_masked, send, sign_in, table_counters as counters, with_firewall_lab, Lab,
+    ROOT_PASSWORD,
+};
 
 const HOSTS: &str = "7afba05f-28ca-4a5b-bc47-40734051d420";
 
@@ -25,17 +27,6 @@ fn alias_lab() -> Lab {
     lab
 }
 
-/// A table's size and counters move with every packet pf checks against it.
-fn counters(text: &str) -> String {
-    let pattern = Regex::new(
-        r#""(current_items|last_updated|count|updated|eval_nomatch|eval_match|(in|out)_(block|pass)_[pb])": ?("[^"]*"|-?[0-9.]+|null)"#,
-    )
-    .unwrap();
-    pattern
-        .replace_all(text, r#""$1":"<counter>""#)
-        .into_owned()
-}
-
 fn config(lab: &Lab) -> String {
     std::fs::read_to_string(lab.dir.path().join("config.xml")).unwrap()
 }
@@ -49,8 +40,11 @@ fn document(lab: &Lab) -> ferrowall_model::Document {
 #[tokio::test]
 async fn the_alias_controller_answers_like_php_in_sequence() {
     let lab = alias_lab();
-    let alias =
-        |name: &str| name.starts_with("firewall_alias_") && !name.starts_with("firewall_alias_io_");
+    let alias = |name: &str| {
+        name.starts_with("firewall_alias_")
+            && !name.starts_with("firewall_alias_io_")
+            && !name.starts_with("firewall_alias_util_")
+    };
     assert_eq!(replay_masked(&lab, alias, counters).await, 42);
 }
 

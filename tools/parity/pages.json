@@ -84,6 +84,7 @@
   "/ui/diagnostics/firewall/stats",
   "/ui/diagnostics/log/core/filter",
   "/ui/firewall/alias_util/",
+  "/ui/firewall/alias_util/index/lab_hosts",
   "/ui/diagnostics/firewall/states",
   "/ui/diagnostics/firewall/pf_top",
   "/ui/diagnostics/firewall/statistics",

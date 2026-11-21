@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":3,\"rowCount\":1,\"current\":1,\"rows\":[{\"ip\":\"192.0.2.12\"}]}"
+}

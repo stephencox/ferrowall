@@ -45,7 +45,7 @@ done
 python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
 
 python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" "$PORT" "$SSH_OPTS" <<'PY2'
-import base64, json, re, subprocess, sys, time
+import base64, json, re, shlex, subprocess, sys, time
 cases, out, base, work, root_user, root_pass, limited_pass, only, port, ssh_opts = sys.argv[1:11]
 keys = json.load(open(f"{work}/keys.json"))
 
@@ -113,7 +113,9 @@ for case in json.load(open(cases)):
         for index, uuid in enumerate(made):
             action = action.replace("{uuid%d}" % index, uuid)
         answer = subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",
-                                 "configctl -- " + action], capture_output=True, text=True, check=True).stdout
+                                 # each word quoted for the guest's shell, as configd gets them
+                                 "configctl -- " + " ".join(shlex.quote(word) for word in action.split(" "))],
+                                capture_output=True, text=True, check=True).stdout
         with open(f"{out}/{case['name']}.json", "w") as f:
             json.dump({"configd": case["configd"], "body": UUID.sub("<uuid>", answer)}, f, indent=1, ensure_ascii=False)
             f.write("\n")

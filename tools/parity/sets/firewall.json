@@ -417,5 +417,97 @@
   [
     "GET",
     "/api/firewall/group/reconfigure"
+  ],
+  [
+    "GET",
+    "/api/firewall/alias_util/aliases/"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/list/lab_hosts",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/list/lab_hosts",
+    {
+      "current": 1,
+      "rowCount": 1,
+      "sort": {
+        "ip": "desc"
+      },
+      "searchPhrase": "192.0.2.1"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/list/nope",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/list/x;id",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/add/lab_hosts",
+    {
+      "address": "x;id"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/add/nope",
+    {
+      "address": "192.0.2.1"
+    }
+  ],
+  [
+    "GET",
+    "/api/firewall/alias_util/add/lab_hosts"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/delete/lab_hosts",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/alias_util/flush/lab_url"
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/find_references",
+    {
+      "ip": "192.0.2.10"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/find_references",
+    {
+      "ip": "x;id"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/alias_util/find_references",
+    {}
   ]
 ]

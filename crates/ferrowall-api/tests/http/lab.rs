@@ -654,3 +654,15 @@ pub fn with_firewall_lab(lab: &Lab) {
     }
     std::fs::write(&path, config.document.to_xml()).unwrap();
 }
+
+/// An answer with the alias tables' sizes and counters masked: they move with every packet
+/// pf checks against them.
+pub fn table_counters(text: &str) -> String {
+    let pattern = regex::Regex::new(
+        r#""(current_items|last_updated|count|updated|eval_nomatch|eval_match|(in|out)_(block|pass)_[pb])": ?("[^"]*"|-?[0-9.]+|null)"#,
+    )
+    .unwrap();
+    pattern
+        .replace_all(text, r#""$1":"<counter>""#)
+        .into_owned()
+}

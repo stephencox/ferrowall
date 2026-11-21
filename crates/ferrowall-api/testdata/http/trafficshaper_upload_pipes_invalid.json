@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"validations\":[{\"sequence\":0,\"message\":\"A value is required.\",\"field\":\"number\"},{\"sequence\":0,\"message\":\"9 Gbit\\/s exceeds the maximum bandwidth of 4 Gbit\\/s.\",\"field\":\"bandwidth\"},{\"sequence\":0,\"message\":\"9 Gbit\\/s exceeds the maximum bandwidth of 4 Gbit\\/s.\",\"field\":\"bandwidthMetric\"}],\"inserted\":1,\"updated\":0,\"uuids\":{\"<uuid>\":0},\"fieldnames\":[\"@uuid\",\"bandwidth\",\"bandwidthMetric\",\"description\"]}"
+}

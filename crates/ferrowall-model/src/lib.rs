@@ -29,6 +29,7 @@ pub mod network_interface;
 mod php;
 pub mod routing;
 pub mod syslog;
+pub mod trafficshaper;
 pub mod trust;
 pub mod validation;
 mod xml;

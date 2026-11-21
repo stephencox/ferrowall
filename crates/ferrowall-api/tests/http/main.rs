@@ -55,6 +55,7 @@ mod system_advanced_admin;
 mod system_advanced_misc;
 mod system_authservers;
 mod system_general;
+mod trafficshaper;
 mod trust_ca;
 mod trust_ca_fixture;
 mod trust_cert;

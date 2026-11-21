@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "@uuid;number;enabled;bandwidth;bandwidthMetric;queue;mask;buckets;scheduler;codel_enable;codel_target;codel_interval;codel_ecn_enable;pie_enable;fqcodel_quantum;fqcodel_limit;fqcodel_flows;origin;delay;description\n<uuid>;10000;1;1000;Mbit;;none;;;0;;;0;0;;;;TrafficShaper;;\"lab pipe renamed\"\n<uuid>;10001;1;1000;Mbit;;none;;;0;;;0;0;;;;TrafficShaper;;\"lab pipe 2\"\n"
+}

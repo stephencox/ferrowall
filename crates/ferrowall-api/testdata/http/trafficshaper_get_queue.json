@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"queue\":{\"number\":\"10000\",\"enabled\":\"1\",\"pipe\":{\"<uuid>\":{\"value\":\"lab pipe 2\",\"selected\":0},\"<uuid>\":{\"value\":\"lab pipe renamed\",\"selected\":1}},\"weight\":\"100\",\"mask\":{\"none\":{\"value\":\"(none)\",\"selected\":1},\"src-ip\":{\"value\":\"source\",\"selected\":0},\"dst-ip\":{\"value\":\"destination\",\"selected\":0},\"src-ip6\":{\"value\":\"source (ip6)\",\"selected\":0},\"dst-ip6\":{\"value\":\"destination (ip6)\",\"selected\":0}},\"buckets\":\"\",\"codel_enable\":\"0\",\"codel_target\":\"\",\"codel_interval\":\"\",\"codel_ecn_enable\":\"0\",\"pie_enable\":\"0\",\"description\":\"lab queue\",\"origin\":\"TrafficShaper\"}}"
+}

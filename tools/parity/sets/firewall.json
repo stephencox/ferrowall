@@ -741,5 +741,105 @@
       "searchPhrase": "",
       "severity": ""
     }
+  ],
+  [
+    "POST",
+    "/api/trafficshaper/settings/search_pipes",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/trafficshaper/settings/search_queues",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/trafficshaper/settings/search_rules",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/trafficshaper/settings/search_rules",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {
+        "sequence": "desc"
+      },
+      "searchPhrase": "lab"
+    }
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/settings/get_pipe"
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/settings/get_queue"
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/settings/get_rule"
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/settings/download_pipes"
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/settings/download_queues"
+  ],
+  [
+    "POST",
+    "/api/trafficshaper/settings/add_pipe",
+    {
+      "pipe": {
+        "enabled": "1",
+        "bandwidth": "5",
+        "bandwidthMetric": "Gbit",
+        "description": "too fast"
+      }
+    }
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/settings/upload_pipes"
+  ],
+  [
+    "POST",
+    "/api/trafficshaper/settings/upload_queues",
+    {}
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/service/statistics"
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/service/reconfigure"
+  ],
+  [
+    "GET",
+    "/api/trafficshaper/service/flushreload"
+  ],
+  [
+    "POST",
+    "/api/trafficshaper/service/statistics",
+    {}
   ]
 ]

@@ -27,6 +27,7 @@ pub mod server;
 mod shell;
 mod static_files;
 pub mod syslog;
+pub mod trafficshaper;
 pub mod trust;
 pub mod www;
 
@@ -260,6 +261,7 @@ pub fn endpoints() -> Endpoints {
     routes::routes(&mut api);
     interfaces::routes(&mut api);
     firewall::routes(&mut api);
+    trafficshaper::routes(&mut api);
     hostdiscovery::routes(&mut api);
     diagnostics::routes(&mut api);
     syslog::routes(&mut api);

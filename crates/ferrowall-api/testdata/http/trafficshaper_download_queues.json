@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "@uuid;number;enabled;pipe;weight;mask;buckets;codel_enable;codel_target;codel_interval;codel_ecn_enable;pie_enable;description;origin\n<uuid>;10000;1;<uuid>;100;none;;0;;;0;0;\"lab queue\";TrafficShaper\n"
+}

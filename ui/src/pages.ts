@@ -120,6 +120,14 @@ const diagnosticsFwStatistics = page(() =>
     (view) => view.DiagnosticsFwStatistics,
   ),
 );
+const trafficShaper = page(() =>
+  import("./views/trafficshaper/index").then((view) => view.TrafficShaper),
+);
+const trafficShaperStatistics = page(() =>
+  import("./views/trafficshaper/statistics").then(
+    (view) => view.TrafficShaperStatistics,
+  ),
+);
 const diagnosticsArp = page(() =>
   import("./views/diagnostics/arp").then((view) => view.DiagnosticsArp),
 );
@@ -298,6 +306,9 @@ export const pages: Pages = new Map([
   ["/ui/diagnostics/firewall/log", diagnosticsFwLog],
   ["/ui/diagnostics/firewall/stats", diagnosticsFwStats],
   ["/ui/diagnostics/firewall/statistics", diagnosticsFwStatistics],
+  ["/ui/trafficshaper", trafficShaper],
+  ["/ui/trafficshaper/index", trafficShaper],
+  ["/ui/trafficshaper/service/statistics", trafficShaperStatistics],
   ["/ui/diagnostics/interface/vip", diagnosticsVip],
   ["/ui/diagnostics/interface/arp", diagnosticsArp],
   ["/ui/diagnostics/interface/ndp", diagnosticsNdp],

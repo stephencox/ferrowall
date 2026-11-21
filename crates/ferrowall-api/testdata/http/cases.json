@@ -5335,5 +5335,301 @@
   "method": "GET",
   "path": "/api/diagnostics/firewall/pf_statistics/nope",
   "client": "root"
+ },
+ {
+  "name": "trafficshaper_search_pipes_empty",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/search_pipes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trafficshaper_get_pipe_new",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/get_pipe",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_add_pipe",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/add_pipe",
+  "client": "root",
+  "body": "{\"pipe\": {\"enabled\": \"1\", \"bandwidth\": \"1000\", \"bandwidthMetric\": \"Mbit\", \"description\": \"lab pipe\"}}"
+ },
+ {
+  "name": "trafficshaper_add_pipe_over",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/add_pipe",
+  "client": "root",
+  "body": "{\"pipe\": {\"enabled\": \"1\", \"bandwidth\": \"5\", \"bandwidthMetric\": \"Gbit\", \"description\": \"too fast\"}}"
+ },
+ {
+  "name": "trafficshaper_add_pipe_second",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/add_pipe",
+  "client": "root",
+  "body": "{\"pipe\": {\"enabled\": \"0\", \"bandwidth\": \"1000\", \"bandwidthMetric\": \"Mbit\", \"description\": \"lab pipe 2\"}}"
+ },
+ {
+  "name": "trafficshaper_get_pipe",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/get_pipe/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_set_pipe",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/set_pipe/{uuid0}",
+  "client": "root",
+  "body": "{\"pipe\": {\"description\": \"lab pipe renamed\", \"bandwidth\": \"1000\", \"bandwidthMetric\": \"Mbit\"}}"
+ },
+ {
+  "name": "trafficshaper_set_pipe_over",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/set_pipe/{uuid0}",
+  "client": "root",
+  "body": "{\"pipe\": {\"bandwidthMetric\": \"Gbit\", \"bandwidth\": \"9\"}}"
+ },
+ {
+  "name": "trafficshaper_toggle_pipe",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/toggle_pipe/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_toggle_pipe_on",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/toggle_pipe/{uuid1}/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_search_pipes",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/search_pipes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"number\": \"desc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trafficshaper_search_pipes_phrase",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/search_pipes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"renamed\"}"
+ },
+ {
+  "name": "trafficshaper_add_queue",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/add_queue",
+  "client": "root",
+  "body": "{\"queue\": {\"enabled\": \"1\", \"pipe\": \"{uuid0}\", \"weight\": \"100\", \"description\": \"lab queue\"}}"
+ },
+ {
+  "name": "trafficshaper_get_queue",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/get_queue/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_get_queue_new",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/get_queue",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_search_queues",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/search_queues",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trafficshaper_toggle_queue",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/toggle_queue/{uuid2}/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_get_rule_new",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/get_rule",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_add_rule",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/add_rule",
+  "client": "root",
+  "body": "{\"rule\": {\"enabled\": \"1\", \"sequence\": \"10\", \"interface\": \"lan\", \"proto\": \"ip\", \"source\": \"192.0.2.0/24\", \"destination\": \"any\", \"direction\": \"\", \"target\": \"{uuid2}\", \"description\": \"lab rule\"}}"
+ },
+ {
+  "name": "trafficshaper_get_rule",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/get_rule/{uuid3}",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_get_rule_copy",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/get_rule/{uuid3}?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_search_rules",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/search_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trafficshaper_toggle_rule",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/toggle_rule/{uuid3}/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_del_pipe_used",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/del_pipe/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_del_queue_used",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/del_queue/{uuid2}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_download_pipes",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/download_pipes",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_download_queues",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/download_queues",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_download_pipes_post",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/download_pipes",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_upload_pipes",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/upload_pipes",
+  "client": "root",
+  "body": "{\"payload\": \"@uuid,description\\n{uuid1},imported pipe\\n\"}"
+ },
+ {
+  "name": "trafficshaper_upload_pipes_invalid",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/upload_pipes",
+  "client": "root",
+  "body": "{\"payload\": \"@uuid,bandwidth,bandwidthMetric,description\\n,9,Gbit,new\\n\"}"
+ },
+ {
+  "name": "trafficshaper_upload_pipes_get",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/upload_pipes",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_upload_queues_empty",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/upload_queues",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_search_pipes_imported",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/search_pipes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "trafficshaper_reconfigure",
+  "method": "POST",
+  "path": "/api/trafficshaper/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_reconfigure_get",
+  "method": "GET",
+  "path": "/api/trafficshaper/service/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_stats_answer",
+  "configd": "shaper stats"
+ },
+ {
+  "name": "trafficshaper_stats_rule",
+  "guest": "true"
+ },
+ {
+  "name": "trafficshaper_statistics",
+  "method": "GET",
+  "path": "/api/trafficshaper/service/statistics",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_statistics_post",
+  "method": "POST",
+  "path": "/api/trafficshaper/service/statistics",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_flushreload_get",
+  "method": "GET",
+  "path": "/api/trafficshaper/service/flushreload",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_del_rule",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/del_rule/{uuid3}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_del_queue",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/del_queue/{uuid2}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_del_pipe",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/del_pipe/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_del_pipe_second",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/del_pipe/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_search_pipes_after",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/search_pipes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

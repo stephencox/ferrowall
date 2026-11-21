@@ -639,19 +639,35 @@ pub(crate) fn microtime() -> f64 {
     since.as_secs() as f64 + f64::from(since.subsec_micros()) / 1_000_000.0
 }
 
-/// `sprintf()` for formats whose only conversions are `%s`, filled in order; a `%s` without
-/// an argument is left as it is.
+/// `sprintf()` for formats whose only conversions are `%s` and `%d` (the argument's integer,
+/// as `intval()` reads it), filled in order; a conversion without an argument is left as it
+/// is.
 pub fn sprintf(format: &str, args: &[&str]) -> String {
-    let mut parts = format.split("%s");
-    let mut out = parts.next().unwrap_or_default().to_string();
+    let mut out = String::new();
     let mut args = args.iter();
-    for part in parts {
-        match args.next() {
-            Some(arg) => out.push_str(arg),
-            None => out.push_str("%s"),
+    let mut rest = format;
+    while let Some(at) = rest.find('%') {
+        out.push_str(&rest[..at]);
+        let conversion = rest[at + 1..].chars().next();
+        match (conversion, matches!(conversion, Some('s' | 'd'))) {
+            (Some(kind), true) => {
+                match args.next() {
+                    Some(arg) if kind == 'd' => out.push_str(&intval(arg).to_string()),
+                    Some(arg) => out.push_str(arg),
+                    None => {
+                        out.push('%');
+                        out.push(kind);
+                    }
+                }
+                rest = &rest[at + 2..];
+            }
+            _ => {
+                out.push('%');
+                rest = &rest[at + 1..];
+            }
         }
-        out.push_str(part);
     }
+    out.push_str(rest);
     out
 }
 

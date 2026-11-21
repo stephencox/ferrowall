@@ -445,5 +445,27 @@
  [
   "GET",
   "/api/diagnostics/interface/carp_status/maintenance"
+ ],
+ [
+  "GET",
+  "/api/diagnostics/interface/get_interface_names"
+ ],
+ [
+  "POST",
+  "/api/diagnostics/interface/search_ndp/",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/diagnostics/interface/get_ndp"
+ ],
+ [
+  "GET",
+  "/api/diagnostics/interface/flush_arp"
  ]
 ]

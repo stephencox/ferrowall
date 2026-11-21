@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":2,\"rowCount\":2,\"current\":1,\"rows\":[{\"mac\":\"52:54:00:12:34:56\",\"ip\":\"10.0.2.15\",\"intf\":\"vtnet0\",\"expired\":false,\"expires\":-1,\"permanent\":true,\"type\":\"ethernet\",\"manufacturer\":\"\",\"hostname\":\"\",\"intf_description\":\"LAN\"},{\"mac\":\"52:55:0a:00:02:02\",\"ip\":\"10.0.2.2\",\"intf\":\"vtnet0\",\"expired\":false,\"expires\":1197,\"permanent\":false,\"type\":\"ethernet\",\"manufacturer\":\"\",\"hostname\":\"\",\"intf_description\":\"LAN\"}]}"
+}

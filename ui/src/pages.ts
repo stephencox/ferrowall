@@ -85,6 +85,17 @@ const interfaceVip = page(() =>
 const diagnosticsVip = page(() =>
   import("./views/diagnostics/vip").then((view) => view.DiagnosticsVip),
 );
+const diagnosticsArp = page(() =>
+  import("./views/diagnostics/arp").then((view) => view.DiagnosticsArp),
+);
+const diagnosticsNdp = page(() =>
+  import("./views/diagnostics/ndp").then((view) => view.DiagnosticsNdp),
+);
+const diagnosticsNetstat = page(() =>
+  import("./views/diagnostics/treeview").then(
+    (view) => view.DiagnosticsNetstat,
+  ),
+);
 const routesIndex = page(() =>
   import("./views/routes/index").then((view) => view.RoutesIndex),
 );
@@ -194,6 +205,9 @@ export const pages: Pages = new Map([
   ["/ui/interfaces/settings", interfaceSettings],
   ["/ui/interfaces/vip", interfaceVip],
   ["/ui/diagnostics/interface/vip", diagnosticsVip],
+  ["/ui/diagnostics/interface/arp", diagnosticsArp],
+  ["/ui/diagnostics/interface/ndp", diagnosticsNdp],
+  ["/ui/diagnostics/interface/netstat", diagnosticsNetstat],
   ["/ui/interfaces/neighbor", interfaceNeighbor],
   ["/ui/hostdiscovery/settings", hostdiscoverySettings],
   ["/ui/interfaces/vlan", interfaceVlan],

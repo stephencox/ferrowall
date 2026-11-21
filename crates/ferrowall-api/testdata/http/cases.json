@@ -3685,5 +3685,69 @@
   "path": "/api/diagnostics/interface/get_vip_status",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "diagnostics_neighbors_names",
+  "method": "GET",
+  "path": "/api/diagnostics/interface/get_interface_names",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_neighbors_arp_answer",
+  "configd": "interface list arp json"
+ },
+ {
+  "name": "diagnostics_neighbors_search_arp",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/search_arp",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_neighbors_get_arp",
+  "method": "GET",
+  "path": "/api/diagnostics/interface/get_arp",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_neighbors_arp_resolved_answer",
+  "configd": "interface list arp -r json"
+ },
+ {
+  "name": "diagnostics_neighbors_search_arp_resolved",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/search_arp",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"resolve\": \"yes\"}"
+ },
+ {
+  "name": "diagnostics_neighbors_ndp_answer",
+  "configd": "interface list ndp json"
+ },
+ {
+  "name": "diagnostics_neighbors_search_ndp",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/search_ndp",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_neighbors_get_ndp",
+  "method": "GET",
+  "path": "/api/diagnostics/interface/get_ndp",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_neighbors_flush_get",
+  "method": "GET",
+  "path": "/api/diagnostics/interface/flush_arp",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_neighbors_flush",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/flush_arp",
+  "client": "root",
+  "body": "{}"
  }
 ]

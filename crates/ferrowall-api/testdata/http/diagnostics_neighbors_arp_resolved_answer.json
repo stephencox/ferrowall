@@ -1,0 +1,4 @@
+{
+ "configd": "interface list arp -r json",
+ "body": "[{\"mac\":\"52:54:00:12:34:56\",\"ip\":\"10.0.2.15\",\"intf\":\"vtnet0\",\"expired\":false,\"expires\":-1,\"permanent\":true,\"type\":\"ethernet\",\"manufacturer\":\"\",\"hostname\":\"labgate\"},{\"mac\":\"52:55:0a:00:02:02\",\"ip\":\"10.0.2.2\",\"intf\":\"vtnet0\",\"expired\":false,\"expires\":1196,\"permanent\":false,\"type\":\"ethernet\",\"manufacturer\":\"\",\"hostname\":\"\"}]\n\n\n\n"
+}

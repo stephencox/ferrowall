@@ -1,6 +1,6 @@
 //! `controllers/OPNsense/Diagnostics/Api/InterfaceController.php`: the route table
 //! (`getRoutes`, `delRoute`), and for Interfaces the CARP status of the virtual IPs and the
-//! pfsync nodes.
+//! pfsync nodes, the ARP and NDP tables, and Netstat's statistics.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -10,6 +10,7 @@ use hyper::{Method, StatusCode};
 use serde_json::{json, Value};
 
 use crate::backend::configdp;
+use crate::base::search_recordset_base::search_recordset_base;
 use crate::mvc::request::parse_str;
 use crate::mvc::router::{Call, Reply};
 use crate::php;
@@ -17,30 +18,40 @@ use crate::php;
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 
 /// `getInterfaceNames()`: each device by its interface's description, or its key in
-/// capitals.
-async fn interface_names(call: &Call) -> HashMap<String, String> {
-    let mut names = HashMap::new();
+/// capitals, in natural order of the names (`natcasesort()`).
+async fn ordered_names(call: &Call) -> Vec<(String, String)> {
+    let mut names: Vec<(String, String)> = Vec::new();
     if let Ok(doc) = call.state.document().await {
-        if let Some(interfaces) = doc.root.child("interfaces") {
-            for node in interfaces.elements() {
-                let device = node
-                    .child("if")
+        for node in doc
+            .root
+            .child("interfaces")
+            .iter()
+            .flat_map(|i| i.elements())
+        {
+            let text = |name: &str| {
+                node.child(name)
                     .map(ferrowall_model::Element::text)
-                    .unwrap_or_default();
-                let descr = node
-                    .child("descr")
-                    .map(ferrowall_model::Element::text)
-                    .unwrap_or_default();
-                let name = if descr.is_empty() {
-                    node.name.to_uppercase()
-                } else {
-                    descr
-                };
-                names.insert(device, name);
+                    .unwrap_or_default()
+            };
+            let descr = text("descr");
+            let name = if php::empty_text(&descr) {
+                node.name.to_ascii_uppercase()
+            } else {
+                descr
+            };
+            let device = text("if");
+            match names.iter_mut().find(|(found, _)| *found == device) {
+                Some(entry) => entry.1 = name,
+                None => names.push((device, name)),
             }
         }
     }
+    names.sort_by(|(_, a), (_, b)| ferrowall_model::strnatcasecmp(a, b));
     names
+}
+
+async fn interface_names(call: &Call) -> HashMap<String, String> {
+    ordered_names(call).await.into_iter().collect()
 }
 
 /// `getRoutesAction()`: the routes, numeric unless `resolve` is asked for, each with its
@@ -291,13 +302,8 @@ pub fn get_vip_status(call: Call) -> Action {
         };
         let filter: Option<&mut crate::base::search_recordset_base::Filter> =
             filtering.then_some(&mut keep);
-        let mut response = crate::base::search_recordset_base::search_recordset_base(
-            &call.post,
-            &Value::Array(records),
-            None,
-            None,
-            filter,
-        );
+        let mut response =
+            search_recordset_base(&call.post, &Value::Array(records), None, None, filter);
         let carp = decoded(&call, "interface show carp").await;
         response["carp"] = if carp.is_null() { json!([]) } else { carp };
         Reply::Json(StatusCode::OK, response)
@@ -329,9 +335,230 @@ pub fn get_pfsync_nodes(call: Call) -> Action {
         };
         Reply::Json(
             StatusCode::OK,
-            crate::base::search_recordset_base::search_recordset_base(
-                &call.post, &nodes, None, None, None,
-            ),
+            search_recordset_base(&call.post, &nodes, None, None, None),
         )
     })
+}
+
+/// `getInterfaceNamesAction()`.
+pub fn get_interface_names(call: Call) -> Action {
+    Box::pin(async move {
+        let names: serde_json::Map<String, Value> = ordered_names(&call)
+            .await
+            .into_iter()
+            .map(|(device, name)| (device, json!(name)))
+            .collect();
+        Reply::Json(StatusCode::OK, Value::Object(names))
+    })
+}
+
+/// A neighbor table, each entry with its interface's description (`""` for none).
+async fn neighbors(call: &Call, action: &str) -> Value {
+    let mut table = decoded(call, action).await;
+    if table.is_array() || table.is_object() {
+        let names = interface_names(call).await;
+        for entry in entries_mut(&mut table) {
+            let device = php::string(&entry["intf"]);
+            entry["intf_description"] = json!(names.get(&device).cloned().unwrap_or_default());
+        }
+    }
+    table
+}
+
+fn entries_mut(value: &mut Value) -> Vec<&mut Value> {
+    match value {
+        Value::Array(items) => items.iter_mut().collect(),
+        Value::Object(items) => items.values_mut().collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// `getArpAction()`: names resolved when `resolve` is `yes`.
+async fn arp(call: &Call) -> Value {
+    let resolve = call
+        .post
+        .get("resolve")
+        .cloned()
+        .or_else(|| parse_str(&call.query).get("resolve").cloned());
+    let action = if resolve.as_ref().map(php::string).as_deref() == Some("yes") {
+        "interface list arp -r json"
+    } else {
+        "interface list arp json"
+    };
+    neighbors(call, action).await
+}
+
+pub fn get_arp(call: Call) -> Action {
+    Box::pin(async move { Reply::from_php(Some(arp(&call).await)) })
+}
+
+pub fn search_arp(call: Call) -> Action {
+    Box::pin(async move {
+        let table = arp(&call).await;
+        Reply::Json(
+            StatusCode::OK,
+            search_recordset_base(&call.post, &table, None, None, None),
+        )
+    })
+}
+
+/// `flushArpAction()`: on a POST, configd's own answer.
+pub fn flush_arp(call: Call) -> Action {
+    Box::pin(async move {
+        if call.method != Method::POST {
+            return Reply::Json(StatusCode::OK, json!({"message": "error"}));
+        }
+        let answer = call
+            .state
+            .configd
+            .run_async("interface flush arp")
+            .await
+            .unwrap_or_default();
+        Reply::from_php(Some(json!(answer)))
+    })
+}
+
+pub fn get_ndp(call: Call) -> Action {
+    Box::pin(
+        async move { Reply::from_php(Some(neighbors(&call, "interface list ndp json").await)) },
+    )
+}
+
+pub fn search_ndp(call: Call) -> Action {
+    Box::pin(async move {
+        let table = neighbors(&call, "interface list ndp json").await;
+        Reply::Json(
+            StatusCode::OK,
+            search_recordset_base(&call.post, &table, None, None, None),
+        )
+    })
+}
+
+/// The actions that answer configd's JSON as it is.
+pub fn decoded_action(action: &'static str) -> impl Fn(Call) -> Action {
+    move |call| Box::pin(async move { Reply::from_php(Some(decoded(&call, action).await)) })
+}
+
+pub fn get_protocol_statistics(call: Call) -> Action {
+    decoded_action("interface show protocol")(call)
+}
+
+pub fn get_memory_statistics(call: Call) -> Action {
+    decoded_action("interface show memory")(call)
+}
+
+pub fn get_bpf_statistics(call: Call) -> Action {
+    decoded_action("interface show bpf")(call)
+}
+
+pub fn get_netisr_statistics(call: Call) -> Action {
+    decoded_action("interface show netisr")(call)
+}
+
+pub fn get_interface_config(call: Call) -> Action {
+    decoded_action("interface list ifconfig")(call)
+}
+
+/// `getInterfaceStatisticsAction()`: each interface's counters, keyed by its name, device
+/// and address.
+pub fn get_interface_statistics(call: Call) -> Action {
+    Box::pin(async move {
+        let found = decoded(&call, "interface show interfaces").await;
+        let mut stats = serde_json::Map::new();
+        let nodes = &found["statistics"]["interface"];
+        if !php::empty(Some(nodes)) {
+            let names = interface_names(&call).await;
+            for node in entries(nodes) {
+                let device = php::string(&node["name"]);
+                let address = php::string(&node["address"]);
+                let key = match names.get(&device).filter(|name| !php::empty_text(name)) {
+                    Some(name) => format!("[{name}] ({device}) / {address}"),
+                    None => format!("[{device}] / {address}"),
+                };
+                stats.insert(key, node.clone());
+            }
+        }
+        Reply::Json(StatusCode::OK, json!({ "statistics": stats }))
+    })
+}
+
+/// `getSocketStatisticsAction()`: netstat's sockets, each joined with what sockstat says of
+/// it (`array_merge_recursive()`), the internet ones apart from the UNIX ones.
+pub fn get_socket_statistics(call: Call) -> Action {
+    Box::pin(async move {
+        let found = decoded(&call, "interface show sockets").await;
+        let mut internet = serde_json::Map::new();
+        let mut unix = serde_json::Map::new();
+        let sockets = &found["statistics"]["socket"];
+        if !php::empty(Some(sockets)) {
+            let sockstat = decoded(&call, "interface dump sockstat").await;
+            let mut by_socket: HashMap<String, Value> = HashMap::new();
+            for record in entries(&sockstat) {
+                let key = format!(
+                    "{}/{}{}",
+                    php::string(&record["proto"]),
+                    php::string(&record["local"]),
+                    php::string(&record["remote"])
+                );
+                by_socket.insert(key, record.clone());
+            }
+            for node in entries(sockets) {
+                socket(node, &by_socket, &mut internet, &mut unix);
+            }
+        }
+        Reply::Json(
+            StatusCode::OK,
+            json!({ "statistics": {
+                "Active Internet connections": internet,
+                "Active UNIX domain sockets": unix,
+            }}),
+        )
+    })
+}
+
+fn socket(
+    node: &Value,
+    by_socket: &HashMap<String, Value>,
+    internet: &mut serde_json::Map<String, Value>,
+    unix: &mut serde_json::Map<String, Value>,
+) {
+    let part = |node: &Value, end: &str, field: &str| php::string(&node[end][field]);
+    if !php::empty(node.get("protocol")) {
+        let protocol = php::string(&node["protocol"]);
+        let key = format!(
+            "{protocol}/{}:{}{}:{}",
+            part(node, "local", "address"),
+            part(node, "local", "port"),
+            part(node, "remote", "address"),
+            part(node, "remote", "port")
+        );
+        let node = by_socket.get(&key).map_or_else(
+            || node.clone(),
+            |record| php::array_merge_recursive(node, record),
+        );
+        let shown = format!(
+            "{protocol}/[{}:{}-{}:{}]",
+            part(&node, "local", "address"),
+            part(&node, "local", "port"),
+            part(&node, "remote", "address"),
+            part(&node, "remote", "port")
+        );
+        internet.insert(shown, node);
+        return;
+    }
+    let mut node = node.clone();
+    let path = php::string(&node["path"]);
+    if !php::empty(node.get("type")) && !php::empty_text(&path) {
+        let key = format!("{}/{path}", php::string(&node["type"]));
+        if let Some(record) = by_socket.get(&key) {
+            node = php::array_merge_recursive(&node, record);
+        }
+    }
+    let path = php::string(&node["path"]);
+    let key = if php::empty_text(&path) {
+        php::string(&node["address"])
+    } else {
+        format!("{} - {path}", php::string(&node["address"]))
+    };
+    unix.insert(key, node);
 }

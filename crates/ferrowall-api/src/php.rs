@@ -260,6 +260,96 @@ fn escape(text: &str, quotes: bool) -> String {
     out
 }
 
+/// A PHP array key: an integer, or any other string.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Key {
+    Int(i64),
+    Text(String),
+}
+
+/// A decoded JSON value as the PHP array `json_decode($json, true)` and `(array)` give: an
+/// object's keys (integer ones as integers), a list's positions, a scalar as one item.
+fn as_php_array(value: &Value) -> Vec<(Key, Value)> {
+    match value {
+        Value::Object(entries) => entries
+            .iter()
+            .map(|(key, value)| {
+                let key = key
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|number| number.to_string() == *key)
+                    .map_or_else(|| Key::Text(key.clone()), Key::Int);
+                (key, value.clone())
+            })
+            .collect(),
+        Value::Array(items) => items
+            .iter()
+            .enumerate()
+            .map(|(at, value)| {
+                (
+                    Key::Int(i64::try_from(at).unwrap_or(i64::MAX)),
+                    value.clone(),
+                )
+            })
+            .collect(),
+        Value::Null => Vec::new(),
+        other => vec![(Key::Int(0), other.clone())],
+    }
+}
+
+/// A PHP array as `json_encode()` writes it: a list when its keys are 0, 1, 2…, else an
+/// object.
+fn from_php_array(entries: Vec<(Key, Value)>) -> Value {
+    let listed = entries
+        .iter()
+        .enumerate()
+        .all(|(at, (key, _))| *key == Key::Int(i64::try_from(at).unwrap_or(i64::MAX)));
+    if listed {
+        return Value::Array(entries.into_iter().map(|(_, value)| value).collect());
+    }
+    Value::Object(
+        entries
+            .into_iter()
+            .map(|(key, value)| match key {
+                Key::Int(number) => (number.to_string(), value),
+                Key::Text(text) => (text, value),
+            })
+            .collect(),
+    )
+}
+
+/// `array_merge_recursive($first, $second)`: integer keys renumbered and appended, a string
+/// key both have merged again (two scalars becoming a list of both).
+pub fn array_merge_recursive(first: &Value, second: &Value) -> Value {
+    from_php_array(merge_entries(as_php_array(first), as_php_array(second)))
+}
+
+fn merge_entries(first: Vec<(Key, Value)>, second: Vec<(Key, Value)>) -> Vec<(Key, Value)> {
+    let mut next = 0i64;
+    let mut merged: Vec<(Key, Value)> = Vec::new();
+    for (key, value) in first.into_iter().chain(second) {
+        match key {
+            Key::Int(_) => {
+                merged.push((Key::Int(next), value));
+                next += 1;
+            }
+            Key::Text(text) => {
+                match merged
+                    .iter_mut()
+                    .find(|(found, _)| *found == Key::Text(text.clone()))
+                {
+                    Some((_, existing)) => {
+                        let combined = merge_entries(as_php_array(existing), as_php_array(&value));
+                        *existing = from_php_array(combined);
+                    }
+                    None => merged.push((Key::Text(text), value)),
+                }
+            }
+        }
+    }
+    merged
+}
+
 #[cfg(test)]
 mod tests {
     use super::base64_decode;

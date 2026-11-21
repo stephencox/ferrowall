@@ -33,6 +33,25 @@ pub fn routes(api: &mut Endpoints) {
         ),
         ("carp_status", interface::carp_status),
         ("get_pfsync_nodes", interface::get_pfsync_nodes),
+        ("get_interface_names", interface::get_interface_names),
+        ("get_arp", interface::get_arp),
+        ("search_arp", interface::search_arp),
+        ("flush_arp", interface::flush_arp),
+        ("get_ndp", interface::get_ndp),
+        ("search_ndp", interface::search_ndp),
+        (
+            "get_protocol_statistics",
+            interface::get_protocol_statistics,
+        ),
+        (
+            "get_interface_statistics",
+            interface::get_interface_statistics,
+        ),
+        ("get_interface_config", interface::get_interface_config),
+        ("get_socket_statistics", interface::get_socket_statistics),
+        ("get_memory_statistics", interface::get_memory_statistics),
+        ("get_bpf_statistics", interface::get_bpf_statistics),
+        ("get_netisr_statistics", interface::get_netisr_statistics),
     ] {
         api.route("diagnostics", "interface", action, handler);
     }

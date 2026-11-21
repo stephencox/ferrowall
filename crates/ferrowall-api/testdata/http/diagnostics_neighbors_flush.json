@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/html; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "10.0.2.2 (10.0.2.2) deleted\n\n\n"
+}

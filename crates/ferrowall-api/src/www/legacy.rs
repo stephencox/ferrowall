@@ -143,6 +143,12 @@ impl Step {
             run: StepKind::Configure(step),
         }
     }
+
+    /// `ferrowall interfaces <step> <args…>` (port/files/ferrowall-interfaces.php), each
+    /// argument quoted as `configdp` quotes it.
+    pub fn interfaces(step: &'static str, args: &[&str]) -> Step {
+        Step::configd(&format!("ferrowall interfaces {step}"), args)
+    }
 }
 
 /// A legacy page: its GET (the page's data) and its POST (the save).
@@ -550,5 +556,22 @@ pub(crate) fn answer(
                 "Unexpected error, check log for details",
             )
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_interfaces_step_quotes_each_argument() {
+        let step = Step::interfaces("clone", &["wtap0_wlan1", "wtap0;id", "adhoc $(id)"]);
+        let event = "ferrowall interfaces clone 'wtap0_wlan1' 'wtap0;id' 'adhoc $(id)'";
+        assert_eq!(step.name, event);
+        assert!(matches!(&step.run, StepKind::Configd(run) if run == event));
+        assert_eq!(
+            Step::interfaces("apply", &[]).name,
+            "ferrowall interfaces apply"
+        );
     }
 }

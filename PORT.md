@@ -126,6 +126,43 @@ removes after (`port/test/trust-check.php`), and checks that an unknown step is 
 or names the maintainers prefer) that read their input from a file or stdin, so a key never
 needs a PHP process of the GUI. Whether and when to ask is Stephen's call.
 
+## `ferrowall-interfaces.php`
+
+Installed as `/usr/local/ferrowall/libexec/ferrowall-interfaces.php`, with the configd action
+`ferrowall interfaces <step> [<arg> …]`. The Interfaces menu's legacy pages do part of their
+work in-process with `interfaces.inc` functions that 26.7 has no configd action for. The
+helper runs those, one step at a time, and nothing else; Apply is `interfaces.php`'s own
+block, with its copyright notices.
+
+| Step | Calls | Needed by |
+|------|-------|-----------|
+| `apply` | `/tmp/.interfaces.apply` unserialized; `interface_reset()` and `interface_configure()` for each interface in it, `system_routing_configure()` for them, `filter_configure()`, `webgui restart 3`; then `clear_subsystem_dirty('interfaces')` and the file removed | `interfaces.php`'s Apply |
+| `ppps <interface>` | `interface_ppps_configure()` | `interfaces_ppps_edit.php`, for each assigned interface on the saved link |
+| `clone <device> <parent> <mode>` | `_interfaces_wlan_clone()`, answering the device or nothing | `interfaces_wireless_edit.php`; `interfaces.php`'s mode test |
+| `destroy <device>` | `legacy_interface_destroy()`, refused unless the config names the device as a wireless clone (or it is that name with `_`, the mode test's clone) | `interfaces_wireless.php`'s delete, the edit page's parent change, the mode test |
+| `list <device> caps\|chan\|txpower\|scan\|sta` | the pages' `ifconfig … list` lines, raw | `interfaces.php`'s wireless settings, `status_wireless.php` |
+| `scan <device>` | `ifconfig <device> scan` | `status_wireless.php`'s Rescan |
+
+What the pages compute from that output (the modes and channels, the scan and station
+tables) is ported to Rust. The rest of their work reads or writes only `$config`, and is
+ported too (`crates/ferrowall-model/src/interfaces_inc.rs`). ferrowall writes the files the
+stock pages share as they write them: `/tmp/.interfaces.apply` with PHP's `serialize()`, but
+mode 0600, where 26.7's `file_safe()` leaves it 0644 while it holds the PPP passwords; and
+`/tmp/interfaces.dirty`. A save in either GUI can be applied in the other.
+
+`port/test/configure.sh` checks on the throwaway VM, on a wtap(4) radio
+(`tools/goldens/interfaces_seed.sh wireless`):
+- an unknown step or list is refused, and so is `destroy vtnet0` (LAN stays up);
+- `list` answers the radio's capabilities and channels;
+- `clone` makes an ad-hoc clone and answers nothing for a mode wtap lacks.
+
+### What would retire it
+
+configd actions for Apply (`interface apply legacy`, reading the same file), a PPP link's
+reconfigure (`interface ppp configure <interface>`) and the wireless clone work (`interface
+wireless clone|destroy|list|scan …`), or names the maintainers prefer. Whether and when to ask
+is Stephen's call.
+
 ## What ferrowall reads directly
 
 System: Settings: Miscellaneous offers the crypto and thermal modules this system has,

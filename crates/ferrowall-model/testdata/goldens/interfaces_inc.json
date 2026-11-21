@@ -1,0 +1,2478 @@
+{
+    "arrays": {
+        "interfaces": {
+            "lan": {
+                "enable": "1",
+                "if": "vtnet0",
+                "ipaddr": "10.0.2.15",
+                "subnet": "24",
+                "ipaddrv6": "idassoc6",
+                "subnetv6": "64",
+                "media": "",
+                "mediaopt": "",
+                "track6-interface": "wan",
+                "track6-prefix-id": "0",
+                "descr": "",
+                "lock": "0"
+            },
+            "lo0": {
+                "internal_dynamic": "1",
+                "descr": "Loopback",
+                "enable": "1",
+                "if": "lo0",
+                "ipaddr": "127.0.0.1",
+                "ipaddrv6": "::1",
+                "subnet": "8",
+                "subnetv6": "128",
+                "type": "none",
+                "virtual": "1"
+            },
+            "opt1": {
+                "if": "vtnet1",
+                "descr": "LABSTATIC",
+                "lock": "0"
+            },
+            "opt2": {
+                "if": "pppoe0",
+                "descr": "LABPPPOE",
+                "lock": "0"
+            },
+            "opt3": {
+                "if": "wtap0_wlan1",
+                "descr": "LABWIFI",
+                "lock": "0"
+            }
+        },
+        "ppps": {
+            "ppp": [
+                {
+                    "ptpid": "0",
+                    "type": "pppoe",
+                    "if": "pppoe0",
+                    "ports": "vtnet2",
+                    "username": "lab",
+                    "password": "bGFiLXBwcC1zZWNyZXQ=",
+                    "descr": "Lab PPPoE",
+                    "provider": "",
+                    "bandwidth": "",
+                    "mtu": "",
+                    "mru": "",
+                    "mrru": ""
+                }
+            ]
+        },
+        "wireless": {
+            "clone": [
+                {
+                    "if": "wtap0",
+                    "mode": "adhoc",
+                    "descr": "Lab radio",
+                    "cloneif": "wtap0_wlan1"
+                }
+            ]
+        },
+        "vlans": {
+            "@attributes": {
+                "version": "1.0.0",
+                "persisted_at": "1795206486.77",
+                "description": "VLAN configuration"
+            },
+            "vlan": [
+                {
+                    "@attributes": {
+                        "uuid": "456aacd6-a89b-442e-80e2-9bac3746ee38"
+                    },
+                    "if": "vtnet1",
+                    "tag": "10",
+                    "pcp": "0",
+                    "proto": "",
+                    "descr": "Lab VLAN",
+                    "vlanif": "vlan01"
+                },
+                {
+                    "@attributes": {
+                        "uuid": "824fe4ab-a909-430a-a29b-354b732e1262"
+                    },
+                    "if": "vlan01",
+                    "tag": "20",
+                    "pcp": "0",
+                    "proto": "",
+                    "descr": "Lab QinQ",
+                    "vlanif": "qinq01"
+                }
+            ]
+        },
+        "bridges": {
+            "@attributes": {
+                "version": "1.0.0",
+                "persisted_at": "1795206487.27",
+                "description": "Bridge devices"
+            },
+            "bridged": [
+                {
+                    "@attributes": {
+                        "uuid": "e07226df-8ef5-4300-b510-b98257895ef3"
+                    },
+                    "bridgeif": "bridge0",
+                    "members": "lan",
+                    "linklocal": "0",
+                    "enablestp": "0",
+                    "proto": "rstp",
+                    "stp": "",
+                    "maxage": "",
+                    "fwdelay": "",
+                    "holdcnt": "",
+                    "maxaddr": "",
+                    "timeout": "",
+                    "span": "",
+                    "edge": "",
+                    "autoedge": "",
+                    "ptp": "",
+                    "autoptp": "",
+                    "static": "",
+                    "private": "",
+                    "descr": "Lab bridge"
+                }
+            ]
+        },
+        "laggs": {
+            "@attributes": {
+                "version": "1.0.0",
+                "persisted_at": "1795206487.23",
+                "description": "LAGG devices"
+            },
+            "lagg": [
+                {
+                    "@attributes": {
+                        "uuid": "a2193195-0ae7-4667-b1ed-066e7b09cf83"
+                    },
+                    "laggif": "lagg0",
+                    "members": "vtnet2",
+                    "primary_member": "",
+                    "proto": "failover",
+                    "lacp_fast_timeout": "0",
+                    "use_flowid": "",
+                    "lagghash": "",
+                    "lacp_strict": "",
+                    "mtu": "",
+                    "descr": "Lab LAGG"
+                }
+            ]
+        }
+    },
+    "ifconfig": {
+        "vtnet0": {
+            "flags": [
+                "up",
+                "broadcast",
+                "running",
+                "simplex",
+                "multicast",
+                "lower_up"
+            ],
+            "capabilities": [
+                "vlan_mtu",
+                "jumbo_mtu",
+                "vlan_hwfilter",
+                "linkstate",
+                "netmap",
+                "hwstats"
+            ],
+            "options": [
+                "vlan_mtu",
+                "jumbo_mtu",
+                "linkstate",
+                "hwstats"
+            ],
+            "macaddr": "52:54:00:12:34:56",
+            "ipv4": [
+                {
+                    "ipaddr": "10.0.2.15",
+                    "subnetbits": 24,
+                    "tunnel": false
+                }
+            ],
+            "ipv6": [],
+            "supported_media": [
+                "autoselect"
+            ],
+            "is_physical": true,
+            "device": "vtnet0",
+            "mtu": "1500",
+            "macaddr_hw": "52:54:00:12:34:56",
+            "media": "10Gbase-T <full-duplex>",
+            "media_raw": "Ethernet autoselect (10Gbase-T <full-duplex>)",
+            "status": "active",
+            "nd6": {
+                "flags": [
+                    "performnud",
+                    "ifdisabled",
+                    "auto_linklocal"
+                ]
+            }
+        },
+        "vtnet1": {
+            "flags": [
+                "broadcast",
+                "simplex",
+                "multicast",
+                "lower_up"
+            ],
+            "capabilities": [
+                "vlan_mtu",
+                "jumbo_mtu",
+                "vlan_hwfilter",
+                "linkstate",
+                "netmap",
+                "hwstats"
+            ],
+            "options": [
+                "vlan_mtu",
+                "jumbo_mtu",
+                "linkstate",
+                "hwstats"
+            ],
+            "macaddr": "52:54:00:12:34:57",
+            "ipv4": [],
+            "ipv6": [],
+            "supported_media": [
+                "autoselect"
+            ],
+            "is_physical": true,
+            "device": "vtnet1",
+            "mtu": "1500",
+            "macaddr_hw": "52:54:00:12:34:57",
+            "media": "10Gbase-T <full-duplex>",
+            "media_raw": "Ethernet autoselect (10Gbase-T <full-duplex>)",
+            "status": "active",
+            "nd6": {
+                "flags": [
+                    "performnud",
+                    "ifdisabled",
+                    "auto_linklocal"
+                ]
+            }
+        },
+        "vtnet2": {
+            "flags": [
+                "broadcast",
+                "simplex",
+                "multicast",
+                "lower_up"
+            ],
+            "capabilities": [
+                "vlan_mtu",
+                "jumbo_mtu",
+                "vlan_hwfilter",
+                "linkstate",
+                "netmap",
+                "hwstats"
+            ],
+            "options": [
+                "vlan_mtu",
+                "jumbo_mtu",
+                "linkstate",
+                "hwstats"
+            ],
+            "macaddr": "52:54:00:12:34:58",
+            "ipv4": [],
+            "ipv6": [],
+            "supported_media": [
+                "autoselect"
+            ],
+            "is_physical": true,
+            "device": "vtnet2",
+            "mtu": "1500",
+            "macaddr_hw": "52:54:00:12:34:58",
+            "media": "10Gbase-T <full-duplex>",
+            "media_raw": "Ethernet autoselect (10Gbase-T <full-duplex>)",
+            "status": "active",
+            "nd6": {
+                "flags": [
+                    "performnud",
+                    "ifdisabled",
+                    "auto_linklocal"
+                ]
+            }
+        },
+        "lo0": {
+            "flags": [
+                "up",
+                "loopback",
+                "running",
+                "multicast",
+                "lower_up"
+            ],
+            "capabilities": [
+                "rxcsum",
+                "txcsum",
+                "linkstate",
+                "rxcsum_ipv6",
+                "txcsum_ipv6"
+            ],
+            "options": [
+                "rxcsum",
+                "txcsum",
+                "linkstate",
+                "rxcsum_ipv6",
+                "txcsum_ipv6"
+            ],
+            "macaddr": "00:00:00:00:00:00",
+            "ipv4": [
+                {
+                    "ipaddr": "127.0.0.1",
+                    "subnetbits": 8,
+                    "tunnel": false
+                }
+            ],
+            "ipv6": [
+                {
+                    "autoconf": false,
+                    "deprecated": false,
+                    "detached": false,
+                    "ipaddr": "::1",
+                    "link-local": false,
+                    "pltime": "0",
+                    "tentative": false,
+                    "tunnel": false,
+                    "vltime": "0",
+                    "subnetbits": 128
+                },
+                {
+                    "autoconf": false,
+                    "deprecated": false,
+                    "detached": false,
+                    "ipaddr": "fe80::1",
+                    "link-local": true,
+                    "pltime": "0",
+                    "tentative": false,
+                    "tunnel": false,
+                    "vltime": "0",
+                    "subnetbits": 64
+                }
+            ],
+            "supported_media": [],
+            "is_physical": false,
+            "device": "lo0",
+            "mtu": "16384",
+            "groups": [
+                "lo"
+            ],
+            "nd6": {
+                "flags": [
+                    "performnud",
+                    "auto_linklocal"
+                ]
+            }
+        },
+        "enc0": {
+            "flags": [],
+            "capabilities": [
+                "capabilities="
+            ],
+            "options": [
+                "options="
+            ],
+            "macaddr": "00:00:00:00:00:00",
+            "ipv4": [],
+            "ipv6": [],
+            "supported_media": [],
+            "is_physical": false,
+            "device": "enc0",
+            "mtu": "1536",
+            "groups": [
+                "enc"
+            ],
+            "nd6": {
+                "flags": [
+                    "performnud",
+                    "ifdisabled",
+                    "auto_linklocal"
+                ]
+            }
+        },
+        "pfsync0": {
+            "flags": [],
+            "capabilities": [
+                "capabilities="
+            ],
+            "options": [
+                "options="
+            ],
+            "macaddr": "00:00:00:00:00:00",
+            "ipv4": [],
+            "ipv6": [],
+            "supported_media": [],
+            "is_physical": false,
+            "device": "pfsync0",
+            "mtu": "1500",
+            "groups": [
+                "pfsync"
+            ]
+        },
+        "pflog0": {
+            "flags": [],
+            "capabilities": [
+                "capabilities="
+            ],
+            "options": [
+                "options="
+            ],
+            "macaddr": "00:00:00:00:00:00",
+            "ipv4": [],
+            "ipv6": [],
+            "supported_media": [],
+            "is_physical": false,
+            "device": "pflog0",
+            "mtu": "33152",
+            "groups": [
+                "pflog"
+            ]
+        },
+        "wtap0_wlan1": {
+            "flags": [
+                "broadcast",
+                "simplex",
+                "multicast"
+            ],
+            "capabilities": [
+                "capabilities="
+            ],
+            "options": [
+                "options="
+            ],
+            "macaddr": "00:98:9a:98:96:97",
+            "ipv4": [],
+            "ipv6": [],
+            "supported_media": [
+                "DS/11Mbps mode autoselect adhoc",
+                "DS/5.5Mbps mode autoselect adhoc",
+                "DS/2Mbps mode autoselect adhoc",
+                "DS/1Mbps mode autoselect adhoc",
+                "DS/11Mbps mode 11b adhoc",
+                "DS/5.5Mbps mode 11b adhoc",
+                "DS/2Mbps mode 11b adhoc",
+                "DS/1Mbps mode 11b adhoc",
+                "autoselect mode 11b adhoc",
+                "autoselect mode autoselect adhoc"
+            ],
+            "is_physical": false,
+            "device": "wtap0_wlan1",
+            "mtu": "1500",
+            "macaddr_hw": "00:98:9a:98:96:97",
+            "groups": [
+                "wlan"
+            ],
+            "channel": "1",
+            "media": "autoselect <adhoc>",
+            "media_raw": "IEEE 802.11 Wireless Ethernet autoselect <adhoc> (autoselect <adhoc>)",
+            "status": "no carrier",
+            "nd6": {
+                "flags": [
+                    "performnud",
+                    "ifdisabled",
+                    "auto_linklocal"
+                ]
+            }
+        }
+    },
+    "calls": [
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "lan",
+                "all"
+            ],
+            "result": "vtnet0"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "lan",
+                "inet6"
+            ],
+            "result": "vtnet0"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "lan",
+                "both"
+            ],
+            "result": [
+                "vtnet0"
+            ]
+        },
+        {
+            "fn": "interface_ppps_capable",
+            "args": [
+                {
+                    "enable": "1",
+                    "if": "vtnet0",
+                    "ipaddr": "10.0.2.15",
+                    "subnet": "24",
+                    "ipaddrv6": "idassoc6",
+                    "subnetv6": "64",
+                    "media": "",
+                    "mediaopt": "",
+                    "track6-interface": "wan",
+                    "track6-prefix-id": "0",
+                    "descr": "",
+                    "lock": "0"
+                },
+                [
+                    {
+                        "ptpid": "0",
+                        "type": "pppoe",
+                        "if": "pppoe0",
+                        "ports": "vtnet2",
+                        "username": "lab",
+                        "password": "bGFiLXBwcC1zZWNyZXQ=",
+                        "descr": "Lab PPPoE",
+                        "provider": "",
+                        "bandwidth": "",
+                        "mtu": "",
+                        "mru": "",
+                        "mrru": ""
+                    }
+                ]
+            ],
+            "result": false
+        },
+        {
+            "fn": "interface_dhcpv6_id",
+            "args": [
+                "lan"
+            ],
+            "result": "0"
+        },
+        {
+            "fn": "link_interface_to_track6",
+            "args": [
+                "lan"
+            ],
+            "result": []
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "lan"
+            ],
+            "result": "LAN"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "lo0",
+                "all"
+            ],
+            "result": "lo0"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "lo0",
+                "inet6"
+            ],
+            "result": "lo0"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "lo0",
+                "both"
+            ],
+            "result": [
+                "lo0"
+            ]
+        },
+        {
+            "fn": "interface_ppps_capable",
+            "args": [
+                {
+                    "internal_dynamic": "1",
+                    "descr": "Loopback",
+                    "enable": "1",
+                    "if": "lo0",
+                    "ipaddr": "127.0.0.1",
+                    "ipaddrv6": "::1",
+                    "subnet": "8",
+                    "subnetv6": "128",
+                    "type": "none",
+                    "virtual": "1"
+                },
+                [
+                    {
+                        "ptpid": "0",
+                        "type": "pppoe",
+                        "if": "pppoe0",
+                        "ports": "vtnet2",
+                        "username": "lab",
+                        "password": "bGFiLXBwcC1zZWNyZXQ=",
+                        "descr": "Lab PPPoE",
+                        "provider": "",
+                        "bandwidth": "",
+                        "mtu": "",
+                        "mru": "",
+                        "mrru": ""
+                    }
+                ]
+            ],
+            "result": false
+        },
+        {
+            "fn": "interface_dhcpv6_id",
+            "args": [
+                "lo0"
+            ],
+            "result": "1"
+        },
+        {
+            "fn": "link_interface_to_track6",
+            "args": [
+                "lo0"
+            ],
+            "result": []
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "lo0"
+            ],
+            "result": "Loopback"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt1",
+                "all"
+            ],
+            "result": "vtnet1"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt1",
+                "inet6"
+            ],
+            "result": "vtnet1"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt1",
+                "both"
+            ],
+            "result": [
+                "vtnet1"
+            ]
+        },
+        {
+            "fn": "interface_ppps_capable",
+            "args": [
+                {
+                    "if": "vtnet1",
+                    "descr": "LABSTATIC",
+                    "lock": "0"
+                },
+                [
+                    {
+                        "ptpid": "0",
+                        "type": "pppoe",
+                        "if": "pppoe0",
+                        "ports": "vtnet2",
+                        "username": "lab",
+                        "password": "bGFiLXBwcC1zZWNyZXQ=",
+                        "descr": "Lab PPPoE",
+                        "provider": "",
+                        "bandwidth": "",
+                        "mtu": "",
+                        "mru": "",
+                        "mrru": ""
+                    }
+                ]
+            ],
+            "result": false
+        },
+        {
+            "fn": "interface_dhcpv6_id",
+            "args": [
+                "opt1"
+            ],
+            "result": "2"
+        },
+        {
+            "fn": "link_interface_to_track6",
+            "args": [
+                "opt1"
+            ],
+            "result": []
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "opt1"
+            ],
+            "result": "LABSTATIC"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt2",
+                "all"
+            ],
+            "result": "pppoe0"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt2",
+                "inet6"
+            ],
+            "result": "pppoe0"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt2",
+                "both"
+            ],
+            "result": [
+                "pppoe0"
+            ]
+        },
+        {
+            "fn": "interface_ppps_capable",
+            "args": [
+                {
+                    "if": "pppoe0",
+                    "descr": "LABPPPOE",
+                    "lock": "0"
+                },
+                [
+                    {
+                        "ptpid": "0",
+                        "type": "pppoe",
+                        "if": "pppoe0",
+                        "ports": "vtnet2",
+                        "username": "lab",
+                        "password": "bGFiLXBwcC1zZWNyZXQ=",
+                        "descr": "Lab PPPoE",
+                        "provider": "",
+                        "bandwidth": "",
+                        "mtu": "",
+                        "mru": "",
+                        "mrru": ""
+                    }
+                ]
+            ],
+            "result": true
+        },
+        {
+            "fn": "interface_dhcpv6_id",
+            "args": [
+                "opt2"
+            ],
+            "result": "3"
+        },
+        {
+            "fn": "link_interface_to_track6",
+            "args": [
+                "opt2"
+            ],
+            "result": []
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "opt2"
+            ],
+            "result": "LABPPPOE"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt3",
+                "all"
+            ],
+            "result": "wtap0_wlan1"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt3",
+                "inet6"
+            ],
+            "result": "wtap0_wlan1"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "opt3",
+                "both"
+            ],
+            "result": [
+                "wtap0_wlan1"
+            ]
+        },
+        {
+            "fn": "interface_ppps_capable",
+            "args": [
+                {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0"
+                },
+                [
+                    {
+                        "ptpid": "0",
+                        "type": "pppoe",
+                        "if": "pppoe0",
+                        "ports": "vtnet2",
+                        "username": "lab",
+                        "password": "bGFiLXBwcC1zZWNyZXQ=",
+                        "descr": "Lab PPPoE",
+                        "provider": "",
+                        "bandwidth": "",
+                        "mtu": "",
+                        "mru": "",
+                        "mrru": ""
+                    }
+                ]
+            ],
+            "result": false
+        },
+        {
+            "fn": "interface_dhcpv6_id",
+            "args": [
+                "opt3"
+            ],
+            "result": "4"
+        },
+        {
+            "fn": "link_interface_to_track6",
+            "args": [
+                "opt3"
+            ],
+            "result": []
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "opt3"
+            ],
+            "result": "LABWIFI"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "nope",
+                "all"
+            ],
+            "result": "nope"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "nope",
+                "inet6"
+            ],
+            "result": "nope"
+        },
+        {
+            "fn": "get_real_interface",
+            "args": [
+                "nope",
+                "both"
+            ],
+            "result": [
+                "nope"
+            ]
+        },
+        {
+            "fn": "interface_ppps_capable",
+            "args": [
+                null,
+                [
+                    {
+                        "ptpid": "0",
+                        "type": "pppoe",
+                        "if": "pppoe0",
+                        "ports": "vtnet2",
+                        "username": "lab",
+                        "password": "bGFiLXBwcC1zZWNyZXQ=",
+                        "descr": "Lab PPPoE",
+                        "provider": "",
+                        "bandwidth": "",
+                        "mtu": "",
+                        "mru": "",
+                        "mrru": ""
+                    }
+                ]
+            ],
+            "result": false
+        },
+        {
+            "fn": "interface_dhcpv6_id",
+            "args": [
+                "nope"
+            ],
+            "result": ""
+        },
+        {
+            "fn": "link_interface_to_track6",
+            "args": [
+                "nope"
+            ],
+            "result": []
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "nope"
+            ],
+            "result": "nope"
+        },
+        {
+            "fn": "interface_get_wireless_base",
+            "args": [
+                "wtap0_wlan1"
+            ],
+            "result": "wtap0"
+        },
+        {
+            "fn": "interface_get_wireless_base",
+            "args": [
+                "wtap0"
+            ],
+            "result": "wtap0"
+        },
+        {
+            "fn": "interface_get_wireless_base",
+            "args": [
+                "ath0_wlan12"
+            ],
+            "result": "ath0"
+        },
+        {
+            "fn": "interface_get_wireless_base",
+            "args": [
+                "vtnet1_wlan"
+            ],
+            "result": "vtnet1"
+        },
+        {
+            "fn": "legacy_config_get_interfaces",
+            "args": [
+                []
+            ],
+            "result": {
+                "opt2": {
+                    "if": "pppoe0",
+                    "descr": "LABPPPOE",
+                    "lock": "0",
+                    "ipaddrv6": null,
+                    "ipaddr": null
+                },
+                "opt1": {
+                    "if": "vtnet1",
+                    "descr": "LABSTATIC",
+                    "lock": "0",
+                    "ipaddrv6": null,
+                    "ipaddr": null
+                },
+                "opt3": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "ipaddrv6": null,
+                    "ipaddr": null
+                },
+                "lan": {
+                    "enable": "1",
+                    "if": "vtnet0",
+                    "ipaddr": "10.0.2.15",
+                    "subnet": "24",
+                    "ipaddrv6": "idassoc6",
+                    "subnetv6": "64",
+                    "media": "",
+                    "mediaopt": "",
+                    "track6-interface": "wan",
+                    "track6-prefix-id": "0",
+                    "descr": "LAN",
+                    "lock": "0"
+                },
+                "lo0": {
+                    "internal_dynamic": "1",
+                    "descr": "Loopback",
+                    "enable": "1",
+                    "if": "lo0",
+                    "ipaddr": "127.0.0.1",
+                    "ipaddrv6": "::1",
+                    "subnet": "8",
+                    "subnetv6": "128",
+                    "type": "none",
+                    "virtual": "1"
+                }
+            }
+        },
+        {
+            "fn": "legacy_config_get_interfaces",
+            "args": [
+                {
+                    "virtual": false
+                }
+            ],
+            "result": {
+                "opt2": {
+                    "if": "pppoe0",
+                    "descr": "LABPPPOE",
+                    "lock": "0",
+                    "ipaddrv6": null,
+                    "ipaddr": null
+                },
+                "opt1": {
+                    "if": "vtnet1",
+                    "descr": "LABSTATIC",
+                    "lock": "0",
+                    "ipaddrv6": null,
+                    "ipaddr": null
+                },
+                "opt3": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "ipaddrv6": null,
+                    "ipaddr": null
+                },
+                "lan": {
+                    "enable": "1",
+                    "if": "vtnet0",
+                    "ipaddr": "10.0.2.15",
+                    "subnet": "24",
+                    "ipaddrv6": "idassoc6",
+                    "subnetv6": "64",
+                    "media": "",
+                    "mediaopt": "",
+                    "track6-interface": "wan",
+                    "track6-prefix-id": "0",
+                    "descr": "LAN",
+                    "lock": "0"
+                }
+            }
+        },
+        {
+            "fn": "get_configured_interface_with_descr",
+            "args": [],
+            "result": {
+                "lan": "LAN"
+            }
+        },
+        {
+            "fn": "interface_parent_devices",
+            "args": [
+                "vlan01"
+            ],
+            "result": [
+                "vtnet1"
+            ]
+        },
+        {
+            "fn": "interface_parent_devices",
+            "args": [
+                "vlan02"
+            ],
+            "result": []
+        },
+        {
+            "fn": "interface_parent_devices",
+            "args": [
+                "qinq01"
+            ],
+            "result": [
+                "vlan01"
+            ]
+        },
+        {
+            "fn": "interface_parent_devices",
+            "args": [
+                "bridge0"
+            ],
+            "result": [
+                "vtnet0"
+            ]
+        },
+        {
+            "fn": "interface_parent_devices",
+            "args": [
+                "lagg0"
+            ],
+            "result": [
+                "vtnet2"
+            ]
+        },
+        {
+            "fn": "interface_parent_devices",
+            "args": [
+                "vtnet1"
+            ],
+            "result": []
+        },
+        {
+            "fn": "interface_parent_devices",
+            "args": [
+                "vlan99"
+            ],
+            "result": []
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "pppoe"
+            ],
+            "result": "PPPoE"
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "l2tp"
+            ],
+            "result": "L2TP"
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "pptp"
+            ],
+            "result": "PPTP"
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "enc0"
+            ],
+            "result": "IPsec"
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "IPsec"
+            ],
+            "result": "IPsec"
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "openvpn"
+            ],
+            "result": "OpenVPN"
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "LABWIFI"
+            ],
+            "result": null
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "lan_vip1"
+            ],
+            "result": "Lab CARP (10.0.2.241)"
+        },
+        {
+            "fn": "convert_friendly_interface_to_friendly_descr",
+            "args": [
+                "nope"
+            ],
+            "result": "nope"
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "10.0.2.15",
+                ""
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "10.0.2.15",
+                "lan"
+            ],
+            "result": false
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "10.0.2.15",
+                "opt1"
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "127.0.0.1",
+                ""
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "127.0.0.1",
+                "lan"
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "127.0.0.1",
+                "opt1"
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "::1",
+                ""
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "::1",
+                "lan"
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "::1",
+                "opt1"
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "fe80::1%lo0",
+                ""
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "fe80::1%lo0",
+                "lan"
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "fe80::1%lo0",
+                "opt1"
+            ],
+            "result": true
+        },
+        {
+            "fn": "is_ipaddr_configured",
+            "args": [
+                "192.0.2.99",
+                ""
+            ],
+            "result": false
+        }
+    ],
+    "variants": [
+        {
+            "interfaces": {
+                "lan": {
+                    "enable": "1",
+                    "if": "vtnet0",
+                    "ipaddr": "10.0.2.15",
+                    "subnet": "24",
+                    "ipaddrv6": "idassoc6",
+                    "subnetv6": "64",
+                    "media": "",
+                    "mediaopt": "",
+                    "track6-interface": "wan",
+                    "track6-prefix-id": "0",
+                    "descr": "",
+                    "lock": "0"
+                },
+                "lo0": {
+                    "internal_dynamic": "1",
+                    "descr": "Loopback",
+                    "enable": "1",
+                    "if": "lo0",
+                    "ipaddr": "127.0.0.1",
+                    "ipaddrv6": "::1",
+                    "subnet": "8",
+                    "subnetv6": "128",
+                    "type": "none",
+                    "virtual": "1"
+                },
+                "opt1": {
+                    "if": "vtnet1",
+                    "descr": "LABSTATIC",
+                    "lock": "0"
+                },
+                "opt2": {
+                    "if": "pppoe0",
+                    "descr": "LABPPPOE",
+                    "lock": "0"
+                },
+                "opt3": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0"
+                },
+                "opt5": "",
+                "opt6": {
+                    "if": "vtnet2",
+                    "enable": "1",
+                    "ipaddr": "dhcp",
+                    "ipaddrv6": "6rd",
+                    "descr": "six"
+                },
+                "opt7": {
+                    "if": "vtnet1",
+                    "ipaddrv6": "6to4",
+                    "descr": "0"
+                },
+                "opt8": {
+                    "if": "vtnet2",
+                    "enable": "1",
+                    "descr": "alpha"
+                }
+            },
+            "calls": [
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt5",
+                        "all"
+                    ],
+                    "result": "opt5"
+                },
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt5",
+                        "inet6"
+                    ],
+                    "result": "opt5"
+                },
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt5",
+                        "both"
+                    ],
+                    "result": [
+                        "opt5"
+                    ]
+                },
+                {
+                    "fn": "interface_dhcpv6_id",
+                    "args": [
+                        "opt5"
+                    ],
+                    "result": "5"
+                },
+                {
+                    "fn": "convert_friendly_interface_to_friendly_descr",
+                    "args": [
+                        "opt5"
+                    ],
+                    "result": "OPT5"
+                },
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt6",
+                        "all"
+                    ],
+                    "result": "vtnet2"
+                },
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt6",
+                        "inet6"
+                    ],
+                    "result": "opt6_stf"
+                },
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt6",
+                        "both"
+                    ],
+                    "result": [
+                        "vtnet2",
+                        "opt6_stf"
+                    ]
+                },
+                {
+                    "fn": "interface_dhcpv6_id",
+                    "args": [
+                        "opt6"
+                    ],
+                    "result": "6"
+                },
+                {
+                    "fn": "convert_friendly_interface_to_friendly_descr",
+                    "args": [
+                        "opt6"
+                    ],
+                    "result": "six"
+                },
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt7",
+                        "all"
+                    ],
+                    "result": "vtnet1"
+                },
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt7",
+                        "inet6"
+                    ],
+                    "result": "opt7_stf"
+                },
+                {
+                    "fn": "get_real_interface",
+                    "args": [
+                        "opt7",
+                        "both"
+                    ],
+                    "result": [
+                        "vtnet1",
+                        "opt7_stf"
+                    ]
+                },
+                {
+                    "fn": "interface_dhcpv6_id",
+                    "args": [
+                        "opt7"
+                    ],
+                    "result": "7"
+                },
+                {
+                    "fn": "convert_friendly_interface_to_friendly_descr",
+                    "args": [
+                        "opt7"
+                    ],
+                    "result": "OPT7"
+                },
+                {
+                    "fn": "legacy_config_get_interfaces",
+                    "args": [
+                        []
+                    ],
+                    "result": {
+                        "opt2": {
+                            "if": "pppoe0",
+                            "descr": "LABPPPOE",
+                            "lock": "0",
+                            "ipaddrv6": null,
+                            "ipaddr": null
+                        },
+                        "opt1": {
+                            "if": "vtnet1",
+                            "descr": "LABSTATIC",
+                            "lock": "0",
+                            "ipaddrv6": null,
+                            "ipaddr": null
+                        },
+                        "opt3": {
+                            "if": "wtap0_wlan1",
+                            "descr": "LABWIFI",
+                            "lock": "0",
+                            "ipaddrv6": null,
+                            "ipaddr": null
+                        },
+                        "lan": {
+                            "enable": "1",
+                            "if": "vtnet0",
+                            "ipaddr": "10.0.2.15",
+                            "subnet": "24",
+                            "ipaddrv6": "idassoc6",
+                            "subnetv6": "64",
+                            "media": "",
+                            "mediaopt": "",
+                            "track6-interface": "wan",
+                            "track6-prefix-id": "0",
+                            "descr": "LAN",
+                            "lock": "0"
+                        },
+                        "lo0": {
+                            "internal_dynamic": "1",
+                            "descr": "Loopback",
+                            "enable": "1",
+                            "if": "lo0",
+                            "ipaddr": "127.0.0.1",
+                            "ipaddrv6": "::1",
+                            "subnet": "8",
+                            "subnetv6": "128",
+                            "type": "none",
+                            "virtual": "1"
+                        },
+                        "opt7": {
+                            "if": "vtnet1",
+                            "ipaddrv6": "6to4",
+                            "descr": "OPT7",
+                            "ipaddr": null
+                        },
+                        "opt8": {
+                            "if": "vtnet2",
+                            "enable": "1",
+                            "descr": "alpha",
+                            "ipaddrv6": null,
+                            "ipaddr": null
+                        },
+                        "opt6": {
+                            "if": "vtnet2",
+                            "enable": "1",
+                            "ipaddr": "dhcp",
+                            "ipaddrv6": "6rd",
+                            "descr": "six"
+                        }
+                    }
+                },
+                {
+                    "fn": "legacy_config_get_interfaces",
+                    "args": [
+                        {
+                            "virtual": false
+                        }
+                    ],
+                    "result": {
+                        "opt2": {
+                            "if": "pppoe0",
+                            "descr": "LABPPPOE",
+                            "lock": "0",
+                            "ipaddrv6": null,
+                            "ipaddr": null
+                        },
+                        "opt1": {
+                            "if": "vtnet1",
+                            "descr": "LABSTATIC",
+                            "lock": "0",
+                            "ipaddrv6": null,
+                            "ipaddr": null
+                        },
+                        "opt3": {
+                            "if": "wtap0_wlan1",
+                            "descr": "LABWIFI",
+                            "lock": "0",
+                            "ipaddrv6": null,
+                            "ipaddr": null
+                        },
+                        "lan": {
+                            "enable": "1",
+                            "if": "vtnet0",
+                            "ipaddr": "10.0.2.15",
+                            "subnet": "24",
+                            "ipaddrv6": "idassoc6",
+                            "subnetv6": "64",
+                            "media": "",
+                            "mediaopt": "",
+                            "track6-interface": "wan",
+                            "track6-prefix-id": "0",
+                            "descr": "LAN",
+                            "lock": "0"
+                        },
+                        "opt7": {
+                            "if": "vtnet1",
+                            "ipaddrv6": "6to4",
+                            "descr": "OPT7",
+                            "ipaddr": null
+                        },
+                        "opt8": {
+                            "if": "vtnet2",
+                            "enable": "1",
+                            "descr": "alpha",
+                            "ipaddrv6": null,
+                            "ipaddr": null
+                        },
+                        "opt6": {
+                            "if": "vtnet2",
+                            "enable": "1",
+                            "ipaddr": "dhcp",
+                            "ipaddrv6": "6rd",
+                            "descr": "six"
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "sync": [
+        {
+            "name": "read from the clone",
+            "sync_changes": false,
+            "before": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ]
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0"
+                }
+            },
+            "after": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ]
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "wireless": {
+                        "mode": "adhoc"
+                    }
+                }
+            }
+        },
+        {
+            "name": "read the shared settings",
+            "sync_changes": false,
+            "before": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ],
+                    "interfaces": {
+                        "wtap0": {
+                            "channel": "1",
+                            "regdomain": "ETSI"
+                        }
+                    }
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0"
+                }
+            },
+            "after": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ],
+                    "interfaces": {
+                        "wtap0": {
+                            "channel": "1",
+                            "regdomain": "ETSI"
+                        }
+                    }
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "wireless": {
+                        "channel": "1",
+                        "regdomain": "ETSI",
+                        "mode": "adhoc"
+                    }
+                }
+            }
+        },
+        {
+            "name": "read a sibling clone",
+            "sync_changes": false,
+            "before": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    },
+                    "opt9": {
+                        "if": "wtap0_wlan2",
+                        "wireless": {
+                            "standard": "11b",
+                            "channel": "3",
+                            "mode": "adhoc"
+                        }
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ]
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0"
+                }
+            },
+            "after": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    },
+                    "opt9": {
+                        "if": "wtap0_wlan2",
+                        "wireless": {
+                            "standard": "11b",
+                            "channel": "3",
+                            "mode": "adhoc"
+                        }
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ]
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "wireless": {
+                        "channel": "3",
+                        "standard": "11b",
+                        "mode": "adhoc"
+                    }
+                }
+            }
+        },
+        {
+            "name": "write past a sibling without a standard",
+            "sync_changes": true,
+            "before": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    },
+                    "opt9": {
+                        "if": "wtap0_wlan2",
+                        "wireless": {
+                            "channel": "3"
+                        }
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ]
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "wireless": {
+                        "mode": "adhoc",
+                        "channel": "11"
+                    }
+                }
+            },
+            "after": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    },
+                    "opt9": {
+                        "if": "wtap0_wlan2",
+                        "wireless": {
+                            "channel": "11"
+                        }
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ]
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "wireless": {
+                        "mode": "adhoc",
+                        "channel": "11"
+                    }
+                }
+            }
+        },
+        {
+            "name": "write to the clone and siblings",
+            "sync_changes": true,
+            "before": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    },
+                    "opt9": {
+                        "if": "wtap0_wlan2",
+                        "wireless": {
+                            "standard": "11b",
+                            "txpower": "5"
+                        }
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "adhoc",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ],
+                    "interfaces": {
+                        "wtap0": {
+                            "channel": "1"
+                        }
+                    }
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "wireless": {
+                        "mode": "hostap",
+                        "channel": "6",
+                        "standard": "11g"
+                    }
+                }
+            },
+            "after": {
+                "interfaces": {
+                    "lan": {
+                        "enable": "1",
+                        "if": "vtnet0",
+                        "ipaddr": "10.0.2.15",
+                        "subnet": "24",
+                        "ipaddrv6": "idassoc6",
+                        "subnetv6": "64",
+                        "media": "",
+                        "mediaopt": "",
+                        "track6-interface": "wan",
+                        "track6-prefix-id": "0",
+                        "descr": "",
+                        "lock": "0"
+                    },
+                    "lo0": {
+                        "internal_dynamic": "1",
+                        "descr": "Loopback",
+                        "enable": "1",
+                        "if": "lo0",
+                        "ipaddr": "127.0.0.1",
+                        "ipaddrv6": "::1",
+                        "subnet": "8",
+                        "subnetv6": "128",
+                        "type": "none",
+                        "virtual": "1"
+                    },
+                    "opt1": {
+                        "if": "vtnet1",
+                        "descr": "LABSTATIC",
+                        "lock": "0"
+                    },
+                    "opt2": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0"
+                    },
+                    "opt3": {
+                        "if": "wtap0_wlan1",
+                        "descr": "LABWIFI",
+                        "lock": "0"
+                    },
+                    "opt9": {
+                        "if": "wtap0_wlan2",
+                        "wireless": {
+                            "standard": "11g",
+                            "channel": "6"
+                        }
+                    }
+                },
+                "wireless": {
+                    "clone": [
+                        {
+                            "if": "wtap0",
+                            "mode": "hostap",
+                            "descr": "Lab radio",
+                            "cloneif": "wtap0_wlan1"
+                        }
+                    ],
+                    "interfaces": {
+                        "wtap0": {
+                            "channel": "6",
+                            "standard": "11g"
+                        }
+                    }
+                },
+                "ifcfg": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0",
+                    "wireless": {
+                        "mode": "hostap",
+                        "channel": "6",
+                        "standard": "11g"
+                    }
+                }
+            }
+        }
+    ],
+    "serialize": [
+        {
+            "value": {
+                "lan": {
+                    "enable": "1",
+                    "if": "vtnet0",
+                    "ipaddr": "10.0.2.15",
+                    "subnet": "24",
+                    "ipaddrv6": "idassoc6",
+                    "subnetv6": "64",
+                    "media": "",
+                    "mediaopt": "",
+                    "track6-interface": "wan",
+                    "track6-prefix-id": "0",
+                    "descr": "",
+                    "lock": "0"
+                },
+                "lo0": {
+                    "internal_dynamic": "1",
+                    "descr": "Loopback",
+                    "enable": "1",
+                    "if": "lo0",
+                    "ipaddr": "127.0.0.1",
+                    "ipaddrv6": "::1",
+                    "subnet": "8",
+                    "subnetv6": "128",
+                    "type": "none",
+                    "virtual": "1"
+                },
+                "opt1": {
+                    "if": "vtnet1",
+                    "descr": "LABSTATIC",
+                    "lock": "0"
+                },
+                "opt2": {
+                    "if": "pppoe0",
+                    "descr": "LABPPPOE",
+                    "lock": "0"
+                },
+                "opt3": {
+                    "if": "wtap0_wlan1",
+                    "descr": "LABWIFI",
+                    "lock": "0"
+                }
+            },
+            "serialized": "a:5:{s:3:\"lan\";a:12:{s:6:\"enable\";s:1:\"1\";s:2:\"if\";s:6:\"vtnet0\";s:6:\"ipaddr\";s:9:\"10.0.2.15\";s:6:\"subnet\";s:2:\"24\";s:8:\"ipaddrv6\";s:8:\"idassoc6\";s:8:\"subnetv6\";s:2:\"64\";s:5:\"media\";s:0:\"\";s:8:\"mediaopt\";s:0:\"\";s:16:\"track6-interface\";s:3:\"wan\";s:16:\"track6-prefix-id\";s:1:\"0\";s:5:\"descr\";s:0:\"\";s:4:\"lock\";s:1:\"0\";}s:3:\"lo0\";a:10:{s:16:\"internal_dynamic\";s:1:\"1\";s:5:\"descr\";s:8:\"Loopback\";s:6:\"enable\";s:1:\"1\";s:2:\"if\";s:3:\"lo0\";s:6:\"ipaddr\";s:9:\"127.0.0.1\";s:8:\"ipaddrv6\";s:3:\"::1\";s:6:\"subnet\";s:1:\"8\";s:8:\"subnetv6\";s:3:\"128\";s:4:\"type\";s:4:\"none\";s:7:\"virtual\";s:1:\"1\";}s:4:\"opt1\";a:3:{s:2:\"if\";s:6:\"vtnet1\";s:5:\"descr\";s:9:\"LABSTATIC\";s:4:\"lock\";s:1:\"0\";}s:4:\"opt2\";a:3:{s:2:\"if\";s:6:\"pppoe0\";s:5:\"descr\";s:8:\"LABPPPOE\";s:4:\"lock\";s:1:\"0\";}s:4:\"opt3\";a:3:{s:2:\"if\";s:11:\"wtap0_wlan1\";s:5:\"descr\";s:7:\"LABWIFI\";s:4:\"lock\";s:1:\"0\";}}"
+        },
+        {
+            "value": {
+                "ppp": [
+                    {
+                        "ptpid": "0",
+                        "type": "pppoe",
+                        "if": "pppoe0",
+                        "ports": "vtnet2",
+                        "username": "lab",
+                        "password": "bGFiLXBwcC1zZWNyZXQ=",
+                        "descr": "Lab PPPoE",
+                        "provider": "",
+                        "bandwidth": "",
+                        "mtu": "",
+                        "mru": "",
+                        "mrru": ""
+                    }
+                ]
+            },
+            "serialized": "a:1:{s:3:\"ppp\";a:1:{i:0;a:12:{s:5:\"ptpid\";s:1:\"0\";s:4:\"type\";s:5:\"pppoe\";s:2:\"if\";s:6:\"pppoe0\";s:5:\"ports\";s:6:\"vtnet2\";s:8:\"username\";s:3:\"lab\";s:8:\"password\";s:20:\"bGFiLXBwcC1zZWNyZXQ=\";s:5:\"descr\";s:9:\"Lab PPPoE\";s:8:\"provider\";s:0:\"\";s:9:\"bandwidth\";s:0:\"\";s:3:\"mtu\";s:0:\"\";s:3:\"mru\";s:0:\"\";s:4:\"mrru\";s:0:\"\";}}}"
+        },
+        {
+            "value": {
+                "clone": [
+                    {
+                        "if": "wtap0",
+                        "mode": "adhoc",
+                        "descr": "Lab radio",
+                        "cloneif": "wtap0_wlan1"
+                    }
+                ]
+            },
+            "serialized": "a:1:{s:5:\"clone\";a:1:{i:0;a:4:{s:2:\"if\";s:5:\"wtap0\";s:4:\"mode\";s:5:\"adhoc\";s:5:\"descr\";s:9:\"Lab radio\";s:7:\"cloneif\";s:11:\"wtap0_wlan1\";}}}"
+        },
+        {
+            "value": {
+                "opt2": {
+                    "ifcfg": {
+                        "if": "pppoe0",
+                        "descr": "LABPPPOE",
+                        "lock": "0",
+                        "devices": [
+                            "pppoe0"
+                        ]
+                    },
+                    "ppps": [
+                        {
+                            "ptpid": "0",
+                            "type": "pppoe",
+                            "if": "pppoe0",
+                            "ports": "vtnet2",
+                            "username": "lab",
+                            "password": "bGFiLXBwcC1zZWNyZXQ=",
+                            "descr": "Lab PPPoE",
+                            "provider": "",
+                            "bandwidth": "",
+                            "mtu": "",
+                            "mru": "",
+                            "mrru": ""
+                        }
+                    ]
+                }
+            },
+            "serialized": "a:1:{s:4:\"opt2\";a:2:{s:5:\"ifcfg\";a:4:{s:2:\"if\";s:6:\"pppoe0\";s:5:\"descr\";s:8:\"LABPPPOE\";s:4:\"lock\";s:1:\"0\";s:7:\"devices\";a:1:{i:0;s:6:\"pppoe0\";}}s:4:\"ppps\";a:1:{i:0;a:12:{s:5:\"ptpid\";s:1:\"0\";s:4:\"type\";s:5:\"pppoe\";s:2:\"if\";s:6:\"pppoe0\";s:5:\"ports\";s:6:\"vtnet2\";s:8:\"username\";s:3:\"lab\";s:8:\"password\";s:20:\"bGFiLXBwcC1zZWNyZXQ=\";s:5:\"descr\";s:9:\"Lab PPPoE\";s:8:\"provider\";s:0:\"\";s:9:\"bandwidth\";s:0:\"\";s:3:\"mtu\";s:0:\"\";s:3:\"mru\";s:0:\"\";s:4:\"mrru\";s:0:\"\";}}}}"
+        },
+        {
+            "value": {
+                "wireless": {
+                    "wep": {
+                        "key": [
+                            {
+                                "value": "k",
+                                "txkey": true
+                            }
+                        ]
+                    },
+                    "mode": ""
+                },
+                "7": "int key",
+                "07": "string key",
+                "off": false,
+                "none": null,
+                "half": 1.5,
+                "fé": "é"
+            },
+            "serialized": "a:7:{s:8:\"wireless\";a:2:{s:3:\"wep\";a:1:{s:3:\"key\";a:1:{i:0;a:2:{s:5:\"value\";s:1:\"k\";s:5:\"txkey\";b:1;}}}s:4:\"mode\";s:0:\"\";}i:7;s:7:\"int key\";s:2:\"07\";s:10:\"string key\";s:3:\"off\";b:0;s:4:\"none\";N;s:4:\"half\";d:1.5;s:3:\"fé\";s:2:\"é\";}"
+        }
+    ]
+}

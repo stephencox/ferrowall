@@ -20,6 +20,8 @@ pub mod fields;
 pub mod gettext;
 pub mod initial_setup;
 pub mod interfaces;
+pub mod interfaces_inc;
+pub mod legacy_config;
 mod model;
 mod model_rules;
 pub mod network_interface;
@@ -35,7 +37,10 @@ pub use config::{Config, Revision};
 pub use definition::{ModelDefinition, Mount, NodeDefinition, OptionData};
 pub use fields::{Context, Field};
 pub use model::{InstalledModels, Model, ModelSource};
-pub use php::{generate_uuid, is_link_local, sprintf, strnatcasecmp, Pattern};
+pub use php::{
+    generate_uuid, is_link_local, serialize, sprintf, strnatcasecmp, strnatcmp, unserialize,
+    Pattern,
+};
 pub use xml::{Document, Element, Node};
 
 #[derive(Debug, thiserror::Error)]

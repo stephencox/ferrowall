@@ -10,6 +10,16 @@
 # it was. vtnet0 (LAN, which carries SSH) is never a parent or a member.
 #   sh tools/goldens/interfaces_seed.sh          # seed through the API, as the lab was made
 #   sh tools/goldens/interfaces_seed.sh lab      # the lab's own sections, before http.sh
+#   sh tools/goldens/interfaces_seed.sh wireless # the wtap radios and the lab's clone device
+#   sh tools/goldens/interfaces_seed.sh wireless-lab
+# `wireless` loads wtap(4) and makes the radios wtap0 and wtap1 with the WTAPIOCTLCRT ioctl
+# (_IOW('W', 1, int)) from the guest's python3, as 26.7 ships no wtap tool, then the ad-hoc
+# clone wtap0_wlan1 as _interfaces_wlan_clone() makes it: system state only, for the
+# legacy.sh cases with "lab": "interfaces". `wireless-lab` (after `wireless`) makes the
+# config those cases start from, through the stock pages and API: the clone and a PPPoE
+# link on vtnet2 (interfaces_seed.cases.json, posted by legacy.sh), then vtnet1, the PPPoE
+# link and the clone assigned. It writes the guest's <interfaces>, <ppps> and <wireless> to
+# crates/ferrowall-api/testdata/legacy/interfaces_lab.xml.
 # The `lab` form puts crates/ferrowall-model/testdata/xml/lab.in.xml's vlans, laggs, bridges,
 # gifs, gres, virtualip and neighbors into the VM's config.xml, everything else kept, so the
 # stock answers http.sh records start from what the replays load. `scratch.sh reset` undoes
@@ -38,6 +48,58 @@ open(path, "w").write(config)
 PY
   sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml
   echo "the lab's interfaces sections installed"
+  exit 0
+fi
+if [ "${1:-}" = wireless ]; then
+  sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+set -eu
+kldload -n wtap
+for radio in 0 1; do
+  case " $(sysctl -n net.wlan.devices) " in
+    *" wtap$radio "*) ;;
+    *) /usr/local/bin/python3 -I -c 'import fcntl, os, struct, sys; fcntl.ioctl(os.open("/dev/wtapctl", os.O_RDWR), 0x80045701, struct.pack("i", int(sys.argv[1])))' $radio ;;
+  esac
+done
+ifconfig wtap0_wlan1 >/dev/null 2>&1 || ifconfig wlan create wlandev wtap0 wlanmode adhoc bssid name wtap0_wlan1 >/dev/null
+echo "radio: $(sysctl -n net.wlan.devices); clone: $(ifconfig -l | tr ' ' '\n' | grep _wlan)"
+GUEST
+  exit 0
+fi
+if [ "${1:-}" = wireless-lab ]; then
+  WORK=$(mktemp -d)
+  trap 'rm -rf "$WORK"' EXIT
+  LEGACY_CASES="$ROOT/tools/goldens/interfaces_seed.cases.json" LEGACY_OUT="$WORK" LEGACY_KEEP=1 \
+    sh "$ROOT/tools/goldens/legacy.sh"
+  sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+  sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+set -eu
+keys=$(php /tmp/http-setup.php limited-pw-1 page-diagnostics-backup-restore)
+auth=$(echo "$keys" | php -r '$k = json_decode(stream_get_contents(STDIN), true)["root"]; echo "{$k["key"]}:{$k["secret"]}";')
+post() {
+  answer=$(curl -s -u "$auth" -H 'Content-Type: application/json' -d "$2" "http://127.0.0.1:8441/api/$1")
+  echo "$1: $answer"
+  case "$answer" in *'"result":"saved"'*) ;; *) exit 1 ;; esac
+}
+# configd keeps assign-opts for 30 seconds (cache_ttl): the new link and clone show after.
+sleep 31
+post interfaces/assignment/add_item '{"interface":{"if":"vtnet1","descr":"LABSTATIC","lock":"0"}}'
+post interfaces/assignment/add_item '{"interface":{"if":"pppoe0","descr":"LABPPPOE","lock":"0"}}'
+post interfaces/assignment/add_item '{"interface":{"if":"wtap0_wlan1","descr":"LABWIFI","lock":"0"}}'
+GUEST
+  sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
+  python3 -I - "$WORK/config.xml" "$ROOT/crates/ferrowall-api/testdata/legacy/interfaces_lab.xml" <<'PY'
+import re, sys
+config = open(sys.argv[1]).read()
+sections = []
+for tag in ("interfaces", "ppps", "wireless"):
+    found = re.search(rf"\n  <{tag}\b[^>]*?(?:/>|>.*?\n  </{tag}>)", config, re.S)
+    assert found, tag
+    sections.append(found.group(0))
+open(sys.argv[2], "w").write(
+    "<!-- The <interfaces>, <ppps> and <wireless> sections interfaces_seed.sh wireless-lab made\n"
+    "     through the stock pages on the throwaway VM (26.7). -->\n<lab>" + "".join(sections) + "\n</lab>\n")
+PY
+  echo "legacy/interfaces_lab.xml"
   exit 0
 fi
 sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php

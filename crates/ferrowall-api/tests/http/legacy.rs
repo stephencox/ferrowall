@@ -34,10 +34,35 @@ pub fn recordings(prefix: &str) -> Vec<(String, Value)> {
 }
 
 /// The lab with the case's config changes, and configd answering as it did for that config.
+/// The config with interfaces_lab.xml's top-level sections in place of its own (or added),
+/// as legacy.sh's `with_lab()` puts them for a case with `"lab": "interfaces"`.
+pub fn with_interfaces_lab(mut config: String) -> String {
+    let lab = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/legacy/interfaces_lab.xml"),
+    )
+    .unwrap();
+    for tag in ["interfaces", "ppps", "wireless"] {
+        let pattern =
+            regex::Regex::new(&format!(r"(?s)\n  <{tag}\b[^>]*?(?:/>|>.*?\n  </{tag}>)")).unwrap();
+        let section = pattern.find(&lab).unwrap().as_str().to_string();
+        config = if pattern.is_match(&config) {
+            pattern
+                .replace(&config, regex::NoExpand(&section))
+                .into_owned()
+        } else {
+            config.replacen("\n</opnsense>", &format!("{section}\n</opnsense>"), 1)
+        };
+    }
+    config
+}
+
 pub fn lab(case: &Value) -> Lab {
     let lab = lab_with(&[]);
     let path = lab.dir.path().join("config.xml");
     let mut config = std::fs::read_to_string(&path).unwrap();
+    if case["lab"] == "interfaces" {
+        config = with_interfaces_lab(config);
+    }
     let replaced = case["replace"].as_array().map_or(&[][..], Vec::as_slice);
     for pair in replaced {
         let (old, new) = (pair[0].as_str().unwrap(), pair[1].as_str().unwrap());
@@ -51,6 +76,9 @@ pub fn lab(case: &Value) -> Lab {
         "base"
     };
     for (event, answer) in testdata("configd.json")[variant].as_object().unwrap() {
+        lab.configd.answer(event, answer.as_str().unwrap());
+    }
+    for (event, answer) in case["configd"].as_object().into_iter().flatten() {
         lab.configd.answer(event, answer.as_str().unwrap());
     }
     lab

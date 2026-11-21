@@ -11,13 +11,21 @@
 # Local::encrypt() when it names a password ("encrypt"). A case with "api" posts its JSON
 # "body" to that API path instead and records the answer with the changes; its "before"
 # calls (each an "api" path and a "body") are posted first, their effect part of the case's
-# starting point.
+# starting point. A case with "lab": "interfaces" first puts the sections of
+# crates/ferrowall-api/testdata/legacy/interfaces_lab.xml (<interfaces>, <ppps>, <wireless>)
+# in the config, as the tests' lab does. A case's "configd" actions are asked on the guest
+# before the post, and their answers recorded with it, for the tests' configd.
 #
 #   sh tools/goldens/legacy.sh                  # every case
 #   sh tools/goldens/legacy.sh general_         # only the cases whose name starts so
+#
+# LEGACY_CASES and LEGACY_OUT name another cases file and output directory, and LEGACY_KEEP=1
+# keeps each case's changes for the next one instead of putting the config back: how
+# interfaces_seed.sh makes items through the stock pages.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-CASES=$ROOT/tools/goldens/legacy.cases.json
-OUT=$ROOT/crates/ferrowall-api/testdata/legacy
+CASES=${LEGACY_CASES:-$ROOT/tools/goldens/legacy.cases.json}
+OUT=${LEGACY_OUT:-$ROOT/crates/ferrowall-api/testdata/legacy}
+LAB=$ROOT/crates/ferrowall-api/testdata/legacy/interfaces_lab.xml
 PORT=10122
 LOCAL=10641
 SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
@@ -27,11 +35,11 @@ WORK=$(mktemp -d)
 sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
 trap 'pkill -f "127.0.0.1:$LOCAL:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
 
-python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" <<'PY'
+python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" "${LEGACY_KEEP:-}" "$LAB" <<'PY'
 import html, html.parser, json, re, subprocess, sys, time, urllib.parse
 import xml.etree.ElementTree as ET
 
-cases_file, out, base, work, port, only = sys.argv[1:7]
+cases_file, out, base, work, port, only, keep, lab_file = sys.argv[1:9]
 ssh_opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
             "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
             "-o", "LogLevel=ERROR"]
@@ -207,11 +215,24 @@ def changes(before, after):
             result[tag] = changed
     return result
 
+def with_lab(config):
+    """The config with interfaces_lab.xml's sections in place of its own (or added)."""
+    lab = open(lab_file).read()
+    for tag in ("interfaces", "ppps", "wireless"):
+        # Top-level sections only: two spaces in, as config.xml and the fixture indent them.
+        pattern = re.compile(rf"\n  <{tag}\b[^>]*?(?:/>|>.*?\n  </{tag}>)", re.S)
+        section = pattern.search(lab).group(0)
+        if pattern.search(config):
+            config = pattern.sub(lambda _: section, config, count=1)
+        else:
+            config = config.replace("\n</opnsense>", f"{section}\n</opnsense>", 1)
+    return config
+
 saved = guest("cat /conf/config.xml")
 for case in json.load(open(cases_file)):
     if not case["name"].startswith(only):
         continue
-    config = saved
+    config = with_lab(saved) if case.get("lab") == "interfaces" else saved
     for old, new in case.get("replace", []):
         if old not in config:
             sys.exit(f"{case['name']}: {old!r} is not in the config")
@@ -219,6 +240,7 @@ for case in json.load(open(cases_file)):
     open(f"{work}/config.xml", "w").write(config)
     to_guest(f"{work}/config.xml", "/conf/config.xml")
     try:
+        answers = {event: guest(f"configctl {event}") for event in case.get("configd", [])}
         jar = sign_in(case.get("user", "root"))
         if "api" in case:
             # An API call: JSON with the CSRF token a UI page carries; its answer and what it
@@ -232,7 +254,7 @@ for case in json.load(open(cases_file)):
                                       "--data-binary", json.dumps(case.get("body", {})), f"{base}{case['api']}"], jar)
             time.sleep(case.get("settle", 0))
             after = guest("cat /conf/config.xml")
-            record = {"api": case["api"], "user": case.get("user", "root"), "replace": case.get("replace", []),
+            record = {"api": case["api"], "user": case.get("user", "root"), "lab": case.get("lab"), "replace": case.get("replace", []),
                       "before": case.get("before", []), "body": case.get("body", {}), "status": status, "answer": json.loads(answer),
                       "changes": changes(config, after)}
             text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
@@ -274,19 +296,23 @@ for case in json.load(open(cases_file)):
         # A page that restarts the web GUI sends the browser on to its new address.
         restart = re.search(r"window\.location\.assign\('([^']*)'\)", answer)
         after = guest("cat /conf/config.xml")
-        record = {"page": case["page"], "user": case.get("user", "root"), "replace": case.get("replace", []),
+        record = {"page": case["page"], "user": case.get("user", "root"), "lab": case.get("lab"), "replace": case.get("replace", []),
                   "upload": case.get("upload"),
                   "posted": posted, "status": status, "location": location, "savemsg": message,
                   "input_errors": errors(answer), "changes": changes(config, after),
-                  "restart_url": html.unescape(restart.group(1)) if restart else None}
+                  "restart_url": html.unescape(restart.group(1)) if restart else None,
+                  "configd": answers}
         text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
         if re.search(r"PRIVATE KEY|\$6\$\$|\$2y\$", text):
             sys.exit(f"{case['name']} held a key or a hash; not written")
         open(f"{out}/{case['name']}.json", "w").write(text)
         print(f"legacy/{case['name']}.json {status} {len(record['input_errors'])} errors")
     finally:
-        open(f"{work}/config.xml", "w").write(saved)
-        to_guest(f"{work}/config.xml", "/conf/config.xml")
+        if keep:
+            saved = guest("cat /conf/config.xml")
+        else:
+            open(f"{work}/config.xml", "w").write(saved)
+            to_guest(f"{work}/config.xml", "/conf/config.xml")
         if case.get("restarts"):
             # Put the services the save changed back as the saved config has them.
             guest("configctl openssh restart >/dev/null; configctl webgui restart >/dev/null")

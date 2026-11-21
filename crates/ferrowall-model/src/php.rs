@@ -162,10 +162,20 @@ pub(crate) fn filter_int(text: &str) -> bool {
     canonical && body.parse::<i64>().is_ok()
 }
 
-/// `strnatcasecmp()`: natural order, ignoring case. Runs of digits compare by value, or
-/// left-aligned when either starts with a zero; leading zeros at the very start and runs of
-/// whitespace are skipped. Like the C code, reading past the end gives a NUL byte.
+/// `strnatcasecmp()`: [`strnatcmp`], ignoring case.
 pub fn strnatcasecmp(a: &str, b: &str) -> std::cmp::Ordering {
+    natural_order(a, b, true)
+}
+
+/// `strnatcmp()`: natural order. Runs of digits compare by value, or left-aligned when
+/// either starts with a zero; leading zeros at the very start and runs of whitespace are
+/// skipped. Like the C code, reading past the end gives a NUL byte.
+pub fn strnatcmp(a: &str, b: &str) -> std::cmp::Ordering {
+    natural_order(a, b, false)
+}
+
+/// `strnatcmp_ex()`, folding to upper case when `fold_case`.
+fn natural_order(a: &str, b: &str, fold_case: bool) -> std::cmp::Ordering {
     use std::cmp::Ordering;
     let (a, b) = (a.as_bytes(), b.as_bytes());
     if a.is_empty() || b.is_empty() {
@@ -213,7 +223,11 @@ pub fn strnatcasecmp(a: &str, b: &str) -> std::cmp::Ordering {
                 }
             }
         }
-        let (ca, cb) = (ca.to_ascii_uppercase(), cb.to_ascii_uppercase());
+        let (ca, cb) = if fold_case {
+            (ca.to_ascii_uppercase(), cb.to_ascii_uppercase())
+        } else {
+            (ca, cb)
+        };
         if ca != cb {
             return ca.cmp(&cb);
         }
@@ -650,6 +664,139 @@ pub fn md5(text: &str) -> String {
         .collect()
 }
 
+/// `serialize()` of a PHP value held as JSON: an object's integer-like keys (`"12"`, not
+/// `"07"`) as integers, as PHP's arrays keep them; a list's positions as its keys.
+pub fn serialize(value: &serde_json::Value) -> String {
+    use serde_json::Value;
+    match value {
+        Value::Null => "N;".to_string(),
+        Value::Bool(flag) => format!("b:{};", u8::from(*flag)),
+        Value::Number(number) => match number.as_i64() {
+            Some(int) => format!("i:{int};"),
+            None => format!("d:{};", number.as_f64().unwrap_or(0.0)),
+        },
+        Value::String(text) => format!("s:{}:\"{text}\";", text.len()),
+        Value::Array(items) => {
+            let entries: String = items
+                .iter()
+                .enumerate()
+                .map(|(at, item)| format!("i:{at};{}", serialize(item)))
+                .collect();
+            format!("a:{}:{{{entries}}}", items.len())
+        }
+        Value::Object(entries) => {
+            let body: String = entries
+                .iter()
+                .map(|(key, item)| {
+                    let key = match array_key(key) {
+                        Some(int) => format!("i:{int};"),
+                        None => format!("s:{}:\"{key}\";", key.len()),
+                    };
+                    format!("{key}{}", serialize(item))
+                })
+                .collect();
+            format!("a:{}:{{{body}}}", entries.len())
+        }
+    }
+}
+
+/// A key PHP stores as an integer: decimal, no leading zero or plus, in range.
+fn array_key(key: &str) -> Option<i64> {
+    key.parse::<i64>().ok().filter(|int| int.to_string() == key)
+}
+
+/// `unserialize($text, ['allowed_classes' => false])` of what [`serialize`] writes: an array
+/// with the keys 0, 1, 2… in order as a list, any other as an object. Anything else, a
+/// trailing remainder included, is `None`, where PHP gives `false`.
+pub fn unserialize(text: &str) -> Option<serde_json::Value> {
+    let mut reader = Unserializer {
+        bytes: text.as_bytes(),
+        at: 0,
+    };
+    let value = reader.value()?;
+    (reader.at == reader.bytes.len()).then_some(value)
+}
+
+struct Unserializer<'a> {
+    bytes: &'a [u8],
+    at: usize,
+}
+
+impl Unserializer<'_> {
+    fn expect(&mut self, wanted: &[u8]) -> Option<()> {
+        let end = self.at.checked_add(wanted.len())?;
+        (self.bytes.get(self.at..end)? == wanted).then(|| self.at = end)
+    }
+
+    /// The text up to `stop`, which is consumed.
+    fn until(&mut self, stop: u8) -> Option<&str> {
+        let rest = self.bytes.get(self.at..)?;
+        let length = rest.iter().position(|byte| *byte == stop)?;
+        let found = std::str::from_utf8(&rest[..length]).ok()?;
+        self.at += length + 1;
+        Some(found)
+    }
+
+    fn string(&mut self) -> Option<String> {
+        let length: usize = self.until(b':')?.parse().ok()?;
+        self.expect(b"\"")?;
+        let end = self.at.checked_add(length)?;
+        let text = std::str::from_utf8(self.bytes.get(self.at..end)?).ok()?;
+        self.at = end;
+        self.expect(b"\";")?;
+        Some(text.to_string())
+    }
+
+    fn value(&mut self) -> Option<serde_json::Value> {
+        use serde_json::Value;
+        let kind = *self.bytes.get(self.at)?;
+        self.at += 1;
+        if kind == b'N' {
+            self.expect(b";")?;
+            return Some(Value::Null);
+        }
+        self.expect(b":")?;
+        match kind {
+            b'b' => match self.until(b';')? {
+                "0" => Some(Value::Bool(false)),
+                "1" => Some(Value::Bool(true)),
+                _ => None,
+            },
+            b'i' => Some(Value::from(self.until(b';')?.parse::<i64>().ok()?)),
+            b'd' => {
+                serde_json::Number::from_f64(self.until(b';')?.parse().ok()?).map(Value::Number)
+            }
+            b's' => self.string().map(Value::String),
+            b'a' => self.array(),
+            _ => None,
+        }
+    }
+
+    fn array(&mut self) -> Option<serde_json::Value> {
+        use serde_json::{Map, Value};
+        let count: usize = self.until(b':')?.parse().ok()?;
+        self.expect(b"{")?;
+        let mut entries = Map::new();
+        let mut list = true;
+        for position in 0..count {
+            let key = match self.value()? {
+                Value::Number(int) if int.is_i64() => int.to_string(),
+                Value::String(text) => text,
+                _ => return None,
+            };
+            list &= key == position.to_string();
+            let value = self.value()?;
+            entries.insert(key, value);
+        }
+        self.expect(b"}")?;
+        Some(if list && count > 0 {
+            Value::Array(entries.into_iter().map(|(_, value)| value).collect())
+        } else {
+            Value::Object(entries)
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -751,5 +898,48 @@ mod tests {
         assert_eq!(float_to_string(1794709165.9), "1794709165.9");
         assert_eq!(float_to_string(1794709165.0), "1794709165");
         assert_eq!(float_to_string(1794709165.00004), "1794709165");
+    }
+
+    #[test]
+    fn strnatcmp_orders_by_case_where_strnatcasecmp_ignores_it() {
+        use std::cmp::Ordering;
+        assert_eq!(strnatcmp("a", "B"), Ordering::Greater);
+        assert_eq!(strnatcasecmp("a", "B"), Ordering::Less);
+        assert_eq!(strnatcmp("opt2", "opt10"), Ordering::Less);
+        assert_eq!(strnatcmp("LAN", "LAN"), Ordering::Equal);
+    }
+
+    #[test]
+    fn serialize_writes_phps_format() {
+        use serde_json::json;
+        assert_eq!(serialize(&json!(null)), "N;");
+        assert_eq!(serialize(&json!(true)), "b:1;");
+        assert_eq!(serialize(&json!(false)), "b:0;");
+        assert_eq!(serialize(&json!(-7)), "i:-7;");
+        assert_eq!(serialize(&json!("fé")), "s:3:\"fé\";");
+        assert_eq!(serialize(&json!([])), "a:0:{}");
+        assert_eq!(
+            serialize(&json!({"opt1": {"if": "vtnet1", "0": "x"}, "12": ["a"]})),
+            "a:2:{s:4:\"opt1\";a:2:{s:2:\"if\";s:6:\"vtnet1\";i:0;s:1:\"x\";}i:12;a:1:{i:0;s:1:\"a\";}}"
+        );
+    }
+
+    #[test]
+    fn unserialize_reads_what_serialize_writes() {
+        use serde_json::json;
+        let value = json!({"lan": {"if": "vtnet0", "enable": true, "media": ""}, "ppps": [{"if": "pppoe0"}], "07": null, "n": 3});
+        assert_eq!(unserialize(&serialize(&value)), Some(value));
+        assert_eq!(unserialize("a:1:{i:3;s:1:\"x\";}"), Some(json!({"3": "x"})));
+        assert_eq!(unserialize("s:3:\"fé\";"), Some(json!("fé")));
+        for broken in [
+            "",
+            "s:9:\"short\";",
+            "a:2:{i:0;N;}",
+            "b:2;",
+            "N;trailing",
+            "O:8:\"stdClass\":0:{}",
+        ] {
+            assert_eq!(unserialize(broken), None, "{broken:?}");
+        }
     }
 }

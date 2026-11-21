@@ -1,16 +1,20 @@
 #!/bin/sh
 # On the throwaway VM: the helpers are valid PHP, refuse an unknown step, and configd runs
 # them; the Trust helper's every step with a lab CA (test/trust-check.php). The crash helper's `upload` is never run: it sends to crash.opnsense.org.
-# The backup helper's providers (none on a core box) and rrd_export.
+# The backup helper's providers (none on a core box) and rrd_export. The interfaces helper
+# on the wtap radio the seed makes (tools/goldens/interfaces_seed.sh wireless, run first):
+# its ifconfig list and clone steps, and `destroy` refusing what isn't a configured clone.
 #   sh port/test/configure.sh      (from the repository root, with the VM running)
 set -eu
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
 export SSHPASS="${PARITY_PASS:-opnsense}"
 cd "$(dirname "$0")/.."
+sh ../tools/goldens/interfaces_seed.sh wireless >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-configure.php root@127.0.0.1:/tmp/ferrowall-configure.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-crash.php root@127.0.0.1:/tmp/ferrowall-crash.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-trust.php root@127.0.0.1:/tmp/ferrowall-trust.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-backup.php root@127.0.0.1:/tmp/ferrowall-backup.php >/dev/null
+sshpass -e scp $O -P 10122 files/ferrowall-interfaces.php root@127.0.0.1:/tmp/ferrowall-interfaces.php >/dev/null
 sshpass -e scp $O -P 10122 test/trust-check.php root@127.0.0.1:/tmp/ferrowall-trust-check.php >/dev/null
 sshpass -e scp $O -P 10122 files/actions_ferrowall.conf root@127.0.0.1:/tmp/actions_ferrowall.conf >/dev/null
 sshpass -e ssh $O -p 10122 root@127.0.0.1 sh <<'GUEST'
@@ -20,12 +24,14 @@ install -m 0755 /tmp/ferrowall-configure.php /usr/local/ferrowall/libexec/ferrow
 install -m 0755 /tmp/ferrowall-crash.php /usr/local/ferrowall/libexec/ferrowall-crash.php
 install -m 0755 /tmp/ferrowall-trust.php /usr/local/ferrowall/libexec/ferrowall-trust.php
 install -m 0755 /tmp/ferrowall-backup.php /usr/local/ferrowall/libexec/ferrowall-backup.php
+install -m 0755 /tmp/ferrowall-interfaces.php /usr/local/ferrowall/libexec/ferrowall-interfaces.php
 install -m 0644 /tmp/actions_ferrowall.conf /usr/local/opnsense/service/conf/actions.d/actions_ferrowall.conf
 service configd restart >/dev/null
 php -l /usr/local/ferrowall/libexec/ferrowall-configure.php
 php -l /usr/local/ferrowall/libexec/ferrowall-crash.php
 php -l /usr/local/ferrowall/libexec/ferrowall-trust.php
 php -l /usr/local/ferrowall/libexec/ferrowall-backup.php
+php -l /usr/local/ferrowall/libexec/ferrowall-interfaces.php
 # configd answers a failed script with its own "Execute error" (the reason goes to its log).
 test "$(configctl ferrowall configure nosuchstep | head -1)" = "Execute error"
 # Every step the helper offers runs through configd.
@@ -52,4 +58,17 @@ configctl ferrowall backup mismatch /tmp/ferrowall-backup-input.json | php -r '$
   if (($r["mismatch"] ?? null) !== false) { echo "mismatch on the VM config\n"; exit(1); }'
 rm -f /tmp/ferrowall-backup-input.json
 echo "backup helper: ok"
+# The interfaces helper: unknown steps and lists refused, LAN never destroyed.
+test "$(configctl ferrowall interfaces nosuchstep | head -1)" = "Execute error"
+test "$(configctl ferrowall interfaces list wtap0_wlan1 nosuchlist | head -1)" = "Execute error"
+test "$(configctl ferrowall interfaces destroy vtnet0 | head -1)" = "Execute error"
+ifconfig vtnet0 | head -1 | grep -q '<UP,' || { echo "vtnet0 is down"; exit 1; }
+configctl ferrowall interfaces list wtap0_wlan1 caps | grep -q '^drivercaps=' || { echo "no caps"; exit 1; }
+configctl ferrowall interfaces list wtap0_wlan1 chan | grep -q '^Channel' || { echo "no channels"; exit 1; }
+# A clone wtap supports (ad-hoc) is made and named; one it doesn't (bss) answers nothing.
+test "$(configctl ferrowall interfaces clone wtap0_wlan7 wtap0 adhoc)" = "wtap0_wlan7"
+ifconfig wtap0_wlan7 destroy
+test -z "$(configctl ferrowall interfaces clone wtap0_wlan8 wtap0 bss)"
+if ifconfig wtap0_wlan8 >/dev/null 2>&1; then echo "a bss clone was made"; exit 1; fi
+echo "interfaces helper: ok"
 GUEST

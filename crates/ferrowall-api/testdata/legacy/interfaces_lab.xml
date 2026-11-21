@@ -1,0 +1,71 @@
+<!-- The <interfaces>, <ppps> and <wireless> sections interfaces_seed.sh wireless-lab made
+     through the stock pages on the throwaway VM (26.7). -->
+<lab>
+  <interfaces>
+    <lan>
+      <enable>1</enable>
+      <if>vtnet0</if>
+      <ipaddr>10.0.2.15</ipaddr>
+      <subnet>24</subnet>
+      <ipaddrv6>idassoc6</ipaddrv6>
+      <subnetv6>64</subnetv6>
+      <media/>
+      <mediaopt/>
+      <track6-interface>wan</track6-interface>
+      <track6-prefix-id>0</track6-prefix-id>
+      <descr/>
+      <lock>0</lock>
+    </lan>
+    <lo0>
+      <internal_dynamic>1</internal_dynamic>
+      <descr>Loopback</descr>
+      <enable>1</enable>
+      <if>lo0</if>
+      <ipaddr>127.0.0.1</ipaddr>
+      <ipaddrv6>::1</ipaddrv6>
+      <subnet>8</subnet>
+      <subnetv6>128</subnetv6>
+      <type>none</type>
+      <virtual>1</virtual>
+    </lo0>
+    <opt1>
+      <if>vtnet1</if>
+      <descr>LABSTATIC</descr>
+      <lock>0</lock>
+    </opt1>
+    <opt2>
+      <if>pppoe0</if>
+      <descr>LABPPPOE</descr>
+      <lock>0</lock>
+    </opt2>
+    <opt3>
+      <if>wtap0_wlan1</if>
+      <descr>LABWIFI</descr>
+      <lock>0</lock>
+    </opt3>
+  </interfaces>
+  <ppps>
+    <ppp>
+      <ptpid>0</ptpid>
+      <type>pppoe</type>
+      <if>pppoe0</if>
+      <ports>vtnet2</ports>
+      <username>lab</username>
+      <password>bGFiLXBwcC1zZWNyZXQ=</password>
+      <descr>Lab PPPoE</descr>
+      <provider/>
+      <bandwidth/>
+      <mtu/>
+      <mru/>
+      <mrru/>
+    </ppp>
+  </ppps>
+  <wireless>
+    <clone>
+      <if>wtap0</if>
+      <mode>adhoc</mode>
+      <descr>Lab radio</descr>
+      <cloneif>wtap0_wlan1</cloneif>
+    </clone>
+  </wireless>
+</lab>

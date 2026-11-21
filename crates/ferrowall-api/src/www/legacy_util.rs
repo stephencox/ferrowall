@@ -170,3 +170,41 @@ pub fn list(post: &Value, name: &str) -> Vec<String> {
         _ => Vec::new(),
     }
 }
+
+/// `is_subsystem_dirty($subsystem)`: a change saved but not yet applied
+/// (`/tmp/<subsystem>.dirty`).
+pub fn is_subsystem_dirty(tmp: &std::path::Path, subsystem: &str) -> bool {
+    tmp.join(format!("{subsystem}.dirty")).exists()
+}
+
+/// `mark_subsystem_dirty($subsystem)`: `touch()` of the marker.
+pub fn mark_subsystem_dirty(tmp: &std::path::Path, subsystem: &str) -> std::io::Result<()> {
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(tmp.join(format!("{subsystem}.dirty")))
+        .map(drop)
+}
+
+/// `clear_subsystem_dirty($subsystem)`: `@unlink()`, quiet when there is none.
+pub fn clear_subsystem_dirty(tmp: &std::path::Path, subsystem: &str) {
+    // As PHP's `@unlink()`: a marker already gone is the wanted state.
+    let _ = std::fs::remove_file(tmp.join(format!("{subsystem}.dirty")));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_subsystem_is_dirty_while_its_marker_exists() {
+        let tmp = tempfile::tempdir().unwrap();
+        assert!(!is_subsystem_dirty(tmp.path(), "interfaces"));
+        mark_subsystem_dirty(tmp.path(), "interfaces").unwrap();
+        assert!(tmp.path().join("interfaces.dirty").exists());
+        assert!(is_subsystem_dirty(tmp.path(), "interfaces"));
+        clear_subsystem_dirty(tmp.path(), "interfaces");
+        assert!(!is_subsystem_dirty(tmp.path(), "interfaces"));
+        clear_subsystem_dirty(tmp.path(), "interfaces");
+    }
+}

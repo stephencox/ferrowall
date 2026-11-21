@@ -1,0 +1,216 @@
+//! An interface's own page: `www/interfaces.php` at `/ferrowall/www/interfaces.php`, against
+//! the stock page's saves recorded on the throwaway VM (tools/goldens/legacy.sh `ifpage_`),
+//! from the lab's `opt1` (vtnet1), `opt2` (the PPPoE link) and `opt3` (the wtap clone): what
+//! each save writes to the config, the page's messages, and the pending Apply it leaves in
+//! `/tmp/.interfaces.apply` and `/tmp/interfaces.dirty` as the stock page does.
+
+use std::os::unix::fs::PermissionsExt;
+
+use serde_json::Value;
+
+use crate::lab::{send, sign_in, Lab, ROOT_PASSWORD};
+use crate::legacy::{changes, config, form, lab, post, recordings, testdata};
+
+const PAGE: &str = "/ferrowall/www/interfaces.php";
+
+/// The saves this task's page covers: static addresses, the generic and hardware settings,
+/// the disable path, two saves before an Apply.
+const SAVES: &[&str] = &[
+    "static_v4",
+    "static_v6",
+    "both_static",
+    "mtu_mss",
+    "mac_upper",
+    "flags",
+    "hardware",
+    "disable",
+    "two_saves",
+];
+
+fn path(case: &Value) -> String {
+    let page = case["page"].as_str().unwrap_or_default();
+    let query = page.split_once('?').map_or("", |(_, query)| query);
+    format!("{PAGE}?{query}")
+}
+
+fn pending(lab: &Lab) -> std::path::PathBuf {
+    lab.dir.path().join("tmp/.interfaces.apply")
+}
+
+fn dirty(lab: &Lab) -> std::path::PathBuf {
+    lab.dir.path().join("tmp/interfaces.dirty")
+}
+
+fn new_lab(case: &Value) -> Lab {
+    let lab = lab(case);
+    lab.configd.handle(|event| {
+        event
+            .starts_with("ferrowall interfaces apply")
+            .then(|| "OK".to_string())
+    });
+    lab
+}
+
+/// The case's earlier posts, then its own; the answer of the last.
+async fn replay(lab: &Lab, case: &Value) -> Value {
+    for posted in case["before_posted"].as_array().into_iter().flatten() {
+        let (status, _) = post(lab, &path(case), "root", ROOT_PASSWORD, &form(posted), true).await;
+        assert_eq!(status, 200);
+    }
+    let (status, answer) = post(
+        lab,
+        &path(case),
+        "root",
+        ROOT_PASSWORD,
+        &form(&case["posted"]),
+        true,
+    )
+    .await;
+    assert_eq!(status, 200);
+    answer
+}
+
+/// What the recorder found in a file: its mode and its content, or nothing.
+fn recorded_file(case: &Value, path: &str) -> Option<(String, String)> {
+    let found = case["files"][path]
+        .as_str()
+        .filter(|text| !text.is_empty())?;
+    let (mode, content) = found.split_once('\n').unwrap_or((found, ""));
+    Some((mode.to_string(), content.to_string()))
+}
+
+#[tokio::test]
+async fn interface_saves_write_what_php_writes() {
+    for name in SAVES {
+        let case = testdata(&format!("ifpage_{name}.json"));
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["result"], "saved", "{name}: {answer}");
+        assert_eq!(answer["location"], case["location"], "{name}");
+        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
+    }
+}
+
+#[tokio::test]
+async fn interface_messages_are_phps_in_order() {
+    let mut checked = 0;
+    for (name, case) in recordings("ifpage_") {
+        if case["status"] == 302 {
+            continue;
+        }
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["result"], "failed", "{name}: {answer}");
+        assert_eq!(answer["input_errors"], case["input_errors"], "{name}");
+        assert_eq!(config(&lab), before, "{name}");
+        assert!(!pending(&lab).exists(), "{name}");
+        checked += 1;
+    }
+    assert_eq!(checked, 11);
+}
+
+#[tokio::test]
+async fn a_save_marks_the_interfaces_dirty_and_records_the_running_config() {
+    for name in ["static_v4", "disable", "mac_upper"] {
+        let case = testdata(&format!("ifpage_{name}.json"));
+        let lab = new_lab(&case);
+        replay(&lab, &case).await;
+        let (_, content) = recorded_file(&case, "/tmp/.interfaces.apply").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(pending(&lab)).unwrap(),
+            content,
+            "{name}"
+        );
+        // 26.7 leaves it 0644 though it holds the PPP passwords; ferrowall writes 0600.
+        let mode = std::fs::metadata(pending(&lab))
+            .unwrap()
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o600, "{name}");
+        assert!(dirty(&lab).exists(), "{name}");
+    }
+}
+
+#[tokio::test]
+async fn a_second_save_before_apply_keeps_the_running_config() {
+    let case = testdata("ifpage_two_saves.json");
+    let lab = new_lab(&case);
+    replay(&lab, &case).await;
+    let (_, content) = recorded_file(&case, "/tmp/.interfaces.apply").unwrap();
+    assert_eq!(std::fs::read_to_string(pending(&lab)).unwrap(), content);
+    assert!(
+        content.contains(r#"s:5:"descr";s:9:"LABSTATIC""#),
+        "the first save's"
+    );
+}
+
+#[tokio::test]
+async fn apply_runs_the_helper_then_redirects() {
+    let case = testdata("ifpage_apply.json");
+    let lab = new_lab(&case);
+    let answer = replay(&lab, &case).await;
+    assert_eq!(answer["location"], case["location"]);
+    assert_eq!(answer["failed_steps"], serde_json::json!([]));
+    let sent = lab.configd.sent();
+    assert_eq!(
+        sent.iter()
+            .filter(|event| event.starts_with("ferrowall interfaces"))
+            .collect::<Vec<_>>(),
+        ["ferrowall interfaces apply"]
+    );
+    // Nothing pending: Apply does nothing and runs nothing, as the stock page does.
+    let case = testdata("ifpage_apply_clean.json");
+    let lab = new_lab(&case);
+    let answer = replay(&lab, &case).await;
+    assert_eq!(answer["location"], case["location"]);
+    assert!(!lab
+        .configd
+        .sent()
+        .iter()
+        .any(|event| event.starts_with("ferrowall interfaces")));
+}
+
+#[tokio::test]
+async fn a_failed_apply_keeps_the_pending_changes() {
+    let case = testdata("ifpage_apply.json");
+    let lab = lab(&case);
+    lab.configd
+        .answer("ferrowall interfaces apply", "Execute error");
+    let answer = replay(&lab, &case).await;
+    assert_eq!(
+        answer["failed_steps"],
+        serde_json::json!(["ferrowall interfaces apply"])
+    );
+    assert!(pending(&lab).exists());
+    assert!(dirty(&lab).exists());
+}
+
+#[tokio::test]
+async fn an_unknown_interface_is_redirected_and_never_written() {
+    let case = testdata("ifpage_unknown_if.json");
+    let lab = new_lab(&case);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let cookie = ("cookie", format!("ferrowall_session={session}"));
+    for query in ["if=nope", "if=", "if=../conf", ""] {
+        let answer = send(
+            &lab.router,
+            "GET",
+            &format!("{PAGE}?{query}"),
+            std::slice::from_ref(&cookie),
+            "",
+        )
+        .await;
+        let answer: Value = serde_json::from_str(&answer.body).unwrap();
+        assert_eq!(answer["redirect"], "/ui/interfaces/assignment", "{query}");
+    }
+    // 26.7 records a pending Apply for an interface named "" (upstream-php-bugs #19);
+    // ferrowall writes nothing and sends the browser to the assignments, as its GET does.
+    let before = config(&lab);
+    let answer = replay(&lab, &case).await;
+    assert_eq!(answer["redirect"], "/ui/interfaces/assignment");
+    assert_eq!(config(&lab), before);
+    assert!(!pending(&lab).exists());
+    assert!(!dirty(&lab).exists());
+}

@@ -15,7 +15,11 @@
 # crates/ferrowall-api/testdata/legacy/interfaces_lab.xml (<interfaces>, <ppps>, <wireless>)
 # in the config, as the tests' lab does. A case with "fetch" asks a stock endpoint as a
 # page's script does (its "body" posted as a form) and records the answer. A case's "configd" actions are asked on the guest
-# before the post, and their answers recorded with it, for the tests' configd.
+# before the post, and their answers recorded with it, for the tests' configd. A page case's
+# "before" steps post other page forms first (each a "page" and its "set"); with "only" a
+# case or step posts just its "set" fields (a page's own small form, such as Apply). The
+# case's "files" are removed before it and after it, and recorded (mode, then content) as
+# the post left them.
 #
 #   sh tools/goldens/legacy.sh                  # every case
 #   sh tools/goldens/legacy.sh general_         # only the cases whose name starts so
@@ -281,15 +285,29 @@ for case in json.load(open(cases_file)):
             open(f"{out}/{case['name']}.json", "w").write(text)
             print(f"legacy/{case['name']}.json {status} api")
             continue
-        page_url = f"{base}/{case['page']}"
-        _, _, page = curl([page_url], jar)
-        form = Form()
-        form.feed(page)
-        fields = [(n, v) for n, v in form.fields if n not in case.get("set", {}) and n not in case.get("unset", [])]
-        for name, value in case.get("set", {}).items():
-            for item in (value if isinstance(value, list) else [value]):
-                fields.append((name, item.replace("{totp}", totp_now())))
-        posted = list(fields) + [(case.get("submit", "Submit"), "Save")]
+        def page_form(step):
+            """The step's page as a browser posts it: the form's current values with the
+            step's changes, or (with "only") just its fields, as a page's own small form."""
+            url = f"{base}/{step['page']}"
+            _, _, page = curl([url], jar)
+            form = Form()
+            form.feed(page)
+            kept = [] if step.get("only") else form.fields
+            fields = [(n, v) for n, v in kept if n not in step.get("set", {}) and n not in step.get("unset", [])]
+            for name, value in step.get("set", {}).items():
+                for item in (value if isinstance(value, list) else [value]):
+                    fields.append((name, item.replace("{totp}", totp_now())))
+            submit = [] if step.get("only") else [(step.get("submit", "Submit"), "Save")]
+            return url, form, list(fields) + submit
+        for path in case.get("files", []):
+            guest(f"rm -f {path}")
+        before_posted = []
+        for step in case.get("before", []):
+            url, form, fields = page_form(step)
+            curl(["-X", "POST", "-H", "Content-Type: application/x-www-form-urlencoded",
+                  "--data-binary", urllib.parse.urlencode(fields + [form.csrf]), url], jar)
+            before_posted.append(fields)
+        page_url, form, posted = page_form(case)
         if "upload" in case:
             # A file upload: the form as multipart, the file under its field; the recording
             # keeps only "<upload>" (the file is the config, hashes and all).
@@ -319,13 +337,17 @@ for case in json.load(open(cases_file)):
                   "posted": posted, "status": status, "location": location, "savemsg": message,
                   "input_errors": errors(answer), "changes": changes(config, after),
                   "restart_url": html.unescape(restart.group(1)) if restart else None,
-                  "configd": answers}
+                  "configd": answers, "before": case.get("before", []), "before_posted": before_posted,
+                  "files": {path: guest(f"[ -e {path} ] && {{ stat -f %Lp {path}; cat {path}; }} || true")
+                            for path in case.get("files", [])}}
         text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
         if re.search(r"PRIVATE KEY|\$6\$\$|\$2y\$", text):
             sys.exit(f"{case['name']} held a key or a hash; not written")
         open(f"{out}/{case['name']}.json", "w").write(text)
         print(f"legacy/{case['name']}.json {status} {len(record['input_errors'])} errors")
     finally:
+        for path in case.get("files", []):
+            guest(f"rm -f {path}")
         if keep:
             saved = guest("cat /conf/config.xml")
         else:

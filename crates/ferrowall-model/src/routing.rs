@@ -122,7 +122,7 @@ fn router(tmp: &Path, device: &str, family: &str) -> Option<String> {
 
 /// `gatewayIterator()`: the MVC gateways as records (each setting, its `current_` value
 /// after the monitor's ones, then the uuid); else the legacy `<gateway_item>`s.
-fn configured(ctx: &Context) -> Vec<Record> {
+pub fn gateway_iterator(ctx: &Context) -> Vec<Record> {
     let content = ctx
         .models
         .node_content(r"OPNsense\Routing\Gateways", ctx)
@@ -285,7 +285,7 @@ fn loopbacks(collected: &mut Collected) {
 /// "iterate configured gateways": a static one is kept, a dynamic one deferred to its
 /// interface.
 fn configured_gateways(collected: &mut Collected, ctx: &Context) {
-    for (attribute, mut gw) in configured(ctx).into_iter().enumerate() {
+    for (attribute, mut gw) in gateway_iterator(ctx).into_iter().enumerate() {
         let name = text(gw.get("name"));
         if collected.reserved.contains(&name) {
             crate::syslog::log(

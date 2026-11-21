@@ -26,6 +26,7 @@ mod interfaces_assignment;
 mod interfaces_devices;
 mod interfaces_lagg;
 mod interfaces_overview;
+mod interfaces_php;
 mod interfaces_ppps;
 mod interfaces_settings;
 mod interfaces_vip;

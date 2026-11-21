@@ -2084,5 +2084,461 @@
   "body": {
    "country": "XX"
   }
+ },
+ {
+  "name": "ifpage_static_v4",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24"
+  }
+ },
+ {
+  "name": "ifpage_static_v6",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "staticv6",
+   "ipaddrv6": "2001:db8::10",
+   "subnetv6": "64"
+  }
+ },
+ {
+  "name": "ifpage_both_static",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24",
+   "type6": "staticv6",
+   "ipaddrv6": "2001:db8::10",
+   "subnetv6": "64",
+   "descr": "Both"
+  }
+ },
+ {
+  "name": "ifpage_bad_address",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.300",
+   "subnet": "24"
+  }
+ },
+ {
+  "name": "ifpage_network_address",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.0",
+   "subnet": "24"
+  }
+ },
+ {
+  "name": "ifpage_broadcast_address",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.255",
+   "subnet": "24"
+  }
+ },
+ {
+  "name": "ifpage_address_in_use",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "10.0.2.15",
+   "subnet": "24"
+  }
+ },
+ {
+  "name": "ifpage_bad_v6",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "staticv6",
+   "ipaddrv6": "2001:db8::zz",
+   "subnetv6": "64"
+  }
+ },
+ {
+  "name": "ifpage_duplicate_descr",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "descr": "LAN"
+  }
+ },
+ {
+  "name": "ifpage_bad_mtu",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "mtu": "100"
+  }
+ },
+ {
+  "name": "ifpage_mtu_mss",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "mtu": "1400",
+   "mss": "1360"
+  }
+ },
+ {
+  "name": "ifpage_bad_mss",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "mss": "500"
+  }
+ },
+ {
+  "name": "ifpage_mac_upper",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "spoofmac": "02:AB:CD:EF:00:01"
+  }
+ },
+ {
+  "name": "ifpage_mac_hyphen",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "spoofmac": "02-ab-cd-ef-00-01"
+  }
+ },
+ {
+  "name": "ifpage_flags",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "lock": "yes",
+   "blockpriv": "yes",
+   "blockbogons": "yes",
+   "promisc": "yes",
+   "gateway_interface": "yes",
+   "descr": "Flags here"
+  }
+ },
+ {
+  "name": "ifpage_hardware",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "hw_settings_overwrite": "yes",
+   "disablechecksumoffloading": "yes",
+   "disablelargereceiveoffloading": "yes",
+   "disablevlanhwfilter": "1"
+  }
+ },
+ {
+  "name": "ifpage_unknown_gateway",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24",
+   "gateway": "nosuch"
+  }
+ },
+ {
+  "name": "ifpage_dhcp_server",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "\n  <interfaces>",
+    "\n  <dhcpd>\n    <opt1>\n      <enable>1</enable>\n    </opt1>\n  </dhcpd>\n  <interfaces>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "none"
+  }
+ },
+ {
+  "name": "ifpage_disable",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>vtnet1</if>\n      <descr>LABSTATIC</descr>",
+    "<if>vtnet1</if>\n      <enable>1</enable>\n      <descr>LABSTATIC</descr>"
+   ]
+  ],
+  "unset": [
+   "enable"
+  ],
+  "set": {
+   "descr": "Off now",
+   "lock": "yes"
+  }
+ },
+ {
+  "name": "ifpage_lan_unchanged",
+  "page": "interfaces.php?if=lan",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ]
+ },
+ {
+  "name": "ifpage_unknown_if",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "if": "opt9",
+   "enable": "yes",
+   "descr": "Ghost"
+  }
+ },
+ {
+  "name": "ifpage_two_saves",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "before": [
+   {
+    "page": "interfaces.php?if=opt1",
+    "set": {
+     "enable": "yes",
+     "type": "staticv4",
+     "ipaddr": "192.0.2.10",
+     "subnet": "24"
+    }
+   }
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.11",
+   "subnet": "24",
+   "descr": "Second"
+  }
+ },
+ {
+  "name": "ifpage_apply",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "before": [
+   {
+    "page": "interfaces.php?if=opt1",
+    "set": {
+     "enable": "yes",
+     "type": "staticv4",
+     "ipaddr": "192.0.2.10",
+     "subnet": "24"
+    }
+   }
+  ],
+  "only": true,
+  "set": {
+   "apply": "Apply changes",
+   "if": "opt1"
+  },
+  "restarts": true
+ },
+ {
+  "name": "ifpage_apply_clean",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "only": true,
+  "set": {
+   "apply": "Apply changes",
+   "if": "opt1"
+  }
  }
 ]

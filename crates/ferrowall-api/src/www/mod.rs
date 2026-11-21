@@ -7,6 +7,7 @@ pub mod csrf;
 pub mod diag_authentication;
 pub mod diag_backup;
 pub mod getserviceproviders;
+pub mod interfaces;
 pub mod interfaces_ppps;
 pub mod interfaces_ppps_edit;
 pub mod interfaces_wireless;

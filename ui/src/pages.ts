@@ -131,6 +131,9 @@ const defaults = page(() =>
 const backups = page(() =>
   import("./www/diag_backup").then((view) => view.DiagBackup),
 );
+const interfacesPage = page(() =>
+  import("./www/interfaces").then((view) => view.Interfaces),
+);
 const ppps = page(() =>
   import("./www/interfaces_ppps").then((view) => view.InterfacesPpps),
 );
@@ -281,6 +284,7 @@ export const pages: Pages = new Map([
   ["/system_authservers.php", authservers],
   ["/diag_authentication.php", tester],
   ["/diag_backup.php", backups],
+  ["/interfaces.php", interfacesPage],
   ["/interfaces_ppps.php", ppps],
   ["/interfaces_ppps_edit.php", pppsEdit],
   ["/interfaces_wireless.php", wireless],

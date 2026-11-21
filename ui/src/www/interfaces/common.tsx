@@ -1,0 +1,184 @@
+// What the sections of www/interfaces.php share: the page's `$pconfig` as the form holds it
+// (a text, a ticked box, nothing), and a section's rows drawn as the stock form's: a table
+// with its heading, a title cell and the control.
+import Checkbox from "@mui/material/Checkbox";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import InputLabel from "@mui/material/InputLabel";
+import NativeSelect from "@mui/material/NativeSelect";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import Paper from "@mui/material/Paper";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TextField from "@mui/material/TextField";
+import { useId, type ChangeEvent, type ReactNode } from "react";
+
+export type Form = Record<string, unknown>;
+
+/** What each section of the page is given: the form, and how to change a field. */
+export interface InterfaceSection {
+  form: Form;
+  onChange: (key: string, value: unknown) => void;
+  errors?: string[];
+}
+
+export const text = (value: unknown) =>
+  typeof value === "string" || typeof value === "number" ? String(value) : "";
+
+/** A box the form shows ticked: `true`, or a setting that isn't empty. */
+export const ticked = (value: unknown) =>
+  value === true || (text(value) !== "" && text(value) !== "0");
+
+export function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <Paper variant="outlined">
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell colSpan={2}>
+              <strong>{title}</strong>
+            </TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>{children}</TableBody>
+      </Table>
+    </Paper>
+  );
+}
+
+export function Row({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <TableRow>
+      <TableCell sx={{ width: "22%" }}>{title}</TableCell>
+      <TableCell>{children}</TableCell>
+    </TableRow>
+  );
+}
+
+export function TextRow({
+  form,
+  onChange,
+  name,
+  label,
+  help,
+  type = "text",
+}: InterfaceSection & {
+  name: string;
+  label: string;
+  help?: string;
+  type?: string;
+}) {
+  return (
+    <Row title={label}>
+      <TextField
+        size="small"
+        type={type}
+        label={label}
+        value={text(form[name])}
+        onChange={(event) => onChange(name, event.target.value)}
+        helperText={help}
+      />
+    </Row>
+  );
+}
+
+export function CheckRow({
+  form,
+  onChange,
+  name,
+  title,
+  label,
+  help,
+}: InterfaceSection & {
+  name: string;
+  title: string;
+  label: string;
+  help?: string;
+}) {
+  return (
+    <Row title={title}>
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={ticked(form[name])}
+            onChange={(event) => onChange(name, event.target.checked)}
+          />
+        }
+        label={label}
+      />
+      {help && <div>{help}</div>}
+    </Row>
+  );
+}
+
+export function Select({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: [string, string][];
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return (
+    <FormControl size="small" sx={{ minWidth: 160 }}>
+      <InputLabel shrink htmlFor={id}>
+        {label}
+      </InputLabel>
+      <NativeSelect
+        value={value}
+        onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+          onChange(event.target.value)
+        }
+        input={<OutlinedInput label={label} notched />}
+        inputProps={{ id }}
+      >
+        {options.map(([option, caption]) => (
+          <option key={option} value={option}>
+            {caption}
+          </option>
+        ))}
+      </NativeSelect>
+    </FormControl>
+  );
+}
+
+/** A select of prefix lengths, `from` down to 1, as the page draws them. */
+export function bits(from: number): [string, string][] {
+  return Array.from({ length: from }, (_, i) => {
+    const value = String(from - i);
+    return [value, value];
+  });
+}
+
+/**
+ * The form as a browser posts it: each text (an unset one as the empty text the field
+ * shows), each ticked box as the page's `yes`, unticked ones left out.
+ */
+export function posted(form: Form): Record<string, string> {
+  const body: Record<string, string> = {};
+  for (const [key, value] of Object.entries(form)) {
+    if (value === true) body[key] = "yes";
+    else if (typeof value === "string" || typeof value === "number")
+      body[key] = String(value);
+  }
+  return body;
+}

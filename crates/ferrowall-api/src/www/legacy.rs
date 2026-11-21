@@ -29,6 +29,10 @@ pub struct Visit<'a> {
     pub revision: ferrowall_model::Revision,
     /// The signed-in user (`$_SESSION['Username']`), empty for a GET.
     pub user: &'a str,
+    /// `$_GET`: the page's query.
+    pub query: Value,
+    /// `$_SERVER['REMOTE_ADDR']`.
+    pub remote: Option<std::net::IpAddr>,
     /// configd's answers to the page's `prefetch`, asked before the config was locked.
     prefetched: HashMap<String, String>,
     /// The first configd failure: the request's error, so nothing is decided on an answer
@@ -110,6 +114,13 @@ pub enum StepKind {
     Pluginctl(&'static str),
     /// `ferrowall configure <step>` (port/files/ferrowall-configure.php).
     Configure(&'static str),
+    /// A state file the stock pages and OPNsense's scripts read, written as `file_safe()`
+    /// writes one (a temporary file beside it, its mode set, renamed over it).
+    File {
+        path: std::path::PathBuf,
+        contents: String,
+        mode: u32,
+    },
 }
 
 impl Step {
@@ -141,6 +152,17 @@ impl Step {
         Step {
             name: format!("ferrowall configure {step}"),
             run: StepKind::Configure(step),
+        }
+    }
+
+    pub fn file(path: std::path::PathBuf, contents: String, mode: u32) -> Step {
+        Step {
+            name: format!("write {}", path.display()),
+            run: StepKind::File {
+                path,
+                contents,
+                mode,
+            },
         }
     }
 
@@ -176,6 +198,7 @@ pub fn pages() -> &'static [Page] {
         super::system_authservers::PICKER,
         super::diag_authentication::PAGE,
         super::diag_backup::PAGE,
+        super::interfaces::PAGE,
         super::interfaces_ppps::PAGE,
         super::interfaces_ppps_edit::PAGE,
         super::interfaces_wireless::PAGE,
@@ -187,11 +210,15 @@ pub fn page(name: &str) -> Option<&'static Page> {
     pages().iter().find(|page| page.name == name)
 }
 
-/// Who asked: the request's `Host` and `User-Agent`.
+/// Who asked: the request's `Host` and `User-Agent`, its query string, and its address.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Client<'a> {
     pub host: &'a str,
     pub user_agent: Option<&'a str>,
+    /// The query string, without the `?`.
+    pub query: &'a str,
+    /// `$_SERVER['REMOTE_ADDR']`.
+    pub remote: Option<std::net::IpAddr>,
 }
 
 /// The page's GET, read from the current config.
@@ -210,6 +237,8 @@ pub fn get(
         user_agent: client.user_agent,
         revision: ferrowall_model::Revision::default(),
         user: "",
+        query: crate::mvc::request::parse_input(client.query),
+        remote: client.remote,
         prefetched: HashMap::new(),
         failure: RefCell::new(None),
     };
@@ -249,6 +278,8 @@ pub fn post(
         user_agent: client.user_agent,
         revision: revision.clone(),
         user,
+        query: crate::mvc::request::parse_input(client.query),
+        remote: client.remote,
         prefetched,
         failure: RefCell::new(None),
     };
@@ -363,6 +394,8 @@ fn read_post(
         user_agent: client.user_agent,
         revision: revision.clone(),
         user: "",
+        query: crate::mvc::request::parse_input(client.query),
+        remote: client.remote,
         prefetched: HashMap::new(),
         failure: RefCell::new(None),
     };
@@ -385,7 +418,31 @@ fn run(state: &AppState, step: &Step) -> bool {
         StepKind::ConfigdDetached(event) => state.configd.run_detached(event).is_ok(),
         StepKind::Configure(name) => state.configd.configure(name).is_ok(),
         StepKind::Pluginctl(hook) => pluginctl(&state.pluginctl, hook),
+        StepKind::File {
+            path,
+            contents,
+            mode,
+        } => file_safe(path, contents, *mode).is_ok(),
     }
+}
+
+/// `file_safe($file, $text, $mode)` (util.inc), the temporary file made with its mode, so
+/// a file that holds secrets is never readable to others on the way.
+fn file_safe(path: &Path, contents: &str, mode: u32) -> std::io::Result<()> {
+    use std::io::Write as _;
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let temp = path.with_file_name(format!(".{name}-{}", std::process::id()));
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(mode)
+        .open(&temp)?;
+    file.write_all(contents.as_bytes())?;
+    // `mode()` is masked by the umask; the file's mode is set as given, as chmod() does.
+    file.set_permissions(std::fs::Permissions::from_mode(mode))?;
+    std::fs::rename(&temp, path)
 }
 
 fn pluginctl(program: &Path, hook: &str) -> bool {
@@ -525,6 +582,8 @@ pub(crate) fn answer(
     let client = Client {
         host: request.host,
         user_agent: request.user_agent,
+        query: request.uri.split_once('?').map_or("", |(_, query)| query),
+        remote: Some(request.remote),
     };
     let answered = if *request.method == hyper::Method::GET {
         get(state, page, &catalog, client)

@@ -80,7 +80,7 @@ pub(crate) fn floatval(text: &str) -> f64 {
 
 /// `is_numeric()`: optional surrounding whitespace, a sign, digits with an optional
 /// fraction, and an optional exponent.
-pub(crate) fn is_numeric(text: &str) -> bool {
+pub fn is_numeric(text: &str) -> bool {
     numeric_value(text).is_some()
 }
 

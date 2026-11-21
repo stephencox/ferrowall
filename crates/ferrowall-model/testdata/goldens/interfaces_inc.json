@@ -476,6 +476,10 @@
             }
         }
     },
+    "wlan": [
+        "wtap1",
+        "wtap0"
+    ],
     "calls": [
         {
             "fn": "get_real_interface",
@@ -1187,6 +1191,30 @@
                 "nope"
             ],
             "result": "nope"
+        },
+        {
+            "fn": "get_interface_list",
+            "args": [],
+            "result": {
+                "vtnet0": {
+                    "up": true,
+                    "ipaddr": "10.0.2.15",
+                    "mac": "52:54:00:12:34:56",
+                    "descr": ""
+                },
+                "vtnet1": {
+                    "up": false,
+                    "ipaddr": null,
+                    "mac": "52:54:00:12:34:57",
+                    "descr": ""
+                },
+                "vtnet2": {
+                    "up": false,
+                    "ipaddr": null,
+                    "mac": "52:54:00:12:34:58",
+                    "descr": ""
+                }
+            }
         },
         {
             "fn": "is_ipaddr_configured",

@@ -26,7 +26,7 @@ pub const PAGE: Page = Page {
 };
 
 /// `legacy_interface_listget('wlan')`: `sysctl -n net.wlan.devices`, split on spaces.
-fn radios(visit: &Visit) -> Vec<String> {
+pub(super) fn radios(visit: &Visit) -> Vec<String> {
     let answer: Value = serde_json::from_str(&visit.configd(RADIOS)).unwrap_or(Value::Null);
     let devices = answer
         .get("net.wlan.devices")

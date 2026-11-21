@@ -82,3 +82,29 @@ export async function call<T>(
   if (!response.ok) throw new ApiError(response.status, value);
   return value as T;
 }
+
+/**
+ * A legacy endpoint a stock page's script asks with jQuery (`getserviceproviders.php`):
+ * a GET, or a form POST with the CSRF token; its answer as text.
+ */
+export async function form(
+  url: string,
+  fields?: Record<string, string>,
+): Promise<string> {
+  const response = await fetch(url, {
+    method: fields ? "POST" : "GET",
+    headers: fields
+      ? {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "X-CSRFToken": csrfToken(),
+        }
+      : {},
+    body: fields ? new URLSearchParams(fields).toString() : undefined,
+    credentials: "same-origin",
+    redirect: "manual",
+  });
+  if (response.status === 401) return signIn();
+  const text = await response.text();
+  if (!response.ok) throw new ApiError(response.status, text);
+  return text;
+}

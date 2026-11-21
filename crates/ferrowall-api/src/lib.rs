@@ -78,6 +78,10 @@ pub struct AppState {
     pub pluginctl: PathBuf,
     /// `/boot/kernel`, where Miscellaneous settings looks for the modules it offers.
     pub kernel_dir: PathBuf,
+    /// `/dev`, where the Point-to-Point page looks for serial ports (`/dev/cua*`).
+    pub dev_dir: PathBuf,
+    /// AppConfig's `contribDir`, `/usr/local/opnsense/contrib`: the mobile providers list.
+    pub contrib_dir: PathBuf,
     /// The core's version file, which `opnsense-version` reads.
     pub version_file: PathBuf,
     /// `php_uname('v')`: the kernel's version string.
@@ -127,6 +131,8 @@ impl AppState {
             pluginctl: PathBuf::from("/usr/local/sbin/pluginctl"),
             themes_dir: PathBuf::from("/usr/local/opnsense/www/themes"),
             kernel_dir: PathBuf::from("/boot/kernel"),
+            dev_dir: PathBuf::from("/dev"),
+            contrib_dir: PathBuf::from("/usr/local/opnsense/contrib"),
             version_file: PathBuf::from("/usr/local/opnsense/version/core"),
             uname_version: rustix::system::uname()
                 .version()
@@ -585,6 +591,20 @@ impl Router {
                 www::authgui::Outcome::SignedIn => {
                     match www::authgui::page_access(&self.state, &doc, &session, &visit) {
                         Some(answer) => answer,
+                        None if incoming.path == "/getserviceproviders.php" => {
+                            // `$_REQUEST`: the posted values over the query's.
+                            let mut request = serde_json::Map::new();
+                            for found in [mvc::request::parse_input(&incoming.query), post.clone()]
+                            {
+                                if let serde_json::Value::Object(fields) = found {
+                                    request.extend(fields);
+                                }
+                            }
+                            let request = serde_json::Value::Object(request);
+                            let (kind, body) =
+                                www::getserviceproviders::answer(&self.state.contrib_dir, &request);
+                            mvc::response::response(StatusCode::OK, kind, body)
+                        }
                         None => self.ui_page(&mut session),
                     }
                 }

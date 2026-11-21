@@ -1,0 +1,198 @@
+{
+ "page": "interfaces_ppps_edit.php",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "descr",
+   ""
+  ],
+  [
+   "country",
+   ""
+  ],
+  [
+   "provider_list",
+   ""
+  ],
+  [
+   "providerplan",
+   ""
+  ],
+  [
+   "phone",
+   ""
+  ],
+  [
+   "apn",
+   ""
+  ],
+  [
+   "hostuniq",
+   ""
+  ],
+  [
+   "localip[]",
+   ""
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "gateway[]",
+   ""
+  ],
+  [
+   "localip[]",
+   ""
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "gateway[]",
+   ""
+  ],
+  [
+   "localip[]",
+   ""
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "gateway[]",
+   ""
+  ],
+  [
+   "localip[]",
+   ""
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "gateway[]",
+   ""
+  ],
+  [
+   "localip[]",
+   ""
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "gateway[]",
+   ""
+  ],
+  [
+   "apnum",
+   ""
+  ],
+  [
+   "simpin",
+   ""
+  ],
+  [
+   "pin-wait",
+   ""
+  ],
+  [
+   "initstr",
+   ""
+  ],
+  [
+   "connect-timeout",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "ptpid",
+   "1"
+  ],
+  [
+   "type",
+   "pppoe"
+  ],
+  [
+   "ports[]",
+   "vtnet1"
+  ],
+  [
+   "username",
+   "bad\nname"
+  ],
+  [
+   "password",
+   "p"
+  ],
+  [
+   "provider",
+   "bad provider!"
+  ],
+  [
+   "idletimeout",
+   "soon"
+  ],
+  [
+   "bandwidth[]",
+   "fast"
+  ],
+  [
+   "mtu[]",
+   "500"
+  ],
+  [
+   "mru[]",
+   "400"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The Service name contains invalid characters.",
+  "The idle timeout value must be an integer.",
+  "The username contains invalid characters.",
+  "The bandwidth value for vtnet1 must be an integer.",
+  "The MTU for vtnet1 must be greater than 576 bytes.",
+  "The MRU for vtnet1 must be greater than 576 bytes."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {
+  "system sysctl values dev.u3g": "{}\n",
+  "system sysctl values net.wlan.devices": "{}\n"
+ }
+}

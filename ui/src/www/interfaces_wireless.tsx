@@ -9,15 +9,10 @@ import EditIcon from "@mui/icons-material/Edit";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import FormControl from "@mui/material/FormControl";
 import IconButton from "@mui/material/IconButton";
 import InputLabel from "@mui/material/InputLabel";
 import LinearProgress from "@mui/material/LinearProgress";
-import Link from "@mui/material/Link";
 import NativeSelect from "@mui/material/NativeSelect";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import Paper from "@mui/material/Paper";
@@ -34,14 +29,13 @@ import {
   useId,
   useState,
   type ChangeEvent,
-  type MouseEvent,
-  type ReactNode,
 } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { navigate } from "../navigation";
 import { InputErrors } from "./InputErrors";
+import { Confirm, PageLink } from "./links";
 
 const LIST = "/ferrowall/www/interfaces_wireless.php";
 const EDIT = "/ferrowall/www/interfaces_wireless_edit.php";
@@ -71,33 +65,6 @@ interface EditData {
 interface Answer {
   result: string;
   input_errors?: string[];
-}
-
-/** A link the app follows itself, as the stock page's plain link. */
-function PageLink({
-  href,
-  label,
-  icon,
-}: {
-  href: string;
-  label: string;
-  icon: ReactNode;
-}) {
-  return (
-    <IconButton
-      component={Link}
-      href={href}
-      aria-label={label}
-      title={label}
-      size="small"
-      onClick={(event: MouseEvent) => {
-        event.preventDefault();
-        navigate(href);
-      }}
-    >
-      {icon}
-    </IconButton>
-  );
 }
 
 export function InterfacesWireless() {
@@ -182,16 +149,12 @@ export function InterfacesWireless() {
         </Table>
       </Paper>
       {deleting !== undefined && (
-        <Dialog open onClose={() => setDeleting(undefined)}>
-          <DialogTitle>{t("Wireless")}</DialogTitle>
-          <DialogContent>
-            {t("Do you really want to delete this wireless clone?")}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setDeleting(undefined)}>{t("No")}</Button>
-            <Button onClick={() => void remove(deleting)}>{t("Yes")}</Button>
-          </DialogActions>
-        </Dialog>
+        <Confirm
+          title={t("Wireless")}
+          question={t("Do you really want to delete this wireless clone?")}
+          onNo={() => setDeleting(undefined)}
+          onYes={() => void remove(deleting)}
+        />
       )}
     </Stack>
   );

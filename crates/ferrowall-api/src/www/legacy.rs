@@ -176,6 +176,8 @@ pub fn pages() -> &'static [Page] {
         super::system_authservers::PICKER,
         super::diag_authentication::PAGE,
         super::diag_backup::PAGE,
+        super::interfaces_ppps::PAGE,
+        super::interfaces_ppps_edit::PAGE,
         super::interfaces_wireless::PAGE,
         super::interfaces_wireless_edit::PAGE,
     ]

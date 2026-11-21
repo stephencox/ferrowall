@@ -1,0 +1,484 @@
+{
+ "page": "interfaces_ppps_edit.php",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "descr",
+   ""
+  ],
+  [
+   "country",
+   ""
+  ],
+  [
+   "provider_list",
+   ""
+  ],
+  [
+   "providerplan",
+   ""
+  ],
+  [
+   "username",
+   ""
+  ],
+  [
+   "password",
+   ""
+  ],
+  [
+   "provider",
+   ""
+  ],
+  [
+   "hostuniq",
+   ""
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "subnet[]",
+   "31"
+  ],
+  [
+   "idletimeout",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "ptpid",
+   "1"
+  ],
+  [
+   "type",
+   "ppp"
+  ],
+  [
+   "ports[]",
+   "/dev/cuau0"
+  ],
+  [
+   "phone",
+   "*99#"
+  ],
+  [
+   "apn",
+   "internet"
+  ],
+  [
+   "apnum",
+   "1"
+  ],
+  [
+   "initstr",
+   "Q0V1E1"
+  ],
+  [
+   "simpin",
+   "1234"
+  ],
+  [
+   "pin-wait",
+   "5"
+  ],
+  [
+   "connect-timeout",
+   "30"
+  ],
+  [
+   "uptime",
+   "on"
+  ],
+  [
+   "localip[]",
+   "10.64.64.64"
+  ],
+  [
+   "gateway[]",
+   "10.112.112.112"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/interfaces_ppps.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "ppps": {
+   "ppp": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "ptpid",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "pppoe",
+        "children": []
+       }
+      ],
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "pppoe0",
+        "children": []
+       }
+      ],
+      [
+       "ports",
+       {
+        "attrs": {},
+        "text": "vtnet2",
+        "children": []
+       }
+      ],
+      [
+       "username",
+       {
+        "attrs": {},
+        "text": "lab",
+        "children": []
+       }
+      ],
+      [
+       "password",
+       {
+        "attrs": {},
+        "text": "bGFiLXBwcC1zZWNyZXQ=",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Lab PPPoE",
+        "children": []
+       }
+      ],
+      [
+       "provider",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "bandwidth",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mtu",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mru",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mrru",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "ptpid",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "ppp",
+        "children": []
+       }
+      ],
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "ppp1",
+        "children": []
+       }
+      ],
+      [
+       "ports",
+       {
+        "attrs": {},
+        "text": "/dev/cuau0",
+        "children": []
+       }
+      ],
+      [
+       "username",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "password",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "uptime",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "initstr",
+       {
+        "attrs": {},
+        "text": "UTBWMUUx",
+        "children": []
+       }
+      ],
+      [
+       "simpin",
+       {
+        "attrs": {},
+        "text": "1234",
+        "children": []
+       }
+      ],
+      [
+       "pin-wait",
+       {
+        "attrs": {},
+        "text": "5",
+        "children": []
+       }
+      ],
+      [
+       "apn",
+       {
+        "attrs": {},
+        "text": "internet",
+        "children": []
+       }
+      ],
+      [
+       "apnum",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "phone",
+       {
+        "attrs": {},
+        "text": "*99#",
+        "children": []
+       }
+      ],
+      [
+       "localip",
+       {
+        "attrs": {},
+        "text": "10.64.64.64",
+        "children": []
+       }
+      ],
+      [
+       "gateway",
+       {
+        "attrs": {},
+        "text": "10.112.112.112",
+        "children": []
+       }
+      ],
+      [
+       "connect-timeout",
+       {
+        "attrs": {},
+        "text": "30",
+        "children": []
+       }
+      ],
+      [
+       "bandwidth",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mtu",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mru",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mrru",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "system sysctl values dev.u3g": "{}\n",
+  "system sysctl values net.wlan.devices": "{}\n"
+ }
+}

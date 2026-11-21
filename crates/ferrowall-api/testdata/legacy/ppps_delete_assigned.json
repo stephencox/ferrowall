@@ -1,0 +1,38 @@
+{
+ "page": "interfaces_ppps.php",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "action",
+   "del"
+  ],
+  [
+   "id",
+   "0"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/interfaces_ppps.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "ppps": {
+   "ppp": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {}
+}

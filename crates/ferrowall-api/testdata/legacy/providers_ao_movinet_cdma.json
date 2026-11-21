@@ -1,0 +1,11 @@
+{
+ "fetch": "getserviceproviders.php",
+ "body": {
+  "country": "AO",
+  "provider": "Movinet",
+  "plan": "CDMA"
+ },
+ "status": 200,
+ "content_type": "application/xml;",
+ "answer": "<?xml version=\"1.0\" ?>\n<connection>\n<apn>CDMA</apn>\n<username>uname</username>\n<password></password>\n</connection>"
+}

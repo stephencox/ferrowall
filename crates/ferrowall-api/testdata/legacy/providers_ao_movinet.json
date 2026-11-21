@@ -1,0 +1,10 @@
+{
+ "fetch": "getserviceproviders.php",
+ "body": {
+  "country": "AO",
+  "provider": "Movinet"
+ },
+ "status": 200,
+ "content_type": "text/html; charset=UTF-8",
+ "answer": "Movinet:CDMA\n"
+}

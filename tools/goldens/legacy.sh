@@ -13,7 +13,8 @@
 # calls (each an "api" path and a "body") are posted first, their effect part of the case's
 # starting point. A case with "lab": "interfaces" first puts the sections of
 # crates/ferrowall-api/testdata/legacy/interfaces_lab.xml (<interfaces>, <ppps>, <wireless>)
-# in the config, as the tests' lab does. A case's "configd" actions are asked on the guest
+# in the config, as the tests' lab does. A case with "fetch" asks a stock endpoint as a
+# page's script does (its "body" posted as a form) and records the answer. A case's "configd" actions are asked on the guest
 # before the post, and their answers recorded with it, for the tests' configd.
 #
 #   sh tools/goldens/legacy.sh                  # every case
@@ -242,6 +243,23 @@ for case in json.load(open(cases_file)):
     try:
         answers = {event: guest(f"configctl {event}") for event in case.get("configd", [])}
         jar = sign_in(case.get("user", "root"))
+        if "fetch" in case:
+            # A stock endpoint as the page's script fetches it: a GET, or a form POST with the
+            # CSRF header jQuery sends; its status, content type and body recorded.
+            _, _, ui = curl([f"{base}/{case.get('ui', 'interfaces_ppps_edit.php')}"], jar)
+            token = re.search(r'X-CSRFToken", "([^"]*)"', ui).group(1)
+            args = [f"{base}/{case['fetch']}"]
+            if "body" in case:
+                args = ["-X", "POST", "-H", f"X-CSRFToken: {token}", "--data-binary",
+                        urllib.parse.urlencode(case["body"]), *args]
+            status, _, answer = curl(args, jar)
+            headers = open(f"{work}/headers", encoding="utf-8", errors="replace").read()
+            kind = re.search(r"(?im)^content-type:\s*(.+?)\s*$", headers)
+            record = {"fetch": case["fetch"], "body": case.get("body"), "status": status,
+                      "content_type": kind.group(1) if kind else None, "answer": answer}
+            open(f"{out}/{case['name']}.json", "w").write(json.dumps(record, indent=1, ensure_ascii=False) + "\n")
+            print(f"legacy/{case['name']}.json {status} fetch")
+            continue
         if "api" in case:
             # An API call: JSON with the CSRF token a UI page carries; its answer and what it
             # changed are recorded.

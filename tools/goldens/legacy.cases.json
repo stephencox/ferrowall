@@ -1784,5 +1784,305 @@
    "action": "del",
    "id": "9"
   }
+ },
+ {
+  "name": "ppps_add_pppoe",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "type": "pppoe",
+   "ports[]": [
+    "vtnet1"
+   ],
+   "username": "second",
+   "password": "second-ppp-secret",
+   "descr": "Second",
+   "provider": "isp.example",
+   "hostuniq": "0x1234"
+  }
+ },
+ {
+  "name": "ppps_mtu",
+  "page": "interfaces_ppps_edit.php?id=0",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "id": "0",
+   "mtu[]": [
+    "1480"
+   ]
+  }
+ },
+ {
+  "name": "ppps_mtu_enabled",
+  "page": "interfaces_ppps_edit.php?id=0",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <enable>1</enable>\n      <descr>LABPPPOE</descr>"
+   ]
+  ],
+  "set": {
+   "id": "0",
+   "mtu[]": [
+    "1480"
+   ]
+  }
+ },
+ {
+  "name": "ppps_pptp_bad_ip",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "type": "pptp",
+   "ports[]": [
+    "vtnet1"
+   ],
+   "username": "u",
+   "password": "p",
+   "localip[]": [
+    "300.1.1.1"
+   ],
+   "subnet[]": [
+    "24"
+   ],
+   "gateway[]": [
+    "10.0.0.1"
+   ]
+  }
+ },
+ {
+  "name": "ppps_pptp",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "type": "pptp",
+   "ports[]": [
+    "vtnet1"
+   ],
+   "username": "u",
+   "password": "p",
+   "localip[]": [
+    "192.0.2.2"
+   ],
+   "subnet[]": [
+    "24"
+   ],
+   "gateway[]": [
+    "192.0.2.1"
+   ],
+   "ondemand": "on",
+   "idletimeout": "60"
+  }
+ },
+ {
+  "name": "ppps_ppp_no_port",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "type": "ppp",
+   "phone": "*99#"
+  }
+ },
+ {
+  "name": "ppps_ppp_modem",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "type": "ppp",
+   "ports[]": [
+    "/dev/cuau0"
+   ],
+   "phone": "*99#",
+   "apn": "internet",
+   "apnum": "1",
+   "initstr": "Q0V1E1",
+   "simpin": "1234",
+   "pin-wait": "5",
+   "connect-timeout": "30",
+   "uptime": "on",
+   "localip[]": [
+    "10.64.64.64"
+   ],
+   "gateway[]": [
+    "10.112.112.112"
+   ]
+  }
+ },
+ {
+  "name": "ppps_mlppp",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "type": "ppp",
+   "ports[]": [
+    "/dev/cuau0",
+    "vtnet1"
+   ],
+   "phone": "*99#"
+  }
+ },
+ {
+  "name": "ppps_no_type",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "type": "",
+   "ports[]": [
+    "vtnet1"
+   ]
+  }
+ },
+ {
+  "name": "ppps_many_errors",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "type": "pppoe",
+   "ports[]": [
+    "vtnet1"
+   ],
+   "username": "bad\nname",
+   "password": "p",
+   "provider": "bad provider!",
+   "idletimeout": "soon",
+   "bandwidth[]": [
+    "fast"
+   ],
+   "mtu[]": [
+    "500"
+   ],
+   "mru[]": [
+    "400"
+   ]
+  }
+ },
+ {
+  "name": "ppps_unknown_id",
+  "page": "interfaces_ppps_edit.php",
+  "lab": "interfaces",
+  "configd": [
+   "system sysctl values dev.u3g",
+   "system sysctl values net.wlan.devices"
+  ],
+  "set": {
+   "id": "7",
+   "type": "pppoe",
+   "ports[]": [
+    "vtnet1"
+   ],
+   "username": "u",
+   "password": "p"
+  }
+ },
+ {
+  "name": "ppps_delete_assigned",
+  "page": "interfaces_ppps.php",
+  "lab": "interfaces",
+  "set": {
+   "action": "del",
+   "id": "0"
+  }
+ },
+ {
+  "name": "ppps_delete_unknown",
+  "page": "interfaces_ppps.php",
+  "lab": "interfaces",
+  "set": {
+   "action": "del",
+   "id": "5"
+  }
+ },
+ {
+  "name": "providers_countries",
+  "fetch": "getserviceproviders.php"
+ },
+ {
+  "name": "providers_nz",
+  "fetch": "getserviceproviders.php",
+  "body": {
+   "country": "NZ"
+  }
+ },
+ {
+  "name": "providers_nz_vodafone",
+  "fetch": "getserviceproviders.php",
+  "body": {
+   "country": "NZ",
+   "provider": "Vodafone"
+  }
+ },
+ {
+  "name": "providers_nz_vodafone_internet",
+  "fetch": "getserviceproviders.php",
+  "body": {
+   "country": "NZ",
+   "provider": "Vodafone",
+   "plan": "internet"
+  }
+ },
+ {
+  "name": "providers_ao_movinet",
+  "fetch": "getserviceproviders.php",
+  "body": {
+   "country": "AO",
+   "provider": "Movinet"
+  }
+ },
+ {
+  "name": "providers_ao_movinet_cdma",
+  "fetch": "getserviceproviders.php",
+  "body": {
+   "country": "AO",
+   "provider": "Movinet",
+   "plan": "CDMA"
+  }
+ },
+ {
+  "name": "providers_unknown",
+  "fetch": "getserviceproviders.php",
+  "body": {
+   "country": "XX"
+  }
  }
 ]

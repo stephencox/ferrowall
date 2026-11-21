@@ -1,0 +1,428 @@
+{
+ "page": "interfaces_ppps_edit.php",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "descr",
+   ""
+  ],
+  [
+   "country",
+   ""
+  ],
+  [
+   "provider_list",
+   ""
+  ],
+  [
+   "providerplan",
+   ""
+  ],
+  [
+   "phone",
+   ""
+  ],
+  [
+   "apn",
+   ""
+  ],
+  [
+   "provider",
+   ""
+  ],
+  [
+   "hostuniq",
+   ""
+  ],
+  [
+   "apnum",
+   ""
+  ],
+  [
+   "simpin",
+   ""
+  ],
+  [
+   "pin-wait",
+   ""
+  ],
+  [
+   "initstr",
+   ""
+  ],
+  [
+   "connect-timeout",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "bandwidth[]",
+   ""
+  ],
+  [
+   "mtu[]",
+   ""
+  ],
+  [
+   "mru[]",
+   ""
+  ],
+  [
+   "mrru[]",
+   ""
+  ],
+  [
+   "ptpid",
+   "1"
+  ],
+  [
+   "type",
+   "pptp"
+  ],
+  [
+   "ports[]",
+   "vtnet1"
+  ],
+  [
+   "username",
+   "u"
+  ],
+  [
+   "password",
+   "p"
+  ],
+  [
+   "localip[]",
+   "192.0.2.2"
+  ],
+  [
+   "subnet[]",
+   "24"
+  ],
+  [
+   "gateway[]",
+   "192.0.2.1"
+  ],
+  [
+   "ondemand",
+   "on"
+  ],
+  [
+   "idletimeout",
+   "60"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/interfaces_ppps.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "ppps": {
+   "ppp": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "ptpid",
+       {
+        "attrs": {},
+        "text": "0",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "pppoe",
+        "children": []
+       }
+      ],
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "pppoe0",
+        "children": []
+       }
+      ],
+      [
+       "ports",
+       {
+        "attrs": {},
+        "text": "vtnet2",
+        "children": []
+       }
+      ],
+      [
+       "username",
+       {
+        "attrs": {},
+        "text": "lab",
+        "children": []
+       }
+      ],
+      [
+       "password",
+       {
+        "attrs": {},
+        "text": "bGFiLXBwcC1zZWNyZXQ=",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Lab PPPoE",
+        "children": []
+       }
+      ],
+      [
+       "provider",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "bandwidth",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mtu",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mru",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mrru",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "ptpid",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "pptp",
+        "children": []
+       }
+      ],
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "pptp1",
+        "children": []
+       }
+      ],
+      [
+       "ports",
+       {
+        "attrs": {},
+        "text": "vtnet1",
+        "children": []
+       }
+      ],
+      [
+       "username",
+       {
+        "attrs": {},
+        "text": "u",
+        "children": []
+       }
+      ],
+      [
+       "password",
+       {
+        "attrs": {},
+        "text": "cA==",
+        "children": []
+       }
+      ],
+      [
+       "ondemand",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "idletimeout",
+       {
+        "attrs": {},
+        "text": "60",
+        "children": []
+       }
+      ],
+      [
+       "localip",
+       {
+        "attrs": {},
+        "text": "192.0.2.2",
+        "children": []
+       }
+      ],
+      [
+       "subnet",
+       {
+        "attrs": {},
+        "text": "24",
+        "children": []
+       }
+      ],
+      [
+       "gateway",
+       {
+        "attrs": {},
+        "text": "192.0.2.1",
+        "children": []
+       }
+      ],
+      [
+       "bandwidth",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mtu",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mru",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "mrru",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "system sysctl values dev.u3g": "{}\n",
+  "system sysctl values net.wlan.devices": "{}\n"
+ }
+}

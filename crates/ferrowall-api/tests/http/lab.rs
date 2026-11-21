@@ -310,6 +310,15 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         std::fs::write(kernel.join(format!("{module}.ko")), "").unwrap();
     }
     state.kernel_dir = kernel;
+    // /dev with the throwaway VM's serial port entries (`ls /dev/cua*` on the guest).
+    let dev = dir.path().join("dev");
+    std::fs::create_dir_all(&dev).unwrap();
+    for port in ["cuau0", "cuau0.init", "cuau0.lock"] {
+        std::fs::write(dev.join(port), "").unwrap();
+    }
+    state.dev_dir = dev;
+    // The contrib files the guest has (mobile providers, the country names).
+    state.contrib_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/contrib");
     // The core's version file, the throwaway VM's.
     let version =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/firmware/version-core.json");

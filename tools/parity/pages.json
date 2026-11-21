@@ -192,6 +192,7 @@
   "/interfaces.php?if=",
   "/interfaces_ppps_edit.php",
   "/interfaces_ppps_edit.php?id=",
+  "/interfaces_ppps_edit.php?id=0",
   "/interfaces_wireless_edit.php",
   "/interfaces_wireless_edit.php?id=",
   "/interfaces_wireless_edit.php?id=0",

@@ -109,6 +109,49 @@ pub fn get_real_interfaces(doc: &Document, interface: &str) -> Vec<String> {
     devices
 }
 
+/// `interfaces_virtual_patterns()` (interfaces.lib.inc): device names a physical interface
+/// never has.
+const VIRTUAL_PATTERNS: &[&str] = &[
+    "_stf", "_vlan", "_wlan", "bridge", "carp", "enc", "gif", "gre", "ipfw", "ipsec", "l2tp",
+    "lagg", "lo", "ng", "ovpnc", "ovpns", "pflog", "pfsync", "plip", "ppp", "pppoe", "pptp",
+    "qinq", "tap", "tun", "vlan", "vxlan", "wg",
+];
+
+/// `get_interface_list()`: the physical devices (not a virtual name split at its digits,
+/// not a radio in `wlan`), each `up`, its first IPv4 address and its MAC, from ifconfig's
+/// `details` (`interface list ifconfig`), whose order and flags are `ifconfig -l`'s and
+/// `-lu`'s.
+pub fn get_interface_list(details: &Value, wlan: &[String]) -> Map<String, Value> {
+    let mut list = Map::new();
+    for (device, data) in details.as_object().into_iter().flatten() {
+        // `preg_split('/\d+/', $ifname)` against the patterns: an empty part never matches.
+        let virtual_ = device
+            .split(|c: char| c.is_ascii_digit())
+            .any(|part| VIRTUAL_PATTERNS.contains(&part));
+        if virtual_ || wlan.contains(device) {
+            continue;
+        }
+        let up = values(data.get("flags"))
+            .iter()
+            .any(|flag| flag.as_str() == Some("up"));
+        let ipaddr = data
+            .get("ipv4")
+            .and_then(|addresses| addresses.get(0))
+            .and_then(|first| first.get("ipaddr"))
+            .filter(|address| !empty(Some(address)))
+            .cloned()
+            .unwrap_or(Value::Null);
+        let mac = data
+            .get("macaddr")
+            .filter(|mac| !empty(Some(mac)))
+            .cloned()
+            .unwrap_or(Value::Null);
+        let entry = serde_json::json!({"up": up, "ipaddr": ipaddr, "mac": mac, "descr": ""});
+        list.insert(device.clone(), entry);
+    }
+    list
+}
+
 /// `interface_get_wireless_base($wlif)`: the radio a `_wlan` clone is made on.
 pub fn interface_get_wireless_base(device: &str) -> String {
     if !device.contains("_wlan") {

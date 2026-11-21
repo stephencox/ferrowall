@@ -49,6 +49,8 @@ foreach (['pppoe', 'l2tp', 'pptp', 'enc0', 'IPsec', 'openvpn', 'LABWIFI', 'lan_v
     record('convert_friendly_interface_to_friendly_descr', [$name]);
 }
 $ifconfig = legacy_interfaces_details();
+$wlan = legacy_interface_listget('wlan');
+record('get_interface_list', []);
 foreach (get_configured_ip_addresses() as $address => $device) {
     foreach (['', 'lan', 'opt1'] as $ignore) {
         record('is_ipaddr_configured', [$address, $ignore]);
@@ -150,6 +152,7 @@ echo json_encode([
         'laggs' => $config['laggs'] ?? null,
     ],
     'ifconfig' => $ifconfig,
+    'wlan' => $wlan,
     'calls' => $calls,
     'variants' => $variants,
     'sync' => $sync,

@@ -1,0 +1,9 @@
+{
+ "fetch": "getserviceproviders.php",
+ "body": {
+  "country": "NZ"
+ },
+ "status": 200,
+ "content_type": "text/html; charset=UTF-8",
+ "answer": "Telecom New Zealand\nVodafone\n2-Degrees\nTelstraClear\nOrcon\n"
+}

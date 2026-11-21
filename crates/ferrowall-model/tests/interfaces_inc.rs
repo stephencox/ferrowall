@@ -6,10 +6,11 @@ use std::path::Path;
 
 use ferrowall_model::interfaces_inc::{
     config_section, convert_friendly_interface_to_friendly_descr,
-    get_configured_interface_with_descr, get_real_interface, get_real_interfaces,
-    interface_dhcpv6_id, interface_get_wireless_base, interface_parent_devices,
-    interface_ppps_capable, interface_sync_wireless_clones, is_ipaddr_configured,
-    legacy_config_get_interfaces, link_interface_to_track6, set_config_section,
+    get_configured_interface_with_descr, get_interface_list, get_real_interface,
+    get_real_interfaces, interface_dhcpv6_id, interface_get_wireless_base,
+    interface_parent_devices, interface_ppps_capable, interface_sync_wireless_clones,
+    is_ipaddr_configured, legacy_config_get_interfaces, link_interface_to_track6,
+    set_config_section,
 };
 use ferrowall_model::{serialize, unserialize, Document, Node};
 use serde_json::{json, Value};
@@ -58,7 +59,14 @@ fn config_arrays_read_as_php_reads_them() {
 }
 
 /// One recorded call through its Rust twin, compared with PHP's answer.
-fn check(doc: &Document, details: &Value, call: &Value) {
+fn check(doc: &Document, golden: &Value, call: &Value) {
+    let details = &golden["ifconfig"];
+    let wlan: Vec<String> = golden["wlan"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|radio| text(radio).to_string())
+        .collect();
     let args = &call["args"];
     let found = match text(&call["fn"]) {
         "get_real_interface" if args[1] == "both" => {
@@ -81,6 +89,7 @@ fn check(doc: &Document, details: &Value, call: &Value) {
         }
         "get_configured_interface_with_descr" => json!(get_configured_interface_with_descr(doc)),
         "interface_parent_devices" => json!(interface_parent_devices(doc, text(&args[0]))),
+        "get_interface_list" => json!(get_interface_list(details, &wlan)),
         "is_ipaddr_configured" => {
             json!(is_ipaddr_configured(
                 doc,
@@ -112,9 +121,9 @@ fn interfaces_inc_matches_php() {
     let golden = golden();
     let calls = golden["calls"].as_array().unwrap();
     for call in calls {
-        check(&doc, &golden["ifconfig"], call);
+        check(&doc, &golden, call);
     }
-    assert_eq!(calls.len(), 78);
+    assert_eq!(calls.len(), 79);
 }
 
 #[test]
@@ -125,7 +134,7 @@ fn interfaces_the_lab_lacks_answer_as_php_answers() {
         let mut doc = lab();
         set_config_section(&mut doc, "interfaces", &variant["interfaces"]);
         for call in variant["calls"].as_array().unwrap() {
-            check(&doc, &golden["ifconfig"], call);
+            check(&doc, &golden, call);
             checked += 1;
         }
     }

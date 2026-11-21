@@ -578,7 +578,10 @@ pub async fn replay_guided(
             ("x-csrftoken", token.clone()),
         ];
         let method = case["method"].as_str().unwrap();
-        let body = case["body"].as_str().unwrap_or("{}");
+        let mut body = case["body"].as_str().unwrap_or("{}").to_string();
+        for (index, uuid) in made.iter().enumerate() {
+            body = body.replace(&format!("{{uuid{index}}}"), uuid);
+        }
         let sends_body = case.get("body").is_some() || method == "POST";
         if sends_body {
             headers.push(("content-type", "application/json".into()));
@@ -592,7 +595,7 @@ pub async fn replay_guided(
             method,
             &path,
             &headers,
-            if sends_body { body } else { "" },
+            if sends_body { &body } else { "" },
         )
         .await;
         if let Ok(Value::Object(answer)) = serde_json::from_str::<Value>(&ours.body) {

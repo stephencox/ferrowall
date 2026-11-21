@@ -14,7 +14,8 @@
 # Each answer becomes <name>.json: the status, Content-Type, Location, the names of the
 # cookies set, and the body. Session ids and tokens never reach the files. A case with
 # "configd" records what configd answers that action with at that point instead (the
-# replay's fake configd answers so from there on); "wait" sleeps that many seconds first, for
+# replay's fake configd answers so from there on); a path or body naming {uuidN} gets the Nth
+# uuid an earlier case of the run made; "wait" sleeps that many seconds first, for
 # configd's cached answers to expire; "guest" runs a command on the guest there instead.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -146,7 +147,10 @@ for case in json.load(open(cases)):
         for name, value in fields.items():
             args += ["--data-urlencode", f"{name}={value}"]
     elif "body" in case or case["method"] in ("POST", "PUT", "PATCH"):
-        args += ["-H", f"Content-Type: {case.get('content_type', 'application/json')}", "--data-binary", case.get("body", "{}")]
+        body = case.get("body", "{}")
+        for index, uuid in enumerate(made):
+            body = body.replace("{uuid%d}" % index, uuid)
+        args += ["-H", f"Content-Type: {case.get('content_type', 'application/json')}", "--data-binary", body]
     path = case["path"]
     for index, uuid in enumerate(made):
         path = path.replace("{uuid%d}" % index, uuid)

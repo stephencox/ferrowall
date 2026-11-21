@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"validations\":[{\"sequence\":0,\"message\":\"A valid color code consists of 6 hex digits.\",\"field\":\"color\"},{\"sequence\":1,\"message\":\"A category with this name already exists.\",\"field\":\"name\"},{\"sequence\":2,\"message\":\"A category with this name already exists.\",\"field\":\"name\"}],\"inserted\":3,\"updated\":0,\"uuids\":{\"<uuid>\":0,\"<uuid>\":1,\"<uuid>\":2},\"fieldnames\":[\"name\",\"color\"]}"
+}

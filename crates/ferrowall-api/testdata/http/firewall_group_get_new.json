@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"group\":{\"ifname\":\"\",\"members\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"lo0\":{\"value\":\"Loopback\",\"selected\":0}},\"nogroup\":\"0\",\"sequence\":\"0\",\"descr\":\"\"}}"
+}

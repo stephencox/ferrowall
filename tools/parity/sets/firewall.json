@@ -283,5 +283,139 @@
         }
       }
     }
+  ],
+  [
+    "POST",
+    "/api/firewall/category/search_item",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/category/search_item/1",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "GET",
+    "/api/firewall/category/get_item/17a36811-f22a-4bd4-aa9e-157af0447e76"
+  ],
+  [
+    "GET",
+    "/api/firewall/category/get_item"
+  ],
+  [
+    "GET",
+    "/api/firewall/category/get_item/00000000-0000-4000-8000-000000000000"
+  ],
+  [
+    "POST",
+    "/api/firewall/category/add_item",
+    {
+      "category": {
+        "name": "lab_cat",
+        "color": "",
+        "auto": "0"
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/category/add_item",
+    {
+      "category": {
+        "name": "a,b",
+        "color": "zz",
+        "auto": "0"
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/category/del_item/17a36811-f22a-4bd4-aa9e-157af0447e76",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/category/download"
+  ],
+  [
+    "POST",
+    "/api/firewall/category/upload",
+    {}
+  ],
+  [
+    "POST",
+    "/api/firewall/group/search_item",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "GET",
+    "/api/firewall/group/get_item/1bdbb104-a237-4eff-8fa0-9a55faac5d67"
+  ],
+  [
+    "GET",
+    "/api/firewall/group/get_item"
+  ],
+  [
+    "POST",
+    "/api/firewall/group/add_item",
+    {
+      "group": {
+        "ifname": "1abc-x",
+        "members": "",
+        "nogroup": "0",
+        "sequence": "x",
+        "descr": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/group/add_item",
+    {
+      "group": {
+        "ifname": "system",
+        "members": "lan",
+        "nogroup": "0",
+        "sequence": "0",
+        "descr": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/group/add_item",
+    {
+      "group": {
+        "ifname": "lab_group",
+        "members": "lan",
+        "nogroup": "0",
+        "sequence": "0",
+        "descr": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/group/del_item/1bdbb104-a237-4eff-8fa0-9a55faac5d67",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/group/reconfigure"
   ]
 ]

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "name;color\nlab_cat2;ff8800\nrec_cat;00ff00\n"
+}

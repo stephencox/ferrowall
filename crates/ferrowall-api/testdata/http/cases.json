@@ -4490,5 +4490,249 @@
   "path": "/api/firewall/alias/search_item",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_category_search",
+  "method": "POST",
+  "path": "/api/firewall/category/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_category_search_empty",
+  "method": "POST",
+  "path": "/api/firewall/category/search_item/1",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_category_get",
+  "method": "GET",
+  "path": "/api/firewall/category/get_item/17a36811-f22a-4bd4-aa9e-157af0447e76",
+  "client": "root"
+ },
+ {
+  "name": "firewall_category_get_new",
+  "method": "GET",
+  "path": "/api/firewall/category/get_item",
+  "client": "root"
+ },
+ {
+  "name": "firewall_category_add",
+  "method": "POST",
+  "path": "/api/firewall/category/add_item",
+  "client": "root",
+  "body": "{\"category\": {\"name\": \"rec_cat\", \"color\": \"00ff00\", \"auto\": \"0\"}}"
+ },
+ {
+  "name": "firewall_category_add_duplicate",
+  "method": "POST",
+  "path": "/api/firewall/category/add_item",
+  "client": "root",
+  "body": "{\"category\": {\"name\": \"lab_cat\", \"color\": \"\", \"auto\": \"0\"}}"
+ },
+ {
+  "name": "firewall_category_add_bad",
+  "method": "POST",
+  "path": "/api/firewall/category/add_item",
+  "client": "root",
+  "body": "{\"category\": {\"name\": \"a,b\", \"color\": \"zz\", \"auto\": \"0\"}}"
+ },
+ {
+  "name": "firewall_category_set_rename",
+  "method": "POST",
+  "path": "/api/firewall/category/set_item/17a36811-f22a-4bd4-aa9e-157af0447e76",
+  "client": "root",
+  "body": "{\"category\": {\"name\": \"lab_cat2\", \"color\": \"ff8800\", \"auto\": \"0\"}}"
+ },
+ {
+  "name": "firewall_category_get_renamed",
+  "method": "GET",
+  "path": "/api/firewall/category/get_item/17a36811-f22a-4bd4-aa9e-157af0447e76",
+  "client": "root"
+ },
+ {
+  "name": "firewall_category_del_in_use",
+  "method": "POST",
+  "path": "/api/firewall/category/del_item/17a36811-f22a-4bd4-aa9e-157af0447e76",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_category_alias_uses",
+  "method": "POST",
+  "path": "/api/firewall/alias/set_item/433cab71-fe8b-403a-9541-980f0e4f1ab6",
+  "client": "root",
+  "body": "{\"alias\": {\"categories\": \"{uuid0}\"}}"
+ },
+ {
+  "name": "firewall_category_del_safe",
+  "method": "POST",
+  "path": "/api/firewall/category/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_category_add_unused",
+  "method": "POST",
+  "path": "/api/firewall/category/add_item",
+  "client": "root",
+  "body": "{\"category\": {\"name\": \"rec_unused\", \"color\": \"\", \"auto\": \"0\"}}"
+ },
+ {
+  "name": "firewall_category_del_unused",
+  "method": "POST",
+  "path": "/api/firewall/category/del_item/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_category_del_unknown",
+  "method": "POST",
+  "path": "/api/firewall/category/del_item/00000000-0000-4000-8000-000000000000",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_category_download",
+  "method": "GET",
+  "path": "/api/firewall/category/download",
+  "client": "root"
+ },
+ {
+  "name": "firewall_category_download_post",
+  "method": "POST",
+  "path": "/api/firewall/category/download",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_category_upload",
+  "method": "POST",
+  "path": "/api/firewall/category/upload",
+  "client": "root",
+  "body": "{\"payload\": \"name;color\\nup_cat;123456\\nlab_cat2;abcdef\\n\"}"
+ },
+ {
+  "name": "firewall_category_upload_bad",
+  "method": "POST",
+  "path": "/api/firewall/category/upload",
+  "client": "root",
+  "body": "{\"payload\": \"name,color\\nup_bad,zz\\nup_good,000000\\nup_good,111111\\n\"}"
+ },
+ {
+  "name": "firewall_category_upload_none",
+  "method": "POST",
+  "path": "/api/firewall/category/upload",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_category_search_after",
+  "method": "POST",
+  "path": "/api/firewall/category/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_group_search",
+  "method": "POST",
+  "path": "/api/firewall/group/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_group_get",
+  "method": "GET",
+  "path": "/api/firewall/group/get_item/1bdbb104-a237-4eff-8fa0-9a55faac5d67",
+  "client": "root"
+ },
+ {
+  "name": "firewall_group_get_new",
+  "method": "GET",
+  "path": "/api/firewall/group/get_item",
+  "client": "root"
+ },
+ {
+  "name": "firewall_group_add",
+  "method": "POST",
+  "path": "/api/firewall/group/add_item",
+  "client": "root",
+  "body": "{\"group\": {\"ifname\": \"rec_grp\", \"members\": \"lan\", \"nogroup\": \"0\", \"sequence\": \"5\", \"descr\": \"Recorded group\"}}"
+ },
+ {
+  "name": "firewall_group_add_bad",
+  "method": "POST",
+  "path": "/api/firewall/group/add_item",
+  "client": "root",
+  "body": "{\"group\": {\"ifname\": \"1abc-x\", \"members\": \"\", \"nogroup\": \"0\", \"sequence\": \"x\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "firewall_group_add_long",
+  "method": "POST",
+  "path": "/api/firewall/group/add_item",
+  "client": "root",
+  "body": "{\"group\": {\"ifname\": \"abcdefghijklmnop\", \"members\": \"lan\", \"nogroup\": \"0\", \"sequence\": \"0\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "firewall_group_add_duplicate",
+  "method": "POST",
+  "path": "/api/firewall/group/add_item",
+  "client": "root",
+  "body": "{\"group\": {\"ifname\": \"lab_group\", \"members\": \"lan\", \"nogroup\": \"0\", \"sequence\": \"0\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "firewall_group_add_section",
+  "method": "POST",
+  "path": "/api/firewall/group/add_item",
+  "client": "root",
+  "body": "{\"group\": {\"ifname\": \"system\", \"members\": \"lan\", \"nogroup\": \"0\", \"sequence\": \"0\", \"descr\": \"\"}}"
+ },
+ {
+  "name": "firewall_group_set_rename",
+  "method": "POST",
+  "path": "/api/firewall/group/set_item/1bdbb104-a237-4eff-8fa0-9a55faac5d67",
+  "client": "root",
+  "body": "{\"group\": {\"ifname\": \"lab_grp_two\", \"members\": \"lan\", \"nogroup\": \"0\", \"sequence\": \"0\", \"descr\": \"Lab group\"}}"
+ },
+ {
+  "name": "firewall_group_get_renamed",
+  "method": "GET",
+  "path": "/api/firewall/group/get_item/1bdbb104-a237-4eff-8fa0-9a55faac5d67",
+  "client": "root"
+ },
+ {
+  "name": "firewall_group_del_in_use",
+  "method": "POST",
+  "path": "/api/firewall/group/del_item/1bdbb104-a237-4eff-8fa0-9a55faac5d67",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_group_del_unused",
+  "method": "POST",
+  "path": "/api/firewall/group/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_group_reconfigure_get",
+  "method": "GET",
+  "path": "/api/firewall/group/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "firewall_group_reconfigure",
+  "method": "POST",
+  "path": "/api/firewall/group/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_group_search_after",
+  "method": "POST",
+  "path": "/api/firewall/group/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

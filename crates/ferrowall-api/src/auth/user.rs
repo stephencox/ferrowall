@@ -17,7 +17,6 @@ use crate::base::api_mutable_model_controller_base::{
 };
 use crate::base::csv;
 use crate::mvc::router::{Call, Endpoints, Reply};
-use crate::mvc::stream::Streamed;
 use crate::AppState;
 
 pub(crate) const USER: ModelController = ModelController {
@@ -477,17 +476,7 @@ async fn download(call: Call) -> Reply {
             json!({"errorMessage": "Unexpected error, check log for details"}),
         );
     };
-    let (sender, chunks) = tokio::sync::mpsc::channel(1);
-    let _ = sender.send(bytes::Bytes::from(csv)).await;
-    Reply::Stream(Streamed {
-        headers: vec![
-            ("content-type", "text/csv;charset=UTF-8".into()),
-            ("content-transfer-encoding", "binary".into()),
-            ("pragma", "no-cache".into()),
-            ("expires", "0".into()),
-        ],
-        chunks,
-    })
+    csv::reply(csv).await
 }
 
 /// `importRecordSet($records, ['name'], …)` over the users: by name, a known user updated

@@ -49,6 +49,21 @@ pub fn export(records: &[Vec<(String, String)>]) -> String {
     write(&rows, ';')
 }
 
+/// `exportCsv()`'s answer: the CSV with its download headers.
+pub async fn reply(text: String) -> crate::mvc::router::Reply {
+    let (sender, chunks) = tokio::sync::mpsc::channel(1);
+    let _ = sender.send(bytes::Bytes::from(text)).await;
+    crate::mvc::router::Reply::Stream(crate::mvc::stream::Streamed {
+        headers: vec![
+            ("content-type", "text/csv;charset=UTF-8".into()),
+            ("content-transfer-encoding", "binary".into()),
+            ("pragma", "no-cache".into()),
+            ("expires", "0".into()),
+        ],
+        chunks,
+    })
+}
+
 /// `fgetcsv()` over the whole payload: each line's fields; a blank line is `None` (PHP's
 /// `[null]`).
 pub fn read(payload: &str, separator: char) -> Vec<Option<Vec<String>>> {

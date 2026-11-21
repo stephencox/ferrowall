@@ -17,6 +17,7 @@ mod diagnostics_jobs;
 mod diagnostics_tools;
 mod diagnostics_vip;
 mod firewall_alias;
+mod firewall_category;
 mod firmware;
 mod gateways;
 mod hasync;

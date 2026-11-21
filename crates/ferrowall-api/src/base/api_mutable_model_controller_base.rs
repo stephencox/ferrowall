@@ -335,6 +335,198 @@ impl Edit<'_> {
         Ok(None)
     }
 
+    /// `delBase($path, $uuids)` with `$internalModelUseSafeDelete`: each item refused while
+    /// its uuid is used elsewhere in the MVC sections (`checkAndThrowSafeDelete()`), the
+    /// title naming it by its description, `descr` or name, else its uuid.
+    pub fn del_base_safe(&mut self, path: &str, uuids: &str) -> Outcome {
+        if self.call.method != Method::POST {
+            return Ok(failed());
+        }
+        for uuid in uuids.split(',').filter(|_| !uuids.is_empty()) {
+            let item = self.model.get_node_by_reference(&format!("{path}.{uuid}"));
+            let name = ["description", "descr", "name"]
+                .iter()
+                .find_map(|field| item.and_then(|item| item.child(field)))
+                .map_or_else(|| uuid.to_string(), |field| field.value().to_string());
+            let title = ferrowall_model::sprintf(
+                self.ctx.catalog.gettext("Item %s {%s} in use by:"),
+                &[path, &name],
+            );
+            check_value_in_use(
+                &self.config.document,
+                self.ctx.catalog,
+                uuid,
+                true,
+                true,
+                &[],
+                Some(&title),
+            )?;
+        }
+        self.del_base(path, uuids)
+    }
+
+    /// `importCsv($path, $payload, $keyfields)`: the CSV's records imported into the array
+    /// at `path` (`importRecordSet()`) and validated; a second pass without the records that
+    /// failed, saved when it validates and imported anything. The first pass's answer, with
+    /// the heading as `fieldnames`.
+    pub fn import_csv(&mut self, path: &str, payload: &str, keyfields: &[&str]) -> Outcome {
+        let (heading, mut records) = super::csv::records(payload);
+        let mut response: Option<Map<String, Value>> = None;
+        for _ in 0..2 {
+            self.reload()?;
+            let mut result = self.import_record_set(path, &records, keyfields)?;
+            let mut seen: Vec<String> = Vec::new();
+            let prefix = format!("{path}.");
+            for message in self.model.perform_validation(self.ctx, false) {
+                let Some(rest) = message.field.strip_prefix(&prefix) else {
+                    continue;
+                };
+                if seen.contains(&message.field) {
+                    continue;
+                }
+                seen.push(message.field.clone());
+                let parts: Vec<&str> = rest.split('.').collect();
+                let sequence = result["uuids"]
+                    .get(parts[0])
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                if let Some(Value::Array(validations)) = result.get_mut("validations") {
+                    validations.push(json!({
+                        "sequence": sequence,
+                        "message": message.message,
+                        "field": parts.last().copied().unwrap_or_default(),
+                    }));
+                }
+            }
+            let invalid: Vec<usize> = result["validations"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|validation| validation["sequence"].as_u64())
+                .filter_map(|index| usize::try_from(index).ok())
+                .collect();
+            let failed = result["validations"]
+                .as_array()
+                .is_some_and(|list| !list.is_empty());
+            if response.is_none() {
+                response = Some(result.clone());
+            }
+            if !failed {
+                if result["inserted"] != json!(0) || result["updated"] != json!(0) {
+                    self.save_unvalidated()?;
+                }
+                break;
+            }
+            let mut invalid = invalid;
+            invalid.sort_unstable();
+            invalid.dedup();
+            for index in invalid.into_iter().rev() {
+                if index < records.len() {
+                    records.remove(index);
+                }
+            }
+        }
+        let mut response = response.unwrap_or_default();
+        response.insert("fieldnames".into(), json!(heading));
+        Ok(Value::Object(response))
+    }
+
+    /// `importRecordSet($records, $keyfields)`: each record into the item with the same key
+    /// fields, or a new one (its `@uuid`, when valid); a key held by two stored items, and a
+    /// bad `@uuid`, refused.
+    fn import_record_set(
+        &mut self,
+        path: &str,
+        records: &[Vec<(String, String)>],
+        keyfields: &[&str],
+    ) -> Result<Map<String, Value>, Failure> {
+        let mut validations: Vec<Value> = Vec::new();
+        let (mut inserted, mut updated) = (0, 0);
+        let mut uuids = Map::new();
+        let key_of = |values: Vec<String>| values.join("\n");
+        let mut current: Vec<(String, Option<String>)> = Vec::new();
+        if !keyfields.is_empty() {
+            if let Some(array) = self.model.get_node_by_reference(path) {
+                for (uuid, item) in array.items().filter(|(_, item)| !item.state.is_static) {
+                    let key = key_of(
+                        keyfields
+                            .iter()
+                            .map(|field| match *field {
+                                "@uuid" => uuid.to_string(),
+                                field => item
+                                    .child(field)
+                                    .map(|f| f.value().to_string())
+                                    .unwrap_or_default(),
+                            })
+                            .collect(),
+                    );
+                    match current.iter_mut().find(|(found, _)| *found == key) {
+                        Some(entry) => entry.1 = None,
+                        None => current.push((key, Some(uuid.to_string()))),
+                    }
+                }
+            }
+        }
+        for (index, record) in records.iter().enumerate() {
+            let field = |name: &str| {
+                record
+                    .iter()
+                    .find(|(field, _)| field == name)
+                    .map(|(_, value)| value.clone())
+                    .unwrap_or_default()
+            };
+            let offered = field("@uuid");
+            if !offered.is_empty() && !is_v4_uuid(&offered) {
+                validations.push(json!({
+                    "sequence": index,
+                    "field": "@uuid",
+                    "message": format!("Invalid UUID offered ({offered})"),
+                }));
+                continue;
+            }
+            let key = key_of(keyfields.iter().map(|name| field(name)).collect());
+            let uuid = match current.iter().find(|(found, _)| *found == key) {
+                Some((_, None)) => {
+                    validations.push(json!({
+                        "sequence": index,
+                        "message": self.ctx.catalog.gettext("Duplicate key entry found"),
+                    }));
+                    continue;
+                }
+                Some((_, Some(uuid))) => {
+                    updated += 1;
+                    uuid.clone()
+                }
+                None => {
+                    inserted += 1;
+                    let array = self
+                        .model
+                        .get_node_by_reference_mut(path)
+                        .ok_or_else(|| Error::Model(format!("no {path}")))?;
+                    let item = array.add((!offered.is_empty()).then_some(offered.as_str()))?;
+                    item.attribute("uuid").unwrap_or_default().to_string()
+                }
+            };
+            uuids.insert(uuid.clone(), json!(index));
+            if let Some(item) = self
+                .model
+                .get_node_by_reference_mut(&format!("{path}.{uuid}"))
+            {
+                for (name, content) in record {
+                    if let Some(field) = item.child_mut(name) {
+                        field.set_value(content);
+                    }
+                }
+            }
+        }
+        let mut result = Map::new();
+        result.insert("validations".into(), Value::Array(validations));
+        result.insert("inserted".into(), json!(inserted));
+        result.insert("updated".into(), json!(updated));
+        result.insert("uuids".into(), Value::Object(uuids));
+        Ok(result)
+    }
+
     /// `delBase($path, $uuids)` within this action.
     pub fn del_base(&mut self, path: &str, uuids: &str) -> Outcome {
         let Some(array) = self.model.get_node_by_reference_mut(path) else {
@@ -413,6 +605,16 @@ pub(crate) fn with_context<T>(
         catalog,
     };
     work(&ctx)
+}
+
+/// The pattern `importRecordSet()` holds an offered `@uuid` to: a version 4 uuid in lower
+/// case.
+fn is_v4_uuid(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    is_uuid(text)
+        && !text.bytes().any(|byte| byte.is_ascii_uppercase())
+        && bytes[14] == b'4'
+        && matches!(bytes[19], b'8' | b'9' | b'a' | b'b')
 }
 
 fn is_uuid(text: &str) -> bool {

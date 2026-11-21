@@ -319,6 +319,8 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     state.dev_dir = dev;
     // The contrib files the guest has (mobile providers, the country names).
     state.contrib_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/contrib");
+    // The guest's wireless regulatory data.
+    state.regdomain = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/regdomain.xml");
     // The core's version file, the throwaway VM's.
     let version =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/firmware/version-core.json");

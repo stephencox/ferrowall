@@ -260,7 +260,8 @@ for case in json.load(open(cases_file)):
             headers = open(f"{work}/headers", encoding="utf-8", errors="replace").read()
             kind = re.search(r"(?im)^content-type:\s*(.+?)\s*$", headers)
             record = {"fetch": case["fetch"], "body": case.get("body"), "status": status,
-                      "content_type": kind.group(1) if kind else None, "answer": answer}
+                      "content_type": kind.group(1) if kind else None, "answer": answer,
+                      "lab": case.get("lab"), "replace": case.get("replace", []), "configd": answers}
             open(f"{out}/{case['name']}.json", "w").write(json.dumps(record, indent=1, ensure_ascii=False) + "\n")
             print(f"legacy/{case['name']}.json {status} fetch")
             continue

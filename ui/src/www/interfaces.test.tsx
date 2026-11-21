@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
 import { stubFetch, type Sent } from "../test/recorded";
@@ -269,5 +269,79 @@ test("each ipv6 type shows its section", async () => {
     type6: "idassoc6",
     "idassoc6-interface": "opt2",
     "idassoc6-prefix-id--hex": "2",
+  });
+});
+
+const radio = {
+  base: "wtap0",
+  modes: { "11b": ["1"] },
+  channel_info: { "1": "2412 MHz@0.0/0" },
+  hostap: false,
+  adhoc: true,
+  antennas: [],
+  regdomains: [["fcc", "FCC"]],
+  countries: [["NZ", "New Zealand", "fcc"]],
+  cas: [],
+  certs: [],
+};
+
+test("the wireless section offers the radio's modes and channels", async () => {
+  const sent = serveWith(
+    {
+      enable: true,
+      if: "wtap0_wlan1",
+      mode: "adhoc",
+      ssid: "lab",
+      standard: "11b",
+      channel: "1",
+    },
+    { wireless: radio },
+  );
+  render(<Interfaces />);
+  expect(
+    await screen.findByText(
+      /Common wireless configuration - Settings apply to all wireless networks on wtap0/,
+    ),
+  ).toBeVisible();
+  const standard = screen.getByLabelText("Standard");
+  expect(
+    within(standard)
+      .getAllByRole("option")
+      .map((o) => o.textContent),
+  ).toEqual(["802.11b"]);
+  const channel = screen.getByLabelText("Channel");
+  expect(
+    within(channel)
+      .getAllByRole("option")
+      .map((o) => o.textContent),
+  ).toEqual(["Auto", "1 - 11b (2412 MHz@0.0/0)"]);
+  // wtap can't be an access point: the mode offers what the radio's capabilities allow.
+  const mode = screen.getByLabelText("Mode");
+  expect(
+    within(mode)
+      .getAllByRole("option")
+      .map((o) => o.textContent),
+  ).toEqual(["Infrastructure (BSS)", "Ad-hoc (IBSS)"]);
+  expect(screen.queryByLabelText("WPA Pre-Shared Key/EAP Password")).toBeNull();
+  await userEvent.click(screen.getByLabelText("Enable WPA"));
+  await userEvent.type(
+    screen.getByLabelText("WPA Pre-Shared Key/EAP Password"),
+    "lab-wifi-passphrase",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(posted(sent)).toHaveLength(1));
+  expect(posted(sent)[0]).toMatchObject({
+    mode: "adhoc",
+    ssid: "lab",
+    standard: "11b",
+    channel: "1",
+    wpa_enable: "yes",
+    passphrase: "lab-wifi-passphrase",
+    wpa_mode: "1",
+    wpa_key_mgmt: "WPA-PSK",
+    wpa_pairwise: "CCMP TKIP",
+    wpa_group_rekey: "60",
+    wpa_gmk_rekey: "3600",
+    protmode: "off",
   });
 });

@@ -203,6 +203,7 @@ pub fn pages() -> &'static [Page] {
         super::interfaces_ppps_edit::PAGE,
         super::interfaces_wireless::PAGE,
         super::interfaces_wireless_edit::PAGE,
+        super::status_wireless::PAGE,
     ]
 }
 

@@ -82,6 +82,8 @@ pub struct AppState {
     pub dev_dir: PathBuf,
     /// AppConfig's `contribDir`, `/usr/local/opnsense/contrib`: the mobile providers list.
     pub contrib_dir: PathBuf,
+    /// `/etc/regdomain.xml`, the wireless regulatory domains and countries.
+    pub regdomain: PathBuf,
     /// The core's version file, which `opnsense-version` reads.
     pub version_file: PathBuf,
     /// `php_uname('v')`: the kernel's version string.
@@ -133,6 +135,7 @@ impl AppState {
             kernel_dir: PathBuf::from("/boot/kernel"),
             dev_dir: PathBuf::from("/dev"),
             contrib_dir: PathBuf::from("/usr/local/opnsense/contrib"),
+            regdomain: PathBuf::from("/etc/regdomain.xml"),
             version_file: PathBuf::from("/usr/local/opnsense/version/core"),
             uname_version: rustix::system::uname()
                 .version()

@@ -14,6 +14,7 @@
 mod apply;
 mod ipv4;
 mod ipv6;
+mod wireless;
 
 pub use ipv4::{store_type4, validate_type4};
 pub use ipv6::{store_type6, validate_type6};
@@ -371,7 +372,8 @@ fn get(visit: &Visit) -> Result<Value, Error> {
     let Some(name) = assigned(visit, &asked).filter(|_| !asked.is_empty()) else {
         return Ok(json!({ "redirect": ASSIGNMENTS }));
     };
-    let p = pconfig(visit, &name);
+    let mut p = pconfig(visit, &name);
+    let radio = wireless::get(visit, &name, &mut p);
     let device = text(&Value::Object(p.clone()), "if");
     let details = details(visit);
     let media = details
@@ -422,6 +424,7 @@ fn get(visit: &Visit) -> Result<Value, Error> {
         "mymac": client_mac(visit),
         "pppid": pppid,
         "track6": ipv6::track6_parents(visit),
+        "wireless": radio,
         "dirty": is_subsystem_dirty(visit.state.system.tmp_dir(), "interfaces"),
     }))
 }
@@ -463,7 +466,7 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
     if empty(form.get("enable")) {
         return disable(visit, &name, &form);
     }
-    let errors = validate(visit, &name, &form);
+    let errors = validate(visit, &name, &mut form);
     if !errors.is_empty() {
         return Saved::Invalid(errors);
     }
@@ -600,7 +603,7 @@ fn loose_eq(posted: Option<&Value>, setting: &Value) -> bool {
 }
 
 /// The page's checks, in its order (lines 722-1055).
-fn validate(visit: &Visit, name: &str, form: &Form) -> Vec<String> {
+fn validate(visit: &Visit, name: &str, form: &mut Form) -> Vec<String> {
     let t = |text: &str| visit.catalog.gettext(text).to_string();
     let posted = Value::Object(form.clone());
     let get = |key: &str| text(&posted, key);
@@ -641,6 +644,7 @@ fn validate(visit: &Visit, name: &str, form: &Form) -> Vec<String> {
     validate_type6(visit, name, form, &mut errors);
     validate_addresses(visit, name, form, &mut errors);
     validate_generic(visit, name, form, &mut errors);
+    wireless::validate(visit, name, form, &mut errors);
     errors
 }
 
@@ -850,6 +854,7 @@ fn save(visit: &mut Visit, name: &str, form: &Form) -> Saved {
     }
     store_type4(form, &mut new_config);
     store_type6(form, &mut new_config);
+    wireless::store(visit, form, &mut new_config);
     if !empty(form.get("hw_settings_overwrite")) {
         new_config.insert("hw_settings_overwrite".into(), json!(true));
         for key in [
@@ -870,7 +875,8 @@ fn save(visit: &mut Visit, name: &str, form: &Form) -> Saved {
     }
     let mut running = old;
     running.insert("devices".into(), devices(visit, name));
-    let mut all = all;
+    // The wireless sync may have changed the radio's other clones: as they now are.
+    let mut all = interfaces(visit);
     all.insert(name.into(), Value::Object(new_config));
     set_config_section(visit.doc, "interfaces", &Value::Object(all));
     Saved::Page {

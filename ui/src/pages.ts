@@ -140,6 +140,9 @@ const ppps = page(() =>
 const pppsEdit = page(() =>
   import("./www/interfaces_ppps").then((view) => view.InterfacesPppsEdit),
 );
+const statusWireless = page(() =>
+  import("./www/status_wireless").then((view) => view.StatusWireless),
+);
 const wireless = page(() =>
   import("./www/interfaces_wireless").then((view) => view.InterfacesWireless),
 );
@@ -288,6 +291,7 @@ export const pages: Pages = new Map([
   ["/interfaces_ppps.php", ppps],
   ["/interfaces_ppps_edit.php", pppsEdit],
   ["/interfaces_wireless.php", wireless],
+  ["/status_wireless.php", statusWireless],
   ["/interfaces_wireless_edit.php", wirelessEdit],
   ["/crash_reporter.php", reporter],
   ...SYSTEM_LOGS.map(

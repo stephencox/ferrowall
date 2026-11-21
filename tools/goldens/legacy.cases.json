@@ -3318,5 +3318,274 @@
    "gateway-6rd": "198.51.100.1",
    "prefix-6rd-v4plen": "0"
   }
+ },
+ {
+  "name": "ifpage_wifi_adhoc",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "mode": "adhoc",
+   "ssid": "lab",
+   "channel": "1",
+   "standard": "11b"
+  }
+ },
+ {
+  "name": "ifpage_wifi_wpa",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "mode": "adhoc",
+   "ssid": "lab",
+   "channel": "1",
+   "standard": "11b",
+   "wpa_enable": "yes",
+   "passphrase": "lab-wifi-passphrase",
+   "wpa_mode": "2",
+   "wpa_key_mgmt": "WPA-PSK",
+   "wpa_pairwise": "CCMP",
+   "auth_server_addr": "192.0.2.5",
+   "auth_server_shared_secret": "lab-radius-secret"
+  }
+ },
+ {
+  "name": "ifpage_wifi_wep_bad",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "mode": "adhoc",
+   "ssid": "lab",
+   "channel": "1",
+   "standard": "11b",
+   "wep_enable": "yes",
+   "key1": "abcdef"
+  }
+ },
+ {
+  "name": "ifpage_wifi_wep_hex",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "mode": "adhoc",
+   "ssid": "lab",
+   "channel": "1",
+   "standard": "11b",
+   "wep_enable": "yes",
+   "key1": "0123456789",
+   "key2": "0123456789abcdef0123456789",
+   "txkey": "2"
+  }
+ },
+ {
+  "name": "ifpage_wifi_short_passphrase",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "mode": "adhoc",
+   "ssid": "lab",
+   "channel": "1",
+   "standard": "11b",
+   "wpa_enable": "yes",
+   "passphrase": "short"
+  }
+ },
+ {
+  "name": "ifpage_wifi_hostap_no_ssid",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "mode": "hostap",
+   "ssid": "",
+   "channel": "1",
+   "standard": "11b"
+  }
+ },
+ {
+  "name": "ifpage_wifi_mode_refused",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ],
+   [
+    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
+    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <clone>\n      <if>wtap0</if>\n      <mode>adhoc</mode>\n      <descr>Second</descr>\n      <cloneif>wtap0_wlan2</cloneif>\n    </clone>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "mode": "hostap",
+   "ssid": "lab",
+   "channel": "1",
+   "standard": "11b"
+  }
+ },
+ {
+  "name": "ifpage_wifi_persist",
+  "page": "interfaces.php?if=opt3",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig",
+   "ferrowall interfaces list wtap0_wlan1 caps",
+   "ferrowall interfaces list wtap0_wlan1 chan",
+   "ferrowall interfaces list wtap0_wlan1 txpower",
+   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "mode": "adhoc",
+   "ssid": "lab",
+   "channel": "1",
+   "standard": "11b",
+   "persistcommonwireless": "yes",
+   "regcountry": "NZ",
+   "reglocation": "indoor"
+  }
+ },
+ {
+  "name": "status_wireless_opt3",
+  "fetch": "status_wireless.php?if=opt3",
+  "lab": "interfaces",
+  "replace": [
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
+   ]
+  ],
+  "configd": [
+   "ferrowall interfaces list wtap0_wlan1 scan",
+   "ferrowall interfaces list wtap0_wlan1 sta"
+  ]
  }
 ]

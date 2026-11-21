@@ -46,12 +46,17 @@ fn dirty(lab: &Lab) -> std::path::PathBuf {
     lab.dir.path().join("tmp/interfaces.dirty")
 }
 
+/// The case's lab, the interfaces helper answering as on the guest: Apply and destroy
+/// done, a clone wtap can't make in the mode (a test clone for an access point) not made.
 fn new_lab(case: &Value) -> Lab {
     let lab = lab(case);
     lab.configd.handle(|event| {
-        event
-            .starts_with("ferrowall interfaces apply")
-            .then(|| "OK".to_string())
+        if event.starts_with("ferrowall interfaces clone ") {
+            return Some(String::new());
+        }
+        (event.starts_with("ferrowall interfaces apply")
+            || event.starts_with("ferrowall interfaces destroy "))
+        .then(|| "OK".to_string())
     });
     lab
 }
@@ -113,7 +118,7 @@ async fn interface_messages_are_phps_in_order() {
         assert!(!pending(&lab).exists(), "{name}");
         checked += 1;
     }
-    assert_eq!(checked, 28);
+    assert_eq!(checked, 32);
 }
 
 #[tokio::test]
@@ -352,4 +357,93 @@ async fn a_track6_prefix_id_clash_is_refused_with_phps_message() {
         let answer = replay(&lab, &case).await;
         assert_eq!(answer["input_errors"], case["input_errors"], "{name}");
     }
+}
+
+#[tokio::test]
+async fn wireless_saves_write_what_php_writes() {
+    let mut checked = 0;
+    for (name, case) in recordings("ifpage_wifi_") {
+        if case["status"] != 302 {
+            continue;
+        }
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["result"], "saved", "{name}: {answer}");
+        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}
+
+#[tokio::test]
+async fn a_refused_mode_change_keeps_the_mode_and_destroys_nothing() {
+    let case = testdata("ifpage_wifi_mode_refused.json");
+    let lab = new_lab(&case);
+    let before = config(&lab);
+    let answer = replay(&lab, &case).await;
+    assert_eq!(answer["input_errors"], case["input_errors"]);
+    assert_eq!(config(&lab), before);
+    let sent = lab.configd.sent();
+    assert!(
+        sent.contains(
+            &"ferrowall interfaces clone 'wtap0_wlan1_' 'wtap0_wlan1' 'hostap'".to_string()
+        ),
+        "{sent:?}"
+    );
+    assert!(!sent
+        .iter()
+        .any(|event| event.starts_with("ferrowall interfaces destroy")));
+}
+
+#[tokio::test]
+async fn wireless_secrets_never_reach_configd() {
+    let case = testdata("ifpage_wifi_wpa.json");
+    let lab = new_lab(&case);
+    let answer = replay(&lab, &case).await;
+    assert_eq!(answer["result"], "saved");
+    for secret in ["lab-wifi-passphrase", "lab-radius-secret"] {
+        for event in lab.configd.sent() {
+            assert!(!event.contains(secret), "{event}");
+        }
+        assert!(!answer.to_string().contains(secret));
+    }
+}
+
+#[tokio::test]
+async fn status_wireless_lists_what_ifconfig_lists() {
+    let case = testdata("status_wireless_opt3.json");
+    let lab = new_lab(&case);
+    lab.configd.handle(|event| {
+        event
+            .starts_with("ferrowall interfaces scan ")
+            .then(|| "OK".into())
+    });
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let cookie = ("cookie", format!("ferrowall_session={session}"));
+    let get = |query: &'static str| {
+        let cookie = cookie.clone();
+        let lab = &lab;
+        async move {
+            let path = format!("/ferrowall/www/status_wireless.php{query}");
+            serde_json::from_str::<Value>(
+                &send(&lab.router, "GET", &path, &[cookie], "").await.body,
+            )
+            .unwrap()
+        }
+    };
+    // The guest's radio saw no peers: both of the page's tables are empty.
+    assert!(!case["answer"].as_str().unwrap().contains("<td>"));
+    let page = get("?if=opt3").await;
+    assert_eq!(page["scan"], serde_json::json!([]));
+    assert_eq!(page["stations"], serde_json::json!([]));
+    assert_eq!(get("").await["redirect"], "/index.php");
+    assert_eq!(
+        get("?if=opt3&rescanwifi=1").await["redirect"],
+        "/status_wireless.php?if=opt3"
+    );
+    assert!(lab
+        .configd
+        .sent()
+        .contains(&"ferrowall interfaces scan 'wtap0_wlan1'".to_string()));
 }

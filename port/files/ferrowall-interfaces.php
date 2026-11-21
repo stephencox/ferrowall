@@ -91,7 +91,12 @@ switch ($step) {
         break;
     case 'clone':
         /* interfaces_wireless_edit.php and interfaces.php's mode test: the device, or nothing */
-        echo _interfaces_wlan_clone($device, ['if' => $argv[3] ?? '', 'mode' => $argv[4] ?? '']) . "\n";
+        $wlcfg = ['if' => $argv[3] ?? ''];
+        if (($argv[4] ?? '') !== '') {
+            /* without one, _interfaces_wlan_clone() takes bss, as for an interface's config */
+            $wlcfg['mode'] = $argv[4];
+        }
+        echo _interfaces_wlan_clone($device, $wlcfg) . "\n";
         break;
     case 'destroy':
         /* only a clone the config names, or interfaces.php's test clone of it (`<clone>_`) */

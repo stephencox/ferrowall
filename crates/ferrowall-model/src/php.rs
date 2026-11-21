@@ -608,7 +608,7 @@ pub(crate) fn is_ip_address(address: &str) -> bool {
 }
 
 /// `Util::isLinkLocal()`: an IPv6 link-local address, by its first group (`fe80::/10`).
-pub(crate) fn is_link_local(address: &str) -> bool {
+pub fn is_link_local(address: &str) -> bool {
     let bytes = address.as_bytes();
     bytes.len() >= 5
         && bytes[..2].eq_ignore_ascii_case(b"fe")

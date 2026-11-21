@@ -121,6 +121,29 @@ async fn a_relink_waits_for_apply() {
     assert_eq!(todo(&lab), Value::Null);
 }
 
+/// The apply reloads the filter detached (`configdRun(…, true)`), answering at once rather
+/// than waiting for the whole ruleset (found by the final review).
+#[tokio::test]
+async fn the_apply_reloads_the_filter_detached() {
+    let lab = assignment_lab();
+    replay_with_guests(&lab, until("interfaces_assignment_search_relinked"), |_| {}).await;
+    replay_with_guests(
+        &lab,
+        |name| name == "interfaces_assignment_reconfigure",
+        |_| {},
+    )
+    .await;
+    let sent = lab.configd.sent();
+    assert!(
+        sent.contains(&"&filter reload skip_alias".to_string()),
+        "{sent:?}"
+    );
+    assert!(
+        !sent.contains(&"filter reload skip_alias".to_string()),
+        "{sent:?}"
+    );
+}
+
 /// Review Focus 2: when `interface apply` doesn't answer OK, nothing changes.
 #[tokio::test]
 async fn a_failed_apply_changes_nothing() {

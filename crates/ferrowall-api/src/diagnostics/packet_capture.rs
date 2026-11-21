@@ -101,17 +101,13 @@ fn download(call: Call) -> Action {
             return Reply::from_php(None);
         }
         let filename = php::string(&found["filename"]);
-        let path = filename.clone();
-        let Ok(Ok(content)) = tokio::task::spawn_blocking(move || std::fs::read(path)).await else {
+        let Some((length, chunks)) = stream_file(&filename).await else {
             return Reply::from_php(None);
         };
         let basename = std::path::Path::new(&filename)
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let (sender, chunks) = tokio::sync::mpsc::channel(1);
-        let length = content.len();
-        let _ = sender.send(Bytes::from(content)).await;
         Reply::Stream(Streamed {
             headers: vec![
                 ("content-type", "application/octet-stream".into()),
@@ -126,4 +122,70 @@ fn download(call: Call) -> Action {
             chunks,
         })
     })
+}
+
+/// The most a capture's piece holds as it is sent.
+const CHUNK: usize = 64 * 1024;
+
+/// A file sent as it is read, a piece at a time: its length and its pieces, or `None` when
+/// it can't be opened.
+async fn stream_file(path: &str) -> Option<(u64, tokio::sync::mpsc::Receiver<Bytes>)> {
+    use std::io::Read;
+    let path = path.to_string();
+    let opened = tokio::task::spawn_blocking(move || {
+        let file = std::fs::File::open(path)?;
+        let length = file.metadata()?.len();
+        Ok::<_, std::io::Error>((file, length))
+    })
+    .await
+    .ok()?
+    .ok()?;
+    let (mut file, length) = opened;
+    let (sender, chunks) = tokio::sync::mpsc::channel(4);
+    tokio::task::spawn_blocking(move || {
+        let mut buffer = vec![0u8; CHUNK];
+        loop {
+            match file.read(&mut buffer) {
+                Ok(0) | Err(_) => break,
+                Ok(read) => {
+                    let piece = Bytes::copy_from_slice(&buffer[..read]);
+                    if sender.blocking_send(piece).is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
+    Some((length, chunks))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A capture is sent as it is read, a piece at a time (`setContent(fopen(…), true)`),
+    /// never held whole.
+    #[tokio::test]
+    async fn a_capture_is_streamed_in_pieces() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("capture.zip");
+        let content: Vec<u8> = (0..200 * 1024).map(|at| (at % 251) as u8).collect();
+        std::fs::write(&path, &content).unwrap();
+        let (length, mut chunks) = stream_file(path.to_str().unwrap()).await.unwrap();
+        assert_eq!(length, content.len() as u64);
+        let mut received = Vec::new();
+        let mut pieces = 0;
+        while let Some(chunk) = chunks.recv().await {
+            assert!(chunk.len() <= CHUNK, "{}", chunk.len());
+            received.extend_from_slice(&chunk);
+            pieces += 1;
+        }
+        assert!(pieces > 1);
+        assert_eq!(received, content);
+    }
+
+    #[tokio::test]
+    async fn a_missing_capture_is_nothing() {
+        assert!(stream_file("/nonexistent/capture.zip").await.is_none());
+    }
 }

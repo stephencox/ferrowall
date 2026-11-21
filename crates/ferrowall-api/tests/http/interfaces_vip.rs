@@ -156,3 +156,48 @@ async fn a_vip_that_isnt_there_is_an_empty_answer() {
     .await;
     assert_eq!((answer.status, answer.body.as_str()), (200, "[]"));
 }
+
+/// A stored subnet that isn't ASCII (a hand-edited config.xml) is deleted as PHP's
+/// `Util::isLinkLocal()` regex takes it, not a link-local address, rather than crashing
+/// the request (found by the final review).
+#[tokio::test]
+async fn a_vip_with_a_non_ascii_subnet_is_deleted() {
+    let lab = vip_lab();
+    let uuid = "00000000-0000-4000-8000-0000000000e9";
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    config.lock().unwrap();
+    let vip = config
+        .document
+        .find_or_create("virtualip")
+        .append_element("vip");
+    vip.set_attr("uuid", uuid.to_string());
+    for (tag, text) in [
+        ("interface", "lan"),
+        ("mode", "ipalias"),
+        ("subnet", "fé80::1"),
+        ("subnet_bits", "64"),
+    ] {
+        vip.append_element(tag).set_text(text);
+    }
+    config.save(&ferrowall_model::Revision::default()).unwrap();
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let answer = send(
+        &lab.router,
+        "POST",
+        &format!("/api/interfaces/vip_settings/del_item/{uuid}"),
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("x-csrftoken", token),
+            ("content-type", "application/json".into()),
+        ],
+        "{}",
+    )
+    .await;
+    assert_eq!(
+        (answer.status, answer.body.as_str()),
+        (200, r#"{"result":"deleted"}"#)
+    );
+    let todo = lab.dir.path().join(format!("tmp/delete_vip_{uuid}.todo"));
+    assert_eq!(std::fs::read_to_string(todo).unwrap(), "fé80::1\n");
+}

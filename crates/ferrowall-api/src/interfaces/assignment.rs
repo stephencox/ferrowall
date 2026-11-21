@@ -231,9 +231,9 @@ async fn reconfigure(call: Call) -> Reply {
             edit.save_config()?;
             network_interface::flush(&tmp)
                 .map_err(|err| Failure::Other(ferrowall_model::Error::Model(err.to_string())))?;
-            // "exec filter reload after doing accounting"
+            // "exec filter reload after doing accounting", detached as PHP runs it.
             let (_, _, state, _, _) = edit.parts();
-            let _ = state.configd.configd_run("filter reload skip_alias");
+            let _ = state.configd.run_detached("filter reload skip_alias");
             Ok(json!({ "status": "ok" }) as Value)
         })
         .await

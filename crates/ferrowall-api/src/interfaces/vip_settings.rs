@@ -131,15 +131,7 @@ fn value(item: &Map<String, Value>, tag: &str) -> String {
 /// interface.
 fn todo_address(item: &Map<String, Value>) -> String {
     let subnet = value(item, "subnet");
-    let link_local = subnet.len() > 4
-        && subnet[..2].eq_ignore_ascii_case("fe")
-        && matches!(
-            subnet.as_bytes()[2].to_ascii_lowercase(),
-            b'8' | b'9' | b'a' | b'b'
-        )
-        && subnet.as_bytes()[3].is_ascii_hexdigit()
-        && subnet.as_bytes()[4] == b':';
-    if link_local {
+    if ferrowall_model::is_link_local(&subnet) {
         format!("{subnet}@{}", value(item, "interface"))
     } else {
         subnet

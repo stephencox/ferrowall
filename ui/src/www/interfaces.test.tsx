@@ -226,3 +226,48 @@ test("a pppoe interface links to its point-to-point link", async () => {
     "/interfaces_ppps_edit.php?id=0",
   );
 });
+
+test("each ipv6 type shows its section", async () => {
+  const sent = serveWith(
+    { enable: true, type6: "none", "idassoc6-prefix-id--hex": "0" },
+    {
+      types6: [
+        ["none", "None"],
+        ["dhcp6", "DHCPv6"],
+        ["slaac", "SLAAC"],
+        ["6rd", "6rd Tunnel"],
+        ["idassoc6", "Identity association"],
+        ["track6", "Track Interface (legacy)"],
+      ],
+      track6: [["opt2", "LABPPPOE"]],
+    },
+  );
+  render(<Interfaces />);
+  const type6 = await screen.findByLabelText("IPv6 Configuration Type");
+  const sections: [string, string][] = [
+    ["dhcp6", "DHCPv6 client configuration"],
+    ["6rd", "6RD Rapid Deployment"],
+    ["track6", "Track IPv6 Interface"],
+    ["idassoc6", "IPv6 Identity Association"],
+  ];
+  for (const [kind, title] of sections) {
+    await userEvent.selectOptions(type6, kind);
+    expect(screen.getByText(title)).toBeVisible();
+    for (const [, other] of sections.filter(([found]) => found !== kind))
+      expect(screen.queryByText(other)).toBeNull();
+  }
+  await userEvent.selectOptions(type6, "slaac");
+  for (const [, title] of sections)
+    expect(screen.queryByText(title)).toBeNull();
+  await userEvent.selectOptions(type6, "idassoc6");
+  await userEvent.clear(screen.getByLabelText("Assign prefix ID"));
+  await userEvent.type(screen.getByLabelText("Assign prefix ID"), "2");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(posted(sent)).toHaveLength(1));
+  // The parent select posts its only option, as a browser does.
+  expect(posted(sent)[0]).toMatchObject({
+    type6: "idassoc6",
+    "idassoc6-interface": "opt2",
+    "idassoc6-prefix-id--hex": "2",
+  });
+});

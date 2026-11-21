@@ -2712,5 +2712,611 @@
    "type": "pppoe",
    "type6": "pppoev6"
   }
+ },
+ {
+  "name": "ifpage_v6_dhcp6_basic",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "dhcp6",
+   "dhcp6-ia-pd-len": "8",
+   "dhcp6prefixonly": "yes",
+   "dhcp6-ia-pd-send-hint": "yes",
+   "dhcp6_rapid_commit": "yes",
+   "dhcp6-prefix-id--hex": "a",
+   "dhcp6_ifid--hex": "1f",
+   "dhcp6_assoc_pd": "7",
+   "dhcp6vlanprio": "5"
+  }
+ },
+ {
+  "name": "ifpage_v6_dhcp6_advanced",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "dhcp6",
+   "adv_dhcp6_config_advanced": "advanced",
+   "adv_dhcp6_interface_statement_send_options": "ia-pd 0",
+   "adv_dhcp6_interface_statement_request_options": "domain-name-servers",
+   "adv_dhcp6_interface_statement_information_only_enable": "yes",
+   "adv_dhcp6_id_assoc_statement_prefix_enable": "yes",
+   "adv_dhcp6_id_assoc_statement_prefix_id": "0",
+   "adv_dhcp6_id_assoc_statement_prefix": "::/56",
+   "adv_dhcp6_prefix_interface_statement_sla_len": "8"
+  }
+ },
+ {
+  "name": "ifpage_v6_dhcp6_override_missing",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "dhcp6",
+   "adv_dhcp6_config_file_override": "file",
+   "adv_dhcp6_config_file_override_path": "/nonexistent/dhcp6c.conf"
+  }
+ },
+ {
+  "name": "ifpage_v6_bad_prefix_hex",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "dhcp6",
+   "dhcp6-prefix-id--hex": "zz",
+   "dhcp6_assoc_pd": "x7",
+   "dhcp6_ifid--hex": "g"
+  }
+ },
+ {
+  "name": "ifpage_v6_prefix_out_of_range",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>vtnet1</if>\n      <descr>LABSTATIC</descr>",
+    "<if>vtnet1</if>\n      <descr>LABSTATIC</descr>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "dhcp6",
+   "dhcp6-ia-pd-len": "4",
+   "dhcp6-prefix-id--hex": "1f"
+  }
+ },
+ {
+  "name": "ifpage_v6_slaac",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "slaac"
+  }
+ },
+ {
+  "name": "ifpage_v6_linklocal",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "linklocal"
+  }
+ },
+ {
+  "name": "ifpage_v6_6rd",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24",
+   "type6": "6rd",
+   "prefix-6rd": "2001:db8::/32",
+   "gateway-6rd": "198.51.100.1",
+   "prefix-6rd-v4plen": "0",
+   "prefix-6rd-v4addr": "192.0.2.10"
+  }
+ },
+ {
+  "name": "ifpage_v6_6rd_bad",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24",
+   "type6": "6rd",
+   "prefix-6rd": "2001:db8::",
+   "gateway-6rd": "nothost",
+   "prefix-6rd-v4plen": "x",
+   "prefix-6rd-v4addr": "bad"
+  }
+ },
+ {
+  "name": "ifpage_v6_6rd_no_v4",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "none",
+   "type6": "6rd",
+   "prefix-6rd": "2001:db8::/32",
+   "gateway-6rd": "198.51.100.1",
+   "prefix-6rd-v4plen": "0"
+  }
+ },
+ {
+  "name": "ifpage_v6_6to4_no_v4",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "none",
+   "type6": "6to4"
+  }
+ },
+ {
+  "name": "ifpage_v6_second_6to4",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <ipaddrv6>6to4</ipaddrv6>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24",
+   "type6": "6to4"
+  }
+ },
+ {
+  "name": "ifpage_v6_6to4",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24",
+   "type6": "6to4"
+  }
+ },
+ {
+  "name": "ifpage_v6_track6",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "track6",
+   "track6-interface": "opt2",
+   "track6-prefix-id--hex": "1",
+   "track6_prefix_range": "2",
+   "track6_ifid--hex": "ff",
+   "track6_assoc_pd": "",
+   "dhcpd6track6allowoverride": "yes"
+  }
+ },
+ {
+  "name": "ifpage_v6_track6_clash",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ],
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <enable>1</enable>\n      <ipaddrv6>track6</ipaddrv6>\n      <track6-interface>opt2</track6-interface>\n      <track6-prefix-id>1</track6-prefix-id>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "track6",
+   "track6-interface": "opt2",
+   "track6-prefix-id--hex": "1"
+  }
+ },
+ {
+  "name": "ifpage_v6_track6_range_clash",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ],
+   [
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
+    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <enable>1</enable>\n      <ipaddrv6>track6</ipaddrv6>\n      <track6-interface>opt2</track6-interface>\n      <track6-prefix-id>3</track6-prefix-id>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "track6",
+   "track6-interface": "opt2",
+   "track6-prefix-id--hex": "2",
+   "track6_prefix_range": "2"
+  }
+ },
+ {
+  "name": "ifpage_v6_track6_out_of_range",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "track6",
+   "track6-interface": "opt2",
+   "track6-prefix-id--hex": "10"
+  }
+ },
+ {
+  "name": "ifpage_v6_track6_bad_range",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "track6",
+   "track6-interface": "opt2",
+   "track6-prefix-id--hex": "1",
+   "track6_prefix_range": "x"
+  }
+ },
+ {
+  "name": "ifpage_v6_idassoc6",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "idassoc6",
+   "idassoc6-interface": "opt2",
+   "idassoc6-prefix-id--hex": "2",
+   "idassoc6_assoc_pd": "3"
+  }
+ },
+ {
+  "name": "ifpage_v6_idassoc6_bad",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "idassoc6",
+   "idassoc6-interface": "opt2",
+   "idassoc6-prefix-id--hex": "xyz",
+   "idassoc6_assoc_pd": "x",
+   "idassoc6_ifid--hex": "q"
+  }
+ },
+ {
+  "name": "ifpage_v6_track6_6to4",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>6to4</ipaddrv6>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "track6",
+   "track6-interface": "opt2",
+   "track6-prefix-id--hex": "1ff"
+  }
+ },
+ {
+  "name": "ifpage_v6_track6_resave",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ],
+   [
+    "<if>vtnet1</if>\n      <descr>LABSTATIC</descr>",
+    "<if>vtnet1</if>\n      <descr>LABSTATIC</descr>\n      <enable>1</enable>\n      <ipaddrv6>track6</ipaddrv6>\n      <track6-interface>opt2</track6-interface>\n      <track6-prefix-id>1</track6-prefix-id>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "track6",
+   "track6-interface": "opt2",
+   "track6-prefix-id--hex": "1"
+  }
+ },
+ {
+  "name": "ifpage_v6_dhcp6_no_dns",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "unset": [
+   "dhcp6_request_dns"
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "dhcp6",
+   "dhcp6-ia-pd-len": "none"
+  }
+ },
+ {
+  "name": "ifpage_v6_idassoc6_override",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <enable>1</enable>\n      <ipaddrv6>dhcp6</ipaddrv6>\n      <dhcp6-ia-pd-len>4</dhcp6-ia-pd-len>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type6": "idassoc6",
+   "idassoc6-interface": "opt2",
+   "idassoc6-prefix-id--hex": "4",
+   "dhcpd6track6allowoverride": "yes"
+  }
+ },
+ {
+  "name": "ifpage_v6_second_6rd",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <ipaddrv6>6rd</ipaddrv6>\n      <prefix-6rd>2001:db8::/32</prefix-6rd>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24",
+   "type6": "6rd",
+   "prefix-6rd": "2001:db8::/32",
+   "gateway-6rd": "198.51.100.1",
+   "prefix-6rd-v4plen": "0"
+  }
+ },
+ {
+  "name": "ifpage_v6_6rd_other_prefix",
+  "page": "interfaces.php?if=opt1",
+  "lab": "interfaces",
+  "configd": [
+   "interface list ifconfig"
+  ],
+  "files": [
+   "/tmp/.interfaces.apply",
+   "/tmp/interfaces.dirty"
+  ],
+  "replace": [
+   [
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>",
+    "<if>pppoe0</if>\n      <descr>LABPPPOE</descr>\n      <ipaddrv6>6rd</ipaddrv6>\n      <prefix-6rd>2001:db8::/32</prefix-6rd>"
+   ]
+  ],
+  "set": {
+   "enable": "yes",
+   "type": "staticv4",
+   "ipaddr": "192.0.2.10",
+   "subnet": "24",
+   "type6": "6rd",
+   "prefix-6rd": "2001:db9::/32",
+   "gateway-6rd": "198.51.100.1",
+   "prefix-6rd-v4plen": "0"
+  }
  }
 ]

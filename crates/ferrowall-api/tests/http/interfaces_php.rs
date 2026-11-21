@@ -113,7 +113,7 @@ async fn interface_messages_are_phps_in_order() {
         assert!(!pending(&lab).exists(), "{name}");
         checked += 1;
     }
-    assert_eq!(checked, 15);
+    assert_eq!(checked, 28);
 }
 
 #[tokio::test]
@@ -303,4 +303,53 @@ async fn the_advanced_dhcp_options_are_refused_to_a_non_admin() {
         serde_json::json!(["Advanced options may only be edited by system administrators due to the increased possibility of privilege escalation."])
     );
     assert_eq!(config(&lab), before);
+}
+
+#[tokio::test]
+async fn ipv6_saves_write_what_php_writes() {
+    let mut cases: Vec<(String, Value)> = recordings("ifpage_v6_")
+        .into_iter()
+        .filter(|(_, case)| case["status"] == 302)
+        .collect();
+    // LAN is an identity association: its save rewrites the track6 settings.
+    cases.push((
+        "lan_unchanged".into(),
+        testdata("ifpage_lan_unchanged.json"),
+    ));
+    assert!(cases.len() > 8, "{}", cases.len());
+    for (name, case) in cases {
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["result"], "saved", "{name}: {answer}");
+        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
+    }
+}
+
+#[tokio::test]
+async fn a_track6_prefix_id_clash_is_refused_with_phps_message() {
+    for (name, message) in [
+        (
+            "track6_clash",
+            "You specified an IPv6 prefix ID that is already in use.",
+        ),
+        (
+            "track6_range_clash",
+            "You specified an IPv6 prefix range that is already in use.",
+        ),
+        (
+            "track6_out_of_range",
+            "You specified an IPv6 prefix ID that is out of range.",
+        ),
+    ] {
+        let case = testdata(&format!("ifpage_v6_{name}.json"));
+        assert_eq!(
+            case["input_errors"],
+            serde_json::json!([message]),
+            "{name}: the recording"
+        );
+        let lab = new_lab(&case);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["input_errors"], case["input_errors"], "{name}");
+    }
 }

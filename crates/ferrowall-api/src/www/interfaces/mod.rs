@@ -13,8 +13,10 @@
 
 mod apply;
 mod ipv4;
+mod ipv6;
 
 pub use ipv4::{store_type4, validate_type4};
+pub use ipv6::{store_type6, validate_type6};
 
 use ferrowall_model::interfaces_inc::{
     config_section, get_interface_list, get_real_interfaces, interface_parent_devices,
@@ -28,8 +30,8 @@ use super::interfaces_wireless::field;
 use super::interfaces_wireless_edit::radios;
 use super::legacy::{Page, Saved, Step, Visit, Write};
 use super::legacy_util::{
-    do_input_validation, empty, gen_subnet, is_hostname, is_ipaddrv4, is_ipaddrv6,
-    is_subsystem_dirty, subnet_family, text,
+    empty, gen_subnet, is_hostname, is_ipaddrv4, is_ipaddrv6, is_subsystem_dirty, subnet_family,
+    text,
 };
 
 pub const PAGE: Page = Page {
@@ -419,6 +421,7 @@ fn get(visit: &Visit) -> Result<Value, Error> {
         "hardware": hardware,
         "mymac": client_mac(visit),
         "pppid": pppid,
+        "track6": ipv6::track6_parents(visit),
         "dirty": is_subsystem_dirty(visit.state.system.tmp_dir(), "interfaces"),
     }))
 }
@@ -593,23 +596,6 @@ fn loose_eq(posted: Option<&Value>, setting: &Value) -> bool {
         (Some(value), other) => {
             crate::php::loose_eq(&crate::php::string(value), &crate::php::string(other))
         }
-    }
-}
-
-/// `validate_type6`: the checks of the IPv6 configuration type.
-pub fn validate_type6(visit: &Visit, _name: &str, form: &Form, errors: &mut Vec<String>) {
-    let posted = Value::Object(form.clone());
-    if text(&posted, "type6") == "staticv6" {
-        do_input_validation(
-            &posted,
-            &[
-                ("ipaddrv6", "IPv6 address"),
-                ("subnetv6", "Subnet bit count"),
-                ("gatewayv6", "Gateway"),
-            ],
-            visit.catalog,
-            errors,
-        );
     }
 }
 
@@ -820,21 +806,6 @@ fn validate_generic(visit: &Visit, name: &str, form: &Form, errors: &mut Vec<Str
     }
     if !empty(form.get("mss")) && below(&get("mss"), 576) {
         errors.push(t("The MSS must be greater than 576 bytes."));
-    }
-}
-
-/// `store_type6`: the IPv6 configuration type's settings in `$new_config`.
-pub fn store_type6(form: &Form, new_config: &mut Map<String, Value>) {
-    let posted = Value::Object(form.clone());
-    if text(&posted, "type6") == "pppoev6" {
-        new_config.insert("ipaddrv6".into(), json!("pppoev6"));
-    }
-    if text(&posted, "type6") == "staticv6" {
-        new_config.insert("ipaddrv6".into(), posted["ipaddrv6"].clone());
-        new_config.insert("subnetv6".into(), posted["subnetv6"].clone());
-        if text(&posted, "gatewayv6") != "none" {
-            new_config.insert("gatewayv6".into(), posted["gatewayv6"].clone());
-        }
     }
 }
 

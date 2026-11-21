@@ -16,6 +16,7 @@ import { useTranslations } from "../i18n";
 import { navigate, useLocation } from "../navigation";
 import { InputErrors } from "./InputErrors";
 import { Dhcp, Ppp } from "./interfaces/ipv4";
+import { Dhcp6, PD_LENGTHS, SixRd, Track } from "./interfaces/ipv6";
 import {
   bits,
   CheckRow,
@@ -43,6 +44,7 @@ interface Data {
   hardware: boolean;
   mymac: string | null;
   pppid: number;
+  track6: [string, string][];
   dirty: boolean;
 }
 
@@ -75,6 +77,15 @@ function withSelects(data: Data): Form {
     bits(32).map(([value]) => value),
   );
   choose("dhcpvlanprio", ["", "1", "0", "2", "3", "4", "5", "6", "7"]);
+  choose("dhcp6vlanprio", ["", "1", "0", "2", "3", "4", "5", "6", "7"]);
+  choose("dhcp6-ia-pd-len", [...PD_LENGTHS.map(([value]) => value), "none"]);
+  choose(
+    "prefix-6rd-v4plen",
+    Array.from({ length: 33 }, (_, bits) => String(bits)),
+  );
+  const parents = (data.track6 ?? []).map(([name]) => name);
+  choose("track6-interface", parents);
+  choose("idassoc6-interface", parents);
   // The presets' radio starts at "Saved Cfg", whatever was saved.
   form.adv_dhcp_pt_values = "SavedCfg";
   return form;
@@ -381,6 +392,16 @@ export function Interfaces() {
           )}
           {text(form.type) === "staticv4" && (
             <Static {...shared} v6={false} gateways={data.gateways4} />
+          )}
+          {text(form.type6) === "dhcp6" && <Dhcp6 {...shared} />}
+          {text(form.type6) === "6rd" && <SixRd {...shared} />}
+          {(text(form.type6) === "track6" ||
+            text(form.type6) === "idassoc6") && (
+            <Track
+              {...shared}
+              kind={text(form.type6) === "track6" ? "track6" : "idassoc6"}
+              parents={data.track6 ?? []}
+            />
           )}
           {text(form.type6) === "staticv6" && (
             <Static {...shared} v6 gateways={data.gateways6} />

@@ -1,0 +1,383 @@
+{
+ "page": "interfaces.php?if=opt1",
+ "user": "root",
+ "lab": "interfaces",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "lock",
+   "yes"
+  ],
+  [
+   "descr",
+   "LABSTATIC"
+  ],
+  [
+   "type",
+   "none"
+  ],
+  [
+   "spoofmac",
+   ""
+  ],
+  [
+   "mtu",
+   ""
+  ],
+  [
+   "mss",
+   ""
+  ],
+  [
+   "disablevlanhwfilter",
+   "0"
+  ],
+  [
+   "ipaddr",
+   ""
+  ],
+  [
+   "subnet",
+   "32"
+  ],
+  [
+   "gateway",
+   "none"
+  ],
+  [
+   "alias-address",
+   ""
+  ],
+  [
+   "alias-subnet",
+   "32"
+  ],
+  [
+   "dhcprejectfrom",
+   ""
+  ],
+  [
+   "dhcphostname",
+   ""
+  ],
+  [
+   "dhcpoverridemtu",
+   "yes"
+  ],
+  [
+   "dhcpvlanprio",
+   ""
+  ],
+  [
+   "adv_dhcp_pt_timeout",
+   ""
+  ],
+  [
+   "adv_dhcp_pt_retry",
+   ""
+  ],
+  [
+   "adv_dhcp_pt_select_timeout",
+   ""
+  ],
+  [
+   "adv_dhcp_pt_reboot",
+   ""
+  ],
+  [
+   "adv_dhcp_pt_backoff_cutoff",
+   ""
+  ],
+  [
+   "adv_dhcp_pt_initial_interval",
+   ""
+  ],
+  [
+   "adv_dhcp_pt_values",
+   "SavedCfg"
+  ],
+  [
+   "adv_dhcp_send_options",
+   ""
+  ],
+  [
+   "adv_dhcp_request_options",
+   ""
+  ],
+  [
+   "adv_dhcp_required_options",
+   ""
+  ],
+  [
+   "adv_dhcp_option_modifiers",
+   ""
+  ],
+  [
+   "adv_dhcp_config_file_override_path",
+   ""
+  ],
+  [
+   "ipaddrv6",
+   ""
+  ],
+  [
+   "subnetv6",
+   "128"
+  ],
+  [
+   "gatewayv6",
+   "none"
+  ],
+  [
+   "dhcp6vlanprio",
+   ""
+  ],
+  [
+   "dhcp6-ia-pd-len",
+   "0"
+  ],
+  [
+   "dhcp6_request_dns",
+   "yes"
+  ],
+  [
+   "dhcp6-prefix-id--hex",
+   ""
+  ],
+  [
+   "dhcp6_ifid--hex",
+   ""
+  ],
+  [
+   "dhcp6_assoc_pd",
+   ""
+  ],
+  [
+   "adv_dhcp6_interface_statement_send_options",
+   ""
+  ],
+  [
+   "adv_dhcp6_interface_statement_request_options",
+   ""
+  ],
+  [
+   "adv_dhcp6_interface_statement_script",
+   ""
+  ],
+  [
+   "adv_dhcp6_id_assoc_statement_address_id",
+   ""
+  ],
+  [
+   "adv_dhcp6_id_assoc_statement_address",
+   ""
+  ],
+  [
+   "adv_dhcp6_id_assoc_statement_address_pltime",
+   ""
+  ],
+  [
+   "adv_dhcp6_id_assoc_statement_address_vltime",
+   ""
+  ],
+  [
+   "adv_dhcp6_id_assoc_statement_prefix_id",
+   ""
+  ],
+  [
+   "adv_dhcp6_id_assoc_statement_prefix",
+   ""
+  ],
+  [
+   "adv_dhcp6_id_assoc_statement_prefix_pltime",
+   ""
+  ],
+  [
+   "adv_dhcp6_id_assoc_statement_prefix_vltime",
+   ""
+  ],
+  [
+   "adv_dhcp6_prefix_interface_statement_sla_len",
+   ""
+  ],
+  [
+   "adv_dhcp6_authentication_statement_authname",
+   ""
+  ],
+  [
+   "adv_dhcp6_authentication_statement_protocol",
+   ""
+  ],
+  [
+   "adv_dhcp6_authentication_statement_algorithm",
+   ""
+  ],
+  [
+   "adv_dhcp6_authentication_statement_rdm",
+   ""
+  ],
+  [
+   "adv_dhcp6_key_info_statement_keyname",
+   ""
+  ],
+  [
+   "adv_dhcp6_key_info_statement_realm",
+   ""
+  ],
+  [
+   "adv_dhcp6_key_info_statement_keyid",
+   ""
+  ],
+  [
+   "adv_dhcp6_key_info_statement_secret",
+   ""
+  ],
+  [
+   "adv_dhcp6_key_info_statement_expire",
+   ""
+  ],
+  [
+   "adv_dhcp6_config_file_override_path",
+   ""
+  ],
+  [
+   "prefix-6rd",
+   ""
+  ],
+  [
+   "gateway-6rd",
+   ""
+  ],
+  [
+   "prefix-6rd-v4plen",
+   "0"
+  ],
+  [
+   "prefix-6rd-v4addr",
+   ""
+  ],
+  [
+   "idassoc6-prefix-id--hex",
+   "0"
+  ],
+  [
+   "idassoc6_prefix_range",
+   ""
+  ],
+  [
+   "idassoc6_ifid--hex",
+   ""
+  ],
+  [
+   "idassoc6_assoc_pd",
+   ""
+  ],
+  [
+   "track6-prefix-id--hex",
+   "0"
+  ],
+  [
+   "track6_prefix_range",
+   ""
+  ],
+  [
+   "track6_ifid--hex",
+   ""
+  ],
+  [
+   "track6_assoc_pd",
+   ""
+  ],
+  [
+   "if",
+   "opt1"
+  ],
+  [
+   "enable",
+   "yes"
+  ],
+  [
+   "type6",
+   "linklocal"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/interfaces.php?if=opt1",
+ "savemsg": "The LABSTATIC configuration has been changed.You must apply the changes in order for them to take effect.Don't forget to adjust the DHCP Server range if needed after applying.",
+ "input_errors": [],
+ "changes": {
+  "interfaces": {
+   "opt1": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "if",
+       {
+        "attrs": {},
+        "text": "vtnet1",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "LABSTATIC",
+        "children": []
+       }
+      ],
+      [
+       "enable",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "lock",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "spoofmac",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "ipaddrv6",
+       {
+        "attrs": {},
+        "text": "linklocal",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "interface list ifconfig": "{\n    \"vtnet0\": {\n        \"flags\": [\n            \"up\",\n            \"broadcast\",\n            \"running\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:56\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"10.0.2.15\",\n                \"subnetbits\": 24,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet0\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:56\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"vtnet1\": {\n        \"flags\": [\n            \"broadcast\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:57\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet1\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:57\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"vtnet2\": {\n        \"flags\": [\n            \"broadcast\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:58\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet2\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:58\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"lo0\": {\n        \"flags\": [\n            \"up\",\n            \"loopback\",\n            \"running\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"rxcsum\",\n            \"txcsum\",\n            \"linkstate\",\n            \"rxcsum_ipv6\",\n            \"txcsum_ipv6\"\n        ],\n        \"options\": [\n            \"rxcsum\",\n            \"txcsum\",\n            \"linkstate\",\n            \"rxcsum_ipv6\",\n            \"txcsum_ipv6\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"127.0.0.1\",\n                \"subnetbits\": 8,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"::1\",\n                \"link-local\": false,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 128\n            },\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"fe80::1\",\n                \"link-local\": true,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 64\n            }\n        ],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"lo0\",\n        \"mtu\": \"16384\",\n        \"groups\": [\n            \"lo\"\n        ],\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"enc0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"enc0\",\n        \"mtu\": \"1536\",\n        \"groups\": [\n            \"enc\"\n        ],\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"pfsync0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"pfsync0\",\n        \"mtu\": \"1500\",\n        \"groups\": [\n            \"pfsync\"\n        ]\n    },\n    \"pflog0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"pflog0\",\n        \"mtu\": \"33152\",\n        \"groups\": [\n            \"pflog\"\n        ]\n    }\n}\n"
+ },
+ "before": [],
+ "before_posted": [],
+ "files": {
+  "/tmp/.interfaces.apply": "644\na:1:{s:4:\"opt1\";a:2:{s:5:\"ifcfg\";a:4:{s:2:\"if\";s:6:\"vtnet1\";s:5:\"descr\";s:9:\"LABSTATIC\";s:4:\"lock\";s:1:\"0\";s:7:\"devices\";a:1:{i:0;s:6:\"vtnet1\";}}s:4:\"ppps\";a:1:{i:0;a:12:{s:5:\"ptpid\";s:1:\"0\";s:4:\"type\";s:5:\"pppoe\";s:2:\"if\";s:6:\"pppoe0\";s:5:\"ports\";s:6:\"vtnet2\";s:8:\"username\";s:3:\"lab\";s:8:\"password\";s:20:\"bGFiLXBwcC1zZWNyZXQ=\";s:5:\"descr\";s:9:\"Lab PPPoE\";s:8:\"provider\";s:0:\"\";s:9:\"bandwidth\";s:0:\"\";s:3:\"mtu\";s:0:\"\";s:3:\"mru\";s:0:\"\";s:4:\"mrru\";s:0:\"\";}}}}",
+  "/tmp/interfaces.dirty": "644\n"
+ }
+}

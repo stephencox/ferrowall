@@ -1,0 +1,4 @@
+{
+ "configd": "filter diag info memory",
+ "body": "{\"memory\":{\"states\":404700,\"src-nodes\":404700,\"frags\":5000,\"table-entries\":6070500,\"anchors\":0,\"eth-anchors\":0}}\n"
+}

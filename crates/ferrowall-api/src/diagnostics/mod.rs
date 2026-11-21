@@ -1,11 +1,13 @@
 //! Twins of `controllers/OPNsense/Diagnostics/Api/`.
 
 pub mod activity;
+pub mod dns;
 pub mod dns_diagnostics;
 pub mod firewall;
 pub mod interface;
 pub mod jobs;
 pub mod log;
+pub mod lvtemplate;
 pub mod packet_capture;
 pub mod ping;
 pub mod portprobe;
@@ -15,7 +17,9 @@ pub mod traceroute;
 use crate::mvc::router::Endpoints;
 
 pub fn routes(api: &mut Endpoints) {
+    dns::routes(api);
     firewall::routes(api);
+    lvtemplate::routes(api);
     api.route(
         "diagnostics",
         "activity",

@@ -1,5 +1,6 @@
 // The treeview.volt pages: Diagnostics/SystemController::memoryAction() with its one tab,
-// Memory, over `diagnostics/system/memory`, and InterfaceController::netstatAction().
+// Memory, over `diagnostics/system/memory`, InterfaceController::netstatAction() and
+// FirewallController::statisticsAction().
 import { useTranslations } from "../../i18n";
 import { TreeView } from "../../tree/TreeView";
 
@@ -61,6 +62,22 @@ export function DiagnosticsNetstat({ tab }: { tab: string }) {
           endpoint: `${api}get_socket_statistics`,
         },
       ]}
+    />
+  );
+}
+
+/** Diagnostics/FirewallController::statisticsAction(): treeview.volt with pf's five
+ * `filter diag info` sections, info first. */
+export function DiagnosticsFwStatistics({ tab }: { tab: string }) {
+  const t = useTranslations();
+  const api = "/api/diagnostics/firewall/pf_statistics/";
+  return (
+    <TreeView
+      tab={tab}
+      defaultTab="info"
+      tabs={["info", "memory", "timeouts", "interfaces", "rules"].map(
+        (name) => ({ name, caption: t(name), endpoint: `${api}${name}` }),
+      )}
     />
   );
 }

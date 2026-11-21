@@ -243,6 +243,16 @@ fn write_model_classes(models: &Path) {
     }
 }
 
+/// A shell script at `path`, executable.
+fn executable(path: &Path, script: &str) {
+    std::fs::write(path, script).unwrap();
+    std::fs::set_permissions(
+        path,
+        <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o755),
+    )
+    .unwrap();
+}
+
 /// The lab, its API answering `extra` routes besides ferrowall's own.
 pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)]) -> Lab {
     let dir = tempfile::tempdir().unwrap();
@@ -285,9 +295,9 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     // pluginctl, as a script logging each hook it is asked for, failing the one named in
     // `pluginctl.fail`; `-X` lists the throwaway VM's sync areas.
     let pluginctl = dir.path().join("pluginctl");
-    std::fs::write(
+    executable(
         &pluginctl,
-        format!(
+        &format!(
             "#!/bin/sh\n[ \"$1\" = -X ] && exec cat '{areas}'\necho \"$2\" >> '{log}'\n[ -f '{fail}' ] && [ \"$(cat '{fail}')\" = \"$2\" ] && exit 1\nexit 0\n",
             areas = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                 .join("testdata/backup/pluginctl-X.json")
@@ -295,14 +305,15 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
             log = dir.path().join("pluginctl.log").display(),
             fail = dir.path().join("pluginctl.fail").display(),
         ),
-    )
-    .unwrap();
-    std::fs::set_permissions(
-        &pluginctl,
-        <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o755),
-    )
-    .unwrap();
+    );
     state.pluginctl = pluginctl;
+    // getent, knowing 127.0.0.1 only, as the throwaway's /etc/hosts does without DNS.
+    let getent = dir.path().join("getent");
+    executable(
+        &getent,
+        "#!/bin/sh\n[ \"$1 $2\" = 'hosts 127.0.0.1' ] && echo '127.0.0.1         localhost localhost.my.domain' && exit 0\nexit 2\n",
+    );
+    state.getent = getent;
     // /boot/kernel with the modules the Miscellaneous page looks for.
     let kernel = dir.path().join("kernel");
     std::fs::create_dir_all(&kernel).unwrap();

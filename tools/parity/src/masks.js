@@ -98,6 +98,14 @@ export const API_LIVE = {
   "/api/diagnostics/interface/get_interface_statistics": { shape: true },
   "/api/diagnostics/firewall/query_states": { shape: true },
   "/api/diagnostics/firewall/pf_statistics/info": { shape: true },
+  // pf's interface counters, and each rule's evaluations and last active time.
+  "/api/diagnostics/firewall/pf_statistics/interfaces": { shape: true },
+  "/api/diagnostics/firewall/pf_statistics/rules": { shape: true },
+  // The firewall log grows with the comparison's own connections.
+  "/api/diagnostics/firewall/log": { shape: true },
+  "/api/diagnostics/firewall/stats": { shape: true },
+  "/api/diagnostics/log/core/firewall": { shape: true },
+  "/api/diagnostics/log/core/filter": { shape: true },
   "/api/unbound/diagnostics/stats": { shape: true },
   "/api/syslog/service/stats/": { shape: true },
   "/api/diagnostics/system/system_time": { shape: true },

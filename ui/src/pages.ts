@@ -107,6 +107,19 @@ const diagnosticsFwPftop = page(() =>
     (view) => view.DiagnosticsFwPftop,
   ),
 );
+const diagnosticsFwLog = page(() =>
+  import("./views/diagnostics/fw_log").then((view) => view.DiagnosticsFwLog),
+);
+const diagnosticsFwStats = page(() =>
+  import("./views/diagnostics/fw_stats").then(
+    (view) => view.DiagnosticsFwStats,
+  ),
+);
+const diagnosticsFwStatistics = page(() =>
+  import("./views/diagnostics/treeview").then(
+    (view) => view.DiagnosticsFwStatistics,
+  ),
+);
 const diagnosticsArp = page(() =>
   import("./views/diagnostics/arp").then((view) => view.DiagnosticsArp),
 );
@@ -219,11 +232,14 @@ const log = page(() =>
   import("./views/diagnostics/log").then((view) => view.DiagnosticsLog),
 );
 
-/** The System logs; renderPage() takes any module and scope, these are System's. */
+/** The core logs; renderPage() takes any module and scope, these are System's and the
+ * Firewall's (General is `firewall`, Plain View `filter`). */
 const SYSTEM_LOGS = [
   "audit",
   "boot",
   "configd",
+  "filter",
+  "firewall",
   "gateways",
   "hostwatch",
   "lighttpd",
@@ -279,6 +295,9 @@ export const pages: Pages = new Map([
   ["/ui/firewall/alias/index/*", firewallAlias],
   ["/ui/diagnostics/firewall/states", diagnosticsFwStates],
   ["/ui/diagnostics/firewall/pf_top", diagnosticsFwPftop],
+  ["/ui/diagnostics/firewall/log", diagnosticsFwLog],
+  ["/ui/diagnostics/firewall/stats", diagnosticsFwStats],
+  ["/ui/diagnostics/firewall/statistics", diagnosticsFwStatistics],
   ["/ui/diagnostics/interface/vip", diagnosticsVip],
   ["/ui/diagnostics/interface/arp", diagnosticsArp],
   ["/ui/diagnostics/interface/ndp", diagnosticsNdp],

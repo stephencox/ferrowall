@@ -77,6 +77,9 @@ pub struct AppState {
     pub config_default: PathBuf,
     /// `pluginctl`, which the legacy pages run for the hooks configd has no action for.
     pub pluginctl: PathBuf,
+    /// `getent`, which looks an address up as `gethostbyaddr()` does (the system's
+    /// resolver, by nsswitch.conf).
+    pub getent: PathBuf,
     /// `/boot/kernel`, where Miscellaneous settings looks for the modules it offers.
     pub kernel_dir: PathBuf,
     /// `/dev`, where the Point-to-Point page looks for serial ports (`/dev/cua*`).
@@ -132,6 +135,7 @@ impl AppState {
             config_path,
             config_default: PathBuf::from("/usr/local/etc/config.xml"),
             pluginctl: PathBuf::from("/usr/local/sbin/pluginctl"),
+            getent: PathBuf::from("/usr/bin/getent"),
             themes_dir: PathBuf::from("/usr/local/opnsense/www/themes"),
             kernel_dir: PathBuf::from("/boot/kernel"),
             dev_dir: PathBuf::from("/dev"),

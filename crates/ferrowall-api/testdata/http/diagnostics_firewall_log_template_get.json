@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"template\":{\"name\":\"lab blocks\",\"or\":\"0\",\"filters\":{\"action=block\":{\"value\":\"action=block\",\"selected\":1},\"dst~192.0.2.99\":{\"value\":\"dst~192.0.2.99\",\"selected\":1}}}}"
+}

@@ -5049,5 +5049,291 @@
   "method": "GET",
   "path": "/api/diagnostics/firewall/pf_states",
   "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_traffic",
+  "guest": "sh -c 'configctl filter reload >/dev/null; configctl unbound stop >/dev/null; sleep 3; for i in 1 2 3; do nc -z -w1 192.0.2.99 9; done; sleep 2; configctl syslog stop >/dev/null; sleep 1'"
+ },
+ {
+  "name": "diagnostics_firewall_log_read_answer",
+  "configd": "filter read log 1000 "
+ },
+ {
+  "name": "diagnostics_firewall_log_read",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/log",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_read_limited_answer",
+  "configd": "filter read log 2 "
+ },
+ {
+  "name": "diagnostics_firewall_log_read_limited",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/log?limit=2",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_read_digest_answer",
+  "configd": "filter read log 5 nope"
+ },
+ {
+  "name": "diagnostics_firewall_log_read_digest",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/log?limit=5&digest=nope",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_read_post",
+  "method": "POST",
+  "path": "/api/diagnostics/firewall/log",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_answer",
+  "configd": "filter read log 5000"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/stats",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_action",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/stats?group_by=action",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_dst",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/stats?group_by=dst",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_proto",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/stats?group_by=protoname",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_dstport",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/stats?group_by=dstport",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_nope",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/stats?group_by=nope",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_limited_answer",
+  "configd": "filter read log 3"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_limited",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/stats?limit=3&group_by=dst",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_stats_post",
+  "method": "POST",
+  "path": "/api/diagnostics/firewall/stats",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_firewall_log_filters",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/log_filters",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_scope_answer",
+  "configd": "system diag log 20 0  core firewall  0"
+ },
+ {
+  "name": "diagnostics_firewall_log_scope",
+  "method": "POST",
+  "path": "/api/diagnostics/log/core/firewall",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 20, \"sort\": {}, \"searchPhrase\": \"\", \"severity\": \"\"}"
+ },
+ {
+  "name": "diagnostics_firewall_log_scope_plain_answer",
+  "configd": "system diag log 20 0  core filter  0"
+ },
+ {
+  "name": "diagnostics_firewall_log_scope_plain",
+  "method": "POST",
+  "path": "/api/diagnostics/log/core/filter",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 20, \"sort\": {}, \"searchPhrase\": \"\", \"severity\": \"\"}"
+ },
+ {
+  "name": "diagnostics_firewall_log_scope_export_answer",
+  "configd": "system diag log_stream 0 0 192.0.2.99 core filter  0"
+ },
+ {
+  "name": "diagnostics_firewall_log_scope_export",
+  "method": "GET",
+  "path": "/api/diagnostics/log/core/filter/export?searchPhrase=192.0.2.99",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_template_search",
+  "method": "POST",
+  "path": "/api/diagnostics/lvtemplate/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "diagnostics_firewall_log_template_add",
+  "method": "POST",
+  "path": "/api/diagnostics/lvtemplate/add_item",
+  "client": "root",
+  "body": "{\"template\": {\"name\": \"lab blocks\", \"filters\": \"action=block,dst~192.0.2.99\", \"or\": 0}}"
+ },
+ {
+  "name": "diagnostics_firewall_log_template_add_empty",
+  "method": "POST",
+  "path": "/api/diagnostics/lvtemplate/add_item",
+  "client": "root",
+  "body": "{\"template\": {\"name\": \"\", \"filters\": \"\", \"or\": 0}}"
+ },
+ {
+  "name": "diagnostics_firewall_log_template_get",
+  "method": "GET",
+  "path": "/api/diagnostics/lvtemplate/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_template_set",
+  "method": "POST",
+  "path": "/api/diagnostics/lvtemplate/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"template\": {\"name\": \"lab blocks\", \"filters\": \"action=block\", \"or\": 1}}"
+ },
+ {
+  "name": "diagnostics_firewall_log_template_search_after",
+  "method": "POST",
+  "path": "/api/diagnostics/lvtemplate/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"lab\"}"
+ },
+ {
+  "name": "diagnostics_firewall_log_template_search_filters",
+  "method": "POST",
+  "path": "/api/diagnostics/lvtemplate/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"action\"}"
+ },
+ {
+  "name": "diagnostics_firewall_log_template_del",
+  "method": "POST",
+  "path": "/api/diagnostics/lvtemplate/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_firewall_log_reverse",
+  "method": "GET",
+  "path": "/api/diagnostics/dns/reverse_lookup?address=127.0.0.1",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_reverse_list",
+  "method": "GET",
+  "path": "/api/diagnostics/dns/reverse_lookup?address[]=127.0.0.1&address[]=nope&address[]=192.0.2.99",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_reverse_none",
+  "method": "GET",
+  "path": "/api/diagnostics/dns/reverse_lookup",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_log_reverse_post",
+  "method": "POST",
+  "path": "/api/diagnostics/dns/reverse_lookup",
+  "client": "root",
+  "body": "{\"address\": \"127.0.0.1\"}"
+ },
+ {
+  "name": "diagnostics_firewall_info_info_answer",
+  "configd": "filter diag info info"
+ },
+ {
+  "name": "diagnostics_firewall_info_info",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/pf_statistics/info",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_info_memory_answer",
+  "configd": "filter diag info memory"
+ },
+ {
+  "name": "diagnostics_firewall_info_memory",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/pf_statistics/memory",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_info_timeouts_answer",
+  "configd": "filter diag info timeouts"
+ },
+ {
+  "name": "diagnostics_firewall_info_timeouts",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/pf_statistics/timeouts",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_info_interfaces_answer",
+  "configd": "filter diag info interfaces"
+ },
+ {
+  "name": "diagnostics_firewall_info_interfaces",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/pf_statistics/interfaces",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_info_rules_answer",
+  "configd": "filter diag info rules"
+ },
+ {
+  "name": "diagnostics_firewall_info_rules",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/pf_statistics/rules",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_info_none_answer",
+  "configd": "filter diag info "
+ },
+ {
+  "name": "diagnostics_firewall_info_none",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/pf_statistics",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_info_nope_answer",
+  "configd": "filter diag info nope"
+ },
+ {
+  "name": "diagnostics_firewall_info_nope",
+  "method": "GET",
+  "path": "/api/diagnostics/firewall/pf_statistics/nope",
+  "client": "root"
  }
 ]

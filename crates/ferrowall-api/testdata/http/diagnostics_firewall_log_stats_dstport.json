@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "[{\"label\":53,\"value\":1524},{\"label\":22,\"value\":111},{\"label\":9,\"value\":6},{\"label\":443,\"value\":2}]"
+}

@@ -612,5 +612,134 @@
   [
     "GET",
     "/api/diagnostics/firewall/pf_states"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/log?limit=5"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/log?limit=5&digest=nope"
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/log",
+    {}
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/stats?group_by=action"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/stats?group_by=dstport"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/stats?group_by=nope"
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/stats",
+    {}
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/log_filters"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/pf_statistics/info"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/pf_statistics/memory"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/pf_statistics/timeouts"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/pf_statistics/interfaces"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/pf_statistics/rules"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/pf_statistics"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/pf_statistics/nope"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/query_pf_top"
+  ],
+  [
+    "POST",
+    "/api/diagnostics/lvtemplate/search_item",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "GET",
+    "/api/diagnostics/lvtemplate/search_item"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/lvtemplate/get_item"
+  ],
+  [
+    "POST",
+    "/api/diagnostics/lvtemplate/add_item",
+    {
+      "template": {
+        "name": "",
+        "filters": "",
+        "or": 0
+      }
+    }
+  ],
+  [
+    "GET",
+    "/api/diagnostics/dns/reverse_lookup?address=127.0.0.1"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/dns/reverse_lookup?address[]=127.0.0.1&address[]=nope"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/dns/reverse_lookup"
+  ],
+  [
+    "POST",
+    "/api/diagnostics/log/core/firewall",
+    {
+      "current": 1,
+      "rowCount": 20,
+      "sort": {},
+      "searchPhrase": "",
+      "severity": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/diagnostics/log/core/filter",
+    {
+      "current": 1,
+      "rowCount": 20,
+      "sort": {},
+      "searchPhrase": "",
+      "severity": ""
+    }
   ]
 ]

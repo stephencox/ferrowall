@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"rule.source_net\":\"IP protocol families should match.\",\"rule.destination_net\":\"IP protocol families should match.\",\"rule.external\":[\"IP protocol families should match.\",\"External subnet should match internal subnet.\"]}}"
+}

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "@uuid;enabled;log;sequence;interface;source_net;destination_net;trackif;categories;description\n<uuid>;1;0;150;lan;2001:db8:1::/48;2001:db8:2::/48;;;lab_npt\n<uuid>;1;0;50;lan;2001:db8:3::/48;2001:db8:4::/48;;lab_cat;\"rec_npt edited\"\n<uuid>;1;0;100;lan;2001:db8:7::/48;2001:db8:8::/48;;lab_cat;rec_third\n"
+}

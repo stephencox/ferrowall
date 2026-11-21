@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"log\":\"0\",\"sequence\":\"200\",\"sort_order\":\"400000.0000200\",\"prio_group\":\"400000\",\"interface\":\"lan\",\"%interface\":\"LAN\",\"source_net\":\"2001:db8:3::\\/48\",\"destination_net\":\"2001:db8:4::\\/48\",\"trackif\":\"\",\"categories\":\"<uuid>\",\"%categories\":\"lab_cat\",\"description\":\"rec_npt edited\",\"category_colors\":[{\"color\":\"#ff8800\",\"name\":\"lab_cat\",\"uuid\":\"<uuid>\"}]}],\"rowCount\":1,\"total\":1,\"current\":1}"
+}

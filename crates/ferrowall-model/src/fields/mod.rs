@@ -390,6 +390,11 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
     Some(kind)
 }
 
+/// `PortField::getWellKnown()`: each service PortField knows by name, with its port.
+pub fn well_known_services() -> &'static [(&'static str, u16)] {
+    &port_field::WELL_KNOWN
+}
+
 /// A setter's argument as the string PHP would pass for a text setter.
 pub(crate) fn setter_text(data: &OptionData) -> &str {
     match data {

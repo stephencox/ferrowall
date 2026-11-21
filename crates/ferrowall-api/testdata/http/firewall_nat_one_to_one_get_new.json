@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rule\":{\"enabled\":\"1\",\"log\":\"0\",\"sequence\":\"200\",\"sort_order\":\"\",\"prio_group\":\"\",\"interface\":{\"lab_group\":{\"value\":\"lab_group\",\"selected\":0},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"type\":{\"binat\":{\"value\":\"BINAT\",\"selected\":1},\"nat\":{\"value\":\"NAT\",\"selected\":0}},\"source_net\":\"\",\"source_not\":\"0\",\"destination_net\":\"any\",\"destination_not\":\"0\",\"external\":\"\",\"natreflection\":{\"\":{\"value\":\"Default\",\"selected\":1},\"enable\":{\"value\":\"Enable\",\"selected\":0},\"disable\":{\"value\":\"Disable\",\"selected\":0}},\"categories\":{\"<uuid>\":{\"value\":\"lab_cat\",\"selected\":0}},\"description\":\"\"}}"
+}

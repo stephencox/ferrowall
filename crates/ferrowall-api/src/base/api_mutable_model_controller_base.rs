@@ -370,11 +370,23 @@ impl Edit<'_> {
     /// failed, saved when it validates and imported anything. The first pass's answer, with
     /// the heading as `fieldnames`.
     pub fn import_csv(&mut self, path: &str, payload: &str, keyfields: &[&str]) -> Outcome {
+        self.import_csv_with(path, payload, keyfields, &|_| {})
+    }
+
+    /// `importCsv($path, $payload, $keyfields, $data_callback)`: as `import_csv()`, each
+    /// record first given to `data_callback`, which may change or drop its fields.
+    pub fn import_csv_with(
+        &mut self,
+        path: &str,
+        payload: &str,
+        keyfields: &[&str],
+        data_callback: &RecordCallback,
+    ) -> Outcome {
         let (heading, mut records) = super::csv::records(payload);
         let mut response: Option<Map<String, Value>> = None;
         for _ in 0..2 {
             self.reload()?;
-            let mut result = self.import_record_set(path, &records, keyfields)?;
+            let mut result = self.import_record_set(path, &records, keyfields, data_callback)?;
             let mut seen: Vec<String> = Vec::new();
             let prefix = format!("{path}.");
             for message in self.model.perform_validation(self.ctx, false) {
@@ -439,6 +451,7 @@ impl Edit<'_> {
         path: &str,
         records: &[Vec<(String, String)>],
         keyfields: &[&str],
+        data_callback: &RecordCallback,
     ) -> Result<Map<String, Value>, Failure> {
         let mut validations: Vec<Value> = Vec::new();
         let (mut inserted, mut updated) = (0, 0);
@@ -467,15 +480,12 @@ impl Edit<'_> {
                 }
             }
         }
-        for (index, record) in records.iter().enumerate() {
-            let field = |name: &str| {
-                record
-                    .iter()
-                    .find(|(field, _)| field == name)
-                    .map(|(_, value)| value.clone())
-                    .unwrap_or_default()
-            };
-            let offered = field("@uuid");
+        for (index, original) in records.iter().enumerate() {
+            let offered = original
+                .iter()
+                .find(|(field, _)| field == "@uuid")
+                .map(|(_, value)| value.clone())
+                .unwrap_or_default();
             if !offered.is_empty() && !is_v4_uuid(&offered) {
                 validations.push(json!({
                     "sequence": index,
@@ -484,6 +494,16 @@ impl Edit<'_> {
                 }));
                 continue;
             }
+            let mut record = original.clone();
+            data_callback(&mut record);
+            let record = &record;
+            let field = |name: &str| {
+                record
+                    .iter()
+                    .find(|(field, _)| field == name)
+                    .map(|(_, value)| value.clone())
+                    .unwrap_or_default()
+            };
             let key = key_of(keyfields.iter().map(|name| field(name)).collect());
             // A key two stored items share is held as none: PHP's `isset()` of its null is
             // false, so the record is added (its "Duplicate key entry found" never shows).
@@ -569,6 +589,12 @@ fn own_validation(
         _ => Vec::new(),
     }
 }
+
+/// A CSV record as `importRecordSet()` reads it: each heading with its field.
+pub type Record = Vec<(String, String)>;
+
+/// `importCsv()`'s `$data_callback`, given each record to change before it is imported.
+pub type RecordCallback = dyn Fn(&mut Record);
 
 pub fn failed() -> Value {
     json!({ "result": "failed" })

@@ -639,12 +639,24 @@ pub async fn replay_guided(
 /// `OPNsense/Firewall`), as `firewall_seed.sh lab` puts them on the VM before the firewall
 /// recordings.
 pub fn with_firewall_lab(lab: &Lab) {
+    with_sections(lab, "firewall_lab.xml");
+}
+
+/// The lab's config with `rules_lab.xml`'s sections in their places (those of
+/// `firewall_lab.xml`, and `<interfaces>`, `<schedules>` and the TrafficShaper), as
+/// `firewall_seed.sh rules-lab` puts them on the VM before part 2's recordings.
+pub fn with_rules_lab(lab: &Lab) {
+    with_sections(lab, "rules_lab.xml");
+}
+
+fn with_sections(lab: &Lab, file: &str) {
     let path = lab.dir.path().join("config.xml");
     let mut config = ferrowall_model::Config::open(&path).unwrap();
     let sections = ferrowall_model::Document::parse(
         &std::fs::read_to_string(
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../ferrowall-model/testdata/xml/firewall_lab.xml"),
+                .join("../ferrowall-model/testdata/xml")
+                .join(file),
         )
         .unwrap(),
     )
@@ -652,6 +664,7 @@ pub fn with_firewall_lab(lab: &Lab) {
     for section in sections.root.elements() {
         let parent = match section.name.as_str() {
             "Alias" | "Category" | "Filter" => config.document.find_or_create("OPNsense/Firewall"),
+            "TrafficShaper" => config.document.find_or_create("OPNsense"),
             _ => &mut config.document.root,
         };
         let slot = parent

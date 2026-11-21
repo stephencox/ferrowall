@@ -120,3 +120,51 @@ pub fn is_subnet(network: &str) -> bool {
 pub fn is_ip_address(address: &str) -> bool {
     php::is_ip_address(address)
 }
+
+/// `Util::aliasSummary()` for every alias of the Alias model's content (`aliasIterator()`,
+/// its dynamic aliases included), by name: the description in bold, then the first ten
+/// content items sorted naturally, case-insensitively, with `[...]` when there are more.
+/// A later alias of the same name wins only over an empty summary.
+pub fn alias_summaries(alias_content: &serde_json::Value) -> Vec<(String, String)> {
+    let mut summaries: Vec<(String, String)> = Vec::new();
+    let aliases = alias_content
+        .pointer("/aliases/alias")
+        .and_then(serde_json::Value::as_object);
+    for alias in aliases.into_iter().flat_map(|aliases| aliases.values()) {
+        let text = |key: &str| {
+            alias
+                .get(key)
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or_default()
+                .to_string()
+        };
+        let name = text("name");
+        if summaries
+            .iter()
+            .any(|(found, summary)| *found == name && !php::empty(summary))
+        {
+            continue;
+        }
+        let description = text("description");
+        let mut summary = if php::empty(&description) {
+            String::new()
+        } else {
+            format!("<strong>{description}</strong><br/>")
+        };
+        let content = text("content");
+        if !content.is_empty() {
+            let items: Vec<&str> = content.split('\n').collect();
+            let mut shown: Vec<&str> = items.iter().take(10).copied().collect();
+            shown.sort_by(|a, b| php::strnatcasecmp(a, b));
+            if items.len() > 10 {
+                shown.push("[...]");
+            }
+            summary.push_str(&shown.join("<br/>"));
+        }
+        match summaries.iter_mut().find(|(found, _)| *found == name) {
+            Some(entry) => entry.1 = summary,
+            None => summaries.push((name, summary)),
+        }
+    }
+    summaries
+}

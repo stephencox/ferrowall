@@ -9,60 +9,60 @@ use crate::php;
 use crate::validation::Validator;
 use crate::{Element, Error, OptionData};
 
-/// `PortField::$wellknownservices`, in its order.
-const WELL_KNOWN: [&str; 46] = [
-    "afs3-fileserver",
-    "aol",
-    "auth",
-    "avt-profile-1",
-    "cvsup",
-    "domain",
-    "ftp",
-    "hbci",
-    "http",
-    "https",
-    "igmpv3lite",
-    "imap",
-    "imaps",
-    "ipsec-msft",
-    "ipsec-nat-t",
-    "isakmp",
-    "l2f",
-    "ldap",
-    "microsoft-ds",
-    "ms-streaming",
-    "ms-wbt-server",
-    "msnp",
-    "nat-stun-port",
-    "netbios-dgm",
-    "netbios-ns",
-    "netbios-ssn",
-    "nntp",
-    "ntp",
-    "openvpn",
-    "pop3",
-    "pop3s",
-    "pptp",
-    "radius",
-    "radius-acct",
-    "rfb",
-    "sip",
-    "smtp",
-    "snmp",
-    "snmptrap",
-    "ssh",
-    "submission",
-    "telnet",
-    "teredo",
-    "tftp",
-    "urd",
-    "wins",
+/// `PortField::$wellknownservices`, in its order, each with its port.
+pub(crate) const WELL_KNOWN: [(&str, u16); 46] = [
+    ("afs3-fileserver", 7000),
+    ("aol", 5190),
+    ("auth", 113),
+    ("avt-profile-1", 5004),
+    ("cvsup", 5999),
+    ("domain", 53),
+    ("ftp", 21),
+    ("hbci", 3000),
+    ("http", 80),
+    ("https", 443),
+    ("igmpv3lite", 465),
+    ("imap", 143),
+    ("imaps", 993),
+    ("ipsec-msft", 10000),
+    ("ipsec-nat-t", 4500),
+    ("isakmp", 500),
+    ("l2f", 1701),
+    ("ldap", 389),
+    ("microsoft-ds", 445),
+    ("ms-streaming", 1755),
+    ("ms-wbt-server", 3389),
+    ("msnp", 1863),
+    ("nat-stun-port", 3478),
+    ("netbios-dgm", 138),
+    ("netbios-ns", 137),
+    ("netbios-ssn", 139),
+    ("nntp", 119),
+    ("ntp", 123),
+    ("openvpn", 1194),
+    ("pop3", 110),
+    ("pop3s", 995),
+    ("pptp", 1723),
+    ("radius", 1812),
+    ("radius-acct", 1813),
+    ("rfb", 5900),
+    ("sip", 5060),
+    ("smtp", 25),
+    ("snmp", 161),
+    ("snmptrap", 162),
+    ("ssh", 22),
+    ("submission", 587),
+    ("telnet", 23),
+    ("teredo", 3544),
+    ("tftp", 69),
+    ("urd", 465),
+    ("wins", 1512),
 ];
 
 /// `['any'] + array_keys(self::$wellknownservices)`: the union keeps `any` at key 0 and so
 /// drops the first service name.
 fn selectable_services() -> impl Iterator<Item = &'static str> {
-    std::iter::once("any").chain(WELL_KNOWN.iter().skip(1).copied())
+    std::iter::once("any").chain(WELL_KNOWN.iter().skip(1).map(|(name, _)| *name))
 }
 
 #[derive(Debug, Clone, Default)]
@@ -179,11 +179,17 @@ impl FieldType for PortField {
         let mut message = gettext(self.default_message()).to_string();
         if self.well_known {
             message.push(' ');
-            message.push_str(&gettext("A service name is also possible (%s).").replacen(
-                "%s",
-                &WELL_KNOWN.join(", "),
-                1,
-            ));
+            message.push_str(
+                &gettext("A service name is also possible (%s).").replacen(
+                    "%s",
+                    &WELL_KNOWN
+                        .iter()
+                        .map(|(name, _)| *name)
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    1,
+                ),
+            );
         }
         let aliases = if self.aliases {
             PortField::port_aliases(ctx)

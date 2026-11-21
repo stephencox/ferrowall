@@ -6857,5 +6857,116 @@
   "path": "/api/firewall/filter/apply",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "firewall_migration_configd_rules",
+  "configd": "filter list legacy_rules"
+ },
+ {
+  "name": "firewall_migration_configd_outbound",
+  "configd": "filter list legacy_outbound_nat"
+ },
+ {
+  "name": "firewall_migration_count_rules",
+  "method": "POST",
+  "path": "/api/firewall/migration/count_rules",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_migration_count_rules_get",
+  "method": "GET",
+  "path": "/api/firewall/migration/count_rules",
+  "client": "root"
+ },
+ {
+  "name": "firewall_migration_count_outbound",
+  "method": "POST",
+  "path": "/api/firewall/migration/count_outbound",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_migration_download_rules",
+  "method": "GET",
+  "path": "/api/firewall/migration/download_rules",
+  "client": "root"
+ },
+ {
+  "name": "firewall_migration_download_rules_post",
+  "method": "POST",
+  "path": "/api/firewall/migration/download_rules",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_migration_download_outbound",
+  "method": "GET",
+  "path": "/api/firewall/migration/download_outbound",
+  "client": "root"
+ },
+ {
+  "name": "firewall_migration_flush_get",
+  "method": "GET",
+  "path": "/api/firewall/migration/flush",
+  "client": "root"
+ },
+ {
+  "name": "firewall_migration_flush",
+  "method": "POST",
+  "path": "/api/firewall/migration/flush",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_migration_after_flush",
+  "guest": "php -r 'require_once \"config.inc\"; require_once \"/usr/local/opnsense/mvc/script/load_phalcon.php\"; $c = OPNsense\\Core\\Config::getInstance()->toArray(listtags()); echo json_encode([\"filter\" => $c[\"filter\"] ?? null, \"nat\" => $c[\"nat\"] ?? null], JSON_UNESCAPED_SLASHES);'",
+  "record": true
+ },
+ {
+  "name": "firewall_migration_configd_rules_after",
+  "configd": "filter list legacy_rules"
+ },
+ {
+  "name": "firewall_migration_count_rules_after",
+  "method": "POST",
+  "path": "/api/firewall/migration/count_rules",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_migration_flush_outbound_get",
+  "method": "GET",
+  "path": "/api/firewall/migration/flush_outbound",
+  "client": "root"
+ },
+ {
+  "name": "firewall_migration_flush_outbound",
+  "method": "POST",
+  "path": "/api/firewall/migration/flush_outbound",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_migration_after_flush_outbound",
+  "guest": "php -r 'require_once \"config.inc\"; require_once \"/usr/local/opnsense/mvc/script/load_phalcon.php\"; $c = OPNsense\\Core\\Config::getInstance()->toArray(listtags()); echo json_encode([\"filter\" => $c[\"filter\"] ?? null, \"nat\" => $c[\"nat\"] ?? null], JSON_UNESCAPED_SLASHES);'",
+  "record": true
+ },
+ {
+  "name": "firewall_migration_configd_outbound_after",
+  "configd": "filter list legacy_outbound_nat"
+ },
+ {
+  "name": "firewall_migration_count_outbound_after",
+  "method": "POST",
+  "path": "/api/firewall/migration/count_outbound",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_migration_download_outbound_after",
+  "method": "GET",
+  "path": "/api/firewall/migration/download_outbound",
+  "client": "root"
  }
 ]

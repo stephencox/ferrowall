@@ -176,6 +176,7 @@
   "/ui/firewall/filter#interface=lo0",
   "/ui/firewall/filter#interface=__floating",
   "/ui/firewall/filter#interface=lab_group",
+  "/ui/firewall/migration",
   "/firewall_rule_lookup.php?rid=60533d555322b9f6a009f71c1c471480",
   "/firewall_rule_lookup.php?rid=3151ef82-349c-4581-b1fb-793e7e660ee2",
   "/ui/cron/item/open/",

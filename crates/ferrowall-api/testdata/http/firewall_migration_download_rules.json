@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "@uuid;enabled;statetype;state-policy;sequence;action;quick;interfacenot;interface;direction;ipprotocol;protocol;icmptype;icmp6type;gateway;replyto;disablereplyto;log;allowopts;nosync;nopfsync;statetimeout;max-src-nodes;max-src-states;max-src-conn;max;max-src-conn-rate;max-src-conn-rates;overload;adaptivestart;adaptiveend;prio;set-prio;set-prio-low;tag;tagged;tcpflags1;tcpflags2;categories;sched;tos;shaper1;shaper2;description;source_not;source_net;source_port;destination_not;destination_net;destination_port\n;1;keep;;1;pass;1;0;lab_group;in;inet;any;;;;;0;0;0;0;0;;;;;;;;;;;;;;;;;;lab_cat_other,lab_cat;;;;;\"Lab legacy rule\";0;lab_hosts;;0;any;lab_ports\n"
+}

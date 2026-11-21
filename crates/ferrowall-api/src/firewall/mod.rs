@@ -10,6 +10,7 @@ mod filter;
 mod filter_base;
 mod filter_util;
 mod group;
+mod migration;
 mod npt;
 mod one_to_one;
 mod source_nat;
@@ -24,6 +25,7 @@ pub fn routes(api: &mut Endpoints) {
     filter::routes(api);
     filter_util::routes(api);
     group::routes(api);
+    migration::routes(api);
     npt::routes(api);
     one_to_one::routes(api);
     source_nat::routes(api);

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "@uuid;enabled;nonat;nosync;sequence;interface;ipprotocol;protocol;source_net;source_not;source_port;destination_net;destination_not;destination_port;target;target_port;staticnatport;log;categories;tag;tagged;description\n;1;0;0;1;lan;inet;any;lab_group;0;;any;0;;;;0;0;;;;\"Lab outbound from the group\"\n;1;0;0;11;lan;inet;any;lab_nets;0;;any;0;lab_ports;lab_group;;0;0;;;;\"Lab outbound to the group\"\n"
+}

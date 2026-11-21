@@ -1657,5 +1657,40 @@
   [
     "GET",
     "/api/firewall/filter_util/rule_stats"
+  ],
+  [
+    "POST",
+    "/api/firewall/migration/count_rules",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/migration/count_rules"
+  ],
+  [
+    "POST",
+    "/api/firewall/migration/count_outbound",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/migration/download_rules"
+  ],
+  [
+    "POST",
+    "/api/firewall/migration/download_rules",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/migration/download_outbound"
+  ],
+  [
+    "GET",
+    "/api/firewall/migration/flush"
+  ],
+  [
+    "GET",
+    "/api/firewall/migration/flush_outbound"
   ]
 ]

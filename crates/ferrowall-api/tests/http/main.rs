@@ -22,6 +22,7 @@ mod firewall_alias_util;
 mod firewall_category;
 mod firewall_configd_down;
 mod firewall_filter;
+mod firewall_migration;
 mod firewall_nat;
 mod firmware;
 mod gateways;

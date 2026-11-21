@@ -345,3 +345,19 @@ test("the wireless section offers the radio's modes and channels", async () => {
     protmode: "off",
   });
 });
+
+test("a select with nothing to offer shows the stock picker's placeholder", async () => {
+  serveWith(
+    { enable: true, type6: "idassoc6" },
+    {
+      track6: [],
+      types6: [
+        ["none", "None"],
+        ["idassoc6", "Identity association"],
+      ],
+    },
+  );
+  render(<Interfaces />);
+  expect(await screen.findByText("IPv6 Identity Association")).toBeVisible();
+  expect(screen.getByText("Nothing selected")).toBeVisible();
+});

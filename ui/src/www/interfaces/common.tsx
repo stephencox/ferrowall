@@ -4,6 +4,7 @@
 import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import FormHelperText from "@mui/material/FormHelperText";
 import InputLabel from "@mui/material/InputLabel";
 import NativeSelect from "@mui/material/NativeSelect";
 import OutlinedInput from "@mui/material/OutlinedInput";
@@ -15,6 +16,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import { useId, type ChangeEvent, type ReactNode } from "react";
+import { useTranslations } from "../../i18n";
 
 export type Form = Record<string, unknown>;
 
@@ -137,6 +139,7 @@ export function Select({
   options: [string, string][];
   onChange: (value: string) => void;
 }) {
+  const t = useTranslations();
   const id = useId();
   return (
     <FormControl size="small" sx={{ minWidth: 160 }}>
@@ -157,6 +160,10 @@ export function Select({
           </option>
         ))}
       </NativeSelect>
+      {options.length === 0 && (
+        // The stock selectpicker's noneSelectedText, for a select with nothing to offer.
+        <FormHelperText>{t("Nothing selected")}</FormHelperText>
+      )}
     </FormControl>
   );
 }

@@ -41,12 +41,14 @@ Availability (Settings, Status), Routes (Configuration, Status, its log), Settin
 General, Web GUI), and Diagnostics (Activity, Services, Statistics). Sign-in takes every 26.7 server type (local, LDAP, RADIUS with PAP or
 MS-CHAPv2, TOTP and their combinations) but Voucher, which comes with the Captive Portal.
 
-Interfaces: the 23 MVC pages of the Interfaces menu match the stock GUI on 26.7, with the same
-API answers and the same writes to `config.xml`: Assignments, Overview, Settings, the Devices
+Interfaces: every page of the Interfaces menu matches the stock GUI on 26.7, with the same API
+answers and the same writes to `config.xml`: Assignments, Overview, Settings, the Devices
 (Bridge, GIF, GRE, LAGG, Loopback, VLAN, VXLAN), Neighbors (Automatic Discovery, Static
-Assignments, the Discovery log), Virtual IPs (Settings, Status) and Diagnostics (ARP Table, DNS
-Lookup, NDP Table, Netstat, Packet Capture, Ping, Port Probe, Trace Route). The legacy pages,
-an interface's own settings (`interfaces.php`), Point-to-Point and Wireless, come next.
+Assignments, the Discovery log), Virtual IPs (Settings, Status), Diagnostics (ARP Table, DNS
+Lookup, NDP Table, Netstat, Packet Capture, Ping, Port Probe, Trace Route), each interface's
+own settings (`interfaces.php`: every IPv4 and IPv6 type, the wireless settings, Apply),
+Point-to-Point (with its service provider lists) and Wireless (the clones and their status).
+A save in either GUI can be applied in the other. Firewall comes next.
 
 ## Building
 

@@ -16,14 +16,11 @@ same. The differences are bugs in the reference: the firmware Updates tab starts
 its own check, and three API answers differ in type. This branch fixes them, and matches every
 page and call, before it replaces `main`.
 
-So far the model layer (`crates/ferrowall-model`) loads, validates and saves 27 of the 59 core
-models, each matching what its own PHP class does. The other 32 wait on their area's field
-types: Auth (Group, Priv, User), Diagnostics (PacketCapture), Dnsmasq, Firewall (Alias, DNat,
-Filter, Group), IDS, Interfaces (Bridge, Gif, Gre, Lagg, Neighbor, NetworkInterface, Settings,
-Vip, Vlan), IPsec (IPsec, Swanctl), Kea
-(KeaDhcpv4, KeaDhcpv6), OpenVPN, Radvd, Routing (GatewayGroups, Gateways), Trust (Ca, Cert),
-Unbound and Wireguard (Client, Server). `Auth\Priv` uses base types only, but lists the users of
-`Auth\User`.
+So far the model layer (`crates/ferrowall-model`) loads, validates and saves 44 of the 59 core
+models, each matching what its own PHP class does. The other 15 wait on their area's field
+types: Dnsmasq, Firewall (Alias, DNat, Filter, Group), IDS, IPsec (Swanctl, and IPsec's key
+pairs, whose size and fingerprint aren't set yet), Kea (KeaDhcpv4, KeaDhcpv6), OpenVPN, Radvd,
+Unbound and Wireguard (Client, Server).
 
 The server (`crates/ferrowall-api`) answers routing, signing in (sessions, CSRF, API keys), the
 ACL and the menu as the stock GUI does, with the model controller and save path the areas build
@@ -43,7 +40,13 @@ Availability (Settings, Status), Routes (Configuration, Status, its log), Settin
 (Authorities, Certificates, Revocation, Settings), the Log Files (Audit, Backend, Boot,
 General, Web GUI), and Diagnostics (Activity, Services, Statistics). Sign-in takes every 26.7 server type (local, LDAP, RADIUS with PAP or
 MS-CHAPv2, TOTP and their combinations) but Voucher, which comes with the Captive Portal.
-Interfaces comes next.
+
+Interfaces: the 23 MVC pages of the Interfaces menu match the stock GUI on 26.7, with the same
+API answers and the same writes to `config.xml`: Assignments, Overview, Settings, the Devices
+(Bridge, GIF, GRE, LAGG, Loopback, VLAN, VXLAN), Neighbors (Automatic Discovery, Static
+Assignments, the Discovery log), Virtual IPs (Settings, Status) and Diagnostics (ARP Table, DNS
+Lookup, NDP Table, Netstat, Packet Capture, Ping, Port Probe, Trace Route). The legacy pages,
+an interface's own settings (`interfaces.php`), Point-to-Point and Wireless, come next.
 
 ## Building
 

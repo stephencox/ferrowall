@@ -52,6 +52,10 @@ post() {
 }
 post interfaces/vlan_settings/add_item '{"vlan":{"if":"vtnet1","tag":"10","pcp":"0","proto":"","descr":"Lab VLAN","vlanif":""}}'
 post interfaces/vlan_settings/add_item '{"vlan":{"if":"vlan01","tag":"20","pcp":"0","proto":"","descr":"Lab QinQ","vlanif":""}}'
+# The VLANs made before one is assigned: assign-opts offers only devices that exist, and
+# configd keeps its answer for 30 seconds (cache_ttl).
+post interfaces/vlan_settings/reconfigure '{}'
+sleep 31
 post interfaces/assignment/add_item '{"interface":{"if":"vlan01","descr":"LABVLAN","lock":"0"}}'
 post interfaces/lagg_settings/add_item '{"lagg":{"members":"vtnet2","proto":"failover","descr":"Lab LAGG"}}'
 post interfaces/bridge_settings/add_item '{"bridge":{"members":"opt1","descr":"Lab bridge"}}'

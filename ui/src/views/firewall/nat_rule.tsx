@@ -54,6 +54,7 @@ import { useTranslations } from "../../i18n";
 import {
   aliasCell,
   CategoryTags,
+  hashParam,
   isRule,
   selectorRenderers,
   text,
@@ -123,6 +124,8 @@ export function NatRules({ entrypoint }: { entrypoint: Entry }) {
   const [importing, setImporting] = useState(false);
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
+  // `initialSearchPhrase: getUrlHash('search')`
+  const [initialPhrase] = useState(() => hashParam("search"));
   const [warning, setWarning] = useState<{ title: string; message: string }>();
 
   const loadCategories = useCallback(
@@ -411,6 +414,7 @@ export function NatRules({ entrypoint }: { entrypoint: Entry }) {
           endpoints={endpoints}
           reload={reload}
           requestHandler={requestHandler}
+          initialPhrase={initialPhrase}
           rowCounts={[500, 20, 50, 100, 200, 1000, 2000]}
           actions={actions}
           renderers={selectorRenderers(dialog, networks, ports, entrypoint, t)}

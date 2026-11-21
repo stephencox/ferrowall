@@ -90,6 +90,9 @@ export function NetworkSelect({
     listed.find((choice) => choice.value === item)?.label ?? item;
   const selected = value === "" ? [] : value.split(",");
   const typedLabel = options?.single?.label ?? "";
+  // What is typed and not yet picked: kept when the field is left, as the stock picker's
+  // "Single host or Network" input keeps what was typed in it.
+  const [typed, setTyped] = useState("");
   if (multiple)
     return (
       <Autocomplete
@@ -102,9 +105,17 @@ export function NetworkSelect({
         }
         getOptionLabel={labelOf}
         value={selected}
+        inputValue={typed}
+        onInputChange={(_, text) => setTyped(text)}
         onChange={(_, next) =>
           onChange(single(selected, next, known).join(","))
         }
+        onBlur={() => {
+          const pending = typed.trim();
+          if (pending === "") return;
+          setTyped("");
+          onChange(single(selected, [...selected, pending], known).join(","));
+        }}
         renderInput={(params) => (
           <TextField
             {...params}
@@ -125,8 +136,9 @@ export function NetworkSelect({
       getOptionLabel={labelOf}
       value={value}
       onChange={(_, next) => onChange(next ?? "")}
-      onInputChange={(_, typed, reason) => {
-        if (reason === "input" && !known(typed)) onChange(typed);
+      onInputChange={(_, text, reason) => {
+        // what is typed is the value, a listed one included; a pick arrives as onChange
+        if (reason === "input") onChange(text);
       }}
       renderInput={(params) => (
         <TextField

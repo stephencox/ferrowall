@@ -298,3 +298,20 @@ fn the_anti_lockout_rows_follow_the_web_gui_and_ssh() {
     }
     assert_eq!(Value::Array(found), recorded["anti_lockout"]);
 }
+
+#[test]
+fn a_model_load_reads_each_related_model_once() {
+    // Every filter rule relates to the aliases (overload), the categories and the shaper
+    // (twice): loaded once per rule, a few hundred rules took seconds to load.
+    let lab = rules_lab();
+    let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
+    let ctx = context(&lab, &system, &models);
+    let definition =
+        ModelDefinition::load(&testdata("models"), r"OPNsense\Firewall\Filter").unwrap();
+    Model::load(&definition, &ctx).unwrap();
+    let rules = lab.find("//OPNsense/Firewall/Filter/rules/rule").len();
+    assert!(rules >= 10, "{rules}");
+    // Alias, Category and TrafficShaper, each with what they relate to in turn.
+    assert!(models.load_count() <= 6, "{} loads", models.load_count());
+}

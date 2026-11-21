@@ -183,3 +183,34 @@ test("the automatic rules stay folded until opened", async () => {
     await screen.findByText("Default deny / state violation rule"),
   ).toBeInTheDocument();
 });
+
+test("the page's #search= is searched for from the first search", async () => {
+  window.history.replaceState({}, "", "/ui/firewall/filter#search=lab_pass");
+  const sent = serve();
+  render(<FirewallFilter />);
+  await row("lab_pass");
+  const first = sent.find((request) =>
+    request.url.startsWith(`${API}search_rule`),
+  );
+  expect(JSON.parse(first?.body ?? "{}")).toHaveProperty(
+    "searchPhrase",
+    "lab_pass",
+  );
+});
+
+test("a rule's match mode and advanced options show without hovering", async () => {
+  serve();
+  render(<FirewallFilter />);
+  const plain = await row("lab_pass");
+  const shaped = await row("lab_shaped");
+  // Stock colours them: warning when on, muted when off.
+  const advanced = (rule: HTMLElement) =>
+    within(rule).getByLabelText(/^Advanced mode/);
+  expect(advanced(plain)).toHaveAccessibleName("Advanced mode disabled");
+  expect(advanced(plain)).toHaveStyle({ color: "#999" });
+  expect(advanced(shaped)).toHaveAccessibleName(/^Advanced mode enabled/);
+  expect(advanced(shaped)).toHaveStyle({ color: "#f0ad4e" });
+  expect(within(plain).getByLabelText("First match")).toHaveStyle({
+    color: "#f0ad4e",
+  });
+});

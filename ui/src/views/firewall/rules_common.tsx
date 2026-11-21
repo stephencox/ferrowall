@@ -10,6 +10,11 @@ import { NetworkSelect, type SelectOptions } from "../../forms/NetworkSelect";
 import type { FormDefinition, GridColumn } from "../../forms/types";
 import type { Row } from "../../grid/search";
 
+/** `getUrlHash(name)`: a value of the page's `#name=value&...`, empty without one. */
+export function hashParam(name: string): string {
+  return new URLSearchParams(window.location.hash.slice(1)).get(name) ?? "";
+}
+
 /** The rule pages: the filter rules, or a NAT entry point. */
 export type Page = "filter" | "source_nat" | "d_nat" | "one_to_one" | "npt";
 

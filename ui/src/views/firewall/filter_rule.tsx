@@ -63,6 +63,7 @@ import { useTranslations } from "../../i18n";
 import {
   aliasCell,
   CategoryTags,
+  hashParam,
   isRule,
   selectorRenderers,
   text,
@@ -79,6 +80,14 @@ interface PickerItem {
 }
 
 type Picker = Record<string, { label: string; items: PickerItem[] }>;
+
+/** Bootstrap's text colours, as the stock icons use them: text-warning, text-muted,
+ * text-success, text-danger and text-info. */
+const WARNING = "#f0ad4e";
+const MUTED = "#999";
+const SUCCESS = "#5cb85c";
+const DANGER = "#d9534f";
+const INFO = "#5bc0de";
 
 /** A rule's type: the first digit of its `sort_order` (as the stock page reads it). */
 const typeOf = (row: Row) => Number(text(row.sort_order).charAt(0));
@@ -160,6 +169,8 @@ export function FirewallFilter() {
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
   const [warning, setWarning] = useState<{ title: string; message: string }>();
+  // `initialSearchPhrase: getUrlHash('search')`
+  const [initialPhrase] = useState(() => hashParam("search"));
   const [answered, setAnswered] = useState<Row[]>();
   const selectedRef = useRef(selectedInterface);
   useEffect(() => {
@@ -452,6 +463,7 @@ export function FirewallFilter() {
       const type = types.find((found) => found.idx === typeOf(row));
       const action = text(row.action);
       const direction = text(row.direction);
+      const quick = !(text(row.quick) === "0" || row.quick === false);
       const used = advanced.flatMap((id) => {
         const value = row[`%${id}`] ?? row[id];
         if (value === undefined) return [];
@@ -471,23 +483,21 @@ export function FirewallFilter() {
             </Tooltip>
           )}{" "}
           <Tooltip title={text(row["%action"])}>
-            <span>
+            <span
+              style={{
+                color: action === "pass" || action === "" ? SUCCESS : DANGER,
+              }}
+            >
               {action === "block" ? "✕" : action === "reject" ? "⊗" : "▶"}
             </span>
           </Tooltip>{" "}
           <Tooltip title={text(row["%direction"])}>
-            <span>
+            <span style={direction === "in" ? { color: INFO } : undefined}>
               {direction === "in" ? "→" : direction === "out" ? "←" : "⇄"}
             </span>
           </Tooltip>{" "}
-          <Tooltip
-            title={
-              text(row.quick) === "0" || row.quick === false
-                ? t("Last match")
-                : t("First match")
-            }
-          >
-            <span>⚡</span>
+          <Tooltip title={quick ? t("First match") : t("Last match")}>
+            <span style={{ color: quick ? WARNING : MUTED }}>⚡</span>
           </Tooltip>{" "}
           <Tooltip
             title={
@@ -506,7 +516,16 @@ export function FirewallFilter() {
               )
             }
           >
-            <span>⚙</span>
+            <span
+              aria-label={
+                used.length > 0
+                  ? [t("Advanced mode enabled"), ...used].join(", ")
+                  : t("Advanced mode disabled")
+              }
+              style={{ color: used.length > 0 ? WARNING : MUTED }}
+            >
+              ⚙
+            </span>
           </Tooltip>
         </span>
       );
@@ -717,6 +736,7 @@ export function FirewallFilter() {
         }}
         reload={reload}
         requestHandler={requestHandler}
+        initialPhrase={initialPhrase}
         rowCounts={[500, 20, 50, 100, 200, 1000, 2000]}
         actions={actions}
         shown={shown}

@@ -54,6 +54,22 @@ pub struct InstalledModels {
     /// Field classes not ported get stand-ins (`ModelDefinition::with_stand_ins()`), for
     /// writing defaults.
     stand_ins: bool,
+    /// Each model's content once loaded, by what it was loaded over: PHP works a relation's
+    /// options out once per request, so a model holding many relation fields (a rule each)
+    /// loads each related model once. A source lives for one request.
+    loaded: std::sync::Mutex<Vec<(LoadKey, Option<Value>)>>,
+    loads: std::sync::atomic::AtomicUsize,
+}
+
+/// What a model's content depends on besides itself: the chain of models loading it, and
+/// the document, language and configd it was loaded over.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct LoadKey {
+    class: String,
+    chain: Vec<String>,
+    document: usize,
+    catalog: usize,
+    backend: usize,
 }
 
 impl InstalledModels {
@@ -61,6 +77,8 @@ impl InstalledModels {
         InstalledModels {
             dir: dir.into(),
             stand_ins: false,
+            loaded: std::sync::Mutex::default(),
+            loads: std::sync::atomic::AtomicUsize::new(0),
         }
     }
 
@@ -70,6 +88,8 @@ impl InstalledModels {
         InstalledModels {
             dir: dir.into(),
             stand_ins: true,
+            loaded: std::sync::Mutex::default(),
+            loads: std::sync::atomic::AtomicUsize::new(0),
         }
     }
 
@@ -82,9 +102,51 @@ impl InstalledModels {
         })
     }
 
+    /// How many models this source has loaded (a model asked for again comes from what it
+    /// loaded then).
+    pub fn load_count(&self) -> usize {
+        self.loads.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// `class`'s content, loaded once for each chain, document, language and configd.
+    fn load_content(
+        &self,
+        class: &str,
+        chain: &[String],
+        ctx: &Context,
+    ) -> Result<Option<Value>, Error> {
+        let key = LoadKey {
+            class: class.to_ascii_lowercase(),
+            chain: chain.iter().map(|name| name.to_ascii_lowercase()).collect(),
+            document: std::ptr::from_ref(ctx.document) as usize,
+            catalog: std::ptr::from_ref(ctx.catalog) as usize,
+            backend: std::ptr::from_ref(ctx.backend).cast::<()>() as usize,
+        };
+        let cached = |loaded: &[(LoadKey, Option<Value>)]| {
+            loaded
+                .iter()
+                .find(|(found, _)| *found == key)
+                .map(|(_, content)| content.clone())
+        };
+        if let Some(content) = cached(
+            &self
+                .loaded
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        ) {
+            return Ok(content);
+        }
+        let content = self.load_uncached(class, chain, ctx)?;
+        self.loaded
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push((key, content.clone()));
+        Ok(content)
+    }
+
     /// Loads `class` for its content, its own relations resolved through a source that
     /// knows `chain`, the models already being loaded above it.
-    fn load_content(
+    fn load_uncached(
         &self,
         class: &str,
         chain: &[String],
@@ -112,6 +174,8 @@ impl InstalledModels {
             ..*ctx
         };
         let definition = self.definition(class)?;
+        self.loads
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let model = Model::load(&definition, &ctx)?;
         Ok(Some(model.get_node_content(&ctx)))
     }

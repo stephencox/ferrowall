@@ -44,3 +44,42 @@ test("a multiple pick keeps any and a typed value alone", () => {
   expect(single(["any"], ["any", "lan"], listed)).toEqual(["lan"]);
   expect(single(["lan"], ["lan", "192.0.2.7"], listed)).toEqual(["192.0.2.7"]);
 });
+
+test("a typed address in a multiple pick is kept when the field is left", async () => {
+  const changed = vi.fn();
+  render(
+    <>
+      <NetworkSelect
+        options={options}
+        value="any"
+        multiple
+        label="Source"
+        onChange={changed}
+      />
+      <button type="button">Save</button>
+    </>,
+  );
+  const input = screen.getByRole("combobox", { name: "Source" });
+  await userEvent.type(input, "192.0.2.5");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  // A typed value stands alone, as "Single host or Network" does.
+  expect(changed).toHaveBeenLastCalledWith("192.0.2.5");
+});
+
+test("a known value typed in full is the value", async () => {
+  const changed = vi.fn();
+  render(
+    <NetworkSelect
+      options={options}
+      value=""
+      multiple={false}
+      label="Source"
+      onChange={changed}
+    />,
+  );
+  await userEvent.type(
+    screen.getByRole("combobox", { name: "Source" }),
+    "lab_hosts",
+  );
+  expect(changed).toHaveBeenLastCalledWith("lab_hosts");
+});

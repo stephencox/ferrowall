@@ -208,3 +208,21 @@ test("the Source NAT mode changes what is listed", async () => {
   await waitFor(() => expect(searches()).toBeGreaterThan(before));
   expect(await screen.findByText("lab_snat")).toBeInTheDocument();
 });
+
+test("a NAT page's #search= is searched for from the first search", async () => {
+  window.history.replaceState(
+    {},
+    "",
+    "/ui/firewall/one_to_one#search=rec_third",
+  );
+  const sent = serve("one_to_one");
+  render(<NatRules entrypoint="one_to_one" />);
+  await row("rec_third");
+  const first = sent.find((request) =>
+    request.url.startsWith("/api/firewall/one_to_one/search_rule"),
+  );
+  expect(JSON.parse(first?.body ?? "{}")).toHaveProperty(
+    "searchPhrase",
+    "rec_third",
+  );
+});

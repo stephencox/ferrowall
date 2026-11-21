@@ -3749,5 +3749,125 @@
   "path": "/api/diagnostics/interface/flush_arp",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "diagnostics_tools_dns_get",
+  "method": "GET",
+  "path": "/api/diagnostics/dns_diagnostics/get",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_tools_dns_set",
+  "method": "POST",
+  "path": "/api/diagnostics/dns_diagnostics/set",
+  "client": "root",
+  "body": "{\"dns\": {\"settings\": {\"hostname\": \"localhost\", \"server\": \"\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_dns_set_shell",
+  "method": "POST",
+  "path": "/api/diagnostics/dns_diagnostics/set",
+  "client": "root",
+  "body": "{\"dns\": {\"settings\": {\"hostname\": \"example.org; reboot\", \"server\": \"\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_dns_set_subshell",
+  "method": "POST",
+  "path": "/api/diagnostics/dns_diagnostics/set",
+  "client": "root",
+  "body": "{\"dns\": {\"settings\": {\"hostname\": \"$(id)\", \"server\": \"\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_dns_set_newline",
+  "method": "POST",
+  "path": "/api/diagnostics/dns_diagnostics/set",
+  "client": "root",
+  "body": "{\"dns\": {\"settings\": {\"hostname\": \"example.org\\nreboot\", \"server\": \"\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_dns_set_get",
+  "method": "GET",
+  "path": "/api/diagnostics/dns_diagnostics/set",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_tools_portprobe_get",
+  "method": "GET",
+  "path": "/api/diagnostics/portprobe/get",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_tools_portprobe_set",
+  "method": "POST",
+  "path": "/api/diagnostics/portprobe/set",
+  "client": "root",
+  "body": "{\"portprobe\": {\"settings\": {\"hostname\": \"127.0.0.1\", \"port\": \"22\", \"ipproto\": \"inet\", \"source_address\": \"\", \"source_port\": \"\", \"showtext\": \"0\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_portprobe_set_shell",
+  "method": "POST",
+  "path": "/api/diagnostics/portprobe/set",
+  "client": "root",
+  "body": "{\"portprobe\": {\"settings\": {\"hostname\": \"example.org; reboot\", \"port\": \"22\", \"ipproto\": \"inet\", \"source_address\": \"\", \"source_port\": \"\", \"showtext\": \"0\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_portprobe_set_subshell",
+  "method": "POST",
+  "path": "/api/diagnostics/portprobe/set",
+  "client": "root",
+  "body": "{\"portprobe\": {\"settings\": {\"hostname\": \"$(id)\", \"port\": \"22\", \"ipproto\": \"inet\", \"source_address\": \"\", \"source_port\": \"\", \"showtext\": \"0\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_portprobe_set_newline",
+  "method": "POST",
+  "path": "/api/diagnostics/portprobe/set",
+  "client": "root",
+  "body": "{\"portprobe\": {\"settings\": {\"hostname\": \"example.org\\nreboot\", \"port\": \"22\", \"ipproto\": \"inet\", \"source_address\": \"\", \"source_port\": \"\", \"showtext\": \"0\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_portprobe_set_get",
+  "method": "GET",
+  "path": "/api/diagnostics/portprobe/set",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_tools_traceroute_get",
+  "method": "GET",
+  "path": "/api/diagnostics/traceroute/get",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_tools_traceroute_set",
+  "method": "POST",
+  "path": "/api/diagnostics/traceroute/set",
+  "client": "root",
+  "body": "{\"traceroute\": {\"settings\": {\"hostname\": \"127.0.0.1\", \"ipproto\": \"inet\", \"protocol\": \"icmp\", \"source_address\": \"\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_traceroute_set_shell",
+  "method": "POST",
+  "path": "/api/diagnostics/traceroute/set",
+  "client": "root",
+  "body": "{\"traceroute\": {\"settings\": {\"hostname\": \"example.org; reboot\", \"ipproto\": \"inet\", \"protocol\": \"icmp\", \"source_address\": \"\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_traceroute_set_subshell",
+  "method": "POST",
+  "path": "/api/diagnostics/traceroute/set",
+  "client": "root",
+  "body": "{\"traceroute\": {\"settings\": {\"hostname\": \"$(id)\", \"ipproto\": \"inet\", \"protocol\": \"icmp\", \"source_address\": \"\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_traceroute_set_newline",
+  "method": "POST",
+  "path": "/api/diagnostics/traceroute/set",
+  "client": "root",
+  "body": "{\"traceroute\": {\"settings\": {\"hostname\": \"example.org\\nreboot\", \"ipproto\": \"inet\", \"protocol\": \"icmp\", \"source_address\": \"\"}}}"
+ },
+ {
+  "name": "diagnostics_tools_traceroute_set_get",
+  "method": "GET",
+  "path": "/api/diagnostics/traceroute/set",
+  "client": "root"
  }
 ]

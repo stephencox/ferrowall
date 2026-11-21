@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"ok\",\"response\":{\"message\":\"Connection to 127.0.0.1 22 port [tcp\\/ssh] succeeded!\",\"payload\":\"\"}}"
+}

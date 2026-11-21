@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"portprobe\":{\"settings\":{\"hostname\":\"\",\"port\":\"\",\"ipproto\":{\"inet\":{\"value\":\"IPv4\",\"selected\":1},\"inet6\":{\"value\":\"IPv6\",\"selected\":0}},\"source_address\":\"\",\"source_port\":\"\",\"showtext\":\"0\"}}}"
+}

@@ -199,6 +199,30 @@ impl Edit<'_> {
         Ok(())
     }
 
+    /// `setAction()` within this action, the model then holding what was posted.
+    pub fn set_action(&mut self) -> Outcome {
+        if self.call.method != Method::POST {
+            return Ok(failed());
+        }
+        if let Some(values) = self.call.post.get(self.controller.name) {
+            self.model.set_nodes(values)?;
+        }
+        let result = self
+            .controller
+            .validate(self.state, &self.model, self.ctx, None, None, false);
+        if result["result"] == json!("") {
+            return self.controller.save(
+                self.state,
+                self.call,
+                self.config,
+                &self.model,
+                self.ctx,
+                (true, None),
+            );
+        }
+        Ok(Value::Object(result))
+    }
+
     /// `addBase($post_field, $path, $overlay)` within this action: a new item from the
     /// posted values, then the overlay's (`setNodes()` again), validated as an item and saved.
     pub fn add_base(
@@ -578,25 +602,7 @@ impl ModelController {
 
     /// `setAction()`: the posted values set, validated (changed fields only) and saved.
     pub async fn set(self, call: Call) -> Reply {
-        Self::run(call, move |state, call| {
-            if call.method != Method::POST {
-                return Ok(failed());
-            }
-            let mut config = Self::locked(state)?;
-            let doc = config.document.clone();
-            with_context(state, &doc, &call.catalog, |ctx| {
-                let mut model = self.load(state, ctx)?;
-                if let Some(values) = call.post.get(self.name) {
-                    model.set_nodes(values)?;
-                }
-                let result = self.validate(state, &model, ctx, None, None, false);
-                if result["result"] == json!("") {
-                    return self.save(state, call, &mut config, &model, ctx, (true, None));
-                }
-                Ok(Value::Object(result))
-            })
-        })
-        .await
+        self.edit(call, |edit| edit.set_action()).await
     }
 
     /// `searchBase()`: the array at `path` as grid rows. Without `fields`, the first item's

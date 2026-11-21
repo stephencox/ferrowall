@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"ok\",\"response\":{\"A\":{\"answers\":[\"localhost.\\t10800\\tIN\\tA\\t127.0.0.1\"],\"query_time\":\"0 msec\",\"server\":\"127.0.0.1\"},\"AAAA\":{\"answers\":[\"localhost.\\t10800\\tIN\\tAAAA\\t::1\"],\"query_time\":\"0 msec\",\"server\":\"127.0.0.1\"}}}"
+}

@@ -49,6 +49,8 @@ export interface ModelFormState {
   body: ReactNode;
   /** Posts the form to `set`: true when it saved, false when it failed or was refused. */
   save: () => Promise<boolean>;
+  /** Posts the form to `set`: its answer when it validated, for a page that reads it. */
+  submit: () => Promise<Saved | undefined>;
   busy: boolean;
 }
 
@@ -75,8 +77,8 @@ export function useModelForm(
     );
   }, [get, form]);
 
-  const save = async () => {
-    if (!model) return false;
+  const submit = async (): Promise<Saved | undefined> => {
+    if (!model) return undefined;
     setBusy(true);
     setFailure(undefined);
     try {
@@ -88,17 +90,18 @@ export function useModelForm(
       if (answer.validations !== undefined) {
         setErrors(answer.validations);
         setView((view) => revealed(form, view, answer.validations ?? {}));
-        return false;
+        return undefined;
       }
       setErrors({});
-      return true;
+      return answer;
     } catch (error: unknown) {
       setFailure(describe(error));
-      return false;
+      return undefined;
     } finally {
       setBusy(false);
     }
   };
+  const save = async () => (await submit()) !== undefined;
 
   const body = !model ? (
     failure ? (
@@ -127,7 +130,7 @@ export function useModelForm(
       {failure && <Alert severity="error">{failure}</Alert>}
     </>
   );
-  return { body, save, busy };
+  return { body, save, submit, busy };
 }
 
 export function ModelForm({ form, get, set, apply, shown, renderers }: Props) {

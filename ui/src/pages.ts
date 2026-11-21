@@ -96,6 +96,21 @@ const diagnosticsNetstat = page(() =>
     (view) => view.DiagnosticsNetstat,
   ),
 );
+const diagnosticsDnsDiagnostics = page(() =>
+  import("./views/diagnostics/dns_diagnostics").then(
+    (view) => view.DiagnosticsDnsDiagnostics,
+  ),
+);
+const diagnosticsPortprobe = page(() =>
+  import("./views/diagnostics/portprobe").then(
+    (view) => view.DiagnosticsPortprobe,
+  ),
+);
+const diagnosticsTraceroute = page(() =>
+  import("./views/diagnostics/traceroute").then(
+    (view) => view.DiagnosticsTraceroute,
+  ),
+);
 const routesIndex = page(() =>
   import("./views/routes/index").then((view) => view.RoutesIndex),
 );
@@ -208,6 +223,9 @@ export const pages: Pages = new Map([
   ["/ui/diagnostics/interface/arp", diagnosticsArp],
   ["/ui/diagnostics/interface/ndp", diagnosticsNdp],
   ["/ui/diagnostics/interface/netstat", diagnosticsNetstat],
+  ["/ui/diagnostics/dns_diagnostics", diagnosticsDnsDiagnostics],
+  ["/ui/diagnostics/portprobe", diagnosticsPortprobe],
+  ["/ui/diagnostics/traceroute", diagnosticsTraceroute],
   ["/ui/interfaces/neighbor", interfaceNeighbor],
   ["/ui/hostdiscovery/settings", hostdiscoverySettings],
   ["/ui/interfaces/vlan", interfaceVlan],

@@ -467,5 +467,61 @@
  [
   "GET",
   "/api/diagnostics/interface/flush_arp"
+ ],
+ [
+  "GET",
+  "/api/diagnostics/dns_diagnostics/get"
+ ],
+ [
+  "GET",
+  "/api/diagnostics/portprobe/get"
+ ],
+ [
+  "GET",
+  "/api/diagnostics/traceroute/get"
+ ],
+ [
+  "POST",
+  "/api/diagnostics/portprobe/set",
+  {
+   "portprobe": {
+    "settings": {
+     "hostname": "x; reboot",
+     "port": "22",
+     "ipproto": "inet",
+     "source_address": "",
+     "source_port": "",
+     "showtext": "0"
+    }
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/diagnostics/dns_diagnostics/set",
+  {
+   "dns": {
+    "settings": {
+     "hostname": "$(id)",
+     "server": ""
+    }
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/diagnostics/portprobe/set",
+  {
+   "portprobe": {
+    "settings": {
+     "hostname": "127.0.0.1",
+     "port": "22",
+     "ipproto": "inet",
+     "source_address": "",
+     "source_port": "",
+     "showtext": "0"
+    }
+   }
+  }
  ]
 ]

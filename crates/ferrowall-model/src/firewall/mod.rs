@@ -1,9 +1,12 @@
 //! `models/OPNsense/Firewall`: the model code of the aliases, categories and groups that
-//! reads and rewrites the rules referring to them, and `Util`'s checks.
+//! reads and rewrites the rules referring to them, the Filter and DNat models' own checks,
+//! and `Util`'s checks.
 
 pub mod alias;
 pub mod category;
+pub mod dnat;
 pub mod dynamic_aliases;
+pub mod filter;
 pub mod group;
 pub mod util;
 

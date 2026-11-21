@@ -427,6 +427,9 @@ impl Model {
             }
             Mount::Volatile => {}
         }
+        if self.class == crate::firewall::filter::CLASS {
+            crate::firewall::filter::save_mode(&self.root, document);
+        }
         Ok(true)
     }
 

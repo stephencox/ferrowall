@@ -284,6 +284,9 @@ impl Field {
         for (_, child) in &mut self.children {
             child.post_load_in(ctx, children_scope)?;
         }
+        if self.is_array() {
+            super::array_field::post_load_columns(self);
+        }
         self.kind.post_load(&mut self.state, ctx, scope)?;
         if self.is_array() {
             self.kind.post_load_items(&mut self.children, ctx)?;

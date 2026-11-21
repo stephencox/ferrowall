@@ -24,6 +24,27 @@ impl FieldType for ArrayField {
     }
 }
 
+/// Each field's `post_load_column()` over its state in every item, by the first item's
+/// fields.
+pub(super) fn post_load_columns(array: &mut Field) {
+    let Some((_, first)) = array.children.first() else {
+        return;
+    };
+    let kinds: Vec<(String, Box<dyn FieldType>)> = first
+        .children
+        .iter()
+        .map(|(tag, field)| (tag.clone(), field.kind.clone_box()))
+        .collect();
+    for (tag, kind) in kinds {
+        let mut column: Vec<&mut super::FieldState> = array
+            .children
+            .iter_mut()
+            .filter_map(|(_, item)| item.child_mut(&tag).map(|field| &mut field.state))
+            .collect();
+        kind.post_load_column(&mut column);
+    }
+}
+
 /// `actionPostLoadingEvent()`: the first item becomes the template, and is dropped when it
 /// was only there to be one (a virtual item, for an array with nothing stored).
 pub(super) fn take_template(array: &mut Field) {

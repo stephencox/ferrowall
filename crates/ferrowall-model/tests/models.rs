@@ -145,14 +145,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"class OPNsense\Dnsmasq\FieldTypes\HostnameField missing",
     ),
     (
-        r"OPNsense\Firewall\DNat",
-        r"class OPNsense\Firewall\FieldTypes\DNatSequenceField missing",
-    ),
-    (
-        r"OPNsense\Firewall\Filter",
-        r"class OPNsense\Firewall\FieldTypes\SNatModeField missing",
-    ),
-    (
         r"OPNsense\IDS\IDS",
         r"class OPNsense\IDS\FieldTypes\PolicyRulesField missing",
     ),

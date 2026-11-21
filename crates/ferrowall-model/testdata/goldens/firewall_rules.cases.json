@@ -1,0 +1,526 @@
+[
+ {
+  "name": "Filter rule valid",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {}
+ },
+ {
+  "name": "Filter rule source port without tcp or udp",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "source_port": "80"
+  }
+ },
+ {
+  "name": "Filter rule destination port with icmp",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "ICMP",
+   "destination_port": "80"
+  }
+ },
+ {
+  "name": "Filter rule an IPv6 destination on IPv4",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "destination_net": "2001:db8::1"
+  }
+ },
+ {
+  "name": "Filter rule an IPv6 source on IPv4",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "source_net": "2001:db8::/64"
+  }
+ },
+ {
+  "name": "Filter rule any combined with an alias",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "source_net": "any,lab_hosts",
+   "destination_net": "lab_nets,any"
+  }
+ },
+ {
+  "name": "Filter rule icmp types without icmp",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "TCP",
+   "icmptype": "echoreq"
+  }
+ },
+ {
+  "name": "Filter rule icmp6 types without ipv6-icmp",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "ICMP",
+   "icmp6type": "echoreq"
+  }
+ },
+ {
+  "name": "Filter rule several sources inverted",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "source_net": "lab_hosts,lab_nets",
+   "source_not": "1"
+  }
+ },
+ {
+  "name": "Filter rule several destinations inverted",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "destination_net": "lab_hosts,lab_nets",
+   "destination_not": "1"
+  }
+ },
+ {
+  "name": "Filter rule several interfaces inverted",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "interface": "lan,lab_group",
+   "interfacenot": "1"
+  }
+ },
+ {
+  "name": "Filter rule no interface inverted",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "interface": "",
+   "interfacenot": "1"
+  }
+ },
+ {
+  "name": "Filter rule tcp options on udp",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "UDP",
+   "statetimeout": "10",
+   "max-src-conn": "5",
+   "max-src-conn-rate": "5",
+   "max-src-conn-rates": "10",
+   "tcpflags1": "syn",
+   "tcpflags2": "syn,ack",
+   "tcpflags_any": "1",
+   "overload": "ee45fca2-5c8a-444f-bf76-bf7c18fcb87e"
+  }
+ },
+ {
+  "name": "Filter rule adaptive timeouts disabled without max",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "adaptivestart": "0",
+   "adaptiveend": "0"
+  }
+ },
+ {
+  "name": "Filter rule one adaptive timeout disabled",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "max": "100",
+   "adaptivestart": "0",
+   "adaptiveend": "50"
+  }
+ },
+ {
+  "name": "Filter rule one adaptive timeout set",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "max": "100",
+   "adaptivestart": "10"
+  }
+ },
+ {
+  "name": "Filter rule adaptive end under max",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "max": "100",
+   "adaptivestart": "10",
+   "adaptiveend": "50"
+  }
+ },
+ {
+  "name": "Filter rule adaptive end under start",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "max": "10",
+   "adaptivestart": "60",
+   "adaptiveend": "50"
+  }
+ },
+ {
+  "name": "Filter rule state options without state",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "TCP",
+   "statetype": "none",
+   "statetimeout": "10",
+   "max": "10",
+   "max-src-states": "5",
+   "max-src-nodes": "5",
+   "max-src-conn": "5",
+   "adaptivestart": "20",
+   "adaptiveend": "30"
+  }
+ },
+ {
+  "name": "Filter rule connection rate without interval",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "TCP",
+   "max-src-conn-rate": "5"
+  }
+ },
+ {
+  "name": "Filter rule connection interval without rate",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "TCP",
+   "max-src-conn-rates": "5"
+  }
+ },
+ {
+  "name": "Filter rule tcp flags set without out of",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "TCP",
+   "tcpflags1": "syn"
+  }
+ },
+ {
+  "name": "Filter rule tcp flags with any",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "TCP",
+   "tcpflags1": "syn",
+   "tcpflags2": "syn,ack",
+   "tcpflags_any": "1"
+  }
+ },
+ {
+  "name": "Filter rule low priority without priority",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "set-prio-low": "1"
+  }
+ },
+ {
+  "name": "Filter rule reverse shaper without shaper",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "shaper2": "090438a6-3bd4-40d6-ba1a-14064c925b3b"
+  }
+ },
+ {
+  "name": "Filter rule a pipe and a queue",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "shaper1": "090438a6-3bd4-40d6-ba1a-14064c925b3b",
+   "shaper2": "59498aca-84d9-458b-a4e3-2344cf9b8969"
+  }
+ },
+ {
+  "name": "Filter rule two pipes",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "shaper1": "090438a6-3bd4-40d6-ba1a-14064c925b3b",
+   "shaper2": "090438a6-3bd4-40d6-ba1a-14064c925b3b"
+  }
+ },
+ {
+  "name": "Filter rule divert-to on a block rule",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "action": "block",
+   "divert-to": "8000"
+  }
+ },
+ {
+  "name": "Filter rule reply-to with a gateway",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "gateway": "Null4",
+   "replyto": "Null4"
+  }
+ },
+ {
+  "name": "Filter rule several checks at once",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "protocol": "ICMP",
+   "source_port": "80",
+   "destination_port": "443",
+   "source_net": "2001:db8::1",
+   "interface": "lan,lab_group",
+   "interfacenot": "1"
+  }
+ },
+ {
+  "name": "Source NAT rule valid",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "lanip"
+  }
+ },
+ {
+  "name": "Source NAT rule target any",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "any"
+  }
+ },
+ {
+  "name": "Source NAT rule IPv6 target on IPv4",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "2001:db8::1"
+  }
+ },
+ {
+  "name": "Source NAT rule ports without tcp or udp",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "lanip",
+   "protocol": "ICMP",
+   "source_port": "80",
+   "destination_port": "53",
+   "target_port": "53"
+  }
+ },
+ {
+  "name": "Source NAT rule TCP options are not checked",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "lanip",
+   "source_net": "any,lab_hosts"
+  }
+ },
+ {
+  "name": "NPTv6 rule valid",
+  "model": "Filter",
+  "path": "npt.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "2001:db8:1::/48",
+   "destination_net": "2001:db8:2::/48"
+  }
+ },
+ {
+  "name": "NPTv6 rule track interface with a prefix",
+  "model": "Filter",
+  "path": "npt.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "2001:db8:1::/48",
+   "destination_net": "2001:db8:2::/48",
+   "trackif": "lan"
+  }
+ },
+ {
+  "name": "NPTv6 rule track interface without DHCPv6",
+  "model": "Filter",
+  "path": "npt.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "2001:db8:1::/48",
+   "trackif": "lan"
+  }
+ },
+ {
+  "name": "NPTv6 rule prefix lengths differ",
+  "model": "Filter",
+  "path": "npt.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "2001:db8:1::/48",
+   "destination_net": "2001:db8:2::/64"
+  }
+ },
+ {
+  "name": "NPTv6 rule default prefix length",
+  "model": "Filter",
+  "path": "npt.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "2001:db8:1::1",
+   "destination_net": "2001:db8:2::/128"
+  }
+ },
+ {
+  "name": "One-to-One rule valid",
+  "model": "Filter",
+  "path": "onetoone.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "192.0.2.10",
+   "external": "198.51.100.10"
+  }
+ },
+ {
+  "name": "One-to-One rule families differ",
+  "model": "Filter",
+  "path": "onetoone.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "192.0.2.10",
+   "destination_net": "2001:db8::1",
+   "external": "198.51.100.10"
+  }
+ },
+ {
+  "name": "One-to-One BINAT from an alias",
+  "model": "Filter",
+  "path": "onetoone.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "lab_hosts",
+   "external": "198.51.100.10"
+  }
+ },
+ {
+  "name": "One-to-One BINAT subnets differ",
+  "model": "Filter",
+  "path": "onetoone.rule",
+  "set": {
+   "interface": "lan",
+   "source_net": "192.0.2.0/24",
+   "external": "198.51.100.10"
+  }
+ },
+ {
+  "name": "One-to-One disabled BINAT is not checked",
+  "model": "Filter",
+  "path": "onetoone.rule",
+  "set": {
+   "enabled": "0",
+   "interface": "lan",
+   "source_net": "lab_hosts",
+   "external": "198.51.100.10"
+  }
+ },
+ {
+  "name": "One-to-One NAT from an alias",
+  "model": "Filter",
+  "path": "onetoone.rule",
+  "set": {
+   "type": "nat",
+   "interface": "lan",
+   "source_net": "lab_hosts",
+   "external": "198.51.100.0/24"
+  }
+ },
+ {
+  "name": "Destination NAT rule valid",
+  "model": "DNat",
+  "path": "rule",
+  "set": {
+   "interface": "lan",
+   "protocol": "tcp",
+   "target": "192.0.2.10",
+   "local-port": "22",
+   "destination": {
+    "network": "lanip",
+    "port": "65001"
+   }
+  }
+ },
+ {
+  "name": "Destination NAT rule ports without tcp or udp",
+  "model": "DNat",
+  "path": "rule",
+  "set": {
+   "interface": "lan",
+   "protocol": "icmp",
+   "target": "192.0.2.10",
+   "local-port": "22",
+   "source": {
+    "port": "80"
+   },
+   "destination": {
+    "port": "65001"
+   }
+  }
+ },
+ {
+  "name": "Destination NAT rule families differ",
+  "model": "DNat",
+  "path": "rule",
+  "set": {
+   "interface": "lan",
+   "protocol": "tcp",
+   "ipprotocol": "inet",
+   "target": "2001:db8::1",
+   "source": {
+    "network": "2001:db8::/64"
+   },
+   "destination": {
+    "network": "192.0.2.1"
+   }
+  }
+ },
+ {
+  "name": "Destination NAT rule any family is not checked",
+  "model": "DNat",
+  "path": "rule",
+  "set": {
+   "interface": "lan",
+   "protocol": "tcp",
+   "ipprotocol": "inet46",
+   "target": "2001:db8::1",
+   "destination": {
+    "network": "192.0.2.1"
+   }
+  }
+ },
+ {
+  "name": "Destination NAT rule no RDR with a target",
+  "model": "DNat",
+  "path": "rule",
+  "set": {
+   "interface": "lan",
+   "protocol": "tcp",
+   "nordr": "1",
+   "target": "192.0.2.10",
+   "local-port": "22"
+  }
+ }
+]

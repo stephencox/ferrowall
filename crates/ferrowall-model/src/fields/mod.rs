@@ -22,7 +22,7 @@ mod csv_list_field;
 mod description_field;
 mod diagnostics;
 mod email_field;
-mod firewall;
+pub(crate) mod firewall;
 mod hostname_field;
 mod integer_field;
 mod interface_field;
@@ -281,6 +281,11 @@ pub trait FieldType: Debug + Send + Sync {
     ) -> Result<(), Error> {
         Ok(())
     }
+
+    /// When an array's items have each loaded, this field's state in every item, the
+    /// template's too, in order: for a field whose `actionPostLoadingEvent()` reads and sets
+    /// its siblings in the other items (a counter in a static property).
+    fn post_load_column(&self, _column: &mut [&mut FieldState]) {}
 
     /// `getStaticChildren()`: items listed but never stored, each a key and its values by
     /// field name.

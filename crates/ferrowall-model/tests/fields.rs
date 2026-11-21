@@ -230,6 +230,13 @@ field_matches_php! {
     field_matches_php_for_configd_actions_field => "ConfigdActionsField",
     field_matches_php_for_json_key_value_store_field => "JsonKeyValueStoreField",
     field_matches_php_for_model_relation_field => "ModelRelationField",
+    field_matches_php_for_tos_field => "TosField",
+    field_matches_php_for_schedule_field => "ScheduleField",
+    field_matches_php_for_category_field => "CategoryField",
+    field_matches_php_for_snat_mode_field => "SNatModeField",
+    field_matches_php_for_network_mapped_field => "NetworkMappedField",
+    field_matches_php_for_filter_sequence_field => "FilterSequenceField",
+    field_matches_php_for_dnat_sequence_field => "DNatSequenceField",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }

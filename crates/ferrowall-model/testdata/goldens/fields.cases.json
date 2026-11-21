@@ -764,5 +764,106 @@
    "<OPNsense><goldenb><b><item uuid=\"00000000-0000-0000-0000-000000000012\"><name>b1</name><peer>00000000-0000-0000-0000-000000000011</peer></item></b></goldenb></OPNsense>"
   ],
   "config": "<a><item uuid=\"00000000-0000-0000-0000-000000000011\"><name>g1</name><peer>00000000-0000-0000-0000-000000000012</peer></item></a>"
+ },
+ {
+  "name": "TosField",
+  "items": "<a type=\"OPNsense\\Firewall\\FieldTypes\\TosField\"/><b type=\"OPNsense\\Firewall\\FieldTypes\\TosField\"/><c type=\"OPNsense\\Firewall\\FieldTypes\\TosField\"/>",
+  "set": {
+   "a": "ef",
+   "b": "0xb8",
+   "c": "0xB8"
+  }
+ },
+ {
+  "name": "ScheduleField",
+  "items": "<a type=\"OPNsense\\Firewall\\FieldTypes\\ScheduleField\"/><b type=\"OPNsense\\Firewall\\FieldTypes\\ScheduleField\"/>",
+  "set": {
+   "a": "lab_sched",
+   "b": "nope"
+  },
+  "document": [
+   "<schedules><schedule><name>lab_sched</name><descr>Lab</descr></schedule><schedule><name/></schedule><schedule><name>Other</name></schedule></schedules>"
+  ]
+ },
+ {
+  "name": "CategoryField and CategoryMapField",
+  "items": "<rule type=\"ArrayField\"><category type=\"OPNsense\\Firewall\\FieldTypes\\CategoryField\"><Multiple>Y</Multiple></category><categories type=\"OPNsense\\Firewall\\FieldTypes\\CategoryMapField\" volatile=\"true\"/></rule>",
+  "config": "<rule uuid=\"00000000-0000-0000-0000-0000000000a1\"><category>a_cat,nope,b_cat</category></rule><rule uuid=\"00000000-0000-0000-0000-0000000000a2\"><category/></rule>",
+  "document": [
+   "<OPNsense><Firewall><Category version=\"1.0.0\"><categories><category uuid=\"00000000-0000-0000-0000-00000000ca01\"><name>b_cat</name><auto>0</auto><color/></category><category uuid=\"00000000-0000-0000-0000-00000000ca02\"><name>a_cat</name><auto>0</auto><color/></category><category uuid=\"00000000-0000-0000-0000-00000000ca03\"><name>b_cat</name><auto>0</auto><color/></category></categories></Category></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "SNatModeField from the stored mode",
+  "items": "<m type=\"OPNsense\\Firewall\\FieldTypes\\SNatModeField\"><Required>Y</Required><OptionValues><automatic>Automatic</automatic><hybrid>Hybrid</hybrid><advanced>Manual</advanced><disabled>Disable</disabled></OptionValues></m>",
+  "document": [
+   "<nat><outbound><mode>hybrid</mode></outbound></nat>"
+  ]
+ },
+ {
+  "name": "SNatModeField without a valid mode",
+  "items": "<m type=\"OPNsense\\Firewall\\FieldTypes\\SNatModeField\"><Required>Y</Required><OptionValues><automatic>Automatic</automatic><hybrid>Hybrid</hybrid><advanced>Manual</advanced><disabled>Disable</disabled></OptionValues></m><n type=\"OPNsense\\Firewall\\FieldTypes\\SNatModeField\"><OptionValues><automatic>Automatic</automatic><hybrid>Hybrid</hybrid><advanced>Manual</advanced><disabled>Disable</disabled></OptionValues></n>",
+  "set": {
+   "n": "disabled"
+  },
+  "document": [
+   "<nat><outbound><mode>bogus</mode></outbound></nat>"
+  ]
+ },
+ {
+  "name": "NetworkMappedField with PortMappedField and DNatAssociatedRuleField",
+  "items": "<rule type=\"ArrayField\"><source><network type=\"OPNsense\\Firewall\\FieldTypes\\NetworkMappedField\"/><address type=\"OPNsense\\Firewall\\FieldTypes\\NetworkMappedField\" volatile=\"true\"/><port type=\"OPNsense\\Firewall\\FieldTypes\\PortMappedField\"><EnableWellKnown>Y</EnableWellKnown><EnableRanges>Y</EnableRanges><EnableAlias>Y</EnableAlias></port></source><pass type=\"OptionField\"><OptionValues><pass>Pass</pass><rule>Rule</rule></OptionValues></pass><associated-rule-id type=\"OPNsense\\Firewall\\FieldTypes\\DNatAssociatedRuleField\"/></rule>",
+  "config": "<rule uuid=\"00000000-0000-0000-0000-0000000000b1\"><source><address>192.0.2.5</address><port>http</port></source><associated-rule-id>pass</associated-rule-id></rule><rule uuid=\"00000000-0000-0000-0000-0000000000b2\"><source><network>lan</network><address>192.0.2.6</address><port>1000-2000</port></source><associated-rule-id>nat_1234</associated-rule-id></rule><rule uuid=\"00000000-0000-0000-0000-0000000000b3\"><source><any>1</any></source><pass>rule</pass></rule>",
+  "set": {
+   "rule": {
+    "00000000-0000-0000-0000-0000000000b3": {
+     "associated-rule-id": "pass",
+     "source": {
+      "network": "192.0.2.7",
+      "port": "nope"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "FilterSequenceField",
+  "items": "<rule type=\"ArrayField\"><sequence type=\"OPNsense\\Firewall\\FieldTypes\\FilterSequenceField\"><MinimumValue>1</MinimumValue><MaximumValue>999999</MaximumValue></sequence></rule>",
+  "config": "<rule uuid=\"00000000-0000-0000-0000-0000000000c1\"><sequence>5</sequence></rule><rule uuid=\"00000000-0000-0000-0000-0000000000c2\"><sequence>300</sequence></rule><rule uuid=\"00000000-0000-0000-0000-0000000000c3\"><sequence/></rule>",
+  "set": {
+   "rule": {
+    "00000000-0000-0000-0000-0000000000c4": {},
+    "00000000-0000-0000-0000-0000000000c5": {}
+   }
+  }
+ },
+ {
+  "name": "FilterSequenceField in an empty array",
+  "items": "<rule type=\"ArrayField\"><sequence type=\"OPNsense\\Firewall\\FieldTypes\\FilterSequenceField\"><MinimumValue>1</MinimumValue></sequence></rule>",
+  "set": {
+   "rule": {
+    "00000000-0000-0000-0000-0000000000c6": {}
+   }
+  }
+ },
+ {
+  "name": "DNatSequenceField",
+  "items": "<rule type=\"ArrayField\"><sequence type=\"OPNsense\\Firewall\\FieldTypes\\DNatSequenceField\"><MinimumValue>1</MinimumValue><MaximumValue>999999</MaximumValue><Required>Y</Required></sequence></rule>",
+  "config": "<rule uuid=\"00000000-0000-0000-0000-0000000000d1\"><sequence/></rule><rule uuid=\"00000000-0000-0000-0000-0000000000d2\"><sequence>50</sequence></rule><rule uuid=\"00000000-0000-0000-0000-0000000000d3\"><sequence/></rule>",
+  "set": {
+   "rule": {
+    "00000000-0000-0000-0000-0000000000d4": {},
+    "00000000-0000-0000-0000-0000000000d5": {}
+   }
+  }
+ },
+ {
+  "name": "DNatSequenceField in an empty array",
+  "items": "<rule type=\"ArrayField\"><sequence type=\"OPNsense\\Firewall\\FieldTypes\\DNatSequenceField\"><MinimumValue>1</MinimumValue></sequence></rule>",
+  "set": {
+   "rule": {
+    "00000000-0000-0000-0000-0000000000d6": {}
+   }
+  }
  }
 ]

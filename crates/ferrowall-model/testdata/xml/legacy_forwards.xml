@@ -1,0 +1,57 @@
+<!-- Port forwards as the legacy firewall_nat_edit.php page stored them, before the DNat model
+     (26.7) loaded and rewrote them: addresses instead of networks, an associated rule given
+     as "pass" or as a rule id, and one already numbered with a uuid. firewall_rules.php and
+     tests/firewall_rules.rs each put it in place of the lab's <nat>. -->
+<nat>
+  <rule>
+    <protocol>tcp</protocol>
+    <interface>lan</interface>
+    <ipprotocol>inet</ipprotocol>
+    <target>192.0.2.10</target>
+    <local-port>22</local-port>
+    <descr>Legacy address forward</descr>
+    <associated-rule-id>pass</associated-rule-id>
+    <source>
+      <address>192.0.2.5</address>
+    </source>
+    <destination>
+      <network>lanip</network>
+      <port>65002</port>
+    </destination>
+  </rule>
+  <rule>
+    <protocol>tcp/udp</protocol>
+    <interface>lan</interface>
+    <ipprotocol>inet</ipprotocol>
+    <target>lab_hosts</target>
+    <local-port>53</local-port>
+    <descr>Legacy alias forward</descr>
+    <associated-rule-id>nat_5f2a1b3c4d5e6</associated-rule-id>
+    <source>
+      <any>1</any>
+    </source>
+    <destination>
+      <address>192.0.2.20</address>
+      <port>65003</port>
+    </destination>
+  </rule>
+  <rule uuid="cccccccc-cccc-4ccc-8ccc-cccccccccccc">
+    <sequence>50</sequence>
+    <protocol>udp</protocol>
+    <interface>lan</interface>
+    <target>192.0.2.11</target>
+    <local-port>65004</local-port>
+    <descr>Numbered forward</descr>
+    <pass>rule</pass>
+    <source>
+      <network>any</network>
+    </source>
+    <destination>
+      <network>192.0.2.30</network>
+      <port>65004</port>
+    </destination>
+  </rule>
+  <outbound>
+    <mode>automatic</mode>
+  </outbound>
+</nat>

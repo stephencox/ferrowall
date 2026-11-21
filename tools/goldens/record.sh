@@ -295,12 +295,40 @@ php /tmp/golden-firewall-refs.php > /tmp/golden-out.json
 EOF
   from_guest /tmp/golden-out.json "$TESTDATA/goldens/firewall_refs.json"
   echo "goldens/firewall_refs.json"
+  record_rules
+}
+
+# What the Filter and DNat models do over the rules lab (firewall_rules.php): the rules'
+# priorities, the legacy port forwards' load and save, the Source NAT mode's save, and each
+# validation case, one process per case.
+record_rules() {
+  to_guest "$ROOT/tools/goldens/firewall_rules.php" /tmp/golden-firewall-rules.php
+  to_guest "$TESTDATA/xml/legacy_forwards.xml" /tmp/golden-legacy-forwards.xml
+  to_guest "$TESTDATA/goldens/firewall_rules.cases.json" /tmp/golden-rules-cases.json
+  combined=$(mktemp)
+  sh "$ROOT/tools/goldens/firewall_seed.sh" combine-rules "$combined"
+  to_guest "$combined" /tmp/golden-lab.xml
+  rm -f "$combined"
+  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/firewall_rules.cases.json")
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp
+php golden-firewall-rules.php facts golden-legacy-forwards.xml > golden-out.json
+rm -f golden-lines.json
+n=0
+while [ \$n -lt $count ]; do php golden-firewall-rules.php validate golden-rules-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+{ echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-validate.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/firewall_rules.json"
+  from_guest /tmp/golden-validate.json "$TESTDATA/goldens/firewall_rules.validate.json"
+  echo "goldens/firewall_rules.json goldens/firewall_rules.validate.json"
 }
 
 case "${1:-}" in
   xml) record_xml ;;
   fields) record_fields ;;
   php) record_php ;;
+  rules) record_rules ;;
   configd) record_configd ;;
   models) record_models ;;
   validate) record_validate ;;
@@ -310,5 +338,5 @@ case "${1:-}" in
   menu) record_menu ;;
   forms) record_forms ;;
   gettext) record_gettext ;;
-  *) echo "usage: $0 xml|fields|php|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
+  *) echo "usage: $0 xml|fields|php|rules|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

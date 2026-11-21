@@ -102,6 +102,9 @@ try {
         $array = first_array($model);
         if ($array !== null) {
             $result['array'] = $array;
+            /* A new request: the port forwards' sequence counter (a static) starts over. */
+            (new ReflectionProperty(\OPNsense\Firewall\FieldTypes\DNatSequenceField::class, 'current_max_seq'))
+                ->setValue(null, null);
             $model = new $class();
             $model->getNodeByReference($array)->add();
             $result['added_messages'] = messages($model->performValidation(false));

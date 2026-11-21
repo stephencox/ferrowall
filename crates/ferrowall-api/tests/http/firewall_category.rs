@@ -118,8 +118,10 @@ async fn a_category_upload_answers_like_php() {
 }
 
 #[tokio::test]
-async fn an_upload_matching_two_stored_items_is_refused() {
-    // importRecordSet(): a key two stored items share can't say which one to update.
+async fn an_upload_matching_two_stored_items_adds_one_as_php_does() {
+    // importRecordSet(): a key two stored items share is held as null, and `isset()` of a
+    // null is false, so its "Duplicate key entry found" branch never runs: the record is
+    // added, then refused by the name's UniqueConstraint, and nothing is saved.
     let lab = firewall_lab();
     let path = lab.dir.path().join("config.xml");
     let mut config = ferrowall_model::Config::open(&path).unwrap();
@@ -147,11 +149,20 @@ async fn an_upload_matching_two_stored_items_is_refused() {
     )
     .await;
     let answer: Value = serde_json::from_str(&answer.body).unwrap();
-    assert_eq!(
-        answer["validations"][0],
-        json!({ "sequence": 0, "message": "Duplicate key entry found" })
+    let messages: Vec<&Value> = answer["validations"].as_array().unwrap().iter().collect();
+    assert!(
+        messages
+            .iter()
+            .all(|found| found["message"] != "Duplicate key entry found"),
+        "{answer}"
     );
-    assert_eq!(answer["inserted"], 0);
+    assert!(
+        messages
+            .iter()
+            .any(|found| found["field"] == "name" && found["sequence"] == 0),
+        "{answer}"
+    );
+    assert_eq!(answer["inserted"], 1);
     assert_eq!(answer["updated"], 0);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
 }

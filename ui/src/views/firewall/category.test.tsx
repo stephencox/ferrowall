@@ -100,3 +100,42 @@ test("the group page links each group to its rules, and applies", async () => {
     expect(posted(sent, `${API}reconfigure`)).toHaveLength(1),
   );
 });
+
+test("a category in use is refused with PHP's words", async () => {
+  const API = "/api/firewall/category/";
+  const UUID = "00000000-0000-4000-8000-000000000001";
+  stubFetch(({ url, method }) => {
+    const path = url.replace(/\/$/, "");
+    const FORM = "/ferrowall/forms/OPNsense/Firewall/categoryEdit";
+    if (path === FORM)
+      return new Response(
+        JSON.stringify(recordedForm("OPNsense/Firewall/categoryEdit")),
+        { status: 200 },
+      );
+    if (path === `${FORM}/grid/categoryEdit`)
+      return new Response(
+        JSON.stringify(recordedForm("OPNsense/Firewall/categoryEdit", "grid")),
+        { status: 200 },
+      );
+    if (path === `${API}search_item` && method === "POST")
+      return new Response(
+        recording("firewall_category_search").body.replace("<uuid>", UUID),
+        { status: 200 },
+      );
+    if (path === `${API}del_item/${UUID}` && method === "POST")
+      return new Response(recording("firewall_category_del_in_use").body, {
+        status: 500,
+      });
+    return new Response("", { status: 404 });
+  });
+  render(<FirewallCategory />);
+  const row = (await screen.findByText("lab_cat")).closest("tr");
+  if (!row) throw new Error("no row");
+  await userEvent.click(within(row).getByRole("button", { name: "Delete" }));
+  await userEvent.click(
+    within(await screen.findByRole("dialog")).getByRole("button", {
+      name: "Delete",
+    }),
+  );
+  expect(await screen.findByText(/^Category in use/)).toBeVisible();
+});

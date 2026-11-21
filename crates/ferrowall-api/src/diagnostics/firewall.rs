@@ -63,7 +63,7 @@ pub(super) fn routes(api: &mut Endpoints) {
 }
 
 /// PHP's null, which `afterExecuteRoute()` sends as an empty body.
-pub(super) fn or_nothing(reply: Reply) -> Reply {
+pub(crate) fn or_nothing(reply: Reply) -> Reply {
     match reply {
         Reply::Json(hyper::StatusCode::OK, Value::Null) => Reply::from_php(None),
         other => other,

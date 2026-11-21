@@ -69,7 +69,10 @@ async fn set_item(call: Call) -> Reply {
             let result = edit.set_base("group", ITEMS, uuid.as_deref(), &Saving::default(), None);
             if refactored {
                 let (_, _, state, _, _) = edit.parts();
-                state.configd.configd_run("interface invoke registration")?;
+                state
+                    .configd
+                    .configd_run("interface invoke registration")
+                    .unwrap_or_default();
             }
             result
         })
@@ -119,8 +122,15 @@ async fn reconfigure(call: Call) -> Reply {
         if call.method != Method::POST {
             return Ok(json!({ "status": "failed" }));
         }
-        state.configd.configd_run("interface invoke registration")?;
-        state.configd.configd_run("filter reload skip_alias")?;
+        // configdRun() answers '' for a step that fails, and PHP carries on.
+        state
+            .configd
+            .configd_run("interface invoke registration")
+            .unwrap_or_default();
+        state
+            .configd
+            .configd_run("filter reload skip_alias")
+            .unwrap_or_default();
         Ok(json!({ "status": "ok" }))
     })
     .await

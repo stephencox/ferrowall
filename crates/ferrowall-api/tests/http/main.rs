@@ -20,6 +20,7 @@ mod diagnostics_vip;
 mod firewall_alias;
 mod firewall_alias_util;
 mod firewall_category;
+mod firewall_configd_down;
 mod firmware;
 mod gateways;
 mod hasync;

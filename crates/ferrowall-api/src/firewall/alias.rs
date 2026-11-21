@@ -77,10 +77,18 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "alias", "get", |call| Box::pin(ALIAS.get(call)));
     api.route("firewall", "alias", "set", |call| Box::pin(ALIAS.set(call)));
     api.route("firewall", "alias", "get_table_size", |call| {
-        Box::pin(read(call, |state, _| {
-            let answer = state.configd.configd_run("filter diag table_size")?;
-            Ok(serde_json::from_str(&answer).unwrap_or(Value::Null))
-        }))
+        Box::pin(async move {
+            crate::diagnostics::firewall::or_nothing(
+                read(call, |state, _| {
+                    let answer = state
+                        .configd
+                        .configd_run("filter diag table_size")
+                        .unwrap_or_default();
+                    Ok(serde_json::from_str(&answer).unwrap_or(Value::Null))
+                })
+                .await,
+            )
+        })
     });
     api.route("firewall", "alias", "get_geo_i_p", |call| {
         Box::pin(get_geoip(call))
@@ -506,10 +514,17 @@ async fn reconfigure(call: Call) -> Reply {
             return Ok(json!({ "status": "failed" }));
         }
         let configd = &state.configd;
-        configd.configd_run("filter reload skip_alias")?;
-        configd.configd_run("template reload OPNsense/Filter")?;
-        let answer: Value = serde_json::from_str(&configd.configd_run("filter refresh_aliases")?)
-            .unwrap_or(Value::Null);
+        // configdRun() answers '' for a step that fails, and PHP carries on.
+        configd
+            .configd_run("filter reload skip_alias")
+            .unwrap_or_default();
+        configd
+            .configd_run("template reload OPNsense/Filter")
+            .unwrap_or_default();
+        let refreshed = configd
+            .configd_run("filter refresh_aliases")
+            .unwrap_or_default();
+        let answer: Value = serde_json::from_str(&refreshed).unwrap_or(Value::Null);
         let messages: Vec<String> = answer["messages"]
             .as_array()
             .map(|messages| messages.iter().map(crate::php::string).collect())
@@ -520,7 +535,7 @@ async fn reconfigure(call: Call) -> Reply {
                 title: call.catalog.gettext("Alias").to_string(),
             });
         }
-        configd.run_detached("cron restart")?;
+        configd.run_detached("cron restart").unwrap_or_default();
         Ok(json!({ "status": "ok" }))
     })
     .await
@@ -582,7 +597,8 @@ async fn update(call: Call) -> Reply {
         if call.method == Method::POST && matches!(action.as_str(), "geoip" | "bogons") {
             state
                 .configd
-                .configd_run(&crate::backend::configdp("filter update", &[&action]))?;
+                .configd_run(&crate::backend::configdp("filter update", &[&action]))
+                .unwrap_or_default();
             return Ok(json!({
                 "status": "ok",
                 "message": call.catalog.gettext("Update completed"),

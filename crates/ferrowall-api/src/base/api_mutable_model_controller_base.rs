@@ -485,17 +485,16 @@ impl Edit<'_> {
                 continue;
             }
             let key = key_of(keyfields.iter().map(|name| field(name)).collect());
-            let uuid = match current.iter().find(|(found, _)| *found == key) {
-                Some((_, None)) => {
-                    validations.push(json!({
-                        "sequence": index,
-                        "message": self.ctx.catalog.gettext("Duplicate key entry found"),
-                    }));
-                    continue;
-                }
-                Some((_, Some(uuid))) => {
+            // A key two stored items share is held as none: PHP's `isset()` of its null is
+            // false, so the record is added (its "Duplicate key entry found" never shows).
+            let stored = current
+                .iter()
+                .find(|(found, _)| *found == key)
+                .and_then(|(_, uuid)| uuid.clone());
+            let uuid = match stored {
+                Some(uuid) => {
                     updated += 1;
-                    uuid.clone()
+                    uuid
                 }
                 None => {
                     inserted += 1;

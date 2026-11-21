@@ -18,6 +18,7 @@ use super::param;
 use crate::backend::configdp;
 use crate::base::api_mutable_model_controller_base::{Edit, ModelController, Outcome};
 use crate::base::search_recordset_base::search_recordset_base;
+use crate::diagnostics::firewall::or_nothing;
 use crate::mvc::router::{Call, Endpoints, Reply};
 
 const ALIAS: ModelController = ModelController {
@@ -27,7 +28,7 @@ const ALIAS: ModelController = ModelController {
 
 pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "alias_util", "aliases", |call| {
-        Box::pin(aliases(call))
+        Box::pin(async move { or_nothing(aliases(call).await) })
     });
     api.route("firewall", "alias_util", "list", |call| {
         Box::pin(list(call))
@@ -40,7 +41,7 @@ pub(super) fn routes(api: &mut Endpoints) {
     });
     api.route("firewall", "alias_util", "add", |call| Box::pin(add(call)));
     api.route("firewall", "alias_util", "find_references", |call| {
-        Box::pin(find_references(call))
+        Box::pin(async move { or_nothing(find_references(call).await) })
     });
 }
 
@@ -67,7 +68,10 @@ fn posted(call: &Call, name: &str) -> Option<String> {
 /// `aliasesAction()`: the loaded tables, in natural order ignoring case.
 async fn aliases(call: Call) -> Reply {
     ModelController::run(call, |state, _| {
-        let answer = state.configd.configd_run("filter list tables")?;
+        let answer = state
+            .configd
+            .configd_run("filter list tables")
+            .unwrap_or_default();
         Ok(match serde_json::from_str::<Value>(&answer) {
             Ok(Value::Array(mut tables)) => {
                 tables.sort_by(|a, b| {
@@ -87,7 +91,8 @@ async fn list(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let answer = state
             .configd
-            .configd_run(&configdp("filter list table", &[&alias_name(call)]))?;
+            .configd_run(&configdp("filter list table", &[&alias_name(call)]))
+            .unwrap_or_default();
         let items = serde_json::from_str::<Value>(&answer)
             .ok()
             .and_then(|found| found.get("items").cloned())
@@ -103,10 +108,13 @@ async fn flush(call: Call) -> Reply {
         if call.method != Method::POST {
             return Ok(json!({ "status": "failed" }));
         }
-        state.configd.configd_run(&configdp(
-            "filter delete table",
-            &[&alias_name(call), "ALL"],
-        ))?;
+        state
+            .configd
+            .configd_run(&configdp(
+                "filter delete table",
+                &[&alias_name(call), "ALL"],
+            ))
+            .unwrap_or_default();
         Ok(json!({ "status": "done" }))
     })
     .await
@@ -161,7 +169,8 @@ fn store(edit: &mut Edit, key: &str, items: &[String]) -> Outcome {
     let (_, _, state, _, _) = edit.parts();
     state
         .configd
-        .configd_run("template reload OPNsense/Filter")?;
+        .configd_run("template reload OPNsense/Filter")
+        .unwrap_or_default();
     Ok(Value::Null)
 }
 
@@ -197,7 +206,8 @@ async fn delete(call: Call) -> Reply {
             let (_, _, state, _, _) = edit.parts();
             state
                 .configd
-                .configd_run(&configdp("filter delete table", &[&name, &address]))?;
+                .configd_run(&configdp("filter delete table", &[&name, &address]))
+                .unwrap_or_default();
             Ok(json!({ "status": "done" }))
         })
         .await
@@ -235,7 +245,8 @@ async fn add(call: Call) -> Reply {
             let (_, _, state, _, _) = edit.parts();
             state
                 .configd
-                .configd_run(&configdp("filter add table", &[&name, &address]))?;
+                .configd_run(&configdp("filter add table", &[&name, &address]))
+                .unwrap_or_default();
             Ok(json!({ "status": "done" }))
         })
         .await
@@ -258,7 +269,8 @@ async fn find_references(call: Call) -> Reply {
     ModelController::run(call, move |state, _| {
         let answer = state
             .configd
-            .configd_run(&configdp("filter find_table_references", &[&ip]))?;
+            .configd_run(&configdp("filter find_table_references", &[&ip]))
+            .unwrap_or_default();
         Ok(serde_json::from_str(&answer).unwrap_or(Value::Null))
     })
     .await

@@ -16,9 +16,9 @@ same. The differences are bugs in the reference: the firmware Updates tab starts
 its own check, and three API answers differ in type. This branch fixes them, and matches every
 page and call, before it replaces `main`.
 
-So far the model layer (`crates/ferrowall-model`) loads, validates and saves 44 of the 59 core
-models, each matching what its own PHP class does. The other 15 wait on their area's field
-types: Dnsmasq, Firewall (Alias, DNat, Filter, Group), IDS, IPsec (Swanctl, and IPsec's key
+So far the model layer (`crates/ferrowall-model`) loads, validates and saves 46 of the 59 core
+models, each matching what its own PHP class does. The other 13 wait on their area's field
+types: Dnsmasq, Firewall (DNat, Filter), IDS, IPsec (Swanctl, and IPsec's key
 pairs, whose size and fingerprint aren't set yet), Kea (KeaDhcpv4, KeaDhcpv6), OpenVPN, Radvd,
 Unbound and Wireguard (Client, Server).
 
@@ -48,7 +48,13 @@ Assignments, the Discovery log), Virtual IPs (Settings, Status), Diagnostics (AR
 Lookup, NDP Table, Netstat, Packet Capture, Ping, Port Probe, Trace Route), each interface's
 own settings (`interfaces.php`: every IPv4 and IPv6 type, the wireless settings, Apply),
 Point-to-Point (with its service provider lists) and Wireless (the clones and their status).
-A save in either GUI can be applied in the other. Firewall comes next.
+A save in either GUI can be applied in the other.
+
+Firewall, part 1: the objects, the diagnostics and the shaper match the stock GUI on 26.7, with
+the same API answers and the same writes to `config.xml`: Aliases (the editor for every type,
+GeoIP, import and export, table sizes, Apply), Categories, Groups, Diagnostics (Aliases, States,
+Sessions, Statistics), the Log Files (Live View with its filter templates, Overview, General,
+Plain View) and the Shaper (Pipes, Queues, Rules, Status). Rules and NAT come next.
 
 ## Building
 

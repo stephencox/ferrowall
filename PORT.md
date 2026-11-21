@@ -179,3 +179,9 @@ file exists, as `file_exists()` does on the stock page. This is the one path fer
 from a request: it is only tested for existence, never opened, and both pages put it behind
 `page-interfaces`, while saving an override at all needs `page-all` (the page reports both
 errors, and so does ferrowall).
+
+Firewall: an alias's type list offers the static aliases (`bogons`, `virusprot` and the
+others) that OPNsense keeps as JSON in the Firewall model's `static_aliases/*.json`; ferrowall
+reads those files, merged in their order as `array_merge()` merges them, as the Alias model
+does. The GeoIP alias editor lists the countries by region from the contrib time zone files
+(`iana/tzdata-iso3166.tab` and `iana/tzdata-zone.tab`), as `listCountriesAction()` reads them.

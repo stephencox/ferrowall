@@ -1,0 +1,1907 @@
+{
+    "alias_where_used": [
+        [
+            "lab_hosts",
+            [
+                [
+                    "filter.rule.0/source.address",
+                    "Lab legacy rule"
+                ],
+                [
+                    "nat.rule.0/target",
+                    "Lab port forward"
+                ],
+                [
+                    "OPNsense.Firewall.Filter.rules.rule.2/source_net",
+                    ""
+                ],
+                [
+                    "aliases.alias.7513e204-3c8c-4da0-a704-4e0c58b0376e",
+                    ""
+                ],
+                [
+                    "aliases.alias.27103367-7512-41ae-bff9-1033f4b10406",
+                    "Lab network group"
+                ]
+            ]
+        ],
+        [
+            "lab_ports",
+            [
+                [
+                    "filter.rule.0/destination.port",
+                    "Lab legacy rule"
+                ],
+                [
+                    "filter.scrub.rule.0/dstport",
+                    "Lab scrub"
+                ],
+                [
+                    "nat.rule.0/destination.port",
+                    "Lab port forward"
+                ],
+                [
+                    "nat.outbound.rule.1/dstport",
+                    "Lab outbound to the group"
+                ]
+            ]
+        ],
+        [
+            "lab_nets",
+            [
+                [
+                    "nat.outbound.rule.1/source.network",
+                    "Lab outbound to the group"
+                ],
+                [
+                    "aliases.alias.7513e204-3c8c-4da0-a704-4e0c58b0376e",
+                    ""
+                ],
+                [
+                    "aliases.alias.27103367-7512-41ae-bff9-1033f4b10406",
+                    "Lab network group"
+                ]
+            ]
+        ],
+        [
+            "lab_nested",
+            []
+        ],
+        [
+            "lab_group",
+            [
+                [
+                    "nat.outbound.rule.0/source.network",
+                    "Lab outbound from the group"
+                ],
+                [
+                    "nat.outbound.rule.1/target",
+                    "Lab outbound to the group"
+                ]
+            ]
+        ],
+        [
+            "NZ",
+            []
+        ],
+        [
+            "https://192.0.2.1/table.txt",
+            []
+        ],
+        [
+            "nope",
+            []
+        ]
+    ],
+    "category_is_used": [
+        [
+            "lab_cat",
+            true
+        ],
+        [
+            "nope",
+            false
+        ]
+    ],
+    "group_where_used": [
+        [
+            "lab_group",
+            [
+                [
+                    "filter.rule.0",
+                    "Lab legacy rule"
+                ],
+                [
+                    "nat.outbound.rule.0",
+                    "Lab outbound from the group"
+                ],
+                [
+                    "nat.outbound.rule.1",
+                    "Lab outbound to the group"
+                ],
+                [
+                    "OPNsense.Firewall.Filter.rules.rule.f8daeafd-d69b-4003-aa08-3c445ac1d34a",
+                    ""
+                ]
+            ]
+        ],
+        [
+            "lan",
+            [
+                [
+                    "nat.rule.0",
+                    "Lab port forward"
+                ],
+                [
+                    "nat.outbound.rule.0",
+                    "Lab outbound from the group"
+                ],
+                [
+                    "nat.outbound.rule.1",
+                    "Lab outbound to the group"
+                ],
+                [
+                    "OPNsense.Firewall.Filter.rules.rule.3151ef82-349c-4581-b1fb-793e7e660ee2",
+                    ""
+                ],
+                [
+                    "OPNsense.Firewall.Filter.rules.rule.9d2f5a2c-4f1d-425b-9cc4-fdfd92a00f3b",
+                    ""
+                ]
+            ]
+        ],
+        [
+            "nope",
+            []
+        ]
+    ],
+    "alias_refactor": {
+        "changed": null,
+        "sections": {
+            "filter": {
+                "rule": [
+                    {
+                        "type": "pass",
+                        "interface": "lab_group",
+                        "ipprotocol": "inet",
+                        "category": "lab_cat_other,lab_cat",
+                        "descr": "Lab legacy rule",
+                        "source": {
+                            "address": "lab_renamed"
+                        },
+                        "destination": {
+                            "any": "1",
+                            "port": "lab_ports"
+                        }
+                    }
+                ],
+                "scrub": {
+                    "rule": [
+                        {
+                            "interface": "lan",
+                            "proto": "tcp",
+                            "dstport": "lab_ports",
+                            "descr": "Lab scrub"
+                        }
+                    ]
+                }
+            },
+            "nat": {
+                "rule": [
+                    {
+                        "protocol": "tcp",
+                        "interface": "lan",
+                        "ipprotocol": "inet",
+                        "target": "lab_renamed",
+                        "local-port": "80",
+                        "descr": "Lab port forward",
+                        "source": {
+                            "any": "1"
+                        },
+                        "destination": {
+                            "any": "1",
+                            "port": "lab_ports"
+                        }
+                    }
+                ],
+                "outbound": {
+                    "mode": "automatic",
+                    "rule": [
+                        {
+                            "interface": "lan",
+                            "descr": "Lab outbound from the group",
+                            "source": {
+                                "network": "lab_group"
+                            },
+                            "destination": {
+                                "any": "1"
+                            }
+                        },
+                        {
+                            "interface": "lan",
+                            "target": "lab_group",
+                            "dstport": "lab_ports",
+                            "descr": "Lab outbound to the group",
+                            "source": {
+                                "network": "lab_nets"
+                            },
+                            "destination": {
+                                "any": "1"
+                            }
+                        }
+                    ]
+                }
+            },
+            "ifgroups": {
+                "@attributes": {
+                    "version": "1.0.0",
+                    "persisted_at": "1795254322.11",
+                    "description": "Firewall interface groups"
+                },
+                "ifgroupentry": [
+                    {
+                        "@attributes": {
+                            "uuid": "1bdbb104-a237-4eff-8fa0-9a55faac5d67"
+                        },
+                        "ifname": "lab_group",
+                        "members": "lan",
+                        "nogroup": "0",
+                        "sequence": "0",
+                        "descr": "Lab group"
+                    }
+                ]
+            },
+            "Filter": {
+                "@attributes": {
+                    "version": "1.0.5",
+                    "persisted_at": "1795254322.80",
+                    "description": "Firewall rules (new)"
+                },
+                "general": "",
+                "rules": {
+                    "rule": [
+                        {
+                            "@attributes": {
+                                "uuid": "3151ef82-349c-4581-b1fb-793e7e660ee2"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "1",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lan",
+                            "direction": "in",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lan",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Default allow LAN to any rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "9d2f5a2c-4f1d-425b-9cc4-fdfd92a00f3b"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "11",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lan",
+                            "direction": "in",
+                            "ipprotocol": "inet6",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lan",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Default allow LAN IPv6 to any rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "f8daeafd-d69b-4003-aa08-3c445ac1d34a"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "111",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lab_group",
+                            "direction": "in",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lab_renamed",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "17a36811-f22a-4bd4-aa9e-157af0447e76",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Lab rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "54e566dc-0f93-4bb7-978e-d27235d4c93a"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "211",
+                            "action": "block",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "",
+                            "direction": "out",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "any",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "192.0.2.99",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "1",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "lab_block_log"
+                        }
+                    ]
+                },
+                "snatrules": "",
+                "npt": [],
+                "onetoone": []
+            },
+            "Alias": {
+                "@attributes": {
+                    "version": "1.0.1",
+                    "persisted_at": "1795254373.04",
+                    "description": "Firewall aliases"
+                },
+                "geoip": {
+                    "url": ""
+                },
+                "aliases": {
+                    "alias": [
+                        {
+                            "@attributes": {
+                                "uuid": "7afba05f-28ca-4a5b-bc47-40734051d420"
+                            },
+                            "enabled": "1",
+                            "name": "lab_renamed",
+                            "type": "host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab hosts"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "433cab71-fe8b-403a-9541-980f0e4f1ab6"
+                            },
+                            "enabled": "1",
+                            "name": "lab_nets",
+                            "type": "network",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "192.0.2.0/24\n2001:db8::/48",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab networks"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "d10ac1e5-3e5a-447b-951a-1eb8282139da"
+                            },
+                            "enabled": "1",
+                            "name": "lab_ports",
+                            "type": "port",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "80\n443\n8000:8080",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab ports"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "7513e204-3c8c-4da0-a704-4e0c58b0376e"
+                            },
+                            "enabled": "1",
+                            "name": "lab_nested",
+                            "type": "host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "lab_renamed\nlab_nets",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": ""
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "a14de7e8-473a-42c0-b64b-923f4c573821"
+                            },
+                            "enabled": "1",
+                            "name": "lab_macs",
+                            "type": "mac",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "02:00:00\n02:00:00:00:00:20",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab MACs"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "ba178d13-d66b-43fb-ab56-4ed437c7f311"
+                            },
+                            "enabled": "1",
+                            "name": "lab_url",
+                            "type": "url",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "https://192.0.2.1/list.txt",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab URL"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "ee45fca2-5c8a-444f-bf76-bf7c18fcb87e"
+                            },
+                            "enabled": "1",
+                            "name": "lab_table",
+                            "type": "urltable",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "1",
+                            "content": "https://192.0.2.1/table.txt",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab URL table"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "9c638088-63a7-4def-bf8d-9e7f8a240886"
+                            },
+                            "enabled": "1",
+                            "name": "lab_geo",
+                            "type": "geoip",
+                            "path_expression": "",
+                            "proto": "IPv4",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "NZ",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab GeoIP"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "edd119d1-a07c-461c-8f6f-dbf8872bdf47"
+                            },
+                            "enabled": "1",
+                            "name": "lab_group6",
+                            "type": "dynipv6host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "lan",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "::1000",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab dynamic IPv6"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "01ff5424-1824-47d9-be20-43ed70d8d5e6"
+                            },
+                            "enabled": "1",
+                            "name": "lab_admins",
+                            "type": "authgroup",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "1999",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab admins"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "27103367-7512-41ae-bff9-1033f4b10406"
+                            },
+                            "enabled": "1",
+                            "name": "lab_netgroup",
+                            "type": "networkgroup",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "lab_renamed\nlab_nets",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab network group"
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "category_refactor": {
+        "changed": true,
+        "sections": {
+            "filter": {
+                "rule": [
+                    {
+                        "type": "pass",
+                        "interface": "lab_group",
+                        "ipprotocol": "inet",
+                        "category": "lab_cat_other,lab_renamed_cat",
+                        "descr": "Lab legacy rule",
+                        "source": {
+                            "address": "lab_hosts"
+                        },
+                        "destination": {
+                            "any": "1",
+                            "port": "lab_ports"
+                        }
+                    }
+                ],
+                "scrub": {
+                    "rule": [
+                        {
+                            "interface": "lan",
+                            "proto": "tcp",
+                            "dstport": "lab_ports",
+                            "descr": "Lab scrub"
+                        }
+                    ]
+                }
+            },
+            "nat": {
+                "rule": [
+                    {
+                        "protocol": "tcp",
+                        "interface": "lan",
+                        "ipprotocol": "inet",
+                        "target": "lab_hosts",
+                        "local-port": "80",
+                        "descr": "Lab port forward",
+                        "source": {
+                            "any": "1"
+                        },
+                        "destination": {
+                            "any": "1",
+                            "port": "lab_ports"
+                        }
+                    }
+                ],
+                "outbound": {
+                    "mode": "automatic",
+                    "rule": [
+                        {
+                            "interface": "lan",
+                            "descr": "Lab outbound from the group",
+                            "source": {
+                                "network": "lab_group"
+                            },
+                            "destination": {
+                                "any": "1"
+                            }
+                        },
+                        {
+                            "interface": "lan",
+                            "target": "lab_group",
+                            "dstport": "lab_ports",
+                            "descr": "Lab outbound to the group",
+                            "source": {
+                                "network": "lab_nets"
+                            },
+                            "destination": {
+                                "any": "1"
+                            }
+                        }
+                    ]
+                }
+            },
+            "ifgroups": {
+                "@attributes": {
+                    "version": "1.0.0",
+                    "persisted_at": "1795254322.11",
+                    "description": "Firewall interface groups"
+                },
+                "ifgroupentry": [
+                    {
+                        "@attributes": {
+                            "uuid": "1bdbb104-a237-4eff-8fa0-9a55faac5d67"
+                        },
+                        "ifname": "lab_group",
+                        "members": "lan",
+                        "nogroup": "0",
+                        "sequence": "0",
+                        "descr": "Lab group"
+                    }
+                ]
+            },
+            "Filter": {
+                "@attributes": {
+                    "version": "1.0.5",
+                    "persisted_at": "1795254322.80",
+                    "description": "Firewall rules (new)"
+                },
+                "general": "",
+                "rules": {
+                    "rule": [
+                        {
+                            "@attributes": {
+                                "uuid": "3151ef82-349c-4581-b1fb-793e7e660ee2"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "1",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lan",
+                            "direction": "in",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lan",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Default allow LAN to any rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "9d2f5a2c-4f1d-425b-9cc4-fdfd92a00f3b"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "11",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lan",
+                            "direction": "in",
+                            "ipprotocol": "inet6",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lan",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Default allow LAN IPv6 to any rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "f8daeafd-d69b-4003-aa08-3c445ac1d34a"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "111",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lab_group",
+                            "direction": "in",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lab_hosts",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "17a36811-f22a-4bd4-aa9e-157af0447e76",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Lab rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "54e566dc-0f93-4bb7-978e-d27235d4c93a"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "211",
+                            "action": "block",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "",
+                            "direction": "out",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "any",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "192.0.2.99",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "1",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "lab_block_log"
+                        }
+                    ]
+                },
+                "snatrules": "",
+                "npt": [],
+                "onetoone": []
+            },
+            "Alias": {
+                "@attributes": {
+                    "version": "1.0.1",
+                    "persisted_at": "1795254322.06",
+                    "description": "Firewall aliases"
+                },
+                "geoip": {
+                    "url": ""
+                },
+                "aliases": {
+                    "alias": [
+                        {
+                            "@attributes": {
+                                "uuid": "7afba05f-28ca-4a5b-bc47-40734051d420"
+                            },
+                            "enabled": "1",
+                            "name": "lab_hosts",
+                            "type": "host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab hosts"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "433cab71-fe8b-403a-9541-980f0e4f1ab6"
+                            },
+                            "enabled": "1",
+                            "name": "lab_nets",
+                            "type": "network",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "192.0.2.0/24\n2001:db8::/48",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab networks"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "d10ac1e5-3e5a-447b-951a-1eb8282139da"
+                            },
+                            "enabled": "1",
+                            "name": "lab_ports",
+                            "type": "port",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "80\n443\n8000:8080",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab ports"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "7513e204-3c8c-4da0-a704-4e0c58b0376e"
+                            },
+                            "enabled": "1",
+                            "name": "lab_nested",
+                            "type": "host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "lab_hosts\nlab_nets",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": ""
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "a14de7e8-473a-42c0-b64b-923f4c573821"
+                            },
+                            "enabled": "1",
+                            "name": "lab_macs",
+                            "type": "mac",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "02:00:00\n02:00:00:00:00:20",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab MACs"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "ba178d13-d66b-43fb-ab56-4ed437c7f311"
+                            },
+                            "enabled": "1",
+                            "name": "lab_url",
+                            "type": "url",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "https://192.0.2.1/list.txt",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab URL"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "ee45fca2-5c8a-444f-bf76-bf7c18fcb87e"
+                            },
+                            "enabled": "1",
+                            "name": "lab_table",
+                            "type": "urltable",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "1",
+                            "content": "https://192.0.2.1/table.txt",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab URL table"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "9c638088-63a7-4def-bf8d-9e7f8a240886"
+                            },
+                            "enabled": "1",
+                            "name": "lab_geo",
+                            "type": "geoip",
+                            "path_expression": "",
+                            "proto": "IPv4",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "NZ",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab GeoIP"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "edd119d1-a07c-461c-8f6f-dbf8872bdf47"
+                            },
+                            "enabled": "1",
+                            "name": "lab_group6",
+                            "type": "dynipv6host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "lan",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "::1000",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab dynamic IPv6"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "01ff5424-1824-47d9-be20-43ed70d8d5e6"
+                            },
+                            "enabled": "1",
+                            "name": "lab_admins",
+                            "type": "authgroup",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "1999",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab admins"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "27103367-7512-41ae-bff9-1033f4b10406"
+                            },
+                            "enabled": "1",
+                            "name": "lab_netgroup",
+                            "type": "networkgroup",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "lab_hosts\nlab_nets",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab network group"
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "group_refactor": {
+        "changed": true,
+        "sections": {
+            "filter": {
+                "rule": [
+                    {
+                        "type": "pass",
+                        "interface": "lab_renamed_grp",
+                        "ipprotocol": "inet",
+                        "category": "lab_cat_other,lab_cat",
+                        "descr": "Lab legacy rule",
+                        "source": {
+                            "address": "lab_hosts"
+                        },
+                        "destination": {
+                            "any": "1",
+                            "port": "lab_ports"
+                        }
+                    }
+                ],
+                "scrub": {
+                    "rule": [
+                        {
+                            "interface": "lan",
+                            "proto": "tcp",
+                            "dstport": "lab_ports",
+                            "descr": "Lab scrub"
+                        }
+                    ]
+                }
+            },
+            "nat": {
+                "rule": [
+                    {
+                        "protocol": "tcp",
+                        "interface": "lan",
+                        "ipprotocol": "inet",
+                        "target": "lab_hosts",
+                        "local-port": "80",
+                        "descr": "Lab port forward",
+                        "source": {
+                            "any": "1"
+                        },
+                        "destination": {
+                            "any": "1",
+                            "port": "lab_ports"
+                        }
+                    }
+                ],
+                "outbound": {
+                    "mode": "automatic",
+                    "rule": [
+                        {
+                            "interface": "lan",
+                            "descr": "Lab outbound from the group",
+                            "source": {
+                                "network": "lab_renamed_grp"
+                            },
+                            "destination": {
+                                "any": "1"
+                            }
+                        },
+                        {
+                            "interface": "lan",
+                            "target": "lab_renamed_grp",
+                            "dstport": "lab_ports",
+                            "descr": "Lab outbound to the group",
+                            "source": {
+                                "network": "lab_nets"
+                            },
+                            "destination": {
+                                "any": "1"
+                            }
+                        }
+                    ]
+                }
+            },
+            "ifgroups": {
+                "@attributes": {
+                    "version": "1.0.0",
+                    "persisted_at": "1795254322.11",
+                    "description": "Firewall interface groups"
+                },
+                "ifgroupentry": [
+                    {
+                        "@attributes": {
+                            "uuid": "1bdbb104-a237-4eff-8fa0-9a55faac5d67"
+                        },
+                        "ifname": "lab_group",
+                        "members": "lan",
+                        "nogroup": "0",
+                        "sequence": "0",
+                        "descr": "Lab group"
+                    }
+                ]
+            },
+            "Filter": {
+                "@attributes": {
+                    "version": "1.0.5",
+                    "persisted_at": "1795254322.80",
+                    "description": "Firewall rules (new)"
+                },
+                "general": "",
+                "rules": {
+                    "rule": [
+                        {
+                            "@attributes": {
+                                "uuid": "3151ef82-349c-4581-b1fb-793e7e660ee2"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "1",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lan",
+                            "direction": "in",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lan",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Default allow LAN to any rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "9d2f5a2c-4f1d-425b-9cc4-fdfd92a00f3b"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "11",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lan",
+                            "direction": "in",
+                            "ipprotocol": "inet6",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lan",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Default allow LAN IPv6 to any rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "f8daeafd-d69b-4003-aa08-3c445ac1d34a"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "111",
+                            "action": "pass",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "lab_renamed_grp",
+                            "direction": "in",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "lab_hosts",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "any",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "0",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "17a36811-f22a-4bd4-aa9e-157af0447e76",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "Lab rule"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "54e566dc-0f93-4bb7-978e-d27235d4c93a"
+                            },
+                            "enabled": "1",
+                            "statetype": "keep",
+                            "state-policy": "",
+                            "sequence": "211",
+                            "action": "block",
+                            "quick": "1",
+                            "interfacenot": "0",
+                            "interface": "",
+                            "direction": "out",
+                            "ipprotocol": "inet",
+                            "protocol": "any",
+                            "icmptype": "",
+                            "icmp6type": "",
+                            "source_net": "any",
+                            "source_not": "0",
+                            "source_port": "",
+                            "destination_net": "192.0.2.99",
+                            "destination_not": "0",
+                            "destination_port": "",
+                            "divert-to": "",
+                            "gateway": "",
+                            "replyto": "",
+                            "disablereplyto": "0",
+                            "log": "1",
+                            "allowopts": "0",
+                            "nosync": "0",
+                            "nopfsync": "0",
+                            "statetimeout": "",
+                            "udp-first": "",
+                            "udp-multiple": "",
+                            "udp-single": "",
+                            "max-src-nodes": "",
+                            "max-src-states": "",
+                            "max-src-conn": "",
+                            "max": "",
+                            "max-src-conn-rate": "",
+                            "max-src-conn-rates": "",
+                            "overload": "",
+                            "adaptivestart": "",
+                            "adaptiveend": "",
+                            "prio": "",
+                            "set-prio": "",
+                            "set-prio-low": "",
+                            "tag": "",
+                            "tagged": "",
+                            "tcpflags1": "",
+                            "tcpflags2": "",
+                            "tcpflags_any": "0",
+                            "categories": "",
+                            "sched": "",
+                            "tos": "",
+                            "shaper1": "",
+                            "shaper2": "",
+                            "description": "lab_block_log"
+                        }
+                    ]
+                },
+                "snatrules": "",
+                "npt": [],
+                "onetoone": []
+            },
+            "Alias": {
+                "@attributes": {
+                    "version": "1.0.1",
+                    "persisted_at": "1795254322.06",
+                    "description": "Firewall aliases"
+                },
+                "geoip": {
+                    "url": ""
+                },
+                "aliases": {
+                    "alias": [
+                        {
+                            "@attributes": {
+                                "uuid": "7afba05f-28ca-4a5b-bc47-40734051d420"
+                            },
+                            "enabled": "1",
+                            "name": "lab_hosts",
+                            "type": "host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab hosts"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "433cab71-fe8b-403a-9541-980f0e4f1ab6"
+                            },
+                            "enabled": "1",
+                            "name": "lab_nets",
+                            "type": "network",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "192.0.2.0/24\n2001:db8::/48",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab networks"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "d10ac1e5-3e5a-447b-951a-1eb8282139da"
+                            },
+                            "enabled": "1",
+                            "name": "lab_ports",
+                            "type": "port",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "80\n443\n8000:8080",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab ports"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "7513e204-3c8c-4da0-a704-4e0c58b0376e"
+                            },
+                            "enabled": "1",
+                            "name": "lab_nested",
+                            "type": "host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "lab_hosts\nlab_nets",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": ""
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "a14de7e8-473a-42c0-b64b-923f4c573821"
+                            },
+                            "enabled": "1",
+                            "name": "lab_macs",
+                            "type": "mac",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "02:00:00\n02:00:00:00:00:20",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab MACs"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "ba178d13-d66b-43fb-ab56-4ed437c7f311"
+                            },
+                            "enabled": "1",
+                            "name": "lab_url",
+                            "type": "url",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "https://192.0.2.1/list.txt",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab URL"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "ee45fca2-5c8a-444f-bf76-bf7c18fcb87e"
+                            },
+                            "enabled": "1",
+                            "name": "lab_table",
+                            "type": "urltable",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "1",
+                            "content": "https://192.0.2.1/table.txt",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab URL table"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "9c638088-63a7-4def-bf8d-9e7f8a240886"
+                            },
+                            "enabled": "1",
+                            "name": "lab_geo",
+                            "type": "geoip",
+                            "path_expression": "",
+                            "proto": "IPv4",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "NZ",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab GeoIP"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "edd119d1-a07c-461c-8f6f-dbf8872bdf47"
+                            },
+                            "enabled": "1",
+                            "name": "lab_group6",
+                            "type": "dynipv6host",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "lan",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "::1000",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab dynamic IPv6"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "01ff5424-1824-47d9-be20-43ed70d8d5e6"
+                            },
+                            "enabled": "1",
+                            "name": "lab_admins",
+                            "type": "authgroup",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "1999",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab admins"
+                        },
+                        {
+                            "@attributes": {
+                                "uuid": "27103367-7512-41ae-bff9-1033f4b10406"
+                            },
+                            "enabled": "1",
+                            "name": "lab_netgroup",
+                            "type": "networkgroup",
+                            "path_expression": "",
+                            "proto": "",
+                            "interface": "",
+                            "counters": "0",
+                            "updatefreq": "",
+                            "content": "lab_hosts\nlab_nets",
+                            "password": "",
+                            "username": "",
+                            "authtype": "",
+                            "expire": "",
+                            "categories": "",
+                            "description": "Lab network group"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

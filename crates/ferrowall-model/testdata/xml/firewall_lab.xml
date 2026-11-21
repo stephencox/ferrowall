@@ -1,0 +1,522 @@
+<!-- The firewall sections firewall_seed.sh made through the stock GUI on the throwaway
+     VM (26.7), as its config.xml has them; tests put each into lab.in.xml in its place. -->
+<lab>
+  <nat>
+    <rule>
+      <protocol>tcp</protocol>
+      <interface>lan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <target>lab_hosts</target>
+      <local-port>80</local-port>
+      <descr>Lab port forward</descr>
+      <source>
+        <any>1</any>
+      </source>
+      <destination>
+        <any>1</any>
+        <port>lab_ports</port>
+      </destination>
+    </rule>
+    <outbound>
+      <mode>automatic</mode>
+      <rule>
+        <interface>lan</interface>
+        <descr>Lab outbound from the group</descr>
+        <source>
+          <network>lab_group</network>
+        </source>
+        <destination>
+          <any>1</any>
+        </destination>
+      </rule>
+      <rule>
+        <interface>lan</interface>
+        <target>lab_group</target>
+        <dstport>lab_ports</dstport>
+        <descr>Lab outbound to the group</descr>
+        <source>
+          <network>lab_nets</network>
+        </source>
+        <destination>
+          <any>1</any>
+        </destination>
+      </rule>
+    </outbound>
+  </nat>
+  <filter>
+    <rule>
+      <type>pass</type>
+      <interface>lab_group</interface>
+      <ipprotocol>inet</ipprotocol>
+      <category>lab_cat_other,lab_cat</category>
+      <descr>Lab legacy rule</descr>
+      <source>
+        <address>lab_hosts</address>
+      </source>
+      <destination>
+        <any>1</any>
+        <port>lab_ports</port>
+      </destination>
+    </rule>
+    <scrub>
+      <rule>
+        <interface>lan</interface>
+        <proto>tcp</proto>
+        <dstport>lab_ports</dstport>
+        <descr>Lab scrub</descr>
+      </rule>
+    </scrub>
+  </filter>
+  <ifgroups version="1.0.0" persisted_at="1795254322.11" description="Firewall interface groups">
+    <ifgroupentry uuid="1bdbb104-a237-4eff-8fa0-9a55faac5d67">
+      <ifname>lab_group</ifname>
+      <members>lan</members>
+      <nogroup>0</nogroup>
+      <sequence>0</sequence>
+      <descr>Lab group</descr>
+    </ifgroupentry>
+  </ifgroups>
+      <Alias version="1.0.1" persisted_at="1795254322.06" description="Firewall aliases">
+        <geoip>
+          <url/>
+        </geoip>
+        <aliases>
+          <alias uuid="7afba05f-28ca-4a5b-bc47-40734051d420">
+            <enabled>1</enabled>
+            <name>lab_hosts</name>
+            <type>host</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>192.0.2.10
+192.0.2.11-192.0.2.12
+lab.example</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab hosts</description>
+          </alias>
+          <alias uuid="433cab71-fe8b-403a-9541-980f0e4f1ab6">
+            <enabled>1</enabled>
+            <name>lab_nets</name>
+            <type>network</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>192.0.2.0/24
+2001:db8::/48</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab networks</description>
+          </alias>
+          <alias uuid="d10ac1e5-3e5a-447b-951a-1eb8282139da">
+            <enabled>1</enabled>
+            <name>lab_ports</name>
+            <type>port</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>80
+443
+8000:8080</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab ports</description>
+          </alias>
+          <alias uuid="7513e204-3c8c-4da0-a704-4e0c58b0376e">
+            <enabled>1</enabled>
+            <name>lab_nested</name>
+            <type>host</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>lab_hosts
+lab_nets</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description/>
+          </alias>
+          <alias uuid="a14de7e8-473a-42c0-b64b-923f4c573821">
+            <enabled>1</enabled>
+            <name>lab_macs</name>
+            <type>mac</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>02:00:00
+02:00:00:00:00:20</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab MACs</description>
+          </alias>
+          <alias uuid="ba178d13-d66b-43fb-ab56-4ed437c7f311">
+            <enabled>1</enabled>
+            <name>lab_url</name>
+            <type>url</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>https://192.0.2.1/list.txt</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab URL</description>
+          </alias>
+          <alias uuid="ee45fca2-5c8a-444f-bf76-bf7c18fcb87e">
+            <enabled>1</enabled>
+            <name>lab_table</name>
+            <type>urltable</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq>1</updatefreq>
+            <content>https://192.0.2.1/table.txt</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab URL table</description>
+          </alias>
+          <alias uuid="9c638088-63a7-4def-bf8d-9e7f8a240886">
+            <enabled>1</enabled>
+            <name>lab_geo</name>
+            <type>geoip</type>
+            <path_expression/>
+            <proto>IPv4</proto>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>NZ</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab GeoIP</description>
+          </alias>
+          <alias uuid="edd119d1-a07c-461c-8f6f-dbf8872bdf47">
+            <enabled>1</enabled>
+            <name>lab_group6</name>
+            <type>dynipv6host</type>
+            <path_expression/>
+            <proto/>
+            <interface>lan</interface>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>::1000</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab dynamic IPv6</description>
+          </alias>
+          <alias uuid="01ff5424-1824-47d9-be20-43ed70d8d5e6">
+            <enabled>1</enabled>
+            <name>lab_admins</name>
+            <type>authgroup</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>1999</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab admins</description>
+          </alias>
+          <alias uuid="27103367-7512-41ae-bff9-1033f4b10406">
+            <enabled>1</enabled>
+            <name>lab_netgroup</name>
+            <type>networkgroup</type>
+            <path_expression/>
+            <proto/>
+            <interface/>
+            <counters>0</counters>
+            <updatefreq/>
+            <content>lab_hosts
+lab_nets</content>
+            <password/>
+            <username/>
+            <authtype/>
+            <expire/>
+            <categories/>
+            <description>Lab network group</description>
+          </alias>
+        </aliases>
+      </Alias>
+      <Category version="1.0.0" persisted_at="1795254322.08" description="Firewall categories">
+        <categories>
+          <category uuid="17a36811-f22a-4bd4-aa9e-157af0447e76">
+            <name>lab_cat</name>
+            <auto>0</auto>
+            <color>ff8800</color>
+          </category>
+        </categories>
+      </Category>
+      <Filter version="1.0.5" persisted_at="1795254322.80" description="Firewall rules (new)">
+        <general/>
+        <rules>
+          <rule uuid="3151ef82-349c-4581-b1fb-793e7e660ee2">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy/>
+            <sequence>1</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>lan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype/>
+            <icmp6type/>
+            <source_net>lan</source_net>
+            <source_not>0</source_not>
+            <source_port/>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port/>
+            <divert-to/>
+            <gateway/>
+            <replyto/>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout/>
+            <udp-first/>
+            <udp-multiple/>
+            <udp-single/>
+            <max-src-nodes/>
+            <max-src-states/>
+            <max-src-conn/>
+            <max/>
+            <max-src-conn-rate/>
+            <max-src-conn-rates/>
+            <overload/>
+            <adaptivestart/>
+            <adaptiveend/>
+            <prio/>
+            <set-prio/>
+            <set-prio-low/>
+            <tag/>
+            <tagged/>
+            <tcpflags1/>
+            <tcpflags2/>
+            <tcpflags_any>0</tcpflags_any>
+            <categories/>
+            <sched/>
+            <tos/>
+            <shaper1/>
+            <shaper2/>
+            <description>Default allow LAN to any rule</description>
+          </rule>
+          <rule uuid="9d2f5a2c-4f1d-425b-9cc4-fdfd92a00f3b">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy/>
+            <sequence>11</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>lan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet6</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype/>
+            <icmp6type/>
+            <source_net>lan</source_net>
+            <source_not>0</source_not>
+            <source_port/>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port/>
+            <divert-to/>
+            <gateway/>
+            <replyto/>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout/>
+            <udp-first/>
+            <udp-multiple/>
+            <udp-single/>
+            <max-src-nodes/>
+            <max-src-states/>
+            <max-src-conn/>
+            <max/>
+            <max-src-conn-rate/>
+            <max-src-conn-rates/>
+            <overload/>
+            <adaptivestart/>
+            <adaptiveend/>
+            <prio/>
+            <set-prio/>
+            <set-prio-low/>
+            <tag/>
+            <tagged/>
+            <tcpflags1/>
+            <tcpflags2/>
+            <tcpflags_any>0</tcpflags_any>
+            <categories/>
+            <sched/>
+            <tos/>
+            <shaper1/>
+            <shaper2/>
+            <description>Default allow LAN IPv6 to any rule</description>
+          </rule>
+          <rule uuid="f8daeafd-d69b-4003-aa08-3c445ac1d34a">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy/>
+            <sequence>111</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>lab_group</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype/>
+            <icmp6type/>
+            <source_net>lab_hosts</source_net>
+            <source_not>0</source_not>
+            <source_port/>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port/>
+            <divert-to/>
+            <gateway/>
+            <replyto/>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout/>
+            <udp-first/>
+            <udp-multiple/>
+            <udp-single/>
+            <max-src-nodes/>
+            <max-src-states/>
+            <max-src-conn/>
+            <max/>
+            <max-src-conn-rate/>
+            <max-src-conn-rates/>
+            <overload/>
+            <adaptivestart/>
+            <adaptiveend/>
+            <prio/>
+            <set-prio/>
+            <set-prio-low/>
+            <tag/>
+            <tagged/>
+            <tcpflags1/>
+            <tcpflags2/>
+            <tcpflags_any>0</tcpflags_any>
+            <categories>17a36811-f22a-4bd4-aa9e-157af0447e76</categories>
+            <sched/>
+            <tos/>
+            <shaper1/>
+            <shaper2/>
+            <description>Lab rule</description>
+          </rule>
+          <rule uuid="54e566dc-0f93-4bb7-978e-d27235d4c93a">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy/>
+            <sequence>211</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface/>
+            <direction>out</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype/>
+            <icmp6type/>
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <source_port/>
+            <destination_net>192.0.2.99</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port/>
+            <divert-to/>
+            <gateway/>
+            <replyto/>
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout/>
+            <udp-first/>
+            <udp-multiple/>
+            <udp-single/>
+            <max-src-nodes/>
+            <max-src-states/>
+            <max-src-conn/>
+            <max/>
+            <max-src-conn-rate/>
+            <max-src-conn-rates/>
+            <overload/>
+            <adaptivestart/>
+            <adaptiveend/>
+            <prio/>
+            <set-prio/>
+            <set-prio-low/>
+            <tag/>
+            <tagged/>
+            <tcpflags1/>
+            <tcpflags2/>
+            <tcpflags_any>0</tcpflags_any>
+            <categories/>
+            <sched/>
+            <tos/>
+            <shaper1/>
+            <shaper2/>
+            <description>lab_block_log</description>
+          </rule>
+        </rules>
+        <snatrules/>
+        <npt/>
+        <onetoone/>
+      </Filter>
+</lab>

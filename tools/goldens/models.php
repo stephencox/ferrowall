@@ -77,6 +77,17 @@ function first_array($node)
 }
 
 $class = $argv[1];
+
+/*
+ * AliasField's table counters change with every packet pf checks against them, so PHP is
+ * given the same `filter diag table_size` answer the replays use (record.sh configd), in
+ * the cache AliasField keeps it in, rather than asking configd again.
+ */
+if (is_file('/tmp/golden-table-size.json')) {
+    $stats = json_decode(file_get_contents('/tmp/golden-table-size.json'), true);
+    $cache = new ReflectionProperty(\OPNsense\Firewall\FieldTypes\AliasField::class, 'current_stats');
+    $cache->setValue(null, !empty($stats['details']) ? $stats['details'] : []);
+}
 $result = ['class' => $class];
 try {
     $model = new $class();

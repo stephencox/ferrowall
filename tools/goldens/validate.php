@@ -45,6 +45,23 @@ function install_config($section)
     $target->appendChild($target->ownerDocument->importNode($source, true));
 }
 
+/* A case's "document": each section replaces the config's top-level one of its name. */
+function install_document($sections)
+{
+    $root = Config::getInstance()->object();
+    foreach ($sections as $section) {
+        $name = simplexml_load_string($section)->getName();
+        foreach ($root->xpath("/opnsense/$name") as $old) {
+            unset($old[0]);
+        }
+    }
+    $target = dom_import_simplexml($root);
+    foreach ($sections as $section) {
+        $source = dom_import_simplexml(simplexml_load_string($section));
+        $target->appendChild($target->ownerDocument->importNode($source, true));
+    }
+}
+
 function messages($validation)
 {
     $result = [];
@@ -66,6 +83,7 @@ function pairs($validated)
 
 function record($class, $case)
 {
+    install_document($case['document'] ?? []);
     install_config($case['config'] ?? null);
     $model = new $class();
     foreach ($case['sets'] as $set) {

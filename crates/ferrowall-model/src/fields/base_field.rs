@@ -362,9 +362,17 @@ impl Field {
             .try_fold(self, |field, key| field.child_mut(key))
     }
 
-    /// `getFlatNodes()`: the leaves, and containers without any children, in order.
+    /// No children, or only an array's static items: PHP keeps those apart from
+    /// `internalChildnodes`.
+    fn has_only_static_children(&self) -> bool {
+        self.children.iter().all(|(_, child)| child.state.is_static)
+    }
+
+    /// `getFlatNodes()`: the leaves, and containers without any children, in order. An
+    /// array with only static items is a leaf itself; they are flat nodes only beside a
+    /// stored item.
     pub fn flat_nodes(&self) -> Vec<&Field> {
-        if self.children.is_empty() {
+        if self.has_only_static_children() {
             return vec![self];
         }
         self.items()
@@ -499,7 +507,8 @@ impl Field {
         full: bool,
         checks: &mut Vec<(&'a str, Check<'a>)>,
     ) {
-        if !self.children.is_empty() {
+        // As `flat_nodes()`: static items alone don't make this a container to descend.
+        if !self.has_only_static_children() {
             for (_, child) in self.items() {
                 child.collect_checks(Some(self), parent, ctx, full, checks);
             }

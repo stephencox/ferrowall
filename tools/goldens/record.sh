@@ -127,7 +127,9 @@ import pathlib, re, sys
 found = {"configd actions json", "system list shells", "syslog stats", "syslog status",
          "system sysctl gather", "system sysctl defaults", "openssh query", "system ssl ciphers",
          # Interfaces' DeviceField, VlanInterfaceField, LaggInterfaceField and InterfaceField.
-         "interface list assign-opts", "interface list ifconfig"}
+         "interface list assign-opts", "interface list ifconfig",
+         # Firewall's AliasField (each alias's table size and counters).
+         "filter diag table_size"}
 for path in pathlib.Path(sys.argv[1]).rglob("*.xml"):
     found.update(a.strip() for a in re.findall(r"<ConfigdPopulateAct>([^<]+)<", path.read_text()))
 print("\n".join(sorted(found)))
@@ -158,6 +160,8 @@ PY
 # Every core model through its own PHP class; see models.php.
 record_models() {
   to_guest "$ROOT/tools/goldens/models.php" /tmp/golden-models.php
+  # The table counters the replays answer with (see models.php); record.sh configd first.
+  to_guest "$TESTDATA/configd/filter_diag_table_size.json" /tmp/golden-table-size.json
   lab_to_guest
   classes=$(cd "$TESTDATA/models" && grep -rl '<mount>' --include='*.xml' OPNsense | sort | sed 's/\.xml$//; s|/|\\|g')
   echo "$classes" | guest_script_models > "$TESTDATA/goldens/models.php.json"
@@ -278,6 +282,19 @@ php -r '$pairs = json_decode(file_get_contents("/tmp/golden-pairs.json"));
 EOF
   from_guest /tmp/golden-out.json "$TESTDATA/goldens/strnatcasecmp.php.json"
   echo "goldens/strnatcasecmp.php.json"
+  # Where the lab's firewall objects are used, and what renaming each does (firewall_refs.php).
+  to_guest "$ROOT/tools/goldens/firewall_refs.php" /tmp/golden-firewall-refs.php
+  # over lab.in.xml with firewall_lab.xml's sections (the seeded rules and objects)
+  combined=$(mktemp)
+  sh "$ROOT/tools/goldens/firewall_seed.sh" combine "$combined"
+  to_guest "$combined" /tmp/golden-lab.xml
+  rm -f "$combined"
+  guest <<EOF
+$LAB_CONFIG
+php /tmp/golden-firewall-refs.php > /tmp/golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/firewall_refs.json"
+  echo "goldens/firewall_refs.json"
 }
 
 case "${1:-}" in

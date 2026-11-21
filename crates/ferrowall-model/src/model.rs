@@ -38,6 +38,12 @@ pub trait ModelSource: Debug + Send + Sync {
     fn privileges(&self) -> Vec<(String, String)> {
         Vec::new()
     }
+
+    /// Firewall's `static_aliases/*.json`, merged in the files' order as `array_merge()`
+    /// merges them: each alias by name.
+    fn static_aliases(&self) -> Vec<(String, Value)> {
+        Vec::new()
+    }
 }
 
 /// The models installed under a models directory, normally
@@ -122,6 +128,33 @@ impl ModelSource for InstalledModels {
             .map(|entry| (entry.id, entry.name))
             .collect()
     }
+
+    fn static_aliases(&self) -> Vec<(String, Value)> {
+        let dir = self.dir.join("OPNsense/Firewall/static_aliases");
+        let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
+            .map(|entries| {
+                entries
+                    .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+                    .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
+                    .collect()
+            })
+            .unwrap_or_default();
+        files.sort();
+        let mut merged: Vec<(String, Value)> = Vec::new();
+        for file in files {
+            let content = std::fs::read_to_string(&file).unwrap_or_default();
+            let Ok(Value::Object(payload)) = serde_json::from_str::<Value>(&content) else {
+                continue;
+            };
+            for (name, alias) in payload {
+                match merged.iter_mut().find(|(found, _)| *found == name) {
+                    Some((_, old)) => *old = alias,
+                    None => merged.push((name, alias)),
+                }
+            }
+        }
+        merged
+    }
 }
 
 /// The installed models as a model being loaded for its content sees them: with the chain
@@ -139,6 +172,10 @@ impl ModelSource for Chain<'_> {
 
     fn privileges(&self) -> Vec<(String, String)> {
         self.models.privileges()
+    }
+
+    fn static_aliases(&self) -> Vec<(String, Value)> {
+        self.models.static_aliases()
     }
 }
 

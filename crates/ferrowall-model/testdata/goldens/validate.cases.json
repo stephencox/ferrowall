@@ -634,5 +634,590 @@
    "categorys.category.11111111-1111-4111-8111-111111111111",
    "category"
   ]
+ },
+ {
+  "name": "AliasContentField port",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "port",
+       "content": "80\n443\n8000:8080\nhttp\nlab_ports\n0\n65536\n1:2:3\nfoo bar\n80;id"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField host",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "host",
+       "content": "192.0.2.10\n192.0.2.11-192.0.2.12\n192.0.2.1-x\n!192.0.2.5\nlab_hosts\nlab.example\n1.2.3\nx;id\n$(id)\n{\n<script>\n2001:db8::1"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField network",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "network",
+       "content": "192.0.2.0/24\n2001:db8::/48\n!192.0.2.0/24\n192.0.2.0/255.255.255.0\n192.0.2.1-192.0.2.9\nlab_nets\nfoo\n192.0.2.0/33\n!foo\nx;id"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField networkgroup",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "networkgroup",
+       "content": "lab_hosts\nlab_nets\nnope\n__lan_network\nbogons\n$(id)"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField mac",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "mac",
+       "content": "02:00:00\n02:00:00:00:00:20\n02\n02:00:00:00:00:00:00\nzz:00"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField dynipv6host",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "dynipv6host",
+       "content": "::1000\n:1000\nfoo"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField asn",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "asn",
+       "content": "1\n4294967296\n4294967297\n0\nAS1"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField geoip",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "geoip",
+       "content": "NZ\nEU\nZZ\nnz"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField authgroup",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "authgroup",
+       "content": "1999\n2000\nadmins"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField url",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "url",
+       "content": "x;id\nhttps://192.0.2.1/list.txt"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField external",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "external",
+       "content": "anything at all"
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasContentField empty content",
+  "items": "<aliases><alias type=\"ArrayField\"><type type=\"OptionField\"><Required>Y</Required><OptionValues><host/><network/><port/><url/><urltable/><urljson/><geoip/><networkgroup/><mac/><asn/><dynipv6host/><authgroup/><internal/><external/></OptionValues></type><content type=\"OPNsense\\Firewall\\FieldTypes\\AliasContentField\"/></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><type>external</type><content/></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "type": "host",
+       "content": ""
+      }
+     }
+    }
+   }
+  ],
+  "document": [
+   "<OPNsense><Firewall><Alias version=\"1.0.1\" persisted_at=\"1795254322.06\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases><alias uuid=\"7afba05f-28ca-4a5b-bc47-40734051d420\"><enabled>1</enabled><name>lab_hosts</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example</content><password/><username/><authtype/><expire/><categories/><description>Lab hosts</description></alias><alias uuid=\"433cab71-fe8b-403a-9541-980f0e4f1ab6\"><enabled>1</enabled><name>lab_nets</name><type>network</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>192.0.2.0/24\n2001:db8::/48</content><password/><username/><authtype/><expire/><categories/><description>Lab networks</description></alias><alias uuid=\"d10ac1e5-3e5a-447b-951a-1eb8282139da\"><enabled>1</enabled><name>lab_ports</name><type>port</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>80\n443\n8000:8080</content><password/><username/><authtype/><expire/><categories/><description>Lab ports</description></alias><alias uuid=\"7513e204-3c8c-4da0-a704-4e0c58b0376e\"><enabled>1</enabled><name>lab_nested</name><type>host</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description/></alias><alias uuid=\"a14de7e8-473a-42c0-b64b-923f4c573821\"><enabled>1</enabled><name>lab_macs</name><type>mac</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>02:00:00\n02:00:00:00:00:20</content><password/><username/><authtype/><expire/><categories/><description>Lab MACs</description></alias><alias uuid=\"ba178d13-d66b-43fb-ab56-4ed437c7f311\"><enabled>1</enabled><name>lab_url</name><type>url</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>https://192.0.2.1/list.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL</description></alias><alias uuid=\"ee45fca2-5c8a-444f-bf76-bf7c18fcb87e\"><enabled>1</enabled><name>lab_table</name><type>urltable</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq>1</updatefreq><content>https://192.0.2.1/table.txt</content><password/><username/><authtype/><expire/><categories/><description>Lab URL table</description></alias><alias uuid=\"9c638088-63a7-4def-bf8d-9e7f8a240886\"><enabled>1</enabled><name>lab_geo</name><type>geoip</type><path_expression/><proto>IPv4</proto><interface/><counters>0</counters><updatefreq/><content>NZ</content><password/><username/><authtype/><expire/><categories/><description>Lab GeoIP</description></alias><alias uuid=\"edd119d1-a07c-461c-8f6f-dbf8872bdf47\"><enabled>1</enabled><name>lab_group6</name><type>dynipv6host</type><path_expression/><proto/><interface>lan</interface><counters>0</counters><updatefreq/><content>::1000</content><password/><username/><authtype/><expire/><categories/><description>Lab dynamic IPv6</description></alias><alias uuid=\"01ff5424-1824-47d9-be20-43ed70d8d5e6\"><enabled>1</enabled><name>lab_admins</name><type>authgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>1999</content><password/><username/><authtype/><expire/><categories/><description>Lab admins</description></alias><alias uuid=\"27103367-7512-41ae-bff9-1033f4b10406\"><enabled>1</enabled><name>lab_netgroup</name><type>networkgroup</type><path_expression/><proto/><interface/><counters>0</counters><updatefreq/><content>lab_hosts\nlab_nets</content><password/><username/><authtype/><expire/><categories/><description>Lab network group</description></alias></aliases></Alias></Firewall></OPNsense>"
+  ]
+ },
+ {
+  "name": "AliasNameField lab_new",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "lab_new"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField _x",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "_x"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField __x",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "__x"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField 1abc",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "1abc"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField aaaaaaaaaaaa",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField aaaaaaaaaaaa",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField pass",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "pass"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField http",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "http"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField tcp",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "tcp"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField a-b",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "a-b"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField _",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "_"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "AliasNameField x;id",
+  "items": "<aliases><alias type=\"ArrayField\"><name type=\"OPNsense\\Firewall\\FieldTypes\\AliasNameField\"><Required>Y</Required></name></alias></aliases>",
+  "config": "<aliases><alias uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><name>stored</name></alias></aliases>",
+  "sets": [
+   {
+    "aliases": {
+     "alias": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "name": "x;id"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "GroupNameField lab_g",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "lab_g",
+       "members": "lan"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "GroupNameField a-b",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "a-b",
+       "members": "lan"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "GroupNameField abcdefghijklmnop",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "abcdefghijklmnop",
+       "members": "lan"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "GroupNameField 1abc",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "1abc",
+       "members": "lan"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "GroupNameField abc1",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "abc1",
+       "members": "lan"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "GroupNameField system",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "system",
+       "members": "lan"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "GroupNameField lan",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "lan",
+       "members": "lan"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "GroupNameField x;id",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "x;id",
+       "members": "lan"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "InterfaceField firewall members",
+  "items": "<groups><group type=\"ArrayField\"><ifname type=\"OPNsense\\Firewall\\FieldTypes\\GroupNameField\"><Required>Y</Required></ifname><members type=\"OPNsense\\Firewall\\FieldTypes\\InterfaceField\"><Multiple>Y</Multiple></members></group></groups>",
+  "config": "<groups><group uuid=\"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\"><ifname>stored</ifname><members>lan</members></group></groups>",
+  "sets": [
+   {
+    "groups": {
+     "group": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+       "ifname": "lab_g",
+       "members": "lan,nope"
+      }
+     }
+    }
+   }
+  ]
  }
 ]

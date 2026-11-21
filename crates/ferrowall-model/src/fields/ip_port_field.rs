@@ -8,6 +8,7 @@ use serde_json::Value;
 use super::base_set_field::BaseSet;
 use super::hostname_field::php_trim;
 use super::{setter_flag, setter_text, Context, FieldState, FieldType, SystemFiles};
+use crate::firewall::util::is_port;
 use crate::php;
 use crate::validation::Validator;
 use crate::{Error, OptionData};
@@ -86,37 +87,6 @@ impl IPPortField {
         }
         false
     }
-}
-
-/// `Util::isPort()`: one port or a `from:to` range, each a number from 1 to 65535 or a
-/// service name from `/etc/services`.
-pub(crate) fn is_port(text: &str, system: &SystemFiles) -> bool {
-    let ports: Vec<&str> = text.split(':').collect();
-    let all_valid = ports.iter().all(|port| {
-        let number = php::ctype_digit(port)
-            && php::filter_int(port)
-            && port
-                .parse::<u32>()
-                .is_ok_and(|port| (1..=65535).contains(&port));
-        number || is_service_name(port, system)
-    });
-    all_valid && ports.len() <= 2
-}
-
-/// `Util::getservbyname()`: every name and alias in `/etc/services`, as its `preg_split`
-/// reads the lines.
-fn is_service_name(name: &str, system: &SystemFiles) -> bool {
-    system
-        .services()
-        .split('\n')
-        .filter(|line| line.len() > 1 && !line.starts_with('#'))
-        .any(|line| {
-            php::split_whitespace_runs(line)
-                .into_iter()
-                .enumerate()
-                .take_while(|(_, token)| !token.starts_with('#'))
-                .any(|(index, token)| index != 1 && token == name)
-        })
 }
 
 impl FieldType for IPPortField {

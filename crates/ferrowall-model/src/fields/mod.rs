@@ -22,6 +22,7 @@ mod csv_list_field;
 mod description_field;
 mod diagnostics;
 mod email_field;
+mod firewall;
 mod hostname_field;
 mod integer_field;
 mod interface_field;
@@ -335,6 +336,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::diagnostics::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::firewall::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::core::field_type(class) {

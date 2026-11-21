@@ -17,6 +17,7 @@ pub mod config_maintenance;
 mod constraints;
 mod definition;
 pub mod fields;
+pub mod firewall;
 pub mod gettext;
 pub mod initial_setup;
 pub mod interfaces;

@@ -143,6 +143,10 @@ validation_matches_php! {
     validation_matches_php_for_references => "Reference",
     validation_matches_php_for_validators => "Validators",
     validation_matches_php_for_message_order => "Messages",
+    validation_matches_php_for_alias_content_field => "AliasContentField",
+    validation_matches_php_for_alias_name_field => "AliasNameField",
+    validation_matches_php_for_group_name_field => "GroupNameField",
+    validation_matches_php_for_firewall_interface_field => "InterfaceField firewall",
 }
 
 #[test]

@@ -64,6 +64,9 @@ foreach (glob("$app/models/*/*/{,*/}*.xml", GLOB_BRACE) as $file) {
 }
 $sources = array_merge(
     glob("$app/models/OPNsense/Base/FieldTypes/*.php"),
+    /* each area's own field types, and the firewall's dynamic aliases */
+    glob("$app/models/OPNsense/*/FieldTypes/*.php"),
+    glob("$app/models/OPNsense/Firewall/DynamicAliases/*.php"),
     glob("$app/models/OPNsense/Base/Validators/*.php"),
     /* the API controllers and legacy pages the port answers, and what they include */
     glob("$app/controllers/OPNsense/*/Api/*.php"),

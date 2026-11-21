@@ -182,39 +182,6 @@ fn init_deployment(root: &mut Field, ctx: &Context) -> Result<(), Error> {
     Ok(())
 }
 
-/// `Util::isIPInCIDR($address, $cidr)` for IPv4 and IPv6.
-fn in_cidr(address: &str, cidr: &str) -> bool {
-    let Some((network, bits)) = cidr.split_once('/') else {
-        return false;
-    };
-    let (Ok(address), Ok(network), Ok(bits)) = (
-        address.parse::<std::net::IpAddr>(),
-        network.parse::<std::net::IpAddr>(),
-        bits.parse::<u32>(),
-    ) else {
-        return false;
-    };
-    match (address, network) {
-        (std::net::IpAddr::V4(a), std::net::IpAddr::V4(n)) if bits <= 32 => {
-            let mask = if bits == 0 {
-                0
-            } else {
-                u32::MAX << (32 - bits)
-            };
-            (u32::from(a) & mask) == (u32::from(n) & mask)
-        }
-        (std::net::IpAddr::V6(a), std::net::IpAddr::V6(n)) if bits <= 128 => {
-            let mask = if bits == 0 {
-                0
-            } else {
-                u128::MAX << (128 - bits)
-            };
-            (u128::from(a) & mask) == (u128::from(n) & mask)
-        }
-        _ => false,
-    }
-}
-
 /// `count(iterator_to_array(Util::cidrRangeIterator($cidr)))`: the addresses the network
 /// spans (none for one that doesn't parse), capped where only the comparison with 50 counts.
 pub(crate) fn cidr_size(cidr: &str) -> u128 {
@@ -264,7 +231,12 @@ pub(crate) fn validation(root: &Field, ctx: &Context) -> Vec<Message> {
             }
         }
         // `!empty($this->interfaces->wan->gateway)` asks of the field object, never empty.
-        "static" if !in_cidr(&v("interfaces.wan.gateway"), &v("interfaces.wan.ipaddr")) => {
+        "static"
+            if !crate::firewall::util::is_ip_in_cidr(
+                &v("interfaces.wan.gateway"),
+                &v("interfaces.wan.ipaddr"),
+            ) =>
+        {
             messages.push(message(
                 "interfaces.wan.gateway",
                 "Please make sure the gateway address is reachable from the choosen subnet.",

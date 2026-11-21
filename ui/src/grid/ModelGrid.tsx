@@ -115,6 +115,14 @@ interface Props {
 
 export type Command = "edit" | "copy" | "delete";
 
+/** `byteFormat(value, decimals)` (opnsense_ui.js): in units of 1024, the decimals only once
+ * a unit is passed. */
+export function byteFormat(value: number, decimals: number): string {
+  const units = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
+  const index = value === 0 ? 0 : Math.floor(Math.log(value) / Math.log(1024));
+  return `${(value / 1024 ** index).toFixed(index === 0 ? 0 : decimals)} ${units[index] ?? ""}`;
+}
+
 type Editing =
   | { kind: "add" }
   | { kind: "edit"; uuid: string }
@@ -329,6 +337,11 @@ export function ModelGrid({
     if (own) return own(row, column);
     if (column.formatter === "isodatetime")
       return isoDateTime(shownValue(row, id));
+    if (column.formatter === "bytes") {
+      // byteFormat(value, 2) for a positive value, else nothing.
+      const value = Number(row[id]);
+      return value > 0 ? byteFormat(value, 2) : "";
+    }
     if (column.formatter === "boolean") {
       // `parseInt(value, 2) === 1`: a check, else a cross.
       const raw = row[id];

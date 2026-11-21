@@ -97,6 +97,16 @@ const interfaceVip = page(() =>
 const diagnosticsVip = page(() =>
   import("./views/diagnostics/vip").then((view) => view.DiagnosticsVip),
 );
+const diagnosticsFwStates = page(() =>
+  import("./views/diagnostics/fw_states").then(
+    (view) => view.DiagnosticsFwStates,
+  ),
+);
+const diagnosticsFwPftop = page(() =>
+  import("./views/diagnostics/fw_pftop").then(
+    (view) => view.DiagnosticsFwPftop,
+  ),
+);
 const diagnosticsArp = page(() =>
   import("./views/diagnostics/arp").then((view) => view.DiagnosticsArp),
 );
@@ -267,6 +277,8 @@ export const pages: Pages = new Map([
   ["/ui/firewall/group", firewallGroup],
   ["/ui/firewall/alias/index", firewallAlias],
   ["/ui/firewall/alias/index/*", firewallAlias],
+  ["/ui/diagnostics/firewall/states", diagnosticsFwStates],
+  ["/ui/diagnostics/firewall/pf_top", diagnosticsFwPftop],
   ["/ui/diagnostics/interface/vip", diagnosticsVip],
   ["/ui/diagnostics/interface/arp", diagnosticsArp],
   ["/ui/diagnostics/interface/ndp", diagnosticsNdp],

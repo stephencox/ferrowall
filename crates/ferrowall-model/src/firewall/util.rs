@@ -77,3 +77,46 @@ pub(crate) fn is_domain(domain: &str) -> bool {
     }
     PATTERN.is_match(domain)
 }
+
+/// `Util::isIPInCIDR($address, $cidr)` for IPv4 and IPv6.
+pub fn is_ip_in_cidr(address: &str, cidr: &str) -> bool {
+    let Some((network, bits)) = cidr.split_once('/') else {
+        return false;
+    };
+    let (Ok(address), Ok(network), Ok(bits)) = (
+        address.parse::<std::net::IpAddr>(),
+        network.parse::<std::net::IpAddr>(),
+        bits.parse::<u32>(),
+    ) else {
+        return false;
+    };
+    match (address, network) {
+        (std::net::IpAddr::V4(a), std::net::IpAddr::V4(n)) if bits <= 32 => {
+            let mask = if bits == 0 {
+                0
+            } else {
+                u32::MAX << (32 - bits)
+            };
+            (u32::from(a) & mask) == (u32::from(n) & mask)
+        }
+        (std::net::IpAddr::V6(a), std::net::IpAddr::V6(n)) if bits <= 128 => {
+            let mask = if bits == 0 {
+                0
+            } else {
+                u128::MAX << (128 - bits)
+            };
+            (u128::from(a) & mask) == (u128::from(n) & mask)
+        }
+        _ => false,
+    }
+}
+
+/// `Util::isSubnet()`.
+pub fn is_subnet(network: &str) -> bool {
+    php::is_subnet(network)
+}
+
+/// `Util::isIpAddress()`.
+pub fn is_ip_address(address: &str) -> bool {
+    php::is_ip_address(address)
+}

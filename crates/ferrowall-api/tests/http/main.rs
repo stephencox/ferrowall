@@ -12,6 +12,7 @@ mod cron;
 mod diag_authentication;
 mod diag_backup;
 mod diagnostics;
+mod diagnostics_firewall;
 mod diagnostics_interface;
 mod diagnostics_jobs;
 mod diagnostics_tools;

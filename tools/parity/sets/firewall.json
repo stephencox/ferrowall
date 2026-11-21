@@ -509,5 +509,108 @@
     "POST",
     "/api/firewall/alias_util/find_references",
     {}
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/query_states",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "192.0.2.99"
+    }
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/query_states",
+    {
+      "current": 2,
+      "rowCount": 7,
+      "sort": {
+        "dst_addr": "desc"
+      },
+      "searchPhrase": "192.0.2.99"
+    }
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/query_states",
+    {
+      "current": 1,
+      "rowCount": 9999,
+      "searchPhrase": "192.0.2.99<b>",
+      "ruleid": "x;id$(id)"
+    }
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/query_states"
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/query_pf_top",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "192.0.2.99"
+    }
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/query_pf_top",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "ruleid": "nope"
+    }
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/del_state/0/0",
+    {}
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/del_state/0/0"
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/kill_states",
+    {
+      "filter": "192.0.2.99"
+    }
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/kill_states",
+    {}
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/kill_states"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/list_rule_ids"
+  ],
+  [
+    "POST",
+    "/api/diagnostics/firewall/list_rule_ids",
+    {}
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/flush_states"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/flush_sources"
+  ],
+  [
+    "GET",
+    "/api/diagnostics/firewall/pf_states"
   ]
 ]

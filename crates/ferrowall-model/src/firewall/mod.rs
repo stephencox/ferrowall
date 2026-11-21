@@ -5,7 +5,7 @@ pub mod alias;
 pub mod category;
 pub mod dynamic_aliases;
 pub mod group;
-pub(crate) mod util;
+pub mod util;
 
 use crate::Element;
 

@@ -118,4 +118,6 @@ export const API_LIVE = {
   "/api/firewall/alias/get_table_size": {
     keys: [...ALIAS_COUNTERS, "count", "updated"],
   },
+  // The state table's size moves with every connection.
+  "/api/diagnostics/firewall/pf_states": { keys: ["current"] },
 };

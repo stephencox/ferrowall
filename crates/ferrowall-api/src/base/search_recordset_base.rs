@@ -230,7 +230,20 @@ pub fn search_recordset_base(
     records: &Value,
     fields: Option<&[&str]>,
     default_sort: Option<&str>,
+    filter: Option<&mut Filter>,
+) -> Value {
+    search_recordset_clauses(post, records, fields, default_sort, filter, None)
+}
+
+/// `searchRecordsetBase()` with `$search_clauses` given (each must be in a record), or
+/// without, the clauses from `searchPhrase`.
+pub fn search_recordset_clauses(
+    post: &Value,
+    records: &Value,
+    fields: Option<&[&str]>,
+    default_sort: Option<&str>,
     mut filter: Option<&mut Filter>,
+    given: Option<Vec<String>>,
 ) -> Value {
     let mut records: Vec<(Key, Value)> = entries(records)
         .into_iter()
@@ -244,8 +257,10 @@ pub fn search_recordset_base(
     let current = posted_int(post, "current", 1);
     let offset = (current - 1).saturating_mul(per_page);
     let entry_keys: Vec<Key> = records.iter().map(|(key, _)| key.clone()).collect();
-    let phrase = post.get("searchPhrase").map(php_string).unwrap_or_default();
-    let clauses = split_clauses(&phrase);
+    let clauses = given.unwrap_or_else(|| {
+        let phrase = post.get("searchPhrase").map(php_string).unwrap_or_default();
+        split_clauses(&phrase)
+    });
 
     let (mut sort_key, mut descending) = (default_sort.map(String::from), false);
     if let Some(Value::Object(sort)) = post.get("sort") {

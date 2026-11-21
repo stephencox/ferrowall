@@ -1,0 +1,4 @@
+{
+ "configd": "filter kill state 0 0",
+ "body": "pfctl: cannot kill id 0\nusage: pfctl [-AdeghMmNnOPqRSrvz] [-a anchor] [-D macro=value] [-F modifier]\n\t[-f file] [-i interface] [-K host | network]\n\t[-k host | network | gateway | label | id] [-o level] [-p device]\n\t[-s modifier] [-t table -T command [address ...]] [-x level]\n"
+}

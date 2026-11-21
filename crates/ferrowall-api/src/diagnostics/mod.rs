@@ -2,6 +2,7 @@
 
 pub mod activity;
 pub mod dns_diagnostics;
+pub mod firewall;
 pub mod interface;
 pub mod jobs;
 pub mod log;
@@ -14,6 +15,7 @@ pub mod traceroute;
 use crate::mvc::router::Endpoints;
 
 pub fn routes(api: &mut Endpoints) {
+    firewall::routes(api);
     api.route(
         "diagnostics",
         "activity",

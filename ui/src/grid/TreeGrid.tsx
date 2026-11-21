@@ -35,12 +35,14 @@ const isBucket = (item: Bucket | Row): item is Bucket => item.isGroup === true;
 /** The buckets, as `responseHandler()` makes them: a rule of a type not in `types` is left
  * out; with `byCategory`, a rule with categories goes into a bucket for its run of rules of
  * those categories (`categoryKey` labels it, its `%` description first), automatic rules
- * excepted; empty buckets are dropped. */
+ * excepted; empty buckets are dropped. A rule's type is its `prio_group` (the NAT pages), or
+ * what `typeOf` reads (the filter rules: `sort_order`'s first digit). */
 export function ruleTree(
   rows: Row[],
   types: RuleType[],
   byCategory: boolean,
   categoryKey: string,
+  typeOf: (row: Row) => number = (row) => Number(row.prio_group),
 ): Bucket[] {
   const buckets: Bucket[] = [...types]
     .sort((a, b) => a.idx - b.idx)
@@ -55,7 +57,7 @@ export function ruleTree(
   const indexMap: Record<string, number> = {};
   let lastBucketId: string | null = null;
   for (const row of rows) {
-    const type = types.find((found) => found.idx === Number(row.prio_group));
+    const type = types.find((found) => found.idx === typeOf(row));
     let bucket = buckets.find((found) => found.uuid === type?.uuid);
     if (!bucket) continue;
     const shown = (value: unknown) =>

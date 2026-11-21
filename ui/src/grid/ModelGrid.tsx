@@ -30,7 +30,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import type { FieldRenderer, Shown } from "../forms/FormBody";
-import type { FormDefinition, FormGrid, GridColumn } from "../forms/types";
+import type {
+  FieldValue,
+  FormDefinition,
+  FormGrid,
+  GridColumn,
+} from "../forms/types";
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
 import type { Saved } from "../forms/ModelForm";
@@ -122,16 +127,25 @@ interface Props {
   /** A row's own toggle state, for a page whose `rowtoggle` reads its own field (on when
    * Destination NAT's `disabled` is 0); `null` draws no toggle. */
   toggleOn?: (row: Row) => boolean | null;
+  /** The values a new item's dialog starts with, over the server's defaults. */
+  addDefaults?: Record<string, FieldValue>;
 }
 
 export type Command = "edit" | "copy" | "delete";
 
-/** `byteFormat(value, decimals)` (opnsense_ui.js): in units of 1024, the decimals only once
- * a unit is passed. */
-export function byteFormat(value: number, decimals: number): string {
-  const units = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
-  const index = value === 0 ? 0 : Math.floor(Math.log(value) / Math.log(1024));
-  return `${(value / 1024 ** index).toFixed(index === 0 ? 0 : decimals)} ${units[index] ?? ""}`;
+/** `byteFormat(value, decimals, is_number)` (opnsense_ui.js): bytes by 1024, or with
+ * `isNumber` a count by 1000 (K, M, B for billions...), decimals once past the base. */
+export function byteFormat(
+  value: number,
+  decimals: number,
+  isNumber = false,
+): string {
+  const base = isNumber ? 1000 : 1024;
+  const units = isNumber
+    ? ["", "K", "M", "B", "T", "P", "E", "Z", "Y"]
+    : ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
+  const index = value === 0 ? 0 : Math.floor(Math.log(value) / Math.log(base));
+  return `${(value / base ** index).toFixed(index === 0 ? 0 : decimals)} ${units[index] ?? ""}`;
 }
 
 type Editing =
@@ -169,6 +183,7 @@ export function ModelGrid({
   groupRow,
   selectable,
   toggleOn,
+  addDefaults,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -393,6 +408,7 @@ export function ModelGrid({
       title={title ?? ""}
       shown={shown}
       renderers={renderers}
+      defaults={editing.kind === "add" ? addDefaults : undefined}
       form={dialog}
       get={
         editing.kind === "add"

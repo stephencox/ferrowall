@@ -1425,5 +1425,237 @@
         }
       }
     }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "interface": "lan"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "interface": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "interface": "lab_group"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "interface": "lan,lab_group"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "category": [
+        "17a36811-f22a-4bd4-aa9e-157af0447e76"
+      ]
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "interface": "lan",
+      "show_all": true
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "192.0.2.10",
+      "show_all": true
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "lab_float"
+    }
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/search_rule",
+    {
+      "current": 2,
+      "rowCount": 3,
+      "sort": {
+        "description": "desc"
+      },
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/get_interface_list"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/list_categories"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/list_network_select_options"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/list_port_select_options"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/get_rule/eae56c08-0feb-4f6f-a1ac-90008f893336"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/get_rule"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/get_rule/eae56c08-0feb-4f6f-a1ac-90008f893336?fetchmode=copy"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/get_rule/00000000-0000-4000-8000-000000000000"
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/add_rule",
+    {
+      "rule": {
+        "enabled": "1",
+        "action": "block",
+        "interface": "lan",
+        "direction": "in",
+        "ipprotocol": "inet",
+        "protocol": "ICMP",
+        "source_net": "any,lab_hosts",
+        "source_port": "80",
+        "destination_net": "2001:db8::1"
+      }
+    }
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/add_rule"
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/set_rule/eae56c08-0feb-4f6f-a1ac-90008f893336",
+    {
+      "rule": {
+        "adaptivestart": "0",
+        "adaptiveend": "0"
+      }
+    }
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/del_rule/eae56c08-0feb-4f6f-a1ac-90008f893336"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/toggle_rule/eae56c08-0feb-4f6f-a1ac-90008f893336"
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/move_rule_before/eae56c08-0feb-4f6f-a1ac-90008f893336/c8a0b06c-38ce-4f5d-b40c-dce285d4e191",
+    {}
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/move_rule_before/eae56c08-0feb-4f6f-a1ac-90008f893336/eae56c08-0feb-4f6f-a1ac-90008f893336",
+    {}
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/move_rule_before/eae56c08-0feb-4f6f-a1ac-90008f893336/00000000-0000-4000-8000-000000000000",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/move_rule_before/eae56c08-0feb-4f6f-a1ac-90008f893336/c8a0b06c-38ce-4f5d-b40c-dce285d4e191"
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/toggle_rule_log/abc/1",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/toggle_rule_log/eae56c08-0feb-4f6f-a1ac-90008f893336/1"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/flush_inspect_cache"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/download_rules"
+  ],
+  [
+    "POST",
+    "/api/firewall/filter/upload_rules",
+    {}
+  ],
+  [
+    "GET",
+    "/api/firewall/filter/apply"
+  ],
+  [
+    "GET",
+    "/api/firewall/filter_util/rule_stats"
   ]
 ]

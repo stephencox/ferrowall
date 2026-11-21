@@ -126,6 +126,10 @@ export const API_LIVE = {
   "/api/firewall/alias/get_table_size": {
     keys: [...ALIAS_COUNTERS, "count", "updated"],
   },
+  // Inspect merges each rule's pf counters.
+  "/api/firewall/filter/search_rule": {
+    keys: ["pf_rules", "evaluations", "packets", "bytes", "states"],
+  },
   // The state table's size moves with every connection.
   "/api/diagnostics/firewall/pf_states": { keys: ["current"] },
 };

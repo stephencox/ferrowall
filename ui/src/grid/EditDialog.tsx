@@ -9,7 +9,7 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import LinearProgress from "@mui/material/LinearProgress";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import {
@@ -22,7 +22,7 @@ import {
 } from "../forms/FormBody";
 import { fromModel, toModel, type ModelData } from "../forms/model";
 import type { Saved } from "../forms/ModelForm";
-import type { FormDefinition } from "../forms/types";
+import type { FieldValue, FormDefinition } from "../forms/types";
 import { useTranslations } from "../i18n";
 
 interface Props {
@@ -35,6 +35,9 @@ interface Props {
   onSaved: (answer: Saved) => void;
   shown?: Shown;
   renderers?: Record<string, FieldRenderer>;
+  /** Values a new item starts with in place of the server's defaults (a page's
+   * `opnsense_bootgrid_mapped` handler setting them on add). */
+  defaults?: Record<string, FieldValue>;
 }
 
 export function EditDialog({
@@ -46,6 +49,7 @@ export function EditDialog({
   onSaved,
   shown,
   renderers,
+  defaults,
 }: Props) {
   const t = useTranslations();
   const titleId = useId();
@@ -58,9 +62,20 @@ export function EditDialog({
   });
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
+  // The values a new item starts with, as the dialog opened: a page's later renders don't
+  // load the item again.
+  const presets = useRef(defaults);
   useEffect(() => {
     call<unknown>("GET", get).then(
-      (data) => setModel(fromModel(data, form)),
+      (data) => {
+        const loaded = fromModel(data, form);
+        const preset = presets.current;
+        setModel(
+          preset
+            ? { ...loaded, values: { ...loaded.values, ...preset } }
+            : loaded,
+        );
+      },
       (error: unknown) => setFailure(describe(error)),
     );
   }, [get, form]);

@@ -1,13 +1,16 @@
 //! `controllers/OPNsense/Firewall/Api`: aliases and their tables, categories and interface
-//! groups, and the rules: NAT (One-to-One, NPTv6) over what the rule controllers share.
+//! groups, and the rules: NAT (Source, Destination, One-to-One, NPTv6) over what the rule
+//! controllers share.
 
 mod alias;
 mod alias_util;
 mod category;
+mod d_nat;
 mod filter_base;
 mod group;
 mod npt;
 mod one_to_one;
+mod source_nat;
 
 use crate::mvc::router::{Call, Endpoints};
 
@@ -15,9 +18,11 @@ pub fn routes(api: &mut Endpoints) {
     alias::routes(api);
     alias_util::routes(api);
     category::routes(api);
+    d_nat::routes(api);
     group::routes(api);
     npt::routes(api);
     one_to_one::routes(api);
+    source_nat::routes(api);
 }
 
 /// The route's parameter at `at`.

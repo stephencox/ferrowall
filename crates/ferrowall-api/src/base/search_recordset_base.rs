@@ -221,7 +221,7 @@ fn walk(value: &Value, leaves: &mut Vec<String>) {
 }
 
 /// `$filter_funct`: given each record to change, whether it is kept.
-pub type Filter = dyn FnMut(&mut Map<String, Value>) -> bool;
+pub type Filter<'a> = dyn FnMut(&mut Map<String, Value>) -> bool + 'a;
 
 /// The search, as `searchRecordsetBase($records, $fields, $defaultSort, $filter_funct)` with
 /// the default sort flags and the clauses from `searchPhrase`.
@@ -230,7 +230,7 @@ pub fn search_recordset_base(
     records: &Value,
     fields: Option<&[&str]>,
     default_sort: Option<&str>,
-    filter: Option<&mut Filter>,
+    filter: Option<&mut Filter<'_>>,
 ) -> Value {
     search_recordset_clauses(post, records, fields, default_sort, filter, None)
 }
@@ -242,7 +242,7 @@ pub fn search_recordset_clauses(
     records: &Value,
     fields: Option<&[&str]>,
     default_sort: Option<&str>,
-    mut filter: Option<&mut Filter>,
+    mut filter: Option<&mut Filter<'_>>,
     given: Option<Vec<String>>,
 ) -> Value {
     let mut records: Vec<(Key, Value)> = entries(records)

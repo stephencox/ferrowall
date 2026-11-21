@@ -237,3 +237,64 @@ fn filter_validation_matches_php() {
 fn dnat_validation_matches_php() {
     assert_eq!(validation_matches_php(r"OPNsense\Firewall\DNat"), 5);
 }
+
+#[test]
+fn the_anti_lockout_rows_follow_the_web_gui_and_ssh() {
+    let recorded = golden("firewall_rules.json");
+    let cases = recorded["anti_lockout"].as_array().unwrap();
+    let mut found = Vec::new();
+    for case in cases {
+        let name = case[0].as_str().unwrap();
+        let mut lab = rules_lab();
+        let webgui = lab.find_or_create("system/webgui");
+        let remove = |element: &mut ferrowall_model::Element, name: &str| {
+            element
+                .children
+                .retain(|node| !matches!(node, Node::Element(e) if e.name == name));
+        };
+        match name {
+            "lab" => {}
+            "https, redirect on" => {
+                remove(webgui, "protocol");
+                remove(webgui, "port");
+                webgui.append_element("protocol").set_text("https");
+            }
+            "https on a port, no redirect" => {
+                remove(webgui, "protocol");
+                remove(webgui, "port");
+                webgui.append_element("protocol").set_text("https");
+                webgui.append_element("port").set_text("4443");
+                webgui.append_element("disablehttpredirect").set_text("1");
+            }
+            "ssh on its own port" => {
+                lab.find_or_create("system/ssh")
+                    .append_element("port")
+                    .set_text("2222");
+            }
+            "ssh off" => remove(lab.find_or_create("system/ssh"), "enabled"),
+            "noantilockout" => {
+                webgui.append_element("noantilockout").set_text("1");
+            }
+            "no lan, opt2 and wan" => {
+                let interfaces = lab.find_or_create("interfaces");
+                remove(interfaces, "lan");
+                interfaces
+                    .append_element("wan")
+                    .append_element("if")
+                    .set_text("vtnet1");
+                interfaces
+                    .append_element("opt2")
+                    .append_element("if")
+                    .set_text("vtnet2");
+            }
+            "only lo0" => remove(lab.find_or_create("interfaces"), "lan"),
+            other => panic!("no such case {other}"),
+        }
+        let answer = match ferrowall_model::firewall::util::anti_lockout(&lab) {
+            Some((interface, ports)) => json!({ interface: ports }),
+            None => json!([]),
+        };
+        found.push(json!([name, answer]));
+    }
+    assert_eq!(Value::Array(found), recorded["anti_lockout"]);
+}

@@ -2233,5 +2233,270 @@
             "set": "hybrid",
             "saved": "hybrid"
         }
+    ],
+    "anti_lockout": [
+        [
+            "lab",
+            {
+                "lan": [
+                    "22",
+                    "8441"
+                ]
+            }
+        ],
+        [
+            "https, redirect on",
+            {
+                "lan": [
+                    "22",
+                    "80",
+                    "443"
+                ]
+            }
+        ],
+        [
+            "https on a port, no redirect",
+            {
+                "lan": [
+                    "22",
+                    "4443"
+                ]
+            }
+        ],
+        [
+            "ssh on its own port",
+            {
+                "lan": [
+                    "2222",
+                    "8441"
+                ]
+            }
+        ],
+        [
+            "ssh off",
+            {
+                "lan": [
+                    "8441"
+                ]
+            }
+        ],
+        [
+            "noantilockout",
+            []
+        ],
+        [
+            "no lan, opt2 and wan",
+            {
+                "opt2": [
+                    "22",
+                    "8441"
+                ]
+            }
+        ],
+        [
+            "only lo0",
+            []
+        ]
+    ],
+    "automatic_outbound": [
+        [
+            "lab",
+            []
+        ],
+        [
+            "dhcp wan",
+            [
+                {
+                    "uuid": "automatic_isakmp_wan",
+                    "enabled": "1",
+                    "nonat": "0",
+                    "nosync": "0",
+                    "sequence": "1",
+                    "interface": "wan",
+                    "%interface": "WAN",
+                    "ipprotocol": "inet",
+                    "%ipprotocol": "IPv4",
+                    "protocol": "any",
+                    "%protocol": "*",
+                    "source_net": "lan,lo0",
+                    "source_not": "0",
+                    "source_port": "",
+                    "destination_net": "any",
+                    "destination_not": "0",
+                    "destination_port": "500",
+                    "target": "wanip",
+                    "target_port": "",
+                    "staticnatport": "1",
+                    "log": "0",
+                    "categories": "",
+                    "tag": "",
+                    "tagged": "",
+                    "description": "Auto created rule for ISAKMP",
+                    "is_automatic": true,
+                    "sort_order": "500000.0000001",
+                    "prio_group": "500000"
+                },
+                {
+                    "uuid": "automatic_wan",
+                    "enabled": "1",
+                    "nonat": "0",
+                    "nosync": "0",
+                    "sequence": "2",
+                    "interface": "wan",
+                    "%interface": "WAN",
+                    "ipprotocol": "inet",
+                    "%ipprotocol": "IPv4",
+                    "protocol": "any",
+                    "%protocol": "*",
+                    "source_net": "lan,lo0",
+                    "source_not": "0",
+                    "source_port": "",
+                    "destination_net": "any",
+                    "destination_not": "0",
+                    "destination_port": "",
+                    "target": "wanip",
+                    "target_port": "",
+                    "staticnatport": "0",
+                    "log": "0",
+                    "categories": "",
+                    "tag": "",
+                    "tagged": "",
+                    "description": "Auto created rule",
+                    "is_automatic": true,
+                    "sort_order": "500000.0000002",
+                    "prio_group": "500000"
+                }
+            ]
+        ],
+        [
+            "static wan with a gateway, an opt",
+            [
+                {
+                    "uuid": "automatic_isakmp_wan",
+                    "enabled": "1",
+                    "nonat": "0",
+                    "nosync": "0",
+                    "sequence": "1",
+                    "interface": "wan",
+                    "%interface": "Uplink",
+                    "ipprotocol": "inet",
+                    "%ipprotocol": "IPv4",
+                    "protocol": "any",
+                    "%protocol": "*",
+                    "source_net": "lan,lo0,opt1",
+                    "source_not": "0",
+                    "source_port": "",
+                    "destination_net": "any",
+                    "destination_not": "0",
+                    "destination_port": "500",
+                    "target": "wanip",
+                    "target_port": "",
+                    "staticnatport": "1",
+                    "log": "0",
+                    "categories": "",
+                    "tag": "",
+                    "tagged": "",
+                    "description": "Auto created rule for ISAKMP",
+                    "is_automatic": true,
+                    "sort_order": "500000.0000001",
+                    "prio_group": "500000"
+                },
+                {
+                    "uuid": "automatic_wan",
+                    "enabled": "1",
+                    "nonat": "0",
+                    "nosync": "0",
+                    "sequence": "2",
+                    "interface": "wan",
+                    "%interface": "Uplink",
+                    "ipprotocol": "inet",
+                    "%ipprotocol": "IPv4",
+                    "protocol": "any",
+                    "%protocol": "*",
+                    "source_net": "lan,lo0,opt1",
+                    "source_not": "0",
+                    "source_port": "",
+                    "destination_net": "any",
+                    "destination_not": "0",
+                    "destination_port": "",
+                    "target": "wanip",
+                    "target_port": "",
+                    "staticnatport": "0",
+                    "log": "0",
+                    "categories": "",
+                    "tag": "",
+                    "tagged": "",
+                    "description": "Auto created rule",
+                    "is_automatic": true,
+                    "sort_order": "500000.0000002",
+                    "prio_group": "500000"
+                }
+            ]
+        ],
+        [
+            "pppoe and an OpenVPN with a gateway",
+            [
+                {
+                    "uuid": "automatic_isakmp_wan",
+                    "enabled": "1",
+                    "nonat": "0",
+                    "nosync": "0",
+                    "sequence": "1",
+                    "interface": "wan",
+                    "%interface": "WAN",
+                    "ipprotocol": "inet",
+                    "%ipprotocol": "IPv4",
+                    "protocol": "any",
+                    "%protocol": "*",
+                    "source_net": "lan,lo0,opt3",
+                    "source_not": "0",
+                    "source_port": "",
+                    "destination_net": "any",
+                    "destination_not": "0",
+                    "destination_port": "500",
+                    "target": "wanip",
+                    "target_port": "",
+                    "staticnatport": "1",
+                    "log": "0",
+                    "categories": "",
+                    "tag": "",
+                    "tagged": "",
+                    "description": "Auto created rule for ISAKMP",
+                    "is_automatic": true,
+                    "sort_order": "500000.0000001",
+                    "prio_group": "500000"
+                },
+                {
+                    "uuid": "automatic_wan",
+                    "enabled": "1",
+                    "nonat": "0",
+                    "nosync": "0",
+                    "sequence": "2",
+                    "interface": "wan",
+                    "%interface": "WAN",
+                    "ipprotocol": "inet",
+                    "%ipprotocol": "IPv4",
+                    "protocol": "any",
+                    "%protocol": "*",
+                    "source_net": "lan,lo0,opt3",
+                    "source_not": "0",
+                    "source_port": "",
+                    "destination_net": "any",
+                    "destination_not": "0",
+                    "destination_port": "",
+                    "target": "wanip",
+                    "target_port": "",
+                    "staticnatport": "0",
+                    "log": "0",
+                    "categories": "",
+                    "tag": "",
+                    "tagged": "",
+                    "description": "Auto created rule",
+                    "is_automatic": true,
+                    "sort_order": "500000.0000002",
+                    "prio_group": "500000"
+                }
+            ]
+        ]
     ]
 }

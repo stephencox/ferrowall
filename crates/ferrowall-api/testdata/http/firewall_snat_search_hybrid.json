@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"nonat\":\"0\",\"nosync\":\"0\",\"sequence\":\"100\",\"sort_order\":\"400000.0000100\",\"prio_group\":\"400000\",\"interface\":\"lan\",\"%interface\":\"LAN\",\"ipprotocol\":\"inet\",\"%ipprotocol\":\"IPv4\",\"protocol\":\"any\",\"source_net\":\"192.0.2.0\\/24\",\"source_not\":\"0\",\"source_port\":\"\",\"destination_net\":\"any\",\"destination_not\":\"0\",\"destination_port\":\"\",\"target\":\"lanip\",\"%target\":\"LAN address\",\"target_port\":\"\",\"staticnatport\":\"0\",\"log\":\"0\",\"categories\":\"\",\"tag\":\"\",\"tagged\":\"\",\"description\":\"lab_snat\",\"category_colors\":[],\"alias_meta_source_net\":[{\"value\":\"192.0.2.0\\/24\",\"%value\":\"192.0.2.0\\/24\",\"isAlias\":false,\"description\":\"\"}],\"alias_meta_destination_net\":[{\"value\":\"any\",\"%value\":\"any\",\"isAlias\":false,\"description\":\"\"}],\"alias_meta_target\":[{\"value\":\"lanip\",\"%value\":\"LAN address\",\"isAlias\":false,\"description\":\"\"}]}]}"
+}

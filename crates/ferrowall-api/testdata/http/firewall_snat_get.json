@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"filter\":{\"general\":{\"snat_mode\":{\"automatic\":{\"value\":\"Automatic Source NAT rule generation\",\"selected\":0},\"hybrid\":{\"value\":\"Hybrid Source NAT rule generation\",\"selected\":1},\"advanced\":{\"value\":\"Manual Source NAT rule generation\",\"selected\":0},\"disabled\":{\"value\":\"Disable Source NAT rule generation\",\"selected\":0}}}}}"
+}

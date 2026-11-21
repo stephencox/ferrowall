@@ -6159,5 +6159,382 @@
   "path": "/api/firewall/npt/apply",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "firewall_snat_get",
+  "method": "GET",
+  "path": "/api/firewall/source_nat/get",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_get_post",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/get",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_snat_search_hybrid",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_snat_set_get",
+  "method": "GET",
+  "path": "/api/firewall/source_nat/set",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_set_bogus",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/set",
+  "client": "root",
+  "body": "{\"filter\": {\"general\": {\"snat_mode\": \"bogus\"}}}"
+ },
+ {
+  "name": "firewall_snat_set_advanced",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/set",
+  "client": "root",
+  "body": "{\"filter\": {\"general\": {\"snat_mode\": \"advanced\"}}}"
+ },
+ {
+  "name": "firewall_snat_get_advanced",
+  "method": "GET",
+  "path": "/api/firewall/source_nat/get",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_search_advanced",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_snat_set_automatic",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/set",
+  "client": "root",
+  "body": "{\"filter\": {\"general\": {\"snat_mode\": \"automatic\"}}}"
+ },
+ {
+  "name": "firewall_snat_search_automatic",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_snat_set_disabled",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/set",
+  "client": "root",
+  "body": "{\"filter\": {\"general\": {\"snat_mode\": \"disabled\"}}}"
+ },
+ {
+  "name": "firewall_snat_search_disabled",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_snat_set_hybrid",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/set",
+  "client": "root",
+  "body": "{\"filter\": {\"general\": {\"snat_mode\": \"hybrid\"}}}"
+ },
+ {
+  "name": "firewall_snat_search_category",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"category\": [\"17a36811-f22a-4bd4-aa9e-157af0447e76\"]}"
+ },
+ {
+  "name": "firewall_snat_list_categories",
+  "method": "GET",
+  "path": "/api/firewall/source_nat/list_categories",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_get_rule",
+  "method": "GET",
+  "path": "/api/firewall/source_nat/get_rule/f3ee653f-97c4-4fcb-9fa4-591a85e5dc8c",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_get_rule_new",
+  "method": "GET",
+  "path": "/api/firewall/source_nat/get_rule",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_get_rule_copy",
+  "method": "GET",
+  "path": "/api/firewall/source_nat/get_rule/f3ee653f-97c4-4fcb-9fa4-591a85e5dc8c?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_add",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/add_rule",
+  "client": "root",
+  "body": "{\"rule\": {\"enabled\": \"1\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"protocol\": \"TCP\", \"source_net\": \"192.0.2.0/25\", \"source_port\": \"1024-65535\", \"destination_net\": \"lab_hosts\", \"destination_port\": \"lab_ports\", \"target\": \"lanip\", \"target_port\": \"5000\", \"categories\": \"17a36811-f22a-4bd4-aa9e-157af0447e76\", \"description\": \"rec_snat\"}}"
+ },
+ {
+  "name": "firewall_snat_add_bad",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/add_rule",
+  "client": "root",
+  "body": "{\"rule\": {\"enabled\": \"1\", \"interface\": \"lan\", \"ipprotocol\": \"inet\", \"protocol\": \"ICMP\", \"source_net\": \"any\", \"target\": \"any\", \"target_port\": \"53\", \"description\": \"rec_bad\"}}"
+ },
+ {
+  "name": "firewall_snat_set_rule",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/set_rule/{uuid0}",
+  "client": "root",
+  "body": "{\"rule\": {\"description\": \"rec_snat edited\", \"nonat\": \"1\"}}"
+ },
+ {
+  "name": "firewall_snat_search_rules",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_snat_toggle",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/toggle_rule/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_log",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/toggle_rule_log/{uuid0}/1",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_move",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/move_rule_before/{uuid0}/f3ee653f-97c4-4fcb-9fa4-591a85e5dc8c",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_search_moved",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_snat_download",
+  "method": "GET",
+  "path": "/api/firewall/source_nat/download_rules",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_upload",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/upload_rules",
+  "client": "root",
+  "body": "{\"payload\": \"@uuid;enabled;sequence;interface;ipprotocol;protocol;source_net;target;categories;description\\n{uuid0};1;10;lan;inet;any;192.0.2.0/25;lanip;lab_cat;uploaded snat\\n;1;300;lan;inet;any;192.0.2.128/25;any;;uploaded bad\\n\"}"
+ },
+ {
+  "name": "firewall_snat_search_uploaded",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_snat_del",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/del_rule/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_snat_apply",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/apply",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_dnat_search",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_dnat_search_category",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"category\": [\"17a36811-f22a-4bd4-aa9e-157af0447e76\"]}"
+ },
+ {
+  "name": "firewall_dnat_list_categories",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/list_categories",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_get_rule",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/get_rule/fe9a2e2a-72cf-4c4b-9310-462a11787e2a",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_get_rule_legacy",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/get_rule/9ee2e3a2-7735-4882-b8c7-e293a4283ab6",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_get_rule_new",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/get_rule",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_get_rule_copy",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/get_rule/fe9a2e2a-72cf-4c4b-9310-462a11787e2a?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_add",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/add_rule",
+  "client": "root",
+  "body": "{\"rule\": {\"interface\": \"lan\", \"ipprotocol\": \"inet\", \"protocol\": \"tcp\", \"source\": {\"network\": \"any\"}, \"destination\": {\"network\": \"lanip\", \"port\": \"65005\"}, \"target\": \"192.0.2.10\", \"local-port\": \"22\", \"category\": \"lab_cat\", \"descr\": \"rec_rdr\"}}"
+ },
+ {
+  "name": "firewall_dnat_add_created",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/add_rule",
+  "client": "root",
+  "body": "{\"rule\": {\"interface\": \"lan\", \"ipprotocol\": \"inet\", \"protocol\": \"tcp\", \"source\": {\"network\": \"any\"}, \"destination\": {\"network\": \"lanip\", \"port\": \"65006\"}, \"target\": \"192.0.2.10\", \"local-port\": \"22\", \"category\": \"lab_cat\", \"descr\": \"rec_rdr created\", \"created\": {\"username\": \"mallory\", \"time\": \"1\", \"description\": \"forged\"}}}"
+ },
+ {
+  "name": "firewall_dnat_add_bad",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/add_rule",
+  "client": "root",
+  "body": "{\"rule\": {\"interface\": \"lan\", \"ipprotocol\": \"inet\", \"protocol\": \"icmp\", \"source\": {\"network\": \"any\"}, \"destination\": {\"network\": \"lanip\", \"port\": \"65005\"}, \"target\": \"192.0.2.10\", \"local-port\": \"22\", \"category\": \"lab_cat\", \"descr\": \"rec_bad\", \"nordr\": \"1\"}}"
+ },
+ {
+  "name": "firewall_dnat_get_added",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/get_rule/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_set_rule",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/set_rule/{uuid0}",
+  "client": "root",
+  "body": "{\"rule\": {\"descr\": \"rec_rdr edited\", \"created\": {\"username\": \"mallory\"}}}"
+ },
+ {
+  "name": "firewall_dnat_get_set",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/get_rule/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_toggle",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/toggle_rule/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_toggle_back",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/toggle_rule/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_toggle_off",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/toggle_rule/{uuid0}/1",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_toggle_get",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/toggle_rule/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_toggle_unknown",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/toggle_rule/00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_log",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/toggle_rule_log/{uuid0}/1",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_move",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/move_rule_before/{uuid1}/9ee2e3a2-7735-4882-b8c7-e293a4283ab6",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_search_moved",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_dnat_download",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/download_rules",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_upload",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/upload_rules",
+  "client": "root",
+  "body": "{\"payload\": \"@uuid;sequence;interface;protocol;target;local-port;category;categories;descr\\n{uuid0};5;lan;tcp;192.0.2.11;22;lab_cat;;uploaded rdr\\n;;lan;udp;192.0.2.12;53;;;uploaded new rdr\\n\"}"
+ },
+ {
+  "name": "firewall_dnat_search_uploaded",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_dnat_del",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/del_rule/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_del_second",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/del_rule/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_apply",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/apply",
+  "client": "root",
+  "body": "{}"
  }
 ]

@@ -88,6 +88,18 @@ const firewallCategory = page(() =>
 const firewallGroup = page(() =>
   import("./views/firewall/group").then((view) => view.FirewallGroup),
 );
+const firewallSourceNat = page(() =>
+  import("./views/firewall/nat_rule").then((view) => view.FirewallSourceNat),
+);
+const firewallDNat = page(() =>
+  import("./views/firewall/nat_rule").then((view) => view.FirewallDNat),
+);
+const firewallOneToOne = page(() =>
+  import("./views/firewall/nat_rule").then((view) => view.FirewallOneToOne),
+);
+const firewallNpt = page(() =>
+  import("./views/firewall/nat_rule").then((view) => view.FirewallNpt),
+);
 const firewallAlias = page(() =>
   import("./views/firewall/alias").then((view) => view.FirewallAlias),
 );
@@ -299,6 +311,10 @@ export const pages: Pages = new Map([
   ["/ui/firewall/alias_util/index/*", firewallAliasUtil],
   ["/ui/firewall/category", firewallCategory],
   ["/ui/firewall/group", firewallGroup],
+  ["/ui/firewall/source_nat", firewallSourceNat],
+  ["/ui/firewall/d_nat", firewallDNat],
+  ["/ui/firewall/one_to_one", firewallOneToOne],
+  ["/ui/firewall/npt", firewallNpt],
   ["/ui/firewall/alias/index", firewallAlias],
   ["/ui/firewall/alias/index/*", firewallAlias],
   ["/ui/diagnostics/firewall/states", diagnosticsFwStates],

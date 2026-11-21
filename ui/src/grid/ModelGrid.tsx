@@ -111,6 +111,17 @@ interface Props {
   onSaved?: (answer: Saved) => void;
   /** Told the selected rows' keys each time they change (`getSelectedRows`). */
   onSelect?: (keys: string[]) => void;
+  /** The rows to draw, from those an answer gave (a page's `responseHandler` that builds a
+   * tree): bucket rows among them are drawn by `groupRow`. */
+  rows?: (rows: Row[]) => Row[];
+  /** A row drawn across the whole table instead of by its columns, or nothing for an
+   * ordinary row. */
+  groupRow?: (row: Row) => ReactNode | undefined;
+  /** Whether a row can be selected (`selectableRowsCheck`); every row without it. */
+  selectable?: (row: Row) => boolean;
+  /** A row's own toggle state, for a page whose `rowtoggle` reads its own field (on when
+   * Destination NAT's `disabled` is 0); `null` draws no toggle. */
+  toggleOn?: (row: Row) => boolean | null;
 }
 
 export type Command = "edit" | "copy" | "delete";
@@ -154,6 +165,10 @@ export function ModelGrid({
   rowCommands,
   onSaved,
   onSelect,
+  rows: reshape,
+  groupRow,
+  selectable,
+  toggleOn,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -277,10 +292,15 @@ export function ModelGrid({
     }
   };
 
-  const rows = result?.rows ?? [];
+  const answered = result?.rows ?? [];
+  const rows = reshape ? reshape(answered) : answered;
   const uuidOf = (row: Row) => shownValue(row, key);
+  const canSelect = (row: Row) =>
+    !groupRow?.(row) && (selectable ? selectable(row) : true);
+  const selectableRows = rows.filter(canSelect);
   const allSelected =
-    rows.length > 0 && rows.every((row) => selected.has(uuidOf(row)));
+    selectableRows.length > 0 &&
+    selectableRows.every((row) => selected.has(uuidOf(row)));
   const header = (column: GridColumn) => {
     const id = column["column-id"];
     if (column.sortable === "false") return column.label;
@@ -321,12 +341,14 @@ export function ModelGrid({
           </IconButton>
         );
       }
+      const on = toggleOn ? toggleOn(row) : shownValue(row, id) === "1";
+      if (on === null) return "";
       // `data-rowtoggle`: the row's switch, as the stock grid's toggle icon is.
       return (
         <span data-rowtoggle="">
           <Checkbox
             size="small"
-            checked={shownValue(row, id) === "1"}
+            checked={on}
             slotProps={{ input: { "aria-label": column.label } }}
             onChange={() => void act(url)}
           />
@@ -434,7 +456,9 @@ export function ModelGrid({
                     slotProps={{ input: { "aria-label": t("Select all") } }}
                     onChange={() =>
                       setSelected(
-                        allSelected ? new Set() : new Set(rows.map(uuidOf)),
+                        allSelected
+                          ? new Set()
+                          : new Set(selectableRows.map(uuidOf)),
                       )
                     }
                   />
@@ -462,9 +486,25 @@ export function ModelGrid({
             )}
             {rows.map((row) => {
               const uuid = uuidOf(row);
+              const group = groupRow?.(row);
+              if (group)
+                return (
+                  <TableRow key={`group-${uuid}`}>
+                    <TableCell
+                      colSpan={
+                        columns.length + (commanded ? 1 : 0) + (select ? 1 : 0)
+                      }
+                    >
+                      {group}
+                    </TableCell>
+                  </TableRow>
+                );
               return (
                 <TableRow key={uuid} hover selected={selected.has(uuid)}>
-                  {select && (
+                  {select && !canSelect(row) && (
+                    <TableCell padding="checkbox" />
+                  )}
+                  {select && canSelect(row) && (
                     <TableCell padding="checkbox">
                       <Checkbox
                         size="small"

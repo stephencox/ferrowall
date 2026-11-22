@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"\":{\"description\":\"(none) Exclude certificate from export\",\"users\":[]},\"6b10000000e01\":{\"description\":\"lab_ovpn_server\",\"users\":[]},\"6b10000000e02\":{\"description\":\"lab_ovpn_user\",\"users\":[\"lab_ovpn_user\"]}}"
+}

@@ -93,6 +93,9 @@ const openvpnClientOverwrites = page(() =>
     (view) => view.OpenVpnClientOverwrites,
   ),
 );
+const openvpnExport = page(() =>
+  import("./views/openvpn/export").then((view) => view.OpenVpnExport),
+);
 const openvpnStatus = page(() =>
   import("./views/openvpn/status").then((view) => view.OpenVpnStatus),
 );
@@ -358,6 +361,7 @@ export const pages: Pages = new Map([
   ["/ui/firewall/category", firewallCategory],
   ["/ui/firewall/group", firewallGroup],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],
+  ["/ui/openvpn/export", openvpnExport],
   ["/ui/openvpn/instances", openvpnInstances],
   ["/ui/openvpn/status", openvpnStatus],
   ["/ui/firewall/filter", firewallFilter],

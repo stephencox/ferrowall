@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"Client certificate not found\",\"errorTitle\":\"OpenVPN export\"}"
+}

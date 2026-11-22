@@ -191,6 +191,35 @@ configd actions for the outbound NAT interface mapping and for a rule's referenc
 (`filter rule lookup <rid>`), or names the maintainers prefer. Whether and when to ask is
 Stephen's call.
 
+## `ferrowall-openvpn.php`
+
+Installed as `/usr/local/ferrowall/libexec/ferrowall-openvpn.php`, with the configd action
+`ferrowall openvpn <step> <path>`. Client Export's download builds the client's file with
+OpenSSL and the export providers (`OPNsense\OpenVPN\ExportFactory`: a plain `.ovpn`, a zip
+with its PKCS#12, a Viscosity bundle), which have no configd action. ferrowall assembles
+`downloadAction()`'s config itself (the instance, the presets, stored as PHP stores them);
+the helper runs only `Store::getCertificate()` and the provider. Its input is a JSON file
+written 0600 in a 0700 directory and removed on every path, as the Trust helper's is, so the
+client's private key and the PKCS#12 password are never a configd argument (configd logs an
+action's first parameter only: the step).
+
+| Step | Calls | Needed by |
+|------|-------|-----------|
+| `certificates` | `Store::getCertificate()` of the instance's certificate (is it a server's, its name, subject and CA chain) and of the chosen one (its CN, certificate and key, or `false` without a subject CN) | `download`, before the presets are stored, so a missing client certificate is PHP's UserException first |
+| `export` | `ExportFactory::getProvider($template)` given the config: the file's name, type and content (base64), `{}` without such a provider, or the provider's UserException | `download` |
+
+`port/test/configure.sh` checks on the throwaway VM: an unknown step and input that isn't JSON
+are refused; with the OpenVPN lab (`tools/goldens/openvpn_seed.sh lab`,
+`port/test/openvpn-check.php`), both certificates of a server and user, unknown ones (`false`)
+and none asked (`null`), each provider's file (the plain file's remote and inline keys, the
+zip and the gzip'd tar), and an unknown provider.
+
+### What would retire it
+
+A configd action for a client export by server and certificate, taking its presets and
+password from a file; or the providers moved into a script configd runs. Whether and when to
+ask is Stephen's call.
+
 ## What ferrowall reads directly
 
 System: Settings: Miscellaneous offers the crypto and thermal modules this system has,

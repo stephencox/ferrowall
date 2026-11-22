@@ -50,6 +50,7 @@ mod legacy_readonly;
 mod log;
 mod login;
 mod openvpn_client_overwrites;
+mod openvpn_export;
 mod openvpn_instances;
 mod openvpn_service;
 mod routes;

@@ -351,6 +351,18 @@ EOF
   echo "goldens/openvpn_rules.json goldens/openvpn_rules.validate.json"
 }
 
+# What ferrowall's helpers answer for the OpenVPN lab on the guest as it is (openvpn_seed.sh
+# lab, port/test/configure.sh first): the Trust helper's parse of each certificate and the
+# OpenVPN helper's certificates, keys masked (openvpn_trust.php), for the API tests.
+record_openvpn_trust() {
+  to_guest "$ROOT/tools/goldens/openvpn_trust.php" /tmp/golden-openvpn-trust.php
+  guest <<'EOF'
+cd /usr/local/etc/inc && php /tmp/golden-openvpn-trust.php > /tmp/golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$ROOT/crates/ferrowall-api/testdata/trust/openvpn.json"
+  echo "ferrowall-api trust/openvpn.json"
+}
+
 # The legacy firewall pages' helpers (filter_inc.php) over the rules lab, for
 # crates/ferrowall-model/src/filter_inc.rs.
 record_filter_inc() {
@@ -374,6 +386,7 @@ case "${1:-}" in
   php) record_php ;;
   rules) record_rules ;;
   openvpn) record_openvpn ;;
+  openvpn_trust) record_openvpn_trust ;;
   filter_inc) record_filter_inc ;;
   configd) record_configd ;;
   models) record_models ;;
@@ -384,5 +397,5 @@ case "${1:-}" in
   menu) record_menu ;;
   forms) record_forms ;;
   gettext) record_gettext ;;
-  *) echo "usage: $0 xml|fields|php|rules|openvpn|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
+  *) echo "usage: $0 xml|fields|php|rules|openvpn|openvpn_trust|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

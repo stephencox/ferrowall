@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"ok\",\"changed\":true,\"filename\":\"lab_server_lab_ovpn_user.visz\",\"filetype\":\"application\\/gzip\",\"content\":\"archive: Viscosity.visc 0, Viscosity.visc\\/pkcs.p12 1808, Viscosity.visc\\/ta.key 635, Viscosity.visc\\/config.conf 358\"}"
+}

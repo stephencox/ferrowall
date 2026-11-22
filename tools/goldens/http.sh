@@ -96,6 +96,32 @@ def openvpn_keys(text):
         return f"-----BEGIN OpenVPN {match[1]}-----{newline}masked-key{newline}-----END OpenVPN {match[1]}-----"
     return re.sub(r"-----BEGIN OpenVPN (.+?)-----(.*?)-----END OpenVPN \1-----", masked, text, flags=re.S)
 
+PEM_KEY = re.compile(r"-----BEGIN (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----.*?-----END (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----\n?", re.S)
+
+def export_download(body):
+    """Client Export's download: a text file's content with its keys masked (base64 again),
+    an archive's as its members' names and sizes. The answer is written back as PHP's
+    json_encode() writes it."""
+    try:
+        answer = json.loads(body)
+    except ValueError:
+        return body
+    if not isinstance(answer, dict) or not isinstance(answer.get("content"), str):
+        return body
+    data = base64.b64decode(answer["content"])
+    if str(answer.get("filetype", "")).startswith("text/"):
+        text = openvpn_keys(PEM_KEY.sub("<private key>\n", data.decode("utf-8", "replace")))
+        answer["content"] = base64.b64encode(text.encode()).decode()
+    else:
+        import io, tarfile, zipfile
+        if data[:2] == b"PK":
+            members = [(i.filename, i.file_size) for i in zipfile.ZipFile(io.BytesIO(data)).infolist()]
+        else:
+            members = [(m.name, m.size) for m in tarfile.open(fileobj=io.BytesIO(data)).getmembers()]
+        # No < or >: the stock GUI escapes them for a session's answer, which would hide this.
+        answer["content"] = "archive: " + ", ".join(f"{name} {size}" for name, size in members)
+    return json.dumps(answer, separators=(",", ":")).replace("/", "\\/")
+
 for case in json.load(open(cases)):
     if not case["name"].startswith(only):
         continue
@@ -186,6 +212,8 @@ for case in json.load(open(cases)):
             made.append(answer["uuid"])
     except ValueError:
         pass
+    if "/api/openvpn/export/download" in case.get("path", ""):
+        body = export_download(body)
     body = UUID.sub("<uuid>", body)
     body = openvpn_keys(body)
     # Password and API secret hashes (crypt()'s $2y$, $6$, $5$, $1$) never reach the files.

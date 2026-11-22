@@ -4,7 +4,8 @@
 # The backup helper's providers (none on a core box) and rrd_export. The interfaces helper
 # on the wtap radio the seed makes (tools/goldens/interfaces_seed.sh wireless, run first):
 # its ifconfig list and clone steps, and `destroy` refusing what isn't a configured clone.
-# The firewall helper's steps.
+# The firewall helper's steps. The OpenVPN helper's, with the OpenVPN lab in place
+# (tools/goldens/openvpn_seed.sh lab; skipped without it, test/openvpn-check.php).
 #   sh port/test/configure.sh      (from the repository root, with the VM running)
 set -eu
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
@@ -17,6 +18,8 @@ sshpass -e scp $O -P 10122 files/ferrowall-trust.php root@127.0.0.1:/tmp/ferrowa
 sshpass -e scp $O -P 10122 files/ferrowall-backup.php root@127.0.0.1:/tmp/ferrowall-backup.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-interfaces.php root@127.0.0.1:/tmp/ferrowall-interfaces.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-firewall.php root@127.0.0.1:/tmp/ferrowall-firewall.php >/dev/null
+sshpass -e scp $O -P 10122 files/ferrowall-openvpn.php root@127.0.0.1:/tmp/ferrowall-openvpn.php >/dev/null
+sshpass -e scp $O -P 10122 test/openvpn-check.php root@127.0.0.1:/tmp/ferrowall-openvpn-check.php >/dev/null
 sshpass -e scp $O -P 10122 test/trust-check.php root@127.0.0.1:/tmp/ferrowall-trust-check.php >/dev/null
 sshpass -e scp $O -P 10122 files/actions_ferrowall.conf root@127.0.0.1:/tmp/actions_ferrowall.conf >/dev/null
 sshpass -e ssh $O -p 10122 root@127.0.0.1 sh <<'GUEST'
@@ -28,6 +31,7 @@ install -m 0755 /tmp/ferrowall-trust.php /usr/local/ferrowall/libexec/ferrowall-
 install -m 0755 /tmp/ferrowall-backup.php /usr/local/ferrowall/libexec/ferrowall-backup.php
 install -m 0755 /tmp/ferrowall-interfaces.php /usr/local/ferrowall/libexec/ferrowall-interfaces.php
 install -m 0755 /tmp/ferrowall-firewall.php /usr/local/ferrowall/libexec/ferrowall-firewall.php
+install -m 0755 /tmp/ferrowall-openvpn.php /usr/local/ferrowall/libexec/ferrowall-openvpn.php
 install -m 0644 /tmp/actions_ferrowall.conf /usr/local/opnsense/service/conf/actions.d/actions_ferrowall.conf
 service configd restart >/dev/null
 php -l /usr/local/ferrowall/libexec/ferrowall-configure.php
@@ -36,6 +40,7 @@ php -l /usr/local/ferrowall/libexec/ferrowall-trust.php
 php -l /usr/local/ferrowall/libexec/ferrowall-backup.php
 php -l /usr/local/ferrowall/libexec/ferrowall-interfaces.php
 php -l /usr/local/ferrowall/libexec/ferrowall-firewall.php
+php -l /usr/local/ferrowall/libexec/ferrowall-openvpn.php
 # configd answers a failed script with its own "Execute error" (the reason goes to its log).
 test "$(configctl ferrowall configure nosuchstep | head -1)" = "Execute error"
 # Every step the helper offers runs through configd.
@@ -99,4 +104,14 @@ if [ -n "$label" ]; then
   test "$(configctl ferrowall firewall lookup "$label")" = "/system_advanced_firewall.php#search=$label"
 fi
 echo "firewall helper: ok"
+# The OpenVPN helper: an unknown step and input that isn't JSON refused; the rest with the lab.
+test "$(configctl ferrowall openvpn nosuchstep /nonexistent | head -1)" = "Execute error"
+echo 'not json' > /tmp/ferrowall-openvpn-bad.json
+test "$(configctl ferrowall openvpn export /tmp/ferrowall-openvpn-bad.json | head -1)" = "Execute error"
+rm -f /tmp/ferrowall-openvpn-bad.json
+if grep -q '<refid>6b10000000e01</refid>' /conf/config.xml; then
+  (cd /usr/local/etc/inc && php /tmp/ferrowall-openvpn-check.php)
+else
+  echo "openvpn helper: lab steps skipped (no OpenVPN lab)"
+fi
 GUEST

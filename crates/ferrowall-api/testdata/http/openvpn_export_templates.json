@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"ArchiveOpenVPN\":{\"name\":\"Archive\",\"supportedOptions\":[\"plain_config\",\"p12_password\",\"random_local_port\",\"auth_nocache\",\"cryptoapi\",\"static_challenge\"]},\"PlainOpenVPN\":{\"name\":\"File Only\",\"supportedOptions\":[\"plain_config\",\"random_local_port\",\"auth_nocache\",\"cryptoapi\",\"static_challenge\"]},\"ViscosityVisz\":{\"name\":\"Viscosity (visz)\",\"supportedOptions\":[\"plain_config\",\"p12_password\",\"random_local_port\",\"auth_nocache\",\"cryptoapi\",\"static_challenge\"]}}"
+}

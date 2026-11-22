@@ -369,5 +369,246 @@
  [
   "GET",
   "/api/openvpn/service/reconfigure"
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/providers"
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/templates"
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/accounts/1045a0a2-1d84-4a58-a4be-97be7479ce9f"
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/accounts/32ccfa1a-e704-4664-b98b-cde020eb742a"
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/accounts/1"
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/accounts/7"
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/accounts"
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/validate_presets/1045a0a2-1d84-4a58-a4be-97be7479ce9f"
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/validate_presets/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "1195",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/validate_presets/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "bad host!",
+    "template": "PlainOpenVPN",
+    "local_port": "99999",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/store_presets/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "0",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/store_presets/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "1195",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "GET",
+  "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e02"
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/download/7/6b10000000e02",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "1195",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/nope",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "1195",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e02",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "1195",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e03",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "1195",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "1195",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e02",
+  {}
+ ],
+ [
+  "POST",
+  "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e02",
+  {
+   "openvpn_export": {
+    "servers": "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+    "hostname": "vpn.lab.internal",
+    "template": "PlainOpenVPN",
+    "local_port": "99999",
+    "random_local_port": "1",
+    "validate_server_cn": "1",
+    "cryptoapi": "0",
+    "auth_nocache": "0",
+    "static_challenge": "0",
+    "plain_config": "",
+    "p12_password": "",
+    "p12_password_confirm": ""
+   }
+  }
  ]
 ]

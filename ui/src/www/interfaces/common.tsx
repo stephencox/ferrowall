@@ -15,7 +15,7 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
-import { useId, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useId, type ChangeEvent, type ReactNode } from "react";
 import { useTranslations } from "../../i18n";
 
 export type Form = Record<string, unknown>;
@@ -147,6 +147,13 @@ export function Select({
 }) {
   const t = useTranslations();
   const id = useId();
+  // A browser's select shows, and posts, its first option when its value is none of them
+  // (a setting the stock page doesn't store, such as an outbound rule's "any" protocol).
+  const first = options[0]?.[0];
+  const held = options.some(([option]) => option === value);
+  useEffect(() => {
+    if (!held && first !== undefined) onChange(first);
+  }, [held, first, onChange]);
   return (
     <FormControl size="small" sx={{ minWidth: 160 }}>
       <InputLabel shrink htmlFor={id}>

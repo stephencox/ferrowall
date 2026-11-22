@@ -310,3 +310,41 @@ test("a new category can be typed in, as the stock token field allows", async ()
   });
   expect(posted("add_categories").category).toEqual(["lab_cat", "lab_new_cat"]);
 });
+
+test("an any-protocol rule saves untouched with protocol any, as the browser posts it", async () => {
+  // The stock page stores no <protocol> for any, so the GET has none; its select shows its
+  // first option (any), which the browser posts.
+  window.history.replaceState({}, "", "/firewall_nat_out_edit.php?id=0");
+  const sent = stubFetch(({ method }) =>
+    method === "GET"
+      ? new Response(
+          JSON.stringify({
+            id: 0,
+            after: null,
+            pconfig: {
+              ...blank,
+              interface: "lan",
+              source: "lab_group",
+              ipprotocol: "inet",
+            },
+            created: null,
+            updated: null,
+            choices,
+          }),
+          { status: 200 },
+        )
+      : new Response(
+          JSON.stringify({
+            result: "saved",
+            location: "/firewall_nat_out.php",
+          }),
+          { status: 200 },
+        ),
+  );
+  render(<FirewallNatOutEdit />);
+  await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+  await waitFor(() => expect(posts(sent, EDIT)).toHaveLength(1));
+  expect(posts(sent, EDIT)[0]?.protocol).toBe(
+    Object.fromEntries(stock("edit_unchanged").posted).protocol,
+  );
+});

@@ -435,7 +435,8 @@ fn recorded_marker(case: &Value, subsystem: &str) -> bool {
 async fn outbound_saves_write_what_php_writes() {
     let mut checked = 0;
     for (name, case) in recordings("nat_out_") {
-        if case["status"] != 302 {
+        // ferrowall keeps the rules 26.7 loses there (a_crafted_bulk_toggle_…).
+        if case["status"] != 302 || name == "disable_bad_name" {
             continue;
         }
         let lab = new_lab(&case);
@@ -820,4 +821,92 @@ async fn an_api_error_is_written_as_api_php_writes_it() {
     .await;
     assert_eq!(status, 500);
     assert_eq!(answer, case["answer"]);
+}
+
+#[tokio::test]
+async fn a_crafted_bulk_toggle_never_makes_the_config_unreadable() {
+    // `$a_out[$rulei]` makes an element of any posted index (upstream-php-bugs.md #48); one
+    // that isn't an XML name is left out rather than written as markup no reader parses.
+    let case = testdata("nat_out_disable_text_index.json");
+    let lab = new_lab(&case);
+    let (status, answer) = post(
+        &lab,
+        "/ferrowall/www/firewall_nat_out.php",
+        "root",
+        ROOT_PASSWORD,
+        &serde_json::json!({"act": "toggle_disable", "rule": ["01", "a b", "x<y", "x"]}),
+        true,
+    )
+    .await;
+    assert_eq!(status, 200, "{answer}");
+    let saved = config(&lab);
+    let doc = ferrowall_model::Document::parse(&saved).expect("config.xml still parses");
+    let outbound = doc
+        .root
+        .child("nat")
+        .and_then(|nat| nat.child("outbound"))
+        .unwrap();
+    // The valid name is written as PHP writes it; the others are not.
+    assert!(outbound.child("x").is_some());
+    // 26.7 itself drops every outbound rule and the mode on such a post (recorded:
+    // nat_out_disable_bad_name); ferrowall keeps them.
+    let recorded = testdata("nat_out_disable_bad_name.json");
+    let kept = recorded["changes"]["nat"]["outbound"][0]["children"]
+        .as_array()
+        .unwrap();
+    assert!(!kept.iter().any(|pair| pair[0] == "rule"));
+    assert_eq!(outbound.elements().filter(|e| e.name == "rule").count(), 4);
+    assert_eq!(
+        outbound
+            .elements()
+            .filter(|e| e.name != "rule" && e.name != "mode" && e.name != "x")
+            .count(),
+        0
+    );
+}
+
+#[tokio::test]
+async fn a_large_proxy_arp_range_keeps_the_outbound_editor_quick() {
+    // formTranslateAddresses() lists every address of a Proxy ARP range; a /14 is 262,144 of
+    // them, which PHP's array takes in its stride.
+    let case = testdata("nat_out_edit_unchanged.json");
+    let lab = new_lab(&case);
+    let path = lab.dir.path().join("config.xml");
+    let text = std::fs::read_to_string(&path).unwrap().replacen(
+        "<mode>ipalias</mode>\n      <subnet>10.0.2.240</subnet>\n      <subnet_bits>32</subnet_bits>",
+        "<mode>proxyarp</mode>\n      <subnet>198.48.0.0</subnet>\n      <subnet_bits>14</subnet_bits>",
+        1,
+    );
+    assert!(text.contains("<subnet>198.48.0.0</subnet>"));
+    std::fs::write(&path, text).unwrap();
+    let started = std::time::Instant::now();
+    let page = get(&lab, "firewall_nat_out_edit.php?id=0").await;
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(10),
+        "{:?}",
+        started.elapsed()
+    );
+    let targets = page["choices"]["targets"].as_array().unwrap();
+    assert!(targets.iter().any(|pair| pair[0] == "198.48.0.0/14"));
+    assert!(targets.iter().any(|pair| pair[0] == "198.51.255.255"));
+}
+
+#[tokio::test]
+async fn a_crafted_schedule_still_opens() {
+    // The editor stores whatever month and day text is posted (as PHP does); a schedule
+    // holding extreme numbers is listed and opened, as the stock pages render it.
+    let case = testdata("schedule_delete_unknown.json");
+    let lab = new_lab(&case);
+    let path = lab.dir.path().join("config.xml");
+    let text = std::fs::read_to_string(&path).unwrap().replacen(
+        "<month>12,12,12,1</month>\n        <day>24,25,26,1</day>",
+        "<month>999999,12</month>\n        <day>1,9223372036854775807</day>",
+        1,
+    );
+    assert!(text.contains("<month>999999,12</month>"));
+    std::fs::write(&path, text).unwrap();
+    let list = get(&lab, "firewall_schedule.php").await;
+    assert_eq!(list["schedules"][1]["name"], "lab_dates");
+    let page = get(&lab, "firewall_schedule_edit.php?id=1").await;
+    assert_eq!(page["pconfig"]["name"], "lab_dates");
 }

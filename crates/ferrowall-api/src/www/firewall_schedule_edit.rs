@@ -142,11 +142,14 @@ fn range_row(catalog: &ferrowall_model::gettext::Catalog, range: &Value, year: i
             .enumerate()
             .map(|(at, month)| {
                 let day = day_list.get(at).copied().unwrap_or("");
-                // `mktime(0, 0, 0, $month, $day, date("Y"))`: out-of-range parts roll over.
+                // `mktime(0, 0, 0, $month, $day, date("Y"))`: out-of-range parts roll over; a
+                // date beyond what a calendar holds (a crafted month or day) has no cell.
                 let date = Date::new(year, 1, 1).ok().and_then(|start| {
-                    start
-                        .checked_add(jiff::Span::new().months(int(month) - 1).days(int(day) - 1))
-                        .ok()
+                    let span = jiff::Span::new()
+                        .try_months(int(month).saturating_sub(1))
+                        .and_then(|span| span.try_days(int(day).saturating_sub(1)))
+                        .ok()?;
+                    start.checked_add(span).ok()
                 });
                 match date {
                     Some(date) => format!("w{}p{}-m{month}d{day}", week(date), position(date)),

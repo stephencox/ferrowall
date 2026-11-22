@@ -163,7 +163,8 @@ pub fn from_array(name: &str, value: &Value) -> Element {
     element
 }
 
-/// `fromArray()`'s loop: `false` and empty tag names skipped, attributes copied, a list
+/// `fromArray()`'s loop: `false`, empty tag names and names that aren't XML names skipped,
+/// attributes copied, a list
 /// written as repeated tags of its parent's name.
 fn fill(node: &mut Element, source: &Value, parent: &str) {
     let entries: Vec<(String, &Value)> = match source {
@@ -196,12 +197,28 @@ fn fill(node: &mut Element, source: &Value, parent: &str) {
             fill(node, item, &key);
             continue;
         }
-        let child = node.append_element(if integer { parent } else { &key });
+        let name = if integer { parent } else { key.as_str() };
+        // A key that isn't an XML name (a crafted index such as `01` or `a b`) would make
+        // the saved file unreadable to every reader; it is left out.
+        if !xml_name(name) {
+            continue;
+        }
+        let child = node.append_element(name);
         match item {
             Value::Array(_) | Value::Object(_) => fill(child, item, &key),
             scalar => child.set_text(&text(scalar)),
         }
     }
+}
+
+/// An XML element name, as written by the config's own sections: a letter or `_` first,
+/// then letters, digits, `_`, `-` and `.` (no `:`: the config has no namespaces).
+fn xml_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars
+        .next()
+        .is_some_and(|first| first.is_alphabetic() || first == '_')
+        && chars.all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.'))
 }
 
 /// An array whose first key is an integer: written as repeated tags.

@@ -396,3 +396,35 @@ test("the masks follow the stock hook_ipv4v6", async () => {
   // The alias source's hidden mask is posted as the hook left it.
   expect(body.srcmask).toBe("24");
 });
+
+test("a new scrub rule saves its protocol as the select shows it", async () => {
+  window.history.replaceState({}, "", "/firewall_scrub_edit.php");
+  const sent = stubFetch(({ method }) =>
+    method === "GET"
+      ? new Response(
+          JSON.stringify({
+            id: null,
+            after: null,
+            pconfig: { ...blank, src: "any", dst: "any", direction: "in" },
+            created: null,
+            updated: null,
+            choices,
+          }),
+          { status: 200 },
+        )
+      : new Response(
+          JSON.stringify({ result: "saved", location: "/firewall_scrub.php" }),
+          { status: 200 },
+        ),
+  );
+  render(<FirewallScrubEdit />);
+  await userEvent.selectOptions(
+    await screen.findByRole("listbox", { name: "Interface" }),
+    "lan",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(posts(sent, EDIT)).toHaveLength(1));
+  expect(posts(sent, EDIT)[0]?.proto).toBe(
+    Object.fromEntries(stock("add_after_unknown").posted).proto,
+  );
+});

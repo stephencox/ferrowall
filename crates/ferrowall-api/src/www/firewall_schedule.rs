@@ -119,13 +119,13 @@ pub(super) fn dates_text(
     for (at, month) in months.iter().enumerate() {
         let day = days.get(at).copied().unwrap_or("");
         let (first_day, first_month) = *first.get_or_insert((day, month));
-        let current = int(day) + 1;
+        let current = int(day).saturating_add(1);
         let next = days.get(at + 1).copied();
         if differs(current, next) || Some(*month) != months.get(at + 1).copied() {
             if printed {
                 out.push_str(separator);
             }
-            let current = current - 1;
+            let current = current.saturating_sub(1);
             if differs(current, Some(first_day)) {
                 out.push_str(&format!(
                     "{} {first_day} - {current}",
@@ -161,12 +161,12 @@ pub(super) fn weekdays_text(
         }
         let current_text = days.get(counter).copied().unwrap_or("");
         let first_day = *first.get_or_insert(current_text);
-        let current = int(current_text) + 1;
+        let current = int(current_text).saturating_add(1);
         if differs(current, days.get(counter + 1).copied()) {
             if printed {
                 out.push_str(separator);
             }
-            let current = current - 1;
+            let current = current.saturating_sub(1);
             if differs(current, Some(first_day)) {
                 out.push_str(&format!(
                     "{} - {}",

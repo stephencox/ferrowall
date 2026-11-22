@@ -96,12 +96,11 @@ fn translate_addresses(
     doc: &Document,
     catalog: &ferrowall_model::gettext::Catalog,
 ) -> Vec<(String, String)> {
-    let mut addresses: Vec<(String, String)> = Vec::new();
-    let mut put =
-        |key: String, label: String| match addresses.iter_mut().find(|(known, _)| *known == key) {
-            Some(entry) => entry.1 = label,
-            None => addresses.push((key, label)),
-        };
+    // `$retval[$key] = $label`: an insertion-ordered map, a key set again keeping its place.
+    let mut addresses: Map<String, Value> = Map::new();
+    let mut put = |key: String, label: String| {
+        addresses.insert(key, Value::String(label));
+    };
     for (name, iface) in legacy_config_get_enabled_interfaces(doc) {
         if iface
             .get("virtual")
@@ -157,6 +156,9 @@ fn translate_addresses(
         }
     }
     addresses
+        .into_iter()
+        .map(|(key, label)| (key, crate::php::string(&label)))
+        .collect()
 }
 
 /// The Category model's names, in its order (`iterateCategories()`).

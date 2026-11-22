@@ -1,0 +1,350 @@
+{
+ "page": "firewall_schedule_edit.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [
+  [
+   "        <rangedescr>Weekdays</rangedescr>\n      </timerange>\n    </schedule>\n  </schedules>",
+   "        <rangedescr>Weekdays</rangedescr>\n      </timerange>\n    </schedule>\n    <schedule>\n      <name>lab_dates</name>\n      <descr>&lt;b&gt;\"x\"&amp;'y'&lt;/b&gt;</descr>\n      <timerange>\n        <month>12,12,12,1</month>\n        <day>24,25,26,1</day>\n        <hour>0:00-23:59</hour>\n        <rangedescr>Holidays</rangedescr>\n      </timerange>\n      <timerange>\n        <position>6,7</position>\n        <hour>10:00-12:00</hour>\n        <rangedescr>Weekend</rangedescr>\n      </timerange>\n    </schedule>\n    <schedule>\n      <name>lab_legacy</name>\n      <descr>Used by a legacy rule</descr>\n      <timerange>\n        <position>1,3,5</position>\n        <hour>9:00-9:30</hour>\n        <rangedescr/>\n      </timerange>\n    </schedule>\n  </schedules>"
+  ],
+  [
+   "      <interface>lab_group</interface>\n      <ipprotocol>inet</ipprotocol>\n      <category>lab_cat_other,lab_cat</category>\n      <descr>Lab legacy rule</descr>",
+   "      <interface>lab_group</interface>\n      <ipprotocol>inet</ipprotocol>\n      <category>lab_cat_other,lab_cat</category>\n      <descr>Lab legacy rule</descr>\n      <sched>lab_legacy</sched>"
+  ]
+ ],
+ "upload": null,
+ "posted": [
+  [
+   "descr",
+   ""
+  ],
+  [
+   "monthsel",
+   "11"
+  ],
+  [
+   "starttimehour",
+   "0"
+  ],
+  [
+   "starttimemin",
+   "00"
+  ],
+  [
+   "stoptimehour",
+   "0"
+  ],
+  [
+   "stoptimemin",
+   "59"
+  ],
+  [
+   "timerangedescr",
+   ""
+  ],
+  [
+   "name",
+   "lab_new"
+  ],
+  [
+   "id",
+   "9"
+  ],
+  [
+   "schedule0",
+   "1"
+  ],
+  [
+   "starttime0",
+   "8:00"
+  ],
+  [
+   "stoptime0",
+   "9:00"
+  ],
+  [
+   "timedescr0",
+   ""
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/firewall_schedule.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "schedules": {
+   "schedule": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "lab_dates",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "<b>\"x\"&'y'</b>",
+        "children": []
+       }
+      ],
+      [
+       "timerange",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "month",
+          {
+           "attrs": {},
+           "text": "12,12,12,1",
+           "children": []
+          }
+         ],
+         [
+          "day",
+          {
+           "attrs": {},
+           "text": "24,25,26,1",
+           "children": []
+          }
+         ],
+         [
+          "hour",
+          {
+           "attrs": {},
+           "text": "0:00-23:59",
+           "children": []
+          }
+         ],
+         [
+          "rangedescr",
+          {
+           "attrs": {},
+           "text": "Holidays",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "timerange",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "position",
+          {
+           "attrs": {},
+           "text": "6,7",
+           "children": []
+          }
+         ],
+         [
+          "hour",
+          {
+           "attrs": {},
+           "text": "10:00-12:00",
+           "children": []
+          }
+         ],
+         [
+          "rangedescr",
+          {
+           "attrs": {},
+           "text": "Weekend",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "lab_legacy",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Used by a legacy rule",
+        "children": []
+       }
+      ],
+      [
+       "timerange",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "position",
+          {
+           "attrs": {},
+           "text": "1,3,5",
+           "children": []
+          }
+         ],
+         [
+          "hour",
+          {
+           "attrs": {},
+           "text": "9:00-9:30",
+           "children": []
+          }
+         ],
+         [
+          "rangedescr",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "lab_new",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ],
+      [
+       "timerange",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "position",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "hour",
+          {
+           "attrs": {},
+           "text": "8:00-9:00",
+           "children": []
+          }
+         ],
+         [
+          "rangedescr",
+          {
+           "attrs": {},
+           "text": "",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "name",
+       {
+        "attrs": {},
+        "text": "lab_sched",
+        "children": []
+       }
+      ],
+      [
+       "descr",
+       {
+        "attrs": {},
+        "text": "Lab schedule",
+        "children": []
+       }
+      ],
+      [
+       "timerange",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "position",
+          {
+           "attrs": {},
+           "text": "1,2,3,4,5",
+           "children": []
+          }
+         ],
+         [
+          "hour",
+          {
+           "attrs": {},
+           "text": "8:00-17:00",
+           "children": []
+          }
+         ],
+         [
+          "rangedescr",
+          {
+           "attrs": {},
+           "text": "Weekdays",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

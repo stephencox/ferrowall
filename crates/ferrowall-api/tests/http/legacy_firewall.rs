@@ -228,3 +228,142 @@ async fn hostile_scrub_posts_answer_as_php_does() {
     assert_eq!(rules[1]["descr"], "<b>\"q\"&'s</b>");
     assert_eq!(rules.last().unwrap()["descr"], "<script>\"x\"&'y'</script>");
 }
+
+/// The schedules a config holds, by name, in their order.
+fn schedule_names(text: &str) -> Vec<String> {
+    let doc = ferrowall_model::Document::parse(text).unwrap();
+    doc.root
+        .child("schedules")
+        .map(|schedules| {
+            schedules
+                .elements()
+                .filter_map(|schedule| schedule.child("name").map(|name| name.text()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+#[tokio::test]
+async fn schedule_saves_write_what_php_writes() {
+    let mut checked = 0;
+    for (name, case) in recordings("schedule_") {
+        if case["status"] != 302 {
+            continue;
+        }
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["result"], "saved", "{name}: {answer}");
+        assert_eq!(answer["location"], case["location"], "{name}");
+        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
+        checked += 1;
+    }
+    assert_eq!(checked, 13);
+}
+
+#[tokio::test]
+async fn the_schedule_pages_answer_like_php() {
+    let mut checked = 0;
+    for (name, case) in recordings("schedule_") {
+        if case["status"] == 302 {
+            continue;
+        }
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        if case["input_errors"]
+            .as_array()
+            .is_some_and(|errors| !errors.is_empty())
+        {
+            assert_eq!(answer["result"], "failed", "{name}: {answer}");
+            assert_eq!(answer["input_errors"], case["input_errors"], "{name}");
+        } else {
+            assert_eq!(answer["result"], "unchanged", "{name}: {answer}");
+            assert_eq!(answer["savemsg"], case["savemsg"], "{name}");
+        }
+        assert_eq!(config(&lab), before, "{name}");
+        checked += 1;
+    }
+    assert_eq!(checked, 15);
+    // The list describes each range as the stock page does.
+    let lab = new_lab(&testdata("schedule_delete_unknown.json"));
+    let page = get(&lab, "firewall_schedule.php").await;
+    let ranges = |at: usize| page["schedules"][at]["ranges"].clone();
+    assert_eq!(page["schedules"][0]["name"], "lab_sched");
+    assert_eq!(
+        ranges(0),
+        serde_json::json!([{"days": "Mon - Fri", "time": "8:00-17:00", "descr": "Weekdays"}])
+    );
+    assert_eq!(
+        ranges(1),
+        serde_json::json!([
+            {"days": "December 24 - 26<br />January 1", "time": "0:00-23:59", "descr": "Holidays"},
+            {"days": "Sat - Sun", "time": "10:00-12:00", "descr": "Weekend"},
+        ])
+    );
+    assert_eq!(ranges(2)[0]["days"], "Mon<br />Wed<br />Fri");
+}
+
+#[tokio::test]
+async fn a_schedule_in_use_is_kept_as_php_keeps_it() {
+    // A legacy rule's schedule is kept, with the stock message naming the rule.
+    let case = testdata("schedule_delete_legacy_used.json");
+    let lab = new_lab(&case);
+    let answer = replay(&lab, &case).await;
+    assert_eq!(
+        answer["savemsg"],
+        "Cannot delete Schedule. Currently in use by Lab legacy rule"
+    );
+    // The list's delete looks at the legacy rules only: an MVC rule's schedule goes
+    // (upstream-php-bugs.md), and the rule still names it.
+    let case = testdata("schedule_delete_mvc_used.json");
+    let lab = new_lab(&case);
+    replay(&lab, &case).await;
+    let after = config(&lab);
+    assert!(!schedule_names(&after).contains(&"lab_sched".to_string()));
+    assert!(after.contains("<sched>lab_sched</sched>"));
+    // The editor shows an in-use schedule's name read-only, legacy or MVC rule alike...
+    let lab = new_lab(&testdata("schedule_edit_unchanged.json"));
+    for (id, in_use) in [("0", true), ("1", false), ("2", true)] {
+        let page = get(&lab, &format!("firewall_schedule_edit.php?id={id}")).await;
+        assert_eq!(page["in_use"], in_use, "{id}");
+    }
+    // ...but a post that renames it is saved, as PHP saves it (upstream-php-bugs.md).
+    let case = testdata("schedule_rename_in_use.json");
+    let lab = new_lab(&case);
+    replay(&lab, &case).await;
+    let after = config(&lab);
+    assert!(schedule_names(&after).contains(&"lab_renamed".to_string()));
+    assert!(after.contains("<sched>lab_sched</sched>"));
+}
+
+#[tokio::test]
+async fn hostile_schedule_posts_answer_as_php_does() {
+    // Markup in the texts, a days list and a time PHP doesn't check, an unknown id.
+    for name in [
+        "new_hostile",
+        "new_unknown_id",
+        "delete_hostile_id",
+        "act_unknown",
+    ] {
+        let case = testdata(&format!("schedule_{name}.json"));
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        replay(&lab, &case).await;
+        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
+    }
+    let case = testdata("schedule_new_hostile.json");
+    let lab = new_lab(&case);
+    replay(&lab, &case).await;
+    let page = get(&lab, "firewall_schedule.php").await;
+    let added = page["schedules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|schedule| schedule["name"] == "lab_new")
+        .cloned()
+        .unwrap();
+    assert_eq!(added["descr"], "<b>\"x\"&'y'</b>");
+    assert_eq!(added["ranges"][0]["descr"], "<script>x</script>");
+    assert_eq!(added["ranges"][0]["time"], "99:99-8:00");
+}

@@ -203,6 +203,12 @@ const ppps = page(() =>
 const pppsEdit = page(() =>
   import("./www/interfaces_ppps").then((view) => view.InterfacesPppsEdit),
 );
+const schedules = page(() =>
+  import("./www/firewall_schedule").then((view) => view.FirewallSchedule),
+);
+const scheduleEdit = page(() =>
+  import("./www/firewall_schedule").then((view) => view.FirewallScheduleEdit),
+);
 const scrub = page(() =>
   import("./www/firewall_scrub").then((view) => view.FirewallScrub),
 );
@@ -388,6 +394,8 @@ export const pages: Pages = new Map([
   ["/status_wireless.php", statusWireless],
   ["/interfaces_wireless_edit.php", wirelessEdit],
   ["/crash_reporter.php", reporter],
+  ["/firewall_schedule.php", schedules],
+  ["/firewall_schedule_edit.php", scheduleEdit],
   ["/firewall_scrub.php", scrub],
   ["/firewall_scrub_edit.php", scrubEdit],
   ...SYSTEM_LOGS.map(

@@ -1,0 +1,98 @@
+{
+ "page": "firewall_schedule_edit.php?dup=1",
+ "user": "root",
+ "lab": "rules",
+ "replace": [
+  [
+   "        <rangedescr>Weekdays</rangedescr>\n      </timerange>\n    </schedule>\n  </schedules>",
+   "        <rangedescr>Weekdays</rangedescr>\n      </timerange>\n    </schedule>\n    <schedule>\n      <name>lab_dates</name>\n      <descr>&lt;b&gt;\"x\"&amp;'y'&lt;/b&gt;</descr>\n      <timerange>\n        <month>12,12,12,1</month>\n        <day>24,25,26,1</day>\n        <hour>0:00-23:59</hour>\n        <rangedescr>Holidays</rangedescr>\n      </timerange>\n      <timerange>\n        <position>6,7</position>\n        <hour>10:00-12:00</hour>\n        <rangedescr>Weekend</rangedescr>\n      </timerange>\n    </schedule>\n    <schedule>\n      <name>lab_legacy</name>\n      <descr>Used by a legacy rule</descr>\n      <timerange>\n        <position>1,3,5</position>\n        <hour>9:00-9:30</hour>\n        <rangedescr/>\n      </timerange>\n    </schedule>\n  </schedules>"
+  ],
+  [
+   "      <interface>lab_group</interface>\n      <ipprotocol>inet</ipprotocol>\n      <category>lab_cat_other,lab_cat</category>\n      <descr>Lab legacy rule</descr>",
+   "      <interface>lab_group</interface>\n      <ipprotocol>inet</ipprotocol>\n      <category>lab_cat_other,lab_cat</category>\n      <descr>Lab legacy rule</descr>\n      <sched>lab_legacy</sched>"
+  ]
+ ],
+ "upload": null,
+ "posted": [
+  [
+   "name",
+   "lab_dates"
+  ],
+  [
+   "descr",
+   "<b>\"x\"&'y'</b>"
+  ],
+  [
+   "monthsel",
+   "11"
+  ],
+  [
+   "starttimehour",
+   "0"
+  ],
+  [
+   "starttimemin",
+   "00"
+  ],
+  [
+   "stoptimehour",
+   "0"
+  ],
+  [
+   "stoptimemin",
+   "59"
+  ],
+  [
+   "timerangedescr",
+   ""
+  ],
+  [
+   "starttime0",
+   "0:00"
+  ],
+  [
+   "stoptime0",
+   "23:59"
+  ],
+  [
+   "timedescr0",
+   "Holidays"
+  ],
+  [
+   "schedule0",
+   "w52p4-m12d24,w52p5-m12d25,w52p6-m12d26,w1p4-m1d1"
+  ],
+  [
+   "starttime1",
+   "10:00"
+  ],
+  [
+   "stoptime1",
+   "12:00"
+  ],
+  [
+   "timedescr1",
+   "Weekend"
+  ],
+  [
+   "schedule1",
+   "6,7"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "A Schedule with this name already exists."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

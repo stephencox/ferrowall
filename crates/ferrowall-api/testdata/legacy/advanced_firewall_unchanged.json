@@ -1,0 +1,148 @@
+{
+ "page": "system_advanced_firewall.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "bogonsinterval",
+   "monthly"
+  ],
+  [
+   "lb_use_sticky",
+   "yes"
+  ],
+  [
+   "srctrack",
+   ""
+  ],
+  [
+   "pf_share_forward",
+   "yes"
+  ],
+  [
+   "logdefaultblock",
+   "yes"
+  ],
+  [
+   "logdefaultpass",
+   "yes"
+  ],
+  [
+   "logbogons",
+   "yes"
+  ],
+  [
+   "logprivatenets",
+   "yes"
+  ],
+  [
+   "pfdebug",
+   "urgent"
+  ],
+  [
+   "optimization",
+   "normal"
+  ],
+  [
+   "adaptivestart",
+   ""
+  ],
+  [
+   "adaptiveend",
+   ""
+  ],
+  [
+   "maximumstates",
+   ""
+  ],
+  [
+   "maximumfrags",
+   ""
+  ],
+  [
+   "maximumtableentries",
+   ""
+  ],
+  [
+   "aliasesresolveinterval",
+   ""
+  ],
+  [
+   "syncookies",
+   ""
+  ],
+  [
+   "syncookies_adaptstart",
+   ""
+  ],
+  [
+   "syncookies_adaptend",
+   ""
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "syslog": {
+   "": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ]
+  },
+  "system": {
+   "aliasesresolveinterval": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "maximumfrags": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "maximumstates": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "maximumtableentries": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "pfdebug": [
+    {
+     "attrs": {},
+     "text": "urgent",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "system sysctl values hw.physmem": "{\"hw.physmem\":\"4244004864\"}\n\n\n\n"
+ },
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

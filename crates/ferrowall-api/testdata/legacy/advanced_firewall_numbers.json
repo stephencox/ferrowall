@@ -1,0 +1,183 @@
+{
+ "page": "system_advanced_firewall.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "bogonsinterval",
+   "monthly"
+  ],
+  [
+   "lb_use_sticky",
+   "yes"
+  ],
+  [
+   "srctrack",
+   ""
+  ],
+  [
+   "pf_share_forward",
+   "yes"
+  ],
+  [
+   "logdefaultblock",
+   "yes"
+  ],
+  [
+   "logdefaultpass",
+   "yes"
+  ],
+  [
+   "logbogons",
+   "yes"
+  ],
+  [
+   "logprivatenets",
+   "yes"
+  ],
+  [
+   "pfdebug",
+   "urgent"
+  ],
+  [
+   "optimization",
+   "normal"
+  ],
+  [
+   "maximumstates",
+   "100000"
+  ],
+  [
+   "maximumfrags",
+   "5000"
+  ],
+  [
+   "maximumtableentries",
+   "2000000"
+  ],
+  [
+   "aliasesresolveinterval",
+   "600"
+  ],
+  [
+   "adaptivestart",
+   "60000"
+  ],
+  [
+   "adaptiveend",
+   "120000"
+  ],
+  [
+   "syncookies",
+   "adaptive"
+  ],
+  [
+   "syncookies_adaptstart",
+   "90"
+  ],
+  [
+   "syncookies_adaptend",
+   "80"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "syslog": {
+   "": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ]
+  },
+  "system": {
+   "adaptiveend": [
+    {
+     "attrs": {},
+     "text": "120000",
+     "children": []
+    }
+   ],
+   "adaptivestart": [
+    {
+     "attrs": {},
+     "text": "60000",
+     "children": []
+    }
+   ],
+   "aliasesresolveinterval": [
+    {
+     "attrs": {},
+     "text": "600",
+     "children": []
+    }
+   ],
+   "maximumfrags": [
+    {
+     "attrs": {},
+     "text": "5000",
+     "children": []
+    }
+   ],
+   "maximumstates": [
+    {
+     "attrs": {},
+     "text": "100000",
+     "children": []
+    }
+   ],
+   "maximumtableentries": [
+    {
+     "attrs": {},
+     "text": "2000000",
+     "children": []
+    }
+   ],
+   "pfdebug": [
+    {
+     "attrs": {},
+     "text": "urgent",
+     "children": []
+    }
+   ],
+   "syncookies": [
+    {
+     "attrs": {},
+     "text": "adaptive",
+     "children": []
+    }
+   ],
+   "syncookies_adaptend": [
+    {
+     "attrs": {},
+     "text": "80",
+     "children": []
+    }
+   ],
+   "syncookies_adaptstart": [
+    {
+     "attrs": {},
+     "text": "90",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "system sysctl values hw.physmem": "{\"hw.physmem\":\"4244004864\"}\n\n\n\n"
+ },
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

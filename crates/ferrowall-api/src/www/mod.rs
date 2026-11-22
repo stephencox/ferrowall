@@ -22,6 +22,7 @@ pub mod legacy;
 pub mod legacy_util;
 pub mod status_wireless;
 pub mod system_advanced_admin;
+pub mod system_advanced_firewall;
 pub mod system_advanced_misc;
 pub mod system_authservers;
 pub mod system_general;

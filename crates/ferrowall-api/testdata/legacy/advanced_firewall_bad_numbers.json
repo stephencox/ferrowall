@@ -1,0 +1,106 @@
+{
+ "page": "system_advanced_firewall.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "bogonsinterval",
+   "monthly"
+  ],
+  [
+   "lb_use_sticky",
+   "yes"
+  ],
+  [
+   "srctrack",
+   ""
+  ],
+  [
+   "pf_share_forward",
+   "yes"
+  ],
+  [
+   "logdefaultblock",
+   "yes"
+  ],
+  [
+   "logdefaultpass",
+   "yes"
+  ],
+  [
+   "logbogons",
+   "yes"
+  ],
+  [
+   "logprivatenets",
+   "yes"
+  ],
+  [
+   "pfdebug",
+   "urgent"
+  ],
+  [
+   "optimization",
+   "normal"
+  ],
+  [
+   "adaptivestart",
+   ""
+  ],
+  [
+   "adaptiveend",
+   ""
+  ],
+  [
+   "syncookies",
+   ""
+  ],
+  [
+   "syncookies_adaptstart",
+   ""
+  ],
+  [
+   "syncookies_adaptend",
+   ""
+  ],
+  [
+   "maximumstates",
+   "-1"
+  ],
+  [
+   "maximumfrags",
+   "x"
+  ],
+  [
+   "aliasesresolveinterval",
+   "1.5"
+  ],
+  [
+   "maximumtableentries",
+   "abc"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The Firewall Maximum States value must be an integer.",
+  "The Firewall Maximum Frags value must be an integer.",
+  "The Aliases Hostname Resolve Interval value must be an integer.",
+  "The Firewall Maximum Table Entries value must be an integer."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {
+  "system sysctl values hw.physmem": "{\"hw.physmem\":\"4244004864\"}\n\n\n\n"
+ },
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

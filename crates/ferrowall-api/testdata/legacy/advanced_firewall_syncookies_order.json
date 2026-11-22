@@ -1,0 +1,104 @@
+{
+ "page": "system_advanced_firewall.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "bogonsinterval",
+   "monthly"
+  ],
+  [
+   "lb_use_sticky",
+   "yes"
+  ],
+  [
+   "srctrack",
+   ""
+  ],
+  [
+   "pf_share_forward",
+   "yes"
+  ],
+  [
+   "logdefaultblock",
+   "yes"
+  ],
+  [
+   "logdefaultpass",
+   "yes"
+  ],
+  [
+   "logbogons",
+   "yes"
+  ],
+  [
+   "logprivatenets",
+   "yes"
+  ],
+  [
+   "pfdebug",
+   "urgent"
+  ],
+  [
+   "optimization",
+   "normal"
+  ],
+  [
+   "adaptivestart",
+   ""
+  ],
+  [
+   "adaptiveend",
+   ""
+  ],
+  [
+   "maximumstates",
+   ""
+  ],
+  [
+   "maximumfrags",
+   ""
+  ],
+  [
+   "maximumtableentries",
+   ""
+  ],
+  [
+   "aliasesresolveinterval",
+   ""
+  ],
+  [
+   "syncookies",
+   "adaptive"
+  ],
+  [
+   "syncookies_adaptstart",
+   "10"
+  ],
+  [
+   "syncookies_adaptend",
+   "x"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Syncookie Adaptive End value must be an integer.",
+  "Syncookie Adaptive Start must be a higher value than End."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {
+  "system sysctl values hw.physmem": "{\"hw.physmem\":\"4244004864\"}\n"
+ },
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

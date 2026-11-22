@@ -6226,5 +6226,212 @@
    ]
   ],
   "method": "GET"
+ },
+ {
+  "name": "advanced_firewall_unchanged",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {}
+ },
+ {
+  "name": "advanced_firewall_flags",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "enablebinatreflection": "yes",
+   "enablenatreflectionhelper": "yes",
+   "skip_rules_gw_down": "yes",
+   "lb_use_sticky": "yes",
+   "srctrack": "30",
+   "pf_share_forward": "yes",
+   "pf_disable_force_gw": "yes",
+   "schedule_states": "yes",
+   "logoutboundnat": "yes",
+   "keepcounters": "yes",
+   "pfdebug": "misc",
+   "optimization": "conservative",
+   "state-policy": "yes",
+   "bypassstaticroutes": "yes",
+   "no_ipv6_rfc4890_req": "1",
+   "no_port0_block": "yes",
+   "no_sshlockout": "yes",
+   "no_virusprot": "yes",
+   "checkaliasesurlcert": "yes",
+   "bogonsinterval": "weekly"
+  },
+  "unset": [
+   "natreflection",
+   "logdefaultblock",
+   "logbogons"
+  ]
+ },
+ {
+  "name": "advanced_firewall_numbers",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "maximumstates": "100000",
+   "maximumfrags": "5000",
+   "maximumtableentries": "2000000",
+   "aliasesresolveinterval": "600",
+   "adaptivestart": "60000",
+   "adaptiveend": "120000",
+   "syncookies": "adaptive",
+   "syncookies_adaptstart": "90",
+   "syncookies_adaptend": "80"
+  }
+ },
+ {
+  "name": "advanced_firewall_hostile_text",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "srctrack": "<b>\"x\"&'y'</b>",
+   "optimization": "bogus;ls",
+   "bypassstaticroutes": "<i>",
+   "bogonsinterval": "<x>"
+  }
+ },
+ {
+  "name": "advanced_firewall_adaptive_alone",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "adaptivestart": "100"
+  }
+ },
+ {
+  "name": "advanced_firewall_adaptive_text",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "adaptivestart": "1e5",
+   "adaptiveend": "x"
+  }
+ },
+ {
+  "name": "advanced_firewall_bad_numbers",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "maximumstates": "-1",
+   "maximumfrags": "x",
+   "aliasesresolveinterval": "1.5",
+   "maximumtableentries": "abc"
+  }
+ },
+ {
+  "name": "advanced_firewall_syncookies_missing",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "syncookies": "adaptive",
+   "syncookies_adaptstart": "",
+   "syncookies_adaptend": ""
+  }
+ },
+ {
+  "name": "advanced_firewall_syncookies_order",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "syncookies": "adaptive",
+   "syncookies_adaptstart": "10",
+   "syncookies_adaptend": "x"
+  }
+ },
+ {
+  "name": "advanced_firewall_syncookies_low_start",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "syncookies": "adaptive",
+   "syncookies_adaptstart": "10",
+   "syncookies_adaptend": "80"
+  }
+ },
+ {
+  "name": "advanced_firewall_syncookies_bogus",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "syncookies": "bogus"
+  }
+ },
+ {
+  "name": "advanced_firewall_pfdebug_bogus",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "pfdebug": "bogus"
+  }
+ },
+ {
+  "name": "advanced_firewall_risky_refused",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "disablefilter": "yes",
+   "noantilockout": "yes",
+   "disablereplyto": "yes",
+   "maximumstates": "x"
+  }
+ },
+ {
+  "name": "advanced_firewall_many_errors",
+  "page": "system_advanced_firewall.php",
+  "lab": "rules",
+  "configd": [
+   "system sysctl values hw.physmem"
+  ],
+  "set": {
+   "adaptiveend": "5",
+   "maximumstates": "x",
+   "maximumfrags": "y",
+   "aliasesresolveinterval": "z",
+   "maximumtableentries": "w",
+   "syncookies": "adaptive",
+   "syncookies_adaptstart": "a",
+   "syncookies_adaptend": ""
+  }
  }
 ]

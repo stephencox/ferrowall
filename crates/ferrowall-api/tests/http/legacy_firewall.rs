@@ -611,3 +611,117 @@ async fn hostile_outbound_posts_answer_as_php_does() {
     assert_eq!(rules[2]["descr"], "<b>\"q\"&'s</b>");
     assert_eq!(rules.last().unwrap()["descr"], "<script>\"x\"&'y'</script>");
 }
+
+/// The lab for a Settings: Advanced case, configd answering its steps as the throwaway did.
+fn advanced_lab(case: &Value) -> Lab {
+    let lab = lab(case);
+    lab.configd.handle(|event| {
+        matches!(
+            event,
+            "filter reload" | "cron restart" | "service restart 'sysctl'"
+        )
+        .then(|| "OK".to_string())
+    });
+    lab
+}
+
+#[tokio::test]
+async fn advanced_settings_save_and_apply_as_php_does() {
+    let mut checked = 0;
+    for (name, case) in recordings("advanced_firewall_") {
+        if case["savemsg"].is_null() {
+            continue;
+        }
+        let lab = advanced_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["result"], "saved", "{name}: {answer}");
+        assert_eq!(answer["savemsg"], case["savemsg"], "{name}");
+        assert_eq!(answer["failed_steps"], serde_json::json!([]), "{name}");
+        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
+        // system_cron_configure(), system_sysctl_configure(), then filter_configure().
+        let steps: Vec<String> = lab
+            .configd
+            .sent()
+            .into_iter()
+            .filter(|event| !event.starts_with("system sysctl values"))
+            .collect();
+        assert_eq!(
+            steps,
+            ["cron restart", "service restart 'sysctl'", "filter reload"],
+            "{name}"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}
+
+#[tokio::test]
+async fn the_advanced_firewall_page_answers_like_php() {
+    let mut checked = 0;
+    for (name, case) in recordings("advanced_firewall_") {
+        if case["input_errors"].as_array().is_none_or(Vec::is_empty) {
+            continue;
+        }
+        let lab = advanced_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["result"], "failed", "{name}: {answer}");
+        assert_eq!(answer["input_errors"], case["input_errors"], "{name}");
+        assert_eq!(config(&lab), before, "{name}");
+        checked += 1;
+    }
+    assert_eq!(checked, 8);
+    // The form as the page fills it, the defaults from the memory the throwaway has.
+    let lab = advanced_lab(&testdata("advanced_firewall_unchanged.json"));
+    let page = get(&lab, "system_advanced_firewall.php").await;
+    assert_eq!(page["pconfig"]["optimization"], "normal");
+    // The lab stores <disablenatreflection>, so the stock form posts no natreflection.
+    assert_eq!(page["pconfig"]["natreflection"], false);
+    let posted = testdata("advanced_firewall_unchanged.json")["posted"].clone();
+    assert!(!posted
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|pair| pair[0] == "natreflection"));
+    assert_eq!(page["pconfig"]["pfdebug"], "urgent");
+    assert_eq!(page["pconfig"]["logdefaultblock"], true);
+    assert_eq!(page["default_state_size"], 404_700);
+    assert_eq!(page["default_table_entries"], 6_070_500);
+    assert_eq!(page["lockout_interface"], "LAN");
+}
+
+#[tokio::test]
+async fn hostile_advanced_firewall_posts_answer_as_php_does() {
+    // Text where the page takes it as given.
+    let case = testdata("advanced_firewall_hostile_text.json");
+    let lab = advanced_lab(&case);
+    let before = config(&lab);
+    replay(&lab, &case).await;
+    assert_eq!(changes(&before, &config(&lab)), case["changes"]);
+    // A syncookies or debug value the page doesn't know kills the stock page before it saves
+    // (upstream-php-bugs.md #52): ferrowall answers its error, and saves nothing either.
+    for name in ["syncookies_bogus", "pfdebug_bogus"] {
+        let case = testdata(&format!("advanced_firewall_{name}.json"));
+        let lab = advanced_lab(&case);
+        let before = config(&lab);
+        let (status, _) = post(
+            &lab,
+            &path(&case),
+            "root",
+            ROOT_PASSWORD,
+            &form(&case["posted"]),
+            true,
+        )
+        .await;
+        assert_eq!(status, 500, "{name}");
+        assert_eq!(config(&lab), before, "{name}");
+        assert!(
+            lab.configd
+                .sent()
+                .iter()
+                .all(|event| event.starts_with("system sysctl values")),
+            "{name}"
+        );
+    }
+}

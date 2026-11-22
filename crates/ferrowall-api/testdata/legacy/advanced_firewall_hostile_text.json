@@ -1,0 +1,191 @@
+{
+ "page": "system_advanced_firewall.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "lb_use_sticky",
+   "yes"
+  ],
+  [
+   "pf_share_forward",
+   "yes"
+  ],
+  [
+   "logdefaultblock",
+   "yes"
+  ],
+  [
+   "logdefaultpass",
+   "yes"
+  ],
+  [
+   "logbogons",
+   "yes"
+  ],
+  [
+   "logprivatenets",
+   "yes"
+  ],
+  [
+   "pfdebug",
+   "urgent"
+  ],
+  [
+   "adaptivestart",
+   ""
+  ],
+  [
+   "adaptiveend",
+   ""
+  ],
+  [
+   "maximumstates",
+   ""
+  ],
+  [
+   "maximumfrags",
+   ""
+  ],
+  [
+   "maximumtableentries",
+   ""
+  ],
+  [
+   "aliasesresolveinterval",
+   ""
+  ],
+  [
+   "syncookies",
+   ""
+  ],
+  [
+   "syncookies_adaptstart",
+   ""
+  ],
+  [
+   "syncookies_adaptend",
+   ""
+  ],
+  [
+   "srctrack",
+   "<b>\"x\"&'y'</b>"
+  ],
+  [
+   "optimization",
+   "bogus;ls"
+  ],
+  [
+   "bypassstaticroutes",
+   "<i>"
+  ],
+  [
+   "bogonsinterval",
+   "<x>"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "filter": {
+   "bypassstaticroutes": [
+    {
+     "attrs": {},
+     "text": "<i>",
+     "children": []
+    }
+   ]
+  },
+  "syslog": {
+   "": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ]
+  },
+  "system": {
+   "aliasesresolveinterval": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "bogons": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "interval",
+       {
+        "attrs": {},
+        "text": "<x>",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ],
+   "maximumfrags": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "maximumstates": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "maximumtableentries": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": []
+    }
+   ],
+   "optimization": [
+    {
+     "attrs": {},
+     "text": "bogus;ls",
+     "children": []
+    }
+   ],
+   "pfdebug": [
+    {
+     "attrs": {},
+     "text": "urgent",
+     "children": []
+    }
+   ],
+   "srctrack": [
+    {
+     "attrs": {},
+     "text": "<b>\"x\"&'y'</b>",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "system sysctl values hw.physmem": "{\"hw.physmem\":\"4244004864\"}\n\n\n\n"
+ },
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

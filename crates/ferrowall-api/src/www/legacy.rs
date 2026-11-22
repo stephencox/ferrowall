@@ -210,6 +210,7 @@ pub fn pages() -> &'static [Page] {
         super::firewall_schedule_edit::PAGE,
         super::firewall_nat_out::PAGE,
         super::firewall_nat_out_edit::PAGE,
+        super::system_advanced_firewall::PAGE,
     ]
 }
 

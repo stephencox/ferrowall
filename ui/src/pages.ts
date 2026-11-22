@@ -215,6 +215,11 @@ const schedules = page(() =>
 const scheduleEdit = page(() =>
   import("./www/firewall_schedule").then((view) => view.FirewallScheduleEdit),
 );
+const advancedFirewall = page(() =>
+  import("./www/system_advanced_firewall").then(
+    (view) => view.SystemAdvancedFirewall,
+  ),
+);
 const scrub = page(() =>
   import("./www/firewall_scrub").then((view) => view.FirewallScrub),
 );
@@ -390,6 +395,7 @@ export const pages: Pages = new Map([
   ["/system_general.php", general],
   ["/system_advanced_admin.php", admin],
   ["/system_advanced_misc.php", misc],
+  ["/system_advanced_firewall.php", advancedFirewall],
   ["/system_authservers.php", authservers],
   ["/diag_authentication.php", tester],
   ["/diag_backup.php", backups],

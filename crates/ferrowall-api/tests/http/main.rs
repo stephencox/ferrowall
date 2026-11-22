@@ -49,6 +49,7 @@ mod legacy_firewall;
 mod legacy_readonly;
 mod log;
 mod login;
+mod openvpn_instances;
 mod routes;
 mod routing;
 mod service;

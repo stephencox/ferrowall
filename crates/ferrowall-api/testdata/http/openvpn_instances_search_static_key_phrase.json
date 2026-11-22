@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"mode\":\"crypt\",\"%mode\":\"crypt (Encrypt and authenticate all control channel packets)\",\"key\":\"#\\n# 2048 bit OpenVPN static key\\n#\\n-----BEGIN OpenVPN Static key V1-----\\nmasked-key\\n-----END OpenVPN Static key V1-----\",\"description\":\"lab_tls\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+}

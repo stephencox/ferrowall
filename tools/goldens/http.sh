@@ -86,6 +86,14 @@ UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a
 made = []  # the uuids add actions returned, for {uuid0}, {uuid1}… in later paths
 secrets = [root_pass, limited_pass] + [k["key"] for k in keys.values()] + [k["secret"] for k in keys.values()]
 
+def openvpn_keys(text):
+    """Every OpenVPN key (a static key, a tls-crypt-v2 or auth-token key), as configd prints
+    it or JSON-escaped, its lines between BEGIN and END as `masked-key`."""
+    def masked(match):
+        newline = "\\n" if "\\n" in match[2] else "\n"
+        return f"-----BEGIN OpenVPN {match[1]}-----{newline}masked-key{newline}-----END OpenVPN {match[1]}-----"
+    return re.sub(r"-----BEGIN OpenVPN (.+?)-----(.*?)-----END OpenVPN \1-----", masked, text, flags=re.S)
+
 for case in json.load(open(cases)):
     if not case["name"].startswith(only):
         continue
@@ -117,7 +125,7 @@ for case in json.load(open(cases)):
                                  "configctl -- " + " ".join(shlex.quote(word) for word in action.split(" "))],
                                 capture_output=True, text=True, check=True).stdout
         with open(f"{out}/{case['name']}.json", "w") as f:
-            json.dump({"configd": case["configd"], "body": UUID.sub("<uuid>", answer)}, f, indent=1, ensure_ascii=False)
+            json.dump({"configd": case["configd"], "body": UUID.sub("<uuid>", openvpn_keys(answer))}, f, indent=1, ensure_ascii=False)
             f.write("\n")
         print(f"http/{case['name']}.json configd")
         continue
@@ -174,6 +182,7 @@ for case in json.load(open(cases)):
     except ValueError:
         pass
     body = UUID.sub("<uuid>", body)
+    body = openvpn_keys(body)
     # Password and API secret hashes (crypt()'s $2y$, $6$, $5$, $1$) never reach the files.
     body = re.sub(r'\$(?:2[aby]|6|5|1)\$(?:\\.|[^"\\;\s<])+', "<hash>", body)
     # Private keys never reach the files: a PEM key (JSON-escaped), and base64 of one as
@@ -191,7 +200,7 @@ for case in json.load(open(cases)):
         f.write("\n")
     print(f"http/{case['name']}.json {status}")
 PY2
-if grep -lE 'PRIVATE KEY-----|BEGIN ENCRYPTED|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVkt|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS' "$OUT"/*.json; then
+if grep -lE 'PRIVATE KEY-----|BEGIN ENCRYPTED|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVkt|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|[0-9a-f]{32}(\\r)?\\n[0-9a-f]{32}' "$OUT"/*.json; then
   echo "a recording holds a private key" >&2
   exit 1
 fi

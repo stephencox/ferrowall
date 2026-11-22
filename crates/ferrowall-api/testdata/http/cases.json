@@ -6968,5 +6968,236 @@
   "method": "GET",
   "path": "/api/firewall/migration/download_outbound",
   "client": "root"
+ },
+ {
+  "name": "openvpn_instances_search",
+  "method": "POST",
+  "path": "/api/openvpn/instances/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_instances_search_phrase",
+  "method": "POST",
+  "path": "/api/openvpn/instances/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {\"description\": \"desc\"}, \"searchPhrase\": \"lab_\"}"
+ },
+ {
+  "name": "openvpn_instances_get",
+  "method": "GET",
+  "path": "/api/openvpn/instances/get/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_get_new",
+  "method": "GET",
+  "path": "/api/openvpn/instances/get",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_get_copy",
+  "method": "GET",
+  "path": "/api/openvpn/instances/get/1045a0a2-1d84-4a58-a4be-97be7479ce9f?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_get_unknown",
+  "method": "GET",
+  "path": "/api/openvpn/instances/get/00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_add_server",
+  "method": "POST",
+  "path": "/api/openvpn/instances/add",
+  "client": "root",
+  "body": "{\"instance\": {\"vpnid\": \"\", \"role\": \"server\", \"description\": \"rec_server\", \"dev_type\": \"tun\", \"proto\": \"udp\", \"port\": \"1197\", \"local\": \"127.0.0.1\", \"topology\": \"subnet\", \"server\": \"203.0.113.128/25\", \"cert\": \"6b10000000e01\", \"ca\": \"6b10000000c01\", \"verify_client_cert\": \"require\", \"tls_key\": \"fbe2c36f-c307-42a9-b717-b68b468bad06\", \"enabled\": \"0\"}}"
+ },
+ {
+  "name": "openvpn_instances_add_client",
+  "method": "POST",
+  "path": "/api/openvpn/instances/add",
+  "client": "root",
+  "body": "{\"instance\": {\"vpnid\": \"\", \"role\": \"client\", \"description\": \"rec_client\", \"dev_type\": \"tun\", \"proto\": \"udp\", \"remote\": \"vpn.lab.internal:1197,192.0.2.1\", \"ca\": \"6b10000000c01\", \"enabled\": \"0\"}}"
+ },
+ {
+  "name": "openvpn_instances_add_invalid",
+  "method": "POST",
+  "path": "/api/openvpn/instances/add",
+  "client": "root",
+  "body": "{\"instance\": {\"vpnid\": \"\", \"role\": \"client\", \"remote\": \"bad_host!:99999\", \"keepalive_interval\": \"10\"}}"
+ },
+ {
+  "name": "openvpn_instances_add_taken_vpnid",
+  "method": "POST",
+  "path": "/api/openvpn/instances/add",
+  "client": "root",
+  "body": "{\"instance\": {\"vpnid\": \"1\", \"role\": \"server\", \"description\": \"rec_taken\", \"dev_type\": \"tun\", \"proto\": \"udp\", \"port\": \"1197\", \"local\": \"127.0.0.1\", \"topology\": \"subnet\", \"server\": \"203.0.113.128/25\", \"cert\": \"6b10000000e01\", \"ca\": \"6b10000000c01\", \"verify_client_cert\": \"require\", \"tls_key\": \"fbe2c36f-c307-42a9-b717-b68b468bad06\", \"enabled\": \"0\"}}"
+ },
+ {
+  "name": "openvpn_instances_set",
+  "method": "POST",
+  "path": "/api/openvpn/instances/set/{uuid0}",
+  "client": "root",
+  "body": "{\"instance\": {\"vpnid\": \"4\", \"role\": \"server\", \"description\": \"rec_server renamed\", \"dev_type\": \"tun\", \"proto\": \"udp\", \"port\": \"1197\", \"local\": \"127.0.0.1\", \"topology\": \"subnet\", \"server\": \"203.0.113.128/26\", \"cert\": \"6b10000000e01\", \"ca\": \"6b10000000c01\", \"verify_client_cert\": \"require\", \"tls_key\": \"fbe2c36f-c307-42a9-b717-b68b468bad06\", \"enabled\": \"0\"}}"
+ },
+ {
+  "name": "openvpn_instances_set_invalid",
+  "method": "POST",
+  "path": "/api/openvpn/instances/set/{uuid0}",
+  "client": "root",
+  "body": "{\"instance\": {\"server\": \"\", \"server_ipv6\": \"\"}}"
+ },
+ {
+  "name": "openvpn_instances_toggle",
+  "method": "POST",
+  "path": "/api/openvpn/instances/toggle/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_instances_toggle_on",
+  "method": "POST",
+  "path": "/api/openvpn/instances/toggle/{uuid1}/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_instances_toggle_off",
+  "method": "POST",
+  "path": "/api/openvpn/instances/toggle/{uuid1}/0",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_instances_del",
+  "method": "POST",
+  "path": "/api/openvpn/instances/del/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_instances_del_unknown",
+  "method": "POST",
+  "path": "/api/openvpn/instances/del/00000000-0000-4000-8000-000000000000",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_instances_search_after",
+  "method": "POST",
+  "path": "/api/openvpn/instances/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_instances_search_static_key",
+  "method": "POST",
+  "path": "/api/openvpn/instances/search_static_key",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_instances_search_static_key_phrase",
+  "method": "POST",
+  "path": "/api/openvpn/instances/search_static_key",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"tls\"}"
+ },
+ {
+  "name": "openvpn_instances_get_static_key",
+  "method": "GET",
+  "path": "/api/openvpn/instances/get_static_key/fbe2c36f-c307-42a9-b717-b68b468bad06",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_get_static_key_new",
+  "method": "GET",
+  "path": "/api/openvpn/instances/get_static_key",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_add_static_key",
+  "method": "POST",
+  "path": "/api/openvpn/instances/add_static_key",
+  "client": "root",
+  "body": "{\"statickey\": {\"mode\": \"auth\", \"key\": \"rec-key-placeholder\", \"description\": \"rec_key\"}}"
+ },
+ {
+  "name": "openvpn_instances_add_static_key_invalid",
+  "method": "POST",
+  "path": "/api/openvpn/instances/add_static_key",
+  "client": "root",
+  "body": "{\"statickey\": {\"mode\": \"bogus\", \"key\": \"bad!key\", \"description\": \"\"}}"
+ },
+ {
+  "name": "openvpn_instances_set_static_key",
+  "method": "POST",
+  "path": "/api/openvpn/instances/set_static_key/{uuid2}",
+  "client": "root",
+  "body": "{\"statickey\": {\"mode\": \"crypt-v2\", \"description\": \"rec_key renamed\"}}"
+ },
+ {
+  "name": "openvpn_instances_del_static_key",
+  "method": "POST",
+  "path": "/api/openvpn/instances/del_static_key/{uuid2}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_instances_gen_key",
+  "method": "GET",
+  "path": "/api/openvpn/instances/gen_key",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_gen_key_post",
+  "method": "POST",
+  "path": "/api/openvpn/instances/gen_key",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_instances_gen_key_secret",
+  "method": "GET",
+  "path": "/api/openvpn/instances/gen_key/secret",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_gen_key_auth_token",
+  "method": "GET",
+  "path": "/api/openvpn/instances/gen_key/auth-token",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_gen_key_tls_auth",
+  "method": "GET",
+  "path": "/api/openvpn/instances/gen_key/tls-auth",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_gen_key_tls_crypt",
+  "method": "GET",
+  "path": "/api/openvpn/instances/gen_key/tls-crypt",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_gen_key_tls_crypt_v2_server",
+  "method": "GET",
+  "path": "/api/openvpn/instances/gen_key/tls-crypt-v2-server",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_gen_key_tls_crypt_v2_client",
+  "method": "GET",
+  "path": "/api/openvpn/instances/gen_key/tls-crypt-v2-client",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_instances_gen_key_unknown",
+  "method": "GET",
+  "path": "/api/openvpn/instances/gen_key/x;id",
+  "client": "root"
  }
 ]

@@ -649,6 +649,47 @@ pub fn with_rules_lab(lab: &Lab) {
     with_sections(lab, "rules_lab.xml");
 }
 
+/// The lab's config with the model crate's `openvpn_lab.xml` sections, its secrets masked, as
+/// `openvpn_seed.sh lab` puts them on the VM before the OpenVPN recordings: the CAs and
+/// certificates after the config's own, the user after the users, and the OpenVPN and
+/// OpenVPNExport sections in their places. The throwaway's own config has no virtual IPs
+/// (`lab.in.xml`'s come from the interfaces lab), so here `<virtualip>` holds none either.
+pub fn with_openvpn_lab(lab: &Lab) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    if let Some(virtualip) = config.document.root.child_mut("virtualip") {
+        virtualip.children.clear();
+    }
+    let sections = ferrowall_model::Document::parse(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/xml/openvpn_lab.xml"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for section in sections.root.elements() {
+        let node = ferrowall_model::Node::Element(section.clone());
+        match section.name.as_str() {
+            "ca" | "cert" => config.document.root.children.push(node),
+            "user" => config.document.find_or_create("system").children.push(node),
+            _ => {
+                let slot = config
+                    .document
+                    .find_or_create("OPNsense")
+                    .children
+                    .iter_mut()
+                    .find(|existing| {
+                        matches!(existing, ferrowall_model::Node::Element(e) if e.name == section.name)
+                    })
+                    .expect("the lab has each OpenVPN section");
+                *slot = node;
+            }
+        }
+    }
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+}
+
 fn with_sections(lab: &Lab, file: &str) {
     let path = lab.dir.path().join("config.xml");
     let mut config = ferrowall_model::Config::open(&path).unwrap();

@@ -1,0 +1,192 @@
+[
+ [
+  "POST",
+  "/api/openvpn/instances/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/search",
+  {
+   "current": 1,
+   "rowCount": 2,
+   "sort": {
+    "description": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/search",
+  {
+   "current": 2,
+   "rowCount": 1,
+   "sort": {
+    "vpnid": "asc"
+   },
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/get/1045a0a2-1d84-4a58-a4be-97be7479ce9f"
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/get/32ccfa1a-e704-4664-b98b-cde020eb742a"
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/get/123b9149-3896-4e2c-aa5a-f85e0fc1291d"
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/get"
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/get/32ccfa1a-e704-4664-b98b-cde020eb742a?fetchmode=copy"
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/get/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/add",
+  {
+   "instance": {
+    "vpnid": "",
+    "role": "client",
+    "remote": "bad_host!:99999"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/add",
+  {
+   "instance": {
+    "vpnid": "2",
+    "role": "server",
+    "cert": "6b10000000e03",
+    "ca": "",
+    "server": "203.0.113.0/30"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/add",
+  {
+   "instance": {
+    "vpnid": "",
+    "role": "server",
+    "dev_type": "tap",
+    "bridge_gateway": "198.51.100.1/24",
+    "bridge_pool": "198.51.100.10-198.51.101.20",
+    "verify_client_cert": "none"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/set/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  {
+   "instance": {
+    "server": "",
+    "server_ipv6": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/set/32ccfa1a-e704-4664-b98b-cde020eb742a",
+  {
+   "instance": {
+    "vpnid": "1"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/set/123b9149-3896-4e2c-aa5a-f85e0fc1291d",
+  {
+   "instance": {
+    "dev_type": "ovpn",
+    "proto": "tcp",
+    "various_flags": "fast-io"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/search_static_key",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/search_static_key",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "nope"
+  }
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/get_static_key/fbe2c36f-c307-42a9-b717-b68b468bad06"
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/get_static_key"
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/add_static_key",
+  {
+   "statickey": {
+    "mode": "bogus",
+    "key": "bad!key",
+    "description": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/set_static_key/fbe2c36f-c307-42a9-b717-b68b468bad06",
+  {
+   "statickey": {
+    "key": ""
+   }
+  }
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/gen_key/tls-crypt-v2-client"
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/gen_key/x;id"
+ ],
+ [
+  "POST",
+  "/api/openvpn/instances/del/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "GET",
+  "/api/openvpn/instances/del/1045a0a2-1d84-4a58-a4be-97be7479ce9f"
+ ]
+]

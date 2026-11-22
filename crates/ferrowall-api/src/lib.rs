@@ -20,6 +20,7 @@ pub mod hostdiscovery;
 pub mod interfaces;
 pub mod menu;
 pub mod mvc;
+pub mod openvpn;
 pub mod php;
 pub mod routes;
 pub mod routing;
@@ -261,6 +262,7 @@ pub fn endpoints() -> Endpoints {
     routes::routes(&mut api);
     interfaces::routes(&mut api);
     firewall::routes(&mut api);
+    openvpn::routes(&mut api);
     trafficshaper::routes(&mut api);
     hostdiscovery::routes(&mut api);
     diagnostics::routes(&mut api);

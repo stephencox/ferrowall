@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"statickey\":{\"mode\":{\"auth\":{\"value\":\"auth (Authenticate control channel packets)\",\"selected\":0},\"crypt\":{\"value\":\"crypt (Encrypt and authenticate all control channel packets)\",\"selected\":1},\"crypt-v2\":{\"value\":\"crypt-v2 (Encrypt and authenticate all control channel packets)\",\"selected\":0}},\"key\":\"#\\n# 2048 bit OpenVPN static key\\n#\\n-----BEGIN OpenVPN Static key V1-----\\nmasked-key\\n-----END OpenVPN Static key V1-----\",\"description\":\"lab_tls\"}}"
+}

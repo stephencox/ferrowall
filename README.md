@@ -59,8 +59,14 @@ Plain View) and the Shaper (Pipes, Queues, Rules, Status).
 Firewall, part 2: the rules match the stock GUI too: Rules (every interface tab, the tree by
 rule type and category, Inspect's statistics, moves within a priority group, CSV import and
 export, Apply), NAT (Source NAT with its mode, Destination NAT with the anti-lockout rules,
-One-to-One, NPTv6) and the Migration assistant. The legacy pages (Outbound NAT, Schedules,
-Normalization, Settings: Advanced, the rule lookup) come next.
+One-to-One, NPTv6) and the Migration assistant.
+
+Firewall, part 3: the legacy pages match too, with the stock pages' saves and messages:
+Normalization (the general settings and the scrub rules with their moves), Schedules (the
+calendar and its ranges), Outbound NAT (the mode, the manual rules with their bulk actions and
+categories, the automatic rules), Settings: Advanced, and the rule lookup from a log line.
+The Firewall menu is done: 67 pages, the API set (264 calls) and the menus for three users
+match the stock GUI. VPN comes next.
 
 ## Building
 

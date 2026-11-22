@@ -1,0 +1,20 @@
+{
+ "api": "/api/firewall/alias/del_item/7afba05f-28ca-4a5b-bc47-40734051d420",
+ "method": "POST",
+ "user": "root",
+ "lab": "rules",
+ "replace": [
+  [
+   "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+   "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+  ]
+ ],
+ "before": [],
+ "body": {},
+ "status": 500,
+ "answer": {
+  "errorMessage": "Cannot delete alias lab_hosts. Currently in use by \n[filter.rule.0/source.address] Lab legacy rule\n[filter.scrub.rule.1/src] &lt;b&gt;\"q\"&amp;'s&lt;/b&gt;\n[nat.rule.0/target] Lab port forward\n[OPNsense.Firewall.Filter.rules.rule.2/source_net] \n[OPNsense.Firewall.Filter.rules.rule.4/destination_net] \n[aliases.alias.7513e204-3c8c-4da0-a704-4e0c58b0376e] \n[aliases.alias.27103367-7512-41ae-bff9-1033f4b10406] Lab network group",
+  "errorTitle": "Alias in use"
+ },
+ "changes": {}
+}

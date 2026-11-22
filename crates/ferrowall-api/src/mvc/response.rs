@@ -196,15 +196,16 @@ pub(crate) fn json(status: StatusCode, value: &Value, escaped: bool) -> Response
     response(status, JSON, body)
 }
 
-/// `api.php`'s `error_output()`: `{"errorMessage": …}` with `JSON_UNESCAPED_SLASHES`, escaped.
+/// `api.php`'s `error_output()`: `{"errorMessage": …}` with `JSON_UNESCAPED_SLASHES`.
 pub(crate) fn api_error(status: StatusCode, message: &str) -> Response<Full<Bytes>> {
     api_error_value(status, &serde_json::json!({ "errorMessage": message }))
 }
 
-/// `error_output()` of a whole error body (a `UserException` adds `errorTitle`).
+/// `error_output()` of a whole error body (a `UserException` adds `errorTitle`):
+/// `json_encode()` alone, not escaped as an answer is (a message the controller escaped
+/// itself stays escaped once).
 pub(crate) fn api_error_value(status: StatusCode, body: &Value) -> Response<Full<Bytes>> {
-    let text = htmlspecialchars_noquotes(&php_json_encode(body, true));
-    response(status, JSON_ERROR, text)
+    response(status, JSON_ERROR, php_json_encode(body, true))
 }
 
 /// `htmlspecialchars($text)` with PHP 8's default `ENT_QUOTES`, for text placed in a page.

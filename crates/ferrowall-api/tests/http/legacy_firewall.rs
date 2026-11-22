@@ -802,3 +802,22 @@ fn lab_for_answer(location: &str) -> Lab {
         .answer("ferrowall firewall lookup 'x'", location);
     lab
 }
+
+#[tokio::test]
+async fn an_api_error_is_written_as_api_php_writes_it() {
+    // api.php's error_output() is json_encode() alone: a UserException's message, which the
+    // alias controller escaped itself, is not escaped again.
+    let case = testdata("alias_del_in_use_markup.json");
+    let lab = lab(&case);
+    let (status, answer) = post(
+        &lab,
+        case["api"].as_str().unwrap(),
+        "root",
+        ROOT_PASSWORD,
+        &case["body"],
+        true,
+    )
+    .await;
+    assert_eq!(status, 500);
+    assert_eq!(answer, case["answer"]);
+}

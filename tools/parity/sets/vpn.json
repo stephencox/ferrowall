@@ -261,5 +261,113 @@
  [
   "POST",
   "/api/openvpn/client_overwrites/del/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/search_sessions",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/search_sessions",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "type": [
+    "server"
+   ]
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/search_sessions",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "type": [
+    "client"
+   ]
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/search_sessions",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "type": "server"
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/search_sessions",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "lab_client"
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/search_routes",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/search_routes",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "type": [
+    "client"
+   ]
+  }
+ ],
+ [
+  "GET",
+  "/api/openvpn/service/kill_session"
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/kill_session",
+  {}
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/kill_session",
+  {
+   "server_id": "1045a0a2-1d84-4a58-a4be-97be7479ce9f"
+  }
+ ],
+ [
+  "GET",
+  "/api/openvpn/service/start_service/123b9149-3896-4e2c-aa5a-f85e0fc1291d"
+ ],
+ [
+  "POST",
+  "/api/openvpn/service/start_service"
+ ],
+ [
+  "GET",
+  "/api/openvpn/service/reconfigure"
  ]
 ]

@@ -17,6 +17,8 @@
 # replay's fake configd answers so from there on); a path or body naming {uuidN} gets the Nth
 # uuid an earlier case of the run made; "wait" sleeps that many seconds first, for
 # configd's cached answers to expire; "guest" runs a command on the guest there instead.
+# A "configd" case with "keep_uuids" keeps the uuids in its answer (the lab's own instances,
+# which the replay's fake configd must name).
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CASES=$ROOT/crates/ferrowall-api/testdata/http/cases.json
@@ -125,7 +127,10 @@ for case in json.load(open(cases)):
                                  "configctl -- " + " ".join(shlex.quote(word) for word in action.split(" "))],
                                 capture_output=True, text=True, check=True).stdout
         with open(f"{out}/{case['name']}.json", "w") as f:
-            json.dump({"configd": case["configd"], "body": UUID.sub("<uuid>", openvpn_keys(answer))}, f, indent=1, ensure_ascii=False)
+            # `keep_uuids`: the answer names the lab's own instances (uuids the repository
+            # already holds), which the replay's fake configd must answer with.
+            body = openvpn_keys(answer) if case.get("keep_uuids") else UUID.sub("<uuid>", openvpn_keys(answer))
+            json.dump({"configd": case["configd"], "body": body}, f, indent=1, ensure_ascii=False)
             f.write("\n")
         print(f"http/{case['name']}.json configd")
         continue

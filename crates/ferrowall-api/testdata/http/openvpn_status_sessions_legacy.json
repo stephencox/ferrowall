@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":3,\"rowCount\":3,\"current\":1,\"rows\":[{\"id\":\"<uuid>\",\"service_id\":\"openvpn\\/<uuid>\",\"type\":\"client\",\"description\":\"lab_client\"},{\"id\":7,\"service_id\":\"openvpn\\/7\",\"type\":\"server\",\"description\":\"legacy server\"},{\"id\":\"<uuid>\",\"service_id\":\"openvpn\\/<uuid>\",\"type\":\"server\",\"description\":\"lab_server\"}]}"
+}

@@ -93,6 +93,9 @@ const openvpnClientOverwrites = page(() =>
     (view) => view.OpenVpnClientOverwrites,
   ),
 );
+const openvpnStatus = page(() =>
+  import("./views/openvpn/status").then((view) => view.OpenVpnStatus),
+);
 const openvpnInstances = page(() =>
   import("./views/openvpn/instances").then((view) => view.OpenVpnInstances),
 );
@@ -294,8 +297,8 @@ const log = page(() =>
   import("./views/diagnostics/log").then((view) => view.DiagnosticsLog),
 );
 
-/** The core logs; renderPage() takes any module and scope, these are System's and the
- * Firewall's (General is `firewall`, Plain View `filter`). */
+/** The core logs; renderPage() takes any module and scope, these are System's, the
+ * Firewall's (General is `firewall`, Plain View `filter`) and OpenVPN's. */
 const SYSTEM_LOGS = [
   "audit",
   "boot",
@@ -305,6 +308,7 @@ const SYSTEM_LOGS = [
   "gateways",
   "hostwatch",
   "lighttpd",
+  "openvpn",
   "pkg",
   "routing",
   "system",
@@ -355,6 +359,7 @@ export const pages: Pages = new Map([
   ["/ui/firewall/group", firewallGroup],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],
   ["/ui/openvpn/instances", openvpnInstances],
+  ["/ui/openvpn/status", openvpnStatus],
   ["/ui/firewall/filter", firewallFilter],
   ["/ui/firewall/migration", firewallMigration],
   ["/ui/firewall/source_nat", firewallSourceNat],

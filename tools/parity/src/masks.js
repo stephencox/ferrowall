@@ -138,4 +138,10 @@ export const API_LIVE = {
   },
   // The state table's size moves with every connection.
   "/api/diagnostics/firewall/pf_states": { keys: ["current"] },
+  // An OpenVPN session's byte counters move with its keepalives.
+  "/api/openvpn/service/search_sessions": {
+    keys: ["bytes_sent", "bytes_received"],
+  },
+  // The OpenVPN log grows with each session's renegotiation and keepalive.
+  "/api/diagnostics/log/core/openvpn": { shape: true },
 };

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":2,\"rowCount\":2,\"current\":1,\"rows\":[{\"socket\":\"\\/var\\/etc\\/openvpn\\/instance-<uuid>.sock\",\"status\":\"ok\",\"type\":\"server\",\"id\":\"<uuid>_udp4:127.0.0.1:1459\",\"description\":\"lab_server\",\"common_name\":\"lab_ovpn_user\",\"real_address\":\"udp4:127.0.0.1:1459\",\"virtual_address\":\"203.0.113.2\",\"virtual_ipv6_address\":\"2001:db8:1195::1000\",\"bytes_received\":\"4139\",\"bytes_sent\":\"4129\",\"connected_since\":\"2026-11-22 06:49:05\",\"connected_since__time_t_\":\"1795330145\",\"username\":\"UNDEF\",\"client_id\":\"0\",\"peer_id\":\"0\",\"data_channel_cipher\":\"AES-256-GCM\",\"is_client\":true,\"timestamp\":null},{\"status\":\"connected\",\"timestamp\":1795330145,\"virtual_address\":\"203.0.113.2\",\"real_address\":\"127.0.0.1\",\"socket\":\"\\/var\\/etc\\/openvpn\\/instance-<uuid>.sock\",\"bytes_received\":\"4195\",\"bytes_sent\":\"4247\",\"type\":\"client\",\"id\":\"<uuid>\",\"description\":\"lab_client\",\"connected_since\":\"2026-11-22 06:49:05\",\"common_name\":null,\"virtual_ipv6_address\":null,\"connected_since__time_t_\":null,\"username\":null,\"client_id\":null,\"peer_id\":null,\"data_channel_cipher\":null,\"is_client\":null}]}"
+}

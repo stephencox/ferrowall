@@ -7349,5 +7349,253 @@
   "path": "/api/openvpn/client_overwrites/search",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_status_connections_running",
+  "configd": "openvpn connections client,server",
+  "keep_uuids": true
+ },
+ {
+  "name": "openvpn_status_sessions",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_status_sessions_server",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"server\"]}"
+ },
+ {
+  "name": "openvpn_status_sessions_client",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"client\"]}"
+ },
+ {
+  "name": "openvpn_status_sessions_type_text",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": \"server\"}"
+ },
+ {
+  "name": "openvpn_status_sessions_type_bogus",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"bogus\", \"client\"]}"
+ },
+ {
+  "name": "openvpn_status_sessions_phrase",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"lab_ovpn\"}"
+ },
+ {
+  "name": "openvpn_status_sessions_sorted",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 2, \"sort\": {\"description\": \"desc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_status_routes",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_routes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_status_routes_client",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_routes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"client\"]}"
+ },
+ {
+  "name": "openvpn_status_routes_server",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_routes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"server\"]}"
+ },
+ {
+  "name": "openvpn_status_kill_get",
+  "method": "GET",
+  "path": "/api/openvpn/service/kill_session",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_status_kill_no_params",
+  "method": "POST",
+  "path": "/api/openvpn/service/kill_session",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_status_kill_server_only",
+  "method": "POST",
+  "path": "/api/openvpn/service/kill_session",
+  "client": "root",
+  "body": "{\"server_id\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f\"}"
+ },
+ {
+  "name": "openvpn_status_start_get",
+  "method": "GET",
+  "path": "/api/openvpn/service/start_service/123b9149-3896-4e2c-aa5a-f85e0fc1291d",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_status_start_no_id",
+  "method": "POST",
+  "path": "/api/openvpn/service/start_service",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_status_stop_no_id",
+  "method": "POST",
+  "path": "/api/openvpn/service/stop_service",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_status_restart_no_id",
+  "method": "POST",
+  "path": "/api/openvpn/service/restart_service",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_status_stop_tap",
+  "method": "POST",
+  "path": "/api/openvpn/service/stop_service/123b9149-3896-4e2c-aa5a-f85e0fc1291d",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_status_kill_by_common_name",
+  "method": "POST",
+  "path": "/api/openvpn/service/kill_session",
+  "client": "root",
+  "body": "{\"server_id\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f\", \"session_id\": \"lab_ovpn_user\"}"
+ },
+ {
+  "name": "openvpn_status_kill_unknown_server",
+  "method": "POST",
+  "path": "/api/openvpn/service/kill_session",
+  "client": "root",
+  "body": "{\"server_id\": \"00000000-0000-4000-8000-000000000000\", \"session_id\": \"lab_ovpn_user\"}"
+ },
+ {
+  "name": "openvpn_status_kill_unknown_session",
+  "method": "POST",
+  "path": "/api/openvpn/service/kill_session",
+  "client": "root",
+  "body": "{\"server_id\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f\", \"session_id\": \"127.0.0.1:1\"}"
+ },
+ {
+  "name": "openvpn_status_restart_client",
+  "method": "POST",
+  "path": "/api/openvpn/service/restart_service/32ccfa1a-e704-4664-b98b-cde020eb742a",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_status_connections_reconnected",
+  "configd": "openvpn connections client,server",
+  "wait": 20,
+  "keep_uuids": true
+ },
+ {
+  "name": "openvpn_status_sessions_reconnected",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_status_reconfigure_get",
+  "method": "GET",
+  "path": "/api/openvpn/service/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_status_reconfigure",
+  "method": "POST",
+  "path": "/api/openvpn/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_status_stop_client",
+  "method": "POST",
+  "path": "/api/openvpn/service/stop_service/32ccfa1a-e704-4664-b98b-cde020eb742a",
+  "client": "root",
+  "body": "{}",
+  "wait": 20
+ },
+ {
+  "name": "openvpn_status_stop_server",
+  "method": "POST",
+  "path": "/api/openvpn/service/stop_service/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_status_connections_stopped",
+  "configd": "openvpn connections client,server",
+  "wait": 5,
+  "keep_uuids": true
+ },
+ {
+  "name": "openvpn_status_sessions_stopped",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_status_routes_stopped",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_routes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_status_legacy",
+  "guest": "sed -i '' 's#<openvpn/>#<openvpn><openvpn-server><vpnid>7</vpnid><description>legacy server</description></openvpn-server><openvpn-server><vpnid>9</vpnid><disable>1</disable></openvpn-server><openvpn-client><vpnid>8</vpnid><description>legacy client</description><disable>1</disable></openvpn-client></openvpn>#' /conf/config.xml"
+ },
+ {
+  "name": "openvpn_status_connections_legacy",
+  "configd": "openvpn connections client,server",
+  "keep_uuids": true
+ },
+ {
+  "name": "openvpn_status_sessions_legacy",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_status_sessions_legacy_client",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"client\"]}"
+ },
+ {
+  "name": "openvpn_status_start_server",
+  "method": "POST",
+  "path": "/api/openvpn/service/start_service/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  "client": "root",
+  "body": "{}"
  }
 ]

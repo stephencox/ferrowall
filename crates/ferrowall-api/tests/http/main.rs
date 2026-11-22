@@ -51,6 +51,7 @@ mod log;
 mod login;
 mod openvpn_client_overwrites;
 mod openvpn_instances;
+mod openvpn_service;
 mod routes;
 mod routing;
 mod service;

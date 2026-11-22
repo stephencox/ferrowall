@@ -66,7 +66,13 @@ Normalization (the general settings and the scrub rules with their moves), Sched
 calendar and its ranges), Outbound NAT (the mode, the manual rules with their bulk actions and
 categories, the automatic rules), Settings: Advanced, and the rule lookup from a log line.
 The Firewall menu is done: 67 pages, the API set (264 calls) and the menus for three users
-match the stock GUI. VPN comes next.
+match the stock GUI.
+
+VPN, part 1: OpenVPN matches the stock GUI on 26.7, with the same API answers and the same
+writes to `config.xml`: Instances (the role and type rule, static keys, key generation),
+Client Specific Overrides, Client Export (the presets, the accounts, and each export type made
+by OPNsense's own providers through the port's OpenVPN helper), Connection Status (sessions,
+routes, kills and the service calls) and the log. IPsec comes next, then WireGuard.
 
 ## Building
 

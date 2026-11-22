@@ -37,18 +37,22 @@ export const ticked = (value: unknown) =>
 export function Section({
   title,
   children,
+  aside,
 }: {
   title: string;
   children: ReactNode;
+  /** What the heading's row shows on its right (a page's "full help"). */
+  aside?: ReactNode;
 }) {
   return (
     <Paper variant="outlined">
       <Table size="small">
         <TableHead>
           <TableRow>
-            <TableCell colSpan={2}>
+            <TableCell colSpan={aside ? 1 : 2}>
               <strong>{title}</strong>
             </TableCell>
+            {aside && <TableCell align="right">{aside}</TableCell>}
           </TableRow>
         </TableHead>
         <TableBody>{children}</TableBody>

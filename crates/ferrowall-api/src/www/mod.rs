@@ -6,6 +6,8 @@ pub mod crash_reporter;
 pub mod csrf;
 pub mod diag_authentication;
 pub mod diag_backup;
+pub mod firewall_nat_out;
+pub mod firewall_nat_out_edit;
 pub mod firewall_schedule;
 pub mod firewall_schedule_edit;
 pub mod firewall_scrub;

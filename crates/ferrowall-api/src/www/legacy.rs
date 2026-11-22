@@ -208,6 +208,8 @@ pub fn pages() -> &'static [Page] {
         super::firewall_scrub_edit::PAGE,
         super::firewall_schedule::PAGE,
         super::firewall_schedule_edit::PAGE,
+        super::firewall_nat_out::PAGE,
+        super::firewall_nat_out_edit::PAGE,
     ]
 }
 

@@ -3,7 +3,8 @@
 # legacy.cases.json (or those whose name starts with $1), the same form saved once through
 # the stock page (PHP GUI, guest port 8441) and once through ferrowall (guest port 443, its
 # /ferrowall/www/<page> endpoint), each from the same config, and the two config.xml files
-# compared with the <revision> block left out. Prints each case's result and any backend step
+# compared with the <revision> block, revision stamps' times, models' persisted_at and
+# category uuids (Category::sync() makes them at random) left out. API cases are skipped. Prints each case's result and any backend step
 # ferrowall reports as failed; exits non-zero when a config differs. A case's upload goes to
 # the stock page as a multipart file and to ferrowall as the file's text in the JSON.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -76,8 +77,12 @@ def no_revision(text):
     <created> or <updated>, make_config_revision_entry()'s) as "{time}": both change on
     every save."""
     text = re.sub(r"<revision>.*?</revision>", "", text, flags=re.S)
-    return re.sub(r"(<(created|updated)>\s*<username>[^<]*</username>\s*<time>)[^<]*(</time>)",
+    text = re.sub(r"(<(created|updated)>\s*<username>[^<]*</username>\s*<time>)[^<]*(</time>)",
                   r"\1{time}\3", text)
+    # A model saved stamps its persisted_at; Category::sync() gives a new category a random
+    # uuid on each side.
+    text = re.sub(r'persisted_at="[^"]*"', 'persisted_at="{time}"', text)
+    return re.sub(r'<category uuid="[^"]*">', '<category uuid="{uuid}">', text)
 saved = guest("cat /conf/config.xml")
 differ = 0
 for case in json.load(open(cases_file)):
@@ -85,7 +90,7 @@ for case in json.load(open(cases_file)):
         continue
     recording = json.load(open(cases_file.replace("tools/goldens/legacy.cases.json",
                                                   f"crates/ferrowall-api/testdata/legacy/{case['name']}.json")))
-    if recording["input_errors"]:
+    if "api" in case or recording["input_errors"]:
         continue
     base = saved
     for old, new in case.get("replace", []):

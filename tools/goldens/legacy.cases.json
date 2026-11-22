@@ -5074,5 +5074,1157 @@
    "stoptime1": "",
    "timedescr1": ""
   }
+ },
+ {
+  "name": "nat_out_mode_automatic",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "mode": "automatic",
+   "save": "Save"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_mode_advanced",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "mode": "advanced",
+   "save": "Save"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_mode_disabled",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "mode": "disabled",
+   "save": "Save"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_mode_bogus",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "mode": "<b>x</b>",
+   "save": "Save"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_mode_no_save_value",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "mode": "advanced",
+   "save": "save"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_apply",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "apply": "Apply changes"
+  },
+  "only": true,
+  "before": [
+   {
+    "page": "firewall_nat_out.php",
+    "only": true,
+    "set": {
+     "act": "toggle",
+     "id": "0"
+    }
+   }
+  ],
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_delete",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del",
+   "id": "1"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_delete_unknown",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del",
+   "id": "9"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_delete_selected",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del_x",
+   "rule[]": [
+    "0",
+    "2"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_delete_selected_unknown",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del_x",
+   "rule[]": [
+    "9",
+    "x"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_enable_selected",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle_enable",
+   "rule[]": [
+    "2",
+    "0"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_disable_selected",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle_disable",
+   "rule[]": [
+    "0",
+    "1"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_enable_unknown_index",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle_enable",
+   "rule[]": [
+    "7"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_disable_text_index",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle_disable",
+   "rule[]": [
+    "x"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_move_before",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "move",
+   "id": "0",
+   "rule[]": [
+    "3"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_move_end",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "move",
+   "id": "",
+   "rule[]": [
+    "0",
+    "1"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_move_unknown_target",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "move",
+   "id": "9",
+   "rule[]": [
+    "1"
+   ]
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_toggle_off",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle",
+   "id": "0"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_toggle_on",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle",
+   "id": "2"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_toggle_unknown",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle",
+   "id": "9"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_act_unknown",
+  "page": "firewall_nat_out.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "bogus",
+   "id": "0"
+  },
+  "only": true,
+  "configd": [
+   "ferrowall firewall outbound"
+  ]
+ },
+ {
+  "name": "nat_out_edit_unchanged",
+  "page": "firewall_nat_out_edit.php?id=0",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {}
+ },
+ {
+  "name": "nat_out_edit_stamped",
+  "page": "firewall_nat_out_edit.php?id=2",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "descr": "edited"
+  }
+ },
+ {
+  "name": "nat_out_edit_v6",
+  "page": "firewall_nat_out_edit.php?id=3",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {}
+ },
+ {
+  "name": "nat_out_dup",
+  "page": "firewall_nat_out_edit.php?dup=0",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "descr": "copied"
+  }
+ },
+ {
+  "name": "nat_out_add_interface_address",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "",
+   "descr": "to interface address"
+  }
+ },
+ {
+  "name": "nat_out_add_tcp_ports",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "tcp",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "",
+   "sourceport": "1024:65535",
+   "dstport": "lab_ports",
+   "natport": "65002",
+   "staticnatport": "yes",
+   "descr": "ports"
+  }
+ },
+ {
+  "name": "nat_out_add_other_subnet",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "198.51.100.5",
+   "targetip_subnet": "32",
+   "poolopts": "random",
+   "descr": "other subnet"
+  }
+ },
+ {
+  "name": "nat_out_add_alias_target",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "lab_hosts",
+   "poolopts": "round-robin-sticky",
+   "descr": "alias target"
+  }
+ },
+ {
+  "name": "nat_out_add_source_hash",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "198.51.100.0",
+   "targetip_subnet": "24",
+   "poolopts": "source-hash",
+   "poolopts_sourcehashkey": "0x0123456789abcdef0123456789abcdef",
+   "descr": "hash"
+  }
+ },
+ {
+  "name": "nat_out_add_v6",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet6",
+   "protocol": "any",
+   "source": "2001:db8::1",
+   "source_subnet": "64",
+   "destination": "2001:db8:1::5",
+   "targetip": "",
+   "destination_subnet": "128",
+   "descr": "v6"
+  }
+ },
+ {
+  "name": "nat_out_add_nonat_ports",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "udp",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "",
+   "nonat": "yes",
+   "natport": "bad;port",
+   "descr": "no nat"
+  }
+ },
+ {
+  "name": "nat_out_add_flags",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "lanip",
+   "targetip": "",
+   "log": "yes",
+   "nosync": "yes",
+   "disabled": "yes",
+   "source_not": "yes",
+   "destination_not": "yes",
+   "tag": "lab_tag",
+   "tagged": "other_tag",
+   "descr": "flags"
+  }
+ },
+ {
+  "name": "nat_out_add_categories",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "",
+   "category[]": [
+    "lab_cat",
+    "lab_new_cat"
+   ],
+   "descr": "categories"
+  }
+ },
+ {
+  "name": "nat_out_add_after_unknown",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "",
+   "after": "9",
+   "descr": "after unknown"
+  }
+ },
+ {
+  "name": "nat_out_add_hostile",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "",
+   "descr": "<script>\"x\"&'y'</script>",
+   "tag": "a;b"
+  }
+ },
+ {
+  "name": "nat_out_bad_alias_pool",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "lab_hosts",
+   "poolopts": "source-hash"
+  }
+ },
+ {
+  "name": "nat_out_bad_hash_key",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "198.51.100.0",
+   "targetip_subnet": "24",
+   "poolopts": "random",
+   "poolopts_sourcehashkey": "0xZZ"
+  }
+ },
+ {
+  "name": "nat_out_bad_family",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "2001:db8::1",
+   "source_subnet": "24",
+   "destination": "198.51.100.1",
+   "targetip": "2001:db8::9"
+  }
+ },
+ {
+  "name": "nat_out_bad_source",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "x;y",
+   "source_subnet": "abc",
+   "destination": "any",
+   "targetip": ""
+  }
+ },
+ {
+  "name": "nat_out_negated_any",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "any",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "",
+   "source_not": "yes",
+   "destination_not": "yes"
+  }
+ },
+ {
+  "name": "nat_out_bad_destination",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "nope",
+   "targetip": "",
+   "destination_subnet": "-1"
+  }
+ },
+ {
+  "name": "nat_out_bad_target",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "any",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "not-an-address"
+  }
+ },
+ {
+  "name": "nat_out_bad_ports",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "tcp",
+   "source": "192.0.2.0",
+   "source_subnet": "24",
+   "destination": "any",
+   "targetip": "",
+   "sourceport": "80;ls",
+   "dstport": "$(id)",
+   "natport": "0"
+  }
+ },
+ {
+  "name": "nat_out_missing_fields",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "descr": "x"
+  },
+  "unset": [
+   "interface",
+   "protocol",
+   "source",
+   "destination"
+  ]
+ },
+ {
+  "name": "nat_out_many_errors",
+  "page": "firewall_nat_out_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+    "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+   ]
+  ],
+  "files": [
+   "/tmp/natconf.dirty",
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface": "lan",
+   "ipprotocol": "inet",
+   "protocol": "tcp",
+   "source": "x",
+   "source_subnet": "24",
+   "destination": "y",
+   "targetip": "w",
+   "source_not": "yes",
+   "sourceport": "z",
+   "poolopts_sourcehashkey": "k"
+  }
+ },
+ {
+  "name": "nat_out_mode_bogus_mvc",
+  "api": "/api/firewall/source_nat/get",
+  "lab": "rules",
+  "replace": [
+   [
+    "<mode>hybrid</mode>",
+    "<mode>&lt;b&gt;x&lt;/b&gt;</mode>"
+   ]
+  ],
+  "method": "GET"
  }
 ]

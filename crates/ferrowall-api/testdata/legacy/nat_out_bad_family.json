@@ -1,0 +1,106 @@
+{
+ "page": "firewall_nat_out_edit.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [
+  [
+   "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+   "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+  ]
+ ],
+ "upload": null,
+ "posted": [
+  [
+   "sourceport",
+   ""
+  ],
+  [
+   "destination_subnet",
+   "24"
+  ],
+  [
+   "dstport",
+   ""
+  ],
+  [
+   "targetip_subnet",
+   "128"
+  ],
+  [
+   "natport",
+   ""
+  ],
+  [
+   "poolopts",
+   ""
+  ],
+  [
+   "poolopts_sourcehashkey",
+   ""
+  ],
+  [
+   "tag",
+   ""
+  ],
+  [
+   "tagged",
+   ""
+  ],
+  [
+   "descr",
+   ""
+  ],
+  [
+   "after",
+   ""
+  ],
+  [
+   "interface",
+   "lan"
+  ],
+  [
+   "ipprotocol",
+   "inet"
+  ],
+  [
+   "protocol",
+   "any"
+  ],
+  [
+   "source",
+   "2001:db8::1"
+  ],
+  [
+   "source_subnet",
+   "24"
+  ],
+  [
+   "destination",
+   "198.51.100.1"
+  ],
+  [
+   "targetip",
+   "2001:db8::9"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "2001:db8::1 is not a valid IPv4 address.",
+  "2001:db8::9 is not a valid IPv4 address."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {
+  "/tmp/natconf.dirty": "",
+  "/tmp/filter.dirty": ""
+ }
+}

@@ -1,0 +1,477 @@
+{
+ "page": "firewall_nat_out.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [
+  [
+   "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n    </outbound>",
+   "        <descr>Lab outbound to the group</descr>\n        <source>\n          <network>lab_nets</network>\n        </source>\n        <destination>\n          <any>1</any>\n        </destination>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet</ipprotocol>\n        <protocol>tcp</protocol>\n        <sourceport>1024:65535</sourceport>\n        <dstport>443</dstport>\n        <target>other-subnet</target>\n        <targetip>198.51.100.0</targetip>\n        <targetip_subnet>24</targetip_subnet>\n        <natport>65003</natport>\n        <staticnatport>1</staticnatport>\n        <poolopts>round-robin</poolopts>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <category>lab_cat</category>\n        <disabled>1</disabled>\n        <source>\n          <network>192.0.2.0/24</network>\n          <not>1</not>\n        </source>\n        <destination>\n          <address>198.51.100.10/32</address>\n        </destination>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lan</interface>\n        <ipprotocol>inet6</ipprotocol>\n        <nonat>1</nonat>\n        <log>1</log>\n        <descr>Lab v6 no nat</descr>\n        <source>\n          <network>2001:db8::/48</network>\n        </source>\n        <destination>\n          <network>lanip</network>\n        </destination>\n      </rule>\n    </outbound>"
+  ]
+ ],
+ "upload": null,
+ "posted": [
+  [
+   "act",
+   "toggle"
+  ],
+  [
+   "id",
+   "0"
+  ]
+ ],
+ "status": 302,
+ "location": "/firewall_nat_out.php",
+ "savemsg": "The NAT configuration has been changed.You must apply the changes in order for them to take effect.",
+ "input_errors": [],
+ "changes": {
+  "nat": {
+   "outbound": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "mode",
+       {
+        "attrs": {},
+        "text": "hybrid",
+        "children": []
+       }
+      ],
+      [
+       "rule",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "interface",
+          {
+           "attrs": {},
+           "text": "lan",
+           "children": []
+          }
+         ],
+         [
+          "descr",
+          {
+           "attrs": {},
+           "text": "Lab outbound from the group",
+           "children": []
+          }
+         ],
+         [
+          "source",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "network",
+             {
+              "attrs": {},
+              "text": "lab_group",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "destination",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "any",
+             {
+              "attrs": {},
+              "text": "1",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "disabled",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "rule",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "interface",
+          {
+           "attrs": {},
+           "text": "lan",
+           "children": []
+          }
+         ],
+         [
+          "target",
+          {
+           "attrs": {},
+           "text": "lab_group",
+           "children": []
+          }
+         ],
+         [
+          "dstport",
+          {
+           "attrs": {},
+           "text": "lab_ports",
+           "children": []
+          }
+         ],
+         [
+          "descr",
+          {
+           "attrs": {},
+           "text": "Lab outbound to the group",
+           "children": []
+          }
+         ],
+         [
+          "source",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "network",
+             {
+              "attrs": {},
+              "text": "lab_nets",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "destination",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "any",
+             {
+              "attrs": {},
+              "text": "1",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "rule",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "interface",
+          {
+           "attrs": {},
+           "text": "lan",
+           "children": []
+          }
+         ],
+         [
+          "ipprotocol",
+          {
+           "attrs": {},
+           "text": "inet",
+           "children": []
+          }
+         ],
+         [
+          "protocol",
+          {
+           "attrs": {},
+           "text": "tcp",
+           "children": []
+          }
+         ],
+         [
+          "sourceport",
+          {
+           "attrs": {},
+           "text": "1024:65535",
+           "children": []
+          }
+         ],
+         [
+          "dstport",
+          {
+           "attrs": {},
+           "text": "443",
+           "children": []
+          }
+         ],
+         [
+          "target",
+          {
+           "attrs": {},
+           "text": "other-subnet",
+           "children": []
+          }
+         ],
+         [
+          "targetip",
+          {
+           "attrs": {},
+           "text": "198.51.100.0",
+           "children": []
+          }
+         ],
+         [
+          "targetip_subnet",
+          {
+           "attrs": {},
+           "text": "24",
+           "children": []
+          }
+         ],
+         [
+          "natport",
+          {
+           "attrs": {},
+           "text": "65003",
+           "children": []
+          }
+         ],
+         [
+          "staticnatport",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "poolopts",
+          {
+           "attrs": {},
+           "text": "round-robin",
+           "children": []
+          }
+         ],
+         [
+          "descr",
+          {
+           "attrs": {},
+           "text": "<b>\"q\"&'s</b>",
+           "children": []
+          }
+         ],
+         [
+          "category",
+          {
+           "attrs": {},
+           "text": "lab_cat",
+           "children": []
+          }
+         ],
+         [
+          "disabled",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "source",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "network",
+             {
+              "attrs": {},
+              "text": "192.0.2.0/24",
+              "children": []
+             }
+            ],
+            [
+             "not",
+             {
+              "attrs": {},
+              "text": "1",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "destination",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "address",
+             {
+              "attrs": {},
+              "text": "198.51.100.10/32",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "created",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "username",
+             {
+              "attrs": {},
+              "text": "root@192.0.2.1",
+              "children": []
+             }
+            ],
+            [
+             "time",
+             {
+              "attrs": {},
+              "text": "{time}",
+              "children": []
+             }
+            ],
+            [
+             "description",
+             {
+              "attrs": {},
+              "text": "seeded",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "rule",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "interface",
+          {
+           "attrs": {},
+           "text": "lan",
+           "children": []
+          }
+         ],
+         [
+          "ipprotocol",
+          {
+           "attrs": {},
+           "text": "inet6",
+           "children": []
+          }
+         ],
+         [
+          "nonat",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "log",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "descr",
+          {
+           "attrs": {},
+           "text": "Lab v6 no nat",
+           "children": []
+          }
+         ],
+         [
+          "source",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "network",
+             {
+              "attrs": {},
+              "text": "2001:db8::/48",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "destination",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "network",
+             {
+              "attrs": {},
+              "text": "lanip",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {
+  "ferrowall firewall outbound": "{\"interfaces\":[\"LAN\",\"Loopback\"],\"networks\":[\"127.0.0.0\\/8\"],\"uplinks\":[]}\n"
+ },
+ "before": [],
+ "before_posted": [],
+ "files": {
+  "/tmp/natconf.dirty": "644\n",
+  "/tmp/filter.dirty": ""
+ }
+}

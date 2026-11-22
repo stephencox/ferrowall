@@ -430,7 +430,7 @@ export function FirewallScrub() {
   );
 }
 
-type Pair = [string, string];
+export type Pair = [string, string];
 
 interface Choices {
   interfaces: Pair[];
@@ -538,30 +538,35 @@ export function loadedMask(address: string, stored: string) {
   return hookIpv4v6(address, start, undefined);
 }
 
-/** An address and its mask, or one of the select's aliases and networks. */
-function NetworkPicker({
+/**
+ * An address and its mask, or one of the select's choices: `before` listed ahead of the
+ * "Single host or Network" choice (the NAT target's "Interface address"), then `groups`.
+ */
+export function NetworkPicker({
   form,
   onChange,
   name,
+  mask,
   label,
   addressLabel,
-  choices,
+  before = [],
+  groups,
 }: {
   form: Form;
   onChange: (key: string, value: unknown) => void;
-  name: "src" | "dst";
+  name: string;
+  mask: string;
   label: string;
   addressLabel: string;
-  choices: Choices;
+  before?: Pair[];
+  groups: [string | null, Pair[]][];
 }) {
   const t = useTranslations();
   const value = text(form[name]);
-  const known = [
-    ...choices.network_aliases,
-    ...choices.networks.map(([key]) => key),
-  ];
+  const known = [...before, ...groups.flatMap(([, options]) => options)].map(
+    ([key]) => key,
+  );
   const [single, setSingle] = useState(!known.includes(value));
-  const mask = `${name}mask`;
   // The form's mask was hooked on load (see `loadedMask`); this is the family it found.
   const [family, setFamily] = useState(
     () => hookIpv4v6(value, text(form[mask]), undefined).type,
@@ -582,12 +587,8 @@ function NetworkPicker({
         label={label}
         value={single ? OTHER : value}
         groups={[
-          [null, [[OTHER, t("Single host or Network")]]],
-          [
-            t("Aliases"),
-            choices.network_aliases.map((alias) => [alias, alias]),
-          ],
-          [t("Networks"), choices.networks],
+          [null, [...before, [OTHER, t("Single host or Network")]]],
+          ...groups,
         ]}
         onChange={(chosen) => {
           setSingle(chosen === OTHER);
@@ -616,28 +617,26 @@ function NetworkPicker({
 }
 
 /** A port: one of the aliases or well-known ports, or any other typed in. */
-function PortPicker({
+export function PortPicker({
   form,
   onChange,
   name,
   label,
-  choices,
+  aliases,
+  wkports,
   disabled,
 }: {
   form: Form;
   onChange: (key: string, value: unknown) => void;
-  name: "srcport" | "dstport";
+  name: string;
   label: string;
-  choices: Choices;
+  aliases: string[];
+  wkports: Pair[];
   disabled: boolean;
 }) {
   const t = useTranslations();
   const value = text(form[name]);
-  const known = [
-    ...choices.port_aliases,
-    "",
-    ...choices.wkports.map(([port]) => port),
-  ];
+  const known = [...aliases, "", ...wkports.map(([port]) => port)];
   const [other, setOther] = useState(!known.includes(value));
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
@@ -646,8 +645,8 @@ function PortPicker({
         value={disabled ? "" : other ? OTHER : value}
         groups={[
           [null, [[OTHER, `(${t("other")})`]]],
-          [t("Aliases"), choices.port_aliases.map((alias) => [alias, alias])],
-          [t("Well-known ports"), [["", t("any")], ...choices.wkports]],
+          [t("Aliases"), aliases.map((alias) => [alias, alias])],
+          [t("Well-known ports"), [["", t("any")], ...wkports]],
         ]}
         onChange={(chosen) => {
           setOther(chosen === OTHER);
@@ -880,9 +879,16 @@ export function FirewallScrubEdit() {
             form={form}
             onChange={onChange}
             name="src"
+            mask="srcmask"
             label={t("Source")}
             addressLabel={t("Source address")}
-            choices={choices}
+            groups={[
+              [
+                t("Aliases"),
+                choices.network_aliases.map((alias) => [alias, alias]),
+              ],
+              [t("Networks"), choices.networks],
+            ]}
           />
         </Row>
         <Row title={t("Source port")}>
@@ -892,7 +898,8 @@ export function FirewallScrubEdit() {
               onChange={onChange}
               name="srcport"
               label={t("Source port")}
-              choices={choices}
+              aliases={choices.port_aliases}
+              wkports={choices.wkports}
               disabled={!ports}
             />
           ) : (
@@ -914,9 +921,16 @@ export function FirewallScrubEdit() {
             form={form}
             onChange={onChange}
             name="dst"
+            mask="dstmask"
             label={t("Destination")}
             addressLabel={t("Destination address")}
-            choices={choices}
+            groups={[
+              [
+                t("Aliases"),
+                choices.network_aliases.map((alias) => [alias, alias]),
+              ],
+              [t("Networks"), choices.networks],
+            ]}
           />
         </Row>
         <Row title={t("Destination port")}>
@@ -925,7 +939,8 @@ export function FirewallScrubEdit() {
             onChange={onChange}
             name="dstport"
             label={t("Destination port")}
-            choices={choices}
+            aliases={choices.port_aliases}
+            wkports={choices.wkports}
             disabled={!ports}
           />
           <div>

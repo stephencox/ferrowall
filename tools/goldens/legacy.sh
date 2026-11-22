@@ -11,7 +11,7 @@
 # Local::encrypt() when it names a password ("encrypt"). A case with "api" posts its JSON
 # "body" to that API path instead and records the answer with the changes; its "before"
 # calls (each an "api" path and a "body") are posted first, their effect part of the case's
-# starting point. A case with "lab": "interfaces" first puts the sections of
+# starting point; "method": "GET" asks the path with a GET instead. A case with "lab": "interfaces" first puts the sections of
 # crates/ferrowall-api/testdata/legacy/interfaces_lab.xml (<interfaces>, <ppps>, <wireless>)
 # in the config, as the tests' lab does; with "lab": "rules", rules_lab.xml's sections, as
 # firewall_seed.sh rules-lab installs them. A case with "fetch" asks a stock endpoint as a
@@ -288,11 +288,15 @@ for case in json.load(open(cases_file)):
             for call in case.get("before", []):
                 curl(["-X", "POST", "-H", "Content-Type: application/json", "-H", f"X-CSRFToken: {token}",
                       "--data-binary", json.dumps(call.get("body", {})), f"{base}{call['api']}"], jar)
-            status, _, answer = curl(["-X", "POST", "-H", "Content-Type: application/json", "-H", f"X-CSRFToken: {token}",
-                                      "--data-binary", json.dumps(case.get("body", {})), f"{base}{case['api']}"], jar)
+            if case.get("method") == "GET":
+                # A GET as the page's script asks it (a getter's answer differs from its POST).
+                status, _, answer = curl([f"{base}{case['api']}"], jar)
+            else:
+                status, _, answer = curl(["-X", "POST", "-H", "Content-Type: application/json", "-H", f"X-CSRFToken: {token}",
+                                          "--data-binary", json.dumps(case.get("body", {})), f"{base}{case['api']}"], jar)
             time.sleep(case.get("settle", 0))
             after = guest("cat /conf/config.xml")
-            record = {"api": case["api"], "user": case.get("user", "root"), "lab": case.get("lab"), "replace": case.get("replace", []),
+            record = {"api": case["api"], "method": case.get("method", "POST"), "user": case.get("user", "root"), "lab": case.get("lab"), "replace": case.get("replace", []),
                       "before": case.get("before", []), "body": case.get("body", {}), "status": status, "answer": json.loads(answer),
                       "changes": changes(config, after)}
             text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"

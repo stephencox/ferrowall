@@ -367,3 +367,247 @@ async fn hostile_schedule_posts_answer_as_php_does() {
     assert_eq!(added["ranges"][0]["descr"], "<script>x</script>");
     assert_eq!(added["ranges"][0]["time"], "99:99-8:00");
 }
+
+/// What a save changed, the parts that differ on every save made alike: the Category
+/// model's `persisted_at` and the uuid `Category::sync()` gives a new category.
+fn masked(changes: &Value) -> Value {
+    fn walk(value: &mut Value, tag: &str) {
+        match value {
+            Value::Object(node) => {
+                if let Some(Value::Object(attrs)) = node.get_mut("attrs") {
+                    if tag == "Category" {
+                        attrs.insert("persisted_at".into(), "{time}".into());
+                    }
+                    let lab = "17a36811-f22a-4bd4-aa9e-157af0447e76";
+                    if tag == "category" && attrs.get("uuid").is_some_and(|uuid| uuid != lab) {
+                        attrs.insert("uuid".into(), "{uuid}".into());
+                    }
+                }
+                for child in node.values_mut() {
+                    walk(child, "");
+                }
+            }
+            Value::Array(items) => {
+                // `[tag, node]` pairs name the node they hold.
+                if let [Value::String(name), node] = items.as_mut_slice() {
+                    let name = name.clone();
+                    walk(node, &name);
+                } else {
+                    for item in items {
+                        walk(item, "");
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut copy = changes.clone();
+    // A section's changed children by tag hold their nodes directly.
+    if let Value::Object(sections) = &mut copy {
+        for section in sections.values_mut() {
+            if let Value::Object(tags) = section {
+                for (tag, nodes) in tags.iter_mut() {
+                    for node in nodes.as_array_mut().into_iter().flatten() {
+                        walk(node, tag);
+                    }
+                }
+            }
+        }
+    }
+    copy
+}
+
+fn marker(lab: &Lab, subsystem: &str) -> bool {
+    lab.state
+        .system
+        .tmp_dir()
+        .join(format!("{subsystem}.dirty"))
+        .exists()
+}
+
+fn recorded_marker(case: &Value, subsystem: &str) -> bool {
+    case["files"][format!("/tmp/{subsystem}.dirty")]
+        .as_str()
+        .is_some_and(|found| !found.is_empty())
+}
+
+#[tokio::test]
+async fn outbound_saves_write_what_php_writes() {
+    let mut checked = 0;
+    for (name, case) in recordings("nat_out_") {
+        if case["status"] != 302 {
+            continue;
+        }
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        assert_eq!(answer["result"], "saved", "{name}: {answer}");
+        assert_eq!(answer["location"], case["location"], "{name}");
+        assert_eq!(
+            masked(&changes(&before, &config(&lab))),
+            masked(&case["changes"]),
+            "{name}"
+        );
+        for subsystem in ["natconf", "filter"] {
+            assert_eq!(
+                marker(&lab, subsystem),
+                recorded_marker(&case, subsystem),
+                "{name} {subsystem}"
+            );
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 31);
+}
+
+#[tokio::test]
+async fn the_outbound_pages_answer_like_php() {
+    let mut checked = 0;
+    for (name, case) in recordings("nat_out_") {
+        if case["status"] == 302 || case.get("api").is_some() || name == "apply" {
+            continue;
+        }
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        let answer = replay(&lab, &case).await;
+        if case["input_errors"]
+            .as_array()
+            .is_some_and(|errors| !errors.is_empty())
+        {
+            assert_eq!(answer["result"], "failed", "{name}: {answer}");
+            assert_eq!(answer["input_errors"], case["input_errors"], "{name}");
+        } else {
+            assert_eq!(answer["result"], "unchanged", "{name}: {answer}");
+        }
+        assert_eq!(config(&lab), before, "{name}");
+        checked += 1;
+    }
+    assert_eq!(checked, 14);
+    // Apply writes, reloads the filter and clears both markers, then shows the page again.
+    let case = testdata("nat_out_apply.json");
+    let lab = new_lab(&case);
+    let before = config(&lab);
+    let answer = replay(&lab, &case).await;
+    assert_eq!(answer["result"], "saved", "{answer}");
+    assert_eq!(answer["location"], Value::Null);
+    assert_eq!(
+        masked(&changes(&before, &config(&lab))),
+        masked(&case["changes"])
+    );
+    assert!(!marker(&lab, "natconf") && !marker(&lab, "filter"));
+    let sent: Vec<String> = lab
+        .configd
+        .sent()
+        .into_iter()
+        .filter(|event| event.starts_with("filter reload"))
+        .collect();
+    assert_eq!(sent, ["filter reload"]);
+    // The list as the page lists it: the mode, the manual rules described, no automatic
+    // rule on a lab with no uplink.
+    let page = get(&lab, "firewall_nat_out.php").await;
+    assert_eq!(page["mode"], "hybrid");
+    let rules = page["rules"].as_array().unwrap();
+    assert_eq!(rules.len(), 4);
+    assert_eq!(rules[0]["interface"], "LAN");
+    assert_eq!(rules[0]["source"]["label"], "lab_group net");
+    assert_eq!(rules[2]["nat_address"], "198.51.100.0/24");
+    assert_eq!(rules[2]["static_port"], "YES");
+    assert_eq!(rules[3]["nat_address"], "<I>NO NAT</I>");
+    assert_eq!(page["automatic"]["uplinks"], serde_json::json!([]));
+}
+
+#[tokio::test]
+async fn outbound_bulk_actions_answer_as_php_does() {
+    // An index that isn't a rule adds an entry, as on 26.7 (upstream-php-bugs.md #48).
+    for name in [
+        "enable_selected",
+        "disable_selected",
+        "enable_unknown_index",
+        "disable_text_index",
+        "delete_selected",
+        "delete_selected_unknown",
+        "move_before",
+        "move_end",
+        "move_unknown_target",
+    ] {
+        let case = testdata(&format!("nat_out_{name}.json"));
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        replay(&lab, &case).await;
+        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
+        for subsystem in ["natconf", "filter"] {
+            assert_eq!(
+                marker(&lab, subsystem),
+                recorded_marker(&case, subsystem),
+                "{name} {subsystem}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_outbound_mode_is_saved_as_php_saves_it() {
+    for name in [
+        "mode_automatic",
+        "mode_advanced",
+        "mode_disabled",
+        "mode_bogus",
+    ] {
+        let case = testdata(&format!("nat_out_{name}.json"));
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        replay(&lab, &case).await;
+        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
+    }
+    // A mode that isn't one of the four is stored as posted (#47); the Source NAT page then
+    // reads it as automatic, as the stock API answered over the same config.
+    let case = testdata("nat_out_mode_bogus_mvc.json");
+    let lab = new_lab(&case);
+    let answer = send(
+        &lab.router,
+        "GET",
+        "/api/firewall/source_nat/get",
+        &[("authorization", crate::lab::basic(&lab.root_key))],
+        "",
+    )
+    .await;
+    assert_eq!(
+        serde_json::from_str::<Value>(&answer.body).unwrap(),
+        case["answer"]
+    );
+    // Without the page's `Save` the post changes nothing.
+    let case = testdata("nat_out_mode_no_save_value.json");
+    let lab = new_lab(&case);
+    let before = config(&lab);
+    let answer = replay(&lab, &case).await;
+    assert_eq!(answer["result"], "unchanged");
+    assert_eq!(config(&lab), before);
+}
+
+#[tokio::test]
+async fn hostile_outbound_posts_answer_as_php_does() {
+    for name in [
+        "add_hostile",
+        "add_nonat_ports",
+        "delete_unknown",
+        "toggle_unknown",
+        "act_unknown",
+    ] {
+        let case = testdata(&format!("nat_out_{name}.json"));
+        let lab = new_lab(&case);
+        let before = config(&lab);
+        replay(&lab, &case).await;
+        assert_eq!(
+            masked(&changes(&before, &config(&lab))),
+            masked(&case["changes"]),
+            "{name}"
+        );
+    }
+    let case = testdata("nat_out_add_hostile.json");
+    let lab = new_lab(&case);
+    replay(&lab, &case).await;
+    let page = get(&lab, "firewall_nat_out.php").await;
+    let rules = page["rules"].as_array().unwrap();
+    assert_eq!(rules[2]["descr"], "<b>\"q\"&'s</b>");
+    assert_eq!(rules.last().unwrap()["descr"], "<script>\"x\"&'y'</script>");
+}

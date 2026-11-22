@@ -161,10 +161,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"class OPNsense\Kea\FieldTypes\KeaPoolsField missing",
     ),
     (
-        r"OPNsense\OpenVPN\OpenVPN",
-        r"class OPNsense\OpenVPN\FieldTypes\OpenVPNServerField missing",
-    ),
-    (
         r"OPNsense\Radvd\Radvd",
         r"class OPNsense\Radvd\FieldTypes\VipLinkLocalField missing",
     ),

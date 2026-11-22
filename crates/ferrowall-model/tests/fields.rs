@@ -237,6 +237,9 @@ field_matches_php! {
     field_matches_php_for_network_mapped_field => "NetworkMappedField",
     field_matches_php_for_filter_sequence_field => "FilterSequenceField",
     field_matches_php_for_dnat_sequence_field => "DNatSequenceField",
+    field_matches_php_for_remote_host_field => "RemoteHostField",
+    field_matches_php_for_instance_field => "InstanceField",
+    field_matches_php_for_open_vpn_server_field => "OpenVPNServerField",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }

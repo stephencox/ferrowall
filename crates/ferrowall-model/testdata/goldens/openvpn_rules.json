@@ -1,0 +1,207 @@
+{
+    "instance_by_id": [
+        [
+            "1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+            null,
+            {
+                "role": "server",
+                "vpnid": "1",
+                "authmode": "",
+                "local_group": null,
+                "cso_login_matching": "0",
+                "strictusercn": "0",
+                "dev_mode": "tun",
+                "topology_subnet": "1",
+                "local_port": "1195",
+                "protocol": "udp",
+                "mode": "",
+                "reneg-sec": "",
+                "tls": "IwojIDIwNDggYml0IE9wZW5WUE4gc3RhdGljIGtleQojCi0tLS0tQkVHSU4gT3BlblZQTiBTdGF0aWMga2V5IFYxLS0tLS0KbWFza2VkLWtleQotLS0tLUVORCBPcGVuVlBOIFN0YXRpYyBrZXkgVjEtLS0tLQ==",
+                "tlsmode": "crypt",
+                "certref": "6b10000000e01",
+                "caref": "6b10000000c01",
+                "cert_depth": "",
+                "digest": "",
+                "description": "lab_server",
+                "use_ocsp": false,
+                "crypto": ""
+            }
+        ],
+        [
+            "1",
+            null,
+            {
+                "role": "server",
+                "vpnid": "1",
+                "authmode": "",
+                "local_group": null,
+                "cso_login_matching": "0",
+                "strictusercn": "0",
+                "dev_mode": "tun",
+                "topology_subnet": "1",
+                "local_port": "1195",
+                "protocol": "udp",
+                "mode": "",
+                "reneg-sec": "",
+                "tls": "IwojIDIwNDggYml0IE9wZW5WUE4gc3RhdGljIGtleQojCi0tLS0tQkVHSU4gT3BlblZQTiBTdGF0aWMga2V5IFYxLS0tLS0KbWFza2VkLWtleQotLS0tLUVORCBPcGVuVlBOIFN0YXRpYyBrZXkgVjEtLS0tLQ==",
+                "tlsmode": "crypt",
+                "certref": "6b10000000e01",
+                "caref": "6b10000000c01",
+                "cert_depth": "",
+                "digest": "",
+                "description": "lab_server",
+                "use_ocsp": false,
+                "crypto": ""
+            }
+        ],
+        [
+            "1",
+            "client",
+            null
+        ],
+        [
+            "2",
+            "client",
+            {
+                "role": "client",
+                "vpnid": "2",
+                "authmode": "",
+                "local_group": null,
+                "cso_login_matching": "0",
+                "strictusercn": "0",
+                "dev_mode": "tun",
+                "topology_subnet": "1",
+                "local_port": "",
+                "protocol": "udp",
+                "mode": "",
+                "reneg-sec": "",
+                "tls": "IwojIDIwNDggYml0IE9wZW5WUE4gc3RhdGljIGtleQojCi0tLS0tQkVHSU4gT3BlblZQTiBTdGF0aWMga2V5IFYxLS0tLS0KbWFza2VkLWtleQotLS0tLUVORCBPcGVuVlBOIFN0YXRpYyBrZXkgVjEtLS0tLQ==",
+                "tlsmode": "crypt",
+                "certref": "6b10000000e02",
+                "caref": "6b10000000c01",
+                "cert_depth": "",
+                "digest": "",
+                "description": "lab_client",
+                "use_ocsp": false,
+                "crypto": ""
+            }
+        ],
+        [
+            "32ccfa1a-e704-4664-b98b-cde020eb742a",
+            "server",
+            null
+        ],
+        [
+            "123b9149-3896-4e2c-aa5a-f85e0fc1291d",
+            null,
+            null
+        ],
+        [
+            "3",
+            null,
+            null
+        ],
+        [
+            "7",
+            null,
+            {
+                "role": "server",
+                "vpnid": "7",
+                "authmode": "",
+                "local_group": "",
+                "cso_login_matching": "",
+                "strictusercn": "",
+                "dev_mode": "tun",
+                "topology_subnet": "",
+                "local_port": "1194",
+                "protocol": "UDP4",
+                "mode": "server_tls_user",
+                "reneg-sec": "",
+                "tls": "",
+                "tlsmode": "",
+                "certref": "6b10000000e01",
+                "caref": "6b10000000c01",
+                "cert_depth": "",
+                "description": "legacy server",
+                "compression": "",
+                "crypto": "",
+                "digest": "",
+                "interface": "lan",
+                "use_ocsp": false
+            }
+        ],
+        [
+            "7",
+            "client",
+            null
+        ],
+        [
+            "07",
+            null,
+            {
+                "role": "server",
+                "vpnid": "7",
+                "authmode": "",
+                "local_group": "",
+                "cso_login_matching": "",
+                "strictusercn": "",
+                "dev_mode": "tun",
+                "topology_subnet": "",
+                "local_port": "1194",
+                "protocol": "UDP4",
+                "mode": "server_tls_user",
+                "reneg-sec": "",
+                "tls": "",
+                "tlsmode": "",
+                "certref": "6b10000000e01",
+                "caref": "6b10000000c01",
+                "cert_depth": "",
+                "description": "legacy server",
+                "compression": "",
+                "crypto": "",
+                "digest": "",
+                "interface": "lan",
+                "use_ocsp": false
+            }
+        ],
+        [
+            "8",
+            "client",
+            {
+                "role": "client",
+                "vpnid": "8",
+                "authmode": "",
+                "local_group": "",
+                "cso_login_matching": "",
+                "strictusercn": "",
+                "dev_mode": "",
+                "topology_subnet": "",
+                "local_port": "",
+                "protocol": "",
+                "mode": "",
+                "reneg-sec": "",
+                "tls": "",
+                "tlsmode": "",
+                "certref": "",
+                "caref": "",
+                "cert_depth": "",
+                "description": "legacy client",
+                "compression": "",
+                "crypto": "",
+                "digest": "",
+                "interface": "",
+                "use_ocsp": false
+            }
+        ],
+        [
+            "99",
+            null,
+            null
+        ],
+        [
+            "",
+            null,
+            null
+        ]
+    ]
+}

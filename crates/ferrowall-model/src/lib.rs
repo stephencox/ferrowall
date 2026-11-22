@@ -27,6 +27,7 @@ pub mod legacy_config;
 mod model;
 mod model_rules;
 pub mod network_interface;
+pub mod openvpn;
 mod php;
 pub mod routing;
 pub mod syslog;

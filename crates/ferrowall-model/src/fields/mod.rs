@@ -37,6 +37,7 @@ mod model_relation_field;
 mod network_alias_field;
 mod network_field;
 mod numeric_field;
+mod openvpn;
 mod option_field;
 mod port_field;
 mod protocol_field;
@@ -344,6 +345,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::firewall::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::openvpn::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::core::field_type(class) {

@@ -24,9 +24,11 @@ from_guest() {
 }
 
 # The VM's config holds the lab's private keys; nothing recorded may. A file that holds one
-# (as PEM, or base64 as config.xml stores it) is deleted and recording stops.
+# (as PEM, or base64 as config.xml stores it, or an OpenVPN static key's hex lines, as they
+# are or escaped in JSON) is deleted and recording stops.
 no_keys() {
-  if grep -qE 'PRIVATE KEY|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVk|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBPUEVOU1NIIFBSSVZBVEUgS0VZ|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVk' "$1"; then
+  if grep -qE 'PRIVATE KEY|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVk|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBPUEVOU1NIIFBSSVZBVEUgS0VZ|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVk|[0-9a-f]{32}(\\r)?\\n[0-9a-f]{32}' "$1" \
+    || grep -qPz '[0-9a-f]{32}\r?\n[0-9a-f]{32}' "$1"; then
     rm -f "$1"
     echo "$1 held a private key; deleted" >&2
     exit 1
@@ -324,6 +326,31 @@ EOF
   echo "goldens/firewall_rules.json goldens/firewall_rules.validate.json"
 }
 
+# What the OpenVPN model does over the OpenVPN lab (openvpn_rules.php): getInstanceById()
+# for the lab's instances and legacy sections, and each validation case, one process per
+# case.
+record_openvpn() {
+  to_guest "$ROOT/tools/goldens/openvpn_rules.php" /tmp/golden-openvpn-rules.php
+  to_guest "$TESTDATA/goldens/openvpn_rules.cases.json" /tmp/golden-openvpn-cases.json
+  combined=$(mktemp)
+  sh "$ROOT/tools/goldens/openvpn_seed.sh" combine "$combined"
+  to_guest "$combined" /tmp/golden-lab.xml
+  rm -f "$combined"
+  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/openvpn_rules.cases.json")
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp
+php golden-openvpn-rules.php facts > golden-out.json
+rm -f golden-lines.json
+n=0
+while [ \$n -lt $count ]; do php golden-openvpn-rules.php validate golden-openvpn-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+{ echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-validate.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/openvpn_rules.json"
+  from_guest /tmp/golden-validate.json "$TESTDATA/goldens/openvpn_rules.validate.json"
+  echo "goldens/openvpn_rules.json goldens/openvpn_rules.validate.json"
+}
+
 # The legacy firewall pages' helpers (filter_inc.php) over the rules lab, for
 # crates/ferrowall-model/src/filter_inc.rs.
 record_filter_inc() {
@@ -346,6 +373,7 @@ case "${1:-}" in
   fields) record_fields ;;
   php) record_php ;;
   rules) record_rules ;;
+  openvpn) record_openvpn ;;
   filter_inc) record_filter_inc ;;
   configd) record_configd ;;
   models) record_models ;;
@@ -356,5 +384,5 @@ case "${1:-}" in
   menu) record_menu ;;
   forms) record_forms ;;
   gettext) record_gettext ;;
-  *) echo "usage: $0 xml|fields|php|rules|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
+  *) echo "usage: $0 xml|fields|php|rules|openvpn|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

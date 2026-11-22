@@ -865,5 +865,55 @@
     "00000000-0000-0000-0000-0000000000d6": {}
    }
   }
+ },
+ {
+  "name": "RemoteHostField",
+  "items": "<a type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><b type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><c type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><d type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><e type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><f type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><g type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><h type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><i type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/><j type=\"OPNsense\\OpenVPN\\FieldTypes\\RemoteHostField\"/>",
+  "set": {
+   "a": "vpn.example.com:1194,192.0.2.1,[2001:db8::1]:443",
+   "b": "bad_host!:1194",
+   "c": "host.example:0,host.example:65536",
+   "d": "host.example:abc",
+   "e": "2001:db8::1",
+   "f": ":1194",
+   "g": "host.example:",
+   "h": "0",
+   "i": "",
+   "j": "[2001:db8::1]:99999,192.0.2.1:+5, host.example: 1194"
+  }
+ },
+ {
+  "name": "InstanceField",
+  "items": "<Instance type=\"OPNsense\\OpenVPN\\FieldTypes\\InstanceField\"><vpnid type=\"IntegerField\"/><role type=\"TextField\"/><dev_type type=\"TextField\"/></Instance>",
+  "config": "<Instance uuid=\"00000000-0000-0000-0000-0000000000a1\"><vpnid>7</vpnid><role>server</role><dev_type>tun</dev_type></Instance><Instance uuid=\"00000000-0000-0000-0000-0000000000a2\"><vpnid/><role/><dev_type>tap</dev_type></Instance>",
+  "set": {
+   "Instance": {
+    "00000000-0000-0000-0000-0000000000a3": {
+     "role": "client"
+    }
+   }
+  }
+ },
+ {
+  "name": "OpenVPNServerField",
+  "items": "<Instances><Instance type=\"ArrayField\"><role type=\"TextField\"/><description type=\"TextField\"/><port type=\"TextField\"/><proto type=\"TextField\"/></Instance></Instances><s type=\"OPNsense\\OpenVPN\\FieldTypes\\OpenVPNServerField\"><Multiple>Y</Multiple></s><t type=\"OPNsense\\OpenVPN\\FieldTypes\\OpenVPNServerField\"/>",
+  "config": "<Instances><Instance uuid=\"00000000-0000-0000-0000-0000000000b1\"><role>server</role><description>b lab</description><port></port><proto>udp</proto></Instance><Instance uuid=\"00000000-0000-0000-0000-0000000000b2\"><role>server</role><description>A lab</description><port>1195</port><proto>tcp6</proto></Instance><Instance uuid=\"00000000-0000-0000-0000-0000000000b3\"><role>client</role><description>client</description><port>1194</port><proto>udp</proto></Instance><Instance uuid=\"00000000-0000-0000-0000-0000000000b4\"><role>server</role><description>a10</description><port>0</port><proto>udp4</proto></Instance><Instance uuid=\"00000000-0000-0000-0000-0000000000b5\"><role>server</role><description>a9</description><port>1194</port><proto>udp</proto></Instance></Instances>",
+  "document": [
+   "<openvpn><openvpn-server><vpnid>3</vpnid><description>legacy</description><local_port>1194</local_port><protocol>UDP4</protocol></openvpn-server><openvpn-server><vpnid>4</vpnid><local_port>1197</local_port><protocol>TCP</protocol></openvpn-server></openvpn>"
+  ],
+  "set": {
+   "s": "00000000-0000-0000-0000-0000000000b1,3,nope",
+   "t": "00000000-0000-0000-0000-0000000000b3",
+   "Instances": {
+    "Instance": {
+     "00000000-0000-0000-0000-0000000000b6": {
+      "role": "server",
+      "description": "new",
+      "port": "1200",
+      "proto": "udp"
+     }
+    }
+   }
+  }
  }
 ]

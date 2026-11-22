@@ -1,0 +1,590 @@
+[
+ {
+  "name": "Server valid",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "Server without a vpnid posted",
+  "set": {
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "Client valid",
+  "set": {
+   "vpnid": "",
+   "role": "client",
+   "remote": "127.0.0.1:1195",
+   "ca": "6b10000000c01"
+  }
+ },
+ {
+  "name": "Client without a remote",
+  "set": {
+   "vpnid": "",
+   "role": "client",
+   "remote": "",
+   "ca": "6b10000000c01"
+  }
+ },
+ {
+  "name": "Client with a username and no password",
+  "set": {
+   "vpnid": "",
+   "role": "client",
+   "remote": "127.0.0.1:1195",
+   "ca": "6b10000000c01",
+   "username": "lab"
+  }
+ },
+ {
+  "name": "Client with a password and no username",
+  "set": {
+   "vpnid": "",
+   "role": "client",
+   "remote": "127.0.0.1:1195",
+   "ca": "6b10000000c01",
+   "password": "lab-pass"
+  }
+ },
+ {
+  "name": "Client with neither certificate nor CA",
+  "set": {
+   "vpnid": "",
+   "role": "client",
+   "remote": "127.0.0.1:1195",
+   "ca": ""
+  }
+ },
+ {
+  "name": "Client with a remote of 0",
+  "set": {
+   "vpnid": "",
+   "role": "client",
+   "remote": "0",
+   "ca": "6b10000000c01"
+  }
+ },
+ {
+  "name": "Server tun without a tunnel network",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": ""
+  }
+ },
+ {
+  "name": "Server tun with only an IPv6 tunnel network",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "server_ipv6": "2001:db8:1195::/64"
+  }
+ },
+ {
+  "name": "Server tun with a /30",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/30"
+  }
+ },
+ {
+  "name": "Server tun with a /30 and topology p2p",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/30",
+   "topology": "p2p"
+  }
+ },
+ {
+  "name": "Server dco with a /30 and topology p2p",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/30",
+   "topology": "p2p",
+   "dev_type": "ovpn"
+  }
+ },
+ {
+  "name": "Server tun with a /29",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/29"
+  }
+ },
+ {
+  "name": "Server tap with a gateway and no pool",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "dev_type": "tap",
+   "bridge_gateway": "198.51.100.1/24"
+  }
+ },
+ {
+  "name": "Server tap with a pool and no gateway",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "dev_type": "tap",
+   "bridge_pool": "198.51.100.10-198.51.100.20"
+  }
+ },
+ {
+  "name": "Server tap with neither gateway nor pool",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "dev_type": "tap"
+  }
+ },
+ {
+  "name": "Server tap with a pool of one address",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "dev_type": "tap",
+   "bridge_gateway": "198.51.100.1/24",
+   "bridge_pool": "198.51.100.10"
+  }
+ },
+ {
+  "name": "Server tap with a pool of IPv6 addresses",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "dev_type": "tap",
+   "bridge_gateway": "198.51.100.1/24",
+   "bridge_pool": "2001:db8::1-2001:db8::2"
+  }
+ },
+ {
+  "name": "Server tap with a pool outside its subnet",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "dev_type": "tap",
+   "bridge_gateway": "198.51.100.1/24",
+   "bridge_pool": "198.51.100.10-198.51.101.20"
+  }
+ },
+ {
+  "name": "Server tap with a pool in its subnet spaced",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "dev_type": "tap",
+   "bridge_gateway": "198.51.100.1/24",
+   "bridge_pool": " 198.51.100.10 - 198.51.100.20 "
+  }
+ },
+ {
+  "name": "Server tap with a pool of three parts",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "",
+   "dev_type": "tap",
+   "bridge_gateway": "198.51.100.1/24",
+   "bridge_pool": "198.51.100.10-198.51.100.20-198.51.100.30"
+  }
+ },
+ {
+  "name": "Server verifying a client certificate without its own",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "Server with no verification and no authentication",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "verify_client_cert": "none"
+  }
+ },
+ {
+  "name": "Server with no verification and local authentication",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "verify_client_cert": "none",
+   "authmode": "Local Database"
+  }
+ },
+ {
+  "name": "Server with username as CN and no authentication",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "username_as_common_name": "1"
+  }
+ },
+ {
+  "name": "Server with a token lifetime and no renegotiation",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "auth-gen-token": "3600",
+   "reneg-sec": "0"
+  }
+ },
+ {
+  "name": "Server with a disabled token and no renegotiation",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "auth-gen-token": "0",
+   "reneg-sec": "0"
+  }
+ },
+ {
+  "name": "Server with a token renewal and no lifetime",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "auth-gen-token-renewal": "60"
+  }
+ },
+ {
+  "name": "Server with a token secret and no lifetime",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "auth-gen-token-secret": "lab-secret"
+  }
+ },
+ {
+  "name": "Server with port sharing over UDP",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "port-share": "127.0.0.1:443"
+  }
+ },
+ {
+  "name": "Server with port sharing over TCP",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "port-share": "127.0.0.1:443",
+   "proto": "tcp"
+  }
+ },
+ {
+  "name": "Keepalive timeout under twice the interval",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "keepalive_interval": "10",
+   "keepalive_timeout": "15"
+  }
+ },
+ {
+  "name": "Keepalive interval without a timeout",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "keepalive_interval": "10"
+  }
+ },
+ {
+  "name": "Keepalive timeout without an interval",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "keepalive_timeout": "10"
+  }
+ },
+ {
+  "name": "Keepalive timeout twice the interval",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "keepalive_interval": "10",
+   "keepalive_timeout": "20"
+  }
+ },
+ {
+  "name": "DCO over TCP",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "dev_type": "ovpn",
+   "proto": "tcp"
+  }
+ },
+ {
+  "name": "DCO with a fragment size",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "dev_type": "ovpn",
+   "fragment": "1400"
+  }
+ },
+ {
+  "name": "DCO with fast-io",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "dev_type": "ovpn",
+   "various_flags": "fast-io"
+  }
+ },
+ {
+  "name": "fast-io over TCP",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "proto": "tcp",
+   "various_flags": "fast-io"
+  }
+ },
+ {
+  "name": "fast-io over UDP",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24",
+   "various_flags": "fast-io"
+  }
+ },
+ {
+  "name": "Client with fast-io over TCP6",
+  "set": {
+   "vpnid": "",
+   "role": "client",
+   "remote": "127.0.0.1:1195",
+   "ca": "6b10000000c01",
+   "proto": "tcp6",
+   "various_flags": "fast-io"
+  }
+ },
+ {
+  "name": "Server with a certificate whose CA is gone",
+  "remove": [
+   "6b10000000c02"
+  ],
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e03",
+   "ca": "",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "Server with a certificate and its CA, ca left empty",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "Server with a certificate that is gone",
+  "remove": [
+   "6b10000000e03"
+  ],
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e03",
+   "ca": "",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "The lab with its server's certificate gone, all validated",
+  "remove": [
+   "6b10000000e01"
+  ],
+  "full": true,
+  "set": {}
+ },
+ {
+  "name": "The lab, all validated",
+  "full": true,
+  "set": {}
+ },
+ {
+  "name": "A new instance given a taken vpnid",
+  "set": {
+   "vpnid": "1",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "A new instance given a taken vpnid in another form",
+  "set": {
+   "vpnid": "01",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "A new instance with legacy vpnids in use",
+  "legacy": "<openvpn><openvpn-server><vpnid>4</vpnid></openvpn-server><openvpn-client><vpnid>5</vpnid></openvpn-client><openvpn-client><vpnid/></openvpn-client></openvpn>",
+  "set": {
+   "vpnid": "",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "A new instance given a legacy vpnid",
+  "legacy": "<openvpn><openvpn-server><vpnid>4</vpnid></openvpn-server></openvpn>",
+  "set": {
+   "vpnid": "4",
+   "role": "server",
+   "cert": "6b10000000e01",
+   "ca": "6b10000000c01",
+   "server": "203.0.113.0/24"
+  }
+ },
+ {
+  "name": "An instance given another's vpnid",
+  "instance": "lab_client",
+  "set": {
+   "vpnid": "1"
+  }
+ },
+ {
+  "name": "An instance keeping its vpnid",
+  "instance": "lab_client",
+  "set": {
+   "vpnid": "2",
+   "description": "lab_client renamed"
+  }
+ },
+ {
+  "name": "An instance given an empty vpnid",
+  "instance": "lab_tap",
+  "set": {
+   "vpnid": ""
+  }
+ },
+ {
+  "name": "An instance whose role changes to client",
+  "instance": "lab_server",
+  "set": {
+   "role": "client"
+  }
+ }
+]

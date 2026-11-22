@@ -24,6 +24,7 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         r"OPNsense\Firewall\Alias" => crate::firewall::alias::validation(root, ctx, full),
         crate::firewall::filter::CLASS => crate::firewall::filter::validation(root, ctx, full),
         crate::firewall::dnat::CLASS => crate::firewall::dnat::validation(root, ctx, full),
+        crate::openvpn::CLASS => crate::openvpn::validation(root, ctx, full),
         r"OPNsense\TrafficShaper\TrafficShaper" => {
             crate::trafficshaper::validation(root, ctx, full)
         }

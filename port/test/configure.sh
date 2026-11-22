@@ -109,6 +109,14 @@ test "$(configctl ferrowall openvpn nosuchstep /nonexistent | head -1)" = "Execu
 echo 'not json' > /tmp/ferrowall-openvpn-bad.json
 test "$(configctl ferrowall openvpn export /tmp/ferrowall-openvpn-bad.json | head -1)" = "Execute error"
 rm -f /tmp/ferrowall-openvpn-bad.json
+# Only wheel may run it: `certificates` answers stored private keys. A user outside wheel
+# (nobody) gets no answer, whatever the input.
+printf '{"server":"","client":"nope"}' > /tmp/ferrowall-openvpn-nobody.json
+chmod 644 /tmp/ferrowall-openvpn-nobody.json
+if su -m nobody -c "configctl ferrowall openvpn certificates /tmp/ferrowall-openvpn-nobody.json" | grep -q '"client"'; then
+  echo "openvpn helper: answered nobody"; exit 1
+fi
+rm -f /tmp/ferrowall-openvpn-nobody.json
 if grep -q '<refid>6b10000000e01</refid>' /conf/config.xml; then
   (cd /usr/local/etc/inc && php /tmp/ferrowall-openvpn-check.php)
 else

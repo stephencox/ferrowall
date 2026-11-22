@@ -130,10 +130,11 @@ fn servers(doc: &Document, model: &Model) -> Vec<Map<String, Value>> {
         if set(server, "disable") {
             continue;
         }
+        // `empty($server->description)`: SimpleXML takes a missing, empty or "0" one as empty.
         let description = text(server, "description");
         let name = format!(
             "{} {}:{}",
-            if description.is_empty() {
+            if crate::php::empty_text(&description) {
                 "server"
             } else {
                 &description
@@ -152,14 +153,11 @@ fn servers(doc: &Document, model: &Model) -> Vec<Map<String, Value>> {
             if crate::php::empty_text(&value(node, "enabled")) || value(node, "role") != "server" {
                 continue;
             }
-            let description = value(node, "description");
+            // `empty($node->description)` tests the field object, never empty: an instance
+            // without a description is named " <proto>:<port>" (upstream-php-bugs #56).
             let name = format!(
                 "{} {}:{}",
-                if description.is_empty() {
-                    "server"
-                } else {
-                    &description
-                },
+                value(node, "description"),
                 value(node, "proto"),
                 value(node, "port")
             );
@@ -344,8 +342,9 @@ async fn accounts(call: Call) -> Reply {
                 return Ok(());
             };
             for (_, cert) in certs.items() {
+                // `$cert->caref == $server['caref']`: a field object is never equal to null.
                 let matches = match &caref {
-                    Value::Null => value(cert, "caref").is_empty(),
+                    Value::Null => false,
                     other => {
                         crate::php::loose_eq(&value(cert, "caref"), &crate::php::string(other))
                     }

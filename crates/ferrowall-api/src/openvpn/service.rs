@@ -129,19 +129,22 @@ fn configs(state: &AppState, call: &Call, role: &str) -> Result<Vec<Configured>,
     Ok(found)
 }
 
-/// The roles asked for: `type` when it is an array, kept in PHP's order (client, server).
+/// The roles asked for: `array_intersect($type, ['client', 'server'])` when `type` is an
+/// array, which keeps the request's order and its repeats (`["server","client"]`, as the
+/// stock filter sends both, lists the servers first); both roles, client first, otherwise.
 fn roles(call: &Call) -> Vec<&'static str> {
-    match parameter(call, "type") {
-        Some(Value::Array(wanted)) => ROLES
-            .into_iter()
-            .filter(|role| wanted.iter().any(|w| crate::php::string(w) == *role))
-            .collect(),
-        Some(Value::Object(wanted)) => ROLES
-            .into_iter()
-            .filter(|role| wanted.values().any(|w| crate::php::string(w) == *role))
-            .collect(),
-        _ => ROLES.to_vec(),
-    }
+    let wanted: Vec<Value> = match parameter(call, "type") {
+        Some(Value::Array(wanted)) => wanted,
+        Some(Value::Object(wanted)) => wanted.into_iter().map(|(_, value)| value).collect(),
+        _ => return ROLES.to_vec(),
+    };
+    wanted
+        .iter()
+        .filter_map(|value| {
+            let text = crate::php::string(value);
+            ROLES.into_iter().find(|role| *role == text)
+        })
+        .collect()
 }
 
 /// `json_decode(configdRun('openvpn connections client,server'), true) ?? []`.

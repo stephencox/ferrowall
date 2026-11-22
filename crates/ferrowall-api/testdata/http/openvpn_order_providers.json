@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"7\":{\"name\":\"server UDP4:1197\",\"mode\":\"\",\"vpnid\":\"7\",\"hostname\":null,\"template\":null,\"local_port\":\"1197\",\"random_local_port\":\"1\",\"validate_server_cn\":\"1\",\"cryptoapi\":null,\"auth_nocache\":null,\"static_challenge\":null,\"plain_config\":null},\"<uuid>\":{\"name\":\" udp:1195\",\"mode\":\"\",\"vpnid\":\"<uuid>\",\"hostname\":\"vpn.lab.internal\",\"template\":\"PlainOpenVPN\",\"local_port\":\"1195\",\"random_local_port\":\"1\",\"validate_server_cn\":\"1\",\"cryptoapi\":null,\"auth_nocache\":null,\"static_challenge\":null,\"plain_config\":null}}"
+}

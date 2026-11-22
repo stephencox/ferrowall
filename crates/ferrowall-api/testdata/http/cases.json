@@ -7782,5 +7782,54 @@
   "method": "GET",
   "path": "/api/openvpn/export/providers",
   "client": "root"
+ },
+ {
+  "name": "openvpn_order_connections",
+  "configd": "openvpn connections client,server",
+  "keep_uuids": true,
+  "wait": 20
+ },
+ {
+  "name": "openvpn_order_sessions_both",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"server\", \"client\"]}"
+ },
+ {
+  "name": "openvpn_order_sessions_twice",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_sessions",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"client\", \"client\"]}"
+ },
+ {
+  "name": "openvpn_order_routes_both",
+  "method": "POST",
+  "path": "/api/openvpn/service/search_routes",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"server\", \"server\", \"client\"]}"
+ },
+ {
+  "name": "openvpn_order_gone",
+  "guest": "sed -i '' -e 's#<ca>6b10000000c01</ca>#<ca/>#g' -e 's#<refid>6b10000000e01</refid>#<refid>6b10000000e0x</refid>#' -e 's#<description>lab_server</description>#<description/>#' -e 's#<openvpn/>#<openvpn><openvpn-server><vpnid>7</vpnid><description>0</description><protocol>UDP4</protocol><local_port>1197</local_port><caref>6b10000000c02</caref></openvpn-server></openvpn>#' /conf/config.xml"
+ },
+ {
+  "name": "openvpn_order_accounts_no_ca",
+  "method": "GET",
+  "path": "/api/openvpn/export/accounts/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_order_accounts_legacy",
+  "method": "GET",
+  "path": "/api/openvpn/export/accounts/7",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_order_providers",
+  "method": "GET",
+  "path": "/api/openvpn/export/providers",
+  "client": "root"
  }
 ]

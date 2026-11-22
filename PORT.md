@@ -201,7 +201,9 @@ with its PKCS#12, a Viscosity bundle), which have no configd action. ferrowall a
 the helper runs only `Store::getCertificate()` and the provider. Its input is a JSON file
 written 0600 in a 0700 directory and removed on every path, as the Trust helper's is, so the
 client's private key and the PKCS#12 password are never a configd argument (configd logs an
-action's first parameter only: the step).
+action's first parameter only: the step). `certificates` answers stored private keys, so the
+action is `allowed_groups:wheel`: configd's socket is open to every local account, and only
+wheel (ferrowall runs as root) may run it.
 
 | Step | Calls | Needed by |
 |------|-------|-----------|
@@ -209,7 +211,7 @@ action's first parameter only: the step).
 | `export` | `ExportFactory::getProvider($template)` given the config: the file's name, type and content (base64), `{}` without such a provider, or the provider's UserException | `download` |
 
 `port/test/configure.sh` checks on the throwaway VM: an unknown step and input that isn't JSON
-are refused; with the OpenVPN lab (`tools/goldens/openvpn_seed.sh lab`,
+are refused, and `nobody` gets no answer; with the OpenVPN lab (`tools/goldens/openvpn_seed.sh lab`,
 `port/test/openvpn-check.php`), both certificates of a server and user, unknown ones (`false`)
 and none asked (`null`), each provider's file (the plain file's remote and inline keys, the
 zip and the gzip'd tar), and an unknown provider.

@@ -333,3 +333,41 @@ async fn hostile_export_requests_answer_as_php_does() {
         );
     }
 }
+
+/// The final review's cases, recorded with the lab running (`openvpn_order_`): the status
+/// type filter in the request's order with its duplicates (`array_intersect()`), then, with
+/// lab_server's CA emptied, its certificate gone and its description cleared, and a legacy
+/// server described "0" beside it: its accounts (no CA matches no certificate), the legacy
+/// server's, and the providers' names (PHP's "server" fallback never applies to an instance;
+/// SimpleXML's `empty()` takes "0" as empty).
+#[tokio::test]
+async fn the_review_cases_answer_like_php() {
+    let (lab, _) = export_lab(Vec::new());
+    let counters = |text: &str| {
+        regex::Regex::new(r#""(bytes_sent|bytes_received)":"[0-9]*""#)
+            .unwrap()
+            .replace_all(text, r#""$1":"<n>""#)
+            .into_owned()
+    };
+    let config = lab.dir.path().join("config.xml");
+    let ran = crate::lab::replay_guided(
+        &lab,
+        |name| name.starts_with("openvpn_order_"),
+        counters,
+        |step| {
+            assert_eq!(step, "openvpn_order_gone");
+            let text = std::fs::read_to_string(&config).unwrap();
+            let text = text
+                .replace("<ca>6b10000000c01</ca>", "<ca/>")
+                .replacen("<refid>6b10000000e01</refid>", "<refid>6b10000000e0x</refid>", 1)
+                .replace("<description>lab_server</description>", "<description/>")
+                .replace(
+                    "<openvpn/>",
+                    "<openvpn><openvpn-server><vpnid>7</vpnid><description>0</description><protocol>UDP4</protocol><local_port>1197</local_port><caref>6b10000000c02</caref></openvpn-server></openvpn>",
+                );
+            std::fs::write(&config, text).unwrap();
+        },
+    )
+    .await;
+    assert_eq!(ran, 6);
+}

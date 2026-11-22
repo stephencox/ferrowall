@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":2,\"rowCount\":2,\"current\":1,\"rows\":[{\"status\":\"connected\",\"timestamp\":1795376665,\"virtual_address\":\"203.0.113.2\",\"real_address\":\"127.0.0.1\",\"socket\":\"\\/var\\/etc\\/openvpn\\/instance-<uuid>.sock\",\"bytes_received\":\"4276\",\"bytes_sent\":\"4317\",\"type\":\"client\",\"id\":\"<uuid>\",\"description\":\"lab_client\",\"connected_since\":\"2026-11-22 19:44:25\"},{\"status\":\"connected\",\"timestamp\":1795376665,\"virtual_address\":\"203.0.113.2\",\"real_address\":\"127.0.0.1\",\"socket\":\"\\/var\\/etc\\/openvpn\\/instance-<uuid>.sock\",\"bytes_received\":\"4276\",\"bytes_sent\":\"4317\",\"type\":\"client\",\"id\":\"<uuid>\",\"description\":\"lab_client\",\"connected_since\":\"2026-11-22 19:44:25\"}]}"
+}

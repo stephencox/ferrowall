@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":4,\"rowCount\":4,\"current\":1,\"rows\":[{\"virtual_address\":\"2001:db8:1195::1000\",\"common_name\":\"lab_ovpn_user\",\"real_address\":\"udp4:127.0.0.1:54141\",\"last_ref\":\"2026-11-22 19:44:25\",\"last_ref__time_t_\":\"1795376665\",\"type\":\"server\",\"id\":\"<uuid>\",\"description\":\"lab_server\"},{\"virtual_address\":\"203.0.113.2\",\"common_name\":\"lab_ovpn_user\",\"real_address\":\"udp4:127.0.0.1:54141\",\"last_ref\":\"2026-11-22 19:44:25\",\"last_ref__time_t_\":\"1795376665\",\"type\":\"server\",\"id\":\"<uuid>\",\"description\":\"lab_server\"},{\"virtual_address\":\"2001:db8:1195::1000\",\"common_name\":\"lab_ovpn_user\",\"real_address\":\"udp4:127.0.0.1:54141\",\"last_ref\":\"2026-11-22 19:44:25\",\"last_ref__time_t_\":\"1795376665\",\"type\":\"server\",\"id\":\"<uuid>\",\"description\":\"lab_server\"},{\"virtual_address\":\"203.0.113.2\",\"common_name\":\"lab_ovpn_user\",\"real_address\":\"udp4:127.0.0.1:54141\",\"last_ref\":\"2026-11-22 19:44:25\",\"last_ref__time_t_\":\"1795376665\",\"type\":\"server\",\"id\":\"<uuid>\",\"description\":\"lab_server\"}]}"
+}

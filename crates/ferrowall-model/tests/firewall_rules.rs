@@ -5,34 +5,15 @@
 
 mod common;
 
-use common::{golden, lab_with, testdata, RecordedConfigd};
+mod rules_lab;
+
+use common::{golden, testdata, RecordedConfigd};
 use ferrowall_model::fields::SystemFiles;
 use ferrowall_model::gettext::Catalog;
 use ferrowall_model::legacy_config::to_array;
 use ferrowall_model::{Context, Document, InstalledModels, Model, ModelDefinition, Node};
+use rules_lab::rules_lab;
 use serde_json::{json, Value};
-
-/// `lab.in.xml` with `rules_lab.xml`'s sections in their places, as `firewall_seed.sh
-/// combine-rules` makes it for the recorders.
-fn rules_lab() -> Document {
-    let mut lab = lab_with(None);
-    let sections =
-        Document::parse(&std::fs::read_to_string(testdata("xml/rules_lab.xml")).unwrap()).unwrap();
-    for section in sections.root.elements() {
-        let parent = match section.name.as_str() {
-            "Alias" | "Category" | "Filter" => lab.find_or_create("OPNsense/Firewall"),
-            "TrafficShaper" => lab.find_or_create("OPNsense"),
-            _ => &mut lab.root,
-        };
-        let slot = parent
-            .children
-            .iter_mut()
-            .find(|node| matches!(node, Node::Element(e) if e.name == section.name))
-            .expect("the lab has each section");
-        *slot = Node::Element(section.clone());
-    }
-    lab
-}
 
 /// The lab with its `<nat>` replaced by `legacy_forwards.xml`'s, as `install_nat()` does.
 fn with_legacy_forwards(mut lab: Document) -> Document {

@@ -1,0 +1,301 @@
+{
+ "page": "firewall_scrub.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [
+  [
+   "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+   "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+  ]
+ ],
+ "upload": null,
+ "posted": [
+  [
+   "act",
+   "move"
+  ],
+  [
+   "id",
+   ""
+  ],
+  [
+   "rule[]",
+   "0"
+  ]
+ ],
+ "status": 302,
+ "location": "/firewall_scrub.php",
+ "savemsg": "The firewall rule configuration has been changed.You must apply the changes in order for them to take effect.",
+ "input_errors": [],
+ "changes": {
+  "filter": {
+   "scrub": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "rule",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "interface",
+          {
+           "attrs": {},
+           "text": "lan,lab_group",
+           "children": []
+          }
+         ],
+         [
+          "proto",
+          {
+           "attrs": {},
+           "text": "any",
+           "children": []
+          }
+         ],
+         [
+          "src",
+          {
+           "attrs": {},
+           "text": "lab_hosts",
+           "children": []
+          }
+         ],
+         [
+          "dst",
+          {
+           "attrs": {},
+           "text": "lanip",
+           "children": []
+          }
+         ],
+         [
+          "descr",
+          {
+           "attrs": {},
+           "text": "<b>\"q\"&'s</b>",
+           "children": []
+          }
+         ],
+         [
+          "disabled",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "direction",
+          {
+           "attrs": {},
+           "text": "out",
+           "children": []
+          }
+         ],
+         [
+          "created",
+          {
+           "attrs": {},
+           "text": "",
+           "children": [
+            [
+             "username",
+             {
+              "attrs": {},
+              "text": "root@192.0.2.1",
+              "children": []
+             }
+            ],
+            [
+             "time",
+             {
+              "attrs": {},
+              "text": "{time}",
+              "children": []
+             }
+            ],
+            [
+             "description",
+             {
+              "attrs": {},
+              "text": "seeded",
+              "children": []
+             }
+            ]
+           ]
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "rule",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "interface",
+          {
+           "attrs": {},
+           "text": "lo0",
+           "children": []
+          }
+         ],
+         [
+          "proto",
+          {
+           "attrs": {},
+           "text": "udp",
+           "children": []
+          }
+         ],
+         [
+          "srcnot",
+          {
+           "attrs": {},
+           "text": "yes",
+           "children": []
+          }
+         ],
+         [
+          "src",
+          {
+           "attrs": {},
+           "text": "192.0.2.0",
+           "children": []
+          }
+         ],
+         [
+          "srcmask",
+          {
+           "attrs": {},
+           "text": "24",
+           "children": []
+          }
+         ],
+         [
+          "srcport",
+          {
+           "attrs": {},
+           "text": "53",
+           "children": []
+          }
+         ],
+         [
+          "dst",
+          {
+           "attrs": {},
+           "text": "any",
+           "children": []
+          }
+         ],
+         [
+          "dstport",
+          {
+           "attrs": {},
+           "text": "1000:2000",
+           "children": []
+          }
+         ],
+         [
+          "set-tos",
+          {
+           "attrs": {},
+           "text": "lowdelay",
+           "children": []
+          }
+         ],
+         [
+          "min-ttl",
+          {
+           "attrs": {},
+           "text": "10",
+           "children": []
+          }
+         ],
+         [
+          "noscrub",
+          {
+           "attrs": {},
+           "text": "1",
+           "children": []
+          }
+         ],
+         [
+          "descr",
+          {
+           "attrs": {},
+           "text": "lab_scrub2",
+           "children": []
+          }
+         ],
+         [
+          "direction",
+          {
+           "attrs": {},
+           "text": "in",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ],
+      [
+       "rule",
+       {
+        "attrs": {},
+        "text": "",
+        "children": [
+         [
+          "interface",
+          {
+           "attrs": {},
+           "text": "lan",
+           "children": []
+          }
+         ],
+         [
+          "proto",
+          {
+           "attrs": {},
+           "text": "tcp",
+           "children": []
+          }
+         ],
+         [
+          "dstport",
+          {
+           "attrs": {},
+           "text": "lab_ports",
+           "children": []
+          }
+         ],
+         [
+          "descr",
+          {
+           "attrs": {},
+           "text": "Lab scrub",
+           "children": []
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {
+  "/tmp/filter.dirty": "644\n"
+ }
+}

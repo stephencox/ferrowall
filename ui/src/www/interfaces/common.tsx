@@ -119,6 +119,8 @@ export function CheckRow({
           <Checkbox
             checked={ticked(form[name])}
             onChange={(event) => onChange(name, event.target.checked)}
+            // A box with no label of its own is named by its row's title.
+            slotProps={{ input: { "aria-label": label || title } }}
           />
         }
         label={label}

@@ -168,6 +168,25 @@ pub fn interface_get_wireless_base(device: &str) -> String {
 /// each interface with `descr` (its name upper-cased when empty), `ipaddr`, `ipaddrv6` and
 /// `if` (null when empty), by description in natural order.
 pub fn legacy_config_get_interfaces(doc: &Document, virtual_: Option<bool>) -> Map<String, Value> {
+    interfaces_where(doc, |iface| {
+        virtual_.is_none_or(|wanted| {
+            // `$field_value != $filter_value`, with false for a missing field
+            let field = iface
+                .get("virtual")
+                .is_some_and(|value| !empty(Some(value)));
+            field == wanted
+        })
+    })
+}
+
+/// `legacy_config_get_interfaces(['enable' => true])`: as [`legacy_config_get_interfaces`],
+/// only the interfaces with an `<enable>` (any value: the filter takes a set `enable` as
+/// true).
+pub fn legacy_config_get_enabled_interfaces(doc: &Document) -> Map<String, Value> {
+    interfaces_where(doc, |iface| iface.get("enable").is_some())
+}
+
+fn interfaces_where(doc: &Document, keep: impl Fn(&Value) -> bool) -> Map<String, Value> {
     let section = config_section(doc, "interfaces");
     let mut found: Vec<(String, Value)> = Vec::new();
     for (name, iface) in section.as_object().into_iter().flatten() {
@@ -176,14 +195,8 @@ pub fn legacy_config_get_interfaces(doc: &Document, virtual_: Option<bool>) -> M
             Value::Array(items) => items.first().cloned().unwrap_or(Value::Null),
             other => other.clone(),
         };
-        if let Some(wanted) = virtual_ {
-            // `$field_value != $filter_value`, with false for a missing field
-            let field = iface
-                .get("virtual")
-                .is_some_and(|value| !empty(Some(value)));
-            if field != wanted {
-                continue;
-            }
+        if !keep(&iface) {
+            continue;
         }
         if empty(Some(&iface)) {
             continue;

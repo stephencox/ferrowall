@@ -13,7 +13,8 @@
 # calls (each an "api" path and a "body") are posted first, their effect part of the case's
 # starting point. A case with "lab": "interfaces" first puts the sections of
 # crates/ferrowall-api/testdata/legacy/interfaces_lab.xml (<interfaces>, <ppps>, <wireless>)
-# in the config, as the tests' lab does. A case with "fetch" asks a stock endpoint as a
+# in the config, as the tests' lab does; with "lab": "rules", rules_lab.xml's sections, as
+# firewall_seed.sh rules-lab installs them. A case with "fetch" asks a stock endpoint as a
 # page's script does (its "body" posted as a form) and records the answer. A case's "configd" actions are asked on the guest
 # before the post, and their answers recorded with it, for the tests' configd. A page case's
 # "before" steps post other page forms first (each a "page" and its "set"); with "only" a
@@ -31,6 +32,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CASES=${LEGACY_CASES:-$ROOT/tools/goldens/legacy.cases.json}
 OUT=${LEGACY_OUT:-$ROOT/crates/ferrowall-api/testdata/legacy}
 LAB=$ROOT/crates/ferrowall-api/testdata/legacy/interfaces_lab.xml
+RULES_LAB=$ROOT/crates/ferrowall-model/testdata/xml/rules_lab.xml
 PORT=10122
 LOCAL=10641
 SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
@@ -40,11 +42,11 @@ WORK=$(mktemp -d)
 sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
 trap 'pkill -f "127.0.0.1:$LOCAL:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
 
-python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" "${LEGACY_KEEP:-}" "$LAB" <<'PY'
+python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" "${LEGACY_KEEP:-}" "$LAB" "$RULES_LAB" <<'PY'
 import html, html.parser, json, re, subprocess, sys, time, urllib.parse
 import xml.etree.ElementTree as ET
 
-cases_file, out, base, work, port, only, keep, lab_file = sys.argv[1:9]
+cases_file, out, base, work, port, only, keep, lab_file, rules_lab_file = sys.argv[1:10]
 ssh_opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
             "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
             "-o", "LogLevel=ERROR"]
@@ -192,9 +194,14 @@ def info(page):
     found = re.search(r'alert alert-info"[^>]*>.*?<div style="margin-top: 8px;">(.*?)</div>', page, re.S)
     return html.unescape(re.sub(r"<[^>]+>", "", found.group(1))).strip() if found else None
 
-def node(element):
-    return {"attrs": dict(sorted(element.attrib.items())), "text": (element.text or "").strip(),
-            "children": [[child.tag, node(child)] for child in element]}
+def node(element, parent=None):
+    """An element as compared: a revision stamp's <time> (make_config_revision_entry(), in
+    <created> or <updated>) is "{time}", as it changes on every save."""
+    text = (element.text or "").strip()
+    if element.tag == "time" and parent in ("created", "updated"):
+        text = "{time}"
+    return {"attrs": dict(sorted(element.attrib.items())), "text": text,
+            "children": [[child.tag, node(child, element.tag)] for child in element]}
 
 def changes(before, after):
     """Per section, the children (by tag, every occurrence) whose content changed."""
@@ -220,12 +227,20 @@ def changes(before, after):
             result[tag] = changed
     return result
 
-def with_lab(config):
-    """The config with interfaces_lab.xml's sections in place of its own (or added)."""
-    lab = open(lab_file).read()
-    for tag in ("interfaces", "ppps", "wireless"):
-        # Top-level sections only: two spaces in, as config.xml and the fixture indent them.
-        pattern = re.compile(rf"\n  <{tag}\b[^>]*?(?:/>|>.*?\n  </{tag}>)", re.S)
+def with_lab(config, kind):
+    """The config with the lab's sections in place of its own (or added): interfaces_lab.xml's
+    for "interfaces", rules_lab.xml's for "rules" (as firewall_seed.sh rules-lab installs them)."""
+    if kind == "rules":
+        lab = open(rules_lab_file).read()
+        tags = [("interfaces", "  "), ("nat", "  "), ("filter", "  "), ("ifgroups", "  "),
+                ("Alias", "      "), ("Category", "      "), ("Filter", "      "),
+                ("schedules", "  "), ("TrafficShaper", "    ")]
+    else:
+        lab = open(lab_file).read()
+        tags = [("interfaces", "  "), ("ppps", "  "), ("wireless", "  ")]
+    for tag, indent in tags:
+        # The sections at the fixture's indent, as config.xml indents them.
+        pattern = re.compile(rf"\n{indent}<{tag}\b[^>]*?(?:/>|>.*?\n{indent}</{tag}>)", re.S)
         section = pattern.search(lab).group(0)
         if pattern.search(config):
             config = pattern.sub(lambda _: section, config, count=1)
@@ -237,7 +252,7 @@ saved = guest("cat /conf/config.xml")
 for case in json.load(open(cases_file)):
     if not case["name"].startswith(only):
         continue
-    config = with_lab(saved) if case.get("lab") == "interfaces" else saved
+    config = with_lab(saved, case["lab"]) if case.get("lab") in ("interfaces", "rules") else saved
     for old, new in case.get("replace", []):
         if old not in config:
             sys.exit(f"{case['name']}: {old!r} is not in the config")

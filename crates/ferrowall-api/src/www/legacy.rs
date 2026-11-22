@@ -204,6 +204,8 @@ pub fn pages() -> &'static [Page] {
         super::interfaces_wireless::PAGE,
         super::interfaces_wireless_edit::PAGE,
         super::status_wireless::PAGE,
+        super::firewall_scrub::PAGE,
+        super::firewall_scrub_edit::PAGE,
     ]
 }
 

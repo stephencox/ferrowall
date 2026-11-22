@@ -1,0 +1,30 @@
+{
+ "page": "firewall_scrub.php",
+ "user": "root",
+ "lab": "rules",
+ "replace": [
+  [
+   "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+   "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+  ]
+ ],
+ "upload": null,
+ "posted": [
+  [
+   "act",
+   "del_x"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {
+  "/tmp/filter.dirty": ""
+ }
+}

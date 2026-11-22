@@ -3619,5 +3619,876 @@
    "ferrowall interfaces list wtap0_wlan1 scan",
    "ferrowall interfaces list wtap0_wlan1 sta"
   ]
+ },
+ {
+  "name": "scrub_general_on",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "edit",
+   "scrubnodf": "yes",
+   "scrubrnid": "yes",
+   "scrub_interface_disable": "yes"
+  }
+ },
+ {
+  "name": "scrub_general_off",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ],
+   [
+    "<optimization>normal</optimization>",
+    "<optimization>normal</optimization>\n    <scrubnodf>enabled</scrubnodf>\n    <scrubrnid>enabled</scrubrnid>\n    <scrub_interface_disable>enabled</scrub_interface_disable>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "edit"
+  },
+  "unset": [
+   "scrubnodf",
+   "scrubrnid",
+   "scrub_interface_disable"
+  ]
+ },
+ {
+  "name": "scrub_apply",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "apply": "Apply changes"
+  },
+  "only": true,
+  "before": [
+   {
+    "page": "firewall_scrub.php",
+    "only": true,
+    "set": {
+     "act": "toggle",
+     "id": "0"
+    }
+   }
+  ]
+ },
+ {
+  "name": "scrub_delete",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del",
+   "id": "1"
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_delete_unknown",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del",
+   "id": "9"
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_delete_hostile_id",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del",
+   "id": "1;ls"
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_delete_selected",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del_x",
+   "rule[]": [
+    "0",
+    "2"
+   ]
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_delete_selected_unknown",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del_x",
+   "rule[]": [
+    "7",
+    "x"
+   ]
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_delete_selected_none",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "del_x"
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_move_before",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "move",
+   "id": "0",
+   "rule[]": [
+    "2"
+   ]
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_move_end",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "move",
+   "id": "",
+   "rule[]": [
+    "0"
+   ]
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_move_unknown_target",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "move",
+   "id": "9",
+   "rule[]": [
+    "0",
+    "1"
+   ]
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_move_onto_selected",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "move",
+   "id": "1",
+   "rule[]": [
+    "1",
+    "2"
+   ]
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_move_loose_index",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "move",
+   "id": "0",
+   "rule[]": [
+    " 2",
+    "x"
+   ]
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_toggle_off",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle",
+   "id": "0"
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_toggle_on",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle",
+   "id": "1"
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_toggle_unknown",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "toggle",
+   "id": "x"
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_act_unknown",
+  "page": "firewall_scrub.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "act": "bogus",
+   "id": "0"
+  },
+  "only": true
+ },
+ {
+  "name": "scrub_edit_save",
+  "page": "firewall_scrub_edit.php?id=0",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "descr": "Lab scrub edited",
+   "max-mss": "1300"
+  }
+ },
+ {
+  "name": "scrub_edit_keeps_created",
+  "page": "firewall_scrub_edit.php?id=1",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "descr": "edited"
+  }
+ },
+ {
+  "name": "scrub_dup",
+  "page": "firewall_scrub_edit.php?dup=1",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "descr": "copied"
+  }
+ },
+ {
+  "name": "scrub_add",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan",
+    "lab_group"
+   ],
+   "proto": "tcp",
+   "dst": "192.0.2.10",
+   "dstmask": "32",
+   "dstport": "80",
+   "max-mss": "1400",
+   "descr": "lab_scrub_new"
+  }
+ },
+ {
+  "name": "scrub_add_noscrub",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lo0"
+   ],
+   "proto": "any",
+   "srcnot": "yes",
+   "src": "192.0.2.0",
+   "srcmask": "24",
+   "noscrub": "on",
+   "disabled": "yes",
+   "descr": "lab_noscrub"
+  }
+ },
+ {
+  "name": "scrub_add_after_unknown",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "after": "9",
+   "descr": "after"
+  }
+ },
+ {
+  "name": "scrub_edit_unknown_id",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "id": "9",
+   "descr": "unknown id"
+  }
+ },
+ {
+  "name": "scrub_edit_spaced_id",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "id": "0 ",
+   "descr": "spaced id"
+  }
+ },
+ {
+  "name": "scrub_hostile_descr",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "descr": "  <script>\"x\"&'y'</script>  ",
+   "dst": "192.0.2.10"
+  }
+ },
+ {
+  "name": "scrub_hostile_descr_saved",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "descr": "  <script>\"x\"&'y'</script>  ",
+   "dst": "192.0.2.10",
+   "dstmask": "32"
+  }
+ },
+ {
+  "name": "scrub_bad_ports",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "proto": "tcp",
+   "dstport": "80;ls",
+   "srcport": "$(id)"
+  }
+ },
+ {
+  "name": "scrub_port_ranges",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "proto": "tcp",
+   "dstport": "90:80",
+   "srcport": "lab_ports"
+  }
+ },
+ {
+  "name": "scrub_bad_v4_v6",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "src": "192.0.2.1",
+   "srcmask": "33",
+   "dst": "2001:db8::1",
+   "dstmask": "64"
+  }
+ },
+ {
+  "name": "scrub_bad_v6_v4",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "src": "2001:db8::1",
+   "srcmask": "64",
+   "dst": "192.0.2.1",
+   "dstmask": "40"
+  }
+ },
+ {
+  "name": "scrub_bad_mask_text",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "src": "192.0.2.1",
+   "srcmask": "abc"
+  }
+ },
+ {
+  "name": "scrub_no_interface",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "descr": "none"
+  },
+  "unset": [
+   "interface[]"
+  ]
+ },
+ {
+  "name": "scrub_bad_mss",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "max-mss": "14x0"
+  }
+ },
+ {
+  "name": "scrub_bad_mss_exponent",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "max-mss": "1e3"
+  }
+ },
+ {
+  "name": "scrub_negative_mss",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "max-mss": "-5"
+  }
+ },
+ {
+  "name": "scrub_bad_ttl",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "min-ttl": "256"
+  }
+ },
+ {
+  "name": "scrub_bad_ttl_text",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "min-ttl": "abc"
+  }
+ },
+ {
+  "name": "scrub_ttl_edge",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "interface[]": [
+    "lan"
+   ],
+   "min-ttl": "255",
+   "max-mss": "0"
+  }
+ },
+ {
+  "name": "scrub_many_errors",
+  "page": "firewall_scrub_edit.php",
+  "lab": "rules",
+  "replace": [
+   [
+    "        <descr>Lab scrub</descr>\n      </rule>\n    </scrub>",
+    "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
+   ]
+  ],
+  "files": [
+   "/tmp/filter.dirty"
+  ],
+  "set": {
+   "proto": "tcp",
+   "dstport": "x;y",
+   "srcport": "z",
+   "src": "192.0.2.1",
+   "srcmask": "40",
+   "dst": "2001:db8::1",
+   "max-mss": "1a",
+   "min-ttl": "-1"
+  },
+  "unset": [
+   "interface[]"
+  ]
  }
 ]

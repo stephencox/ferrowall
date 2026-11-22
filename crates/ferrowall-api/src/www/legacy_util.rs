@@ -29,29 +29,7 @@ pub fn is_domain(text: &str, allow_root: bool) -> bool {
     text.split('.').all(|part| label(part, false)) || (allow_root && text == ".")
 }
 
-/// `is_ipaddrv4()`: what `long2ip(ip2long())` gives back unchanged.
-pub fn is_ipaddrv4(text: &str) -> bool {
-    text.parse::<Ipv4Addr>()
-        .is_ok_and(|address| address.to_string() == text)
-}
-
-/// `is_ipaddrv6()`: an IPv6 address, a link-local one with its `%zone`.
-pub fn is_ipaddrv6(text: &str) -> bool {
-    let address = match text.split_once('%') {
-        Some((address, _)) if is_linklocal(address) => address,
-        _ => text,
-    };
-    address.contains(':') && !address.contains('/') && address.parse::<Ipv6Addr>().is_ok()
-}
-
-fn is_linklocal(text: &str) -> bool {
-    text.parse::<Ipv6Addr>()
-        .is_ok_and(|address| address.segments()[0] & 0xffc0 == 0xfe80)
-}
-
-pub fn is_ipaddr(text: &str) -> bool {
-    is_ipaddrv4(text) || is_ipaddrv6(text)
-}
+pub use ferrowall_model::filter_inc::{is_ipaddr, is_ipaddrv4, is_ipaddrv6};
 
 /// `is_subnet()`: 4 or 6 for an address and prefix of that family.
 pub fn subnet_family(text: &str) -> Option<u8> {
@@ -184,6 +162,51 @@ pub fn wlan_mode(mode: &str) -> &'static str {
         .iter()
         .find(|(known, _)| *known == mode)
         .map_or("", |(_, label)| label)
+}
+
+/// PHP 8's `$text < $number`: as numbers when the string is numeric, else as strings.
+pub fn below(text: &str, number: i64) -> bool {
+    if ferrowall_model::is_numeric(text) {
+        text.trim()
+            .parse::<f64>()
+            .is_ok_and(|value| value < number as f64)
+    } else {
+        text < number.to_string().as_str()
+    }
+}
+
+/// PHP 8's `$text > $number`: as numbers when the string is numeric, else as strings.
+pub fn above(text: &str, number: i64) -> bool {
+    if ferrowall_model::is_numeric(text) {
+        text.trim()
+            .parse::<f64>()
+            .is_ok_and(|value| value > number as f64)
+    } else {
+        text > number.to_string().as_str()
+    }
+}
+
+/// `filter_var($text, FILTER_SANITIZE_NUMBER_INT) != $text`: whether keeping only the
+/// digits, `+` and `-` changes the text, compared as PHP's `!=` compares two strings.
+pub fn sanitized_differs(text: &str) -> bool {
+    let kept: String = text
+        .chars()
+        .filter(|c| c.is_ascii_digit() || matches!(c, '+' | '-'))
+        .collect();
+    !crate::php::loose_eq(&kept, text)
+}
+
+/// `make_config_revision_entry()`: who saved (`<user>@<address>`), when (`%0.2f` of
+/// `microtime(true)`) and `<script> made changes`.
+pub fn make_config_revision_entry(visit: &super::legacy::Visit) -> Value {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |elapsed| elapsed.as_secs_f64());
+    serde_json::json!({
+        "username": visit.revision.username,
+        "time": format!("{now:.2}"),
+        "description": format!("{} made changes", visit.revision.uri),
+    })
 }
 
 /// `is_subsystem_dirty($subsystem)`: a change saved but not yet applied

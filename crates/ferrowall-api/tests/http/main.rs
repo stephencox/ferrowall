@@ -45,6 +45,7 @@ mod language;
 #[path = "../support/ldap_wire.rs"]
 mod ldap_wire;
 mod legacy;
+mod legacy_firewall;
 mod legacy_readonly;
 mod log;
 mod login;

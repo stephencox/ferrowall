@@ -32,8 +32,8 @@ use super::interfaces_wireless::field;
 use super::interfaces_wireless_edit::radios;
 use super::legacy::{Page, Saved, Step, Visit, Write};
 use super::legacy_util::{
-    empty, gen_subnet, is_hostname, is_ipaddrv4, is_ipaddrv6, is_subsystem_dirty, subnet_family,
-    text,
+    above, below, empty, gen_subnet, is_hostname, is_ipaddrv4, is_ipaddrv6, is_subsystem_dirty,
+    subnet_family, text,
 };
 
 pub const PAGE: Page = Page {
@@ -557,27 +557,6 @@ fn pending_steps(visit: &Visit, name: &str, running: Value) -> Vec<Step> {
         0o644,
     ));
     steps
-}
-
-/// PHP 8's `$text < $number`: as numbers when the string is numeric, else as strings.
-fn below(text: &str, number: i64) -> bool {
-    if is_numeric(text) {
-        text.trim()
-            .parse::<f64>()
-            .is_ok_and(|value| value < number as f64)
-    } else {
-        text < number.to_string().as_str()
-    }
-}
-
-fn above(text: &str, number: i64) -> bool {
-    if is_numeric(text) {
-        text.trim()
-            .parse::<f64>()
-            .is_ok_and(|value| value > number as f64)
-    } else {
-        text > number.to_string().as_str()
-    }
 }
 
 /// PHP 8's `$a < $b` of two strings: as numbers when both are numeric, else byte by byte.

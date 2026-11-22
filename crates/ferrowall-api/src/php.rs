@@ -148,6 +148,45 @@ pub fn date(timestamp: i64, zone: &jiff::tz::TimeZone) -> String {
         .unwrap_or_default()
 }
 
+/// `date($format, $timestamp)` in `zone`, for the format letters the pages' translations
+/// use (`d j m n y Y H G i s`); any other character is kept, a backslash escaping the next.
+pub fn date_format(format: &str, timestamp: i64, zone: &jiff::tz::TimeZone) -> String {
+    let Ok(at) = jiff::Timestamp::from_second(timestamp) else {
+        return String::new();
+    };
+    let at = at.to_zoned(zone.clone());
+    let mut out = String::new();
+    let mut chars = format.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            'd' => out.push_str(&format!("{:02}", at.day())),
+            'j' => out.push_str(&at.day().to_string()),
+            'm' => out.push_str(&format!("{:02}", at.month())),
+            'n' => out.push_str(&at.month().to_string()),
+            'y' => out.push_str(&format!("{:02}", at.year() % 100)),
+            'Y' => out.push_str(&at.year().to_string()),
+            'H' => out.push_str(&format!("{:02}", at.hour())),
+            'G' => out.push_str(&at.hour().to_string()),
+            'i' => out.push_str(&format!("{:02}", at.minute())),
+            's' => out.push_str(&format!("{:02}", at.second())),
+            '\\' => out.extend(chars.next()),
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+/// guiconfig.inc's `date_default_timezone_set()`: the config's `<timezone>`, else UTC.
+pub fn config_timezone(doc: &ferrowall_model::Document) -> jiff::tz::TimeZone {
+    doc.root
+        .child("system")
+        .and_then(|system| system.child("timezone"))
+        .map(ferrowall_model::Element::text)
+        .filter(|zone| !zone.is_empty())
+        .and_then(|zone| jiff::tz::TimeZone::get(&zone).ok())
+        .unwrap_or(jiff::tz::TimeZone::UTC)
+}
+
 /// `json_encode()` of a string with PHP's default flags: `/` escaped, and every character
 /// beyond ASCII as `\uXXXX` (UTF-16).
 pub fn json_string(text: &str) -> String {

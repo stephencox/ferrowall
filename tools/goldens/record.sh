@@ -324,11 +324,29 @@ EOF
   echo "goldens/firewall_rules.json goldens/firewall_rules.validate.json"
 }
 
+# The legacy firewall pages' helpers (filter_inc.php) over the rules lab, for
+# crates/ferrowall-model/src/filter_inc.rs.
+record_filter_inc() {
+  to_guest "$ROOT/tools/goldens/filter_inc.php" /tmp/golden-filter-inc.php
+  combined=$(mktemp)
+  sh "$ROOT/tools/goldens/firewall_seed.sh" combine-rules "$combined"
+  to_guest "$combined" /tmp/golden-lab.xml
+  rm -f "$combined"
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp
+php golden-filter-inc.php > golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/filter_inc.json"
+  echo "goldens/filter_inc.json"
+}
+
 case "${1:-}" in
   xml) record_xml ;;
   fields) record_fields ;;
   php) record_php ;;
   rules) record_rules ;;
+  filter_inc) record_filter_inc ;;
   configd) record_configd ;;
   models) record_models ;;
   validate) record_validate ;;
@@ -338,5 +356,5 @@ case "${1:-}" in
   menu) record_menu ;;
   forms) record_forms ;;
   gettext) record_gettext ;;
-  *) echo "usage: $0 xml|fields|php|rules|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
+  *) echo "usage: $0 xml|fields|php|rules|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

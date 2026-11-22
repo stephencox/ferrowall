@@ -72,7 +72,12 @@ def upload_for(case, config):
         content = guest("cd /usr/local/opnsense/mvc && php /tmp/u.php; rm -f /tmp/u.xml /tmp/u.pass /tmp/u.php")
     return content
 def no_revision(text):
-    return re.sub(r"<revision>.*?</revision>", "", text, flags=re.S)
+    """The config without its <revision> block, and each revision stamp's <time> (in a
+    <created> or <updated>, make_config_revision_entry()'s) as "{time}": both change on
+    every save."""
+    text = re.sub(r"<revision>.*?</revision>", "", text, flags=re.S)
+    return re.sub(r"(<(created|updated)>\s*<username>[^<]*</username>\s*<time>)[^<]*(</time>)",
+                  r"\1{time}\3", text)
 saved = guest("cat /conf/config.xml")
 differ = 0
 for case in json.load(open(cases_file)):

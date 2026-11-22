@@ -58,6 +58,9 @@ pub fn with_interfaces_lab(mut config: String) -> String {
 
 pub fn lab(case: &Value) -> Lab {
     let lab = lab_with(&[]);
+    if case["lab"] == "rules" {
+        crate::lab::with_rules_lab(&lab);
+    }
     let path = lab.dir.path().join("config.xml");
     let mut config = std::fs::read_to_string(&path).unwrap();
     if case["lab"] == "interfaces" {
@@ -131,12 +134,26 @@ pub async fn post(
 
 /// An element as the recorder records it.
 pub fn node(element: &ferrowall_model::Element) -> Value {
+    node_in(element, "")
+}
+
+/// An element as legacy.sh compares it: a revision stamp's `<time>` (in `<created>` or
+/// `<updated>`) is `{time}`, as it changes on every save.
+fn node_in(element: &ferrowall_model::Element, parent: &str) -> Value {
     let mut attrs: Vec<(String, String)> = element.attributes.clone();
     attrs.sort();
+    let text = if element.name == "time" && matches!(parent, "created" | "updated") {
+        "{time}".to_string()
+    } else {
+        element.text().trim().to_string()
+    };
     json!({
         "attrs": Value::Object(attrs.into_iter().map(|(k, v)| (k, json!(v))).collect()),
-        "text": element.text().trim(),
-        "children": element.elements().map(|child| json!([child.name, node(child)])).collect::<Vec<_>>(),
+        "text": text,
+        "children": element
+            .elements()
+            .map(|child| json!([child.name, node_in(child, &element.name)]))
+            .collect::<Vec<_>>(),
     })
 }
 

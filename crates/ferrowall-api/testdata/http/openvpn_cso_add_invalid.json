@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"cso.servers\":\"Option [nope] not in list.\",\"cso.common_name\":\"A value is required.\",\"cso.tunnel_network\":\"Please specify a valid network segment or IP address.\",\"cso.tunnel_networkv6\":\"Please specify a valid network segment or IP address.\",\"cso.local_networks\":\"Please specify a valid network segment or IP address.\",\"cso.route_gateway\":\"Please specify a valid network segment or IP address.\",\"cso.redirect_gateway\":\"Option [bogus] not in list.\",\"cso.dns_domain\":\"[bad domain] is not a valid IP address or hostname.\",\"cso.dns_servers\":\"Please specify a valid network segment or IP address.\",\"cso.ntp_servers\":\"Please specify a valid network segment or IP address.\",\"cso.wins_servers\":\"Please specify a valid network segment or IP address.\"}}"
+}

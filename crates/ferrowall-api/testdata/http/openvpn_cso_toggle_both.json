@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"Toggle with a list of items in only supported for explicit actions [0,1]\",\"errorTitle\":\"Toggle\"}"
+}

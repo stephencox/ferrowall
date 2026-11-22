@@ -7199,5 +7199,155 @@
   "method": "GET",
   "path": "/api/openvpn/instances/gen_key/x;id",
   "client": "root"
+ },
+ {
+  "name": "openvpn_cso_search",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "openvpn_cso_search_phrase",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"common_name\": \"desc\"}, \"searchPhrase\": \"lab\"}"
+ },
+ {
+  "name": "openvpn_cso_get",
+  "method": "GET",
+  "path": "/api/openvpn/client_overwrites/get/92dbd8ee-9238-45db-91ae-53effb71abe0",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_cso_get_new",
+  "method": "GET",
+  "path": "/api/openvpn/client_overwrites/get",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_cso_get_unknown",
+  "method": "GET",
+  "path": "/api/openvpn/client_overwrites/get/00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_cso_add",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/add",
+  "client": "root",
+  "body": "{\"cso\": {\"enabled\": \"1\", \"servers\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f\", \"common_name\": \"rec_user\", \"block\": \"0\", \"push_reset\": \"1\", \"tunnel_network\": \"203.0.113.10/24\", \"tunnel_networkv6\": \"2001:db8:1195::10/64\", \"local_networks\": \"192.0.2.0/24,2001:db8:1::/48\", \"remote_networks\": \"198.51.100.0/24\", \"route_gateway\": \"203.0.113.1\", \"redirect_gateway\": \"def1,bypass-dhcp\", \"register_dns\": \"1\", \"dns_domain\": \"lab.internal\", \"dns_domain_search\": \"lab.internal,example.internal\", \"dns_servers\": \"192.0.2.53,2001:db8::53\", \"ntp_servers\": \"192.0.2.123\", \"wins_servers\": \"192.0.2.137\", \"description\": \"rec_cso\"}}"
+ },
+ {
+  "name": "openvpn_cso_add_two_servers",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/add",
+  "client": "root",
+  "body": "{\"cso\": {\"enabled\": \"1\", \"servers\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f,123b9149-3896-4e2c-aa5a-f85e0fc1291d\", \"common_name\": \"rec_user2\", \"block\": \"0\", \"push_reset\": \"1\", \"tunnel_network\": \"203.0.113.10/24\", \"tunnel_networkv6\": \"2001:db8:1195::10/64\", \"local_networks\": \"192.0.2.0/24,2001:db8:1::/48\", \"remote_networks\": \"198.51.100.0/24\", \"route_gateway\": \"203.0.113.1\", \"redirect_gateway\": \"def1,bypass-dhcp\", \"register_dns\": \"1\", \"dns_domain\": \"lab.internal\", \"dns_domain_search\": \"lab.internal,example.internal\", \"dns_servers\": \"192.0.2.53,2001:db8::53\", \"ntp_servers\": \"192.0.2.123\", \"wins_servers\": \"192.0.2.137\", \"description\": \"rec_cso2\"}}"
+ },
+ {
+  "name": "openvpn_cso_add_no_server",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/add",
+  "client": "root",
+  "body": "{\"cso\": {\"common_name\": \"rec_any\", \"description\": \"rec_cso_any\"}}"
+ },
+ {
+  "name": "openvpn_cso_add_client_as_server",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/add",
+  "client": "root",
+  "body": "{\"cso\": {\"common_name\": \"rec_bad\", \"servers\": \"32ccfa1a-e704-4664-b98b-cde020eb742a\"}}"
+ },
+ {
+  "name": "openvpn_cso_add_invalid",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/add",
+  "client": "root",
+  "body": "{\"cso\": {\"common_name\": \"\", \"servers\": \"nope\", \"tunnel_network\": \"300.0.0.1/24\", \"tunnel_networkv6\": \"192.0.2.1/24\", \"local_networks\": \"x\", \"route_gateway\": \"not-an-ip\", \"redirect_gateway\": \"bogus\", \"dns_domain\": \"bad domain\", \"dns_servers\": \"nope\", \"ntp_servers\": \"1.2.3\", \"wins_servers\": \"::g\"}}"
+ },
+ {
+  "name": "openvpn_cso_add_slash_name",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/add",
+  "client": "root",
+  "body": "{\"cso\": {\"common_name\": \"/\"}}"
+ },
+ {
+  "name": "openvpn_cso_add_spaced_name",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/add",
+  "client": "root",
+  "body": "{\"cso\": {\"common_name\": \"lab user one\", \"description\": \"rec_spaced\"}}"
+ },
+ {
+  "name": "openvpn_cso_set",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/set/{uuid0}",
+  "client": "root",
+  "body": "{\"cso\": {\"enabled\": \"1\", \"servers\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f\", \"common_name\": \"rec_user\", \"block\": \"1\", \"push_reset\": \"1\", \"tunnel_network\": \"203.0.113.10/24\", \"tunnel_networkv6\": \"2001:db8:1195::10/64\", \"local_networks\": \"192.0.2.0/24,2001:db8:1::/48\", \"remote_networks\": \"198.51.100.0/24\", \"route_gateway\": \"203.0.113.1\", \"redirect_gateway\": \"\", \"register_dns\": \"1\", \"dns_domain\": \"lab.internal\", \"dns_domain_search\": \"lab.internal,example.internal\", \"dns_servers\": \"192.0.2.53,2001:db8::53\", \"ntp_servers\": \"192.0.2.123\", \"wins_servers\": \"192.0.2.137\", \"description\": \"rec_cso renamed\"}}"
+ },
+ {
+  "name": "openvpn_cso_set_invalid",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/set/{uuid0}",
+  "client": "root",
+  "body": "{\"cso\": {\"common_name\": \"\"}}"
+ },
+ {
+  "name": "openvpn_cso_toggle",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/toggle/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_cso_toggle_on",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/toggle/{uuid1}/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_cso_toggle_off",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/toggle/{uuid1}/0",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_cso_toggle_both",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/toggle/{uuid0},{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_cso_del",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/del/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_cso_del_unknown",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/del/00000000-0000-4000-8000-000000000000",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "openvpn_cso_get_after",
+  "method": "GET",
+  "path": "/api/openvpn/client_overwrites/get/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "openvpn_cso_search_after",
+  "method": "POST",
+  "path": "/api/openvpn/client_overwrites/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

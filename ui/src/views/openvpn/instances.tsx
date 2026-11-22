@@ -20,9 +20,9 @@ import type { FieldRenderer, Shown } from "../../forms/FormBody";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import type { FieldValue } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
-import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { chosen } from "../trust/shared";
+import { tunnel } from "./client_overwrites";
 
 const API = "/api/openvpn/instances/";
 
@@ -129,13 +129,6 @@ export function OpenVpnInstances() {
   }));
   const forms = [instanceDialog, instanceGrid, keyDialog, keyGrid];
   const failed = forms.find((found) => found instanceof Error);
-  const tunnel = (row: Row) =>
-    [row.tunnel_network, row.tunnel_networkv6]
-      .filter(
-        (network): network is string =>
-          typeof network === "string" && network !== "",
-      )
-      .join("\n");
   return (
     <Stack spacing={2}>
       <Tabs value={tab} onChange={(_, next: number) => setTab(next)}>
@@ -156,11 +149,7 @@ export function OpenVpnInstances() {
                 title={t("Edit Instance")}
                 shown={byRole}
                 renderers={renderers.instance}
-                formatters={{
-                  tunnel: (row: Row) => (
-                    <Box sx={{ whiteSpace: "pre-line" }}>{tunnel(row)}</Box>
-                  ),
-                }}
+                formatters={{ tunnel }}
                 endpoints={{
                   search: `${API}search/`,
                   get: `${API}get/`,

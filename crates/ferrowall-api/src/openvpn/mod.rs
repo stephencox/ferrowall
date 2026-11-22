@@ -1,10 +1,13 @@
-//! `controllers/OPNsense/OpenVPN/Api`: the instances and their static keys.
+//! `controllers/OPNsense/OpenVPN/Api`: the instances and their static keys, and the client
+//! specific overrides.
 
+mod client_overwrites;
 mod instances;
 
 use crate::mvc::router::{Call, Endpoints};
 
 pub fn routes(api: &mut Endpoints) {
+    client_overwrites::routes(api);
     instances::routes(api);
 }
 

@@ -188,5 +188,78 @@
  [
   "GET",
   "/api/openvpn/instances/del/1045a0a2-1d84-4a58-a4be-97be7479ce9f"
+ ],
+ [
+  "POST",
+  "/api/openvpn/client_overwrites/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/client_overwrites/search",
+  {
+   "current": 1,
+   "rowCount": 5,
+   "sort": {
+    "common_name": "asc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/openvpn/client_overwrites/get/92dbd8ee-9238-45db-91ae-53effb71abe0"
+ ],
+ [
+  "GET",
+  "/api/openvpn/client_overwrites/get"
+ ],
+ [
+  "GET",
+  "/api/openvpn/client_overwrites/get/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "POST",
+  "/api/openvpn/client_overwrites/add",
+  {
+   "cso": {
+    "common_name": "",
+    "servers": "nope",
+    "tunnel_network": "300.0.0.1/24",
+    "dns_servers": "nope"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/client_overwrites/add",
+  {
+   "cso": {
+    "common_name": "x",
+    "servers": "32ccfa1a-e704-4664-b98b-cde020eb742a"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/client_overwrites/set/92dbd8ee-9238-45db-91ae-53effb71abe0",
+  {
+   "cso": {
+    "common_name": "/"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/openvpn/client_overwrites/toggle/92dbd8ee-9238-45db-91ae-53effb71abe0,92dbd8ee-9238-45db-91ae-53effb71abe0"
+ ],
+ [
+  "POST",
+  "/api/openvpn/client_overwrites/del/00000000-0000-4000-8000-000000000000"
  ]
 ]

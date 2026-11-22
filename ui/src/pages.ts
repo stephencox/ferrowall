@@ -88,6 +88,11 @@ const firewallCategory = page(() =>
 const firewallGroup = page(() =>
   import("./views/firewall/group").then((view) => view.FirewallGroup),
 );
+const openvpnClientOverwrites = page(() =>
+  import("./views/openvpn/client_overwrites").then(
+    (view) => view.OpenVpnClientOverwrites,
+  ),
+);
 const openvpnInstances = page(() =>
   import("./views/openvpn/instances").then((view) => view.OpenVpnInstances),
 );
@@ -348,6 +353,7 @@ export const pages: Pages = new Map([
   ["/ui/firewall/alias_util/index/*", firewallAliasUtil],
   ["/ui/firewall/category", firewallCategory],
   ["/ui/firewall/group", firewallGroup],
+  ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],
   ["/ui/openvpn/instances", openvpnInstances],
   ["/ui/firewall/filter", firewallFilter],
   ["/ui/firewall/migration", firewallMigration],

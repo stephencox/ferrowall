@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"cso\":{\"enabled\":\"1\",\"servers\":{\"<uuid>\":{\"value\":\"lab_server (1195 \\/ UDP)\",\"selected\":1},\"<uuid>\":{\"value\":\"lab_tap (1196 \\/ UDP)\",\"selected\":0}},\"common_name\":\"rec_user\",\"block\":\"1\",\"push_reset\":\"1\",\"tunnel_network\":\"203.0.113.10\\/24\",\"tunnel_networkv6\":\"2001:db8:1195::10\\/64\",\"local_networks\":{\"192.0.2.0\\/24\":{\"value\":\"192.0.2.0\\/24\",\"selected\":1},\"2001:db8:1::\\/48\":{\"value\":\"2001:db8:1::\\/48\",\"selected\":1}},\"remote_networks\":{\"198.51.100.0\\/24\":{\"value\":\"198.51.100.0\\/24\",\"selected\":1}},\"route_gateway\":\"203.0.113.1\",\"redirect_gateway\":{\"local\":{\"value\":\"local\",\"selected\":0},\"autolocal\":{\"value\":\"autolocal\",\"selected\":0},\"def1\":{\"value\":\"default\",\"selected\":0},\"bypass-dhcp\":{\"value\":\"bypass-dhcp\",\"selected\":0},\"bypass-dns\":{\"value\":\"bypass-dns\",\"selected\":0},\"block-local\":{\"value\":\"block-local\",\"selected\":0},\"ipv6\":{\"value\":\"ipv6 (default)\",\"selected\":0},\"!ipv4\":{\"value\":\"not ipv4 (default)\",\"selected\":0}},\"register_dns\":\"1\",\"dns_domain\":{\"lab.internal\":{\"value\":\"lab.internal\",\"selected\":1}},\"dns_domain_search\":{\"lab.internal\":{\"value\":\"lab.internal\",\"selected\":1},\"example.internal\":{\"value\":\"example.internal\",\"selected\":1}},\"dns_servers\":{\"192.0.2.53\":{\"value\":\"192.0.2.53\",\"selected\":1},\"2001:db8::53\":{\"value\":\"2001:db8::53\",\"selected\":1}},\"ntp_servers\":{\"192.0.2.123\":{\"value\":\"192.0.2.123\",\"selected\":1}},\"wins_servers\":{\"192.0.2.137\":{\"value\":\"192.0.2.137\",\"selected\":1}},\"description\":\"rec_cso renamed\"}}"
+}

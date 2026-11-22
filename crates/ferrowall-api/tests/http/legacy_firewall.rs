@@ -725,3 +725,80 @@ async fn hostile_advanced_firewall_posts_answer_as_php_does() {
         );
     }
 }
+
+/// The lookup's page at ferrowall's address, as the case asked the stock one.
+fn lookup_path(case: &Value) -> String {
+    format!("/ferrowall/www/{}", case["fetch"].as_str().unwrap())
+}
+
+#[tokio::test]
+async fn the_rule_lookup_redirects_as_php_does() {
+    let mut checked = 0;
+    for (name, case) in recordings("rule_lookup_") {
+        let lab = lab(&case);
+        let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+        let headers = vec![("cookie", format!("ferrowall_session={session}"))];
+        let answer = send(&lab.router, "GET", &lookup_path(&case), &headers, "").await;
+        assert_eq!(answer.status, 200, "{name}: {}", answer.body);
+        let page: Value = serde_json::from_str(&answer.body).unwrap();
+        // The stock page's redirect, or none (its script closes the window).
+        assert_eq!(page["location"], case["location"], "{name}");
+        // The helper is asked only for a rid, with the rid as its one parameter.
+        let asked: Vec<String> = lab
+            .configd
+            .sent()
+            .into_iter()
+            .filter(|event| event.starts_with("ferrowall firewall"))
+            .collect();
+        let expected: Vec<String> = case["configd"]
+            .as_object()
+            .into_iter()
+            .flat_map(|answers| answers.keys().cloned())
+            .collect();
+        assert_eq!(asked, expected, "{name}");
+        checked += 1;
+    }
+    assert_eq!(checked, 10);
+}
+
+#[tokio::test]
+async fn hostile_rule_lookup_requests_answer_as_php_does() {
+    // A rid with spaces, a semicolon or a path reaches the helper quoted, as one parameter.
+    let case = testdata("rule_lookup_hostile.json");
+    let lab = lab(&case);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let headers = vec![("cookie", format!("ferrowall_session={session}"))];
+    let answer = send(&lab.router, "GET", &lookup_path(&case), &headers, "").await;
+    let page: Value = serde_json::from_str(&answer.body).unwrap();
+    assert_eq!(page["location"], Value::Null);
+    assert!(lab
+        .configd
+        .sent()
+        .contains(&"ferrowall firewall lookup 'a b;ls'".to_string()));
+    // Only an address on this host is redirected to: the helper's answer comes from the
+    // rule set's references, and one that names another host is never followed.
+    let lab = lab_for_answer("//evil.example/ui");
+    let answer = send(
+        &lab.router,
+        "GET",
+        "/ferrowall/www/firewall_rule_lookup.php?rid=x",
+        &[(
+            "cookie",
+            format!(
+                "ferrowall_session={}",
+                sign_in(&lab.router, "root", ROOT_PASSWORD).await.0
+            ),
+        )],
+        "",
+    )
+    .await;
+    let page: Value = serde_json::from_str(&answer.body).unwrap();
+    assert_eq!(page["location"], Value::Null);
+}
+
+fn lab_for_answer(location: &str) -> Lab {
+    let lab = lab(&testdata("rule_lookup_unknown.json"));
+    lab.configd
+        .answer("ferrowall firewall lookup 'x'", location);
+    lab
+}

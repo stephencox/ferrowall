@@ -36,6 +36,10 @@
  *         their sources (an IPv4 address and no gateway; the page shows "<descr> networks",
  *         which ferrowall translates), the default outbound networks after them, and the
  *         uplinks (an interface with a gateway, not OpenVPN), each by its description.
+ *     configctl ferrowall firewall lookup <rid>
+ *         firewall_rule_lookup.php: the rule set built as the page builds it, and the address
+ *         its redirect for the rule with that label sends the browser to; nothing when no
+ *         rule with a reference has that label.
  *
  * The blocks are the pages' own, unchanged.
  */
@@ -73,6 +77,34 @@ switch ($step) {
             'networks' => filter_core_get_default_nat_outbound_networks(),
             'uplinks' => $intfnatv4,
         ]) . "\n";
+        break;
+    case 'lookup':
+        /* firewall_rule_lookup.php, its GET with a rid */
+        $rid = $argv[2] ?? '';
+        $fw = filter_core_get_initialized_plugin_system();
+        filter_core_bootstrap($fw);
+        plugins_firewall($fw);
+        filter_core_rules_user($fw);
+        if (!empty($rid)) {
+            foreach ($fw->iterateFilterRules() as $rule) {
+                if (!empty($rule->getRef()) && $rid == $rule->getLabel()) {
+                    if (strpos($rule->getRef(), '?if=') !== false) {
+                        $parts = parse_url($rule->getRef());
+                        parse_str($parts['query'], $query);
+                        if (!empty($parts['fragment'])) {
+                            echo url_safe('/%s?if=%s#%s', [$parts['path'], $query['if'], $parts['fragment']]) . "\n";
+                        } elseif (!empty($query['if']) && isset($query['id'])) {
+                            echo url_safe('/%s?if=%s&id=%s', [$parts['path'], $query['if'], $query['id']]) . "\n";
+                        }
+                    } else {
+                        $base = strtok($rule->getRef(), '#');
+                        $hash = url_safe('search=%s', [$rid]);
+                        echo "/{$base}#{$hash}\n";
+                    }
+                    break;
+                }
+            }
+        }
         break;
     default:
         refuse("unknown step: {$step}");

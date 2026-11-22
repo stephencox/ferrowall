@@ -1,0 +1,13 @@
+{
+ "fetch": "firewall_rule_lookup.php?rid=56d97e04b8ce723a8524bdda932fe056",
+ "body": null,
+ "status": 302,
+ "location": "/ui/dnsmasq/settings#search=56d97e04b8ce723a8524bdda932fe056",
+ "content_type": "text/html; charset=UTF-8",
+ "answer": "",
+ "lab": "rules",
+ "replace": [],
+ "configd": {
+  "ferrowall firewall lookup '56d97e04b8ce723a8524bdda932fe056'": "/ui/dnsmasq/settings#search=56d97e04b8ce723a8524bdda932fe056\n"
+ }
+}

@@ -145,3 +145,17 @@ test("a setting in the address is pointed at, as the stock page does", async () 
   const arrow = await screen.findByTestId("highlighted");
   expect(arrow.closest("tr")?.textContent).toMatch(/Static route filtering/);
 });
+
+test("an address naming no setting leaves the syncookie values shown, as the stock script stops", async () => {
+  // The rule lookup's #search=<rid>: window_highlight_table_option() throws on it, and the
+  // stock page's script never hides the adaptive values.
+  window.history.replaceState(
+    {},
+    "",
+    "/system_advanced_firewall.php#search=60533d555322b9f6a009f71c1c471480",
+  );
+  stubFetch(() => new Response(JSON.stringify(page), { status: 200 }));
+  render(<SystemAdvancedFirewall />);
+  expect(await screen.findByText("Statetable usage")).toBeInTheDocument();
+  expect(screen.queryByTestId("highlighted")).not.toBeInTheDocument();
+});

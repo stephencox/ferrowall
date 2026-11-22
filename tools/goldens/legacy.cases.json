@@ -6433,5 +6433,79 @@
    "syncookies_adaptstart": "a",
    "syncookies_adaptend": ""
   }
+ },
+ {
+  "name": "rule_lookup_antilockout",
+  "fetch": "firewall_rule_lookup.php?rid=60533d555322b9f6a009f71c1c471480",
+  "lab": "rules",
+  "configd": [
+   "ferrowall firewall lookup '60533d555322b9f6a009f71c1c471480'"
+  ]
+ },
+ {
+  "name": "rule_lookup_automatic",
+  "fetch": "firewall_rule_lookup.php?rid=56d97e04b8ce723a8524bdda932fe056",
+  "lab": "rules",
+  "configd": [
+   "ferrowall firewall lookup '56d97e04b8ce723a8524bdda932fe056'"
+  ]
+ },
+ {
+  "name": "rule_lookup_legacy",
+  "fetch": "firewall_rule_lookup.php?rid=1c68d7cc8bdc9f9ec568d98fc24511c2",
+  "lab": "rules",
+  "configd": [
+   "ferrowall firewall lookup '1c68d7cc8bdc9f9ec568d98fc24511c2'"
+  ]
+ },
+ {
+  "name": "rule_lookup_mvc",
+  "fetch": "firewall_rule_lookup.php?rid=3151ef82-349c-4581-b1fb-793e7e660ee2",
+  "lab": "rules",
+  "configd": [
+   "ferrowall firewall lookup '3151ef82-349c-4581-b1fb-793e7e660ee2'"
+  ]
+ },
+ {
+  "name": "rule_lookup_no_ref",
+  "fetch": "firewall_rule_lookup.php?rid=02f4bab031b57d1e30553ce08e0ec131",
+  "lab": "rules",
+  "configd": [
+   "ferrowall firewall lookup '02f4bab031b57d1e30553ce08e0ec131'"
+  ]
+ },
+ {
+  "name": "rule_lookup_unknown",
+  "fetch": "firewall_rule_lookup.php?rid=nope",
+  "lab": "rules",
+  "configd": [
+   "ferrowall firewall lookup 'nope'"
+  ]
+ },
+ {
+  "name": "rule_lookup_empty",
+  "fetch": "firewall_rule_lookup.php?rid=",
+  "lab": "rules"
+ },
+ {
+  "name": "rule_lookup_none",
+  "fetch": "firewall_rule_lookup.php",
+  "lab": "rules"
+ },
+ {
+  "name": "rule_lookup_hostile",
+  "fetch": "firewall_rule_lookup.php?rid=a%20b%3Bls",
+  "lab": "rules",
+  "configd": [
+   "ferrowall firewall lookup 'a b;ls'"
+  ]
+ },
+ {
+  "name": "rule_lookup_traversal",
+  "fetch": "firewall_rule_lookup.php?rid=..%2F..%2Fetc%2Fpasswd",
+  "lab": "rules",
+  "configd": [
+   "ferrowall firewall lookup '../../etc/passwd'"
+  ]
  }
 ]

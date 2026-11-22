@@ -211,6 +211,7 @@ pub fn pages() -> &'static [Page] {
         super::firewall_nat_out::PAGE,
         super::firewall_nat_out_edit::PAGE,
         super::system_advanced_firewall::PAGE,
+        super::firewall_rule_lookup::PAGE,
     ]
 }
 

@@ -220,6 +220,9 @@ const advancedFirewall = page(() =>
     (view) => view.SystemAdvancedFirewall,
   ),
 );
+const ruleLookup = page(() =>
+  import("./www/firewall_rule_lookup").then((view) => view.FirewallRuleLookup),
+);
 const scrub = page(() =>
   import("./www/firewall_scrub").then((view) => view.FirewallScrub),
 );
@@ -408,6 +411,7 @@ export const pages: Pages = new Map([
   ["/crash_reporter.php", reporter],
   ["/firewall_nat_out.php", natOut],
   ["/firewall_nat_out_edit.php", natOutEdit],
+  ["/firewall_rule_lookup.php", ruleLookup],
   ["/firewall_schedule.php", schedules],
   ["/firewall_schedule_edit.php", scheduleEdit],
   ["/firewall_scrub.php", scrub],

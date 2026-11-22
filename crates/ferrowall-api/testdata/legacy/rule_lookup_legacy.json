@@ -1,0 +1,13 @@
+{
+ "fetch": "firewall_rule_lookup.php?rid=1c68d7cc8bdc9f9ec568d98fc24511c2",
+ "body": null,
+ "status": 302,
+ "location": "/ui/firewall/migration#search=1c68d7cc8bdc9f9ec568d98fc24511c2",
+ "content_type": "text/html; charset=UTF-8",
+ "answer": "",
+ "lab": "rules",
+ "replace": [],
+ "configd": {
+  "ferrowall firewall lookup '1c68d7cc8bdc9f9ec568d98fc24511c2'": "/ui/firewall/migration#search=1c68d7cc8bdc9f9ec568d98fc24511c2\n"
+ }
+}

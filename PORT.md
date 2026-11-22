@@ -163,6 +163,34 @@ reconfigure (`interface ppp configure <interface>`) and the wireless clone work 
 wireless clone|destroy|list|scan …`), or names the maintainers prefer. Whether and when to ask
 is Stephen's call.
 
+## `ferrowall-firewall.php`
+
+Installed as `/usr/local/ferrowall/libexec/ferrowall-firewall.php`, with the configd action
+`ferrowall firewall <step> [<arg>]`. Two of the Firewall menu's legacy pages work in-process
+with OPNsense's filter plugin system (`filter_core_get_initialized_plugin_system()` and the
+plugins' rules), which 26.7 has no configd action for. The helper runs the pages' own blocks,
+with their copyright notices, and nothing else.
+
+| Step | Calls | Needed by |
+|------|-------|-----------|
+| `outbound` | the plugin system's interface mapping and `filter_core_get_default_nat_outbound_networks()`, answering the source interfaces, the default networks and the uplinks as JSON (the page's "%s networks" is translated by ferrowall) | `firewall_nat_out.php`'s automatic rules |
+| `lookup <rid>` | the rule set as `firewall_rule_lookup.php` builds it (`filter_core_bootstrap()`, `plugins_firewall()`, `filter_core_rules_user()`), answering the address its redirect names for the rule with that label, or nothing | `firewall_rule_lookup.php` |
+
+The rid reaches the helper as one quoted parameter; ferrowall follows only an answer that is a
+path on this host.
+
+`port/test/configure.sh` checks on the throwaway VM:
+- an unknown step is refused;
+- `outbound` answers JSON with the default `127.0.0.0/8`;
+- `lookup` answers nothing for an unknown rid and for none, and a path for the anti-lockout
+  rule.
+
+### What would retire it
+
+configd actions for the outbound NAT interface mapping and for a rule's reference by label
+(`filter rule lookup <rid>`), or names the maintainers prefer. Whether and when to ask is
+Stephen's call.
+
 ## What ferrowall reads directly
 
 System: Settings: Miscellaneous offers the crypto and thermal modules this system has,

@@ -266,7 +266,12 @@ export function SystemAdvancedFirewall() {
       </Table>
     </Paper>
   );
-  const adaptive = text(form.syncookies) === "adaptive";
+  // The stock script's window_highlight_table_option() throws when the address names no
+  // field (the rule lookup's #search=…), and the rest of the script, which hides the
+  // adaptive syncookie values, never runs.
+  const named = [...ORDER, "syncookies_adaptstart"].includes(pointed);
+  const adaptive =
+    text(form.syncookies) === "adaptive" || (pointed !== "" && !named);
 
   return (
     <Stack spacing={2}>

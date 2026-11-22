@@ -90,5 +90,13 @@ echo "interfaces helper: ok"
 test "$(configctl ferrowall firewall nosuchstep | head -1)" = "Execute error"
 configctl ferrowall firewall outbound | php -r '$r = json_decode(stream_get_contents(STDIN), true);
   if (!in_array("127.0.0.0/8", $r["networks"] ?? []) || !is_array($r["uplinks"] ?? null)) { echo "no outbound\n"; exit(1); }'
+# lookup: nothing for an unknown rid or none; the anti-lockout rule's page for its label.
+test -z "$(configctl ferrowall firewall lookup nope)"
+test -z "$(configctl ferrowall firewall lookup)"
+label=$(configctl filter list non_mvc_rules | php -r 'foreach (json_decode(stream_get_contents(STDIN), true) as $r) {
+  if (($r["ref"] ?? "") == "system_advanced_firewall.php#noantilockout") { echo $r["uuid"]; break; } }')
+if [ -n "$label" ]; then
+  test "$(configctl ferrowall firewall lookup "$label")" = "/system_advanced_firewall.php#search=$label"
+fi
 echo "firewall helper: ok"
 GUEST

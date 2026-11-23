@@ -21,5 +21,20 @@
 {"name":"Connection with an unknown pool","messages":[["Connections.Connection.77414f65-1057-4df0-b0a4-c4037e751461.pools","Option [nope] not in list."]],"read":[]},
 {"name":"Child with phase 1 proposals","messages":[],"read":[]},
 {"name":"New connection without a description","messages":[["Connections.Connection.{new}.description","A value is required."]],"read":[]},
-{"name":"Local with an unknown connection","messages":[["locals.local.{new}.connection","Option [] not in list."]],"read":[]}
+{"name":"Local with an unknown connection","messages":[["locals.local.{new}.connection","Option [] not in list."]],"read":[]},
+{"name":"Key pair RSA","messages":[],"read":{"keySize":"2048","keyFingerprint":"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"}},
+{"name":"Key pair ECDSA public only","messages":[],"read":{"keySize":"384","keyFingerprint":"96:ca:da:d2:82:a0:46:9a:2c:b6:95:66:50:e2:4c:c2:5b:bd:4e:2e"}},
+{"name":"Key pair of another private key","messages":[["keyPairs.keyPair.{new}.privateKey","This private key does not belong to the given public key."]],"read":{"keySize":"2048","keyFingerprint":"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"}},
+{"name":"Key pair public key not PEM","messages":[["keyPairs.keyPair.{new}.publicKey","Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"]],"read":{"keySize":"0","keyFingerprint":""}},
+{"name":"Key pair private key not PEM","messages":[["keyPairs.keyPair.{new}.privateKey","Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"]],"read":{"keySize":"2048","keyFingerprint":"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"}},
+{"name":"Key pair DSA","messages":[["keyPairs.keyPair.{new}.publicKey","Unsupported OpenSSL key type [1] for public key, expected RSA or EC."],["keyPairs.keyPair.{new}.privateKey","Unsupported OpenSSL key type [1] for private key, expected RSA or EC."]],"read":{"keySize":"0","keyFingerprint":""}},
+{"name":"Key pair private key as public","messages":[["keyPairs.keyPair.{new}.publicKey","Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"]],"read":{"keySize":"0","keyFingerprint":""}},
+{"name":"Key pair without a type","messages":[["keyPairs.keyPair.{new}.keyType","A value is required."]],"read":{"keySize":"","keyFingerprint":""}},
+{"name":"Key pair without a public key","messages":[["keyPairs.keyPair.{new}.publicKey","A value is required."]],"read":{"keySize":"0","keyFingerprint":""}},
+{"name":"Lab key pair renamed","messages":[],"read":{"keySize":"2048","keyFingerprint":"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"}},
+{"name":"Lab key pair given another public key","messages":[["keyPairs.keyPair.96278267-00a5-4de1-a12f-7c4b8944f9ff.privateKey","Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"]],"read":{"keySize":"2048","keyFingerprint":"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"}},
+{"name":"Full validation of the key pairs","messages":[["keyPairs.keyPair.b1286cd2-8495-4e1c-952a-3ee9cf251317.privateKey","Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"],["keyPairs.keyPair.96278267-00a5-4de1-a12f-7c4b8944f9ff.privateKey","Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"]],"read":{"keySize":"2048","keyFingerprint":"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"}},
+{"name":"PSK with a bad identifier","messages":[["preSharedKeys.preSharedKey.{new}.ident","The identifier contains invalid characters."]],"read":[]},
+{"name":"PSK of the lab's identifiers","messages":[["preSharedKeys.preSharedKey.{new}.ident","Another entry with the same identifier already exists."]],"read":[]},
+{"name":"PSK of another type","messages":[["preSharedKeys.preSharedKey.{new}.keyType","Option [] not in list."]],"read":[]}
 ]

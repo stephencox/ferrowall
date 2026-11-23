@@ -117,6 +117,9 @@ export const API_LIVE = {
   "/api/auth/user/new_otp_seed": { shape: true },
   // A new key pair on every call.
   "/api/wireguard/server/key_pair": { shape: true },
+  // IPsec's generated key pairs: new keys on every call.
+  "/api/ipsec/key_pairs/gen_key_pair/rsa/1024": { shape: true },
+  "/api/ipsec/key_pairs/gen_key_pair/ecdsa/0521": { shape: true },
   // Each table's size and counters move with every packet pf checks against it.
   "/api/firewall/alias/search_item": { keys: ALIAS_COUNTERS },
   // A loaded table's entries count what pf matched against them.

@@ -131,10 +131,7 @@ fn recorded() -> Vec<Value> {
 
 /// Models that load, but whose own class code (a `performValidation()` that changes the
 /// model, or a constructor) isn't ported yet, until their area plan ports it: what it does.
-const UNPORTED_RULES: &[(&str, &str)] = &[(
-    r"OPNsense\IPsec\IPsec",
-    "keySize and keyFingerprint set from each changed key pair's parsed keys",
-)];
+const UNPORTED_RULES: &[(&str, &str)] = &[];
 
 /// Models whose fields aren't all ported: they fail to load with PHP's own error for the
 /// first missing class, until their area plan ports it. A model that relates to one of

@@ -88,6 +88,14 @@ const firewallCategory = page(() =>
 const firewallGroup = page(() =>
   import("./views/firewall/group").then((view) => view.FirewallGroup),
 );
+const ipsecKeyPairs = page(() =>
+  import("./views/ipsec/key_pairs").then((view) => view.IpsecKeyPairs),
+);
+const ipsecPreSharedKeys = page(() =>
+  import("./views/ipsec/pre_shared_keys").then(
+    (view) => view.IpsecPreSharedKeys,
+  ),
+);
 const openvpnClientOverwrites = page(() =>
   import("./views/openvpn/client_overwrites").then(
     (view) => view.OpenVpnClientOverwrites,
@@ -360,6 +368,8 @@ export const pages: Pages = new Map([
   ["/ui/firewall/alias_util/index/*", firewallAliasUtil],
   ["/ui/firewall/category", firewallCategory],
   ["/ui/firewall/group", firewallGroup],
+  ["/ui/ipsec/key_pairs", ipsecKeyPairs],
+  ["/ui/ipsec/pre_shared_keys", ipsecPreSharedKeys],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],
   ["/ui/openvpn/export", openvpnExport],
   ["/ui/openvpn/instances", openvpnInstances],

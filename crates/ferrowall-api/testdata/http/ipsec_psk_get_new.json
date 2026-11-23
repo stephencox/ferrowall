@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"preSharedKey\":{\"ident\":\"\",\"remote_ident\":\"\",\"keyType\":{\"PSK\":{\"value\":\"PSK\",\"selected\":1},\"EAP\":{\"value\":\"EAP\",\"selected\":0}},\"Key\":\"\",\"description\":\"\"}}"
+}

@@ -1,0 +1,74 @@
+{
+    "public|{lab_rsa.publicKey}": {
+        "size": 2048,
+        "fingerprint": "46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"
+    },
+    "private|{lab_rsa.publicKey}": {
+        "message": "Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "public|{lab_rsa.privateKey}": {
+        "message": "Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "private|{lab_rsa.privateKey}": {
+        "size": 2048,
+        "fingerprint": "46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"
+    },
+    "public|{lab_ecdsa.publicKey}": {
+        "size": 384,
+        "fingerprint": "96:ca:da:d2:82:a0:46:9a:2c:b6:95:66:50:e2:4c:c2:5b:bd:4e:2e"
+    },
+    "private|{lab_ecdsa.publicKey}": {
+        "message": "Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "public|{lab_ecdsa.privateKey}": {
+        "message": "Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "private|{lab_ecdsa.privateKey}": {
+        "size": 384,
+        "fingerprint": "96:ca:da:d2:82:a0:46:9a:2c:b6:95:66:50:e2:4c:c2:5b:bd:4e:2e"
+    },
+    "public|not a key": {
+        "message": "Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "private|not a key": {
+        "message": "Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "public|not a private key either": {
+        "message": "Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "private|not a private key either": {
+        "message": "Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "public|{dsa.publicKey}": {
+        "message": "Unsupported OpenSSL key type [1] for public key, expected RSA or EC."
+    },
+    "private|{dsa.publicKey}": {
+        "message": "Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "public|{dsa.privateKey}": {
+        "message": "Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "private|{dsa.privateKey}": {
+        "message": "Unsupported OpenSSL key type [1] for private key, expected RSA or EC."
+    },
+    "public|-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArjrClF5gf9aUihX2SSHB\nV+JX5+WmS8JhuzGrCoafg6oTlPnjJb3saU2h3Vjuh1gvCRHP8sEsUdScYb0/z0wJ\nFWm3h8Th0i9ucuwuuPEEAkVzhNwmw238auhEf6VfpCCwpIHWg9Ncfinua3emTA5F\n/aZKJh3d79IrmLupDH3qryPTR9vgLI3nRvYDtj9WSawEZJpst6oSkBaJYEuNFJiv\nbx8JuMWoaO79r8a68MwlLEEzx0XAPvQw8G6ww2UOyWagumSpSlO6FXHNwiCcvn4Z\nRTCtvPAUHBJS66FjTBp+YE/gMrVYHlRAqNLYfFhAtZtSZk5NlmZ1ndZsp7mQwm40\n7wIDAQAB\n-----END PUBLIC KEY-----\n": {
+        "size": 2048,
+        "fingerprint": "46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"
+    },
+    "private|-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArjrClF5gf9aUihX2SSHB\nV+JX5+WmS8JhuzGrCoafg6oTlPnjJb3saU2h3Vjuh1gvCRHP8sEsUdScYb0/z0wJ\nFWm3h8Th0i9ucuwuuPEEAkVzhNwmw238auhEf6VfpCCwpIHWg9Ncfinua3emTA5F\n/aZKJh3d79IrmLupDH3qryPTR9vgLI3nRvYDtj9WSawEZJpst6oSkBaJYEuNFJiv\nbx8JuMWoaO79r8a68MwlLEEzx0XAPvQw8G6ww2UOyWagumSpSlO6FXHNwiCcvn4Z\nRTCtvPAUHBJS66FjTBp+YE/gMrVYHlRAqNLYfFhAtZtSZk5NlmZ1ndZsp7mQwm40\n7wIDAQAB\n-----END PUBLIC KEY-----\n": {
+        "message": "Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "public|masked-key": {
+        "message": "Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "private|masked-key": {
+        "message": "Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"
+    },
+    "public|-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEhBxXx7U2m/sTw78SHWOCpS9O25q2Ag15\nUDB7jyC6CjYuJToqnQCohz78AoYzq95byt6NaFQQB8hQ2aSeBIyf3Yn88F0JCvS+\n6F3w8IxHwc58uL3NUEuCPfaQgU+yn459\n-----END PUBLIC KEY-----\n": {
+        "size": 384,
+        "fingerprint": "96:ca:da:d2:82:a0:46:9a:2c:b6:95:66:50:e2:4c:c2:5b:bd:4e:2e"
+    },
+    "private|-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEhBxXx7U2m/sTw78SHWOCpS9O25q2Ag15\nUDB7jyC6CjYuJToqnQCohz78AoYzq95byt6NaFQQB8hQ2aSeBIyf3Yn88F0JCvS+\n6F3w8IxHwc58uL3NUEuCPfaQgU+yn459\n-----END PUBLIC KEY-----\n": {
+        "message": "Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"
+    }
+}

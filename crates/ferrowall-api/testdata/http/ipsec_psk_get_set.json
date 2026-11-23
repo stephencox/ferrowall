@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"preSharedKey\":{\"ident\":\"user@example.com\",\"remote_ident\":\"\",\"keyType\":{\"PSK\":{\"value\":\"PSK\",\"selected\":0},\"EAP\":{\"value\":\"EAP\",\"selected\":1}},\"Key\":\"<psk>\",\"description\":\"http psk changed\"}}"
+}

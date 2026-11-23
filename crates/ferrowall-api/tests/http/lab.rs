@@ -690,6 +690,120 @@ pub fn with_openvpn_lab(lab: &Lab) {
     std::fs::write(&path, config.document.to_xml()).unwrap();
 }
 
+/// The lab's config with the model crate's `ipsec_lab.xml` sections, its secrets masked, as
+/// `ipsec_seed.sh combine` puts them in (the CA and certificate after the config's own,
+/// `<ipsec>` and `<virtualip>` in their places, LABIPSEC after the other interfaces, the
+/// loopbacks in OPNsense's Interfaces, IPsec and Swanctl in their places), and configd's
+/// IPsec helper answering as PHP did: each key as `ipsec_rules.php keys` recorded it, a
+/// generated pair as `masked-key` (`ipsec_secrets()` masks it as the recordings do).
+pub fn with_ipsec_lab(lab: &Lab) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    let model_testdata =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata");
+    let sections = ferrowall_model::Document::parse(
+        &std::fs::read_to_string(model_testdata.join("xml/ipsec_lab.xml")).unwrap(),
+    )
+    .unwrap();
+    let replace_or_push = |parent: &mut ferrowall_model::Element,
+                           section: &ferrowall_model::Element| {
+        let node = ferrowall_model::Node::Element(section.clone());
+        match parent.children.iter_mut().find(
+            |existing| matches!(existing, ferrowall_model::Node::Element(e) if e.name == section.name),
+        ) {
+            Some(slot) => *slot = node,
+            None => parent.children.push(node),
+        }
+    };
+    for section in sections.root.elements() {
+        let node = ferrowall_model::Node::Element(section.clone());
+        match section.name.as_str() {
+            "ca" | "cert" => config.document.root.children.push(node),
+            "ipsec" | "virtualip" => replace_or_push(&mut config.document.root, section),
+            name if name.starts_with("opt") => {
+                config
+                    .document
+                    .find_or_create("interfaces")
+                    .children
+                    .push(node);
+            }
+            "loopbacks" => replace_or_push(
+                config.document.find_or_create("OPNsense/Interfaces"),
+                section,
+            ),
+            _ => replace_or_push(config.document.find_or_create("OPNsense"), section),
+        }
+    }
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+    let keys: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(model_testdata.join("goldens/ipsec_keys.json")).unwrap(),
+    )
+    .unwrap();
+    lab.configd.handle(move |action| {
+        let input = |step: &str| {
+            let rest = action.strip_prefix(&format!("ferrowall ipsec '{step}' '"))?;
+            let text = std::fs::read_to_string(rest.trim_end_matches('\'')).ok()?;
+            serde_json::from_str::<serde_json::Value>(&text).ok()
+        };
+        if let Some(input) = input("key") {
+            let answers: Vec<serde_json::Value> = input["keys"]
+                .as_array()?
+                .iter()
+                .map(|item| {
+                    let key = format!(
+                        "{}|{}",
+                        item["type"].as_str().unwrap_or_default(),
+                        item["key"].as_str().unwrap_or_default()
+                    );
+                    keys.get(&key).cloned().unwrap_or_else(
+                        || serde_json::json!({"message": format!("unrecorded key {key}")}),
+                    )
+                })
+                .collect();
+            return Some(serde_json::json!({ "keys": answers }).to_string());
+        }
+        input("generate").map(|_| {
+            serde_json::json!({"pubkey": "masked-key", "privkey": "masked-key", "status": "ok"})
+                .to_string()
+        })
+    });
+}
+
+/// The masks `http.sh` puts on the `ipsec_` recordings, for both answers of a replay: a
+/// PSK's value, a key pair's private key, a generated pair, swanctl.conf's secrets, and the
+/// OpenSSL error a key's message carries.
+pub fn ipsec_secrets(text: &str) -> String {
+    let rules = [
+        (r#""Key":"(?:\\.|[^"\\])+""#, r#""Key":"<psk>""#),
+        (
+            r#""privateKey":"(?:\\.|[^"\\])+""#,
+            r#""privateKey":"<private key>""#,
+        ),
+        (
+            r#""pubkey":"(?:\\.|[^"\\])+""#,
+            r#""pubkey":"<public key>""#,
+        ),
+        (
+            r#""privkey":"(?:\\.|[^"\\])+""#,
+            r#""privkey":"<private key>""#,
+        ),
+        (r"secret = [^\\\s]+", "secret = <psk>"),
+        // OpenSSL's error in a key's message: whatever PHP's worker had queued (bug #62).
+        (
+            r#"((?:load potentially invalid|fetch details for|generate sanitized) (?:public|private) key(?: in PEM format)?: )[^"]*"#,
+            "${1}<openssl error>",
+        ),
+    ];
+    rules
+        .iter()
+        .fold(text.to_string(), |text, (pattern, mask)| {
+            regex::Regex::new(pattern)
+                .unwrap()
+                .replace_all(&text, *mask)
+                .into_owned()
+        })
+}
+
 fn with_sections(lab: &Lab, file: &str) {
     let path = lab.dir.path().join("config.xml");
     let mut config = ferrowall_model::Config::open(&path).unwrap();

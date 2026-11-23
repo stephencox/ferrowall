@@ -222,6 +222,32 @@ A configd action for a client export by server and certificate, taking its prese
 password from a file; or the providers moved into a script configd runs. Whether and when to
 ask is Stephen's call.
 
+## `ferrowall-ipsec.php`
+
+Installed as `/usr/local/ferrowall/libexec/ferrowall-ipsec.php`, with the configd action
+`ferrowall ipsec <step> <path>`. IPsec's key pairs are parsed and made with PHP's OpenSSL:
+`IPsec::performValidation()` parses each changed pair (the key's type and size, the SHA1
+fingerprint of its public key, OpenSSL's own error text in its messages) and
+`genKeyPairAction()` makes RSA and EC keys. ferrowall would otherwise need crypto crates and
+OpenSSL's messages word for word. The input is a JSON file written 0600 in a 0700 directory
+and removed on every path, so a private key is never a configd argument; `generate` answers
+one, so the action is `allowed_groups:wheel`.
+
+| Step | Calls | Needed by |
+|------|-------|-----------|
+| `key` | `IPsec::parseCryptographicKey()` of each of a list of keys, in order in one process from an emptied OpenSSL error queue (PHP's message is the oldest queued error): `size` and `fingerprint`, or `message`, the text it throws | the IPsec model's validation (and the `keySize` and `keyFingerprint` it stores), for each changed key pair |
+| `generate` | `genKeyPairAction()`'s OpenSSL for a type and size ferrowall has checked: `pubkey`, `privkey`, `status` | `key_pairs/gen_key_pair` |
+
+`port/test/configure.sh` checks on the throwaway VM: an unknown step, input that isn't JSON
+and an unknown key type are refused, and `nobody` gets no answer; an RSA and two EC pairs it
+generates parse back with their size and one fingerprint per pair, and a broken key answers
+PHP's message.
+
+### What would retire it
+
+configd actions to parse a key and to make a key pair, taking the key from a file. Whether and
+when to ask is Stephen's call.
+
 ## What ferrowall reads directly
 
 System: Settings: Miscellaneous offers the crypto and thermal modules this system has,

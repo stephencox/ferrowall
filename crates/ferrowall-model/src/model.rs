@@ -396,6 +396,13 @@ impl Model {
         messages
     }
 
+    /// What the model's own `performValidation()` stores as it validates (IPsec's key pairs'
+    /// `keySize` and `keyFingerprint`), which `perform_validation()` leaves out: it can't
+    /// change the model. Changed items only, or every item with `full`.
+    pub fn derive(&mut self, ctx: &Context, full: bool) {
+        crate::model_rules::derive(&self.class, &mut self.root, ctx, full);
+    }
+
     /// `validate()`: the messages by field, `source` in each reference replaced by `target`,
     /// or `target` put in front without a source. A later message for a field replaces an
     /// earlier one where it stood.
@@ -481,7 +488,17 @@ impl Model {
         if self.is_volatile() {
             return Ok(false);
         }
-        let mut xml = self.to_xml(php::microtime());
+        // The validation above stores what it found (derive()), as PHP's does.
+        let derived;
+        let model = if crate::model_rules::derives(&self.class) {
+            let mut copy = self.clone();
+            copy.derive(ctx, full);
+            derived = copy;
+            &derived
+        } else {
+            self
+        };
+        let mut xml = model.to_xml(php::microtime());
         match &self.mount {
             Mount::LegacyMapper(mount) => merge_legacy(document, mount.trim_end_matches('+'), xml),
             Mount::Rooted(mount) | Mount::Descendant(mount) => {

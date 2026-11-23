@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"keyPair\":{\"name\":\"lab_rsa\",\"keyType\":{\"rsa\":{\"value\":\"RSA\",\"selected\":1},\"ecdsa\":{\"value\":\"ECDSA\",\"selected\":0}},\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArjrClF5gf9aUihX2SSHB\\nV+JX5+WmS8JhuzGrCoafg6oTlPnjJb3saU2h3Vjuh1gvCRHP8sEsUdScYb0\\/z0wJ\\nFWm3h8Th0i9ucuwuuPEEAkVzhNwmw238auhEf6VfpCCwpIHWg9Ncfinua3emTA5F\\n\\/aZKJh3d79IrmLupDH3qryPTR9vgLI3nRvYDtj9WSawEZJpst6oSkBaJYEuNFJiv\\nbx8JuMWoaO79r8a68MwlLEEzx0XAPvQw8G6ww2UOyWagumSpSlO6FXHNwiCcvn4Z\\nRTCtvPAUHBJS66FjTBp+YE\\/gMrVYHlRAqNLYfFhAtZtSZk5NlmZ1ndZsp7mQwm40\\n7wIDAQAB\\n-----END PUBLIC KEY-----\\n\",\"privateKey\":\"<private key>\",\"keySize\":\"2048\",\"keyFingerprint\":\"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de\"}}"
+}

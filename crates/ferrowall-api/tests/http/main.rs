@@ -40,6 +40,8 @@ mod interfaces_settings;
 mod interfaces_vip;
 mod interfaces_vlan;
 mod interfaces_wireless;
+mod ipsec_key_pairs;
+mod ipsec_pre_shared_keys;
 mod lab;
 mod language;
 #[path = "../support/ldap_wire.rs"]

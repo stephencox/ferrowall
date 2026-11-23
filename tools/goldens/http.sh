@@ -222,6 +222,16 @@ for case in json.load(open(cases)):
     # config.xml keeps it (Trust's `prv`), each as one placeholder.
     body = re.sub(r'-----BEGIN (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----.*?-----END (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----(?:\\n)?',
                   "<private key>", body, flags=re.S)
+    # IPsec's secrets: a PSK's value, a key pair's private key (whatever is left of it), a
+    # generated pair, swanctl.conf's `secret = ` lines (tests/http/lab.rs ipsec_secrets()).
+    if case["name"].startswith("ipsec_"):
+        body = re.sub(r'"Key":"(?:\\.|[^"\\])+"', '"Key":"<psk>"', body)
+        body = re.sub(r'"privateKey":"(?:\\.|[^"\\])+"', '"privateKey":"<private key>"', body)
+        body = re.sub(r'"pubkey":"(?:\\.|[^"\\])+"', '"pubkey":"<public key>"', body)
+        body = re.sub(r'"privkey":"(?:\\.|[^"\\])+"', '"privkey":"<private key>"', body)
+        body = re.sub(r'secret = [^\\\s]+', 'secret = <psk>', body)
+        # OpenSSL's error in a key's message is whatever the PHP worker had queued (#62).
+        body = re.sub(r'((?:load potentially invalid|fetch details for|generate sanitized) (?:public|private) key(?: in PEM format)?: )[^"]*', r'\1<openssl error>', body)
     # A PKCS#12 export holds its key (under a passphrase the case names): never kept.
     body = re.sub(r'"payload_b64":"[^"]*"', '"payload_b64":"<pkcs12>"', body)
     body = re.sub(r'(?:LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tL|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVkt)[A-Za-z0-9+/=]*',
@@ -233,6 +243,11 @@ for case in json.load(open(cases)):
         f.write("\n")
     print(f"http/{case['name']}.json {status}")
 PY2
+# Nor any of the IPsec lab's secrets (ipsec_seed.sh's file, one per line).
+if [ -s "$HOME/vm/opn-26.7/ipsec_lab.secrets" ] && grep -lFf "$HOME/vm/opn-26.7/ipsec_lab.secrets" "$OUT"/*.json; then
+  echo "a recording holds an IPsec lab secret" >&2
+  exit 1
+fi
 if grep -lE 'PRIVATE KEY-----|BEGIN ENCRYPTED|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVkt|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|[0-9a-f]{32}(\\r)?\\n[0-9a-f]{32}' "$OUT"/*.json; then
   echo "a recording holds a private key" >&2
   exit 1

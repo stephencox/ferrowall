@@ -7831,5 +7831,203 @@
   "method": "GET",
   "path": "/api/openvpn/export/providers",
   "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_search",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_keypairs_get",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/get_item/b1286cd2-8495-4e1c-952a-3ee9cf251317",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_get_new",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/get_item",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_add_public_only",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/add_item",
+  "client": "root",
+  "body": "{\"keyPair\": {\"name\": \"http_pair\", \"keyType\": \"ecdsa\", \"publicKey\": \"-----BEGIN PUBLIC KEY-----\\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEhBxXx7U2m/sTw78SHWOCpS9O25q2Ag15\\nUDB7jyC6CjYuJToqnQCohz78AoYzq95byt6NaFQQB8hQ2aSeBIyf3Yn88F0JCvS+\\n6F3w8IxHwc58uL3NUEuCPfaQgU+yn459\\n-----END PUBLIC KEY-----\\n\", \"privateKey\": \"\"}}"
+ },
+ {
+  "name": "ipsec_keypairs_get_added",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_set_renamed",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"keyPair\": {\"name\": \"http_pair_renamed\"}}"
+ },
+ {
+  "name": "ipsec_keypairs_add_not_a_key",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/add_item",
+  "client": "root",
+  "body": "{\"keyPair\": {\"name\": \"bad\", \"keyType\": \"rsa\", \"publicKey\": \"not a key\", \"privateKey\": \"\"}}"
+ },
+ {
+  "name": "ipsec_keypairs_add_no_type",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/add_item",
+  "client": "root",
+  "body": "{\"keyPair\": {\"name\": \"untyped\", \"keyType\": \"\", \"publicKey\": \"-----BEGIN PUBLIC KEY-----\\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEhBxXx7U2m/sTw78SHWOCpS9O25q2Ag15\\nUDB7jyC6CjYuJToqnQCohz78AoYzq95byt6NaFQQB8hQ2aSeBIyf3Yn88F0JCvS+\\n6F3w8IxHwc58uL3NUEuCPfaQgU+yn459\\n-----END PUBLIC KEY-----\\n\"}}"
+ },
+ {
+  "name": "ipsec_keypairs_set_get",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/set_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_search_phrase",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {\"name\": \"desc\"}, \"searchPhrase\": \"http\"}"
+ },
+ {
+  "name": "ipsec_keypairs_del",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/del_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_del_unknown",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/del_item/00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_rsa",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/rsa",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_rsa_1024",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/rsa/1024",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_rsa_loose",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/rsa/2048.0",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_rsa_bad_size",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/rsa/999",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_ecdsa_256",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/ecdsa/256",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_ecdsa_loose",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/ecdsa/0521",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_ecdsa_bad_size",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/ecdsa/2048",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_dsa",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/dsa/1024",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_gen_injected",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/gen_key_pair/rsa%3Bid/2048",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_psk_search",
+  "method": "POST",
+  "path": "/api/ipsec/pre_shared_keys/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_psk_get",
+  "method": "GET",
+  "path": "/api/ipsec/pre_shared_keys/get_item/904b52ff-adb2-47fa-ba01-cfb5f4b38b27",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_psk_get_new",
+  "method": "GET",
+  "path": "/api/ipsec/pre_shared_keys/get_item",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_psk_add",
+  "method": "POST",
+  "path": "/api/ipsec/pre_shared_keys/add_item",
+  "client": "root",
+  "body": "{\"preSharedKey\": {\"ident\": \"user@example.com\", \"remote_ident\": \"\", \"keyType\": \"EAP\", \"Key\": \"http-test-psk\", \"description\": \"http psk\"}}"
+ },
+ {
+  "name": "ipsec_psk_add_duplicate",
+  "method": "POST",
+  "path": "/api/ipsec/pre_shared_keys/add_item",
+  "client": "root",
+  "body": "{\"preSharedKey\": {\"ident\": \"192.0.2.1\", \"remote_ident\": \"192.0.2.2\", \"keyType\": \"PSK\", \"Key\": \"x\"}}"
+ },
+ {
+  "name": "ipsec_psk_add_bad_ident",
+  "method": "POST",
+  "path": "/api/ipsec/pre_shared_keys/add_item",
+  "client": "root",
+  "body": "{\"preSharedKey\": {\"ident\": \"bad ident!\", \"keyType\": \"PSK\", \"Key\": \"x\"}}"
+ },
+ {
+  "name": "ipsec_psk_set",
+  "method": "POST",
+  "path": "/api/ipsec/pre_shared_keys/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"preSharedKey\": {\"description\": \"http psk changed\", \"Key\": \"http-test-psk-2\"}}"
+ },
+ {
+  "name": "ipsec_psk_get_set",
+  "method": "GET",
+  "path": "/api/ipsec/pre_shared_keys/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_psk_search_phrase",
+  "method": "POST",
+  "path": "/api/ipsec/pre_shared_keys/search_item",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"ident\": \"asc\"}, \"searchPhrase\": \"example\"}"
+ },
+ {
+  "name": "ipsec_psk_del",
+  "method": "POST",
+  "path": "/api/ipsec/pre_shared_keys/del_item/{uuid0}",
+  "client": "root"
  }
 ]

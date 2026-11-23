@@ -1,25 +1,420 @@
 [
-  {"name": "VTI valid", "path": "VTIs.VTI", "set": {"reqid": "30", "local": "192.0.2.1", "remote": "192.0.2.2", "tunnel_local": "198.51.100.91", "tunnel_remote": "198.51.100.92", "description": "new vti"}},
-  {"name": "VTI with a local and no remote", "path": "VTIs.VTI", "set": {"reqid": "31", "local": "192.0.2.1", "remote": "", "tunnel_local": "198.51.100.91", "tunnel_remote": "198.51.100.92"}},
-  {"name": "VTI with a remote and no local", "path": "VTIs.VTI", "set": {"reqid": "32", "local": "", "remote": "2001:db8::2", "tunnel_local": "198.51.100.91", "tunnel_remote": "198.51.100.92"}},
-  {"name": "VTI with neither address", "path": "VTIs.VTI", "set": {"reqid": "33", "local": "", "remote": "", "tunnel_local": "198.51.100.91", "tunnel_remote": "198.51.100.92"}},
-  {"name": "VTI with mixed families everywhere", "path": "VTIs.VTI", "set": {"reqid": "34", "local": "192.0.2.1", "remote": "2001:db8::2", "tunnel_local": "2001:db8:1::1", "tunnel_remote": "198.51.100.92", "tunnel_local2": "198.51.100.93", "tunnel_remote2": ""}},
-  {"name": "VTI second pair of one family", "path": "VTIs.VTI", "set": {"reqid": "35", "local": "192.0.2.1", "remote": "192.0.2.2", "tunnel_local": "198.51.100.91", "tunnel_remote": "198.51.100.92", "tunnel_local2": "2001:db8:1::1", "tunnel_remote2": "2001:db8:1::2"}},
-  {"name": "VTI of the lab changed", "path": "VTIs.VTI", "item": "lab_vti", "set": {"remote": ""}},
-  {"name": "VTI duplicate reqid", "path": "VTIs.VTI", "set": {"reqid": "20", "local": "192.0.2.1", "remote": "192.0.2.2", "tunnel_local": "198.51.100.91", "tunnel_remote": "198.51.100.92"}},
-  {"name": "Full validation of the lab", "path": "Pools.Pool", "item": "lab_pool", "set": {}, "full": true},
-  {"name": "Pool changed, VTIs untouched", "path": "Pools.Pool", "item": "lab_pool", "set": {"addrs": "198.51.100.144/28"}},
-  {"name": "Pool without a mask", "path": "Pools.Pool", "set": {"name": "p2", "addrs": "198.51.100.150"}},
-  {"name": "SPD with neither reqid nor child", "path": "SPDs.SPD", "set": {"source": "198.51.100.1/32", "reqid": "", "connection_child": ""}},
-  {"name": "SPD with both reqid and child", "path": "SPDs.SPD", "set": {"source": "198.51.100.1/32", "reqid": "5", "connection_child": "8e1f45c6-52fb-4af5-8733-d6bac3a2bdbd"}},
-  {"name": "SPD with a reqid", "path": "SPDs.SPD", "set": {"source": "198.51.100.1/32", "reqid": "5", "connection_child": ""}},
-  {"name": "SPD with an unknown child", "path": "SPDs.SPD", "set": {"source": "198.51.100.1/32", "reqid": "", "connection_child": "00000000-0000-4000-8000-000000000000"}},
-  {"name": "Remote with certificates and authorities", "path": "remotes.remote", "item": "lab_remote_cert", "set": {"certs": "6b10000000e11"}},
-  {"name": "Remote with an unknown certificate", "path": "remotes.remote", "item": "lab_remote_cert", "set": {"cacerts": "", "certs": "6b10000000e99"}},
-  {"name": "Connection with bad addresses", "path": "Connections.Connection", "item": "lab_ipsec_cert", "set": {"local_addrs": "192.0.2.1,bad host!,198.51.100.0/24,,x.example", "remote_addrs": "2001:db8::/129"}},
-  {"name": "Connection with proposals of phase 2", "path": "Connections.Connection", "item": "lab_ipsec_cert", "set": {"proposals": "aes256gcm16-x25519,aes256gcm16-sha256-x25519,default"}},
-  {"name": "Connection with an unknown pool", "path": "Connections.Connection", "item": "lab_ipsec_cert", "set": {"pools": "radius,nope"}},
-  {"name": "Child with phase 1 proposals", "path": "children.child", "item": "lab_child_a", "set": {"esp_proposals": "aes256gcm16-sha256-x25519,aes256gcm16-sha256-modp2048,aes256gcm16"}},
-  {"name": "New connection without a description", "path": "Connections.Connection", "set": {"local_addrs": "192.0.2.1"}},
-  {"name": "Local with an unknown connection", "path": "locals.local", "set": {"connection": "00000000-0000-4000-8000-000000000000", "auth": "psk"}}
+ {
+  "name": "VTI valid",
+  "path": "VTIs.VTI",
+  "set": {
+   "reqid": "30",
+   "local": "192.0.2.1",
+   "remote": "192.0.2.2",
+   "tunnel_local": "198.51.100.91",
+   "tunnel_remote": "198.51.100.92",
+   "description": "new vti"
+  }
+ },
+ {
+  "name": "VTI with a local and no remote",
+  "path": "VTIs.VTI",
+  "set": {
+   "reqid": "31",
+   "local": "192.0.2.1",
+   "remote": "",
+   "tunnel_local": "198.51.100.91",
+   "tunnel_remote": "198.51.100.92"
+  }
+ },
+ {
+  "name": "VTI with a remote and no local",
+  "path": "VTIs.VTI",
+  "set": {
+   "reqid": "32",
+   "local": "",
+   "remote": "2001:db8::2",
+   "tunnel_local": "198.51.100.91",
+   "tunnel_remote": "198.51.100.92"
+  }
+ },
+ {
+  "name": "VTI with neither address",
+  "path": "VTIs.VTI",
+  "set": {
+   "reqid": "33",
+   "local": "",
+   "remote": "",
+   "tunnel_local": "198.51.100.91",
+   "tunnel_remote": "198.51.100.92"
+  }
+ },
+ {
+  "name": "VTI with mixed families everywhere",
+  "path": "VTIs.VTI",
+  "set": {
+   "reqid": "34",
+   "local": "192.0.2.1",
+   "remote": "2001:db8::2",
+   "tunnel_local": "2001:db8:1::1",
+   "tunnel_remote": "198.51.100.92",
+   "tunnel_local2": "198.51.100.93",
+   "tunnel_remote2": ""
+  }
+ },
+ {
+  "name": "VTI second pair of one family",
+  "path": "VTIs.VTI",
+  "set": {
+   "reqid": "35",
+   "local": "192.0.2.1",
+   "remote": "192.0.2.2",
+   "tunnel_local": "198.51.100.91",
+   "tunnel_remote": "198.51.100.92",
+   "tunnel_local2": "2001:db8:1::1",
+   "tunnel_remote2": "2001:db8:1::2"
+  }
+ },
+ {
+  "name": "VTI of the lab changed",
+  "path": "VTIs.VTI",
+  "item": "lab_vti",
+  "set": {
+   "remote": ""
+  }
+ },
+ {
+  "name": "VTI duplicate reqid",
+  "path": "VTIs.VTI",
+  "set": {
+   "reqid": "20",
+   "local": "192.0.2.1",
+   "remote": "192.0.2.2",
+   "tunnel_local": "198.51.100.91",
+   "tunnel_remote": "198.51.100.92"
+  }
+ },
+ {
+  "name": "Full validation of the lab",
+  "path": "Pools.Pool",
+  "item": "lab_pool",
+  "set": {},
+  "full": true
+ },
+ {
+  "name": "Pool changed, VTIs untouched",
+  "path": "Pools.Pool",
+  "item": "lab_pool",
+  "set": {
+   "addrs": "198.51.100.144/28"
+  }
+ },
+ {
+  "name": "Pool without a mask",
+  "path": "Pools.Pool",
+  "set": {
+   "name": "p2",
+   "addrs": "198.51.100.150"
+  }
+ },
+ {
+  "name": "SPD with neither reqid nor child",
+  "path": "SPDs.SPD",
+  "set": {
+   "source": "198.51.100.1/32",
+   "reqid": "",
+   "connection_child": ""
+  }
+ },
+ {
+  "name": "SPD with both reqid and child",
+  "path": "SPDs.SPD",
+  "set": {
+   "source": "198.51.100.1/32",
+   "reqid": "5",
+   "connection_child": "8e1f45c6-52fb-4af5-8733-d6bac3a2bdbd"
+  }
+ },
+ {
+  "name": "SPD with a reqid",
+  "path": "SPDs.SPD",
+  "set": {
+   "source": "198.51.100.1/32",
+   "reqid": "5",
+   "connection_child": ""
+  }
+ },
+ {
+  "name": "SPD with an unknown child",
+  "path": "SPDs.SPD",
+  "set": {
+   "source": "198.51.100.1/32",
+   "reqid": "",
+   "connection_child": "00000000-0000-4000-8000-000000000000"
+  }
+ },
+ {
+  "name": "Remote with certificates and authorities",
+  "path": "remotes.remote",
+  "item": "lab_remote_cert",
+  "set": {
+   "certs": "6b10000000e11"
+  }
+ },
+ {
+  "name": "Remote with an unknown certificate",
+  "path": "remotes.remote",
+  "item": "lab_remote_cert",
+  "set": {
+   "cacerts": "",
+   "certs": "6b10000000e99"
+  }
+ },
+ {
+  "name": "Connection with bad addresses",
+  "path": "Connections.Connection",
+  "item": "lab_ipsec_cert",
+  "set": {
+   "local_addrs": "192.0.2.1,bad host!,198.51.100.0/24,,x.example",
+   "remote_addrs": "2001:db8::/129"
+  }
+ },
+ {
+  "name": "Connection with proposals of phase 2",
+  "path": "Connections.Connection",
+  "item": "lab_ipsec_cert",
+  "set": {
+   "proposals": "aes256gcm16-x25519,aes256gcm16-sha256-x25519,default"
+  }
+ },
+ {
+  "name": "Connection with an unknown pool",
+  "path": "Connections.Connection",
+  "item": "lab_ipsec_cert",
+  "set": {
+   "pools": "radius,nope"
+  }
+ },
+ {
+  "name": "Child with phase 1 proposals",
+  "path": "children.child",
+  "item": "lab_child_a",
+  "set": {
+   "esp_proposals": "aes256gcm16-sha256-x25519,aes256gcm16-sha256-modp2048,aes256gcm16"
+  }
+ },
+ {
+  "name": "New connection without a description",
+  "path": "Connections.Connection",
+  "set": {
+   "local_addrs": "192.0.2.1"
+  }
+ },
+ {
+  "name": "Local with an unknown connection",
+  "path": "locals.local",
+  "set": {
+   "connection": "00000000-0000-4000-8000-000000000000",
+   "auth": "psk"
+  }
+ },
+ {
+  "name": "Key pair RSA",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k1",
+   "keyType": "rsa",
+   "publicKey": "{lab_rsa.publicKey}",
+   "privateKey": "{lab_rsa.privateKey}"
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Key pair ECDSA public only",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k2",
+   "keyType": "ecdsa",
+   "publicKey": "{lab_ecdsa.publicKey}",
+   "privateKey": ""
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Key pair of another private key",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k3",
+   "keyType": "rsa",
+   "publicKey": "{lab_rsa.publicKey}",
+   "privateKey": "{lab_ecdsa.privateKey}"
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Key pair public key not PEM",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k4",
+   "keyType": "rsa",
+   "publicKey": "not a key",
+   "privateKey": "{lab_rsa.privateKey}"
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Key pair private key not PEM",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k5",
+   "keyType": "rsa",
+   "publicKey": "{lab_rsa.publicKey}",
+   "privateKey": "not a private key either"
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Key pair DSA",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k6",
+   "keyType": "rsa",
+   "publicKey": "{dsa.publicKey}",
+   "privateKey": "{dsa.privateKey}"
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Key pair private key as public",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k7",
+   "keyType": "rsa",
+   "publicKey": "{lab_rsa.privateKey}",
+   "privateKey": ""
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Key pair without a type",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k8",
+   "keyType": "",
+   "publicKey": "{lab_rsa.publicKey}",
+   "privateKey": ""
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Key pair without a public key",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "k9",
+   "keyType": "rsa",
+   "publicKey": "",
+   "privateKey": "{lab_rsa.privateKey}"
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ]
+ },
+ {
+  "name": "Lab key pair renamed",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "name": "lab_rsa_renamed"
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ],
+  "item": "lab_rsa"
+ },
+ {
+  "name": "Lab key pair given another public key",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {
+   "publicKey": "{lab_rsa.publicKey}"
+  },
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ],
+  "item": "lab_ecdsa"
+ },
+ {
+  "name": "Full validation of the key pairs",
+  "model": "ipsec",
+  "path": "keyPairs.keyPair",
+  "set": {},
+  "read": [
+   "keySize",
+   "keyFingerprint"
+  ],
+  "item": "lab_rsa",
+  "full": true
+ },
+ {
+  "name": "PSK with a bad identifier",
+  "model": "ipsec",
+  "path": "preSharedKeys.preSharedKey",
+  "set": {
+   "ident": "bad ident!",
+   "keyType": "PSK",
+   "Key": "x"
+  }
+ },
+ {
+  "name": "PSK of the lab's identifiers",
+  "model": "ipsec",
+  "path": "preSharedKeys.preSharedKey",
+  "set": {
+   "ident": "192.0.2.1",
+   "remote_ident": "192.0.2.2",
+   "keyType": "PSK",
+   "Key": "x"
+  }
+ },
+ {
+  "name": "PSK of another type",
+  "model": "ipsec",
+  "path": "preSharedKeys.preSharedKey",
+  "set": {
+   "ident": "user@example.com",
+   "keyType": "XAUTH",
+   "Key": "x"
+  }
+ }
 ]

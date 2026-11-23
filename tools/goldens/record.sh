@@ -380,10 +380,27 @@ record_ipsec() {
   to_guest "$combined" /tmp/golden-lab.xml
   rm -f "$combined"
   count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/ipsec_rules.cases.json")
+  # The key pairs' keys, unmasked, for the cases' placeholders: on the guest only, and gone
+  # when the session ends.
+  keys=$(mktemp)
+  python3 -I - "$HOME/vm/opn-26.7/ipsec_lab.private.xml" "$keys" <<'PY'
+import json, re, sys
+lab = open(sys.argv[1]).read()
+keys = {}
+for pair in re.findall(r"<keyPair uuid=[^>]*>(.*?)</keyPair>", lab, re.S):
+    name = re.search(r"<name>([^<]*)</name>", pair).group(1)
+    for field in ("publicKey", "privateKey"):
+        keys["{%s.%s}" % (name, field)] = re.search(rf"<{field}>([^<]*)</{field}>", pair, re.S).group(1).replace("&#10;", "\n")
+json.dump(keys, open(sys.argv[2], "w"))
+PY
+  to_guest "$keys" /tmp/golden-ipsec-keys.json
+  rm -f "$keys"
   guest <<EOF
 $LAB_CONFIG
+trap "cp /tmp/golden-saved.xml /conf/config.xml; rm -f /tmp/golden-ipsec-keys.json" EXIT
 cd /tmp
 php golden-ipsec-rules.php facts > golden-out.json
+php golden-ipsec-rules.php keys golden-ipsec-cases.json > golden-keys.json
 rm -f golden-lines.json
 n=0
 while [ \$n -lt $count ]; do php golden-ipsec-rules.php validate golden-ipsec-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
@@ -392,7 +409,8 @@ rm golden-lines.json
 EOF
   from_guest /tmp/golden-out.json "$TESTDATA/goldens/ipsec_rules.json"
   from_guest /tmp/golden-validate.json "$TESTDATA/goldens/ipsec_rules.validate.json"
-  echo "goldens/ipsec_rules.json goldens/ipsec_rules.validate.json"
+  from_guest /tmp/golden-keys.json "$TESTDATA/goldens/ipsec_keys.json"
+  echo "goldens/ipsec_rules.json goldens/ipsec_rules.validate.json goldens/ipsec_keys.json"
 }
 
 

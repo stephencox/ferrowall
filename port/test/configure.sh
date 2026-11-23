@@ -5,7 +5,8 @@
 # on the wtap radio the seed makes (tools/goldens/interfaces_seed.sh wireless, run first):
 # its ifconfig list and clone steps, and `destroy` refusing what isn't a configured clone.
 # The firewall helper's steps. The OpenVPN helper's, with the OpenVPN lab in place
-# (tools/goldens/openvpn_seed.sh lab; skipped without it, test/openvpn-check.php).
+# (tools/goldens/openvpn_seed.sh lab; skipped without it, test/openvpn-check.php). The IPsec
+# helper's key and generate steps (keys made and parsed in place, nothing of the lab needed).
 #   sh port/test/configure.sh      (from the repository root, with the VM running)
 set -eu
 O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
@@ -19,6 +20,7 @@ sshpass -e scp $O -P 10122 files/ferrowall-backup.php root@127.0.0.1:/tmp/ferrow
 sshpass -e scp $O -P 10122 files/ferrowall-interfaces.php root@127.0.0.1:/tmp/ferrowall-interfaces.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-firewall.php root@127.0.0.1:/tmp/ferrowall-firewall.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-openvpn.php root@127.0.0.1:/tmp/ferrowall-openvpn.php >/dev/null
+sshpass -e scp $O -P 10122 files/ferrowall-ipsec.php root@127.0.0.1:/tmp/ferrowall-ipsec.php >/dev/null
 sshpass -e scp $O -P 10122 test/openvpn-check.php root@127.0.0.1:/tmp/ferrowall-openvpn-check.php >/dev/null
 sshpass -e scp $O -P 10122 test/trust-check.php root@127.0.0.1:/tmp/ferrowall-trust-check.php >/dev/null
 sshpass -e scp $O -P 10122 files/actions_ferrowall.conf root@127.0.0.1:/tmp/actions_ferrowall.conf >/dev/null
@@ -32,6 +34,7 @@ install -m 0755 /tmp/ferrowall-backup.php /usr/local/ferrowall/libexec/ferrowall
 install -m 0755 /tmp/ferrowall-interfaces.php /usr/local/ferrowall/libexec/ferrowall-interfaces.php
 install -m 0755 /tmp/ferrowall-firewall.php /usr/local/ferrowall/libexec/ferrowall-firewall.php
 install -m 0755 /tmp/ferrowall-openvpn.php /usr/local/ferrowall/libexec/ferrowall-openvpn.php
+install -m 0755 /tmp/ferrowall-ipsec.php /usr/local/ferrowall/libexec/ferrowall-ipsec.php
 install -m 0644 /tmp/actions_ferrowall.conf /usr/local/opnsense/service/conf/actions.d/actions_ferrowall.conf
 service configd restart >/dev/null
 php -l /usr/local/ferrowall/libexec/ferrowall-configure.php
@@ -41,6 +44,7 @@ php -l /usr/local/ferrowall/libexec/ferrowall-backup.php
 php -l /usr/local/ferrowall/libexec/ferrowall-interfaces.php
 php -l /usr/local/ferrowall/libexec/ferrowall-firewall.php
 php -l /usr/local/ferrowall/libexec/ferrowall-openvpn.php
+php -l /usr/local/ferrowall/libexec/ferrowall-ipsec.php
 # configd answers a failed script with its own "Execute error" (the reason goes to its log).
 test "$(configctl ferrowall configure nosuchstep | head -1)" = "Execute error"
 # Every step the helper offers runs through configd.
@@ -122,4 +126,32 @@ if grep -q '<refid>6b10000000e01</refid>' /conf/config.xml; then
 else
   echo "openvpn helper: lab steps skipped (no OpenVPN lab)"
 fi
+# The IPsec helper: an unknown step, input that isn't JSON and an unknown key type refused;
+# a generated RSA and EC pair parse back with their sizes and one fingerprint per pair; a
+# broken key answers PHP's message. Only wheel may run it (its input holds private keys).
+test "$(configctl ferrowall ipsec nosuchstep /nonexistent | head -1)" = "Execute error"
+echo 'not json' > /tmp/ferrowall-ipsec-bad.json
+test "$(configctl ferrowall ipsec key /tmp/ferrowall-ipsec-bad.json | head -1)" = "Execute error"
+printf '{"type":"dsa","size":null}' > /tmp/ferrowall-ipsec-bad.json
+test "$(configctl ferrowall ipsec generate /tmp/ferrowall-ipsec-bad.json | head -1)" = "Execute error"
+rm -f /tmp/ferrowall-ipsec-bad.json
+umask 077
+for pair in rsa:2048 ecdsa:256 ecdsa:521; do
+  type=${pair%:*}; size=${pair#*:}
+  printf '{"type":"%s","size":"%s"}' "$type" "$size" > /tmp/ferrowall-ipsec-gen.json
+  configctl ferrowall ipsec generate /tmp/ferrowall-ipsec-gen.json > /tmp/ferrowall-ipsec-pair.json
+  php -r '$p = json_decode(file_get_contents("/tmp/ferrowall-ipsec-pair.json"), true);
+    echo json_encode(["keys" => [["type" => "public", "key" => $p["pubkey"]], ["type" => "private", "key" => $p["privkey"]]]]);' > /tmp/ferrowall-ipsec-keys.json
+  configctl ferrowall ipsec key /tmp/ferrowall-ipsec-keys.json > /tmp/ferrowall-ipsec-parsed.json
+  php -r '[$a, $b] = json_decode(file_get_contents("/tmp/ferrowall-ipsec-parsed.json"), true)["keys"];
+    if ($a["size"] != $argv[1] || $a != $b || strlen($a["fingerprint"]) != 59) { echo "ipsec helper: $argv[1] parsed as ", json_encode([$a, $b]), "\n"; exit(1); }' "$size"
+done
+printf '{"keys":[{"type":"public","key":"not a key"}]}' > /tmp/ferrowall-ipsec-keys.json
+configctl ferrowall ipsec key /tmp/ferrowall-ipsec-keys.json | grep -q '"message":"Could not load potentially invalid public key: error:1E08010C:DECODER routines::unsupported"'
+chmod 644 /tmp/ferrowall-ipsec-gen.json
+if su -m nobody -c "configctl ferrowall ipsec generate /tmp/ferrowall-ipsec-gen.json" | grep -q 'privkey'; then
+  echo "ipsec helper: answered nobody"; exit 1
+fi
+rm -f /tmp/ferrowall-ipsec-*.json
+echo "ipsec helper: ok"
 GUEST

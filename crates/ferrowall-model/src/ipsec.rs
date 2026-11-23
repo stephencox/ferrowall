@@ -105,3 +105,156 @@ pub fn is_enabled(model: &crate::Model) -> bool {
                 .any(|(_, connection)| !php::empty(&value(connection, "enabled")))
         })
 }
+
+/// What `validateKeyPair()` found of one key pair: its messages, and the `keySize` and
+/// `keyFingerprint` stored from its public key (0 and "" when that didn't parse).
+struct KeyPairCheck {
+    reference: String,
+    messages: Vec<Message>,
+    size: String,
+    fingerprint: String,
+}
+
+/// One parsed key: `parseCryptographicKey()`'s size and fingerprint, or its message.
+enum Parsed {
+    Key { size: String, fingerprint: String },
+    Failed(String),
+}
+
+/// The key pairs `IPsec::performValidation()` validates: those with a changed `keyType`,
+/// `privateKey` or `publicKey` (every one with `full`) that have a `keyType`, each parsed
+/// through the IPsec helper (`key`), all in one call, as PHP parses them in one process.
+fn key_pairs(root: &Field, ctx: &Context, full: bool) -> Vec<KeyPairCheck> {
+    let Some(pairs) = root.find("keyPairs.keyPair") else {
+        return Vec::new();
+    };
+    let checked: Vec<&Field> = pairs
+        .items()
+        .map(|(_, pair)| pair)
+        .filter(|pair| {
+            full || ["keyType", "privateKey", "publicKey"]
+                .iter()
+                .any(|tag| pair.child(tag).is_some_and(Field::is_changed))
+        })
+        .filter(|pair| !php::empty(&value(pair, "keyType")))
+        .collect();
+    let mut requests = Vec::new();
+    for pair in &checked {
+        for (tag, kind) in [("publicKey", "public"), ("privateKey", "private")] {
+            let key = value(pair, tag);
+            if !php::empty(&key) {
+                requests.push(serde_json::json!({"key": key, "type": kind}));
+            }
+        }
+    }
+    let mut answers = parse_keys(ctx, requests).into_iter();
+    checked
+        .into_iter()
+        .map(|pair| {
+            let key = pair.state.reference.clone();
+            let mut messages = Vec::new();
+            let mut parsed = [None, None];
+            for (index, (tag, kind)) in [("publicKey", "public"), ("privateKey", "private")]
+                .into_iter()
+                .enumerate()
+            {
+                if php::empty(&value(pair, tag)) {
+                    continue;
+                }
+                match answers.next() {
+                    Some(Parsed::Key { size, fingerprint }) => {
+                        parsed[index] = Some((size, fingerprint));
+                    }
+                    Some(Parsed::Failed(message)) => messages.push(Message {
+                        field: format!("{key}.{kind}Key"),
+                        message,
+                    }),
+                    None => {}
+                }
+            }
+            if let [Some((_, public)), Some((_, private))] = &parsed {
+                if public != private {
+                    messages.push(Message {
+                        field: format!("{key}.privateKey"),
+                        message: ctx
+                            .catalog
+                            .gettext("This private key does not belong to the given public key.")
+                            .into(),
+                    });
+                }
+            }
+            let (size, fingerprint) = parsed[0]
+                .clone()
+                .unwrap_or_else(|| ("0".to_string(), String::new()));
+            KeyPairCheck {
+                reference: key,
+                messages,
+                size,
+                fingerprint,
+            }
+        })
+        .collect()
+}
+
+/// The helper's answer for each key, in order; a failing helper fails every key with its
+/// error.
+fn parse_keys(ctx: &Context, requests: Vec<serde_json::Value>) -> Vec<Parsed> {
+    if requests.is_empty() {
+        return Vec::new();
+    }
+    let count = requests.len();
+    let answer = crate::trust::helper(
+        ctx.backend,
+        ctx.system.trust_dir(),
+        "ipsec",
+        "key",
+        &serde_json::json!({ "keys": requests }),
+    );
+    let keys = match answer {
+        Ok(answer) => answer["keys"].as_array().cloned().unwrap_or_default(),
+        Err(error) => {
+            return (0..count)
+                .map(|_| Parsed::Failed(error.to_string()))
+                .collect()
+        }
+    };
+    keys.iter()
+        .map(
+            |key| match key.get("message").and_then(serde_json::Value::as_str) {
+                Some(message) => Parsed::Failed(message.to_string()),
+                None => Parsed::Key {
+                    size: match &key["size"] {
+                        serde_json::Value::Number(size) => size.to_string(),
+                        other => other.as_str().unwrap_or_default().to_string(),
+                    },
+                    fingerprint: key["fingerprint"].as_str().unwrap_or_default().to_string(),
+                },
+            },
+        )
+        .collect()
+}
+
+/// `IPsec::performValidation()`'s own messages: each validated key pair's.
+pub(crate) fn ipsec_validation(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
+    key_pairs(root, ctx, full)
+        .into_iter()
+        .flat_map(|check| check.messages)
+        .collect()
+}
+
+/// What `IPsec::performValidation()` stores: each validated key pair's `keySize` and
+/// `keyFingerprint`.
+pub(crate) fn ipsec_derive(root: &mut Field, ctx: &Context, full: bool) {
+    for check in key_pairs(root, ctx, full) {
+        if let Some(pair) = root.find_mut(&check.reference) {
+            for (tag, text) in [
+                ("keySize", &check.size),
+                ("keyFingerprint", &check.fingerprint),
+            ] {
+                if let Some(field) = pair.child_mut(tag) {
+                    field.set_value(text);
+                }
+            }
+        }
+    }
+}

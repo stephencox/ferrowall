@@ -26,11 +26,24 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         crate::firewall::dnat::CLASS => crate::firewall::dnat::validation(root, ctx, full),
         crate::openvpn::CLASS => crate::openvpn::validation(root, ctx, full),
         crate::ipsec::SWANCTL => crate::ipsec::swanctl_validation(root, ctx, full),
+        crate::ipsec::IPSEC => crate::ipsec::ipsec_validation(root, ctx, full),
         r"OPNsense\TrafficShaper\TrafficShaper" => {
             crate::trafficshaper::validation(root, ctx, full)
         }
         _ => Vec::new(),
     }
+}
+
+/// What `class`'s own `performValidation()` stores in the model as it validates.
+pub(crate) fn derive(class: &str, root: &mut Field, ctx: &Context, full: bool) {
+    if class == crate::ipsec::IPSEC {
+        crate::ipsec::ipsec_derive(root, ctx, full);
+    }
+}
+
+/// Whether `class`'s own `performValidation()` stores anything (`derive()` does work).
+pub(crate) fn derives(class: &str) -> bool {
+    class == crate::ipsec::IPSEC
 }
 
 /// `User::performValidation()`: root keeps its name, and every user has a password (or a

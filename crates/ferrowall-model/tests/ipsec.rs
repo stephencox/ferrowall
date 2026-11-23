@@ -23,6 +23,28 @@ struct LabConfigd;
 
 impl Backend for LabConfigd {
     fn configd_run(&self, action: &str) -> Result<String, Error> {
+        // The IPsec helper's key step: each key as `ipsec_rules.php keys` recorded it.
+        if let Some(rest) = action.strip_prefix("ferrowall ipsec 'key' '") {
+            let input: Value = serde_json::from_str(
+                &std::fs::read_to_string(rest.trim_end_matches('\'')).unwrap(),
+            )
+            .unwrap();
+            let recorded = golden("ipsec_keys.json");
+            let keys: Vec<Value> = input["keys"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|item| {
+                    let key = format!(
+                        "{}|{}",
+                        item["type"].as_str().unwrap(),
+                        item["key"].as_str().unwrap()
+                    );
+                    recorded[&key].clone()
+                })
+                .collect();
+            return Ok(json!({ "keys": keys }).to_string());
+        }
         if action == "ipsec list legacy_vti" {
             return Ok(golden("ipsec_rules.json")["legacy_vti"]
                 .as_str()
@@ -141,8 +163,10 @@ fn validation_matches_php(keep: impl Fn(&Value) -> bool) -> usize {
                 .set_nodes(&case["set"])
                 .unwrap();
             let full = case["full"].as_bool().unwrap_or(false);
-            let messages: Vec<Value> = model
-                .perform_validation(ctx, full)
+            let validation = model.perform_validation(ctx, full);
+            // performValidation() stores what it parsed of each changed key pair.
+            model.derive(ctx, full);
+            let messages: Vec<Value> = validation
                 .into_iter()
                 .map(|message| {
                     let field = if mask {
@@ -180,4 +204,11 @@ fn validation_matches_php(keep: impl Fn(&Value) -> bool) -> usize {
 #[test]
 fn swanctl_validation_matches_php() {
     assert_eq!(validation_matches_php(|case| case["model"] != "ipsec"), 23);
+}
+
+/// Review Focus 1: key pairs that don't parse or don't match, their stored size and
+/// fingerprint, and the pre-shared keys' own checks.
+#[test]
+fn ipsec_key_pairs_match_php() {
+    assert_eq!(validation_matches_php(|case| case["model"] == "ipsec"), 15);
 }

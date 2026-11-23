@@ -610,5 +610,136 @@
     "p12_password_confirm": ""
    }
   }
+ ],
+ [
+  "POST",
+  "/api/ipsec/key_pairs/search_item",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/key_pairs/search_item",
+  {
+   "current": 1,
+   "rowCount": 1,
+   "sort": {
+    "name": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/key_pairs/get_item/b1286cd2-8495-4e1c-952a-3ee9cf251317"
+ ],
+ [
+  "GET",
+  "/api/ipsec/key_pairs/get_item"
+ ],
+ [
+  "POST",
+  "/api/ipsec/key_pairs/add_item",
+  {
+   "keyPair": {
+    "name": "untyped",
+    "keyType": "",
+    "publicKey": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/key_pairs/set_item/00000000-0000-4000-8000-000000000000",
+  {
+   "keyPair": {
+    "name": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/key_pairs/del_item/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "GET",
+  "/api/ipsec/key_pairs/gen_key_pair/rsa/1024"
+ ],
+ [
+  "GET",
+  "/api/ipsec/key_pairs/gen_key_pair/ecdsa/0521"
+ ],
+ [
+  "GET",
+  "/api/ipsec/key_pairs/gen_key_pair/rsa/999"
+ ],
+ [
+  "GET",
+  "/api/ipsec/key_pairs/gen_key_pair/dsa/1024"
+ ],
+ [
+  "POST",
+  "/api/ipsec/pre_shared_keys/search_item",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/pre_shared_keys/search_item",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {
+    "ident": "desc"
+   },
+   "searchPhrase": "192"
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/pre_shared_keys/get_item/904b52ff-adb2-47fa-ba01-cfb5f4b38b27"
+ ],
+ [
+  "GET",
+  "/api/ipsec/pre_shared_keys/get_item"
+ ],
+ [
+  "POST",
+  "/api/ipsec/pre_shared_keys/add_item",
+  {
+   "preSharedKey": {
+    "ident": "192.0.2.1",
+    "remote_ident": "192.0.2.2",
+    "keyType": "PSK",
+    "Key": "x"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/pre_shared_keys/add_item",
+  {
+   "preSharedKey": {
+    "ident": "bad ident!",
+    "keyType": "XAUTH",
+    "Key": "x"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/pre_shared_keys/del_item/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "GET",
+  "/api/ipsec/service/status"
  ]
 ]

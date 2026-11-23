@@ -25,12 +25,17 @@ from_guest() {
 
 # The VM's config holds the lab's private keys; nothing recorded may. A file that holds one
 # (as PEM, or base64 as config.xml stores it, or an OpenVPN static key's hex lines, as they
-# are or escaped in JSON) is deleted and recording stops.
+# are or escaped in JSON), a WireGuard-form key (44 base64 characters ending in `=`), or any
+# secret listed in the IPsec lab's secrets file (one per line) is deleted and recording
+# stops. LAB_SECRETS names that file (the tests point it elsewhere).
+LAB_SECRETS=${LAB_SECRETS:-$HOME/vm/opn-26.7/ipsec_lab.secrets}
 no_keys() {
   if grep -qE 'PRIVATE KEY|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVk|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBPUEVOU1NIIFBSSVZBVEUgS0VZ|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVk|[0-9a-f]{32}(\\r)?\\n[0-9a-f]{32}' "$1" \
-    || grep -qPz '[0-9a-f]{32}\r?\n[0-9a-f]{32}' "$1"; then
+    || grep -qPz '[0-9a-f]{32}\r?\n[0-9a-f]{32}' "$1" \
+    || grep -qE '(^|[^A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=' "$1" \
+    || { [ -s "$LAB_SECRETS" ] && grep -qFf "$LAB_SECRETS" "$1"; }; then
     rm -f "$1"
-    echo "$1 held a private key; deleted" >&2
+    echo "$1 held a private key or a lab secret; deleted" >&2
     exit 1
   fi
 }
@@ -89,7 +94,7 @@ record_fields() {
     count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/fields.cases.json")
     guest <<EOF
 $LAB_CONFIG
-cd /tmp && rm -f golden-out.json
+cd /tmp && rm -f golden-out.json golden-lines.json
 n=0
 while [ \$n -lt $count ]; do php golden-fields.php golden-cases.json \$n $language >> golden-lines.json; n=\$((n + 1)); done
 { echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-out.json
@@ -131,7 +136,9 @@ found = {"configd actions json", "system list shells", "syslog stats", "syslog s
          # Interfaces' DeviceField, VlanInterfaceField, LaggInterfaceField and InterfaceField.
          "interface list assign-opts", "interface list ifconfig",
          # Firewall's AliasField (each alias's table size and counters).
-         "filter diag table_size"}
+         "filter diag table_size",
+         # IPsec's VTIField (the legacy VTIs, static items).
+         "ipsec list legacy_vti"}
 for path in pathlib.Path(sys.argv[1]).rglob("*.xml"):
     found.update(a.strip() for a in re.findall(r"<ConfigdPopulateAct>([^<]+)<", path.read_text()))
 print("\n".join(sorted(found)))
@@ -363,6 +370,32 @@ EOF
   echo "ferrowall-api trust/openvpn.json"
 }
 
+# What the IPsec models do over the IPsec lab (ipsec_rules.php): Swanctl's nodes and
+# content and the legacy VTIs configd lists, and each validation case, one process per case.
+record_ipsec() {
+  to_guest "$ROOT/tools/goldens/ipsec_rules.php" /tmp/golden-ipsec-rules.php
+  to_guest "$TESTDATA/goldens/ipsec_rules.cases.json" /tmp/golden-ipsec-cases.json
+  combined=$(mktemp)
+  sh "$ROOT/tools/goldens/ipsec_seed.sh" combine "$combined"
+  to_guest "$combined" /tmp/golden-lab.xml
+  rm -f "$combined"
+  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/ipsec_rules.cases.json")
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp
+php golden-ipsec-rules.php facts > golden-out.json
+rm -f golden-lines.json
+n=0
+while [ \$n -lt $count ]; do php golden-ipsec-rules.php validate golden-ipsec-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+{ echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-validate.json
+rm golden-lines.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/ipsec_rules.json"
+  from_guest /tmp/golden-validate.json "$TESTDATA/goldens/ipsec_rules.validate.json"
+  echo "goldens/ipsec_rules.json goldens/ipsec_rules.validate.json"
+}
+
+
 # The legacy firewall pages' helpers (filter_inc.php) over the rules lab, for
 # crates/ferrowall-model/src/filter_inc.rs.
 record_filter_inc() {
@@ -381,11 +414,13 @@ EOF
 }
 
 case "${1:-}" in
+  no_keys) no_keys "$2" ;;
   xml) record_xml ;;
   fields) record_fields ;;
   php) record_php ;;
   rules) record_rules ;;
   openvpn) record_openvpn ;;
+  ipsec) record_ipsec ;;
   openvpn_trust) record_openvpn_trust ;;
   filter_inc) record_filter_inc ;;
   configd) record_configd ;;
@@ -397,5 +432,5 @@ case "${1:-}" in
   menu) record_menu ;;
   forms) record_forms ;;
   gettext) record_gettext ;;
-  *) echo "usage: $0 xml|fields|php|rules|openvpn|openvpn_trust|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
+  *) echo "usage: $0 xml|fields|php|rules|openvpn|ipsec|openvpn_trust|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

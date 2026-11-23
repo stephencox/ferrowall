@@ -240,6 +240,12 @@ field_matches_php! {
     field_matches_php_for_remote_host_field => "RemoteHostField",
     field_matches_php_for_instance_field => "InstanceField",
     field_matches_php_for_open_vpn_server_field => "OpenVPNServerField",
+    field_matches_php_for_ike_address_field => "IKEAddressField",
+    field_matches_php_for_ipsec_proposal_field => "IPsecProposalField",
+    field_matches_php_for_pools_field => "PoolsField",
+    field_matches_php_for_connnection_field => "ConnnectionField",
+    field_matches_php_for_spd_field => "SPDField",
+    field_matches_php_for_vti_field => "VTIField",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }

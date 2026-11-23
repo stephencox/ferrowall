@@ -292,6 +292,7 @@ impl Field {
             self.kind.post_load_items(&mut self.children, ctx)?;
             super::array_field::take_template(self);
             super::array_field::add_static_children(self)?;
+            self.kind.after_static_children(&mut self.children);
         }
         self.state.loaded = true;
         Ok(())
@@ -301,6 +302,11 @@ impl Field {
     /// any field took it.
     pub fn relate_to_own_model(&mut self, content: &Value) -> bool {
         let mut related = self.kind.relate_to_own_model(content);
+        if self.is_array() {
+            related |= self
+                .kind
+                .relate_items_to_own_model(&mut self.children, content);
+        }
         for (_, child) in &mut self.children {
             related |= child.relate_to_own_model(content);
         }

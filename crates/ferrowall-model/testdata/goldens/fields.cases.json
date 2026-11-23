@@ -915,5 +915,62 @@
     }
    }
   }
+ },
+ {
+  "name": "IKEAddressField",
+  "items": "<a type=\"OPNsense\\IPsec\\FieldTypes\\IKEAddressField\"/><b type=\"OPNsense\\IPsec\\FieldTypes\\IKEAddressField\"/><c type=\"OPNsense\\IPsec\\FieldTypes\\IKEAddressField\"/><d type=\"OPNsense\\IPsec\\FieldTypes\\IKEAddressField\"/><e type=\"OPNsense\\IPsec\\FieldTypes\\IKEAddressField\"/><f type=\"OPNsense\\IPsec\\FieldTypes\\IKEAddressField\"/>",
+  "set": {
+   "a": "192.0.2.1,vpn.example.com,198.51.100.0/24",
+   "b": "bad host!",
+   "c": "",
+   "d": "192.0.2.1,,x.example",
+   "e": "2001:db8::1,::/0,%any",
+   "f": "192.0.2.1-192.0.2.9"
+  }
+ },
+ {
+  "name": "IPsecProposalField",
+  "items": "<p1 type=\"OPNsense\\IPsec\\FieldTypes\\IPsecProposalField\"><Phase>1</Phase><Multiple>Y</Multiple></p1><p2 type=\"OPNsense\\IPsec\\FieldTypes\\IPsecProposalField\"><Phase> 2 </Phase><Multiple>Y</Multiple></p2><none type=\"OPNsense\\IPsec\\FieldTypes\\IPsecProposalField\"/>",
+  "set": {
+   "p1": "aes256gcm16-sha256-x25519,aes256gcm16-x25519,aes192-aesxcbc-ecp384bp",
+   "p2": "aes256gcm16-x25519,aes128gcm16-sha256-modp2048,aes256gcm16,bogus",
+   "none": "aes256gcm16-sha256-x25519"
+  }
+ },
+ {
+  "name": "PoolsField",
+  "items": "<Pools><Pool type=\"ArrayField\"><name type=\"TextField\"/></Pool></Pools><pools type=\"OPNsense\\IPsec\\FieldTypes\\PoolsField\"><Multiple>Y</Multiple></pools><one type=\"OPNsense\\IPsec\\FieldTypes\\PoolsField\"/>",
+  "config": "<Pools><Pool uuid=\"00000000-0000-4000-8000-0000000000c1\"><name>b pool</name></Pool><Pool uuid=\"00000000-0000-4000-8000-0000000000c2\"><name>A pool</name></Pool><Pool uuid=\"00000000-0000-4000-8000-0000000000c3\"><name>a10</name></Pool></Pools>",
+  "set": {
+   "pools": "00000000-0000-4000-8000-0000000000c1,radius",
+   "one": "nope"
+  }
+ },
+ {
+  "name": "ConnnectionField",
+  "items": "<Connections><Connection type=\"OPNsense\\IPsec\\FieldTypes\\ConnnectionField\"><description type=\"TextField\"/><local_ts type=\"TextField\" volatile=\"true\"/><remote_ts type=\"TextField\" volatile=\"true\"/></Connection></Connections><children><child type=\"ArrayField\"><enabled type=\"BooleanField\"><Default>1</Default></enabled><connection type=\"TextField\"/><local_ts type=\"TextField\"/><remote_ts type=\"TextField\"/></child></children>",
+  "config": "<Connections><Connection uuid=\"00000000-0000-4000-8000-0000000000d1\"><description>one</description></Connection><Connection uuid=\"00000000-0000-4000-8000-0000000000d2\"><description>two</description><local_ts>stale</local_ts></Connection><Connection uuid=\"00000000-0000-4000-8000-0000000000d3\"><description>none</description></Connection></Connections><children><child uuid=\"00000000-0000-4000-8000-0000000000e1\"><enabled>1</enabled><connection>00000000-0000-4000-8000-0000000000d1</connection><local_ts>10.0.1.0/24</local_ts><remote_ts>10.0.2.0/24</remote_ts></child><child uuid=\"00000000-0000-4000-8000-0000000000e2\"><enabled>1</enabled><connection>00000000-0000-4000-8000-0000000000d1</connection><local_ts>10.0.1.0/24</local_ts><remote_ts>10.0.3.0/24,10.0.4.0/24</remote_ts></child><child uuid=\"00000000-0000-4000-8000-0000000000e3\"><enabled>0</enabled><connection>00000000-0000-4000-8000-0000000000d2</connection><local_ts>10.9.0.0/24</local_ts><remote_ts>10.9.1.0/24</remote_ts></child><child uuid=\"00000000-0000-4000-8000-0000000000e4\"><connection>00000000-0000-4000-8000-0000000000d2</connection><local_ts></local_ts><remote_ts>10.8.0.0/24</remote_ts></child></children>",
+  "set": {
+   "Connections": {
+    "Connection": {
+     "00000000-0000-4000-8000-0000000000d3": {
+      "description": "none changed"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "SPDField",
+  "items": "<SPDs><SPD type=\"OPNsense\\IPsec\\FieldTypes\\SPDField\"><enabled type=\"BooleanField\"/><reqid type=\"IntegerField\"/><source type=\"TextField\"/><description type=\"TextField\"/><origin type=\"TextField\" volatile=\"true\"/></SPD></SPDs>",
+  "document": [
+   "<ipsec><phase1><ikeid>3</ikeid></phase1><phase1><ikeid>4</ikeid></phase1><phase2><ikeid>3</ikeid><spd>10.1.0.0/24,10.2.0.0/24</spd><reqid>7</reqid><descr>p2 a</descr></phase2><phase2><ikeid>9</ikeid><spd>10.3.0.0/24</spd><descr>orphan</descr></phase2><phase2><ikeid>4</ikeid><descr>no spd</descr></phase2><phase2><ikeid>4</ikeid><spd>10.4.0.0/24</spd><descr>no reqid</descr></phase2></ipsec>"
+  ],
+  "config": "<SPDs><SPD uuid=\"00000000-0000-4000-8000-0000000000f1\"><enabled>1</enabled><reqid>5</reqid><source>10.5.0.0/24</source><description>mvc</description></SPD></SPDs>"
+ },
+ {
+  "name": "VTIField",
+  "items": "<VTIs><VTI type=\"OPNsense\\IPsec\\FieldTypes\\VTIField\"><enabled type=\"BooleanField\"/><reqid type=\"IntegerField\"/><local type=\"TextField\"/><description type=\"TextField\"/><origin type=\"TextField\" volatile=\"true\"/></VTI></VTIs>",
+  "config": "<VTIs><VTI uuid=\"00000000-0000-4000-8000-0000000000f2\"><enabled>1</enabled><reqid>5</reqid><local>192.0.2.1</local><description>mvc</description></VTI></VTIs>"
  }
 ]

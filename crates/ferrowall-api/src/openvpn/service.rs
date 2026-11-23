@@ -332,7 +332,8 @@ async fn kill_session(call: Call) -> Reply {
     let given = |name: &str| parameter(&call, name).filter(|value| !value.is_null());
     let (server, session) = match (given("server_id"), given("session_id")) {
         (Some(server), Some(session))
-            if crate::php::string(&server) != "" && crate::php::string(&session) != "" =>
+            if !crate::php::string(&server).is_empty()
+                && !crate::php::string(&session).is_empty() =>
         {
             (crate::php::string(&server), crate::php::string(&session))
         }

@@ -288,6 +288,21 @@ pub trait FieldType: Debug + Send + Sync {
     /// its siblings in the other items (a counter in a static property).
     fn post_load_column(&self, _column: &mut [&mut FieldState]) {}
 
+    /// The rest of an array type's own `actionPostLoadingEvent()`, after `ArrayField`'s (the
+    /// template taken and the static items added): over every item, the static ones too.
+    fn after_static_children(&self, _items: &mut [(String, Field)]) {}
+
+    /// An array type whose `actionPostLoadingEvent()` reads other parts of its own model
+    /// (`getParentModel()`): its items, given that model's `getNodeContent()`. `true` when
+    /// this field has any.
+    fn relate_items_to_own_model(
+        &mut self,
+        _items: &mut [(String, Field)],
+        _content: &Value,
+    ) -> bool {
+        false
+    }
+
     /// `getStaticChildren()`: items listed but never stored, each a key and its values by
     /// field name.
     fn static_children(&self) -> Vec<(String, Vec<(&'static str, String)>)> {

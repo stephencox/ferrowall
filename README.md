@@ -16,7 +16,7 @@ same. The differences are bugs in the reference: the firmware Updates tab starts
 its own check, and three API answers differ in type. This branch fixes them, and matches every
 page and call, before it replaces `main`.
 
-So far the model layer (`crates/ferrowall-model`) loads, validates and saves 49 of the 59 core
+So far the model layer (`crates/ferrowall-model`) loads, validates and saves 50 of the 59 core
 models, each matching what its own PHP class does. The other 10 wait on their area's field
 types: Dnsmasq, IDS, IPsec (Swanctl, and IPsec's key
 pairs, whose size and fingerprint aren't set yet), Kea (KeaDhcpv4, KeaDhcpv6), Radvd,

@@ -273,6 +273,82 @@ fn php_trim(text: &str) -> &str {
     text.trim_matches([' ', '\t', '\n', '\r', '\0', '\x0b'])
 }
 
+/// `getInstanceById()`'s record of an MVC instance, in the shape the legacy code used.
+fn instance_record(model: &Model, ctx: &Context, node: &Field) -> Map<String, Value> {
+    let loose = |a: &str, b: &str| php::loose_eq(a.as_bytes(), b.as_bytes());
+    let get = |tag: &str| value(node, tag);
+    let (mut tls, mut tls_mode) = (Value::Null, Value::Null);
+    if !php::empty(&get("tls_key")) {
+        let key = model.get_node_by_reference(&format!("StaticKeys.StaticKey.{}", get("tls_key")));
+        let of = |tag: &str| key.map(|key| value(key, tag)).unwrap_or_default();
+        tls_mode = json!(of("mode"));
+        tls = json!(php::base64_encode(of("key").as_bytes()));
+    }
+    let caref = if !php::empty(&get("ca")) {
+        json!(get("ca"))
+    } else {
+        let mut found = Value::Null;
+        for cert in ctx.document.root.children_named("cert") {
+            if cert
+                .child("refid")
+                .is_some_and(|refid| loose(&get("cert"), &refid.text()))
+            {
+                found = json!(text(cert, "caref"));
+            }
+        }
+        found
+    };
+    let local_group = if php::empty(&get("local_group")) {
+        Value::Null
+    } else {
+        node.child("local_group")
+            .map(|field| field.kind.node_data(&field.state, ctx))
+            .and_then(|options| options.get(get("local_group")).cloned())
+            .map_or(Value::Null, |option| option["value"].clone())
+    };
+    let mut found = Map::new();
+    for (name, entry) in [
+        ("role", json!(get("role"))),
+        ("vpnid", json!(get("vpnid"))),
+        ("authmode", json!(get("authmode"))),
+        ("local_group", local_group),
+        ("cso_login_matching", json!(get("username_as_common_name"))),
+        ("strictusercn", json!(get("strictusercn"))),
+        ("dev_mode", json!(get("dev_type"))),
+        (
+            "topology_subnet",
+            json!(if get("topology") == "subnet" {
+                "1"
+            } else {
+                "0"
+            }),
+        ),
+        ("local_port", json!(get("port"))),
+        ("protocol", json!(get("proto"))),
+        (
+            "mode",
+            json!(if php::empty(&get("authmode")) {
+                ""
+            } else {
+                "server_tls_user"
+            }),
+        ),
+        ("reneg-sec", json!(get("reneg-sec"))),
+        ("tls", tls),
+        ("tlsmode", tls_mode),
+        ("certref", json!(get("cert"))),
+        ("caref", caref),
+        ("cert_depth", json!(get("cert_depth"))),
+        ("digest", json!(get("auth"))),
+        ("description", json!(get("description"))),
+        ("use_ocsp", json!(!php::empty(&get("use_ocsp")))),
+        ("crypto", json!(get("data-ciphers-fallback"))),
+    ] {
+        found.insert(name.into(), entry);
+    }
+    found
+}
+
 /// `getInstanceById($server_id, $role)`: an enabled instance by vpnid or uuid, else a legacy
 /// section by vpnid (enabled or not), in the shape the legacy code used.
 pub fn instance_by_id(
@@ -292,77 +368,7 @@ pub fn instance_by_id(
         {
             continue;
         }
-        let (mut tls, mut tls_mode) = (Value::Null, Value::Null);
-        if !php::empty(&get("tls_key")) {
-            let key =
-                model.get_node_by_reference(&format!("StaticKeys.StaticKey.{}", get("tls_key")));
-            let of = |tag: &str| key.map(|key| value(key, tag)).unwrap_or_default();
-            tls_mode = json!(of("mode"));
-            tls = json!(php::base64_encode(of("key").as_bytes()));
-        }
-        let caref = if !php::empty(&get("ca")) {
-            json!(get("ca"))
-        } else {
-            let mut found = Value::Null;
-            for cert in ctx.document.root.children_named("cert") {
-                if cert
-                    .child("refid")
-                    .is_some_and(|refid| loose(&get("cert"), &refid.text()))
-                {
-                    found = json!(text(cert, "caref"));
-                }
-            }
-            found
-        };
-        let local_group = if php::empty(&get("local_group")) {
-            Value::Null
-        } else {
-            node.child("local_group")
-                .map(|field| field.kind.node_data(&field.state, ctx))
-                .and_then(|options| options.get(get("local_group")).cloned())
-                .map_or(Value::Null, |option| option["value"].clone())
-        };
-        let mut found = Map::new();
-        for (name, entry) in [
-            ("role", json!(get("role"))),
-            ("vpnid", json!(get("vpnid"))),
-            ("authmode", json!(get("authmode"))),
-            ("local_group", local_group),
-            ("cso_login_matching", json!(get("username_as_common_name"))),
-            ("strictusercn", json!(get("strictusercn"))),
-            ("dev_mode", json!(get("dev_type"))),
-            (
-                "topology_subnet",
-                json!(if get("topology") == "subnet" {
-                    "1"
-                } else {
-                    "0"
-                }),
-            ),
-            ("local_port", json!(get("port"))),
-            ("protocol", json!(get("proto"))),
-            (
-                "mode",
-                json!(if php::empty(&get("authmode")) {
-                    ""
-                } else {
-                    "server_tls_user"
-                }),
-            ),
-            ("reneg-sec", json!(get("reneg-sec"))),
-            ("tls", tls),
-            ("tlsmode", tls_mode),
-            ("certref", json!(get("cert"))),
-            ("caref", caref),
-            ("cert_depth", json!(get("cert_depth"))),
-            ("digest", json!(get("auth"))),
-            ("description", json!(get("description"))),
-            ("use_ocsp", json!(!php::empty(&get("use_ocsp")))),
-            ("crypto", json!(get("data-ciphers-fallback"))),
-        ] {
-            found.insert(name.into(), entry);
-        }
-        return Some(found);
+        return Some(instance_record(model, ctx, node));
     }
     for (own_role, item) in legacy_sections(ctx.document) {
         let Some(vpnid) = item.child("vpnid") else {

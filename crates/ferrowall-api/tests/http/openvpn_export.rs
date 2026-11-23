@@ -76,7 +76,7 @@ fn export_lab(exports: Vec<Value>) -> (Lab, Arc<Mutex<Vec<Value>>>) {
                 };
                 if gone(&input["server"]) {
                     let mut found = recorded["certificates"]
-                        .get(&format!(
+                        .get(format!(
                             "6b10000000e01|{}",
                             input["client"].as_str().unwrap_or("null")
                         ))

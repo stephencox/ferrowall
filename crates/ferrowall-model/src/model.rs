@@ -288,6 +288,13 @@ impl Model {
         // ModelRelationField lists its own model from that model's content.
         let content = root.get_node_content(ctx);
         let own_relations = root.relate_to_own_model(&content);
+        // A relation may label its items by another of the model's own relations (an SPD's
+        // child by `%connection`), which PHP has resolved by then: one more pass over the
+        // content the first one labelled.
+        if own_relations {
+            let content = root.get_node_content(ctx);
+            root.relate_to_own_model(&content);
+        }
         let stored_version = match section {
             Some(section) if !is_empty_element(section) => section
                 .attr("version")

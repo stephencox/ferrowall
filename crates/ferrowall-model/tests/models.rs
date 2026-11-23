@@ -149,10 +149,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"class OPNsense\IDS\FieldTypes\PolicyRulesField missing",
     ),
     (
-        r"OPNsense\IPsec\Swanctl",
-        r"class OPNsense\IPsec\FieldTypes\ConnnectionField missing",
-    ),
-    (
         r"OPNsense\Kea\KeaDhcpv4",
         r"class OPNsense\Kea\FieldTypes\KeaStaticRoutesField missing",
     ),

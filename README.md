@@ -72,7 +72,15 @@ VPN, part 1: OpenVPN matches the stock GUI on 26.7, with the same API answers an
 writes to `config.xml`: Instances (the role and type rule, static keys, key generation),
 Client Specific Overrides, Client Export (the presets, the accounts, and each export type made
 by OPNsense's own providers through the port's OpenVPN helper), Connection Status (sessions,
-routes, kills and the service calls) and the log. IPsec comes next, then WireGuard.
+routes, kills and the service calls) and the log.
+
+VPN, part 2: IPsec matches too: Connections (with their local and remote authentication,
+children and pools, a copy taking its children along, IPsec's switch), Pre-Shared Keys, Key
+Pairs (checked and made by OPNsense's own OpenSSL through the port's IPsec helper), Mobile &
+Advanced Settings (with swanctl.conf's download), Virtual Tunnel Interfaces, the legacy
+Tunnels view, Status Overview, Lease Status, SAD and SPD (with the manual entries), and the
+log. The VPN pages so far (19), the API set (160 calls) and the menus for three users match
+the stock GUI. WireGuard comes next.
 
 ## Building
 

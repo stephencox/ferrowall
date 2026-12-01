@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"connection\":\"<uuid>\",\"%connection\":\"lab_ipsec_cert\",\"round\":\"0\",\"auth\":\"pubkey\",\"%auth\":\"Public Key\",\"id\":\"\",\"eap_id\":\"\",\"groups\":\"\",\"certs\":\"\",\"cacerts\":\"6b10000000c11\",\"%cacerts\":\"lab_ipsec_ca\",\"pubkeys\":\"\",\"description\":\"lab_remote_cert\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+}

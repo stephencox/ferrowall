@@ -129,9 +129,19 @@ interface Props {
   toggleOn?: (row: Row) => boolean | null;
   /** The values a new item's dialog starts with, over the server's defaults. */
   addDefaults?: Record<string, FieldValue>;
+  /** What the page's `requestHandler` adds to each get, as a query (`connection=<uuid>`). */
+  getQuery?: string;
+  /** Told after the page's Apply ran (the stock button's `data_service_widget` refresh). */
+  onApplied?: () => void;
 }
 
 export type Command = "edit" | "copy" | "delete";
+
+/** `url` with `query` added to its query string, when there is one. */
+function withQuery(url: string, query?: string) {
+  if (!query) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}${query}`;
+}
 
 /** `byteFormat(value, decimals, is_number)` (opnsense_ui.js): bytes by 1024, or with
  * `isNumber` a count by 1000 (K, M, B for billions...), decimals once past the base. */
@@ -166,6 +176,8 @@ export function ModelGrid({
   datakey,
   commands,
   toggled,
+  getQuery,
+  onApplied,
   actions,
   reload: outside = 0,
   select = true,
@@ -300,6 +312,7 @@ export function ModelGrid({
     setApplying(true);
     try {
       await call<unknown>("POST", apply, {});
+      onApplied?.();
     } catch (error: unknown) {
       setFailure(describe(error));
     } finally {
@@ -410,13 +423,14 @@ export function ModelGrid({
       renderers={renderers}
       defaults={editing.kind === "add" ? addDefaults : undefined}
       form={dialog}
-      get={
+      get={withQuery(
         editing.kind === "add"
           ? endpoints.get
           : editing.kind === "copy"
             ? `${endpoints.get}${editing.uuid}?fetchmode=copy`
-            : `${endpoints.get}${editing.uuid}`
-      }
+            : `${endpoints.get}${editing.uuid}`,
+        getQuery,
+      )}
       save={
         editing.kind === "edit"
           ? `${endpoints.set ?? ""}${editing.uuid}`

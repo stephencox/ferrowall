@@ -741,5 +741,180 @@
  [
   "GET",
   "/api/ipsec/service/status"
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/search_connection",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/search_connection",
+  {
+   "current": 1,
+   "rowCount": 2,
+   "sort": {
+    "description": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/get_connection/55fc29b4-0d41-4a23-baf4-8effcec5ca38"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/get_connection"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/get_connection/55fc29b4-0d41-4a23-baf4-8effcec5ca38?fetchmode=copy"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/connection_exists/55fc29b4-0d41-4a23-baf4-8effcec5ca38"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/connection_exists/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/is_enabled"
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/search_local",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "connection": "876689c3-57c2-45b8-a1f5-8e2a9669dd63"
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/search_remote",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "connection": "77414f65-1057-4df0-b0a4-c4037e751461"
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/search_child",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/get_local/0ccd36c3-3e41-422a-8813-f55984d82577"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/get_local?connection=876689c3-57c2-45b8-a1f5-8e2a9669dd63"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/get_remote/a8905a95-a8f3-43fd-8d1f-1ff8667cfdb9"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/get_child?connection=55fc29b4-0d41-4a23-baf4-8effcec5ca38"
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/set_connection",
+  {
+   "connection": {
+    "uuid": "6b100000-0000-4000-8000-00000000c0f2",
+    "org_uuid": "55fc29b4-0d41-4a23-baf4-8effcec5ca38",
+    "description": "",
+    "local_addrs": "bad host!"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/set_connection",
+  {
+   "connection": {
+    "uuid": "not-a-uuid",
+    "description": "x"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/add_local",
+  {
+   "local": {
+    "connection": "00000000-0000-4000-8000-000000000000",
+    "auth": "bogus",
+    "round": "x"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/add_remote",
+  {
+   "remote": {
+    "connection": "77414f65-1057-4df0-b0a4-c4037e751461",
+    "auth": "pubkey",
+    "certs": "6b10000000e11",
+    "cacerts": "6b10000000c11"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/connections/del_connection/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "GET",
+  "/api/ipsec/connections/toggle"
+ ],
+ [
+  "POST",
+  "/api/ipsec/pools/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/pools/get/8abeb081-c59a-44e6-988d-6a3d45ee77ed"
+ ],
+ [
+  "GET",
+  "/api/ipsec/pools/get"
+ ],
+ [
+  "POST",
+  "/api/ipsec/pools/add",
+  {
+   "pool": {
+    "name": "",
+    "addrs": "198.51.100.170"
+   }
+  }
  ]
 ]

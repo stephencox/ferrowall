@@ -1,6 +1,9 @@
-//! `controllers/OPNsense/IPsec/Api`: the key pairs and pre-shared keys, and the service.
+//! `controllers/OPNsense/IPsec/Api`: the connections and pools, the key pairs and pre-shared
+//! keys, and the service.
 
+mod connections;
 mod key_pairs;
+mod pools;
 mod pre_shared_keys;
 mod service;
 
@@ -14,7 +17,9 @@ const IPSEC: ModelController = ModelController {
 };
 
 pub fn routes(api: &mut Endpoints) {
+    connections::routes(api);
     key_pairs::routes(api);
+    pools::routes(api);
     pre_shared_keys::routes(api);
     service::routes(api);
 }

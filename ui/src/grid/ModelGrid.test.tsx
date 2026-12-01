@@ -177,6 +177,57 @@ describe("the grid", () => {
     );
   });
 
+  test("the page's query goes with each get", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.get]: () => recorded("cron_get_job"),
+    });
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        getQuery="connection=c1"
+      />,
+    );
+    const row = (await screen.findByText("zeta")).closest("tr") as HTMLElement;
+    await userEvent.click(within(row).getByRole("button", { name: "Edit" }));
+    await screen.findByRole("dialog", { name: "Job" });
+    expect(sent.at(-1)?.url).toBe(
+      `${endpoints.get}00000000-0000-4000-8000-000000000002?connection=c1`,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    await screen.findByRole("dialog", { name: "Job" });
+    expect(sent.at(-1)?.url).toBe(`${endpoints.get}?connection=c1`);
+  });
+
+  test("the page is told when its Apply has run", async () => {
+    let applied = 0;
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      "/api/cron/service/reconfigure": () =>
+        new Response('{"status":"ok"}', { status: 200 }),
+    });
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        apply="/api/cron/service/reconfigure"
+        onApplied={() => (applied += 1)}
+      />,
+    );
+    await screen.findByText("zeta");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(applied).toBe(1));
+    expect(
+      sent.filter(({ url }) => url === "/api/cron/service/reconfigure"),
+    ).toHaveLength(1);
+  });
+
   test("an invalid add shows its messages in the dialog", async () => {
     const sent = serve({
       [endpoints.search]: () => recorded("cron_search_all"),

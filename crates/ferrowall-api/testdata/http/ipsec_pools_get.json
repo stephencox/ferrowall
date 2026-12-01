@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"pool\":{\"enabled\":\"1\",\"name\":\"lab_pool\",\"addrs\":\"198.51.100.128\\/28\",\"dns\":{\"\":{\"value\":\"\",\"selected\":1}}}}"
+}

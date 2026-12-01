@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"connection.local_addrs\":\"Entry \\\"bad host!\\\" is not a valid hostname, IP address or range.\",\"connection.description\":\"A value is required.\"}}"
+}

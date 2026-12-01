@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"remote\":{\"enabled\":\"1\",\"connection\":{\"<uuid>\":{\"value\":\"lab_ipsec_a\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_ipsec_b\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_ipsec_cert\",\"selected\":1}},\"round\":\"0\",\"auth\":{\"psk\":{\"value\":\"Pre-Shared Key\",\"selected\":0},\"pubkey\":{\"value\":\"Public Key\",\"selected\":1},\"eap-tls\":{\"value\":\"EAP TLS\",\"selected\":0},\"eap-mschapv2\":{\"value\":\"EAP-MSCHAPv2\",\"selected\":0},\"xauth-pam\":{\"value\":\"Xauth PAM\",\"selected\":0},\"eap-radius\":{\"value\":\"EAP RADIUS\",\"selected\":0}},\"id\":\"\",\"eap_id\":\"\",\"groups\":{\"1999\":{\"value\":\"admins\",\"selected\":0}},\"certs\":{\"6b10000000e11\":{\"value\":\"lab_ipsec_cert\",\"selected\":0},\"6af95fb98f26c\":{\"value\":\"Web GUI TLS certificate\",\"selected\":0}},\"cacerts\":{\"6b10000000c11\":{\"value\":\"lab_ipsec_ca\",\"selected\":1}},\"pubkeys\":{\"<uuid>\":{\"value\":\"lab_ecdsa\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_rsa\",\"selected\":0}},\"description\":\"lab_remote_cert\"}}"
+}

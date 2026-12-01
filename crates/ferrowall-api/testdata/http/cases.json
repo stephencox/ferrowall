@@ -8029,5 +8029,406 @@
   "method": "POST",
   "path": "/api/ipsec/pre_shared_keys/del_item/{uuid0}",
   "client": "root"
+ },
+ {
+  "name": "ipsec_connections_search",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_connection",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_search_phrase",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_connection",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 2, \"sort\": {\"description\": \"desc\"}, \"searchPhrase\": \"lab\"}"
+ },
+ {
+  "name": "ipsec_connections_get",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_connection/55fc29b4-0d41-4a23-baf4-8effcec5ca38",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_get_new",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_connection",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_get_copy",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_connection/55fc29b4-0d41-4a23-baf4-8effcec5ca38?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_exists",
+  "method": "GET",
+  "path": "/api/ipsec/connections/connection_exists/55fc29b4-0d41-4a23-baf4-8effcec5ca38",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_exists_not",
+  "method": "GET",
+  "path": "/api/ipsec/connections/connection_exists/00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_is_enabled",
+  "method": "GET",
+  "path": "/api/ipsec/connections/is_enabled",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_search_local",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_local",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_search_local_of",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_local?connection=876689c3-57c2-45b8-a1f5-8e2a9669dd63",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_search_remote_of",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_remote",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"connection\": \"77414f65-1057-4df0-b0a4-c4037e751461\"}"
+ },
+ {
+  "name": "ipsec_connections_search_child",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_child",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_get_local",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_local/0ccd36c3-3e41-422a-8813-f55984d82577",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_get_local_new_of",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_local?connection=876689c3-57c2-45b8-a1f5-8e2a9669dd63",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_get_remote",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_remote/a8905a95-a8f3-43fd-8d1f-1ff8667cfdb9",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_get_child",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_child/8e1f45c6-52fb-4af5-8733-d6bac3a2bdbd",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_get_child_new_of",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_child?connection=55fc29b4-0d41-4a23-baf4-8effcec5ca38",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_set_copy",
+  "method": "POST",
+  "path": "/api/ipsec/connections/set_connection",
+  "client": "root",
+  "body": "{\"connection\": {\"uuid\": \"6b100000-0000-4000-8000-00000000c0f1\", \"org_uuid\": \"55fc29b4-0d41-4a23-baf4-8effcec5ca38\", \"description\": \"copy of a\", \"version\": \"2\", \"local_addrs\": \"192.0.2.1\", \"remote_addrs\": \"192.0.2.3\"}}"
+ },
+ {
+  "name": "ipsec_connections_search_local_of_copy",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_local?connection=6b100000-0000-4000-8000-00000000c0f1",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_search_child_of_copy",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_child?connection=6b100000-0000-4000-8000-00000000c0f1",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_search_after_copy",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_connection",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_set_copy_again",
+  "method": "POST",
+  "path": "/api/ipsec/connections/set_connection",
+  "client": "root",
+  "body": "{\"connection\": {\"uuid\": \"6b100000-0000-4000-8000-00000000c0f1\", \"org_uuid\": \"55fc29b4-0d41-4a23-baf4-8effcec5ca38\", \"description\": \"copy of a, again\"}}"
+ },
+ {
+  "name": "ipsec_connections_search_local_of_copy_again",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_local?connection=6b100000-0000-4000-8000-00000000c0f1",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_set_copy_invalid",
+  "method": "POST",
+  "path": "/api/ipsec/connections/set_connection",
+  "client": "root",
+  "body": "{\"connection\": {\"uuid\": \"6b100000-0000-4000-8000-00000000c0f2\", \"org_uuid\": \"55fc29b4-0d41-4a23-baf4-8effcec5ca38\", \"description\": \"\", \"local_addrs\": \"bad host!\"}}"
+ },
+ {
+  "name": "ipsec_connections_exists_invalid_copy",
+  "method": "GET",
+  "path": "/api/ipsec/connections/connection_exists/6b100000-0000-4000-8000-00000000c0f2",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_set_bad_uuid",
+  "method": "POST",
+  "path": "/api/ipsec/connections/set_connection",
+  "client": "root",
+  "body": "{\"connection\": {\"uuid\": \"not-a-uuid\", \"description\": \"x\"}}"
+ },
+ {
+  "name": "ipsec_connections_set",
+  "method": "POST",
+  "path": "/api/ipsec/connections/set_connection/6b100000-0000-4000-8000-00000000c0f1",
+  "client": "root",
+  "body": "{\"connection\": {\"description\": \"copy renamed\", \"proposals\": \"aes256-sha256-modp2048,bogus\"}}"
+ },
+ {
+  "name": "ipsec_connections_add",
+  "method": "POST",
+  "path": "/api/ipsec/connections/add_connection",
+  "client": "root",
+  "body": "{\"connection\": {\"description\": \"added\", \"local_addrs\": \"192.0.2.1\"}}"
+ },
+ {
+  "name": "ipsec_connections_add_local",
+  "method": "POST",
+  "path": "/api/ipsec/connections/add_local",
+  "client": "root",
+  "body": "{\"local\": {\"connection\": \"{uuid0}\", \"auth\": \"psk\", \"id\": \"192.0.2.1\", \"round\": \"0\"}}"
+ },
+ {
+  "name": "ipsec_connections_add_local_bad",
+  "method": "POST",
+  "path": "/api/ipsec/connections/add_local",
+  "client": "root",
+  "body": "{\"local\": {\"connection\": \"00000000-0000-4000-8000-000000000000\", \"auth\": \"bogus\", \"round\": \"x\"}}"
+ },
+ {
+  "name": "ipsec_connections_add_remote",
+  "method": "POST",
+  "path": "/api/ipsec/connections/add_remote",
+  "client": "root",
+  "body": "{\"remote\": {\"connection\": \"{uuid0}\", \"auth\": \"pubkey\", \"certs\": \"6b10000000e11\", \"cacerts\": \"6b10000000c11\"}}"
+ },
+ {
+  "name": "ipsec_connections_add_child",
+  "method": "POST",
+  "path": "/api/ipsec/connections/add_child",
+  "client": "root",
+  "body": "{\"child\": {\"connection\": \"{uuid0}\", \"local_ts\": \"198.51.100.1/32\", \"remote_ts\": \"bad\", \"start_action\": \"none\"}}"
+ },
+ {
+  "name": "ipsec_connections_add_child_ok",
+  "method": "POST",
+  "path": "/api/ipsec/connections/add_child",
+  "client": "root",
+  "body": "{\"child\": {\"connection\": \"{uuid0}\", \"local_ts\": \"198.51.100.5/32\", \"remote_ts\": \"198.51.100.6/32\", \"start_action\": \"none\", \"esp_proposals\": \"aes256gcm16\"}}"
+ },
+ {
+  "name": "ipsec_connections_set_child",
+  "method": "POST",
+  "path": "/api/ipsec/connections/set_child/{uuid2}",
+  "client": "root",
+  "body": "{\"child\": {\"description\": \"added child\"}}"
+ },
+ {
+  "name": "ipsec_connections_toggle_child",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle_child/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_toggle_local",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle_local/{uuid1}/0",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_toggle",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle_connection/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_search_after_adds",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_connection",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_del_child",
+  "method": "POST",
+  "path": "/api/ipsec/connections/del_child/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_del",
+  "method": "POST",
+  "path": "/api/ipsec/connections/del_connection/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_del_copy",
+  "method": "POST",
+  "path": "/api/ipsec/connections/del_connection/6b100000-0000-4000-8000-00000000c0f1",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_search_local_after_del",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_local",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_connections_del_unknown",
+  "method": "POST",
+  "path": "/api/ipsec/connections/del_connection/00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_toggle_ipsec_get",
+  "method": "GET",
+  "path": "/api/ipsec/connections/toggle",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_toggle_ipsec_off",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle/0",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_is_enabled_off",
+  "method": "GET",
+  "path": "/api/ipsec/connections/is_enabled",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_toggle_ipsec_flip",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_is_enabled_on",
+  "method": "GET",
+  "path": "/api/ipsec/connections/is_enabled",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_toggle_ipsec_bogus",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle/x",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_is_enabled_bogus",
+  "method": "GET",
+  "path": "/api/ipsec/connections/is_enabled",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_toggle_ipsec_on",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle/1",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_swanctl",
+  "method": "GET",
+  "path": "/api/ipsec/connections/swanctl",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_pools_search",
+  "method": "POST",
+  "path": "/api/ipsec/pools/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_pools_get",
+  "method": "GET",
+  "path": "/api/ipsec/pools/get/8abeb081-c59a-44e6-988d-6a3d45ee77ed",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_pools_get_new",
+  "method": "GET",
+  "path": "/api/ipsec/pools/get",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_pools_add",
+  "method": "POST",
+  "path": "/api/ipsec/pools/add",
+  "client": "root",
+  "body": "{\"pool\": {\"name\": \"http_pool\", \"addrs\": \"198.51.100.160/28\", \"dns\": \"192.0.2.53\"}}"
+ },
+ {
+  "name": "ipsec_pools_add_bad",
+  "method": "POST",
+  "path": "/api/ipsec/pools/add",
+  "client": "root",
+  "body": "{\"pool\": {\"name\": \"\", \"addrs\": \"198.51.100.170\"}}"
+ },
+ {
+  "name": "ipsec_pools_set",
+  "method": "POST",
+  "path": "/api/ipsec/pools/set/{uuid0}",
+  "client": "root",
+  "body": "{\"pool\": {\"name\": \"http_pool_renamed\"}}"
+ },
+ {
+  "name": "ipsec_pools_toggle",
+  "method": "POST",
+  "path": "/api/ipsec/pools/toggle/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_pools_search_after",
+  "method": "POST",
+  "path": "/api/ipsec/pools/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"name\": \"desc\"}, \"searchPhrase\": \"pool\"}"
+ },
+ {
+  "name": "ipsec_pools_get_connection_pools",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get_connection/876689c3-57c2-45b8-a1f5-8e2a9669dd63",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_pools_del",
+  "method": "POST",
+  "path": "/api/ipsec/pools/del/{uuid0}",
+  "client": "root"
  }
 ]

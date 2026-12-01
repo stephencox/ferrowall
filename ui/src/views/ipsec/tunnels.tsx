@@ -21,32 +21,14 @@ import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
-import type { FormGrid } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { ServiceControl } from "../../service/ServiceControl";
 import type { ShellFacts } from "../../shell/types";
+import { gridOf, text } from "./grid";
 
 const API = "/api/ipsec/";
-
-type Column = [id: string, label: string, extra?: Record<string, string>];
-
-function gridOf(id: string, columns: Column[]): FormGrid {
-  return {
-    edit_dialog_id: "",
-    table_id: id,
-    fields: columns.map(([column, label, extra]) => ({
-      "column-id": column,
-      label,
-      type: "string",
-      visible: "true",
-      sortable: "true",
-      identifier: "false",
-      ...extra,
-    })),
-  };
-}
 
 interface Status {
   enabled?: boolean;
@@ -58,9 +40,6 @@ function endOfLine(version: string) {
   const minor = version.split(".")[1] ?? "1";
   return ["1", "7"].includes(minor) ? "26.1" : "26.4";
 }
-
-const text = (value: unknown) =>
-  typeof value === "string" || typeof value === "number" ? String(value) : "";
 
 /** A command the stock page sends to a legacy page. */
 function legacyLink(label: string, href: string, icon: ReactNode) {

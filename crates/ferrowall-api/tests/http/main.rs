@@ -46,6 +46,7 @@ mod ipsec_pools;
 mod ipsec_pre_shared_keys;
 mod ipsec_service;
 mod ipsec_settings;
+mod ipsec_status;
 mod ipsec_tunnel;
 mod ipsec_vti;
 mod lab;

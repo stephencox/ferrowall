@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":2,\"rowCount\":2,\"current\":1,\"rows\":[{\"name\":\"<uuid>\",\"uniqueid\":\"1\",\"reqid\":\"1\",\"state\":\"INSTALLED\",\"mode\":\"TUNNEL\",\"protocol\":\"ESP\",\"spi-in\":\"c0000101\",\"spi-out\":\"c0000102\",\"encr-alg\":\"AES_GCM_16\",\"encr-keysize\":\"128\",\"dh-group\":\"CURVE_25519\",\"bytes-in\":\"100\",\"packets-in\":\"3\",\"bytes-out\":\"200\",\"packets-out\":\"4\",\"rekey-time\":\"3000\",\"life-time\":\"3400\",\"install-time\":\"60\",\"local-ts\":\"198.51.100.1\\/32\",\"remote-ts\":\"198.51.100.2\\/32 , 198.51.100.3\\/32\",\"remote-host\":\"192.0.2.2\",\"ikeid\":\"<uuid>\",\"phase2desc\":\"lab_child_a\"},{\"name\":\"con1\",\"uniqueid\":\"2\",\"reqid\":\"11\",\"state\":\"INSTALLED\",\"mode\":\"TUNNEL\",\"protocol\":\"ESP\",\"spi-in\":\"c0000201\",\"spi-out\":\"c0000202\",\"encr-alg\":\"AES_GCM_16\",\"encr-keysize\":\"128\",\"dh-group\":\"CURVE_25519\",\"bytes-in\":\"1000\",\"packets-in\":\"3\",\"bytes-out\":\"2000\",\"packets-out\":\"4\",\"rekey-time\":\"3000\",\"life-time\":\"3400\",\"install-time\":\"30\",\"local-ts\":\"198.51.100.1\\/32\",\"remote-ts\":\"198.51.100.2\\/32 , 198.51.100.3\\/32\",\"remote-host\":\"192.0.2.2\",\"ikeid\":\"1\",\"phase2desc\":\"lab_legacy_tunnel\"}]}"
+}

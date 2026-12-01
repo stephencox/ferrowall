@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":2,\"rowCount\":2,\"current\":1,\"rows\":[{\"pool\":\"lab_pool\",\"address\":\"198.51.100.129\",\"online\":true,\"user\":\"user@lab.internal\"},{\"pool\":\"lab_pool\",\"address\":\"198.51.100.130\",\"online\":false,\"user\":\"other@lab.internal\"}]}"
+}

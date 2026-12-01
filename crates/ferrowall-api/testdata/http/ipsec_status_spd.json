@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":2,\"rowCount\":2,\"current\":1,\"rows\":[{\"src\":\"198.51.100.1\",\"dst\":\"198.51.100.2\",\"src_port\":\"any\",\"dst_port\":\"any\",\"upperspec\":\"any\",\"dir\":\"in\",\"type\":\"ipsec\",\"id\":\"d1d2e804186394e09a3d59ad8b1ef7e3\",\"proto\":\"esp\",\"mode\":\"tunnel\",\"src-dst\":[\"192.0.2.1\",\"192.0.2.2\"],\"level\":\"unique\",\"reqid\":\"1\",\"spid\":\"17\",\"seq\":\"1\",\"pid\":\"66001\",\"scope\":\"global\",\"refcnt\":\"1\",\"ikeid\":null,\"phase1desc\":null,\"phase2desc\":null},{\"src\":\"198.51.100.2\",\"dst\":\"198.51.100.1\",\"src_port\":\"any\",\"dst_port\":\"any\",\"upperspec\":\"any\",\"dir\":\"out\",\"type\":\"ipsec\",\"id\":\"657ddbb73943ccc0f365ee4e328f8f71\",\"proto\":\"esp\",\"mode\":\"tunnel\",\"src-dst\":[\"192.0.2.2\",\"192.0.2.1\"],\"level\":\"unique\",\"reqid\":\"1\",\"spid\":\"18\",\"seq\":\"0\",\"pid\":\"66001\",\"scope\":\"global\",\"refcnt\":\"1\",\"ikeid\":null,\"phase1desc\":null,\"phase2desc\":null}]}"
+}

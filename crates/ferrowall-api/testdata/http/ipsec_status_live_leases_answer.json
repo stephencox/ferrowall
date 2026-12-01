@@ -1,0 +1,4 @@
+{
+ "configd": "ipsec list leases",
+ "body": "{\"pools\":{\"lab_pool\":{\"name\":\"lab_pool\",\"net\":\"198.51.100.129\",\"online\":0,\"offline\":0,\"size\":14}},\"leases\":[]}\n"
+}

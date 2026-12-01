@@ -1,0 +1,4 @@
+{
+ "configd": "ipsec list leases",
+ "body": "{\"pools\": {\"lab_pool\": {\"name\": \"lab_pool\", \"net\": \"198.51.100.129\", \"online\": 1, \"offline\": 1, \"size\": 14}}, \"leases\": [{\"pool\": \"lab_pool\", \"address\": \"198.51.100.129\", \"online\": true, \"user\": \"user@lab.internal\"}, {\"pool\": \"lab_pool\", \"address\": \"198.51.100.130\", \"online\": false, \"user\": \"other@lab.internal\"}]}\n"
+}

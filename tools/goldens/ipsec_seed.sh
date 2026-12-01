@@ -28,6 +28,7 @@
 #   sh tools/goldens/ipsec_seed.sh lab       # the recorded sections back into the guest
 #   sh tools/goldens/ipsec_seed.sh start     # reconfigure: lab_ipsec_a comes up
 #   sh tools/goldens/ipsec_seed.sh combine <file>  # lab.in.xml with them, for recorders
+#   sh tools/goldens/ipsec_seed.sh status    # kernel SAs, and child SAs and leases on demand
 # The sections are the lab's <ca> and <cert>, <ipsec>, <virtualip>, the LABIPSEC
 # interface, and OPNsense's IPsec, Swanctl and Interfaces/loopbacks. `record` writes them
 # twice:
@@ -378,5 +379,84 @@ GUEST
     cp "$LAB" "$2"
     sections "$2" into "$IPSEC_LAB"
     ;;
-  *) echo "usage: $0 [seed|record|lab|start|combine <file>]" >&2; exit 2 ;;
+  status)
+    # What one box can't show of its own: a child SA (both ends would be the same SAD
+    # entry) and an online lease (no mobile client). The kernel gets two real SAs of its own
+    # (AH with an all-zero placeholder key, nothing secret; reqid 11 is a legacy phase 2's,
+    # 1 nobody's);
+    # list_status.py and list_leases.py are wrapped to print /tmp/ferrowall-lab/*.json while
+    # it exists: the live answers with child SAs and leases added, for PHP's controllers to
+    # work over. `/tmp/ferrowall-status.sh on|off` switches them; http.sh's guest cases do.
+    guest_api <<'GUEST'
+set -eu
+echo 'delete 192.0.2.1 192.0.2.2 ah 0x00001001;' | setkey -c >/dev/null 2>&1 || true
+echo 'delete 192.0.2.2 192.0.2.1 ah 0x00001002;' | setkey -c >/dev/null 2>&1 || true
+setkey -c <<'KEYS'
+add 192.0.2.1 192.0.2.2 ah 0x00001001 -m tunnel -u 11 -A hmac-sha2-256 0x0000000000000000000000000000000000000000000000000000000000000000;
+add 192.0.2.2 192.0.2.1 ah 0x00001002 -m tunnel -u 1 -A hmac-sha2-256 0x0000000000000000000000000000000000000000000000000000000000000000;
+KEYS
+cd /usr/local/opnsense/scripts/ipsec
+for script in list_status list_leases; do
+  [ -f "$script.py.lab-orig" ] || cp "$script.py" "$script.py.lab-orig"
+  cat > "$script.py" <<WRAP
+#!/usr/local/bin/python3
+import os, sys
+name = 'leases' if '--leases' in sys.argv else ('pools' if '$script' == 'list_leases' else 'status')
+crafted = '/tmp/ferrowall-lab/%s.json' % name
+if os.path.exists(crafted):
+    print(open(crafted).read().strip())
+else:
+    os.execv('/usr/local/bin/python3', ['python3', '/usr/local/opnsense/scripts/ipsec/$script.py.lab-orig'] + sys.argv[1:])
+WRAP
+  chmod 755 "$script.py"
+done
+cat > /tmp/ferrowall-status.sh <<'SWITCH'
+#!/bin/sh
+# on: the kernel's two lab SAs, and the crafted answers from the live ones; off: the live
+# answers again; flush: no SAs in the kernel at all.
+set -eu
+if [ "$1" = off ]; then rm -rf /tmp/ferrowall-lab; exit 0; fi
+if [ "$1" = flush ]; then setkey -F; exit 0; fi
+echo 'delete 192.0.2.1 192.0.2.2 ah 0x00001001;' | setkey -c >/dev/null 2>&1 || true
+echo 'delete 192.0.2.2 192.0.2.1 ah 0x00001002;' | setkey -c >/dev/null 2>&1 || true
+setkey -c <<'KEYS'
+add 192.0.2.1 192.0.2.2 ah 0x00001001 -m tunnel -u 11 -A hmac-sha2-256 0x0000000000000000000000000000000000000000000000000000000000000000;
+add 192.0.2.2 192.0.2.1 ah 0x00001002 -m tunnel -u 1 -A hmac-sha2-256 0x0000000000000000000000000000000000000000000000000000000000000000;
+KEYS
+rm -rf /tmp/ferrowall-lab
+live=$(configctl ipsec list status)
+mkdir -p /tmp/ferrowall-lab
+echo "$live" | /usr/local/bin/python3 -c '
+import json, sys
+status = json.load(sys.stdin)
+child = lambda name, reqid, uid, bytes_in, bytes_out, installed: {
+    "name": name, "uniqueid": uid, "reqid": reqid, "state": "INSTALLED", "mode": "TUNNEL",
+    "protocol": "ESP", "spi-in": "c0000%s01" % uid, "spi-out": "c0000%s02" % uid,
+    "encr-alg": "AES_GCM_16", "encr-keysize": "128", "dh-group": "CURVE_25519",
+    "bytes-in": bytes_in, "packets-in": "3", "bytes-out": bytes_out, "packets-out": "4",
+    "rekey-time": "3000", "life-time": "3400", "install-time": installed,
+    "local-ts": ["198.51.100.1/32"], "remote-ts": ["198.51.100.2/32", "198.51.100.3/32"]}
+for conn, payload in status.items():
+    for sa in payload.get("sas", []):
+        if conn.startswith("55fc29b4"):
+            sa["child-sas"] = {
+                "lab_child_a-1": child("8e1f45c6-52fb-4af5-8733-d6bac3a2bdbd", "1", "1", "100", "200", "60"),
+                "lab_legacy-2": child("con1", "11", "2", "1000", "2000", "30"),
+            }
+        else:
+            sa["child-sas"] = {}
+json.dump(status, open("/tmp/ferrowall-lab/status.json", "w"))
+pools = {"lab_pool": {"name": "lab_pool", "net": "198.51.100.129", "online": 1, "offline": 1, "size": 14}}
+json.dump({"pools": pools}, open("/tmp/ferrowall-lab/pools.json", "w"))
+json.dump({"pools": pools, "leases": [
+    {"pool": "lab_pool", "address": "198.51.100.129", "online": True, "user": "user@lab.internal"},
+    {"pool": "lab_pool", "address": "198.51.100.130", "online": False, "user": "other@lab.internal"}]},
+    open("/tmp/ferrowall-lab/leases.json", "w"))
+'
+SWITCH
+chmod 755 /tmp/ferrowall-status.sh
+setkey -D | head -4
+GUEST
+    ;;
+  *) echo "usage: $0 [seed|record|lab|start|combine <file>|status]" >&2; exit 2 ;;
 esac

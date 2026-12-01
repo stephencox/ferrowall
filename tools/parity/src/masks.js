@@ -120,6 +120,11 @@ export const API_LIVE = {
   // IPsec's generated key pairs: new keys on every call.
   "/api/ipsec/key_pairs/gen_key_pair/rsa/1024": { shape: true },
   "/api/ipsec/key_pairs/gen_key_pair/ecdsa/0521": { shape: true },
+  // setkey prints its own pid and the SAs' current times anew on every call.
+  "/api/ipsec/sad/search": {
+    keys: ["pid", "addtime_current", "addtime_diff", "sadb_seq"],
+  },
+  "/api/ipsec/spd/search": { keys: ["pid"] },
   // A new connection's uuid, made on every call (a copy's too).
   "/api/ipsec/connections/get_connection": { values: [".connection.uuid"] },
   "/api/ipsec/connections/get_connection/55fc29b4-0d41-4a23-baf4-8effcec5ca38":

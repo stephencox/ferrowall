@@ -1138,5 +1138,116 @@
  [
   "GET",
   "/api/ipsec/tunnel/toggle"
+ ],
+ [
+  "POST",
+  "/api/ipsec/sessions/search_phase1",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/sessions/search_phase1",
+  {
+   "current": 1,
+   "rowCount": 1,
+   "sort": {
+    "phase1desc": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/sessions/search_phase2",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "id": "55fc29b4-0d41-4a23-baf4-8effcec5ca38"
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/sessions/search_phase2",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "id": "__not_found__"
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/sessions/connect/55fc29b4-0d41-4a23-baf4-8effcec5ca38"
+ ],
+ [
+  "POST",
+  "/api/ipsec/sessions/disconnect/x%27%3By%20z"
+ ],
+ [
+  "POST",
+  "/api/ipsec/leases/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/leases/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "pool": [
+    "lab_pool"
+   ]
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/leases/pools"
+ ],
+ [
+  "POST",
+  "/api/ipsec/sad/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/sad/delete/nonexistent"
+ ],
+ [
+  "POST",
+  "/api/ipsec/sad/delete/nonexistent"
+ ],
+ [
+  "POST",
+  "/api/ipsec/spd/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/spd/delete/nonexistent"
  ]
 ]

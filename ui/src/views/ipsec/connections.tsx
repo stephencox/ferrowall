@@ -31,30 +31,18 @@ import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { ServiceControl } from "../../service/ServiceControl";
 import { chosen } from "../trust/shared";
+import { gridOf as columnsOf, type Column } from "./grid";
 
 const API = "/api/ipsec/connections/";
 
-type Column = [id: string, label: string, extra?: Record<string, string>];
-
-/** A grid of the volt's own columns: the uuid as identifier, `enabled` a row toggle. */
+/** A grid of the volt's own columns, the uuid its identifier and `enabled` a row toggle
+ * first. */
 function gridOf(id: string, columns: Column[]): FormGrid {
-  return {
-    edit_dialog_id: "",
-    table_id: id,
-    fields: [
-      ["uuid", "UUID", { visible: "false", identifier: "true" }] as Column,
-      ["enabled", "Enabled", { formatter: "rowtoggle" }] as Column,
-      ...columns,
-    ].map(([column, label, extra]) => ({
-      "column-id": column,
-      label,
-      type: "string",
-      visible: "true",
-      sortable: "true",
-      identifier: "false",
-      ...extra,
-    })),
-  };
+  return columnsOf(id, [
+    ["uuid", "UUID", { visible: "false", identifier: "true" }],
+    ["enabled", "Enabled", { formatter: "rowtoggle" }],
+    ...columns,
+  ]);
 }
 
 /** A field of class `<kind>_auth` shows only for its `<kind>_auth_<auth>`. */

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"src\":\"No\",\"dst\":\"SAD\",\"satype\":null,\"spi\":null,\"nat\":\"ntries\",\"id\":\"910a25ff497965ab5bed6120daa20baa\",\"ikeid\":null,\"phase1desc\":null,\"phase2desc\":null}]}"
+}

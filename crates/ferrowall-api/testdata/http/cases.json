@@ -8909,5 +8909,218 @@
   "method": "POST",
   "path": "/api/ipsec/legacy_subsystem/status",
   "client": "root"
+ },
+ {
+  "name": "ipsec_status_flush",
+  "guest": "sh /tmp/ferrowall-status.sh off; sh /tmp/ferrowall-status.sh flush"
+ },
+ {
+  "name": "ipsec_status_live_answer",
+  "configd": "ipsec list status",
+  "keep_uuids": true
+ },
+ {
+  "name": "ipsec_status_live_phase1",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/search_phase1",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_live_phase2",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/search_phase2",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"id\": \"55fc29b4-0d41-4a23-baf4-8effcec5ca38\"}"
+ },
+ {
+  "name": "ipsec_status_live_leases_answer",
+  "configd": "ipsec list leases"
+ },
+ {
+  "name": "ipsec_status_live_leases",
+  "method": "POST",
+  "path": "/api/ipsec/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_live_pools",
+  "method": "GET",
+  "path": "/api/ipsec/leases/pools",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_status_live_sad_answer",
+  "configd": "ipsec list sad"
+ },
+ {
+  "name": "ipsec_status_live_sad",
+  "method": "POST",
+  "path": "/api/ipsec/sad/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_live_spd_answer",
+  "configd": "ipsec list spd"
+ },
+ {
+  "name": "ipsec_status_live_spd",
+  "method": "POST",
+  "path": "/api/ipsec/spd/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_crafted",
+  "guest": "sh /tmp/ferrowall-status.sh on"
+ },
+ {
+  "name": "ipsec_status_answer",
+  "configd": "ipsec list status",
+  "keep_uuids": true
+ },
+ {
+  "name": "ipsec_status_phase1",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/search_phase1",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_phase1_phrase",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/search_phase1",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 1, \"sort\": {\"bytes-in\": \"desc\"}, \"searchPhrase\": \"lab\"}"
+ },
+ {
+  "name": "ipsec_status_phase2_a",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/search_phase2",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"id\": \"55fc29b4-0d41-4a23-baf4-8effcec5ca38\"}"
+ },
+ {
+  "name": "ipsec_status_phase2_b",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/search_phase2",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"id\": \"876689c3-57c2-45b8-a1f5-8e2a9669dd63\"}"
+ },
+ {
+  "name": "ipsec_status_phase2_none",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/search_phase2",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_phase2_unknown",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/search_phase2",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"id\": \"con99\"}"
+ },
+ {
+  "name": "ipsec_status_leases_answer",
+  "configd": "ipsec list leases"
+ },
+ {
+  "name": "ipsec_status_leases",
+  "method": "POST",
+  "path": "/api/ipsec/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_leases_pool",
+  "method": "POST",
+  "path": "/api/ipsec/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"pool\": [\"lab_pool\"]}"
+ },
+ {
+  "name": "ipsec_status_leases_pool_unknown",
+  "method": "POST",
+  "path": "/api/ipsec/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"pool\": [\"nope\"]}"
+ },
+ {
+  "name": "ipsec_status_pools",
+  "method": "GET",
+  "path": "/api/ipsec/leases/pools",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_status_sad_answer",
+  "configd": "ipsec list sad"
+ },
+ {
+  "name": "ipsec_status_sad",
+  "method": "POST",
+  "path": "/api/ipsec/sad/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_sad_phrase",
+  "method": "POST",
+  "path": "/api/ipsec/sad/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"reqid\": \"desc\"}, \"searchPhrase\": \"legacy\"}"
+ },
+ {
+  "name": "ipsec_status_spd_answer",
+  "configd": "ipsec list spd"
+ },
+ {
+  "name": "ipsec_status_spd",
+  "method": "POST",
+  "path": "/api/ipsec/spd/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ipsec_status_connect_get",
+  "method": "GET",
+  "path": "/api/ipsec/sessions/connect/55fc29b4-0d41-4a23-baf4-8effcec5ca38",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_status_connect",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/connect/55fc29b4-0d41-4a23-baf4-8effcec5ca38",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_status_disconnect_hostile",
+  "method": "POST",
+  "path": "/api/ipsec/sessions/disconnect/x%27%3By%20z",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_status_sad_delete_get",
+  "method": "GET",
+  "path": "/api/ipsec/sad/delete/nonexistent",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_status_sad_delete",
+  "method": "POST",
+  "path": "/api/ipsec/sad/delete/nonexistent",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_status_spd_delete",
+  "method": "POST",
+  "path": "/api/ipsec/spd/delete/nonexistent",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_status_live_again",
+  "guest": "sh /tmp/ferrowall-status.sh off"
  }
 ]

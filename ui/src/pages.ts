@@ -100,6 +100,18 @@ const ipsecTunnels = page(() =>
 const ipsecVti = page(() =>
   import("./views/ipsec/vti").then((view) => view.IpsecVti),
 );
+const ipsecSessions = page(() =>
+  import("./views/ipsec/sessions").then((view) => view.IpsecSessions),
+);
+const ipsecLeases = page(() =>
+  import("./views/ipsec/leases").then((view) => view.IpsecLeases),
+);
+const ipsecSad = page(() =>
+  import("./views/ipsec/sad").then((view) => view.IpsecSad),
+);
+const ipsecSpd = page(() =>
+  import("./views/ipsec/spd").then((view) => view.IpsecSpd),
+);
 const ipsecKeyPairs = page(() =>
   import("./views/ipsec/key_pairs").then((view) => view.IpsecKeyPairs),
 );
@@ -384,6 +396,10 @@ export const pages: Pages = new Map([
   ["/ui/ipsec/connections", ipsecConnections],
   ["/ui/ipsec/connections/settings", ipsecSettings],
   ["/ui/ipsec/key_pairs", ipsecKeyPairs],
+  ["/ui/ipsec/leases", ipsecLeases],
+  ["/ui/ipsec/sad", ipsecSad],
+  ["/ui/ipsec/sessions", ipsecSessions],
+  ["/ui/ipsec/spd", ipsecSpd],
   ["/ui/ipsec/tunnels", ipsecTunnels],
   ["/ui/ipsec/vti", ipsecVti],
   ["/ui/ipsec/pre_shared_keys", ipsecPreSharedKeys],

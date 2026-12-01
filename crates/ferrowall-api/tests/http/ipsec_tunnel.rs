@@ -59,10 +59,22 @@ async fn legacy_ids_answer_as_php_does() {
     let answer = call(&lab, "GET", "/api/ipsec/tunnel/toggle_phase1/1").await;
     assert_eq!(answer, serde_json::json!({"status": "failed"}));
     assert_eq!(phase1_disabled(&lab), ["1", ""]);
+    // "1abc" is ikeid 1 to intval(), "1e1" ikeid 10: no such phase 1.
+    let answer = call(&lab, "POST", "/api/ipsec/tunnel/toggle_phase1/1e1").await;
+    assert_eq!(answer, serde_json::json!({"status": "not_found"}));
+    let answer = call(&lab, "POST", "/api/ipsec/tunnel/del_phase1/1e1").await;
+    assert_eq!(
+        answer,
+        serde_json::json!({"status": "ok", "phase1count": 0, "phase2count": 0})
+    );
+    assert_eq!(phase1_disabled(&lab), ["1", ""]);
+    let answer = call(&lab, "POST", "/api/ipsec/tunnel/toggle_phase1/1abc/1").await;
+    assert_eq!(answer, serde_json::json!({"status": "ok", "disabled": "0"}));
+    assert_eq!(phase1_disabled(&lab), ["", ""]);
     // "2;x" is ikeid 2 to intval(): phase 1 #2 disabled.
     let answer = call(&lab, "POST", "/api/ipsec/tunnel/toggle_phase1/2;x").await;
     assert_eq!(answer, serde_json::json!({"status": "ok", "disabled": "1"}));
-    assert_eq!(phase1_disabled(&lab), ["1", "1"]);
+    assert_eq!(phase1_disabled(&lab), ["", "1"]);
     // `(string)intval($seqid) == $seqid`: not "0x1", "1abc" or one past the end...
     for seqid in ["0x1", "1abc", "99"] {
         let answer = call(

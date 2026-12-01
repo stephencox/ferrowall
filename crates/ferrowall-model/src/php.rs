@@ -1,26 +1,66 @@
 //! The few PHP conversions whose results end up in config.xml or its file names.
 
-/// `intval()` of a string: leading whitespace, an optional sign and the digits that
-/// follow; anything else gives 0. Out-of-range values saturate, as PHP's do.
+/// `intval()` of a string, as PHP 8 reads one: after leading whitespace, the longest numeric
+/// prefix (an optional sign, digits with an optional fraction, an optional exponent with
+/// digits of its own), truncated toward zero; anything else gives 0. Out-of-range values
+/// saturate, as PHP's do.
 pub fn intval(text: &str) -> i64 {
     let text = text.trim_start_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']);
-    let (negative, digits) = match text.as_bytes().first() {
-        Some(b'-') => (true, &text[1..]),
-        Some(b'+') => (false, &text[1..]),
-        _ => (false, text),
+    let bytes = text.as_bytes();
+    let digits_from = |at: usize| {
+        bytes[at..]
+            .iter()
+            .take_while(|byte| byte.is_ascii_digit())
+            .count()
     };
-    let digits = &digits[..digits
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(digits.len())];
-    let magnitude = digits.bytes().fold(0i64, |value, digit| {
-        value
-            .saturating_mul(10)
-            .saturating_add(i64::from(digit - b'0'))
-    });
-    if negative {
-        -magnitude
+    let mut end = usize::from(matches!(bytes.first(), Some(b'-' | b'+')));
+    let whole = digits_from(end);
+    end += whole;
+    let mut decimal = false;
+    if bytes.get(end) == Some(&b'.') {
+        let fraction = digits_from(end + 1);
+        if whole + fraction > 0 {
+            end += 1 + fraction;
+            decimal = true;
+        }
+    }
+    if whole == 0 && !decimal {
+        return 0;
+    }
+    if matches!(bytes.get(end), Some(b'e' | b'E')) {
+        let signed = usize::from(matches!(bytes.get(end + 1), Some(b'-' | b'+')));
+        let exponent = digits_from(end + 1 + signed);
+        if exponent > 0 {
+            end += 1 + signed + exponent;
+            decimal = true;
+        }
+    }
+    let prefix = &text[..end];
+    if !decimal {
+        // An integer string: its digits, saturating where they overflow either way.
+        let negative = prefix.starts_with('-');
+        return prefix
+            .trim_start_matches(['-', '+'])
+            .bytes()
+            .fold(0i64, |value, digit| {
+                let digit = i64::from(digit - b'0');
+                if negative {
+                    value.saturating_mul(10).saturating_sub(digit)
+                } else {
+                    value.saturating_mul(10).saturating_add(digit)
+                }
+            });
+    }
+    // A float string: truncated toward zero, capped to the integer range.
+    let value: f64 = prefix.parse().unwrap_or(0.0);
+    if value.is_nan() {
+        0
+    } else if value >= i64::MAX as f64 {
+        i64::MAX
+    } else if value <= i64::MIN as f64 {
+        i64::MIN
     } else {
-        magnitude
+        value.trunc() as i64
     }
 }
 
@@ -815,6 +855,42 @@ impl Unserializer<'_> {
 
 #[cfg(test)]
 mod tests {
+    /// `intval()` of a string, as PHP 8.5.8 on the 26.7 throwaway answered each (a numeric
+    /// prefix read whole, its fraction and exponent included, then truncated and capped).
+    #[test]
+    fn intval_reads_a_numeric_prefix_as_php_does() {
+        for (text, expected) in [
+            ("1e1", 10),
+            ("2e1", 20),
+            ("1.5e1", 15),
+            ("-1e1", -10),
+            ("1e1abc", 10),
+            ("1.9", 1),
+            ("-1.9", -1),
+            (" 12abc", 12),
+            ("1e", 1),
+            ("1e+2", 100),
+            ("1E2", 100),
+            (".5", 0),
+            ("0x1A", 0),
+            ("+7", 7),
+            ("9223372036854775807", i64::MAX),
+            ("9223372036854775808", i64::MAX),
+            ("1e100", i64::MAX),
+            ("-1e100", i64::MIN),
+            ("abc", 0),
+            ("", 0),
+            ("  -3e2x", -300),
+            ("1.5e-1", 0),
+            ("1e19", i64::MAX),
+            ("-9223372036854775808", i64::MIN),
+            ("-9223372036854775809", i64::MIN),
+            ("-12", -12),
+        ] {
+            assert_eq!(super::intval(text), expected, "{text:?}");
+        }
+    }
+
     use super::*;
 
     #[test]

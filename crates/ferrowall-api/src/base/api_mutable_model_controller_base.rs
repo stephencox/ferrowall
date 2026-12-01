@@ -1110,8 +1110,11 @@ impl ModelController {
                 let mut result = failed();
                 let mut changed = false;
                 for uuid in &uuids {
+                    // `$rootnode->$uuid`: __get() sees an array's own items, not its static
+                    // ones (getStaticChildren()), which only iterateItems() lists.
                     let Some(node) = array
                         .child_mut(uuid)
+                        .filter(|item| !item.state.is_static)
                         .and_then(|item| item.child_mut("enabled"))
                     else {
                         continue;

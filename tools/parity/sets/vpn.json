@@ -957,5 +957,186 @@
   "POST",
   "/api/ipsec/service/status",
   {}
+ ],
+ [
+  "POST",
+  "/api/ipsec/vti/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/vti/get/a66b194b-08bd-41cb-b494-c0a585e785b1"
+ ],
+ [
+  "GET",
+  "/api/ipsec/vti/get"
+ ],
+ [
+  "POST",
+  "/api/ipsec/vti/add",
+  {
+   "vti": {
+    "reqid": "31",
+    "local": "192.0.2.1",
+    "remote": "",
+    "tunnel_local": "2001:db8::1",
+    "tunnel_remote": "198.51.100.92"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/vti/add",
+  {
+   "vti": {
+    "reqid": "20",
+    "tunnel_local": "198.51.100.93",
+    "tunnel_remote": "198.51.100.94"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/vti/del/00000000-0000-4000-8000-000000000000"
+ ],
+ [
+  "POST",
+  "/api/ipsec/manual_spd/search",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/manual_spd/get/cda11cb2-dec8-4202-9173-52f9f64add95"
+ ],
+ [
+  "GET",
+  "/api/ipsec/manual_spd/get/spd_1_2_0"
+ ],
+ [
+  "GET",
+  "/api/ipsec/manual_spd/get"
+ ],
+ [
+  "POST",
+  "/api/ipsec/manual_spd/add",
+  {
+   "spd": {
+    "reqid": "5",
+    "connection_child": "8e1f45c6-52fb-4af5-8733-d6bac3a2bdbd",
+    "source": "198.51.100.3/32"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/manual_spd/set/spd_1_2_0",
+  {
+   "spd": {
+    "description": "static changed"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/manual_spd/toggle/spd_1_2_0"
+ ],
+ [
+  "POST",
+  "/api/ipsec/manual_spd/del/spd_1_2_0"
+ ],
+ [
+  "POST",
+  "/api/ipsec/legacy_subsystem/status"
+ ],
+ [
+  "GET",
+  "/api/ipsec/legacy_subsystem/apply_config"
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/search_phase1",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/search_phase2",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/search_phase2",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "ikeid": 1
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/search_phase2",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "ikeid": "2abc"
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/search_phase2",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "ikeid": "__not_found__"
+  }
+ ],
+ [
+  "GET",
+  "/api/ipsec/tunnel/toggle_phase1/1"
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/toggle_phase1/99"
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/toggle_phase2/1abc"
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/toggle_phase2/99"
+ ],
+ [
+  "POST",
+  "/api/ipsec/tunnel/del_phase2/0x1"
+ ],
+ [
+  "GET",
+  "/api/ipsec/tunnel/toggle"
  ]
 ]

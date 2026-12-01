@@ -4,6 +4,8 @@ export interface ShellFacts {
   hostname: string;
   language: string;
   php_gui: { protocol: "http" | "https"; port: string };
+  /** The core's version (`opnsense-version -v`), for what a page renders from it. */
+  product_version: string;
 }
 
 /**

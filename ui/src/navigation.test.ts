@@ -10,6 +10,7 @@ const shell: ShellFacts = {
   hostname: "labgate.internal",
   language: "en_US",
   php_gui: { protocol: "https", port: "4443" },
+  product_version: "26.7",
 };
 
 const page = lazy(() => Promise.resolve({ default: (() => null) as Page }));

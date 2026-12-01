@@ -150,6 +150,8 @@ async fn the_shell_names_the_user_and_host() {
         shell["php_gui"],
         json!({"protocol": "http", "port": "8441"})
     );
+    // The core's version (`opnsense-version -v`), for what a page renders from it.
+    assert_eq!(shell["product_version"], "26.7");
 }
 
 #[tokio::test]

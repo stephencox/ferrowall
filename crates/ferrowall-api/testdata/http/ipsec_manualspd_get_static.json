@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"spd\":{\"enabled\":\"1\",\"protocol\":{\"esp\":{\"value\":\"ESP\",\"selected\":0},\"ah\":{\"value\":\"AH\",\"selected\":0}},\"reqid\":\"12\",\"connection_child\":{\"\":{\"value\":\"None\",\"selected\":1},\"<uuid>\":{\"value\":\"lab_ipsec_a - lab_child_a\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_ipsec_b - lab_child_b\",\"selected\":0}},\"source\":\"198.51.100.17\\/32\",\"destination\":\"\",\"description\":\"lab_legacy_spd\",\"origin\":\"legacy\"}}"
+}

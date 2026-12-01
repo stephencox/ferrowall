@@ -94,6 +94,12 @@ const ipsecConnections = page(() =>
 const ipsecSettings = page(() =>
   import("./views/ipsec/settings").then((view) => view.IpsecSettings),
 );
+const ipsecTunnels = page(() =>
+  import("./views/ipsec/tunnels").then((view) => view.IpsecTunnels),
+);
+const ipsecVti = page(() =>
+  import("./views/ipsec/vti").then((view) => view.IpsecVti),
+);
 const ipsecKeyPairs = page(() =>
   import("./views/ipsec/key_pairs").then((view) => view.IpsecKeyPairs),
 );
@@ -378,6 +384,8 @@ export const pages: Pages = new Map([
   ["/ui/ipsec/connections", ipsecConnections],
   ["/ui/ipsec/connections/settings", ipsecSettings],
   ["/ui/ipsec/key_pairs", ipsecKeyPairs],
+  ["/ui/ipsec/tunnels", ipsecTunnels],
+  ["/ui/ipsec/vti", ipsecVti],
   ["/ui/ipsec/pre_shared_keys", ipsecPreSharedKeys],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],
   ["/ui/openvpn/export", openvpnExport],

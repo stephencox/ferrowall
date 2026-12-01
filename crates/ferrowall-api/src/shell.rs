@@ -56,7 +56,7 @@ pub(crate) fn answer(
         .collect();
     let named = segments.iter().all(|segment| is_name(segment));
     let found = match (request.method == Method::GET && named, segments.as_slice()) {
-        (true, ["shell"]) => Some(shell(doc, &user, &language)),
+        (true, ["shell"]) => Some(shell(state, doc, &user, &language)),
         (true, ["menu"]) => {
             let viewer = Viewer {
                 user: &user,
@@ -189,9 +189,9 @@ pub(crate) fn host_name(doc: &Document) -> String {
 }
 
 /// The shell's facts: the user, `hostname.domain` as the stock page title shows it, the
-/// language, and the PHP GUI's `system/webgui` protocol and port (the protocol's own when
-/// empty).
-fn shell(doc: &Document, user: &str, language: &str) -> Value {
+/// language, the PHP GUI's `system/webgui` protocol and port (the protocol's own when
+/// empty), and the core's version (`opnsense-version -v`), which some volts render from.
+fn shell(state: &crate::AppState, doc: &Document, user: &str, language: &str) -> Value {
     let system = doc.root.child("system");
     let text = |parent: Option<&Element>, name: &str| {
         parent
@@ -214,5 +214,8 @@ fn shell(doc: &Document, user: &str, language: &str) -> Value {
         "hostname": host,
         "language": language,
         "php_gui": {"protocol": protocol, "port": port},
+        "product_version": crate::php::string(
+            &crate::core::firmware::core_version(state)["product_version"]
+        ),
     })
 }

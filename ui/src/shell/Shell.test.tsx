@@ -11,6 +11,7 @@ const facts = {
   hostname: "labgate.internal",
   language: "en_US",
   php_gui: { protocol: "https", port: "443" },
+  product_version: "26.7",
 };
 
 function serve() {

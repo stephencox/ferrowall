@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"id\":2,\"uniqid\":\"6b1000000aa03\",\"ikeid\":2,\"reqid\":\"13\",\"enabled\":\"1\",\"protocol\":\"AH\",\"mode\":\"Route-based\",\"local_subnet\":\"198.51.100.65\",\"remote_subnet\":\"198.51.100.66\",\"proposal\":\"NULL (no encryption) + SHA512\",\"description\":\"lab_legacy_route\"}]}"
+}

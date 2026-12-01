@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"vti.local\":[\"A local and remote address should be provided or both should be left empty\",\"Protocol families should match\"],\"vti.tunnel_local\":\"Protocol families should match\"}}"
+}

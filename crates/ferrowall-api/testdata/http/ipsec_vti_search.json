@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"0\",\"reqid\":\"20\",\"local\":\"192.0.2.1\",\"remote\":\"192.0.2.2\",\"tunnel_local\":\"198.51.100.81\",\"tunnel_remote\":\"198.51.100.82\",\"tunnel_local2\":\"\",\"tunnel_remote2\":\"\",\"skip_fw\":\"0\",\"origin\":\"vti\",\"description\":\"lab_vti\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+}

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"vti\":{\"enabled\":\"1\",\"reqid\":\"\",\"local\":\"\",\"remote\":\"\",\"tunnel_local\":\"\",\"tunnel_remote\":\"\",\"tunnel_local2\":\"\",\"tunnel_remote2\":\"\",\"skip_fw\":\"0\",\"origin\":\"\",\"description\":\"\"}}"
+}

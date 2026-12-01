@@ -2,7 +2,7 @@
 
 /// `intval()` of a string: leading whitespace, an optional sign and the digits that
 /// follow; anything else gives 0. Out-of-range values saturate, as PHP's do.
-pub(crate) fn intval(text: &str) -> i64 {
+pub fn intval(text: &str) -> i64 {
     let text = text.trim_start_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']);
     let (negative, digits) = match text.as_bytes().first() {
         Some(b'-') => (true, &text[1..]),

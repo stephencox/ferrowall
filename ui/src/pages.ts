@@ -91,6 +91,9 @@ const firewallGroup = page(() =>
 const ipsecConnections = page(() =>
   import("./views/ipsec/connections").then((view) => view.IpsecConnections),
 );
+const ipsecSettings = page(() =>
+  import("./views/ipsec/settings").then((view) => view.IpsecSettings),
+);
 const ipsecKeyPairs = page(() =>
   import("./views/ipsec/key_pairs").then((view) => view.IpsecKeyPairs),
 );
@@ -321,6 +324,7 @@ const SYSTEM_LOGS = [
   "firewall",
   "gateways",
   "hostwatch",
+  "ipsec",
   "lighttpd",
   "openvpn",
   "pkg",
@@ -372,6 +376,7 @@ export const pages: Pages = new Map([
   ["/ui/firewall/category", firewallCategory],
   ["/ui/firewall/group", firewallGroup],
   ["/ui/ipsec/connections", ipsecConnections],
+  ["/ui/ipsec/connections/settings", ipsecSettings],
   ["/ui/ipsec/key_pairs", ipsecKeyPairs],
   ["/ui/ipsec/pre_shared_keys", ipsecPreSharedKeys],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],

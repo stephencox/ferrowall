@@ -916,5 +916,46 @@
     "addrs": "198.51.100.170"
    }
   }
+ ],
+ [
+  "GET",
+  "/api/ipsec/settings/get"
+ ],
+ [
+  "GET",
+  "/api/ipsec/settings/set"
+ ],
+ [
+  "POST",
+  "/api/ipsec/settings/set",
+  {
+   "ipsec": {
+    "general": {
+     "passthrough_networks": "bad net"
+    },
+    "charon": {
+     "threads": "x"
+    }
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/ipsec/service/status",
+  {}
+ ],
+ [
+  "GET",
+  "/api/ipsec/service/reconfigure"
+ ],
+ [
+  "POST",
+  "/api/ipsec/service/reconfigure",
+  {}
+ ],
+ [
+  "POST",
+  "/api/ipsec/service/status",
+  {}
  ]
 ]

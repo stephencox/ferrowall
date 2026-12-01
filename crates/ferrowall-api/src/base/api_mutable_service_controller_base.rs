@@ -35,14 +35,15 @@ impl MutableServiceController {
         format!("{} {verb}", escapeshellarg(self.service))
     }
 
-    /// `serviceEnabled()`: the enabled field of the stored model reads `1`.
+    /// `serviceEnabled()`: the enabled field of the stored model reads `1` as a string (its
+    /// `__toString()`: a `LegacyLinkField` reads its source, IPsec's `<ipsec><enable>`).
     fn is_enabled(&self, state: &AppState, call: &Call) -> Result<bool, Error> {
         let doc = Config::open(&state.config_path)?.document;
         with_context(state, &doc, &call.catalog, |ctx| {
             let model = self.model.load(state, ctx)?;
             Ok(model
                 .get_node_by_reference(self.enabled)
-                .is_some_and(|node| node.state.value == "1"))
+                .is_some_and(|node| node.display() == "1"))
         })
     }
 

@@ -134,3 +134,22 @@ test("the download link carries the search and severities", async () => {
     { timeout: 3000 },
   );
 });
+
+test("a log with a service shows its widget", async () => {
+  at("/ui/diagnostics/log/core/ipsec");
+  const sent = serve();
+  render(<DiagnosticsLog />);
+  await waitFor(() =>
+    expect(
+      sent.filter(({ url }) => url === "/api/ipsec/service/status"),
+    ).toHaveLength(1),
+  );
+});
+
+test("a log without a service asks for none", async () => {
+  at("/ui/diagnostics/log/core/system");
+  const sent = serve();
+  render(<DiagnosticsLog />);
+  await waitFor(() => expect(searches(sent).length).toBeGreaterThan(0));
+  expect(sent.some(({ url }) => url.includes("/service/status"))).toBe(false);
+});

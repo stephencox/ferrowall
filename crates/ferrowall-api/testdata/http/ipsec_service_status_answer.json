@@ -1,0 +1,4 @@
+{
+ "configd": "'ipsec' status",
+ "body": "strongswan is running as pid 42733.\n"
+}

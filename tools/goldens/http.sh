@@ -18,7 +18,8 @@
 # uuid an earlier case of the run made; "wait" sleeps that many seconds first, for
 # configd's cached answers to expire; "guest" runs a command on the guest there instead.
 # A "configd" case with "keep_uuids" keeps the uuids in its answer (the lab's own instances,
-# which the replay's fake configd must name).
+# which the replay's fake configd must name); with "run", that command is what runs on the
+# guest (configctl takes the service base's quotes literally).
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CASES=$ROOT/crates/ferrowall-api/testdata/http/cases.json
@@ -145,7 +146,9 @@ for case in json.load(open(cases)):
         # What configd answers to `configd` at this point of the sequence (for the replay's
         # fake configd from here on), as configctl prints it on the guest.
         # A job an earlier case made is named by its uuid ({uuid0}…), as in a path.
-        action = case["configd"]
+        # `run`, when given, is what runs on the guest for it: configctl takes the quotes the
+        # service base puts around a name ('ipsec' status) literally.
+        action = case.get("run", case["configd"])
         for index, uuid in enumerate(made):
             action = action.replace("{uuid%d}" % index, uuid)
         answer = subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",

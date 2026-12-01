@@ -88,6 +88,9 @@ interface Props {
   onChange: (id: string, value: FieldValue) => void;
   shown?: Shown;
   renderers?: Record<string, FieldRenderer>;
+  /** The page's own tabs after the form's (a volt's extra `<li>` in base_tabs_header), each
+   * its title and content. */
+  extraTabs?: [string, ReactNode][];
 }
 
 export function FormBody({
@@ -99,6 +102,7 @@ export function FormBody({
   onChange,
   shown: rule,
   renderers,
+  extraTabs = [],
 }: Props) {
   const t = useTranslations();
   const fields = fieldsOf(form);
@@ -198,10 +202,22 @@ export function FormBody({
             {tabs.map(([title]) => (
               <Tab key={title} label={title} />
             ))}
+            {extraTabs.map(([title]) => (
+              <Tab key={title} label={title} />
+            ))}
           </Tabs>
           {tabs.map(([title, sub], index) => (
             <Box key={title} hidden={index !== view.tab} role="tabpanel">
               <Stack spacing={3}>{sections(sub.sections)}</Stack>
+            </Box>
+          ))}
+          {extraTabs.map(([title, content], index) => (
+            <Box
+              key={title}
+              hidden={tabs.length + index !== view.tab}
+              role="tabpanel"
+            >
+              {content}
             </Box>
           ))}
         </>

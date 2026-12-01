@@ -44,6 +44,8 @@ mod ipsec_connections;
 mod ipsec_key_pairs;
 mod ipsec_pools;
 mod ipsec_pre_shared_keys;
+mod ipsec_service;
+mod ipsec_settings;
 mod lab;
 mod language;
 #[path = "../support/ldap_wire.rs"]

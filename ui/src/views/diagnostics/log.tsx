@@ -27,6 +27,7 @@ import type { FormGrid } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { ServiceControl } from "../../service/ServiceControl";
 import { useLocation } from "../../navigation";
 
 const SEVERITIES = [
@@ -48,6 +49,18 @@ const HISTORY: Record<string, number> = {
 };
 
 /** renderPage()'s default severity for a log. */
+/** LogController's "known services": the service whose widget the log shows, if any. */
+function serviceOf(module: string, scope: string): string | undefined {
+  const service = module === "core" ? scope : module;
+  return {
+    ipsec: "ipsec",
+    resolver: "unbound",
+    suricata: "ids",
+    squid: "proxy",
+    dhcpd: "dhcpv4",
+  }[service];
+}
+
 function defaultSeverity(module: string, scope: string): string {
   const service = module === "core" ? scope : module;
   if (service === "filter") return "Informational";
@@ -292,8 +305,14 @@ export function DiagnosticsLog() {
     </Stack>
   );
 
+  const service = serviceOf(module, scope);
   return (
     <>
+      {service && (
+        <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
+          <ServiceControl service={service} />
+        </Stack>
+      )}
       <ModelGrid
         grid={logGrid(t)}
         select={false}

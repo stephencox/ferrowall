@@ -52,6 +52,8 @@ export interface ModelFormState {
   /** Posts the form to `set`: its answer when it validated, for a page that reads it. */
   submit: () => Promise<Saved | undefined>;
   busy: boolean;
+  /** The tab shown: the form's tabs first, then the page's `extraTabs`. */
+  tab: number;
 }
 
 export function useModelForm(
@@ -60,6 +62,7 @@ export function useModelForm(
   set: string,
   shown?: Shown,
   renderers?: Record<string, FieldRenderer>,
+  extraTabs?: [string, ReactNode][],
 ): ModelFormState {
   const [model, setModel] = useState<ModelData>();
   const [errors, setErrors] = useState<Messages>({});
@@ -119,6 +122,7 @@ export function useModelForm(
         onView={setView}
         shown={shown}
         renderers={renderers}
+        extraTabs={extraTabs}
         onChange={(id, value) =>
           setModel((current) =>
             current
@@ -130,7 +134,7 @@ export function useModelForm(
       {failure && <Alert severity="error">{failure}</Alert>}
     </>
   );
-  return { body, save, submit, busy };
+  return { body, save, submit, busy, tab: view.tab };
 }
 
 export function ModelForm({ form, get, set, apply, shown, renderers }: Props) {

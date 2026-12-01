@@ -1,11 +1,12 @@
 //! `controllers/OPNsense/IPsec/Api`: the connections and pools, the key pairs and pre-shared
-//! keys, and the service.
+//! keys, Mobile & Advanced Settings, and the service.
 
 mod connections;
 mod key_pairs;
 mod pools;
 mod pre_shared_keys;
 mod service;
+mod settings;
 
 use crate::base::api_mutable_model_controller_base::ModelController;
 use crate::mvc::router::{Call, Endpoints};
@@ -22,6 +23,7 @@ pub fn routes(api: &mut Endpoints) {
     pools::routes(api);
     pre_shared_keys::routes(api);
     service::routes(api);
+    settings::routes(api);
 }
 
 /// The route's parameter at `at`.

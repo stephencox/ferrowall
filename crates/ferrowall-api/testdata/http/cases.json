@@ -8430,5 +8430,146 @@
   "method": "POST",
   "path": "/api/ipsec/pools/del/{uuid0}",
   "client": "root"
+ },
+ {
+  "name": "ipsec_settings_get",
+  "method": "GET",
+  "path": "/api/ipsec/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_settings_set_get",
+  "method": "GET",
+  "path": "/api/ipsec/settings/set",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_settings_set",
+  "method": "POST",
+  "path": "/api/ipsec/settings/set",
+  "client": "root",
+  "body": "{\"ipsec\": {\"general\": {\"preferred_oldsa\": \"1\", \"passthrough_networks\": \"198.51.100.0/24,2001:db8::/64\"}, \"charon\": {\"threads\": \"8\", \"retransmit_tries\": \"3\", \"retransmit_timeout\": \"4.5\", \"syslog\": {\"daemon\": {\"ike\": \"2\"}}}}}"
+ },
+ {
+  "name": "ipsec_settings_get_after",
+  "method": "GET",
+  "path": "/api/ipsec/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_settings_set_refused",
+  "method": "POST",
+  "path": "/api/ipsec/settings/set",
+  "client": "root",
+  "body": "{\"ipsec\": {\"general\": {\"passthrough_networks\": \"bad net\"}, \"charon\": {\"threads\": \"x\", \"retransmit_timeout\": \"-1\"}}}"
+ },
+ {
+  "name": "ipsec_settings_set_restore",
+  "method": "POST",
+  "path": "/api/ipsec/settings/set",
+  "client": "root",
+  "body": "{\"ipsec\": {\"general\": {\"preferred_oldsa\": \"0\", \"passthrough_networks\": \"\"}, \"charon\": {\"threads\": \"16\", \"retransmit_tries\": \"\", \"retransmit_timeout\": \"\", \"syslog\": {\"daemon\": {\"ike\": \"1\"}}}}}"
+ },
+ {
+  "name": "ipsec_settings_get_restored",
+  "method": "GET",
+  "path": "/api/ipsec/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_service_status_answer",
+  "configd": "'ipsec' status",
+  "run": "ipsec status"
+ },
+ {
+  "name": "ipsec_service_status",
+  "method": "POST",
+  "path": "/api/ipsec/service/status",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_service_stop",
+  "method": "POST",
+  "path": "/api/ipsec/service/stop",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_service_status_stopped_answer",
+  "configd": "'ipsec' status",
+  "run": "ipsec status"
+ },
+ {
+  "name": "ipsec_service_status_stopped",
+  "method": "POST",
+  "path": "/api/ipsec/service/status",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_service_start",
+  "method": "POST",
+  "path": "/api/ipsec/service/start",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_service_restart",
+  "method": "POST",
+  "path": "/api/ipsec/service/restart",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_service_reconfigure_get",
+  "method": "GET",
+  "path": "/api/ipsec/service/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_service_reconfigure",
+  "method": "POST",
+  "path": "/api/ipsec/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_service_disable",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle/0",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_service_reconfigure_disabled",
+  "method": "POST",
+  "path": "/api/ipsec/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_service_status_disabled_answer",
+  "configd": "'ipsec' status",
+  "run": "ipsec status"
+ },
+ {
+  "name": "ipsec_service_status_disabled",
+  "method": "POST",
+  "path": "/api/ipsec/service/status",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_service_enable",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle/1",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_service_reconfigure_enabled",
+  "method": "POST",
+  "path": "/api/ipsec/service/reconfigure",
+  "client": "root",
+  "body": "{}"
  }
 ]

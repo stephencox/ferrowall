@@ -9811,5 +9811,147 @@
   "method": "GET",
   "path": "/api/wireguard/client/get_server_info/a';b%20c..%2Fd",
   "client": "root"
+ },
+ {
+  "name": "wireguard_show_answer",
+  "configd": "wireguard show",
+  "keep_uuids": true
+ },
+ {
+  "name": "wireguard_show_all",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "wireguard_show_interfaces",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"interface\"]}"
+ },
+ {
+  "name": "wireguard_show_peers",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"peer\"]}"
+ },
+ {
+  "name": "wireguard_show_phrase",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"lab_peer\"}"
+ },
+ {
+  "name": "wireguard_show_sorted",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 2, \"sort\": {\"name\": \"desc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "wireguard_show_type_string",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": \"peer\"}"
+ },
+ {
+  "name": "wireguard_show_get",
+  "method": "GET",
+  "path": "/api/wireguard/service/show",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_showlab_on",
+  "guest": "/tmp/ferrowall-wg.sh lab"
+ },
+ {
+  "name": "wireguard_showlab_answer",
+  "configd": "wireguard show",
+  "keep_uuids": true
+ },
+ {
+  "name": "wireguard_showlab_all",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "wireguard_showlab_both",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"interface\", \"peer\"]}"
+ },
+ {
+  "name": "wireguard_showlab_bogus",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"type\": [\"bogus\"]}"
+ },
+ {
+  "name": "wireguard_showlab_sorted",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"transfer-tx\": \"desc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "wireguard_showlab_empty",
+  "guest": "/tmp/ferrowall-wg.sh empty"
+ },
+ {
+  "name": "wireguard_showlab_empty_answer",
+  "configd": "wireguard show",
+  "keep_uuids": true
+ },
+ {
+  "name": "wireguard_showlab_empty_all",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "wireguard_showlab_failed",
+  "guest": "/tmp/ferrowall-wg.sh failed"
+ },
+ {
+  "name": "wireguard_showlab_failed_answer",
+  "configd": "wireguard show",
+  "keep_uuids": true
+ },
+ {
+  "name": "wireguard_showlab_failed_all",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "wireguard_showlab_nothing",
+  "guest": "/tmp/ferrowall-wg.sh nothing"
+ },
+ {
+  "name": "wireguard_showlab_nothing_answer",
+  "configd": "wireguard show",
+  "keep_uuids": true
+ },
+ {
+  "name": "wireguard_showlab_nothing_all",
+  "method": "POST",
+  "path": "/api/wireguard/service/show",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "wireguard_showlab_off",
+  "guest": "/tmp/ferrowall-wg.sh off"
  }
 ]

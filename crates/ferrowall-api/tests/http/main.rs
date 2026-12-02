@@ -86,3 +86,4 @@ mod wireguard_general;
 mod wireguard_hostile;
 mod wireguard_server;
 mod wireguard_service;
+mod wireguard_show;

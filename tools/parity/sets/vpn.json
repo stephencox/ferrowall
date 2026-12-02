@@ -1480,5 +1480,43 @@
  [
   "GET",
   "/api/wireguard/client/add_client_builder"
+ ],
+ [
+  "POST",
+  "/api/wireguard/service/show",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/service/show",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "type": [
+    "interface"
+   ]
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/service/show",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {
+    "name": "desc"
+   },
+   "searchPhrase": "",
+   "type": [
+    "peer"
+   ]
+  }
  ]
 ]

@@ -123,6 +123,16 @@ export const API_LIVE = {
   // A fresh WireGuard key pair or PSK on every call.
   "/api/wireguard/server/key_pair": { shape: true },
   "/api/wireguard/client/psk": { shape: true },
+  // Handshakes and byte counters move with the tunnels' keepalives.
+  "/api/wireguard/service/show": {
+    keys: [
+      "latest-handshake",
+      "latest-handshake-age",
+      "latest-handshake-epoch",
+      "transfer-rx",
+      "transfer-tx",
+    ],
+  },
   // setkey prints its own pid and the SAs' current times anew on every call.
   "/api/ipsec/sad/search": {
     keys: ["pid", "addtime_current", "addtime_diff", "sadb_seq"],

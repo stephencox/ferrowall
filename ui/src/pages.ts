@@ -112,6 +112,11 @@ const ipsecSad = page(() =>
 const ipsecSpd = page(() =>
   import("./views/ipsec/spd").then((view) => view.IpsecSpd),
 );
+const wireguardDiagnostics = page(() =>
+  import("./views/wireguard/diagnostics").then(
+    (view) => view.WireguardDiagnostics,
+  ),
+);
 const wireguardGeneral = page(() =>
   import("./views/wireguard/general").then((view) => view.WireguardGeneral),
 );
@@ -351,6 +356,7 @@ const SYSTEM_LOGS = [
   "pkg",
   "routing",
   "system",
+  "wireguard",
 ];
 
 const firmware = page(() =>
@@ -406,6 +412,7 @@ export const pages: Pages = new Map([
   ["/ui/ipsec/tunnels", ipsecTunnels],
   ["/ui/ipsec/vti", ipsecVti],
   ["/ui/wireguard/general", wireguardGeneral],
+  ["/ui/wireguard/diagnostics", wireguardDiagnostics],
   ["/ui/ipsec/pre_shared_keys", ipsecPreSharedKeys],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],
   ["/ui/openvpn/export", openvpnExport],

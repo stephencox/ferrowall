@@ -1,0 +1,4 @@
+{
+ "configd": "wireguard show",
+ "body": "{\"records\":[],\"status\":\"ok\"}\n"
+}

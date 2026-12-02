@@ -22,6 +22,7 @@
 #   sh tools/goldens/wireguard_seed.sh lab       # the recorded section back into the guest
 #   sh tools/goldens/wireguard_seed.sh start     # reconfigure, and wait for both handshakes
 #   sh tools/goldens/wireguard_seed.sh combine <file>  # lab.in.xml with it, for recorders
+#   sh tools/goldens/wireguard_seed.sh status    # Status answers on demand (see below)
 # The sections are OPNsense's <wireguard> (client, general, server) and the WireGuard
 # interface group in <interfaces>. `record` writes them twice:
 #   - crates/ferrowall-model/testdata/xml/wireguard_lab.xml, each private key and real PSK
@@ -183,5 +184,51 @@ GUEST
     cp "$LAB" "$2"
     sections "$2" into "$WIREGUARD_LAB"
     ;;
-  *) echo "usage: $0 [seed|record|lab|start|combine <file>]" >&2; exit 2 ;;
+  status)
+    # What one box shows of its own is two devices up with fresh handshakes. For the rest of
+    # what ServiceController::showAction() handles, wg_show.py is wrapped to print
+    # /tmp/ferrowall-lab/wg.txt while it exists, `{ago:N}` in it read as the time N seconds
+    # ago: a device no instance owns, a device down, peers last seen 10 and 1000 seconds
+    # ago and never, a peer key two devices share; or an empty, failed or missing answer.
+    # PHP's controller works over it as over the real one. `/tmp/ferrowall-wg.sh
+    # lab|empty|failed|nothing|off` switches it; http.sh's guest cases do.
+    guest_api <<'GUEST'
+set -eu
+cd /usr/local/opnsense/scripts/wireguard
+[ -f wg_show.py.lab-orig ] || cp wg_show.py wg_show.py.lab-orig
+cat > wg_show.py <<'WRAP'
+#!/usr/local/bin/python3
+import os, re, sys, time
+crafted = '/tmp/ferrowall-lab/wg.txt'
+if os.path.exists(crafted):
+    now = int(time.time())
+    print(re.sub(r'\{ago:(\d+)\}', lambda m: str(now - int(m.group(1))), open(crafted).read()), end='')
+    sys.exit(0)
+os.execv(sys.executable, [sys.executable, __file__ + '.lab-orig'] + sys.argv[1:])
+WRAP
+chmod 755 wg_show.py
+cat > /tmp/ferrowall-wg.sh <<'SWITCH'
+#!/bin/sh
+# lab|empty|failed|nothing: wg_show.py prints that answer; off: the real one again.
+A=uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=
+B=PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=
+SPARE=wlmyoKYtYZpmd3zdZuFAaLomai3rOEX7NOgtCME56AM=
+NONE=mWoZxeJNDOGtZLjmSukFrJCWFWjgArTEfdQ7anIQ3Hg=
+mkdir -p /tmp/ferrowall-lab
+case "$1" in
+  lab) cat > /tmp/ferrowall-lab/wg.txt <<EOF
+{"records":[{"if":"wg0","type":"interface","public-key":"$A","listen-port":"51830","fwmark":"off","endpoint":"51830","status":"up"},{"if":"wg0","type":"peer","public-key":"$B","endpoint":"127.0.0.1:51831","allowed-ips":"203.0.113.129/32","latest-handshake":{ago:10},"transfer-rx":1234,"transfer-tx":567890,"persistent-keepalive":"25"},{"if":"wg0","type":"peer","public-key":"$SPARE","endpoint":"(none)","allowed-ips":"203.0.113.2/32,2001:db8:a::2/128","latest-handshake":{ago:1000},"transfer-rx":0,"transfer-tx":92,"persistent-keepalive":"off"},{"if":"wg0","type":"peer","public-key":"$NONE","endpoint":"(none)","allowed-ips":"203.0.113.3/32","latest-handshake":0,"transfer-rx":0,"transfer-tx":0,"persistent-keepalive":"off"},{"if":"wg1","type":"interface","public-key":"$B","listen-port":"51831","fwmark":"off","endpoint":"51831","status":"down"},{"if":"wg1","type":"peer","public-key":"$A","endpoint":"127.0.0.1:51830","allowed-ips":"203.0.113.1/32","latest-handshake":{ago:10},"transfer-rx":2048,"transfer-tx":1099511627776,"persistent-keepalive":"25"},{"if":"wg7","type":"interface","public-key":"","listen-port":"51899","fwmark":"off","endpoint":"51899","status":"up"},{"if":"wg7","type":"peer","public-key":"$A","endpoint":"(none)","allowed-ips":"(none)","latest-handshake":0,"transfer-rx":0,"transfer-tx":0,"persistent-keepalive":"off"}],"status":"ok"}
+EOF
+  ;;
+  empty) echo '{"records":[],"status":"ok"}' > /tmp/ferrowall-lab/wg.txt ;;
+  failed) echo '{"status":"failed"}' > /tmp/ferrowall-lab/wg.txt ;;
+  nothing) : > /tmp/ferrowall-lab/wg.txt ;;
+  off) rm -f /tmp/ferrowall-lab/wg.txt ;;
+esac
+SWITCH
+chmod 755 /tmp/ferrowall-wg.sh
+echo wrapped
+GUEST
+    ;;
+  *) echo "usage: $0 [seed|record|lab|start|combine <file>|status]" >&2; exit 2 ;;
 esac

@@ -1,0 +1,4 @@
+{
+ "configd": "wireguard show",
+ "body": "{\"status\":\"failed\"}\n"
+}

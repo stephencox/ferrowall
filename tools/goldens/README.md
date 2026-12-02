@@ -5,7 +5,7 @@ classes. `record.sh` produces it on the throwaway VM (`~/vm/opn-26.7/scratch.sh 
 port 10122), never on the reference VM: it replaces that VM's `/conf/config.xml` while it
 records.
 
-    sh tools/goldens/record.sh xml|fields|php|openvpn|ipsec|configd|models|validate|gettext
+    sh tools/goldens/record.sh xml|fields|php|openvpn|ipsec|wireguard|configd|models|validate|gettext
 
 | Case | Input | What PHP records |
 |------|-------|------------------|
@@ -17,6 +17,7 @@ records.
 | `validate` | `testdata/goldens/validate.cases.json` | per case, a one-off model's changed fields, `performValidation()` changed-only and full, and `validate()` (`validate.php`) |
 | `openvpn` | `testdata/xml/openvpn_lab.xml` in `lab.in.xml`, `testdata/goldens/openvpn_rules.cases.json` | the OpenVPN model's `getInstanceById()` over the lab and legacy sections, and per case its `performValidation()` and the instance's vpnid (`openvpn_rules.php`, one process per case) |
 | `ipsec` | `testdata/xml/ipsec_lab.xml` in `lab.in.xml`, `testdata/goldens/ipsec_rules.cases.json` | Swanctl's `getNodes()` and `getNodeContent()` over the lab with the `ipsec list legacy_vti` answer, and per case its (or IPsec's) `performValidation()` and the fields the case reads back (`ipsec_rules.php`, one process per case) |
+| `wireguard` | `testdata/xml/wireguard_lab.xml` in `lab.in.xml` | Client's, Server's and General's `getNodes()` and `getNodeContent()` over the lab (`wireguard_rules.php`) |
 | `gettext` | the installed menus, forms, models and field types | `gettext()` in German for every msgid the ported code translates (`gettext.php`), and the German catalog cut down to those msgids (`testdata/locale/`) |
 
 `fields` and `validate` record each case twice: in English, and in German as
@@ -26,8 +27,11 @@ The model recorders (`fields`, `validate`, `models`) install `testdata/xml/lab.i
 config with its keys redacted, as the VM's config for their session, and put the VM's own
 config back afterwards. Every file a recorder writes is checked (`record.sh no_keys`) for
 private keys, OpenVPN static keys, WireGuard-form keys (44 base64 characters ending in `=`)
-and the IPsec lab's own secrets (each line of `~/vm/opn-26.7/ipsec_lab.secrets`, or of the
-file `LAB_SECRETS` names); one that holds any is deleted and recording stops.
+that `wireguard_lab.public` doesn't list (the WireGuard lab's public keys and the all-zero
+test key), and the IPsec and WireGuard labs' own secrets (each line of
+`~/vm/opn-26.7/ipsec_lab.secrets` and `wireguard_lab.secrets`, or of the files `LAB_SECRETS`
+names); one that holds any is deleted and recording stops. `http.sh` masks every unlisted
+WireGuard-form key in a `wireguard_` case as `masked-key`.
 `test_guards.sh`, which `tools/ci-local.sh`'s parity job runs, checks that guard on files of
 its own.
 
@@ -46,6 +50,15 @@ phase 1 and 2 entries written into `config.xml` (26.7 has no page that makes the
 secrets are random, kept in `~/vm/opn-26.7/ipsec_lab.secrets` (0600), and masked in
 `testdata/xml/ipsec_lab.xml` as `masked-key` (private keys) and `masked-psk` (pre-shared
 keys); `ipsec_seed.sh start` reconfigures IPsec and brings lab_ipsec_a's IKE SA up.
+
+`wireguard_seed.sh` makes the WireGuard lab: three instances (two enabled, over 127.0.0.1 with
+TEST-NET-3 tunnel addresses and routes off, and a disabled one with a gateway) and four peers,
+two of them each other's ends, sharing a PSK, so `wg0` and `wg1` shake hands. Its keys are made
+once by the guest's `wg genkey`; the private keys and the PSK are kept in
+`~/vm/opn-26.7/wireguard_lab.secrets` (0600) and masked in `testdata/xml/wireguard_lab.xml` as
+`masked-key`, and the public keys are listed in `wireguard_lab.public`. The lab is OPNsense's
+`<wireguard>` and the WireGuard interface group; `wireguard_seed.sh start` reconfigures
+WireGuard and waits for both handshakes.
 
 `fields.php` builds a one-off model class for each case, so OPNsense's own `BaseModel`
 creates, configures and loads every field. A case may also replace whole root sections

@@ -51,7 +51,10 @@ pub(super) fn routes(api: &mut Endpoints) {
 /// `pskAction()`: configd's key, trimmed, whatever the method.
 async fn psk(call: Call) -> Reply {
     ModelController::run(call, |state, _| {
-        let answer = state.configd.configd_run("wireguard gen_psk").unwrap_or_default();
+        let answer = state
+            .configd
+            .configd_run("wireguard gen_psk")
+            .unwrap_or_default();
         Ok(json!({ "psk": php::trim(&answer), "status": "ok" }))
     })
     .await
@@ -95,28 +98,36 @@ async fn list_servers(call: Call) -> Reply {
 async fn search_client(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let servers = parameter(call, "servers");
-        let wanted: Option<Vec<String>> = if php::empty(servers.as_ref()) {
-            None
-        } else {
-            match servers {
-                Some(Value::Array(list)) => Some(list.iter().map(php::string).collect()),
-                Some(Value::Object(map)) => Some(map.values().map(php::string).collect()),
-                _ => {
-                    return Err(Failure::Other(Error::Model(
-                        "array_intersect(): Argument #2 must be of type array".into(),
-                    )))
-                }
+        let wanted: Option<Vec<String>> = match &servers {
+            _ if php::empty(servers.as_ref()) => None,
+            Some(Value::Array(list)) => Some(list.iter().map(php::string).collect()),
+            Some(Value::Object(map)) => Some(map.values().map(php::string).collect()),
+            _ => Some(Vec::new()),
+        };
+        let scalar =
+            wanted.is_some() && !matches!(servers, Some(Value::Array(_) | Value::Object(_)));
+        let failed = std::sync::atomic::AtomicBool::new(false);
+        let filter = |record: &ferrowall_model::fields::Field| {
+            if scalar {
+                failed.store(true, std::sync::atomic::Ordering::Relaxed);
+                return false;
+            }
+            match &wanted {
+                None => true,
+                Some(wanted) => record
+                    .child("servers")
+                    .map_or("", |servers| servers.value())
+                    .split(',')
+                    .any(|server| wanted.iter().any(|want| want == server)),
             }
         };
-        let filter = move |record: &ferrowall_model::fields::Field| match &wanted {
-            None => true,
-            Some(wanted) => record
-                .child("servers")
-                .map_or("", |servers| servers.value())
-                .split(',')
-                .any(|server| wanted.iter().any(|want| want == server)),
-        };
-        CLIENT.search_filtered(state, call, CLIENTS, None, None, Some(&filter))
+        let answer = CLIENT.search_filtered(state, call, CLIENTS, None, None, Some(&filter))?;
+        if failed.load(std::sync::atomic::Ordering::Relaxed) {
+            return Err(Failure::Other(Error::Model(
+                "array_intersect(): Argument #2 must be of type array".into(),
+            )));
+        }
+        Ok(answer)
     })
     .await
 }
@@ -161,7 +172,10 @@ pub(super) fn edit_servers(
 
 /// The peer's instances as `setClientAction()` reads them from the posted `client`.
 fn posted_servers(call: &Call) -> Vec<String> {
-    let servers = call.post.get("client").and_then(|client| client.get("servers"));
+    let servers = call
+        .post
+        .get("client")
+        .and_then(|client| client.get("servers"));
     if php::empty(servers) {
         return Vec::new();
     }
@@ -181,9 +195,7 @@ fn in_array(needle: &str, list: &[String]) -> bool {
 /// `setClientAction()`'s edit of the instances, run by the save once the peer validated:
 /// the peer dropped from the instances not posted, added (last) to those posted.
 fn link_hook(hooked: &mut Hooked) -> Result<(), Failure> {
-    if hooked.call.method != Method::POST
-        || php::empty(hooked.call.post.get("client"))
-    {
+    if hooked.call.method != Method::POST || php::empty(hooked.call.post.get("client")) {
         return Ok(());
     }
     let peer = hooked

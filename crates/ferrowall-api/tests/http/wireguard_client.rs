@@ -10,8 +10,8 @@
 use serde_json::{json, Value};
 
 use crate::lab::{
-    lab_with, replay_guided, replay_masked, send, sign_in, wireguard_secrets,
-    with_wireguard_lab, Lab, ROOT_PASSWORD,
+    lab_with, replay_guided, replay_masked, send, sign_in, wireguard_secrets, with_wireguard_lab,
+    Lab, ROOT_PASSWORD,
 };
 
 const A: &str = "45f08c65-7f02-49b0-9311-58891b9d02fb";
@@ -107,7 +107,13 @@ fn peer(servers: &str, port: &str, keepalive: &str) -> Value {
 async fn peer_links_answer_as_php_does() {
     let lab = wireguard_lab();
     // A new peer: its uuid in the answer and in both instances' peers.
-    let added = call(&lab, "POST", "/api/wireguard/client/add_client", &peer(&format!("{A},{B}"), "51910", "")).await;
+    let added = call(
+        &lab,
+        "POST",
+        "/api/wireguard/client/add_client",
+        &peer(&format!("{A},{B}"), "51910", ""),
+    )
+    .await;
     assert_eq!(added["result"], "saved", "{added}");
     let uuid = added["uuid"].as_str().unwrap().to_string();
     assert!(listed(&lab, A, &uuid) && listed(&lab, B, &uuid) && !listed(&lab, OFF, &uuid));
@@ -125,14 +131,38 @@ async fn peer_links_answer_as_php_does() {
     let after = std::fs::read_to_string(lab.dir.path().join("config.xml")).unwrap();
     assert_eq!(before, after);
     // Deleted: gone from every instance.
-    let deleted = call(&lab, "POST", &format!("/api/wireguard/client/del_client/{uuid}"), &json!({})).await;
+    let deleted = call(
+        &lab,
+        "POST",
+        &format!("/api/wireguard/client/del_client/{uuid}"),
+        &json!({}),
+    )
+    .await;
     assert_eq!(deleted, json!({"result": "deleted"}));
     assert!(peers(&lab).iter().all(|(_, peers)| !peers.contains(&uuid)));
     // A comma-separated delete, as PHP: the peers go, their uuids stay in the instances.
-    let one = call(&lab, "POST", "/api/wireguard/client/add_client", &peer(A, "51911", "")).await;
-    let two = call(&lab, "POST", "/api/wireguard/client/add_client", &peer(B, "51912", "")).await;
+    let one = call(
+        &lab,
+        "POST",
+        "/api/wireguard/client/add_client",
+        &peer(A, "51911", ""),
+    )
+    .await;
+    let two = call(
+        &lab,
+        "POST",
+        "/api/wireguard/client/add_client",
+        &peer(B, "51912", ""),
+    )
+    .await;
     let (one, two) = (one["uuid"].as_str().unwrap(), two["uuid"].as_str().unwrap());
-    let both = call(&lab, "POST", &format!("/api/wireguard/client/del_client/{one},{two}"), &json!({})).await;
+    let both = call(
+        &lab,
+        "POST",
+        &format!("/api/wireguard/client/del_client/{one},{two}"),
+        &json!({}),
+    )
+    .await;
     assert_eq!(both, json!({"result": "deleted"}));
     assert!(listed(&lab, A, one) && listed(&lab, B, two));
 }
@@ -156,15 +186,43 @@ async fn wireguard_keys_stay_out_of_configd_and_logs() {
     let mut refused = server.clone();
     refused["server"]["port"] = json!("99999");
     call(&lab, "POST", "/api/wireguard/server/add_server", &refused).await;
-    call(&lab, "POST", "/api/wireguard/service/reconfigure", &json!({})).await;
+    call(
+        &lab,
+        "POST",
+        "/api/wireguard/service/reconfigure",
+        &json!({}),
+    )
+    .await;
     let sent = lab.configd.sent();
-    assert!(sent.iter().any(|action| action == "wireguard configure"), "{sent:?}");
     assert!(
-        sent.iter().all(|action| !action.contains(private) && !action.contains(shared)),
+        sent.iter().any(|action| action == "wireguard configure"),
         "{sent:?}"
     );
-    for log in ["PHP_errors.log", "pluginctl.log", "configd.log", "system.log"] {
+    assert!(
+        sent.iter()
+            .all(|action| !action.contains(private) && !action.contains(shared)),
+        "{sent:?}"
+    );
+    for log in [
+        "PHP_errors.log",
+        "pluginctl.log",
+        "configd.log",
+        "system.log",
+    ] {
         let text = std::fs::read_to_string(lab.dir.path().join(log)).unwrap_or_default();
         assert!(!text.contains(private) && !text.contains(shared), "{log}");
     }
+}
+
+/// `array_intersect()` fails only when the filter runs: with no peers at all, a plain
+/// `servers` value answers the empty page as PHP's `searchBase()` does.
+#[tokio::test]
+async fn a_plain_servers_filter_with_no_peers_answers_an_empty_page() {
+    let lab = lab_with(&[]);
+    let body = json!({"current": 1, "rowCount": -1, "sort": {}, "searchPhrase": "", "servers": A});
+    let answer = call(&lab, "POST", "/api/wireguard/client/search_client", &body).await;
+    assert_eq!(
+        answer,
+        json!({"rows": [], "rowCount": 0, "total": 0, "current": 1})
+    );
 }

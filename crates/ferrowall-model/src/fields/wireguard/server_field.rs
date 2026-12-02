@@ -35,8 +35,14 @@ impl FieldType for ServerField {
                 .map(|field| field.value().to_string())
                 .unwrap_or_default();
             for (name, value) in [
-                ("cnfFilename", format!("/usr/local/etc/wireguard/wg{instance}.conf")),
-                ("statFilename", format!("/usr/local/etc/wireguard/wg{instance}.stat")),
+                (
+                    "cnfFilename",
+                    format!("/usr/local/etc/wireguard/wg{instance}.conf"),
+                ),
+                (
+                    "statFilename",
+                    format!("/usr/local/etc/wireguard/wg{instance}.stat"),
+                ),
                 ("interface", format!("wg{instance}")),
             ] {
                 if let Some(field) = item.child_mut(name) {

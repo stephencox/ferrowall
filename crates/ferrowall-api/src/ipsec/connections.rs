@@ -149,7 +149,7 @@ fn connections(api: &mut Endpoints) {
         }))
     });
     api.route("ipsec", "connections", "set_connection", |call| {
-        Box::pin(SWANCTL.edit(call, |edit| set_connection(edit)))
+        Box::pin(SWANCTL.edit(call, set_connection))
     });
     api.route("ipsec", "connections", "add_connection", |call| {
         Box::pin(SWANCTL.add_base(call, "connection", CONNECTIONS))

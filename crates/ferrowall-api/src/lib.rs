@@ -19,7 +19,6 @@ pub mod forms;
 pub mod hostdiscovery;
 pub mod interfaces;
 pub mod ipsec;
-pub mod wireguard;
 pub mod menu;
 pub mod mvc;
 pub mod openvpn;
@@ -32,6 +31,7 @@ mod static_files;
 pub mod syslog;
 pub mod trafficshaper;
 pub mod trust;
+pub mod wireguard;
 pub mod www;
 
 use std::collections::HashMap;

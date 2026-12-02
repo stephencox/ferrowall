@@ -37,16 +37,16 @@ pub(super) fn legacy<'a>(doc: &'a Document, tag: &'a str) -> Vec<&'a Element> {
         .unwrap_or_default()
 }
 
+/// Items as `(uuid, their fields)`.
+pub(super) type Items = Vec<(String, Map<String, Value>)>;
+
 /// Swanctl's items at `path` as `(uuid, their fields)`, from the stored model.
 pub(super) fn swanctl_items(
     state: &AppState,
     call: &Call,
     doc: &Document,
     path: &str,
-) -> Result<
-    Vec<(String, Map<String, Value>)>,
-    crate::base::api_mutable_model_controller_base::Failure,
-> {
+) -> Result<Items, crate::base::api_mutable_model_controller_base::Failure> {
     with_context(state, doc, &call.catalog, |ctx| {
         let model = SWANCTL.load(state, ctx)?;
         Ok(model

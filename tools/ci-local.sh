@@ -15,10 +15,15 @@ trap 'rm -rf "$LOG"' EXIT
 JOBS=${*:-rust parity ui freebsd}
 failed=0
 
+# Each job runs in a subshell of its own, outside any condition: POSIX sh ignores `set -e`
+# inside a function called from an `if`, which let a failing fmt, clippy, lint or typecheck
+# step pass its job.
 job() {
   name=$1
   shift
-  if "$@" >"$LOG/$name.log" 2>&1; then
+  ("$@") >"$LOG/$name.log" 2>&1
+  status=$?
+  if [ "$status" -eq 0 ]; then
     echo "$name: ok"
   else
     echo "$name: FAILED (last lines below)"

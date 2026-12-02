@@ -385,6 +385,13 @@ pub(super) fn routes(api: &mut Endpoints) {
             Ok(search_recordset_base(&call.post, &rows, None, None, None))
         }))
     });
+    phase1_changes(api);
+    phase2_changes(api);
+    ipsec_switch(api);
+}
+
+/// `delPhase1Action()` and `togglePhase1Action()`, by ikeid.
+fn phase1_changes(api: &mut Endpoints) {
     api.route("ipsec", "tunnel", "del_phase1", |call| {
         Box::pin(ModelController::run(call, |state, call| {
             let ikeid = intval(&param(call, 0).unwrap_or_default());
@@ -425,6 +432,10 @@ pub(super) fn routes(api: &mut Endpoints) {
             })
         }))
     });
+}
+
+/// `delPhase2Action()` and `togglePhase2Action()`, by sequence number.
+fn phase2_changes(api: &mut Endpoints) {
     api.route("ipsec", "tunnel", "del_phase2", |call| {
         Box::pin(ModelController::run(call, |state, call| {
             let seqid = param(call, 0).unwrap_or_default();
@@ -461,6 +472,10 @@ pub(super) fn routes(api: &mut Endpoints) {
             })
         }))
     });
+}
+
+/// `toggleAction()`: IPsec's own `<enable>`.
+fn ipsec_switch(api: &mut Endpoints) {
     api.route("ipsec", "tunnel", "toggle", |call| {
         Box::pin(ModelController::run(call, |state, call| {
             let enabled = param(call, 0).unwrap_or_default();

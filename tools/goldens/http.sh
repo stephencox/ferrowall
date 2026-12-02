@@ -53,6 +53,14 @@ cases, out, base, work, root_user, root_pass, limited_pass, only, port, ssh_opts
 # The WireGuard lab's public keys and the all-zero test key: the only WireGuard-form keys a
 # recording keeps.
 WIREGUARD_KEYS = set(open(wireguard_public).read().split())
+
+def wireguard_keys(body):
+    """WireGuard's keys: an instance's private key, a peer's PSK and a generated pair share
+    the public keys' form, so every key but the lab's public ones and the all-zero test key
+    is masked (tests/http/lab.rs wireguard_secrets()). A key holding a `/` is written
+    escaped (`\\/`) in a JSON answer."""
+    return re.sub(r'(?<![A-Za-z0-9+/\\])(?:[A-Za-z0-9+]|\\?/){42}[AEIMQUYcgkosw048]=',
+                  lambda key: key.group(0) if key.group(0).replace("\\/", "/") in WIREGUARD_KEYS else "masked-key", body)
 keys = json.load(open(f"{work}/keys.json"))
 
 def curl(args, jar=None):
@@ -162,8 +170,12 @@ for case in json.load(open(cases)):
             # `keep_uuids`: the answer names the lab's own instances (uuids the repository
             # already holds), which the replay's fake configd must answer with.
             body = openvpn_keys(answer) if case.get("keep_uuids") else UUID.sub("<uuid>", openvpn_keys(answer))
+            if case["name"].startswith("wireguard_"):
+                body = wireguard_keys(body)
             json.dump({"configd": case["configd"], "body": body}, f, indent=1, ensure_ascii=False)
             f.write("\n")
+        with open(f"{work}/written", "a") as written:
+            written.write(f"{out}/{case['name']}.json\n")
         print(f"http/{case['name']}.json configd")
         continue
     client = case.get("client", "root" if case.get("session") else "anonymous")
@@ -238,12 +250,8 @@ for case in json.load(open(cases)):
         body = re.sub(r'secret = [^\\\s]+', 'secret = <psk>', body)
         # OpenSSL's error in a key's message is whatever the PHP worker had queued (#62).
         body = re.sub(r'((?:load potentially invalid|fetch details for|generate sanitized) (?:public|private) key(?: in PEM format)?: )[^"]*', r'\1<openssl error>', body)
-    # WireGuard's keys: an instance's private key, a peer's PSK and a generated pair share
-    # the public keys' form, so every key but the lab's public ones and the all-zero test
-    # key is masked (tests/http/lab.rs wireguard_secrets()).
     if case["name"].startswith("wireguard_"):
-        body = re.sub(r'(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=',
-                      lambda key: key.group(0) if key.group(0) in WIREGUARD_KEYS else "masked-key", body)
+        body = wireguard_keys(body)
     # A PKCS#12 export holds its key (under a passphrase the case names): never kept.
     body = re.sub(r'"payload_b64":"[^"]*"', '"payload_b64":"<pkcs12>"', body)
     body = re.sub(r'(?:LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tL|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVkt)[A-Za-z0-9+/=]*',
@@ -253,15 +261,24 @@ for case in json.load(open(cases)):
     with open(f"{out}/{case['name']}.json", "w") as f:
         json.dump(record, f, indent=1, ensure_ascii=False)
         f.write("\n")
+    with open(f"{work}/written", "a") as written:
+        written.write(f"{out}/{case['name']}.json\n")
     print(f"http/{case['name']}.json {status}")
 PY2
-# Nor any of the IPsec or WireGuard labs' secrets (their seeds' files, one per line).
+# Nor any of the IPsec or WireGuard labs' secrets (their seeds' files, one per line), as
+# they are or JSON-escaped, nor a WireGuard-form key wireguard_lab.public doesn't list:
+# record.sh's no_keys over every answer this run wrote deletes one and stops.
 for secrets in "$HOME/vm/opn-26.7/ipsec_lab.secrets" "$HOME/vm/opn-26.7/wireguard_lab.secrets"; do
-  if [ -s "$secrets" ] && grep -lFf "$secrets" "$OUT"/*.json; then
+  if [ -s "$secrets" ] && { grep -lFf "$secrets" "$OUT"/*.json || sed 's|/|\\/|g' "$secrets" | grep -lFf - "$OUT"/*.json; }; then
     echo "a recording holds a lab secret ($secrets)" >&2
     exit 1
   fi
 done
+if [ -s "$WORK/written" ]; then
+  while read -r written; do
+    sh "$ROOT/tools/goldens/record.sh" no_keys "$written"
+  done <"$WORK/written"
+fi
 if grep -lE 'PRIVATE KEY-----|BEGIN ENCRYPTED|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVkt|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|[0-9a-f]{32}(\\r)?\\n[0-9a-f]{32}' "$OUT"/*.json; then
   echo "a recording holds a private key" >&2
   exit 1

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"server\":{\"enabled\":\"1\",\"name\":\"lab_wg_b\",\"instance\":\"1\",\"pubkey\":\"PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=\",\"privkey\":\"masked-key\",\"port\":\"51831\",\"mtu\":\"\",\"dns\":{\"\":{\"value\":\"\",\"selected\":1}},\"tunneladdress\":{\"203.0.113.129\\/25\":{\"value\":\"203.0.113.129\\/25\",\"selected\":1}},\"disableroutes\":\"1\",\"gateway\":\"\",\"carp_depend_on\":{\"\":{\"value\":\"None\",\"selected\":1}},\"peers\":{\"<uuid>\":{\"value\":\"http_peer2\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_peer_a\",\"selected\":1},\"<uuid>\":{\"value\":\"lab_peer_b\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_peer_none\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_peer_spare\",\"selected\":0}},\"debug\":\"0\",\"cnfFilename\":\"\\/usr\\/local\\/etc\\/wireguard\\/wg1.conf\",\"statFilename\":\"\\/usr\\/local\\/etc\\/wireguard\\/wg1.stat\",\"interface\":\"wg1\",\"endpoint\":\"\",\"peer_dns\":\"\"}}"
+}

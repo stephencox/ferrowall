@@ -1,0 +1,4 @@
+{
+ "configd": "wireguard gen_psk",
+ "body": "masked-key\n"
+}

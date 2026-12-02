@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"server\":{\"enabled\":\"0\",\"name\":\"lab_wg_off\",\"instance\":\"2\",\"pubkey\":\"eofbhf9bY7ONWf6dTP5BjPTKkP\\/DvcSGOO7eruKf7DQ=\",\"privkey\":\"masked-key\",\"port\":\"51832\",\"mtu\":\"\",\"dns\":{\"\":{\"value\":\"\",\"selected\":1}},\"tunneladdress\":{\"203.0.113.253\\/30\":{\"value\":\"203.0.113.253\\/30\",\"selected\":1}},\"disableroutes\":\"1\",\"gateway\":\"203.0.113.254\",\"carp_depend_on\":{\"\":{\"value\":\"None\",\"selected\":1}},\"peers\":{\"<uuid>\":{\"value\":\"lab_peer_a\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_peer_b\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_peer_none\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_peer_spare\",\"selected\":1}},\"debug\":\"1\",\"cnfFilename\":\"\\/usr\\/local\\/etc\\/wireguard\\/wg2.conf\",\"statFilename\":\"\\/usr\\/local\\/etc\\/wireguard\\/wg2.stat\",\"interface\":\"wg2\",\"endpoint\":\"\",\"peer_dns\":\"\"}}"
+}

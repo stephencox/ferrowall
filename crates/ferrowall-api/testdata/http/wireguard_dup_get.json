@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"client\":{\"enabled\":\"1\",\"name\":\"lab_peer_b\",\"pubkey\":\"PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=\",\"psk\":\"masked-key\",\"tunneladdress\":{\"203.0.113.129\\/32\":{\"value\":\"203.0.113.129\\/32\",\"selected\":1}},\"serveraddress\":\"127.0.0.1\",\"serverport\":\"51831\",\"endpoint\":\"\",\"keepalive\":\"25\",\"servers\":{\"<uuid>\":{\"value\":\"lab_wg_a\",\"selected\":1},\"<uuid>\":{\"value\":\"lab_wg_b\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_wg_off\",\"selected\":0}}}}"
+}

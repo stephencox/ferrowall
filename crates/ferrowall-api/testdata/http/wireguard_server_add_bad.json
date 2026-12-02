@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"server.name\":\"Should be a string between 1 and 64 characters. Allowed characters are alphanumeric characters, dash and underscores.\",\"server.pubkey\":\"Invalid Base64-encoded string.\",\"server.privkey\":\"A value is required.\",\"server.port\":\"Please specify a valid port number (1-65535).\",\"server.mtu\":\"Invalid integer value.\",\"server.dns\":\"Please use valid IPv4 or IPv6 addresses.\",\"server.tunneladdress\":\"Please specify a valid network segment or IP address.\"}}"
+}

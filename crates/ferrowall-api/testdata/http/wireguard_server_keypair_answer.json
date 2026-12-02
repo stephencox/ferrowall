@@ -1,0 +1,4 @@
+{
+ "configd": "wireguard gen_keypair",
+ "body": "{\"privkey\":\"masked-key\",\"pubkey\":\"masked-key\",\"status\":\"ok\"}\n"
+}

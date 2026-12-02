@@ -1249,5 +1249,191 @@
  [
   "POST",
   "/api/ipsec/spd/delete/nonexistent"
+ ],
+ [
+  "POST",
+  "/api/wireguard/server/search_server",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/server/search_server",
+  {
+   "current": 1,
+   "rowCount": 2,
+   "sort": {
+    "name": "desc"
+   },
+   "searchPhrase": "lab"
+  }
+ ],
+ [
+  "GET",
+  "/api/wireguard/server/get_server/45f08c65-7f02-49b0-9311-58891b9d02fb"
+ ],
+ [
+  "GET",
+  "/api/wireguard/server/get_server"
+ ],
+ [
+  "GET",
+  "/api/wireguard/server/key_pair"
+ ],
+ [
+  "POST",
+  "/api/wireguard/server/add_server",
+  {
+   "server": {
+    "name": "bad name!",
+    "pubkey": "not base64",
+    "privkey": "",
+    "port": "99999",
+    "mtu": "0",
+    "dns": "10.0.0.0/24",
+    "tunneladdress": "not-an-address"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/server/add_server",
+  {
+   "server": {
+    "name": "parity_gw",
+    "privkey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "tunneladdress": "198.18.0.1/24",
+    "gateway": "198.18.1.1",
+    "disableroutes": "0"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/server/set_server/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  {
+   "server": {
+    "port": "99999"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/server/del_server/00000000-0000-4000-8000-000000000000",
+  ""
+ ],
+ [
+  "POST",
+  "/api/wireguard/server/toggle_server/00000000-0000-4000-8000-000000000000",
+  ""
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/search_client",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": ""
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/search_client",
+  {
+   "current": 1,
+   "rowCount": -1,
+   "sort": {},
+   "searchPhrase": "",
+   "servers": [
+    "45f08c65-7f02-49b0-9311-58891b9d02fb"
+   ]
+  }
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/list_servers"
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/list_servers",
+  ""
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/psk"
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/get_client/87aeeeb3-09c8-4247-acb6-021f52171b53"
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/get_client"
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/add_client",
+  {
+   "client": {
+    "name": "bad name!",
+    "pubkey": "nope",
+    "tunneladdress": "198.18.0.9",
+    "keepalive": "0",
+    "serverport": "70000",
+    "servers": "45f08c65-7f02-49b0-9311-58891b9d02fb"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/add_client",
+  {
+   "client": {
+    "name": "parity_dup",
+    "pubkey": "uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=",
+    "tunneladdress": "198.18.0.2/32",
+    "serveraddress": "127.0.0.1",
+    "serverport": "51830",
+    "servers": ""
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/set_client/dbab6153-38f7-4990-9d58-dbeeee68da8a",
+  {
+   "client": {
+    "keepalive": "0",
+    "servers": "b74ea0a0-8f14-4ac5-920d-e2de580c4de6"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/del_client/00000000-0000-4000-8000-000000000000",
+  ""
+ ],
+ [
+  "GET",
+  "/api/wireguard/general/get"
+ ],
+ [
+  "POST",
+  "/api/wireguard/general/set",
+  {
+   "general": {
+    "enabled": "x"
+   }
+  }
+ ],
+ [
+  "POST",
+  "/api/wireguard/service/status",
+  {}
  ]
 ]

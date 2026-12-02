@@ -42,9 +42,17 @@ no_keys() {
   fi
 }
 
+# $1 as it is, then with JSON's escaped slashes (`\/`) read as slashes: a key or secret
+# holding a `/` is written escaped in an answer.
+both_forms() {
+  cat "$1"
+  sed 's|\\/|/|g' "$1"
+}
+
 # Whether $1 holds a WireGuard-form key that WIREGUARD_PUBLIC doesn't list.
 unlisted_wireguard_key() {
-  grep -oE '(^|[^A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=' "$1" \
+  both_forms "$1" \
+    | grep -oE '(^|[^A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=' \
     | sed -E 's|^[^A-Za-z0-9+/]||' \
     | grep -qvxFf "${WIREGUARD_PUBLIC:-/dev/null}" -
 }
@@ -52,7 +60,7 @@ unlisted_wireguard_key() {
 # Whether $1 holds a secret any of LAB_SECRETS' files lists.
 listed_secret() {
   for secrets in $LAB_SECRETS; do
-    if [ -s "$secrets" ] && grep -qFf "$secrets" "$1"; then
+    if [ -s "$secrets" ] && both_forms "$1" | grep -qFf "$secrets"; then
       return 0
     fi
   done

@@ -845,3 +845,75 @@ pub fn table_counters(text: &str) -> String {
         .replace_all(text, r#""$1":"<counter>""#)
         .into_owned()
 }
+
+/// The stand-in `with_wireguard_lab()` puts where the lab's private keys and PSKs are
+/// masked: canonical base64 (Base64Field accepts it, as PHP accepted the real keys), and not
+/// a listed key, so `wireguard_secrets()` masks it in ferrowall's answers as `masked-key`.
+pub const WIREGUARD_STAND_IN: &str = "ZmVycm93YWxsIGxhYiBzdGFuZC1pbiBzZWNyZXQhISE=";
+
+/// The lab's config with the model crate's `wireguard_lab.xml` sections, as
+/// `wireguard_seed.sh lab` puts them on the VM before the WireGuard recordings: OPNsense's
+/// `<wireguard>` in its place and the WireGuard interface group in `<interfaces>`, each
+/// masked secret (`masked-key`) as `WIREGUARD_STAND_IN`. The throwaway's own config has no
+/// virtual IPs (`lab.in.xml`'s come from the interfaces lab), so here `<virtualip>` holds
+/// none either: an instance's CARP choices list them.
+pub fn with_wireguard_lab(lab: &Lab) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    if let Some(virtualip) = config.document.root.child_mut("virtualip") {
+        virtualip.children.clear();
+    }
+    let text = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../ferrowall-model/testdata/xml/wireguard_lab.xml"),
+    )
+    .unwrap()
+    .replace(">masked-key<", &format!(">{WIREGUARD_STAND_IN}<"));
+    let sections = ferrowall_model::Document::parse(&text).unwrap();
+    for section in sections.root.elements() {
+        let parent = if section.child("client").is_some() {
+            "OPNsense"
+        } else {
+            "interfaces"
+        };
+        let parent = config.document.find_or_create(parent);
+        let node = ferrowall_model::Node::Element(section.clone());
+        match parent.children.iter_mut().find(
+            |existing| matches!(existing, ferrowall_model::Node::Element(e) if e.name == section.name),
+        ) {
+            Some(slot) => *slot = node,
+            None => parent.children.push(node),
+        }
+    }
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+}
+
+/// The mask `http.sh` puts on the `wireguard_` recordings, for both answers of a replay:
+/// every WireGuard-form key (as it is, or with its slashes JSON-escaped) that
+/// `tools/goldens/wireguard_lab.public` doesn't list, as `masked-key`.
+pub fn wireguard_secrets(text: &str) -> String {
+    let listed = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tools/goldens/wireguard_lab.public"),
+    )
+    .unwrap();
+    let listed: Vec<&str> = listed.split_whitespace().collect();
+    let key = regex::Regex::new(r"(?:[A-Za-z0-9+]|\\?/){42}[AEIMQUYcgkosw048]=").unwrap();
+    let mut masked = String::new();
+    let mut last = 0;
+    for found in key.find_iter(text) {
+        // The regex crate has no look-behind: a key starts after a non-base64 character.
+        let starts_a_key = text[..found.start()]
+            .chars()
+            .next_back()
+            .is_none_or(|before| !(before.is_ascii_alphanumeric() || "+/\\".contains(before)));
+        masked.push_str(&text[last..found.start()]);
+        if starts_a_key && !listed.contains(&found.as_str().replace("\\/", "/").as_str()) {
+            masked.push_str("masked-key");
+        } else {
+            masked.push_str(found.as_str());
+        }
+        last = found.end();
+    }
+    masked.push_str(&text[last..]);
+    masked
+}

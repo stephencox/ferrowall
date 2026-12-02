@@ -120,6 +120,9 @@ export const API_LIVE = {
   // IPsec's generated key pairs: new keys on every call.
   "/api/ipsec/key_pairs/gen_key_pair/rsa/1024": { shape: true },
   "/api/ipsec/key_pairs/gen_key_pair/ecdsa/0521": { shape: true },
+  // A fresh WireGuard key pair or PSK on every call.
+  "/api/wireguard/server/key_pair": { shape: true },
+  "/api/wireguard/client/psk": { shape: true },
   // setkey prints its own pid and the SAs' current times anew on every call.
   "/api/ipsec/sad/search": {
     keys: ["pid", "addtime_current", "addtime_diff", "sadb_seq"],

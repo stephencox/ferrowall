@@ -112,6 +112,9 @@ const ipsecSad = page(() =>
 const ipsecSpd = page(() =>
   import("./views/ipsec/spd").then((view) => view.IpsecSpd),
 );
+const wireguardGeneral = page(() =>
+  import("./views/wireguard/general").then((view) => view.WireguardGeneral),
+);
 const ipsecKeyPairs = page(() =>
   import("./views/ipsec/key_pairs").then((view) => view.IpsecKeyPairs),
 );
@@ -402,6 +405,7 @@ export const pages: Pages = new Map([
   ["/ui/ipsec/spd", ipsecSpd],
   ["/ui/ipsec/tunnels", ipsecTunnels],
   ["/ui/ipsec/vti", ipsecVti],
+  ["/ui/wireguard/general", wireguardGeneral],
   ["/ui/ipsec/pre_shared_keys", ipsecPreSharedKeys],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],
   ["/ui/openvpn/export", openvpnExport],

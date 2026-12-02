@@ -7,7 +7,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 printf 'lab-secret-one\nlab-secret-two\n' >"$WORK/secrets"
-printf 'wg-secret-three\n' >"$WORK/secrets2"
+printf 'wg-secret-three\nwg/secret/four\n' >"$WORK/secrets2"
 printf 'uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n' >"$WORK/public"
 export LAB_SECRETS="$WORK/secrets $WORK/secrets2"
 export WIREGUARD_PUBLIC="$WORK/public"
@@ -31,4 +31,7 @@ expect yes '<pubkey>uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=</pubkey>' "a li
 expect yes '{"psk":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}' "the all-zero test key"
 expect no '<pubkey>uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=</pubkey><privkey>yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=</privkey>' "an unlisted key beside a listed one"
 expect no '<psk>wg-secret-three</psk>' "a secret from the second secrets file"
+expect no '{"privkey":"yAnz5TF+lXXJte14tji3zlMNq+hd2rYU\/gJBgB3fBmk="}' "an unlisted key JSON-escaped"
+expect no '{"psk":"wg\/secret\/four"}' "a listed secret JSON-escaped"
+expect yes '{"pubkey":"uMq+8r\/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM="}' "a listed public key JSON-escaped"
 [ "$fails" -eq 0 ]

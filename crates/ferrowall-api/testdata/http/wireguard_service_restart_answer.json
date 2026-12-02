@@ -1,0 +1,4 @@
+{
+ "configd": "'wireguard' restart",
+ "body": "OK\n"
+}

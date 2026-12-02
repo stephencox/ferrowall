@@ -1,0 +1,93 @@
+// general.volt's Peers tab: the peers grid over dialogEditWireguardClient, its PSK with the
+// gear that fills it from `client/psk`, and the Instances filter beside the search: its
+// choices from `client/list_servers`, fetched after a load while it has none; each change
+// searches again with the chosen instances as `servers`.
+import Alert from "@mui/material/Alert";
+import LinearProgress from "@mui/material/LinearProgress";
+import TextField from "@mui/material/TextField";
+import { useState } from "react";
+import { call } from "../../api";
+import { useForm, useFormGrid } from "../../forms/useForm";
+import { ModelGrid } from "../../grid/ModelGrid";
+import { useTranslations } from "../../i18n";
+import { generated } from "./keys";
+
+const API = "/api/wireguard/client/";
+const FORM = "dialogEditWireguardClient";
+
+const psk = generated("Generate new psk.", `${API}psk`, [
+  ["client.psk", "psk"],
+]);
+
+interface Listed {
+  rows?: { uuid: string; name: string }[];
+}
+
+export function Peers({ reload }: { reload: number }) {
+  const t = useTranslations();
+  const dialog = useForm("OPNsense", "Wireguard", FORM);
+  const grid = useFormGrid("OPNsense", "Wireguard", FORM, FORM);
+  const [servers, setServers] = useState<{ uuid: string; name: string }[]>([]);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [filtered, setFiltered] = useState(0);
+  const failed = [dialog, grid].find((found) => found instanceof Error);
+  if (failed instanceof Error)
+    return <Alert severity="error">{failed.message}</Alert>;
+  if (!dialog || !grid || dialog instanceof Error || grid instanceof Error)
+    return <LinearProgress />;
+  const listServers = () => {
+    if (servers.length > 0) return;
+    call<Listed>("GET", `${API}list_servers`).then(
+      (answer) => {
+        if (answer.rows !== undefined) setServers(answer.rows);
+      },
+      () => undefined,
+    );
+  };
+  return (
+    <ModelGrid
+      grid={grid}
+      dialog={dialog}
+      title={t("Edit peer")}
+      reload={reload + filtered}
+      renderers={{ "client.psk": psk }}
+      requestHandler={(request) =>
+        chosen.length > 0 ? { ...request, servers: chosen } : { ...request }
+      }
+      onResult={listServers}
+      actions={
+        <TextField
+          select
+          size="small"
+          sx={{ width: 200 }}
+          value={chosen}
+          slotProps={{
+            select: { native: true, multiple: true },
+            htmlInput: { "aria-label": t("Instances") },
+          }}
+          onChange={(event) => {
+            const target = event.target as unknown as HTMLSelectElement;
+            setChosen(
+              Array.from(target.selectedOptions, (option) => option.value),
+            );
+            setFiltered((count) => count + 1);
+          }}
+        >
+          {servers.map((server) => (
+            <option key={server.uuid} value={server.uuid}>
+              {server.name}
+            </option>
+          ))}
+        </TextField>
+      }
+      endpoints={{
+        search: `${API}search_client`,
+        get: `${API}get_client/`,
+        set: `${API}set_client/`,
+        add: `${API}add_client/`,
+        del: `${API}del_client/`,
+        toggle: `${API}toggle_client/`,
+      }}
+    />
+  );
+}

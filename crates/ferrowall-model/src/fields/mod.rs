@@ -49,6 +49,7 @@ mod unique_id_field;
 mod update_only_text_field;
 mod url_field;
 mod virtual_ip_field;
+mod wireguard;
 
 use std::fmt::Debug;
 use std::path::{Path, PathBuf};
@@ -345,6 +346,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::ipsec::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::wireguard::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::trust::field_type(class) {

@@ -1,12 +1,16 @@
 #!/bin/sh
-# record.sh's no_keys, on files made here: it deletes one holding a WireGuard-form key or a
-# listed lab secret, and keeps one holding only the masks.
+# record.sh's no_keys, on files made here: it deletes one holding a WireGuard-form key the
+# public list doesn't list, or a secret either lab's secrets file lists, and keeps one
+# holding only the masks, listed public keys or the all-zero test key.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 printf 'lab-secret-one\nlab-secret-two\n' >"$WORK/secrets"
-export LAB_SECRETS="$WORK/secrets"
+printf 'wg-secret-three\n' >"$WORK/secrets2"
+printf 'uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n' >"$WORK/public"
+export LAB_SECRETS="$WORK/secrets $WORK/secrets2"
+export WIREGUARD_PUBLIC="$WORK/public"
 fails=0
 expect() {
   printf '%s\n' "$2" >"$WORK/file"
@@ -23,4 +27,8 @@ expect no '{"pubkey":"yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk="}' "a WireGua
 expect no '<Key>lab-secret-two</Key>' "a listed lab secret"
 expect no 'secret = lab-secret-one' "a listed secret in swanctl.conf"
 expect yes 'aGVsbG8gd29ybGQ=' "short base64"
+expect yes '<pubkey>uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=</pubkey>' "a listed public key"
+expect yes '{"psk":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}' "the all-zero test key"
+expect no '<pubkey>uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=</pubkey><privkey>yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=</privkey>' "an unlisted key beside a listed one"
+expect no '<psk>wg-secret-three</psk>' "a secret from the second secrets file"
 [ "$fails" -eq 0 ]

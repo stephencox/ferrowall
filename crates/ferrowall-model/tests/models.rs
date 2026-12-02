@@ -161,14 +161,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"OPNsense\Unbound\Unbound",
         r"class OPNsense\Unbound\FieldTypes\UnboundInterfaceField missing",
     ),
-    (
-        r"OPNsense\Wireguard\Client",
-        r"class OPNsense\Wireguard\FieldTypes\ClientField missing",
-    ),
-    (
-        r"OPNsense\Wireguard\Server",
-        r"class OPNsense\Wireguard\FieldTypes\ServerField missing",
-    ),
 ];
 
 #[test]

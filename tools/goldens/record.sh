@@ -25,19 +25,38 @@ from_guest() {
 
 # The VM's config holds the lab's private keys; nothing recorded may. A file that holds one
 # (as PEM, or base64 as config.xml stores it, or an OpenVPN static key's hex lines, as they
-# are or escaped in JSON), a WireGuard-form key (44 base64 characters ending in `=`), or any
-# secret listed in the IPsec lab's secrets file (one per line) is deleted and recording
-# stops. LAB_SECRETS names that file (the tests point it elsewhere).
-LAB_SECRETS=${LAB_SECRETS:-$HOME/vm/opn-26.7/ipsec_lab.secrets}
+# are or escaped in JSON), a WireGuard-form key (44 base64 characters ending in `=`) that
+# WIREGUARD_PUBLIC doesn't list (the WireGuard lab's public keys and the all-zero test key),
+# or any secret listed in a lab's secrets file (one per line) is deleted and recording stops.
+# LAB_SECRETS names those files, space-separated (the tests point both elsewhere).
+LAB_SECRETS=${LAB_SECRETS:-$HOME/vm/opn-26.7/ipsec_lab.secrets $HOME/vm/opn-26.7/wireguard_lab.secrets}
+WIREGUARD_PUBLIC=${WIREGUARD_PUBLIC:-$ROOT/tools/goldens/wireguard_lab.public}
 no_keys() {
   if grep -qE 'PRIVATE KEY|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVk|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBPUEVOU1NIIFBSSVZBVEUgS0VZ|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVk|[0-9a-f]{32}(\\r)?\\n[0-9a-f]{32}' "$1" \
     || grep -qPz '[0-9a-f]{32}\r?\n[0-9a-f]{32}' "$1" \
-    || grep -qE '(^|[^A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=' "$1" \
-    || { [ -s "$LAB_SECRETS" ] && grep -qFf "$LAB_SECRETS" "$1"; }; then
+    || unlisted_wireguard_key "$1" \
+    || listed_secret "$1"; then
     rm -f "$1"
     echo "$1 held a private key or a lab secret; deleted" >&2
     exit 1
   fi
+}
+
+# Whether $1 holds a WireGuard-form key that WIREGUARD_PUBLIC doesn't list.
+unlisted_wireguard_key() {
+  grep -oE '(^|[^A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=' "$1" \
+    | sed -E 's|^[^A-Za-z0-9+/]||' \
+    | grep -qvxFf "${WIREGUARD_PUBLIC:-/dev/null}" -
+}
+
+# Whether $1 holds a secret any of LAB_SECRETS' files lists.
+listed_secret() {
+  for secrets in $LAB_SECRETS; do
+    if [ -s "$secrets" ] && grep -qFf "$secrets" "$1"; then
+      return 0
+    fi
+  done
+  return 1
 }
 
 # The model recorders run against testdata/xml/lab.in.xml, the lab config with its keys
@@ -414,6 +433,25 @@ EOF
 }
 
 
+# What the WireGuard models do over the WireGuard lab (wireguard_rules.php): Client's,
+# Server's and General's nodes and content.
+record_wireguard() {
+  to_guest "$ROOT/tools/goldens/wireguard_rules.php" /tmp/golden-wireguard-rules.php
+  combined=$(mktemp)
+  sh "$ROOT/tools/goldens/wireguard_seed.sh" combine "$combined"
+  to_guest "$combined" /tmp/golden-lab.xml
+  rm -f "$combined"
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp
+php golden-wireguard-rules.php facts > golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/wireguard_rules.json"
+  no_keys "$TESTDATA/goldens/wireguard_rules.json"
+  echo "goldens/wireguard_rules.json"
+}
+
+
 # The legacy firewall pages' helpers (filter_inc.php) over the rules lab, for
 # crates/ferrowall-model/src/filter_inc.rs.
 record_filter_inc() {
@@ -439,6 +477,7 @@ case "${1:-}" in
   rules) record_rules ;;
   openvpn) record_openvpn ;;
   ipsec) record_ipsec ;;
+  wireguard) record_wireguard ;;
   openvpn_trust) record_openvpn_trust ;;
   filter_inc) record_filter_inc ;;
   configd) record_configd ;;

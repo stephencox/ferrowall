@@ -47,9 +47,12 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
 done
 python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
 
-python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" "$PORT" "$SSH_OPTS" <<'PY2'
+python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" "$PORT" "$SSH_OPTS" "$ROOT/tools/goldens/wireguard_lab.public" <<'PY2'
 import base64, json, re, shlex, subprocess, sys, time
-cases, out, base, work, root_user, root_pass, limited_pass, only, port, ssh_opts = sys.argv[1:11]
+cases, out, base, work, root_user, root_pass, limited_pass, only, port, ssh_opts, wireguard_public = sys.argv[1:12]
+# The WireGuard lab's public keys and the all-zero test key: the only WireGuard-form keys a
+# recording keeps.
+WIREGUARD_KEYS = set(open(wireguard_public).read().split())
 keys = json.load(open(f"{work}/keys.json"))
 
 def curl(args, jar=None):
@@ -235,6 +238,12 @@ for case in json.load(open(cases)):
         body = re.sub(r'secret = [^\\\s]+', 'secret = <psk>', body)
         # OpenSSL's error in a key's message is whatever the PHP worker had queued (#62).
         body = re.sub(r'((?:load potentially invalid|fetch details for|generate sanitized) (?:public|private) key(?: in PEM format)?: )[^"]*', r'\1<openssl error>', body)
+    # WireGuard's keys: an instance's private key, a peer's PSK and a generated pair share
+    # the public keys' form, so every key but the lab's public ones and the all-zero test
+    # key is masked (tests/http/lab.rs wireguard_secrets()).
+    if case["name"].startswith("wireguard_"):
+        body = re.sub(r'(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=',
+                      lambda key: key.group(0) if key.group(0) in WIREGUARD_KEYS else "masked-key", body)
     # A PKCS#12 export holds its key (under a passphrase the case names): never kept.
     body = re.sub(r'"payload_b64":"[^"]*"', '"payload_b64":"<pkcs12>"', body)
     body = re.sub(r'(?:LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tL|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVkt)[A-Za-z0-9+/=]*',
@@ -246,11 +255,13 @@ for case in json.load(open(cases)):
         f.write("\n")
     print(f"http/{case['name']}.json {status}")
 PY2
-# Nor any of the IPsec lab's secrets (ipsec_seed.sh's file, one per line).
-if [ -s "$HOME/vm/opn-26.7/ipsec_lab.secrets" ] && grep -lFf "$HOME/vm/opn-26.7/ipsec_lab.secrets" "$OUT"/*.json; then
-  echo "a recording holds an IPsec lab secret" >&2
-  exit 1
-fi
+# Nor any of the IPsec or WireGuard labs' secrets (their seeds' files, one per line).
+for secrets in "$HOME/vm/opn-26.7/ipsec_lab.secrets" "$HOME/vm/opn-26.7/wireguard_lab.secrets"; do
+  if [ -s "$secrets" ] && grep -lFf "$secrets" "$OUT"/*.json; then
+    echo "a recording holds a lab secret ($secrets)" >&2
+    exit 1
+  fi
+done
 if grep -lE 'PRIVATE KEY-----|BEGIN ENCRYPTED|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVkt|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|[0-9a-f]{32}(\\r)?\\n[0-9a-f]{32}' "$OUT"/*.json; then
   echo "a recording holds a private key" >&2
   exit 1

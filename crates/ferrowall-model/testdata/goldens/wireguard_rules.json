@@ -1,0 +1,454 @@
+{
+    "client": {
+        "nodes": {
+            "clients": {
+                "client": {
+                    "3744b814-02c6-452d-aa45-2392dee58a0a": {
+                        "enabled": "1",
+                        "name": "lab_peer_a",
+                        "pubkey": "uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=",
+                        "psk": "masked-key",
+                        "tunneladdress": {
+                            "203.0.113.1/32": {
+                                "value": "203.0.113.1/32",
+                                "selected": 1
+                            }
+                        },
+                        "serveraddress": "127.0.0.1",
+                        "serverport": "51830",
+                        "endpoint": "",
+                        "keepalive": "25",
+                        "servers": {
+                            "45f08c65-7f02-49b0-9311-58891b9d02fb": {
+                                "value": "lab_wg_a",
+                                "selected": 0
+                            },
+                            "b74ea0a0-8f14-4ac5-920d-e2de580c4de6": {
+                                "value": "lab_wg_b",
+                                "selected": 1
+                            },
+                            "a69d0616-ead8-4054-92c5-06f120f92470": {
+                                "value": "lab_wg_off",
+                                "selected": 0
+                            }
+                        }
+                    },
+                    "dbab6153-38f7-4990-9d58-dbeeee68da8a": {
+                        "enabled": "1",
+                        "name": "lab_peer_b",
+                        "pubkey": "PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=",
+                        "psk": "masked-key",
+                        "tunneladdress": {
+                            "203.0.113.129/32": {
+                                "value": "203.0.113.129/32",
+                                "selected": 1
+                            }
+                        },
+                        "serveraddress": "127.0.0.1",
+                        "serverport": "51831",
+                        "endpoint": "",
+                        "keepalive": "25",
+                        "servers": {
+                            "45f08c65-7f02-49b0-9311-58891b9d02fb": {
+                                "value": "lab_wg_a",
+                                "selected": 1
+                            },
+                            "b74ea0a0-8f14-4ac5-920d-e2de580c4de6": {
+                                "value": "lab_wg_b",
+                                "selected": 0
+                            },
+                            "a69d0616-ead8-4054-92c5-06f120f92470": {
+                                "value": "lab_wg_off",
+                                "selected": 0
+                            }
+                        }
+                    },
+                    "87aeeeb3-09c8-4247-acb6-021f52171b53": {
+                        "enabled": "0",
+                        "name": "lab_peer_spare",
+                        "pubkey": "wlmyoKYtYZpmd3zdZuFAaLomai3rOEX7NOgtCME56AM=",
+                        "psk": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                        "tunneladdress": {
+                            "203.0.113.2/32": {
+                                "value": "203.0.113.2/32",
+                                "selected": 1
+                            },
+                            "2001:db8:a::2/128": {
+                                "value": "2001:db8:a::2/128",
+                                "selected": 1
+                            }
+                        },
+                        "serveraddress": "",
+                        "serverport": "",
+                        "endpoint": "",
+                        "keepalive": "",
+                        "servers": {
+                            "45f08c65-7f02-49b0-9311-58891b9d02fb": {
+                                "value": "lab_wg_a",
+                                "selected": 1
+                            },
+                            "b74ea0a0-8f14-4ac5-920d-e2de580c4de6": {
+                                "value": "lab_wg_b",
+                                "selected": 0
+                            },
+                            "a69d0616-ead8-4054-92c5-06f120f92470": {
+                                "value": "lab_wg_off",
+                                "selected": 1
+                            }
+                        }
+                    },
+                    "c3794e41-2994-4fb5-ac4c-369b0ea920e8": {
+                        "enabled": "1",
+                        "name": "lab_peer_none",
+                        "pubkey": "mWoZxeJNDOGtZLjmSukFrJCWFWjgArTEfdQ7anIQ3Hg=",
+                        "psk": "",
+                        "tunneladdress": {
+                            "203.0.113.3/32": {
+                                "value": "203.0.113.3/32",
+                                "selected": 1
+                            }
+                        },
+                        "serveraddress": "",
+                        "serverport": "",
+                        "endpoint": "",
+                        "keepalive": "",
+                        "servers": {
+                            "45f08c65-7f02-49b0-9311-58891b9d02fb": {
+                                "value": "lab_wg_a",
+                                "selected": 0
+                            },
+                            "b74ea0a0-8f14-4ac5-920d-e2de580c4de6": {
+                                "value": "lab_wg_b",
+                                "selected": 0
+                            },
+                            "a69d0616-ead8-4054-92c5-06f120f92470": {
+                                "value": "lab_wg_off",
+                                "selected": 0
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "content": {
+            "clients": {
+                "client": {
+                    "3744b814-02c6-452d-aa45-2392dee58a0a": {
+                        "enabled": "1",
+                        "name": "lab_peer_a",
+                        "pubkey": "uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=",
+                        "psk": "masked-key",
+                        "tunneladdress": "203.0.113.1/32",
+                        "serveraddress": "127.0.0.1",
+                        "serverport": "51830",
+                        "endpoint": "",
+                        "keepalive": "25",
+                        "servers": "b74ea0a0-8f14-4ac5-920d-e2de580c4de6",
+                        "%servers": "lab_wg_b"
+                    },
+                    "dbab6153-38f7-4990-9d58-dbeeee68da8a": {
+                        "enabled": "1",
+                        "name": "lab_peer_b",
+                        "pubkey": "PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=",
+                        "psk": "masked-key",
+                        "tunneladdress": "203.0.113.129/32",
+                        "serveraddress": "127.0.0.1",
+                        "serverport": "51831",
+                        "endpoint": "",
+                        "keepalive": "25",
+                        "servers": "45f08c65-7f02-49b0-9311-58891b9d02fb",
+                        "%servers": "lab_wg_a"
+                    },
+                    "87aeeeb3-09c8-4247-acb6-021f52171b53": {
+                        "enabled": "0",
+                        "name": "lab_peer_spare",
+                        "pubkey": "wlmyoKYtYZpmd3zdZuFAaLomai3rOEX7NOgtCME56AM=",
+                        "psk": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                        "tunneladdress": "203.0.113.2/32,2001:db8:a::2/128",
+                        "serveraddress": "",
+                        "serverport": "",
+                        "endpoint": "",
+                        "keepalive": "",
+                        "servers": "45f08c65-7f02-49b0-9311-58891b9d02fb,a69d0616-ead8-4054-92c5-06f120f92470",
+                        "%servers": "lab_wg_a, lab_wg_off"
+                    },
+                    "c3794e41-2994-4fb5-ac4c-369b0ea920e8": {
+                        "enabled": "1",
+                        "name": "lab_peer_none",
+                        "pubkey": "mWoZxeJNDOGtZLjmSukFrJCWFWjgArTEfdQ7anIQ3Hg=",
+                        "psk": "",
+                        "tunneladdress": "203.0.113.3/32",
+                        "serveraddress": "",
+                        "serverport": "",
+                        "endpoint": "",
+                        "keepalive": "",
+                        "servers": ""
+                    }
+                }
+            }
+        }
+    },
+    "server": {
+        "nodes": {
+            "servers": {
+                "server": {
+                    "45f08c65-7f02-49b0-9311-58891b9d02fb": {
+                        "enabled": "1",
+                        "name": "lab_wg_a",
+                        "instance": "0",
+                        "pubkey": "uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=",
+                        "privkey": "masked-key",
+                        "port": "51830",
+                        "mtu": "",
+                        "dns": {
+                            "": {
+                                "value": "",
+                                "selected": 1
+                            }
+                        },
+                        "tunneladdress": {
+                            "203.0.113.1/25": {
+                                "value": "203.0.113.1/25",
+                                "selected": 1
+                            },
+                            "2001:db8:a::1/64": {
+                                "value": "2001:db8:a::1/64",
+                                "selected": 1
+                            }
+                        },
+                        "disableroutes": "1",
+                        "gateway": "",
+                        "carp_depend_on": {
+                            "": {
+                                "value": "None",
+                                "selected": 1
+                            },
+                            "49c2be10-ac45-401e-a4e9-012a469fa947": {
+                                "value": "[10.0.2.241] Lab CARP on lan (vhid 1)",
+                                "selected": 0
+                            }
+                        },
+                        "peers": {
+                            "3744b814-02c6-452d-aa45-2392dee58a0a": {
+                                "value": "lab_peer_a",
+                                "selected": 0
+                            },
+                            "dbab6153-38f7-4990-9d58-dbeeee68da8a": {
+                                "value": "lab_peer_b",
+                                "selected": 1
+                            },
+                            "c3794e41-2994-4fb5-ac4c-369b0ea920e8": {
+                                "value": "lab_peer_none",
+                                "selected": 0
+                            },
+                            "87aeeeb3-09c8-4247-acb6-021f52171b53": {
+                                "value": "lab_peer_spare",
+                                "selected": 1
+                            }
+                        },
+                        "debug": "0",
+                        "cnfFilename": "/usr/local/etc/wireguard/wg0.conf",
+                        "statFilename": "/usr/local/etc/wireguard/wg0.stat",
+                        "interface": "wg0",
+                        "endpoint": "",
+                        "peer_dns": ""
+                    },
+                    "b74ea0a0-8f14-4ac5-920d-e2de580c4de6": {
+                        "enabled": "1",
+                        "name": "lab_wg_b",
+                        "instance": "1",
+                        "pubkey": "PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=",
+                        "privkey": "masked-key",
+                        "port": "51831",
+                        "mtu": "",
+                        "dns": {
+                            "": {
+                                "value": "",
+                                "selected": 1
+                            }
+                        },
+                        "tunneladdress": {
+                            "203.0.113.129/25": {
+                                "value": "203.0.113.129/25",
+                                "selected": 1
+                            }
+                        },
+                        "disableroutes": "1",
+                        "gateway": "",
+                        "carp_depend_on": {
+                            "": {
+                                "value": "None",
+                                "selected": 1
+                            },
+                            "49c2be10-ac45-401e-a4e9-012a469fa947": {
+                                "value": "[10.0.2.241] Lab CARP on lan (vhid 1)",
+                                "selected": 0
+                            }
+                        },
+                        "peers": {
+                            "3744b814-02c6-452d-aa45-2392dee58a0a": {
+                                "value": "lab_peer_a",
+                                "selected": 1
+                            },
+                            "dbab6153-38f7-4990-9d58-dbeeee68da8a": {
+                                "value": "lab_peer_b",
+                                "selected": 0
+                            },
+                            "c3794e41-2994-4fb5-ac4c-369b0ea920e8": {
+                                "value": "lab_peer_none",
+                                "selected": 0
+                            },
+                            "87aeeeb3-09c8-4247-acb6-021f52171b53": {
+                                "value": "lab_peer_spare",
+                                "selected": 0
+                            }
+                        },
+                        "debug": "0",
+                        "cnfFilename": "/usr/local/etc/wireguard/wg1.conf",
+                        "statFilename": "/usr/local/etc/wireguard/wg1.stat",
+                        "interface": "wg1",
+                        "endpoint": "",
+                        "peer_dns": ""
+                    },
+                    "a69d0616-ead8-4054-92c5-06f120f92470": {
+                        "enabled": "0",
+                        "name": "lab_wg_off",
+                        "instance": "2",
+                        "pubkey": "eofbhf9bY7ONWf6dTP5BjPTKkP/DvcSGOO7eruKf7DQ=",
+                        "privkey": "masked-key",
+                        "port": "51832",
+                        "mtu": "",
+                        "dns": {
+                            "": {
+                                "value": "",
+                                "selected": 1
+                            }
+                        },
+                        "tunneladdress": {
+                            "203.0.113.253/30": {
+                                "value": "203.0.113.253/30",
+                                "selected": 1
+                            }
+                        },
+                        "disableroutes": "1",
+                        "gateway": "203.0.113.254",
+                        "carp_depend_on": {
+                            "": {
+                                "value": "None",
+                                "selected": 1
+                            },
+                            "49c2be10-ac45-401e-a4e9-012a469fa947": {
+                                "value": "[10.0.2.241] Lab CARP on lan (vhid 1)",
+                                "selected": 0
+                            }
+                        },
+                        "peers": {
+                            "3744b814-02c6-452d-aa45-2392dee58a0a": {
+                                "value": "lab_peer_a",
+                                "selected": 0
+                            },
+                            "dbab6153-38f7-4990-9d58-dbeeee68da8a": {
+                                "value": "lab_peer_b",
+                                "selected": 0
+                            },
+                            "c3794e41-2994-4fb5-ac4c-369b0ea920e8": {
+                                "value": "lab_peer_none",
+                                "selected": 0
+                            },
+                            "87aeeeb3-09c8-4247-acb6-021f52171b53": {
+                                "value": "lab_peer_spare",
+                                "selected": 1
+                            }
+                        },
+                        "debug": "1",
+                        "cnfFilename": "/usr/local/etc/wireguard/wg2.conf",
+                        "statFilename": "/usr/local/etc/wireguard/wg2.stat",
+                        "interface": "wg2",
+                        "endpoint": "",
+                        "peer_dns": ""
+                    }
+                }
+            }
+        },
+        "content": {
+            "servers": {
+                "server": {
+                    "45f08c65-7f02-49b0-9311-58891b9d02fb": {
+                        "enabled": "1",
+                        "name": "lab_wg_a",
+                        "instance": "0",
+                        "pubkey": "uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=",
+                        "privkey": "masked-key",
+                        "port": "51830",
+                        "mtu": "",
+                        "dns": "",
+                        "tunneladdress": "203.0.113.1/25,2001:db8:a::1/64",
+                        "disableroutes": "1",
+                        "gateway": "",
+                        "carp_depend_on": "",
+                        "peers": "dbab6153-38f7-4990-9d58-dbeeee68da8a,87aeeeb3-09c8-4247-acb6-021f52171b53",
+                        "%peers": "lab_peer_b, lab_peer_spare",
+                        "debug": "0",
+                        "cnfFilename": "/usr/local/etc/wireguard/wg0.conf",
+                        "statFilename": "/usr/local/etc/wireguard/wg0.stat",
+                        "interface": "wg0",
+                        "endpoint": "",
+                        "peer_dns": ""
+                    },
+                    "b74ea0a0-8f14-4ac5-920d-e2de580c4de6": {
+                        "enabled": "1",
+                        "name": "lab_wg_b",
+                        "instance": "1",
+                        "pubkey": "PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=",
+                        "privkey": "masked-key",
+                        "port": "51831",
+                        "mtu": "",
+                        "dns": "",
+                        "tunneladdress": "203.0.113.129/25",
+                        "disableroutes": "1",
+                        "gateway": "",
+                        "carp_depend_on": "",
+                        "peers": "3744b814-02c6-452d-aa45-2392dee58a0a",
+                        "%peers": "lab_peer_a",
+                        "debug": "0",
+                        "cnfFilename": "/usr/local/etc/wireguard/wg1.conf",
+                        "statFilename": "/usr/local/etc/wireguard/wg1.stat",
+                        "interface": "wg1",
+                        "endpoint": "",
+                        "peer_dns": ""
+                    },
+                    "a69d0616-ead8-4054-92c5-06f120f92470": {
+                        "enabled": "0",
+                        "name": "lab_wg_off",
+                        "instance": "2",
+                        "pubkey": "eofbhf9bY7ONWf6dTP5BjPTKkP/DvcSGOO7eruKf7DQ=",
+                        "privkey": "masked-key",
+                        "port": "51832",
+                        "mtu": "",
+                        "dns": "",
+                        "tunneladdress": "203.0.113.253/30",
+                        "disableroutes": "1",
+                        "gateway": "203.0.113.254",
+                        "carp_depend_on": "",
+                        "peers": "87aeeeb3-09c8-4247-acb6-021f52171b53",
+                        "%peers": "lab_peer_spare",
+                        "debug": "1",
+                        "cnfFilename": "/usr/local/etc/wireguard/wg2.conf",
+                        "statFilename": "/usr/local/etc/wireguard/wg2.stat",
+                        "interface": "wg2",
+                        "endpoint": "",
+                        "peer_dns": ""
+                    }
+                }
+            }
+        }
+    },
+    "general": {
+        "nodes": {
+            "enabled": "1"
+        },
+        "content": {
+            "enabled": "1"
+        }
+    }
+}

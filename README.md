@@ -78,7 +78,13 @@ Pairs (checked and made by OPNsense's own OpenSSL through the port's IPsec helpe
 Advanced Settings (with swanctl.conf's download), Virtual Tunnel Interfaces, the legacy
 Tunnels view, Status Overview, Lease Status, SAD and SPD (with the manual entries), and the
 log. The VPN pages so far (19), the API set (160 calls) and the menus for three users match
-the stock GUI. WireGuard comes next.
+the stock GUI.
+
+VPN, part 3: WireGuard matches too: Instances (with key pair generation), Peers (the
+instance filter, PSK generation, each peer's instances kept in the instances' own lists),
+the Peer generator (the next free address, the client config and its QR code, Store and
+generate next), Status and the log. Across the whole VPN area, all 25 pages, the API set (195
+calls, `config.xml` unchanged afterwards) and the menus for three users match the stock GUI.
 
 ## Building
 

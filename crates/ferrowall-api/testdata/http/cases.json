@@ -9650,5 +9650,166 @@
   "path": "/api/wireguard/client/toggle_client/0d0d0d0d-0d0d-4d0d-8d0d-0d0d0d0d0d0d",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "wireguard_builder_get",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_client_builder",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_info_a",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_info_b",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/b74ea0a0-8f14-4ac5-920d-e2de580c4de6",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_info_off",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/a69d0616-ead8-4054-92c5-06f120f92470",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_info_unknown",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_info_none",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_info_post",
+  "method": "POST",
+  "path": "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "wireguard_builder_add",
+  "method": "POST",
+  "path": "/api/wireguard/client/add_client_builder",
+  "client": "root",
+  "body": "{\"configbuilder\": {\"enabled\": \"1\", \"name\": \"builder_peer\", \"pubkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"psk\": \"\", \"tunneladdress\": \"203.0.113.3/32,2001:db8:a::/128\", \"keepalive\": \"25\", \"server\": \"45f08c65-7f02-49b0-9311-58891b9d02fb\", \"endpoint\": \"vpn.example.com:51830\"}}"
+ },
+ {
+  "name": "wireguard_builder_add_server_a",
+  "method": "GET",
+  "path": "/api/wireguard/server/get_server/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_info_a_after",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_add_bad",
+  "method": "POST",
+  "path": "/api/wireguard/client/add_client_builder",
+  "client": "root",
+  "body": "{\"configbuilder\": {\"enabled\": \"1\", \"name\": \"bad name!\", \"pubkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"psk\": \"\", \"tunneladdress\": \"bad\", \"keepalive\": \"0\", \"server\": \"45f08c65-7f02-49b0-9311-58891b9d02fb\", \"endpoint\": \"bad host!\"}}"
+ },
+ {
+  "name": "wireguard_builder_add_unknown_server",
+  "method": "POST",
+  "path": "/api/wireguard/client/add_client_builder",
+  "client": "root",
+  "body": "{\"configbuilder\": {\"enabled\": \"1\", \"name\": \"builder_two\", \"pubkey\": \"uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=\", \"psk\": \"\", \"tunneladdress\": \"203.0.113.4/32\", \"keepalive\": \"25\", \"server\": \"0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f\", \"endpoint\": \"\"}}"
+ },
+ {
+  "name": "wireguard_builder_add_no_server",
+  "method": "POST",
+  "path": "/api/wireguard/client/add_client_builder",
+  "client": "root",
+  "body": "{\"configbuilder\": {\"enabled\": \"1\", \"name\": \"builder_three\", \"pubkey\": \"PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=\", \"tunneladdress\": \"203.0.113.5/32\"}}"
+ },
+ {
+  "name": "wireguard_builder_add_get",
+  "method": "GET",
+  "path": "/api/wireguard/client/add_client_builder",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_server_set",
+  "method": "POST",
+  "path": "/api/wireguard/server/set_server/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  "client": "root",
+  "body": "{\"server\": {\"endpoint\": \"vpn.example.com:51830\", \"peer_dns\": \"198.18.0.53\"}}"
+ },
+ {
+  "name": "wireguard_builder_info_a_set",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_search",
+  "method": "POST",
+  "path": "/api/wireguard/client/search_client",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"builder\"}"
+ },
+ {
+  "name": "wireguard_info_add_32",
+  "method": "POST",
+  "path": "/api/wireguard/server/add_server",
+  "client": "root",
+  "body": "{\"server\": {\"enabled\": \"0\", \"name\": \"info_32\", \"pubkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"privkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"port\": \"\", \"tunneladdress\": \"198.18.10.1/32\", \"peers\": \"\", \"disableroutes\": \"0\", \"gateway\": \"\", \"debug\": \"0\"}}"
+ },
+ {
+  "name": "wireguard_info_add_31",
+  "method": "POST",
+  "path": "/api/wireguard/server/add_server",
+  "client": "root",
+  "body": "{\"server\": {\"enabled\": \"0\", \"name\": \"info_31\", \"pubkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"privkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"port\": \"\", \"tunneladdress\": \"198.18.11.0/31\", \"peers\": \"\", \"disableroutes\": \"0\", \"gateway\": \"\", \"debug\": \"0\"}}"
+ },
+ {
+  "name": "wireguard_info_add_two",
+  "method": "POST",
+  "path": "/api/wireguard/server/add_server",
+  "client": "root",
+  "body": "{\"server\": {\"enabled\": \"0\", \"name\": \"info_two\", \"pubkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"privkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"port\": \"\", \"tunneladdress\": \"198.18.12.1/24,198.18.13.1/24,2001:db8:c::1/126,2001:db8:d::1/64\", \"peers\": \"\", \"disableroutes\": \"0\", \"gateway\": \"\", \"debug\": \"0\"}}"
+ },
+ {
+  "name": "wireguard_info_add_peer",
+  "method": "POST",
+  "path": "/api/wireguard/client/add_client",
+  "client": "root",
+  "body": "{\"client\": {\"enabled\": \"1\", \"name\": \"info_peer\", \"pubkey\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\", \"psk\": \"\", \"tunneladdress\": \"198.18.12.2/32,2001:DB8:C:0::2/128\", \"serveraddress\": \"192.0.2.70\", \"serverport\": \"51950\", \"servers\": \"{uuid2}\", \"keepalive\": \"\"}}"
+ },
+ {
+  "name": "wireguard_info_32",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_info_31",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_info_two",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_info_hostile",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/a';b%20c..%2Fd",
+  "client": "root"
  }
 ]

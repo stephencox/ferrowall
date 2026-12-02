@@ -80,6 +80,7 @@ mod trust_cert;
 mod trust_crl;
 mod trust_settings;
 mod tunables;
+mod wireguard_builder;
 mod wireguard_client;
 mod wireguard_general;
 mod wireguard_hostile;

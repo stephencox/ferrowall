@@ -37,7 +37,7 @@ import { shownValue, type Row } from "../../grid/search";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
 import { navigate } from "../../navigation";
-import { qrModules } from "../../qr";
+import { QrCode } from "../../QrCode";
 
 const API = "/api/auth/user/";
 
@@ -71,38 +71,6 @@ function download(text: string, name: string) {
   link.download = name;
   link.click();
   URL.revokeObjectURL(link.href);
-}
-
-/** The QR code `jquery.qrcode` draws: four modules of margin around the code. */
-function QrCode({ text, label }: { text: string; label: string }) {
-  const modules = qrModules(text);
-  const size = modules.length + 8;
-  return (
-    <svg
-      role="img"
-      aria-label={label}
-      viewBox={`0 0 ${size} ${size}`}
-      width={256}
-      height={256}
-      shapeRendering="crispEdges"
-    >
-      <rect width={size} height={size} fill="#ffffff" />
-      {modules.flatMap((line, row) =>
-        line.map((dark, col) =>
-          dark ? (
-            <rect
-              key={`${row}-${col}`}
-              x={col + 4}
-              y={row + 4}
-              width={1}
-              height={1}
-              fill="#000000"
-            />
-          ) : null,
-        ),
-      )}
-    </svg>
-  );
 }
 
 function lookup(data: unknown, path: string): unknown {

@@ -20,6 +20,7 @@ import type { FormDefinition } from "../../forms/types";
 import { useForm } from "../../forms/useForm";
 import { useTranslations } from "../../i18n";
 import { Instances } from "./instances";
+import { PeerGenerator } from "./peer_generator";
 import { Peers } from "./peers";
 
 const API = "/api/wireguard/";
@@ -77,11 +78,12 @@ export function WireguardGeneral({ tab }: { tab: string }) {
   const t = useTranslations();
   const [shown, setShown] = useState<Kind>(() => tabOf(tab));
   const [hash, setHash] = useState(tab);
-  const [reloads, setReloads] = useState<Record<Kind, number>>({
+  // Opening on the generator shows it, as the volt's click on its tab does.
+  const [reloads, setReloads] = useState<Record<Kind, number>>(() => ({
     instances: 0,
     peers: 0,
-    configbuilder: 0,
-  });
+    configbuilder: tabOf(tab) === "configbuilder" ? 1 : 0,
+  }));
   const general = useForm("OPNsense", "Wireguard", "general");
   const show = (next: Kind) => {
     setShown(next);
@@ -111,6 +113,9 @@ export function WireguardGeneral({ tab }: { tab: string }) {
       </Box>
       <Box hidden={shown !== "instances"}>
         <Instances reload={reloads.instances} />
+      </Box>
+      <Box hidden={shown !== "configbuilder"}>
+        <PeerGenerator shown={reloads.configbuilder} />
       </Box>
       {general instanceof Error ? (
         <Alert severity="error">{general.message}</Alert>

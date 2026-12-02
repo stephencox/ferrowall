@@ -1435,5 +1435,50 @@
   "POST",
   "/api/wireguard/service/status",
   {}
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/get_client_builder"
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb"
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/get_server_info/b74ea0a0-8f14-4ac5-920d-e2de580c4de6"
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/get_server_info/a69d0616-ead8-4054-92c5-06f120f92470"
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/get_server_info/0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f"
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  {}
+ ],
+ [
+  "POST",
+  "/api/wireguard/client/add_client_builder",
+  {
+   "configbuilder": {
+    "enabled": "1",
+    "name": "bad name!",
+    "pubkey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "psk": "",
+    "tunneladdress": "bad",
+    "keepalive": "0",
+    "server": "45f08c65-7f02-49b0-9311-58891b9d02fb",
+    "endpoint": "bad host!"
+   }
+  }
+ ],
+ [
+  "GET",
+  "/api/wireguard/client/add_client_builder"
  ]
 ]

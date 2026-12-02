@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"configbuilder.name\":\"Should be a string between 1 and 64 characters. Allowed characters are alphanumeric characters, dash and underscores.\",\"configbuilder.pubkey\":[\"Public keys should be unique.\"],\"configbuilder.tunneladdress\":\"Please specify a valid network segment or IP address.\",\"configbuilder.endpoint\":\"\\\"bad host!\\\" is invalid. Please specify a valid host:port combination.\",\"configbuilder.keepalive\":\"Please specify a value between 1 and 65535.\"}}"
+}

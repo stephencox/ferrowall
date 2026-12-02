@@ -4,6 +4,8 @@
 //! written in the same save as the peer and only when it is saved; a generated PSK; the
 //! instances' names for the grid's filter.
 
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
 use hyper::Method;
 use serde_json::{json, Value};
 
@@ -40,6 +42,16 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("wireguard", "client", "del_client", |call| {
         let uuid = param(&call, 0).unwrap_or_default();
         Box::pin(del_client(call, uuid))
+    });
+    api.route("wireguard", "client", "get_client_builder", |call| {
+        Box::pin(CLIENT.get_base(call, "configbuilder", CLIENTS, None))
+    });
+    api.route("wireguard", "client", "add_client_builder", |call| {
+        Box::pin(add_client_builder(call))
+    });
+    api.route("wireguard", "client", "get_server_info", |call| {
+        let uuid = param(&call, 0);
+        Box::pin(get_server_info(call, uuid))
     });
     api.route("wireguard", "client", "toggle_client", |call| {
         let uuid = param(&call, 0).unwrap_or_default();
@@ -261,4 +273,231 @@ async fn del_client(call: Call, uuid: String) -> Reply {
             edit.del_base(CLIENTS, &uuid)
         })
         .await
+}
+
+/// `addClientBuilderAction()` (Store and generate next): a new peer, its uuid added last to
+/// the first instance whose uuid is the posted `server` (none when no instance is), saved
+/// as the base's set saves `configbuilder`. Its answer carries no uuid.
+async fn add_client_builder(call: Call) -> Reply {
+    let uuid = (call.method == Method::POST && !php::empty(call.post.get("configbuilder")))
+        .then(ferrowall_model::generate_uuid);
+    CLIENT
+        .edit(call, move |edit| {
+            let saving = Saving {
+                hook: Some(builder_hook),
+                audit: None,
+            };
+            edit.set_base("configbuilder", CLIENTS, uuid.as_deref(), &saving, None)
+        })
+        .await
+}
+
+/// `addClientBuilderAction()`'s edit of the chosen instance.
+fn builder_hook(hooked: &mut Hooked) -> Result<(), Failure> {
+    let peer = hooked
+        .reference
+        .strip_prefix("clients.client.")
+        .unwrap_or_default()
+        .to_string();
+    let server = hooked
+        .call
+        .post
+        .get("configbuilder")
+        .and_then(|builder| builder.get("server"))
+        .filter(|server| !server.is_null())
+        .map(php::string);
+    let mut done = false;
+    edit_servers(hooked.state, hooked.ctx, hooked.document, |key, peers| {
+        if done
+            || !server
+                .as_deref()
+                .is_some_and(|server| php::loose_eq(key, server))
+        {
+            return None;
+        }
+        done = true;
+        let mut peers = peers.to_vec();
+        peers.push(peer.clone());
+        Some(peers)
+    })
+}
+
+/// `inet_ntop(inet_pton($address))`: the address as PHP writes it back; an address that
+/// doesn't parse fails as PHP's `inet_ntop(false)` does.
+fn canonical(address: &str) -> Result<String, Failure> {
+    address
+        .parse::<IpAddr>()
+        .map(|address| address.to_string())
+        .map_err(|_| {
+            Failure::Other(Error::Model(
+                "inet_ntop(): Argument #1 ($ip) must be of type string, bool given".into(),
+            ))
+        })
+}
+
+/// `getServerInfoAction($uuid)`: for a GET naming an instance, its endpoint, DNS, MTU and
+/// public key, and `address`: in its first IPv4 and first IPv6 tunnel subnet (in the order
+/// listed), the first address neither the instance nor its peers use, each as a host
+/// prefix, joined with `,`.
+async fn get_server_info(call: Call, uuid: Option<String>) -> Reply {
+    ModelController::run(call, move |state, call| {
+        let mut result = serde_json::Map::new();
+        result.insert("status".into(), json!("failed"));
+        if call.method != Method::GET {
+            return Ok(Value::Object(result));
+        }
+        let doc = ferrowall_model::Config::open(&state.config_path)?.document;
+        crate::base::api_mutable_model_controller_base::with_context(
+            state,
+            &doc,
+            &call.catalog,
+            |ctx| {
+                let servers = SERVER.load(state, ctx)?;
+                let clients = CLIENT.load(state, ctx)?;
+                let uuid = uuid.unwrap_or_default();
+                let Some(array) = servers.get_node_by_reference("servers.server") else {
+                    return Ok(Value::Object(result));
+                };
+                let Some((_, node)) = array.items().find(|(key, _)| php::loose_eq(key, &uuid))
+                else {
+                    return Ok(Value::Object(result));
+                };
+                let value = |name: &str| node.child(name).map_or("", |field| field.value());
+                for name in ["endpoint", "peer_dns", "mtu", "pubkey"] {
+                    result.insert(name.into(), json!(value(name)));
+                }
+                // `$subnets[$proto]`: each family's first, in the order they are listed.
+                let mut subnets: Vec<String> = Vec::new();
+                let mut used: Vec<String> = Vec::new();
+                for address in listed(value("tunneladdress")) {
+                    let v6 = address.contains(':');
+                    if !subnets.iter().any(|subnet| subnet.contains(':') == v6) {
+                        subnets.push(address.clone());
+                    }
+                    used.push(canonical(address.split('/').next().unwrap_or_default())?);
+                }
+                for peer in listed(value("peers")) {
+                    let reference = format!("clients.client.{peer}");
+                    if let Some(found) = clients.get_node_by_reference(&reference) {
+                        let addresses = found.child("tunneladdress").map_or("", |f| f.value());
+                        for address in listed(addresses) {
+                            used.push(canonical(address.split('/').next().unwrap_or_default())?);
+                        }
+                    }
+                }
+                let mut free = Vec::new();
+                for subnet in &subnets {
+                    for address in cidr_range(subnet) {
+                        let address = address.map_err(|()| {
+                            Failure::Other(Error::Model(
+                                "Unsupported operand types: string | bool".into(),
+                            ))
+                        })?;
+                        let text = address.to_string();
+                        if !used.contains(&text) {
+                            let prefix = if address.is_ipv6() { 128 } else { 32 };
+                            free.push(format!("{text}/{prefix}"));
+                            break;
+                        }
+                    }
+                }
+                result.insert("address".into(), json!(free.join(",")));
+                result.insert("status".into(), json!("ok"));
+                Ok(Value::Object(result))
+            },
+        )
+    })
+    .await
+}
+
+/// `Util::cidrRangeIterator($cidr)`: nothing for what isn't a subnet; from the network's own
+/// address, IPv4 without the network and broadcast addresses below /31; IPv6 for at most
+/// 2^32 addresses, failing (`Err`) at the 65,537th, where PHP's `dechex($i)` gets a fifth
+/// digit and the `|` meets `false`.
+pub(super) fn cidr_range(cidr: &str) -> Box<dyn Iterator<Item = Result<IpAddr, ()>>> {
+    let empty = || Box::new(std::iter::empty()) as Box<dyn Iterator<Item = Result<IpAddr, ()>>>;
+    if !ferrowall_model::firewall::util::is_subnet(cidr) {
+        return empty();
+    }
+    let Some((address, bits)) = cidr.split_once('/') else {
+        return empty();
+    };
+    let bits = u32::try_from(ferrowall_model::intval(bits)).unwrap_or(0);
+    match address.parse::<IpAddr>() {
+        Ok(IpAddr::V4(address)) => {
+            let size = 32 - bits.min(32);
+            let mask =
+                u32::try_from((u64::from(u32::MAX) << size) & u64::from(u32::MAX)).unwrap_or(0);
+            let start = u32::from(address) & mask;
+            let count = 1u64 << size;
+            let (first, stop) = if bits >= 31 {
+                (0, count)
+            } else {
+                (1, count - 1)
+            };
+            Box::new((first..stop).map(move |i| {
+                let host = u32::try_from(i).unwrap_or(0);
+                Ok(IpAddr::V4(Ipv4Addr::from(start | host)))
+            }))
+        }
+        Ok(IpAddr::V6(address)) => {
+            let size = 128 - bits.min(128);
+            let mask = u128::MAX.checked_shl(size).unwrap_or(0);
+            let start = u128::from(address) & mask;
+            let count = 1u64 << size.min(32);
+            Box::new((0..count).map_while(move |i| {
+                // One error, then nothing: PHP's generator ends with the TypeError.
+                match i {
+                    0..=0xffff => Some(Ok(IpAddr::V6(Ipv6Addr::from(start | u128::from(i))))),
+                    0x10000 => Some(Err(())),
+                    _ => None,
+                }
+            }))
+        }
+        Err(_) => empty(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cidr_range;
+    use serde_json::{json, Value};
+
+    /// What PHP's iterator yielded for `cidr`, from `from` on, up to `count` of them: each
+    /// address, or the error that stopped it and where.
+    fn walk(cidr: &str, from: usize, count: usize) -> Vec<Value> {
+        let mut found = Vec::new();
+        for (index, address) in cidr_range(cidr).enumerate().take(from + count) {
+            match address {
+                Ok(address) if index >= from => found.push(json!(address.to_string())),
+                Ok(_) => {}
+                Err(()) => {
+                    found.push(json!({ "error": "TypeError", "at": index }));
+                    break;
+                }
+            }
+        }
+        found
+    }
+
+    #[test]
+    fn cidr_range_iterates_as_php_does() {
+        let recorded: Value = serde_json::from_str(
+            &std::fs::read_to_string(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("testdata/goldens/cidr_range.json"),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        for (cidr, expected) in recorded.as_object().unwrap() {
+            let all = walk(cidr, 0, 300);
+            let first: Vec<Value> = all.iter().take(8).cloned().collect();
+            assert_eq!(json!(first), expected["first"], "{cidr}: first");
+            assert_eq!(json!(all.len()), expected["count"], "{cidr}: count");
+            if let Some(later) = expected.get("at_65534") {
+                assert_eq!(json!(walk(cidr, 65534, 4)), *later, "{cidr}: at 65534");
+            }
+        }
+    }
 }

@@ -1,0 +1,137 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test } from "vitest";
+import { recordedForm, recording, stubFetch } from "../../test/recorded";
+import { WireguardGeneral } from "./general";
+
+const API = "/api/wireguard/";
+
+/** The stock answers, the builder's add answered by `add` (its recording's name). */
+function serve(add = "builder_add") {
+  return stubFetch(({ url, method }) => {
+    const ok = (name: string) =>
+      new Response(recording(`wireguard_${name}`).body, { status: 200 });
+    const path = url.replace(/\/$/, "");
+    const form = path.match(
+      /^\/ferrowall\/forms\/OPNsense\/Wireguard\/(\w+)(\/grid\/\w+)?$/,
+    );
+    if (form?.[1])
+      return new Response(
+        JSON.stringify(
+          recordedForm(
+            `OPNsense/Wireguard/${form[1]}`,
+            form[2] ? "grid" : "form",
+          ),
+        ),
+        { status: 200 },
+      );
+    if (path.endsWith("search_server") || path.endsWith("search_client"))
+      return ok(path.endsWith("server") ? "server_search" : "client_search");
+    if (path === `${API}client/list_servers`) return ok("client_list_servers");
+    if (path === `${API}client/get_client_builder`) return ok("builder_get");
+    if (path.startsWith(`${API}client/get_server_info/`))
+      return ok("builder_info_a_set");
+    if (path === `${API}server/key_pair`) return ok("server_keypair");
+    if (path === `${API}client/psk`) return ok("client_psk");
+    if (path === `${API}client/add_client_builder` && method === "POST")
+      return ok(add);
+    if (path.startsWith(`${API}server/set_server/`))
+      return ok("builder_server_set");
+    if (path === `${API}general/get`) return ok("general_get");
+    return new Response("", { status: 404 });
+  });
+}
+
+const CONFIG = [
+  "[Interface]",
+  "PrivateKey = masked-key",
+  "Address = 203.0.113.4/32,2001:db8:a::3/128",
+  "DNS = 198.18.0.53",
+  "",
+  "[Peer]",
+  "PublicKey = uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=",
+  "Endpoint = vpn.example.com:51830",
+  "AllowedIPs = 0.0.0.0/0,::/0",
+];
+
+test("the generator builds the config and its QR code", async () => {
+  serve();
+  render(<WireguardGeneral tab="configbuilder" />);
+  const output = await screen.findByLabelText("Config");
+  await waitFor(() => expect(output).toHaveValue(CONFIG.join("\n")));
+  expect(screen.getByRole("img", { name: "QR code" })).toBeVisible();
+  await userEvent.type(screen.getByLabelText("Keepalive interval"), "25");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Generate new psk." }),
+  );
+  await waitFor(() =>
+    expect(output).toHaveValue(
+      [
+        ...CONFIG.slice(0, 7),
+        "PresharedKey = masked-key",
+        ...CONFIG.slice(7),
+        "PersistentKeepalive = 25",
+      ].join("\n"),
+    ),
+  );
+});
+
+test("store remaps the address error", async () => {
+  const sent = serve("builder_add_bad");
+  render(<WireguardGeneral tab="configbuilder" />);
+  const output = await screen.findByLabelText("Config");
+  await waitFor(() => expect(output).toHaveValue(CONFIG.join("\n")));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Store and generate next" }),
+  );
+  // Shown on the address, where the stock page moves it.
+  await waitFor(() =>
+    expect(
+      document.getElementById("help_block_configbuilder.address"),
+    ).toHaveTextContent(
+      "Please specify a valid network segment or IP address.",
+    ),
+  );
+  expect(
+    document.getElementById("help_block_configbuilder.tunneladdress"),
+  ).toHaveTextContent("");
+  const posted = sent.find((r) => r.url.endsWith("add_client_builder"));
+  const body = JSON.parse(posted?.body ?? "{}") as {
+    configbuilder: Record<string, string>;
+  };
+  expect(body.configbuilder).toEqual({
+    enabled: "1",
+    name: "",
+    pubkey: "masked-key",
+    psk: "",
+    tunneladdress: "203.0.113.4/32,2001:db8:a::3/128",
+    keepalive: "",
+    server: "<uuid>",
+    endpoint: "vpn.example.com:51830",
+  });
+});
+
+test("a stored peer with a new endpoint saves the instance, then starts over", async () => {
+  const sent = serve();
+  render(<WireguardGeneral tab="configbuilder" />);
+  const output = await screen.findByLabelText("Config");
+  await waitFor(() => expect(output).toHaveValue(CONFIG.join("\n")));
+  const endpoint = screen.getByLabelText("Endpoint");
+  await userEvent.clear(endpoint);
+  await userEvent.type(endpoint, "vpn.example.org:51830");
+  const builds = sent.filter((r) =>
+    r.url.endsWith("get_client_builder"),
+  ).length;
+  await userEvent.click(
+    screen.getByRole("button", { name: "Store and generate next" }),
+  );
+  await waitFor(() =>
+    expect(
+      sent.filter((r) => r.url.endsWith("get_client_builder")).length,
+    ).toBe(builds + 1),
+  );
+  const saved = sent.find((r) => r.url.includes("server/set_server/"));
+  expect(JSON.parse(saved?.body ?? "{}")).toEqual({
+    server: { endpoint: "vpn.example.org:51830", peer_dns: "198.18.0.53" },
+  });
+});

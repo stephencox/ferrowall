@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"status\":\"ok\",\"endpoint\":\"\",\"peer_dns\":\"\",\"mtu\":\"\",\"pubkey\":\"PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=\",\"address\":\"203.0.113.130\\/32\"}"
+}

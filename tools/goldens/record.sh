@@ -460,6 +460,18 @@ EOF
 }
 
 
+# What `Util::cidrRangeIterator()` yields (cidr_range.php), for ferrowall-api's
+# wireguard::client cidr_range test.
+record_cidr_range() {
+  to_guest "$ROOT/tools/goldens/cidr_range.php" /tmp/golden-cidr-range.php
+  guest <<'EOF'
+cd /tmp && php golden-cidr-range.php > golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$ROOT/crates/ferrowall-api/testdata/goldens/cidr_range.json"
+  echo "ferrowall-api goldens/cidr_range.json"
+}
+
+
 # The legacy firewall pages' helpers (filter_inc.php) over the rules lab, for
 # crates/ferrowall-model/src/filter_inc.rs.
 record_filter_inc() {
@@ -486,6 +498,7 @@ case "${1:-}" in
   openvpn) record_openvpn ;;
   ipsec) record_ipsec ;;
   wireguard) record_wireguard ;;
+  cidr_range) record_cidr_range ;;
   openvpn_trust) record_openvpn_trust ;;
   filter_inc) record_filter_inc ;;
   configd) record_configd ;;

@@ -2,8 +2,20 @@
 import { qrModules } from "./qr";
 
 /** The QR code `jquery.qrcode` draws: four modules of margin around the code. */
+/** The modules, or none for text too long for any QR code (`code length overflow`). */
+function modulesOf(text: string): boolean[][] | undefined {
+  try {
+    return qrModules(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Nothing for text too long for a QR code: `jquery.qrcode` throws there, after emptying
+ * its box, and the page goes on. */
 export function QrCode({ text, label }: { text: string; label: string }) {
-  const modules = qrModules(text);
+  const modules = modulesOf(text);
+  if (!modules) return null;
   const size = modules.length + 8;
   return (
     <svg

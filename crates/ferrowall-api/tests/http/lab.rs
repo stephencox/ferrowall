@@ -898,11 +898,17 @@ pub fn wireguard_secrets(text: &str) -> String {
     .unwrap();
     let listed: Vec<&str> = listed.split_whitespace().collect();
     let key = regex::Regex::new(r"(?:[A-Za-z0-9+]|\\?/){42}[AEIMQUYcgkosw048]=").unwrap();
+    // JSON's `\n`, `\t` and `\r` read as the separators they are (a key may start a line
+    // of multi-line text): the same text with each as two spaces, so positions agree.
+    let shadow = regex::Regex::new(r"\\[ntr]")
+        .unwrap()
+        .replace_all(text, "  ")
+        .into_owned();
     let mut masked = String::new();
     let mut last = 0;
-    for found in key.find_iter(text) {
+    for found in key.find_iter(&shadow) {
         // The regex crate has no look-behind: a key starts after a non-base64 character.
-        let starts_a_key = text[..found.start()]
+        let starts_a_key = shadow[..found.start()]
             .chars()
             .next_back()
             .is_none_or(|before| !(before.is_ascii_alphanumeric() || "+/\\".contains(before)));

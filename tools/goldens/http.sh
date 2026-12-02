@@ -58,8 +58,9 @@ def wireguard_keys(body):
     """WireGuard's keys: an instance's private key, a peer's PSK and a generated pair share
     the public keys' form, so every key but the lab's public ones and the all-zero test key
     is masked (tests/http/lab.rs wireguard_secrets()). A key holding a `/` is written
-    escaped (`\\/`) in a JSON answer."""
-    return re.sub(r'(?<![A-Za-z0-9+/\\])(?:[A-Za-z0-9+]|\\?/){42}[AEIMQUYcgkosw048]=',
+    escaped (`\\/`) in a JSON answer, and a key starting a line of multi-line text follows an
+    escaped `\\n`, `\\t` or `\\r`."""
+    return re.sub(r'(?:(?<![A-Za-z0-9+/\\])|(?<=\\[ntr]))(?:[A-Za-z0-9+]|\\?/){42}[AEIMQUYcgkosw048]=',
                   lambda key: key.group(0) if key.group(0).replace("\\/", "/") in WIREGUARD_KEYS else "masked-key", body)
 keys = json.load(open(f"{work}/keys.json"))
 

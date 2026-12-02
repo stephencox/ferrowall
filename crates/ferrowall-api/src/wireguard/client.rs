@@ -36,8 +36,16 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(set_client(call, None))
     });
     api.route("wireguard", "client", "set_client", |call| {
-        let uuid = param(&call, 0);
-        Box::pin(set_client(call, Some(uuid)))
+        // `$uuid` is a required argument: without one there is no action to call.
+        match param(&call, 0).filter(|uuid| !uuid.is_empty()) {
+            Some(uuid) => Box::pin(set_client(call, Some(uuid))),
+            None => Box::pin(async {
+                Reply::Error(
+                    hyper::StatusCode::NOT_FOUND,
+                    json!({ "errorMessage": "Endpoint not found" }),
+                )
+            }),
+        }
     });
     api.route("wireguard", "client", "del_client", |call| {
         let uuid = param(&call, 0).unwrap_or_default();
@@ -231,16 +239,16 @@ fn link_hook(hooked: &mut Hooked) -> Result<(), Failure> {
     })
 }
 
-/// `setClientAction($uuid)`, and `addClientAction()` (`uuid` `None`): a new peer's uuid is
-/// made first, and answered when it saved.
-async fn set_client(call: Call, uuid: Option<Option<String>>) -> Reply {
-    let adding = uuid.is_none();
+/// `setClientAction($uuid)`, and `addClientAction()` (`uuid` `None`): when `$uuid` is
+/// `empty()` (none, or `0`) a new peer's uuid is made first, and answered when it saved.
+async fn set_client(call: Call, uuid: Option<String>) -> Reply {
+    let adding = uuid.as_deref().is_none_or(php::empty_text);
     let uuid = match uuid {
-        Some(uuid) => uuid,
-        None if call.method == Method::POST && !php::empty(call.post.get("client")) => {
+        Some(uuid) if !adding => Some(uuid),
+        _ if call.method == Method::POST && !php::empty(call.post.get("client")) => {
             Some(ferrowall_model::generate_uuid())
         }
-        None => None,
+        _ => None,
     };
     CLIENT
         .edit(call, move |edit| {
@@ -322,17 +330,13 @@ fn builder_hook(hooked: &mut Hooked) -> Result<(), Failure> {
     })
 }
 
-/// `inet_ntop(inet_pton($address))`: the address as PHP writes it back; an address that
-/// doesn't parse fails as PHP's `inet_ntop(false)` does.
-fn canonical(address: &str) -> Result<String, Failure> {
+/// `inet_ntop(inet_pton($address))`: the address as PHP writes it back; `None` for one that
+/// doesn't parse (`any`), PHP's `false`, which no generated address equals.
+fn canonical(address: &str) -> Option<String> {
     address
         .parse::<IpAddr>()
+        .ok()
         .map(|address| address.to_string())
-        .map_err(|_| {
-            Failure::Other(Error::Model(
-                "inet_ntop(): Argument #1 ($ip) must be of type string, bool given".into(),
-            ))
-        })
 }
 
 /// `getServerInfoAction($uuid)`: for a GET naming an instance, its endpoint, DNS, MTU and
@@ -374,14 +378,14 @@ async fn get_server_info(call: Call, uuid: Option<String>) -> Reply {
                     if !subnets.iter().any(|subnet| subnet.contains(':') == v6) {
                         subnets.push(address.clone());
                     }
-                    used.push(canonical(address.split('/').next().unwrap_or_default())?);
+                    used.extend(canonical(address.split('/').next().unwrap_or_default()));
                 }
                 for peer in listed(value("peers")) {
                     let reference = format!("clients.client.{peer}");
                     if let Some(found) = clients.get_node_by_reference(&reference) {
                         let addresses = found.child("tunneladdress").map_or("", |f| f.value());
                         for address in listed(addresses) {
-                            used.push(canonical(address.split('/').next().unwrap_or_default())?);
+                            used.extend(canonical(address.split('/').next().unwrap_or_default()));
                         }
                     }
                 }

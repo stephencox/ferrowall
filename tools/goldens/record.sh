@@ -42,11 +42,12 @@ no_keys() {
   fi
 }
 
-# $1 as it is, then with JSON's escaped slashes (`\/`) read as slashes: a key or secret
-# holding a `/` is written escaped in an answer.
+# $1 as it is, then as JSON's escapes read: `\/` as a slash (a key or secret holding a `/`
+# is written escaped in an answer), and `\n`, `\t`, `\r` as a space (a key starting a line of
+# multi-line text follows one).
 both_forms() {
   cat "$1"
-  sed 's|\\/|/|g' "$1"
+  sed 's|\\/|/|g; s|\\[ntr]| |g' "$1"
 }
 
 # Whether $1 holds a WireGuard-form key that WIREGUARD_PUBLIC doesn't list.

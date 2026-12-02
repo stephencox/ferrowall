@@ -34,4 +34,7 @@ expect no '<psk>wg-secret-three</psk>' "a secret from the second secrets file"
 expect no '{"privkey":"yAnz5TF+lXXJte14tji3zlMNq+hd2rYU\/gJBgB3fBmk="}' "an unlisted key JSON-escaped"
 expect no '{"psk":"wg\/secret\/four"}' "a listed secret JSON-escaped"
 expect yes '{"pubkey":"uMq+8r\/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM="}' "a listed public key JSON-escaped"
+expect no '{"body":"PrivateKey = x\nyAnz5TF+lXXJte14tji3zlMNq+hd2rYU\/gJBgB3fBmk="}' "an unlisted key after an escaped newline"
+expect no '{"body":"a\tyAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk="}' "an unlisted key after an escaped tab"
+expect yes '{"body":"PublicKey = x\nuMq+8r\/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM="}' "a listed key after an escaped newline"
 [ "$fails" -eq 0 ]

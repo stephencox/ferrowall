@@ -24,3 +24,13 @@ async fn server_info_answers_as_php_does() {
     let cases = |name: &str| name.starts_with("wireguard_info_");
     assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 8);
 }
+
+/// `wireguard_any_`: an instance and a peer whose tunnel address is `any` (which
+/// `NetworkField` accepts): PHP's `inet_ntop(false)` is no error, and `any` is no subnet.
+#[tokio::test]
+async fn any_tunnel_addresses_answer_as_php_does() {
+    let lab = lab_with(&[]);
+    with_wireguard_lab(&lab);
+    let cases = |name: &str| name.starts_with("wireguard_any_");
+    assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 4);
+}

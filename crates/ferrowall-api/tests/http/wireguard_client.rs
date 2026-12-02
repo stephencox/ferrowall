@@ -226,3 +226,25 @@ async fn a_plain_servers_filter_with_no_peers_answers_an_empty_page() {
         json!({"rows": [], "rowCount": 0, "total": 0, "current": 1})
     );
 }
+
+/// `wireguard_loose_`: `set_client/0` is `empty()` to PHP, so it adds a peer and answers its
+/// uuid; a set without an id is no route (404).
+#[tokio::test]
+async fn loose_peer_ids_answer_as_php_does() {
+    let lab = wireguard_lab();
+    let cases = |name: &str| name.starts_with("wireguard_loose_");
+    assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 5);
+}
+
+/// The replays' mask, as http.sh's: an unlisted key is masked after an escaped newline or
+/// tab too (a key starting a line of multi-line text), a listed one kept.
+#[test]
+fn wireguard_secrets_masks_keys_after_escaped_control_characters() {
+    let unlisted = r"yAnz5TF+lXXJte14tji3zlMNq+hd2rYU\/gJBgB3fBmk=";
+    let listed = r"uMq+8r\/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=";
+    let text = format!(r#"{{"a":"x\n{unlisted}","b":"y\t{unlisted}","c":"z\n{listed}"}}"#);
+    assert_eq!(
+        wireguard_secrets(&text),
+        format!(r#"{{"a":"x\nmasked-key","b":"y\tmasked-key","c":"z\n{listed}"}}"#)
+    );
+}

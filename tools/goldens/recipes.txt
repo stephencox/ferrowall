@@ -1,0 +1,27 @@
+# The box state each HTTP case is recorded in, for rerecord.sh. A line is a state and the
+# case-name prefixes recorded in it; each prefix is one http.sh run from a freshly restored
+# state, without the cases a longer prefix (on any line) claims. A case belongs to the
+# longest prefix that matches it. test_recipes.sh checks every case has one, in the state
+# its replay sets up.
+#
+#   golden     the golden box (http.sh adds its users and keys)
+#   firewall   firewall_seed.sh lab
+#   rules      firewall_seed.sh rules-lab
+#   openvpn    openvpn_seed.sh lab, port/test/configure.sh, openvpn_seed.sh start
+#   ipsec      ipsec_seed.sh seed, lab, port/test/configure.sh, ipsec_seed.sh start
+#   wireguard  wireguard_seed.sh lab, wireguard_seed.sh start
+
+golden action_ api_ controller_ deutsch_ empty_ index_ initial_ legacy_ login_ logout namespace_ query_ ui_ unknown_
+golden auth_group_ auth_priv_ auth_user_ cron_ firmware_ hasync_ history_ hostdiscovery_ log_ syslog_ syslog_validation_ tunables_
+golden routes_ routing_ trust_ca_ trust_cert_ trust_crl_ trust_settings_ trafficshaper_
+golden diagnostics_firewall_ diagnostics_firewall_info_ diagnostics_firewall_log_ diagnostics_jobs_ diagnostics_neighbors_ diagnostics_tools_ diagnostics_vip_
+golden interfaces_assignment_ interfaces_bridge_ interfaces_gif_ interfaces_gre_ interfaces_lagg_ interfaces_lagg_in_use_ interfaces_loopback_
+golden interfaces_neighbor_ interfaces_overview_ interfaces_settings_ interfaces_vip_ interfaces_vlan_ interfaces_vlan_assigned_ interfaces_vxlan_
+
+firewall firewall_alias_ firewall_alias_io_ firewall_alias_util_ firewall_category_ firewall_group_
+rules firewall_filter_ firewall_filter_configd_ firewall_filter_search_ firewall_migration_ firewall_migration_configd_ firewall_nat_ firewall_dnat_ firewall_snat_
+
+openvpn openvpn_instances_ openvpn_cso_ openvpn_export_ openvpn_order_ openvpn_status_
+ipsec ipsec_connections_ ipsec_keypairs_ ipsec_manualspd_ ipsec_pools_ ipsec_psk_ ipsec_service_ ipsec_settings_ ipsec_status_ ipsec_tunnel_ ipsec_vti_
+wireguard wireguard_any_ wireguard_builder_ wireguard_client_ wireguard_dup_ wireguard_general_ wireguard_hostile_ wireguard_info_ wireguard_loose_
+wireguard wireguard_server_ wireguard_service_ wireguard_show_ wireguard_showlab_

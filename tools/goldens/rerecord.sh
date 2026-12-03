@@ -1,0 +1,74 @@
+#!/bin/sh
+# Re-records the HTTP cases of one box state of recipes.txt on the throwaway VM: resets it
+# (~/vm/opn-26.7/scratch.sh), sets the state up with its seed scripts, keeps its config, then
+# records each of the state's prefixes with http.sh as a run of its own (without the cases a
+# longer prefix claims), the kept config put back before each run.
+#
+#   sh tools/goldens/rerecord.sh golden               # every prefix of the state
+#   sh tools/goldens/rerecord.sh golden auth_user_    # only these
+#
+# Each run's output goes to $RERECORD_LOGS (default: a new temporary directory, printed).
+set -eu
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+GOLDENS=$ROOT/tools/goldens
+STATE=${1:?usage: rerecord.sh STATE [PREFIX...]}
+shift
+LOGS=${RERECORD_LOGS:-$(mktemp -d)}
+SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
+export SSHPASS="${PARITY_PASS:-opnsense}"
+guest() {
+  sshpass -e ssh $SSH_OPTS -p 10122 root@127.0.0.1 sh
+}
+
+# Every prefix in recipes.txt, as "state prefix" lines.
+recipes() {
+  sed 's/#.*//' "$GOLDENS/recipes.txt" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $1, $i }'
+}
+
+if [ "$#" -gt 0 ]; then
+  prefixes=$*
+else
+  prefixes=$(recipes | awk -v state="$STATE" '$1 == state { print $2 }')
+fi
+[ -n "$prefixes" ] || { echo "no prefixes for state $STATE" >&2; exit 2; }
+
+sh ~/vm/opn-26.7/scratch.sh reset
+sh ~/vm/opn-26.7/scratch.sh start
+until echo true | guest 2>/dev/null; do sleep 5; done
+# The PHP GUI answers once the box has finished booting.
+until echo 'sockstat -4l | grep -q ":8441 "' | guest 2>/dev/null; do sleep 5; done
+
+case $STATE in
+  golden) ;;
+  firewall) sh "$GOLDENS/firewall_seed.sh" lab ;;
+  rules) sh "$GOLDENS/firewall_seed.sh" rules-lab ;;
+  openvpn)
+    sh "$GOLDENS/openvpn_seed.sh" lab
+    sh "$ROOT/port/test/configure.sh"
+    sh "$GOLDENS/openvpn_seed.sh" start
+    ;;
+  ipsec)
+    sh "$GOLDENS/ipsec_seed.sh" seed
+    sh "$GOLDENS/ipsec_seed.sh" lab
+    sh "$ROOT/port/test/configure.sh"
+    sh "$GOLDENS/ipsec_seed.sh" start
+    ;;
+  wireguard)
+    sh "$GOLDENS/wireguard_seed.sh" lab
+    sh "$GOLDENS/wireguard_seed.sh" start
+    ;;
+  *) echo "unknown state $STATE" >&2; exit 2 ;;
+esac
+echo 'cp /conf/config.xml /tmp/rerecord-state.xml' | guest
+
+echo "logs in $LOGS"
+for prefix in $prefixes; do
+  echo 'cp /tmp/rerecord-state.xml /conf/config.xml' | guest
+  exclude=$(recipes | awk -v prefix="$prefix" \
+    'index($2, prefix) == 1 && $2 != prefix { print $2 }' | tr '\n' ' ')
+  if HTTP_EXCLUDE="$exclude" sh "$GOLDENS/http.sh" "$prefix" >"$LOGS/$prefix.log" 2>&1; then
+    echo "ok $prefix"
+  else
+    echo "FAIL $prefix (see $LOGS/$prefix.log)"
+  fi
+done

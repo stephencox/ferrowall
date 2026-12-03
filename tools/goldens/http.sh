@@ -10,6 +10,7 @@
 #
 #   sh tools/goldens/http.sh            # every case
 #   sh tools/goldens/http.sh hasync_     # only the cases whose name starts so
+#   HTTP_EXCLUDE="hasync_status_" sh tools/goldens/http.sh hasync_   # but not these
 #
 # Each answer becomes <name>.json: the status, Content-Type, Location, the names of the
 # cookies set, and the body. Session ids and tokens never reach the files. A case with
@@ -48,7 +49,7 @@ done
 python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
 
 python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" "$PORT" "$SSH_OPTS" "$ROOT/tools/goldens/wireguard_lab.public" <<'PY2'
-import base64, json, re, shlex, subprocess, sys, time
+import base64, json, os, re, shlex, subprocess, sys, time
 cases, out, base, work, root_user, root_pass, limited_pass, only, port, ssh_opts, wireguard_public = sys.argv[1:12]
 # The WireGuard lab's public keys and the all-zero test key: the only WireGuard-form keys a
 # recording keeps.
@@ -135,8 +136,10 @@ def export_download(body):
         answer["content"] = "archive: " + ", ".join(f"{name} {size}" for name, size in members)
     return json.dumps(answer, separators=(",", ":")).replace("/", "\\/")
 
+# HTTP_EXCLUDE: prefixes recorded by runs of their own (rerecord.sh's longer prefixes).
+exclude = os.environ.get("HTTP_EXCLUDE", "").split()
 for case in json.load(open(cases)):
-    if not case["name"].startswith(only):
+    if not case["name"].startswith(only) or any(case["name"].startswith(x) for x in exclude):
         continue
     if "wait" in case:
         # configd's cached answers (cache_ttl) left to expire first, so the case sees the

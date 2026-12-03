@@ -4,6 +4,7 @@
 //! steps: the filter, the login settings, the resolver, DNS and DHCP, SSH restarted
 //! detached, and the web GUI restarted detached when PHP's comparison says it changed.
 
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{sprintf, Document, Element, Error};
 use serde_json::{json, Map, Value};
 
@@ -287,14 +288,14 @@ fn for_servers(crt: &str) -> bool {
 }
 
 /// The certificate check: the chosen certificate must be for servers.
-fn check_certificate(doc: &Document, certref: &str, errors: &mut Vec<String>) {
+fn check_certificate(doc: &Document, catalog: &Catalog, certref: &str, errors: &mut Vec<String>) {
     for cert in doc.root.children_named("cert") {
         if value(Some(cert), "refid").as_deref() == Some(certref) {
             if !for_servers(&value(Some(cert), "crt").unwrap_or_default()) {
-                // gettext() of the formatted text, so never translated.
-                errors.push(format!(
-                    "Certificate {} is not intended for server use.",
-                    value(Some(cert), "descr").unwrap_or_default()
+                // 26.7.10: the message translated, then formatted.
+                errors.push(sprintf(
+                    catalog.gettext("Certificate %s is not intended for server use."),
+                    &[&value(Some(cert), "descr").unwrap_or_default()],
                 ));
             }
             return;
@@ -380,7 +381,12 @@ fn validate(visit: &Visit, post: &Value) -> Vec<String> {
         }
     }
     if has("ssl-certref") {
-        check_certificate(visit.doc, &text(post, "ssl-certref"), &mut errors);
+        check_certificate(
+            visit.doc,
+            visit.catalog,
+            &text(post, "ssl-certref"),
+            &mut errors,
+        );
     }
     let chosen = list(post, "ssl-ciphers");
     if !chosen.is_empty() && misses_aes128(visit, &chosen) {
@@ -580,10 +586,11 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
     });
     let mut steps = vec![
         Step::configd("filter reload", &[]),
-        Step::configure("login"),
-        Step::pluginctl("dns_reload"),
-        Step::pluginctl("dns"),
-        Step::pluginctl("dhcp"),
+        // 26.7.10: configd's actions, no longer the PHP functions.
+        Step::configd("service restart login", &[]),
+        Step::configd("dns reload", &[]),
+        Step::configd("plugins configure dns", &[]),
+        Step::configd("plugins configure dhcp", &[]),
         Step::detached("openssh restart"),
     ];
     if restart {

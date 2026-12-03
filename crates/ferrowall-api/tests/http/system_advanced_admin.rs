@@ -153,10 +153,20 @@ async fn ssh_is_restarted_detached() {
             .position(|sent| sent == event)
             .unwrap_or_else(|| panic!("{event} not in {sent:?}"))
     };
-    // filter_configure(), system_login_configure(), then the resolver, DNS and DHCP, then sshd.
-    assert!(at("filter reload") < at("ferrowall configure 'login'"));
-    assert_eq!(pluginctl_log(&lab), ["dns_reload", "dns", "dhcp"]);
-    assert!(at("ferrowall configure 'login'") < at("&openssh restart"));
+    // 26.7.10: configd's actions after the save: the filter, the login, the resolver, DNS
+    // and DHCP, then sshd detached.
+    let steps = [
+        "filter reload",
+        "service restart login",
+        "dns reload",
+        "plugins configure dns",
+        "plugins configure dhcp",
+        "&openssh restart",
+    ];
+    for pair in steps.windows(2) {
+        assert!(at(pair[0]) < at(pair[1]), "{pair:?} in {sent:?}");
+    }
+    assert!(pluginctl_log(&lab).is_empty());
 }
 
 #[tokio::test]

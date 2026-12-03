@@ -125,6 +125,12 @@ test("the page shows its sections and saves what the stock form posts", async ()
     ),
   ).toEqual(["wheel", "wheel, admins"]);
   expect(screen.getByLabelText("Enable Secure Shell")).toBeChecked();
+  // 26.7.10's text for Strict security.
+  expect(
+    screen.getByLabelText(
+      "Make security stricter by running the web GUI as a non-root user. Requires a reboot to fully enforce file permissions.",
+    ),
+  ).not.toBeChecked();
   await userEvent.type(
     screen.getByLabelText("Alternate Hostnames"),
     "fw.example.test",

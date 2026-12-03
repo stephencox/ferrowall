@@ -568,7 +568,7 @@ export function SystemAdvancedAdmin() {
           {flag(
             "noroot",
             t(
-              "Stricten security by running the webserver as non root user, not all components may be compatible with this feature.",
+              "Make security stricter by running the web GUI as a non-root user. Requires a reboot to fully enforce file permissions.",
             ),
           )}
         </Row>

@@ -3,5 +3,5 @@
  "content_type": "application/json;charset=utf-8",
  "location": null,
  "cookies": [],
- "body": "{\"errorMessage\":\"TrafficShaper - lab queue {TrafficShaper.queues.queue.<uuid>}\\n\",\"errorTitle\":\"Item pipes.pipe {lab pipe renamed} in use by:\"}"
+ "body": "{\"errorMessage\":\"TrafficShaper - lab queue {TrafficShaper.queues.queue.<uuid>}\\n\",\"errorTitle\":\"Item pipes.pipe {lab pipe renamed} in use by:\",\"errorLevel\":\"error\"}"
 }

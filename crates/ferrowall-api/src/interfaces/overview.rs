@@ -42,7 +42,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("description", "Description"),
     ("status", "Status"),
     ("enabled", "Enabled"),
-    ("link_type", "Link Type"),
+    ("link_type", "IPv4 Link Type"),
+    ("link_typev6", "IPv6 Link Type"),
     ("ipv4", "IPv4 Addresses"),
     ("ipv6", "IPv6 Addresses"),
     ("gateways", "Gateways"),
@@ -262,25 +263,20 @@ fn format_details(
     Value::Object(tmp)
 }
 
-/// `link_type`: the IPv4 type (`static` for an address), else the IPv6 one, else `none`.
+/// `link_type` and `link_typev6` (26.7.10): each family's type, `static` for an address,
+/// `none` for nothing.
 fn link_type(tmp: &mut Map<String, Value>, config: &Value) {
-    let ipaddr = text(config.get("ipaddr"));
-    let mut link = if crate::php::empty_text(&ipaddr) {
-        "none".to_string()
-    } else {
-        ipaddr.clone()
-    };
-    let is_ip = |found: &str| found.parse::<std::net::IpAddr>().is_ok();
-    if is_ip(&link) {
-        link = "static".into();
-    } else if crate::php::empty_text(&ipaddr) && !empty(config.get("ipaddrv6")) {
-        // "link_type prefers ipv4, but if none is found, show ipv6 type"
-        link = text(config.get("ipaddrv6"));
-        if is_ip(&link) {
-            link = "static".into();
-        }
+    for (key, field) in [("link_type", "ipaddr"), ("link_typev6", "ipaddrv6")] {
+        let stored = text(config.get(field));
+        let link = if crate::php::empty_text(&stored) {
+            "none".to_string()
+        } else if stored.parse::<std::net::IpAddr>().is_ok() {
+            "static".to_string()
+        } else {
+            stored
+        };
+        tmp.insert(key.into(), json!(link));
     }
-    tmp.insert("link_type".into(), json!(link));
 }
 
 /// "parse IP configuration": each address as `ip/bits`, a CARP one with its state.

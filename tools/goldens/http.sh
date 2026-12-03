@@ -20,7 +20,7 @@
 # configd's cached answers to expire; "guest" runs a command on the guest there instead.
 # A "configd" case with "keep_uuids" keeps the uuids in its answer (the lab's own instances,
 # which the replay's fake configd must name); with "run", that command is what runs on the
-# guest (configctl takes the service base's quotes literally).
+# guest instead (the event's own quotes are undone as configd undoes them).
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CASES=$ROOT/crates/ferrowall-api/testdata/http/cases.json
@@ -184,8 +184,11 @@ for case in json.load(open(cases)):
         for index, uuid in enumerate(made):
             action = action.replace("{uuid%d}" % index, uuid)
         answer = subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",
-                                 # each word quoted for the guest's shell, as configd gets them
-                                 "configctl -- " + " ".join(shlex.quote(word) for word in action.split(" "))],
+                                 # the words as configd reads PHP's event (its quotes undone,
+                                 # '' an empty word), each quoted again for the guest's shell:
+                                 # configctl would pass the quotes on literally, and since
+                                 # 26.7.10 `pluginctl -D "''"` answers [] where '' meant all
+                                 "configctl -- " + " ".join(shlex.quote(word) for word in shlex.split(action))],
                                 capture_output=True, text=True, check=True).stdout
         with open(f"{out}/{case['name']}.json", "w") as f:
             # `keep_uuids`: the answer names the lab's own instances (uuids the repository

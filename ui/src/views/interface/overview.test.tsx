@@ -22,6 +22,23 @@ test("the overview lists, shows details and offers the export", async () => {
   if (!lan) throw new Error("no row");
   expect(within(lan).getByText("10.0.2.15/24")).toBeVisible();
   expect(within(lan).getByText("static")).toBeVisible();
+  // 26.7.10: each family's link type and addresses, LAN's IPv6 tracking another interface.
+  expect(
+    screen.getAllByRole("columnheader").map((header) => header.textContent),
+  ).toEqual(
+    expect.arrayContaining([
+      "IPv4 Link Type",
+      "IPv4 Addresses",
+      "IPv6 Link Type",
+      "IPv6 Addresses",
+    ]),
+  );
+  expect(within(lan).getByText("idassoc6")).toBeVisible();
+  // A disabled one's plug shows no state colour.
+  const plug = screen.getAllByLabelText(/\(disabled\)$/)[0];
+  expect(plug?.getAttribute("class")).not.toMatch(
+    /MuiSvgIcon-color(Success|Error)/,
+  );
   // vtnet2 has no interface: no settings or rules, only its details.
   const vtnet2 = screen.getByText("vtnet2").closest("tr");
   if (!vtnet2) throw new Error("no row");

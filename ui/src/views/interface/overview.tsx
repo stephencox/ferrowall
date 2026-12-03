@@ -70,9 +70,10 @@ function overviewGrid(t: (text: string) => string): FormGrid {
         width: "5em",
       }),
       column("vlan_tag", t("VLAN"), "vlan", { width: "3em" }),
-      column("link_type", t("Link Type")),
-      column("ipv4", t("IPv4"), "ipv4"),
-      column("ipv6", t("IPv6"), "ipv6"),
+      column("link_type", t("IPv4 Link Type")),
+      column("ipv4", t("IPv4 Addresses"), "ipv4"),
+      column("link_typev6", t("IPv6 Link Type")),
+      column("ipv6", t("IPv6 Addresses"), "ipv6"),
       column("gateways", t("Gateway"), "gateways"),
       column("routes", t("Routes"), "expand"),
       column("commands", t("Commands"), "commands", {

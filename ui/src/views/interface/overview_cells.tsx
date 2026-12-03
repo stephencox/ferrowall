@@ -30,16 +30,18 @@ export function Lines({ lines }: { lines: string[] }) {
   );
 }
 
-/** `status`: the plug, green when up, with the status (and "disabled") as its title. */
+/** `status`: the plug, green when up, with the status (and "disabled") as its title; a
+ * disabled one uncoloured (26.7.10). */
 export function status(row: Row) {
   const shown = `${text(row.status)}${row.enabled ? "" : " (disabled)"}`;
+  const color = !row.enabled
+    ? "inherit"
+    : row.status === "up"
+      ? "success"
+      : "error";
   return (
     <Tooltip title={shown}>
-      <PowerIcon
-        fontSize="small"
-        color={row.status === "up" ? "success" : "error"}
-        aria-label={shown}
-      />
+      <PowerIcon fontSize="small" color={color} aria-label={shown} />
     </Tooltip>
   );
 }

@@ -192,7 +192,26 @@ fn cert_hook(hooked: &mut Hooked) -> Result<(), Failure> {
     }
     let prv_payload = field(node, "prv_payload");
     if !prv_payload.is_empty() {
+        let keys = super::split_certs(&prv_payload).len();
+        if keys > 1 {
+            return Err(super::ca::sections_error(
+                "Only a single private key is allowed (found %d sections)",
+                keys,
+                hooked.call,
+            ));
+        }
         put(node, "prv", &base64(&prv_payload));
+    }
+    let crt_payload = field(node, "crt_payload");
+    if !crt_payload.is_empty() {
+        let sections = super::split_certs(&crt_payload).len();
+        if sections != 1 {
+            return Err(super::ca::sections_error(
+                "Only a single certificate is allowed (found %d sections)",
+                sections,
+                hooked.call,
+            ));
+        }
     }
     let node = node_mut(hooked, &reference)?.clone();
     let get = |name: &str| field(&node, name);

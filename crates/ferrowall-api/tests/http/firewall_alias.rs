@@ -174,7 +174,7 @@ async fn a_failed_alias_refresh_reports_its_messages() {
     let body: Value = serde_json::from_str(&answer.body).unwrap();
     assert_eq!(
         body,
-        json!({"errorMessage": "fetch failed\ntable full", "errorTitle": "Alias"})
+        json!({"errorMessage": "fetch failed\ntable full", "errorTitle": "Alias", "errorLevel": "error"})
     );
     let sent = lab.configd.sent();
     assert!(sent.iter().any(|event| event == "filter refresh_aliases"));

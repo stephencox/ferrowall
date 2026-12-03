@@ -46,8 +46,9 @@ pub(crate) fn derives(class: &str) -> bool {
     class == crate::ipsec::IPSEC
 }
 
-/// `User::performValidation()`: root keeps its name, and every user has a password (or a
-/// scrambled one), for each changed user (every one with `full`).
+/// `User::performValidation()`, for each changed user (every one with `full`): the scope
+/// can't be changed from its default, a system user keeps its name, and every user has a
+/// password (or a scrambled one).
 fn users(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
     let mut messages = Vec::new();
     let Some(users) = root.child("user") else {
@@ -63,12 +64,22 @@ fn users(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
                 .unwrap_or_default()
         };
         let key = &user.state.reference;
-        if value("uid") == "0" && value("name") != "root" {
+        let changed = |tag: &str| user.child(tag).is_some_and(Field::is_changed);
+        let scope_is_default = user.child("scope").is_some_and(|scope| {
+            crate::php::loose_eq(scope.state.default.as_bytes(), scope.value().as_bytes())
+        });
+        if changed("scope") && !scope_is_default {
+            messages.push(Message {
+                field: format!("{key}.scope"),
+                message: ctx.catalog.gettext("Scope can not be changed.").into(),
+            });
+        }
+        if value("scope") == "system" && changed("name") {
             messages.push(Message {
                 field: format!("{key}.name"),
                 message: ctx
                     .catalog
-                    .gettext("The name of the root user can not be changed")
+                    .gettext("The name of a system user can not be changed.")
                     .into(),
             });
         }

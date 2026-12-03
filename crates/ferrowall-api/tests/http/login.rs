@@ -95,6 +95,12 @@ answers_like_php! {
     legacy_allowed_answers_like_php => "legacy_allowed",
     ui_denied_answers_like_php => "ui_denied",
     ui_signed_out_answers_like_php => "ui_known_page_signed_out",
+    ui_put_answers_like_php => "ui_put_page",
+    ui_delete_answers_like_php => "ui_delete_page",
+    ui_patch_answers_like_php => "ui_patch_page",
+    ui_options_answers_like_php => "ui_options_page",
+    ui_post_without_csrf_answers_like_php => "ui_post_page_no_csrf",
+    ui_post_answers_like_php => "ui_post_page",
 }
 
 #[tokio::test]

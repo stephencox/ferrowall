@@ -98,6 +98,7 @@ async fn sign_in(lab: &Lab, user: &str, password: &str) -> Option<String> {
             user,
             password,
             Some(lab.system.clone()),
+            None,
         )
         .await
         .map(|found| found.name)
@@ -205,7 +206,7 @@ async fn records_the_ldap_exchanges() {
             revision: ferrowall_model::Revision::default(),
         };
         let _ = AuthenticationFactory::new()
-            .authenticate(doc, Service::WebGui, user, password, Some(system))
+            .authenticate(doc, Service::WebGui, user, password, Some(system), None)
             .await;
         // The client's connections close as the sign-in returns; let the proxy see the ends.
         tokio::time::sleep(std::time::Duration::from_millis(200)).await;
@@ -222,7 +223,7 @@ async fn records_the_ldap_exchanges() {
         std::fs::write(&path, ldap_wire::config("Lab LDAP", &servers)).unwrap();
         let doc = Arc::new(Config::open(&path).unwrap().document);
         let _ = AuthenticationFactory::new()
-            .authenticate(doc, Service::WebGui, user, password, None)
+            .authenticate(doc, Service::WebGui, user, password, None, None)
             .await;
         assert_eq!(*mismatches.lock().unwrap(), Vec::<String>::new(), "{name}");
     }

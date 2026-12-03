@@ -1,7 +1,9 @@
 {
  "page": "system_general.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "hostname",
@@ -102,5 +104,10 @@
  "input_errors": [
   "The selected time zone is invalid."
  ],
- "changes": {}
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

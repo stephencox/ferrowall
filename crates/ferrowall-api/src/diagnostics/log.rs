@@ -12,11 +12,12 @@ use hyper::{Method, StatusCode};
 use serde_json::{json, Value};
 
 use crate::backend::configdp;
+use crate::base::api_mutable_model_controller_base::read_only_refusal;
 use crate::base::search_recordset_base::posted_int;
 use crate::mvc::request::parse_str;
 use crate::mvc::response::htmlspecialchars_quotes;
 use crate::mvc::router::{Call, Reply};
-use crate::mvc::stream::Streamed;
+use crate::mvc::stream::configd_stream;
 
 /// The poll timeout PHP gives both streams.
 const STREAM_POLL: Duration = Duration::from_secs(60);
@@ -82,6 +83,9 @@ pub fn call(call: Call) -> Pin<Box<dyn Future<Output = Reply> + Send>> {
         let state = &call.state;
         if call.method == Method::POST {
             if action == "clear" {
+                if let Some(refused) = read_only_refusal(&call) {
+                    return refused;
+                }
                 let _ = state
                     .configd
                     .run_async(&configdp("system clear log", &[&module, &scope]))
@@ -96,20 +100,18 @@ pub fn call(call: Call) -> Pin<Box<dyn Future<Output = Reply> + Send>> {
                     "system diag log_stream",
                     &["0", "0", &phrase, &module, &scope, &severities, &valid_from],
                 );
-                return Reply::Stream(Streamed {
-                    // PHP adds its default charset to a text/* type.
-                    headers: vec![
-                        ("content-type", "text/csv;charset=UTF-8".into()),
-                        (
-                            "content-disposition",
-                            format!("attachment; filename={scope}.log"),
-                        ),
-                        ("content-transfer-encoding", "binary".into()),
-                        ("pragma", "no-cache".into()),
-                        ("expires", "0".into()),
-                    ],
-                    chunks: state.configd.stream(&event, STREAM_POLL, false),
-                });
+                // PHP adds its default charset to a text/* type.
+                let headers = vec![
+                    ("content-type", "text/csv;charset=UTF-8".into()),
+                    (
+                        "content-disposition",
+                        format!("attachment; filename={scope}.log"),
+                    ),
+                    ("content-transfer-encoding", "binary".into()),
+                    ("pragma", "no-cache".into()),
+                    ("expires", "0".into()),
+                ];
+                return configd_stream(&call, &event, STREAM_POLL, false, headers);
             }
             if action == "live" {
                 let offset = request(&call, "offset").map_or(0, |value| {
@@ -121,14 +123,11 @@ pub fn call(call: Call) -> Pin<Box<dyn Future<Output = Reply> + Send>> {
                 );
                 // An API key client gets the stream as it is; a browser, escaped.
                 let escape = call.api_key.is_none();
-                return Reply::Stream(Streamed {
-                    headers: vec![
-                        ("content-type", "text/event-stream;charset=UTF-8".into()),
-                        ("cache-control", "no-cache".into()),
-                        ("x-accel-buffering", "no".into()),
-                    ],
-                    chunks: state.configd.stream(&event, STREAM_POLL, escape),
-                });
+                let headers = vec![
+                    ("content-type", "text/event-stream;charset=UTF-8".into()),
+                    ("cache-control", "no-cache".into()),
+                ];
+                return configd_stream(&call, &event, STREAM_POLL, escape, headers);
             }
         }
         Reply::Json(StatusCode::OK, json!([]))

@@ -9,7 +9,7 @@ use crate::lab::lab_with;
 async fn the_gateway_controllers_answer_like_php_in_sequence() {
     let lab = lab_with(&[]);
     let checked = crate::lab::replay(&lab, |name| name.starts_with("routing_")).await;
-    assert_eq!(checked, 35);
+    assert_eq!(checked, 36);
     let reconfigured = lab
         .configd
         .sent()

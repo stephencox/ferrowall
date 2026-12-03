@@ -27,6 +27,7 @@ const FRAMED_ROUTE: u8 = 22;
 const VENDOR_SPECIFIC: u8 = 26;
 const CLASS: u8 = 25;
 const SESSION_TIMEOUT: u8 = 27;
+const IDLE_TIMEOUT: u8 = 28;
 const CALLED_STATION_ID: u8 = 30;
 const NAS_IDENTIFIER: u8 = 32;
 const NAS_PORT_TYPE: u8 = 61;
@@ -305,6 +306,9 @@ impl Radius {
             match *kind {
                 SESSION_TIMEOUT => {
                     properties.insert("session_timeout".into(), json!(int().unwrap_or(0)));
+                }
+                IDLE_TIMEOUT => {
+                    properties.insert("idle_timeout".into(), json!(int().unwrap_or(0)));
                 }
                 ACCT_INTERIM_INTERVAL => {
                     let interval = int().unwrap_or(0);

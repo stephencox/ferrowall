@@ -68,7 +68,7 @@ async fn a_registered_job_whose_action_exists_cannot_be_deleted() {
     assert_eq!(status, 500);
     assert_eq!(
         answer,
-        json!({"errorMessage": "Cannot delete this automatically registered cron job.", "errorTitle": ""})
+        json!({"errorMessage": "Cannot delete this automatically registered cron job.", "errorTitle": "", "errorLevel": "error"})
     );
     let config = std::fs::read_to_string(lab.dir.path().join("config.xml")).unwrap();
     assert!(config.contains(OTHER));

@@ -412,11 +412,13 @@ impl Router {
             base::api_controller_base::Caller::Session(_) => None,
         };
         let escaped = api_key.is_none();
-        // setLang(): an API key client has no session, so it gets the system's language.
-        let speaker = api_key.is_none().then_some(authorized.user.name.as_str());
-        let catalog = self
-            .state
-            .catalog(&base::controller_root::language(&doc, speaker));
+        // setLang(): a session's language; an API key call never reaches it and is answered
+        // untranslated.
+        let language = match api_key {
+            Some(_) => "en_US".to_string(),
+            None => base::controller_root::language(&doc, Some(authorized.user.name.as_str())),
+        };
+        let catalog = self.state.catalog(&language);
         let call = Call {
             state: Arc::clone(&self.state),
             route,
@@ -524,8 +526,9 @@ impl Router {
         })
     }
 
-    /// An MVC page: `doAuth()`, then the page must exist, then the UI with the session's
-    /// CSRF token.
+    /// An MVC page: `doAuth()`, then the page must exist, a POST must carry the CSRF token in
+    /// its form (403; the header doesn't count) and HEAD, PUT, DELETE, PATCH and OPTIONS are
+    /// refused (405), then the UI with the session's CSRF token.
     async fn ui(&self, incoming: &Incoming, remote: std::net::IpAddr) -> Response<Full<Bytes>> {
         let Ok(doc) = self.state.document().await else {
             return response(StatusCode::INTERNAL_SERVER_ERROR, HTML, "");
@@ -542,10 +545,34 @@ impl Router {
         }
         let exists = Route::parse("/ui/", &incoming.uri)
             .is_some_and(|route| ui_page_exists(&self.state.app_dir, &route));
-        match (exists, session) {
-            (true, Some(mut session)) => self.ui_page(&mut session),
-            _ => static_files::not_found(),
+        let Some(mut session) = session.filter(|_| exists) else {
+            return static_files::not_found();
+        };
+        if incoming.method == hyper::Method::POST {
+            let urlencoded = incoming.header("content-type").is_some_and(|kind| {
+                kind.to_ascii_lowercase()
+                    .starts_with("application/x-www-form-urlencoded")
+            });
+            let post = if urlencoded {
+                mvc::request::parse_input(&String::from_utf8_lossy(&incoming.body))
+            } else {
+                serde_json::Value::Array(Vec::new())
+            };
+            if !www::csrf::check(&session, &post, None) {
+                return response(StatusCode::FORBIDDEN, HTML, "");
+            }
         }
+        let refused = [
+            hyper::Method::HEAD,
+            hyper::Method::PUT,
+            hyper::Method::DELETE,
+            hyper::Method::PATCH,
+            hyper::Method::OPTIONS,
+        ];
+        if refused.contains(&incoming.method) {
+            return response(StatusCode::METHOD_NOT_ALLOWED, HTML, "");
+        }
+        self.ui_page(&mut session)
     }
 
     /// The UI's page with the session's CSRF token in its `csrf-token` meta tag, as the stock

@@ -1,7 +1,9 @@
 {
  "page": "system_advanced_admin.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "webguiproto",
@@ -357,5 +359,9 @@
    ]
   }
  },
- "restart_url": "http://127.0.0.1:8441/system_advanced_admin.php"
+ "restart_url": "http://127.0.0.1:8441/system_advanced_admin.php",
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

@@ -1,6 +1,7 @@
 {
  "page": "diag_backup.php",
  "user": "root",
+ "lab": null,
  "replace": [],
  "upload": null,
  "posted": [
@@ -48,5 +49,9 @@
   "Backup count must be greater than zero."
  ],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

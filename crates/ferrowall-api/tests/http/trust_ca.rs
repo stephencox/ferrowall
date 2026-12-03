@@ -98,7 +98,7 @@ async fn the_ca_controller_answers_like_php_in_sequence() {
         crate::trust_ca_fixture::mask_keys,
     )
     .await;
-    assert_eq!(checked, 27);
+    assert_eq!(checked, 28);
     // Each internal CA was made by the helper, never with a key in its arguments.
     let creates: Vec<Value> = asked
         .lock()

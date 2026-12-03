@@ -31,6 +31,20 @@ pub struct Configd {
     poll_timeout: Duration,
     timeout: Duration,
     log: PathBuf,
+    /// The streams open now (`configdStream()`'s slot lock files), shared by every clone.
+    streams: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+}
+
+/// `ApiControllerBase::$max_configd_streams`.
+pub const MAX_STREAMS: usize = 15;
+
+/// One of the [`MAX_STREAMS`] slots, given back when the stream ends.
+struct Slot(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+    }
 }
 
 impl Configd {
@@ -41,6 +55,7 @@ impl Configd {
             poll_timeout: Duration::from_secs(2),
             timeout: Duration::from_secs(120),
             log: PathBuf::from(LOG_SOCKET),
+            streams: std::sync::Arc::default(),
         }
     }
 
@@ -127,11 +142,26 @@ impl Configd {
     /// configd writes, read until it closes or a read waits `poll_timeout`. `escape` sends it
     /// line by line, each with `htmlspecialchars($line, ENT_NOQUOTES)`; otherwise as read
     /// (`fpassthru()`). Nothing comes when configd can't be reached, as PHP sends no body.
-    pub fn stream(&self, event: &str, poll_timeout: Duration, escape: bool) -> Receiver<Bytes> {
+    /// `None` when [`MAX_STREAMS`] streams are open already; a stream holds its slot until
+    /// it ends.
+    pub fn stream(
+        &self,
+        event: &str,
+        poll_timeout: Duration,
+        escape: bool,
+    ) -> Option<Receiver<Bytes>> {
+        use std::sync::atomic::Ordering;
+        self.streams
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |open| {
+                (open < MAX_STREAMS).then_some(open + 1)
+            })
+            .ok()?;
+        let slot = Slot(std::sync::Arc::clone(&self.streams));
         let (sender, receiver) = tokio::sync::mpsc::channel(16);
         let configd = self.clone();
         let event = event.to_string();
         thread::spawn(move || {
+            let _slot = slot;
             let Ok(mut stream) = configd.connect(&event) else {
                 return;
             };
@@ -166,7 +196,7 @@ impl Configd {
                 send(escape_noquotes(&pending));
             }
         });
-        receiver
+        Some(receiver)
     }
 
     fn run(&self, event: &str, detach: bool) -> Result<String, Error> {
@@ -303,5 +333,35 @@ impl Backend for PerRequest<'_> {
         let answer = self.configd.configd_run(action)?;
         answers().insert(action.to_string(), answer.clone());
         Ok(answer)
+    }
+}
+
+#[cfg(test)]
+mod stream_slots {
+    use std::time::Duration;
+
+    use super::{Configd, MAX_STREAMS};
+
+    /// `configdStream()`'s slots: fifteen streams at once, the sixteenth refused.
+    #[test]
+    fn at_most_fifteen_streams_are_open_at_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let socket = dir.path().join("configd.socket");
+        // configd taking each connection and saying nothing, so every stream stays open.
+        let listener = std::os::unix::net::UnixListener::bind(&socket).unwrap();
+        std::thread::spawn(move || {
+            let mut held = Vec::new();
+            for stream in listener.incoming().flatten() {
+                held.push(stream);
+            }
+        });
+        let configd = Configd::new(&socket);
+        let open: Vec<_> = (0..MAX_STREAMS)
+            .map(|_| configd.stream("slow event", Duration::from_secs(30), false))
+            .collect();
+        assert!(open.iter().all(Option::is_some));
+        assert!(configd
+            .stream("one too many", Duration::from_secs(30), false)
+            .is_none());
     }
 }

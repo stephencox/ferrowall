@@ -1,12 +1,15 @@
 {
  "api": "/api/core/initial_setup/configure",
+ "method": "POST",
  "user": "root",
+ "lab": null,
  "replace": [
   [
    "    </lan>",
    "    </lan>\n    <wan>\n      <if>vtnet1</if>\n      <enable>1</enable>\n      <ipaddr>dhcp</ipaddr>\n    </wan>"
   ]
  ],
+ "before": [],
  "body": {
   "wizard": {
    "hostname": "wizgate",
@@ -61,7 +64,7 @@
     {
      "attrs": {
       "description": "Gateways configuration",
-      "persisted_at": "1795182055.64",
+      "persisted_at": "1796283157.70",
       "version": "1.0.0"
      },
      "text": "",
@@ -70,7 +73,7 @@
        "gateway_item",
        {
         "attrs": {
-         "uuid": "5287b609-1d99-4084-ac5c-f544052468d3"
+         "uuid": "adc0d7b1-3dea-463b-9dad-c6706efac058"
         },
         "text": "",
         "children": [
@@ -997,7 +1000,7 @@
     },
     {
      "attrs": {
-      "uuid": "2ae5b25e-c114-44f9-9ff4-e74b8407462c"
+      "uuid": "3905616a-85dd-4b66-bf2b-5b30cb69485b"
      },
      "text": "",
      "children": [
@@ -1146,6 +1149,13 @@
        }
       ]
      ]
+    }
+   ],
+   "expand_hosts": [
+    {
+     "attrs": {},
+     "text": "0",
+     "children": []
     }
    ],
    "port": [

@@ -1,4 +1,4 @@
 {
  "configd": "interface gateways status",
- "body": "{\"RT_GW\":{\"name\":\"RT_GW\",\"address\":\"10.0.2.2\",\"status\":\"none\",\"loss\":\"~\",\"delay\":\"~\",\"stddev\":\"~\",\"monitor\":\"~\",\"status_translated\":\"Online\"}}\n"
+ "body": "{\"RT_GW\":{\"name\":\"RT_GW\",\"address\":\"10.0.2.2\",\"status\":\"none\",\"loss\":\"~\",\"delay\":\"~\",\"stddev\":\"~\",\"monitor\":\"~\",\"status_translated\":\"Online\"}}\n\n\n\n"
 }

@@ -12,7 +12,7 @@ use ferrowall_model::{Element, Node};
 use hyper::{Method, StatusCode};
 use serde_json::{json, Value};
 
-use crate::base::api_mutable_model_controller_base::{Edit, ModelController};
+use crate::base::api_mutable_model_controller_base::{read_only_refusal, Edit, ModelController};
 use crate::mvc::router::{Call, Endpoints, Reply};
 
 const WIZARD: ModelController = ModelController {
@@ -92,9 +92,14 @@ fn configure(call: Call) -> Action {
     }))
 }
 
-/// `abortAction()`: the first-boot trigger dropped, on a POST.
+/// `abortAction()`: the first-boot trigger dropped, on a POST (refused for a read-only user).
 fn abort(call: Call) -> Action {
     let post = call.method == Method::POST;
+    if post {
+        if let Some(refused) = read_only_refusal(&call) {
+            return Box::pin(async move { refused });
+        }
+    }
     Box::pin(WIZARD.edit(call, move |edit| {
         if post && has_trigger(edit) {
             drop_trigger(edit);

@@ -3,5 +3,5 @@
  "content_type": "application/json;charset=utf-8",
  "location": null,
  "cookies": [],
- "body": "{\"errorMessage\":\"Gateway RT_GW cannot be deleted because it is in use on Static Route(s) '10.11.0.0/16, 10.8.0.0/24'\",\"errorTitle\":\"\"}"
+ "body": "{\"errorMessage\":\"Gateway RT_GW cannot be deleted because it is in use on Static Route(s) '10.11.0.0/16, 10.8.0.0/24'\",\"errorTitle\":\"\",\"errorLevel\":\"error\"}"
 }

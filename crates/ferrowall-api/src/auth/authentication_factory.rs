@@ -81,12 +81,6 @@ impl Server {
             Server::Radius(_) => r"OPNsense\Auth\Radius",
         }
     }
-
-    /// `Base::authenticate()` pads a failure to two seconds; `Radius` has its own
-    /// `authenticate()`, which doesn't.
-    pub(crate) fn padded(&self) -> bool {
-        !matches!(self, Server::Radius(_))
-    }
 }
 
 /// The server named `name`.
@@ -316,7 +310,7 @@ struct Connector {
 
 impl Authenticator for Connector {
     /// `Base::authenticate()`: a failure answers no earlier than two seconds after the
-    /// attempt began (`Radius` has its own, unpadded).
+    /// attempt began.
     fn authenticate(&mut self, user: &str, password: &str) -> bool {
         let started = std::time::Instant::now();
         self.last = check(
@@ -327,7 +321,7 @@ impl Authenticator for Connector {
             self.system.as_ref(),
         );
         let passed = self.last.user.is_some();
-        if !passed && self.server.padded() {
+        if !passed {
             if let Some(left) = std::time::Duration::from_secs(2).checked_sub(started.elapsed()) {
                 std::thread::sleep(left);
             }
@@ -462,7 +456,10 @@ impl AuthenticationFactory {
         user: &str,
         password: &str,
         system: Option<System>,
+        remote: Option<std::net::IpAddr>,
     ) -> Option<User> {
+        // `$_SERVER['REMOTE_ADDR']`, `-` without one (the command line).
+        let at = remote.map_or_else(|| "-".to_string(), |remote| remote.to_string());
         let mut last_used = None;
         for name in service.servers(&doc) {
             let found = server(&doc, &name);
@@ -481,7 +478,6 @@ impl AuthenticationFactory {
             }
             let class = found.class();
             last_used = Some(class);
-            let padded = found.padded();
             let (checked_doc, checked_user, checked_password, checked_system) = (
                 Arc::clone(&doc),
                 user.to_string(),
@@ -498,16 +494,12 @@ impl AuthenticationFactory {
                 )
                 .user
             };
-            let outcome = if padded {
-                self.attempt(attempt).await
-            } else {
-                tokio::task::spawn_blocking(attempt).await.ok().flatten()
-            };
+            let outcome = self.attempt(attempt).await;
             if let Some(signed) = outcome {
                 self.audit(
                     Severity::Notice,
                     &format!(
-                        "user {user} authenticated successfully for {} [using {} + {class}]",
+                        "user {user} authenticated successfully for {} [using {} + {class}] at {at}",
                         service.name(),
                         service.class()
                     ),
@@ -517,7 +509,7 @@ impl AuthenticationFactory {
             self.audit(
                 Severity::Debug,
                 &format!(
-                    "user {user} failed authentication for {} on {} via {class}",
+                    "user {user} failed authentication for {} on {} via {class} at {at}",
                     service.name(),
                     service.class()
                 ),
@@ -526,7 +518,7 @@ impl AuthenticationFactory {
         self.audit(
             Severity::Warning,
             &format!(
-                "user {user} could not authenticate for {}. [using {} + {}]",
+                "user {user} could not authenticate for {}. [using {} + {}] at {at}",
                 service.name(),
                 service.class(),
                 last_used.unwrap_or("-")

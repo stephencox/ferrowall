@@ -1,7 +1,9 @@
 {
  "page": "system_advanced_misc.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "thermal_hardware",
@@ -37,5 +39,9 @@
  "savemsg": "The changes have been applied successfully.",
  "input_errors": [],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

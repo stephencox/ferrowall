@@ -96,7 +96,7 @@
  "changes": {},
  "restart_url": null,
  "configd": {
-  "system sysctl values hw.physmem": "{\"hw.physmem\":\"4244004864\"}\n\n\n\n"
+  "system sysctl values hw.physmem": "{\"hw.physmem\":\"4244004864\"}\n"
  },
  "before": [],
  "before_posted": [],

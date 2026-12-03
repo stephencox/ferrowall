@@ -348,6 +348,7 @@ async fn sign_in(
                     api_token: None,
                 },
             }),
+            Some(visit.remote),
         )
         .await?;
     // A directory sign-in may have saved the config (the user created, their groups synced):

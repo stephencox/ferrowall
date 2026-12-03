@@ -127,11 +127,13 @@ async fn system_information(call: Call) -> Reply {
         .unwrap_or(Value::Null);
     let field = |name: &str| php::string(product.get(name).unwrap_or(&Value::Null));
     let version = field("product_version");
-    let current = version
-        .split(['p', '_', '-'])
-        .next()
-        .unwrap_or("")
-        .to_string();
+    // preg_split('/\.0|[p_-]/'): the version up to a `.0`, `p`, `_` or `-`.
+    let cut = ["p", "_", "-", ".0"]
+        .iter()
+        .filter_map(|separator| version.find(separator))
+        .min()
+        .unwrap_or(version.len());
+    let current = version[..cut].to_string();
     let latest = product.get("product_latest");
     let from_changelog = !field("product_id").contains("-devel")
         && !php::empty(latest)
@@ -239,9 +241,10 @@ async fn system_time(call: Call) -> Reply {
 }
 
 const RESOURCES: &str = "hw.physmem,vm.stats.vm.v_page_count,vm.stats.vm.v_inactive_count,\
-vm.stats.vm.v_cache_count,vm.stats.vm.v_free_count,kstat.zfs.misc.arcstats.size";
+vm.stats.vm.v_cache_count,vm.stats.vm.v_laundry_count,vm.stats.vm.v_free_count,\
+kstat.zfs.misc.arcstats.size";
 
-/// `systemResourcesAction()`: memory in use, as pages not inactive, cached or free.
+/// `systemResourcesAction()`: memory in use, as pages not inactive, cached, laundry or free.
 async fn system_resources(call: Call) -> Reply {
     let mem = decoded(&call.state, &configdp("system sysctl values", &[RESOURCES]))
         .await
@@ -255,6 +258,7 @@ async fn system_resources(call: Call) -> Reply {
         let pages = count("vm.stats.vm.v_page_count");
         let idle = count("vm.stats.vm.v_inactive_count")
             + count("vm.stats.vm.v_cache_count")
+            + count("vm.stats.vm.v_laundry_count")
             + count("vm.stats.vm.v_free_count");
         let used = ((pages - idle) / pages * physmem).round();
         memory.insert(
@@ -287,46 +291,13 @@ async fn system_resources(call: Call) -> Reply {
     Reply::from_php(Some(json!({ "memory": memory })))
 }
 
-/// `systemDiskAction()`: the mounted file systems of the types worth showing.
+/// `systemDiskAction()`: `system diag disk`'s answer as it is (`json_decode() ?? []`: an
+/// empty list when it isn't JSON or is `null`).
 async fn system_disk(call: Call) -> Reply {
     let info = decoded(&call.state, "system diag disk")
         .await
-        .unwrap_or(Value::Null);
-    let mut result = Map::new();
-    let filesystems = info
-        .get("storage-system-information")
-        .filter(|found| !php::empty(Some(found)))
-        .and_then(|found| found.get("filesystem"));
-    if let Some(Value::Array(filesystems)) = filesystems {
-        let mut devices = Vec::new();
-        for fs in filesystems {
-            let kind = php::string(fs.get("type").unwrap_or(&Value::Null))
-                .trim()
-                .to_string();
-            if !["cd9660", "msdosfs", "tmpfs", "ufs", "zfs"].contains(&kind.as_str()) {
-                continue;
-            }
-            let field = |name: &str| fs.get(name).cloned().unwrap_or(Value::Null);
-            devices.push(json!({
-                "device": field("name"),
-                "type": kind,
-                "blocks": field("blocks"),
-                "used": field("used"),
-                "available": field("available"),
-                "used_pct": field("used-percent"),
-                "mountpoint": field("mounted-on"),
-            }));
-        }
-        if !devices.is_empty() {
-            result.insert("devices".into(), Value::Array(devices));
-        }
-    }
-    // An empty PHP array is a JSON list.
-    Reply::from_php(Some(if result.is_empty() {
-        json!([])
-    } else {
-        Value::Object(result)
-    }))
+        .filter(|found| !found.is_null());
+    Reply::from_php(Some(info.unwrap_or_else(|| json!([]))))
 }
 
 /// `systemTemperatureAction()`: each sensor `system sensors` names, read and labelled.

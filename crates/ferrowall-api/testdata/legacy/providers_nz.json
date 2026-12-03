@@ -4,6 +4,10 @@
   "country": "NZ"
  },
  "status": 200,
+ "location": null,
  "content_type": "text/html; charset=UTF-8",
- "answer": "Telecom New Zealand\nVodafone\n2-Degrees\nTelstraClear\nOrcon\n"
+ "answer": "Telecom New Zealand\nVodafone\n2-Degrees\nTelstraClear\nOrcon\n",
+ "lab": null,
+ "replace": [],
+ "configd": {}
 }

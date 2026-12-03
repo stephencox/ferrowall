@@ -69,19 +69,16 @@ fn holders(model: &ferrowall_model::Model, array: &str) -> Vec<(String, String, 
 fn privilege_list(
     state: &crate::AppState,
     catalog: &ferrowall_model::gettext::Catalog,
-) -> Vec<(String, String, Vec<String>)> {
-    let mut list: Vec<(String, String, Vec<String>)> =
+) -> Vec<ferrowall_model::acl::AclEntry> {
+    let mut list: Vec<ferrowall_model::acl::AclEntry> =
         ferrowall_model::acl::entries(&state.app_dir.join("models"))
             .into_iter()
-            .map(|entry| {
-                (
-                    entry.id,
-                    catalog.gettext(&entry.name).to_string(),
-                    entry.patterns.unwrap_or_default(),
-                )
+            .map(|entry| ferrowall_model::acl::AclEntry {
+                name: catalog.gettext(&entry.name).to_string(),
+                ..entry
             })
             .collect();
-    list.sort_by_key(|(_, name, _)| name.to_ascii_lowercase());
+    list.sort_by_key(|entry| entry.name.to_ascii_lowercase());
     list
 }
 
@@ -105,13 +102,14 @@ async fn search(call: Call) -> Reply {
                 };
                 let records: Vec<Value> = privilege_list(state, &call.catalog)
                     .into_iter()
-                    .map(|(id, name, patterns)| {
+                    .map(|entry| {
                         json!({
-                            "id": id,
-                            "name": name,
-                            "match": patterns.join("\n"),
-                            "users": holding(&users, &id),
-                            "groups": holding(&groups, &id),
+                            "id": entry.id,
+                            "name": entry.name,
+                            "match": entry.patterns.unwrap_or_default().join("\n"),
+                            "users": holding(&users, &entry.id),
+                            "groups": holding(&groups, &entry.id),
+                            "authority": entry.authority,
                         })
                     })
                     .collect();

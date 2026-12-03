@@ -1,7 +1,9 @@
 {
  "page": "system_authservers.php?act=new",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "password_policy_duration",
@@ -175,7 +177,7 @@
        "refid",
        {
         "attrs": {},
-        "text": "6b0000919ee67",
+        "text": "6b1123362ed6c",
         "children": []
        }
       ],
@@ -344,5 +346,9 @@
    ]
   }
  },
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

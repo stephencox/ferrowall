@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "<html><head><title>CSRF check failed</title>\n            <script>\n              $( document ).ready(function() {\n                  $.ajaxSetup({\n                  'beforeSend': function(xhr) {\n                      xhr.setRequestHeader(\"X-CSRFToken\", \"VFWftuCDV8gBTtOrINU7HA\" );\n                  }\n                });\n              });\n            </script>\n            </head>\n                  <body>\n                  <p>CSRF check failed. Your form session may have expired, or you may not have cookies enabled.</p>\n                  </body></html>"
+ "body": "<html><head><title>CSRF check failed</title>\n            <script>\n              $( document ).ready(function() {\n                  $.ajaxSetup({\n                  'beforeSend': function(xhr) {\n                      xhr.setRequestHeader(\"X-CSRFToken\", \"w3AjiQ0hct9XGeERmHiQbA\" );\n                  }\n                });\n              });\n            </script>\n            </head>\n                  <body>\n                  <p>CSRF check failed. Your form session may have expired, or you may not have cookies enabled.</p>\n                  </body></html>"
 }

@@ -12,8 +12,8 @@ use ferrowall_model::{Config, Document, Element};
 use hyper::{Method, StatusCode};
 use serde_json::{json, Value};
 
-use super::defaults::throw_read_only;
 use super::diff::unified;
+use crate::base::api_mutable_model_controller_base::throw_read_only;
 use crate::base::api_mutable_model_controller_base::ModelController;
 use crate::mvc::router::{Call, Endpoints, Reply};
 use crate::mvc::stream::Streamed;

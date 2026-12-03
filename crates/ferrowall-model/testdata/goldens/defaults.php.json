@@ -473,6 +473,11 @@
             "id": "sysctl"
         },
         {
+            "description": "TAP configuration",
+            "installed": "1",
+            "id": "OPNsense.Interfaces.taps"
+        },
+        {
             "description": "Traffic shaper",
             "installed": "1",
             "id": "OPNsense.TrafficShaper"
@@ -521,6 +526,11 @@
             "description": "WireGuard peer configuration",
             "installed": "1",
             "id": "OPNsense.wireguard.client"
+        },
+        {
+            "description": "Wireless configuration",
+            "installed": "1",
+            "id": "wireless"
         }
     ],
     "reset": {
@@ -528,7 +538,7 @@
             "<bridges version=\"1.0.0\" persisted_at=\"<time>\" description=\"Bridge devices\"/>"
         ],
         "OPNsense.captiveportal": [
-            "<captiveportal version=\"1.0.5\" persisted_at=\"<time>\" description=\"Captive portal application model\"><zones/><templates/></captiveportal>"
+            "<captiveportal version=\"1.0.6\" persisted_at=\"<time>\" description=\"Captive portal application model\"><zones/><templates/></captiveportal>"
         ],
         "cert": [],
         "OPNsense.cron": [
@@ -550,10 +560,10 @@
             "<ifgroups version=\"1.0.0\" persisted_at=\"<time>\" description=\"Firewall interface groups\"/>"
         ],
         "OPNsense.Firewall.Lvtemplate": [
-            "<Lvtemplate version=\"0.0.1\" persisted_at=\"<time>\" description=\"Firewall Live View filter templates\"><templates/></Lvtemplate>"
+            "<Lvtemplate version=\"1.0.0\" persisted_at=\"<time>\" description=\"Firewall Live View filter templates\"><templates/></Lvtemplate>"
         ],
         "OPNsense.Firewall.Filter": [
-            "<Filter version=\"1.0.5\" persisted_at=\"<time>\" description=\"Firewall rules (new)\"><general/><rules/><snatrules/><npt/><onetoone/></Filter>"
+            "<Filter version=\"1.0.6\" persisted_at=\"<time>\" description=\"Firewall rules (new)\"><general/><rules/><snatrules/><npt/><onetoone/></Filter>"
         ],
         "system.firmware": [
             "<firmware version=\"1.0.1\" persisted_at=\"<time>\" description=\"Firmware settings\"><mirror/><flavour/><plugins/><type/><subscription/><reboot>0</reboot><aux>0</aux></firmware>"
@@ -584,16 +594,16 @@
             "<Swanctl version=\"1.0.0\" persisted_at=\"<time>\" description=\"IPsec connections\"><Connections/><locals/><remotes/><children/><Pools/><VTIs/><SPDs/></Swanctl>"
         ],
         "OPNsense.IPsec": [
-            "<IPsec version=\"1.0.5\" persisted_at=\"<time>\" description=\"IPsec settings\"><general><enabled/><preferred_oldsa>0</preferred_oldsa><disablevpnrules>0</disablevpnrules><passthrough_networks/><user_source/><local_group/></general><charon><max_ikev1_exchanges/><threads>16</threads><ikesa_table_size>32</ikesa_table_size><ikesa_table_segments>4</ikesa_table_segments><init_limit_half_open>1000</init_limit_half_open><ignore_acquire_ts>1</ignore_acquire_ts><install_routes>0</install_routes><cisco_unity>0</cisco_unity><make_before_break>0</make_before_break><retransmit_tries/><retransmit_timeout/><retransmit_base/><retransmit_jitter/><retransmit_limit/><reqid_base/><retry_initiate_interval>30</retry_initiate_interval><syslog><daemon><ike_name>1</ike_name><log_level>0</log_level><app>1</app><asn>1</asn><cfg>1</cfg><chd>1</chd><dmn>1</dmn><enc>1</enc><esp>1</esp><ike>1</ike><imc>1</imc><imv>1</imv><job>1</job><knl>1</knl><lib>1</lib><mgr>1</mgr><net>1</net><pts>1</pts><tls>1</tls><tnc>1</tnc></daemon></syslog><plugins><attr><subnet/><split-include/><x_28674/><x_28675/><x_28672/><x_28673>0</x_28673><x_28679/><dns/><nbns/></attr><eap-radius><servers/><accounting>0</accounting><class_group>0</class_group></eap-radius><xauth-pam><pam_service>ipsec</pam_service><session>0</session><trim_email>1</trim_email></xauth-pam></plugins></charon><keyPairs/><preSharedKeys/></IPsec>"
+            "<IPsec version=\"1.0.6\" persisted_at=\"<time>\" description=\"IPsec settings\"><general><enabled/><preferred_oldsa>0</preferred_oldsa><disablevpnrules>0</disablevpnrules><passthrough_networks/><user_source/><local_group/></general><charon><max_ikev1_exchanges/><threads>16</threads><ikesa_table_size>32</ikesa_table_size><ikesa_table_segments>4</ikesa_table_segments><init_limit_half_open>1000</init_limit_half_open><ignore_acquire_ts>1</ignore_acquire_ts><install_routes>0</install_routes><cisco_unity>0</cisco_unity><make_before_break>0</make_before_break><retransmit_tries/><retransmit_timeout/><retransmit_base/><retransmit_jitter/><retransmit_limit/><reqid_base/><retry_initiate_interval>30</retry_initiate_interval><syslog><daemon><ike_name>1</ike_name><log_level>0</log_level><app>1</app><asn>1</asn><cfg>1</cfg><chd>1</chd><dmn>1</dmn><enc>1</enc><esp>1</esp><ike>1</ike><imc>1</imc><imv>1</imv><job>1</job><knl>1</knl><lib>1</lib><mgr>1</mgr><net>1</net><pts>1</pts><tls>1</tls><tnc>1</tnc></daemon></syslog><plugins><attr><subnet/><split-include/><x_28674/><x_28675/><x_28672/><x_28673>0</x_28673><x_28679/><dns/><nbns/></attr><eap-radius><servers/><accounting>0</accounting><class_group>0</class_group></eap-radius><xauth-pam><pam_service>ipsec</pam_service><session>0</session><trim_email>1</trim_email></xauth-pam></plugins></charon><keyPairs/><preSharedKeys/></IPsec>"
         ],
         "OPNsense.Kea.ctrl_agent": [
             "<ctrl_agent version=\"0.0.1\" persisted_at=\"<time>\" description=\"Kea Control Agent configuration\"><general><enabled>0</enabled><http_host>127.0.0.1</http_host><http_port>8000</http_port></general></ctrl_agent>"
         ],
         "OPNsense.Kea.dhcp4": [
-            "<dhcp4 version=\"1.0.5\" persisted_at=\"<time>\" description=\"Kea DHCPv4 configuration\"><general><enabled>0</enabled><manual_config>0</manual_config><interfaces/><service_sockets_max_retries/><service_sockets_retry_wait_time/><valid_lifetime>4000</valid_lifetime><decline_probation_period/><fwrules>1</fwrules><dhcp_socket_type>raw</dhcp_socket_type><compatibility/></general><lexpire><hold_reclaimed_time/><reclaim_timer_wait_time/><flush_reclaimed_timer_wait_time/><max_reclaim_time/><max_reclaim_leases/><unwarned_reclaim_cycles/></lexpire><ha><enabled>0</enabled><this_server_name/><max_unacked_clients>2</max_unacked_clients></ha><subnets/><reservations/><options/><ha_peers/></dhcp4>"
+            "<dhcp4 version=\"1.0.7\" persisted_at=\"<time>\" description=\"Kea DHCPv4 configuration\"><general><enabled>0</enabled><manual_config>0</manual_config><interfaces/><service_sockets_max_retries/><service_sockets_retry_wait_time/><valid_lifetime>4000</valid_lifetime><decline_probation_period/><fwrules>1</fwrules><dhcp_socket_type>raw</dhcp_socket_type><compatibility/></general><lexpire><hold_reclaimed_time/><reclaim_timer_wait_time/><flush_reclaimed_timer_wait_time/><max_reclaim_time/><max_reclaim_leases/><unwarned_reclaim_cycles/></lexpire><ha><enabled>0</enabled><this_server_name/><max_unacked_clients>2</max_unacked_clients></ha><subnets/><reservations/><options/><ha_peers/></dhcp4>"
         ],
         "OPNsense.Kea.dhcp6": [
-            "<dhcp6 version=\"1.0.2\" persisted_at=\"<time>\" description=\"Kea DHCPv6 configuration\"><general><enabled>0</enabled><manual_config>0</manual_config><interfaces/><service_sockets_max_retries/><service_sockets_retry_wait_time/><valid_lifetime>4000</valid_lifetime><decline_probation_period/><mac_sources>ipv6-link-local</mac_sources><fwrules>1</fwrules></general><lexpire><hold_reclaimed_time/><reclaim_timer_wait_time/><flush_reclaimed_timer_wait_time/><max_reclaim_time/><max_reclaim_leases/><unwarned_reclaim_cycles/></lexpire><ha><enabled>0</enabled><this_server_name/><max_unacked_clients>2</max_unacked_clients></ha><subnets/><reservations/><options/><pd_pools/><ha_peers/></dhcp6>"
+            "<dhcp6 version=\"1.0.3\" persisted_at=\"<time>\" description=\"Kea DHCPv6 configuration\"><general><enabled>0</enabled><manual_config>0</manual_config><interfaces/><service_sockets_max_retries/><service_sockets_retry_wait_time/><valid_lifetime>4000</valid_lifetime><decline_probation_period/><mac_sources>ipv6-link-local</mac_sources><fwrules>1</fwrules></general><lexpire><hold_reclaimed_time/><reclaim_timer_wait_time/><flush_reclaimed_timer_wait_time/><max_reclaim_time/><max_reclaim_leases/><unwarned_reclaim_cycles/></lexpire><ha><enabled>0</enabled><this_server_name/><max_unacked_clients>2</max_unacked_clients></ha><subnets/><reservations/><options/><pd_pools/><ha_peers/></dhcp6>"
         ],
         "OPNsense.Kea.ddns": [
             "<ddns version=\"1.0.0\" persisted_at=\"<time>\" description=\"Kea Dynamic DNS configuration\"><general><enabled>0</enabled><manual_config>0</manual_config><server_ip>127.0.0.1</server_ip><server_port>53001</server_port></general></ddns>"
@@ -605,7 +615,7 @@
             "<loopbacks version=\"1.0.0\" persisted_at=\"<time>\" description=\"Loopback configuration\"/>"
         ],
         "OPNsense.monit": [
-            "<monit version=\"1.0.14\" persisted_at=\"<time>\" description=\"Monit settings\"><general><enabled>0</enabled><interval>120</interval><startdelay>120</startdelay><mailserver>127.0.0.1</mailserver><port>25</port><username/><password/><ssl>0</ssl><sslversion>auto</sslversion><sslverify>1</sslverify><logfile/><statefile/><eventqueuePath/><eventqueueSlots/><httpdEnabled>0</httpdEnabled><httpdUsername>root</httpdUsername><httpdPassword/><httpdPort>2812</httpdPort><httpdAllow/><mmonitUrl/><mmonitTimeout>5</mmonitTimeout><mmonitRegisterCredentials>1</mmonitRegisterCredentials></general></monit>"
+            "<monit version=\"1.0.15\" persisted_at=\"<time>\" description=\"Monit settings\"><general><enabled>0</enabled><interval>120</interval><startdelay>120</startdelay><mailserver>127.0.0.1</mailserver><port>25</port><username/><password/><ssl>0</ssl><sslversion>auto</sslversion><sslverify>1</sslverify><logfile/><statefile/><eventqueuePath/><eventqueueSlots/><httpdEnabled>0</httpdEnabled><httpdUsername>root</httpdUsername><httpdPassword/><httpdPort>2812</httpdPort><httpdAllow/><mmonitUrl/><mmonitTimeout>5</mmonitTimeout><mmonitRegisterCredentials>1</mmonitRegisterCredentials></general></monit>"
         ],
         "OPNsense.Interfaces.neighbors": [
             "<neighbors version=\"1.0.0\" persisted_at=\"<time>\" description=\"Neighbor configuration\"/>"
@@ -629,16 +639,19 @@
             "<staticroutes version=\"1.0.1\" persisted_at=\"<time>\" description=\"Static routes\"/>"
         ],
         "OPNsense.Syslog": [
-            "<Syslog version=\"1.0.2\" persisted_at=\"<time>\" description=\"System logging settings\"><general><enabled>1</enabled><loglocal>1</loglocal><maxpreserve>31</maxpreserve><maxfilesize/></general><destinations/></Syslog>"
+            "<Syslog version=\"1.0.3\" persisted_at=\"<time>\" description=\"System logging settings\"><general><enabled>1</enabled><loglocal>1</loglocal><maxpreserve>31</maxpreserve><maxfilesize/></general><destinations/></Syslog>"
         ],
         "sysctl": [
             "<sysctl version=\"1.0.2\" persisted_at=\"<time>\" description=\"System Tunables\"/>"
+        ],
+        "OPNsense.Interfaces.taps": [
+            "<taps version=\"1.0.0\" persisted_at=\"<time>\" description=\"TAP configuration\"/>"
         ],
         "OPNsense.TrafficShaper": [
             "<TrafficShaper version=\"1.0.3\" persisted_at=\"<time>\" description=\"Traffic shaper\"><pipes/><queues/><rules/></TrafficShaper>"
         ],
         "OPNsense.trust.general": [
-            "<general version=\"1.0.1\" persisted_at=\"<time>\" description=\"Trust general settings\"><store_intermediate_certs>0</store_intermediate_certs><install_crls>0</install_crls><fetch_crls>0</fetch_crls><enable_legacy_sect>1</enable_legacy_sect><enable_config_constraints>0</enable_config_constraints><CipherString/><Ciphersuites/><SignatureAlgorithms/><groups/><MinProtocol/><MinProtocol_DTLS/></general>"
+            "<general version=\"1.0.2\" persisted_at=\"<time>\" description=\"Trust general settings\"><store_intermediate_certs>0</store_intermediate_certs><install_crls>0</install_crls><fetch_crls>0</fetch_crls><enable_legacy_sect>1</enable_legacy_sect><enable_config_constraints>0</enable_config_constraints><CipherString/><Ciphersuites/><SignatureAlgorithms/><groups/><MinProtocol/><MinProtocol_DTLS/></general>"
         ],
         "OPNsense.unboundplus": [
             "<unboundplus version=\"1.0.15\" persisted_at=\"<time>\" description=\"Unbound configuration\"><general><enabled>0</enabled><port>53</port><stats>0</stats><active_interface/><dnssec>0</dnssec><dns64>0</dns64><dns64prefix/><noarecords>0</noarecords><regdhcp>0</regdhcp><regdhcpdomain/><regdhcpstatic>0</regdhcpstatic><noreglladdr6>0</noreglladdr6><noregrecords>0</noregrecords><txtsupport>0</txtsupport><cacheflush>0</cacheflush><safesearch>0</safesearch><local_zone_type>transparent</local_zone_type><outgoing_interface/><enable_wpad>0</enable_wpad></general><advanced><hideidentity>0</hideidentity><hideversion>0</hideversion><prefetch>0</prefetch><prefetchkey>0</prefetchkey><dnssecstripped>0</dnssecstripped><belownxdomain>1</belownxdomain><aggressivensec>1</aggressivensec><serveexpired>0</serveexpired><serveexpiredreplyttl/><serveexpiredttl/><serveexpiredttlreset>0</serveexpiredttlreset><serveexpiredclienttimeout/><qnameminstrict>0</qnameminstrict><extendedstatistics>0</extendedstatistics><logqueries>0</logqueries><logreplies>0</logreplies><logtagqueryreply>0</logtagqueryreply><logservfail>0</logservfail><loglocalactions>0</loglocalactions><logverbosity>1</logverbosity><valloglevel>0</valloglevel><privatedomain/><privateaddress>0.0.0.0/8,10.0.0.0/8,100.64.0.0/10,169.254.0.0/16,172.16.0.0/12,192.0.2.0/24,192.168.0.0/16,198.18.0.0/15,198.51.100.0/24,203.0.113.0/24,233.252.0.0/24,::1/128,2001:db8::/32,fc00::/8,fd00::/8,fe80::/10</privateaddress><insecuredomain/><msgcachesize/><rrsetcachesize/><outgoingnumtcp/><incomingnumtcp/><numqueriesperthread/><outgoingrange/><jostletimeout/><discardtimeout/><cachemaxttl/><cachemaxnegativettl/><cacheminttl/><infrahostttl/><infrakeepprobing>0</infrakeepprobing><infracachenumhosts/><unwantedreplythreshold/></advanced><acls><default_action>allow</default_action></acls><dnsbl/><forwarding><enabled>0</enabled></forwarding><dots/><hosts/><aliases/></unboundplus>"
@@ -661,6 +674,9 @@
         ],
         "OPNsense.wireguard.client": [
             "<client version=\"1.0.0\" persisted_at=\"<time>\" description=\"WireGuard peer configuration\"><clients/></client>"
+        ],
+        "wireless": [
+            "<wireless version=\"1.0.0\" persisted_at=\"<time>\" description=\"Wireless configuration\"/>"
         ]
     }
 }

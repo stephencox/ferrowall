@@ -1,12 +1,14 @@
 {
  "page": "system_authservers.php?act=edit&id=0",
  "user": "root",
+ "lab": null,
  "replace": [
   [
    "<webgui>",
    "<authserver><refid>5f1e00000bbb2</refid><type>radius</type><name>Seed RADIUS</name><host>radius.example.test</host><radius_secret>seedsecret</radius_secret><radius_timeout>5</radius_timeout><radius_stationid>fw1</radius_stationid><radius_auth_port>1812</radius_auth_port><sync_memberof/><sync_memberof_groups/><sync_default_groups/><sync_create_local_users/><radius_protocol>PAP</radius_protocol><radius_nasipaddress/></authserver><webgui>"
   ]
  ],
+ "upload": null,
  "posted": [
   [
    "name",
@@ -261,5 +263,9 @@
    ]
   }
  },
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

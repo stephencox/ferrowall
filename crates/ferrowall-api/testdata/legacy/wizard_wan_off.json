@@ -1,7 +1,10 @@
 {
  "api": "/api/core/initial_setup/configure",
+ "method": "POST",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "before": [],
  "body": {
   "wizard": {
    "hostname": "wizgate",
@@ -56,7 +59,7 @@
     {
      "attrs": {
       "description": "Unbound configuration",
-      "persisted_at": "1795182049.18",
+      "persisted_at": "1796283150.94",
       "version": "1.0.15"
      },
      "text": "",
@@ -595,7 +598,7 @@
           "dot",
           {
            "attrs": {
-            "uuid": "9a1d78e5-2c1d-4d63-94b9-418614ae58c8"
+            "uuid": "4228b9a4-4c79-4731-98c9-a8f10da9276c"
            },
            "text": "",
            "children": [
@@ -853,7 +856,7 @@
     },
     {
      "attrs": {
-      "uuid": "913c343f-ae13-4491-838e-b25c4cb2f3d2"
+      "uuid": "c388974a-89f8-4e63-9c44-dac3d43b3b4f"
      },
      "text": "",
      "children": [
@@ -1003,6 +1006,13 @@
       ]
      ]
     }
+   ],
+   "expand_hosts": [
+    {
+     "attrs": {},
+     "text": "0",
+     "children": []
+    }
    ]
   },
   "interfaces": {
@@ -1122,7 +1132,7 @@
    "item": [
     {
      "attrs": {
-      "uuid": "ae99de2a-a5de-4775-b0fb-96ced7a67de8"
+      "uuid": "f61b6cd2-8cb5-45cc-ace2-cc6bde1d1921"
      },
      "text": "",
      "children": [

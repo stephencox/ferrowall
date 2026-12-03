@@ -5,6 +5,10 @@
   "provider": "Movinet"
  },
  "status": 200,
+ "location": null,
  "content_type": "text/html; charset=UTF-8",
- "answer": "Movinet:CDMA\n"
+ "answer": "Movinet:CDMA\n",
+ "lab": null,
+ "replace": [],
+ "configd": {}
 }

@@ -112,11 +112,19 @@ pub(crate) fn api_error(status: StatusCode, message: &str) -> Response<Full<Byte
     api_error_value(status, &serde_json::json!({ "errorMessage": message }))
 }
 
-/// `error_output()` of a whole error body (a `UserException` adds `errorTitle`):
-/// `json_encode()` alone, not escaped as an answer is (a message the controller escaped
-/// itself stays escaped once).
+/// `error_output()` of a whole error body: `json_encode()` with `JSON_UNESCAPED_SLASHES`,
+/// then `htmlspecialchars(…, ENT_NOQUOTES)` as `Mvc\Router\Response` escapes an answer.
 pub(crate) fn api_error_value(status: StatusCode, body: &Value) -> Response<Full<Bytes>> {
-    response(status, JSON_ERROR, php_json_encode(body, true))
+    response(
+        status,
+        JSON_ERROR,
+        htmlspecialchars_noquotes(&php_json_encode(body, true)),
+    )
+}
+
+/// A `UserException`'s error body: its message, title and level (always `error`).
+pub(crate) fn user_exception(message: &str, title: &str) -> Value {
+    serde_json::json!({ "errorMessage": message, "errorTitle": title, "errorLevel": "error" })
 }
 
 /// `htmlspecialchars($text)` with PHP 8's default `ENT_QUOTES`, for text placed in a page.

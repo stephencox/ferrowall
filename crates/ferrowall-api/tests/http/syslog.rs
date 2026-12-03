@@ -119,7 +119,8 @@ async fn a_failed_template_is_phps_configuration_exception() {
         call(&lab, "POST", "/api/syslog/service/reconfigure", "{}").await,
         json!({
             "errorMessage": "Template generation failed for internal service \"syslog\". See backend log for details.",
-            "errorTitle": "Configuration exception"
+            "errorTitle": "Configuration exception",
+            "errorLevel": "error"
         })
     );
 }

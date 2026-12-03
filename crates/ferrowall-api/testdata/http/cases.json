@@ -214,7 +214,50 @@
   "client": "limited"
  },
  {
+  "name": "ui_put_page",
+  "method": "PUT",
+  "path": "/ui/core/firmware",
+  "client": "root"
+ },
+ {
+  "name": "ui_delete_page",
+  "method": "DELETE",
+  "path": "/ui/core/firmware",
+  "client": "root"
+ },
+ {
+  "name": "ui_patch_page",
+  "method": "PATCH",
+  "path": "/ui/core/firmware",
+  "client": "root"
+ },
+ {
+  "name": "ui_options_page",
+  "method": "OPTIONS",
+  "path": "/ui/core/firmware",
+  "client": "root"
+ },
+ {
+  "name": "ui_post_page_no_csrf",
+  "method": "POST",
+  "path": "/ui/core/firmware",
+  "client": "root",
+  "csrf": false
+ },
+ {
+  "name": "ui_post_page",
+  "method": "POST",
+  "path": "/ui/core/firmware",
+  "client": "root"
+ },
+ {
   "name": "legacy_denied",
+  "method": "GET",
+  "path": "/system_general.php",
+  "client": "limited"
+ },
+ {
+  "name": "legacy_missing_page",
   "method": "GET",
   "path": "/firewall_nat_out.php",
   "client": "limited"
@@ -421,6 +464,13 @@
   "body": "{}"
  },
  {
+  "name": "cron_del_unknown",
+  "method": "POST",
+  "path": "/api/cron/settings/del_job/0c0c0c0c-0c0c-4c0c-8c0c-0c0c0c0c0c0c",
+  "client": "root",
+  "body": "{}"
+ },
+ {
   "name": "cron_get_after",
   "method": "GET",
   "path": "/api/cron/settings/get",
@@ -440,14 +490,14 @@
   "client": "deutsch"
  },
  {
-  "name": "deutsch_cron_add_invalid",
+  "name": "cron_deutsch_add_invalid",
   "method": "POST",
   "path": "/api/cron/settings/add_job",
   "client": "deutsch",
   "body": "{\"job\": {\"enabled\": \"1\", \"minutes\": \"99\", \"hours\": \"1\", \"days\": \"*\", \"months\": \"*\", \"weekdays\": \"*\", \"who\": \"root\", \"command\": \"firmware poll\", \"parameters\": \"\", \"description\": \"bad\"}}"
  },
  {
-  "name": "deutsch_cron_search",
+  "name": "cron_deutsch_search",
   "method": "POST",
   "path": "/api/cron/settings/search_jobs",
   "client": "deutsch",
@@ -1105,6 +1155,13 @@
   "body": "{\"ca\": {\"refid\": \"6b1000000ddd4\", \"action\": \"existing\", \"descr\": \"External Root\", \"key_type\": \"2048\", \"digest\": \"sha256\", \"lifetime\": \"3650\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"caref\": \"\", \"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nMIIDmDCCAoCgAwIBAgIUSwPjwk+Wd28gzxwMsufaU6imAOgwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYxMTE1MDkzNzE0WjBkMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDElMCMGA1UEAwwcZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgUm9vdDCC\\nASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKYY+m1HL3t0OSnhcd/svdQk\\nm/Ms9srJxvxW/5Tnx+/fZyX45mp7ReDcfCrTQRpwei9wdCDZxbswgT3jB2BZffOk\\n9z+u3JR+MKF7KYFQuymaqz95CqDK7k+nXWgU6SDdrKu3j1hYoiw575XVfPDjC+Wn\\ne4f+VKxQpyAZKdkW7zjrac87EDxD8kCDPHYvYyGJ5lTsir4A0QKIBv3TB6g5KFX9\\nvIEgMMygH7V6U62I1nF4CssXS0WC09OEr4y3PkQiT8f/CD3crtAdrV3NHRQebuvG\\nGjcU1NVcReQakSF+IhZsJ9bXKXACeoQgNt+d3o88IU4wZzYM4oxqaHmpXHaEo5cC\\nAwEAAaNCMEAwHQYDVR0OBBYEFMS3jYKFFjIxtJAcht18Nt/qOc+VMA8GA1UdEwEB\\n/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMA0GCSqGSIb3DQEBCwUAA4IBAQBOJn2n\\nGv5PcpW1JJNHKV1csOeUGkxijY645K63gG6zjARTud0zGfc5zt72nK0AWBnu4iBF\\nSlDr+EmU5OVj203HdPiYsaBaieZZA9iBgjwXFYTLAFP7qAaZul7H9fSNqXUhoGYQ\\nL7TBUkSlltY+mJfe9yyXVOktH8XPhL17vjr6dtUW0OBK5XWe78CcZyZ4GuIbKoo1\\nWYYU8c/xgVY6nMLDP50Xtj7OFho1AWt12sWQ2BZutSaSkCCGf/xkXNXlhm/kLSuN\\n1ijJ5PyybcayY9ccCrMaISrX9WKI05JJRPkAkxZgdOn5tx2sWlJaLG/BjSl9rx+x\\niNVQzGu0dvb8L+vu\\n-----END CERTIFICATE-----\\n\", \"prv_payload\": \"\"}}"
  },
  {
+  "name": "trust_ca_add_two_certificates",
+  "method": "POST",
+  "path": "/api/trust/ca/add",
+  "client": "root",
+  "body": "{\"ca\": {\"refid\": \"6b1000000ddd9\", \"action\": \"existing\", \"descr\": \"Two in one\", \"key_type\": \"2048\", \"digest\": \"sha256\", \"lifetime\": \"3650\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"caref\": \"\", \"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nMIIDmDCCAoCgAwIBAgIUSwPjwk+Wd28gzxwMsufaU6imAOgwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYxMTE1MDkzNzE0WjBkMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDElMCMGA1UEAwwcZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgUm9vdDCC\\nASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKYY+m1HL3t0OSnhcd/svdQk\\nm/Ms9srJxvxW/5Tnx+/fZyX45mp7ReDcfCrTQRpwei9wdCDZxbswgT3jB2BZffOk\\n9z+u3JR+MKF7KYFQuymaqz95CqDK7k+nXWgU6SDdrKu3j1hYoiw575XVfPDjC+Wn\\ne4f+VKxQpyAZKdkW7zjrac87EDxD8kCDPHYvYyGJ5lTsir4A0QKIBv3TB6g5KFX9\\nvIEgMMygH7V6U62I1nF4CssXS0WC09OEr4y3PkQiT8f/CD3crtAdrV3NHRQebuvG\\nGjcU1NVcReQakSF+IhZsJ9bXKXACeoQgNt+d3o88IU4wZzYM4oxqaHmpXHaEo5cC\\nAwEAAaNCMEAwHQYDVR0OBBYEFMS3jYKFFjIxtJAcht18Nt/qOc+VMA8GA1UdEwEB\\n/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMA0GCSqGSIb3DQEBCwUAA4IBAQBOJn2n\\nGv5PcpW1JJNHKV1csOeUGkxijY645K63gG6zjARTud0zGfc5zt72nK0AWBnu4iBF\\nSlDr+EmU5OVj203HdPiYsaBaieZZA9iBgjwXFYTLAFP7qAaZul7H9fSNqXUhoGYQ\\nL7TBUkSlltY+mJfe9yyXVOktH8XPhL17vjr6dtUW0OBK5XWe78CcZyZ4GuIbKoo1\\nWYYU8c/xgVY6nMLDP50Xtj7OFho1AWt12sWQ2BZutSaSkCCGf/xkXNXlhm/kLSuN\\n1ijJ5PyybcayY9ccCrMaISrX9WKI05JJRPkAkxZgdOn5tx2sWlJaLG/BjSl9rx+x\\niNVQzGu0dvb8L+vu\\n-----END CERTIFICATE-----\\n-----BEGIN CERTIFICATE-----\\nMIIDmDCCAoCgAwIBAgIUSwPjwk+Wd28gzxwMsufaU6imAOgwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYxMTE1MDkzNzE0WjBkMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDElMCMGA1UEAwwcZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgUm9vdDCC\\nASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKYY+m1HL3t0OSnhcd/svdQk\\nm/Ms9srJxvxW/5Tnx+/fZyX45mp7ReDcfCrTQRpwei9wdCDZxbswgT3jB2BZffOk\\n9z+u3JR+MKF7KYFQuymaqz95CqDK7k+nXWgU6SDdrKu3j1hYoiw575XVfPDjC+Wn\\ne4f+VKxQpyAZKdkW7zjrac87EDxD8kCDPHYvYyGJ5lTsir4A0QKIBv3TB6g5KFX9\\nvIEgMMygH7V6U62I1nF4CssXS0WC09OEr4y3PkQiT8f/CD3crtAdrV3NHRQebuvG\\nGjcU1NVcReQakSF+IhZsJ9bXKXACeoQgNt+d3o88IU4wZzYM4oxqaHmpXHaEo5cC\\nAwEAAaNCMEAwHQYDVR0OBBYEFMS3jYKFFjIxtJAcht18Nt/qOc+VMA8GA1UdEwEB\\n/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMA0GCSqGSIb3DQEBCwUAA4IBAQBOJn2n\\nGv5PcpW1JJNHKV1csOeUGkxijY645K63gG6zjARTud0zGfc5zt72nK0AWBnu4iBF\\nSlDr+EmU5OVj203HdPiYsaBaieZZA9iBgjwXFYTLAFP7qAaZul7H9fSNqXUhoGYQ\\nL7TBUkSlltY+mJfe9yyXVOktH8XPhL17vjr6dtUW0OBK5XWe78CcZyZ4GuIbKoo1\\nWYYU8c/xgVY6nMLDP50Xtj7OFho1AWt12sWQ2BZutSaSkCCGf/xkXNXlhm/kLSuN\\n1ijJ5PyybcayY9ccCrMaISrX9WKI05JJRPkAkxZgdOn5tx2sWlJaLG/BjSl9rx+x\\niNVQzGu0dvb8L+vu\\n-----END CERTIFICATE-----\", \"prv_payload\": \"\"}}"
+ },
+ {
   "name": "trust_ca_add_external_intermediate",
   "method": "POST",
   "path": "/api/trust/ca/add",
@@ -1297,6 +1354,20 @@
   "path": "/api/trust/cert/add",
   "client": "root",
   "body": "{\"cert\": {\"refid\": \"6b2000000bbb4\", \"action\": \"import\", \"descr\": \"Imported\", \"caref\": \"\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nMIIDhDCCAmygAwIBAgIUZ8Q56FCHlneb4tuk9IZBD4jmfBcwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYwMTE5MDkzNzE0WjBsMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDEtMCsGA1UEAwwkZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgSW50ZXJt\\nZWRpYXRlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxAfFQmXpGPs+\\nZuE5rO9ST/4JLF6P9j9DEgGDw6YCQxDeHc+prlTkryYS6E6gPLFoI7uBdSdCY7Sg\\nHqwN8dqc93xKhI+xaoQgT17lYeTrxQEzJdYJysUgM1wGGKdAjFSyxPYRcRGnRCdH\\nEckdYD1MVR2DnuOgELB1rNhFwxdI6+wHpSKn9CogNW0pmSYptZcBxCMhUwK9x+sb\\naJ0VhFf5xOyfIFnC7GRwy9mRSFhanU+2n3Xi6TDDTSPZQ1E3dD0Ip2HFnDdNU8H3\\n4nQSXAlZqnIagDLLmrGQ716Jad1sRZtfBjo79M7476NVOlrB2VcmdfZyBa2yMUw0\\nYdFH2y/yGwIDAQABoyYwJDASBgNVHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQE\\nAwIBBjANBgkqhkiG9w0BAQsFAAOCAQEAV5w7OAtw23sTWyKAvT5KeK/OMVkTCyQ6\\n+zi7dXz1MSez7BbUte556QrR4i6u/rKys+3aYoG0Te2qggxHQNEQGLD62B/UPWGC\\nlNIx2oe1kibQMbUY9wxOd4cdmyP3fM2nhSOQ3vWYBv18Una96kGvCbQEd6bT4Z/m\\n+tZit8FMVNRyj19cUNqcfVcoUNhJZj6YioHZsN9vXJ547FRmJcWVu4ljhmDMr6qT\\n+azJ1cveSj2YyHgLL6tIeRBt5C6/QBIgQD9umioFrMCF7CUtt61Bd+1I982XYNVH\\n4JxbT5c8kSQEfc+uEB8BwSjxuA/K3BTKhrpjnMxhcZJ93qEGSOXRJg==\\n-----END CERTIFICATE-----\\n\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
+ },
+ {
+  "name": "trust_cert_add_two_keys",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b2000000bbb9\", \"action\": \"import\", \"descr\": \"Two keys\", \"caref\": \"\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nMIIDhDCCAmygAwIBAgIUZ8Q56FCHlneb4tuk9IZBD4jmfBcwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYwMTE5MDkzNzE0WjBsMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDEtMCsGA1UEAwwkZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgSW50ZXJt\\nZWRpYXRlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxAfFQmXpGPs+\\nZuE5rO9ST/4JLF6P9j9DEgGDw6YCQxDeHc+prlTkryYS6E6gPLFoI7uBdSdCY7Sg\\nHqwN8dqc93xKhI+xaoQgT17lYeTrxQEzJdYJysUgM1wGGKdAjFSyxPYRcRGnRCdH\\nEckdYD1MVR2DnuOgELB1rNhFwxdI6+wHpSKn9CogNW0pmSYptZcBxCMhUwK9x+sb\\naJ0VhFf5xOyfIFnC7GRwy9mRSFhanU+2n3Xi6TDDTSPZQ1E3dD0Ip2HFnDdNU8H3\\n4nQSXAlZqnIagDLLmrGQ716Jad1sRZtfBjo79M7476NVOlrB2VcmdfZyBa2yMUw0\\nYdFH2y/yGwIDAQABoyYwJDASBgNVHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQE\\nAwIBBjANBgkqhkiG9w0BAQsFAAOCAQEAV5w7OAtw23sTWyKAvT5KeK/OMVkTCyQ6\\n+zi7dXz1MSez7BbUte556QrR4i6u/rKys+3aYoG0Te2qggxHQNEQGLD62B/UPWGC\\nlNIx2oe1kibQMbUY9wxOd4cdmyP3fM2nhSOQ3vWYBv18Una96kGvCbQEd6bT4Z/m\\n+tZit8FMVNRyj19cUNqcfVcoUNhJZj6YioHZsN9vXJ547FRmJcWVu4ljhmDMr6qT\\n+azJ1cveSj2YyHgLL6tIeRBt5C6/QBIgQD9umioFrMCF7CUtt61Bd+1I982XYNVH\\n4JxbT5c8kSQEfc+uEB8BwSjxuA/K3BTKhrpjnMxhcZJ93qEGSOXRJg==\\n-----END CERTIFICATE-----\\n\", \"csr_payload\": \"\", \"prv_payload\": \"-----BEGIN LAB BLOCK-----\\nQUJD\\n-----END LAB BLOCK-----\\n-----BEGIN LAB BLOCK-----\\nQUJD\\n-----END LAB BLOCK-----\"}}"
+ },
+ {
+  "name": "trust_cert_add_two_certificates",
+  "method": "POST",
+  "path": "/api/trust/cert/add",
+  "client": "root",
+  "body": "{\"cert\": {\"refid\": \"6b2000000bbba\", \"action\": \"import\", \"descr\": \"Two certs\", \"caref\": \"\", \"cert_type\": \"server_cert\", \"key_type\": \"prime256v1\", \"digest\": \"sha256\", \"lifetime\": \"397\", \"private_key_location\": \"firewall\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"\", \"ocsp_uri\": \"\", \"altnames_dns\": \"\", \"altnames_ip\": \"\", \"altnames_uri\": \"\", \"altnames_email\": \"\", \"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nMIIDhDCCAmygAwIBAgIUZ8Q56FCHlneb4tuk9IZBD4jmfBcwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYwMTE5MDkzNzE0WjBsMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDEtMCsGA1UEAwwkZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgSW50ZXJt\\nZWRpYXRlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxAfFQmXpGPs+\\nZuE5rO9ST/4JLF6P9j9DEgGDw6YCQxDeHc+prlTkryYS6E6gPLFoI7uBdSdCY7Sg\\nHqwN8dqc93xKhI+xaoQgT17lYeTrxQEzJdYJysUgM1wGGKdAjFSyxPYRcRGnRCdH\\nEckdYD1MVR2DnuOgELB1rNhFwxdI6+wHpSKn9CogNW0pmSYptZcBxCMhUwK9x+sb\\naJ0VhFf5xOyfIFnC7GRwy9mRSFhanU+2n3Xi6TDDTSPZQ1E3dD0Ip2HFnDdNU8H3\\n4nQSXAlZqnIagDLLmrGQ716Jad1sRZtfBjo79M7476NVOlrB2VcmdfZyBa2yMUw0\\nYdFH2y/yGwIDAQABoyYwJDASBgNVHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQE\\nAwIBBjANBgkqhkiG9w0BAQsFAAOCAQEAV5w7OAtw23sTWyKAvT5KeK/OMVkTCyQ6\\n+zi7dXz1MSez7BbUte556QrR4i6u/rKys+3aYoG0Te2qggxHQNEQGLD62B/UPWGC\\nlNIx2oe1kibQMbUY9wxOd4cdmyP3fM2nhSOQ3vWYBv18Una96kGvCbQEd6bT4Z/m\\n+tZit8FMVNRyj19cUNqcfVcoUNhJZj6YioHZsN9vXJ547FRmJcWVu4ljhmDMr6qT\\n+azJ1cveSj2YyHgLL6tIeRBt5C6/QBIgQD9umioFrMCF7CUtt61Bd+1I982XYNVH\\n4JxbT5c8kSQEfc+uEB8BwSjxuA/K3BTKhrpjnMxhcZJ93qEGSOXRJg==\\n-----END CERTIFICATE-----\\n-----BEGIN CERTIFICATE-----\\nMIIDhDCCAmygAwIBAgIUZ8Q56FCHlneb4tuk9IZBD4jmfBcwDQYJKoZIhvcNAQEL\\nBQAwZDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEXMBUGA1UE\\nCgwOZmVycm93YWxsIHRlc3QxJTAjBgNVBAMMHGZlcnJvd2FsbCBUZXN0IEV4dGVy\\nbmFsIFJvb3QwHhcNMjYxMTIwMDkzNzE0WhcNNDYwMTE5MDkzNzE0WjBsMQswCQYD\\nVQQGEwJOTDEVMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRcwFQYDVQQKDA5mZXJyb3dh\\nbGwgdGVzdDEtMCsGA1UEAwwkZmVycm93YWxsIFRlc3QgRXh0ZXJuYWwgSW50ZXJt\\nZWRpYXRlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxAfFQmXpGPs+\\nZuE5rO9ST/4JLF6P9j9DEgGDw6YCQxDeHc+prlTkryYS6E6gPLFoI7uBdSdCY7Sg\\nHqwN8dqc93xKhI+xaoQgT17lYeTrxQEzJdYJysUgM1wGGKdAjFSyxPYRcRGnRCdH\\nEckdYD1MVR2DnuOgELB1rNhFwxdI6+wHpSKn9CogNW0pmSYptZcBxCMhUwK9x+sb\\naJ0VhFf5xOyfIFnC7GRwy9mRSFhanU+2n3Xi6TDDTSPZQ1E3dD0Ip2HFnDdNU8H3\\n4nQSXAlZqnIagDLLmrGQ716Jad1sRZtfBjo79M7476NVOlrB2VcmdfZyBa2yMUw0\\nYdFH2y/yGwIDAQABoyYwJDASBgNVHRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQE\\nAwIBBjANBgkqhkiG9w0BAQsFAAOCAQEAV5w7OAtw23sTWyKAvT5KeK/OMVkTCyQ6\\n+zi7dXz1MSez7BbUte556QrR4i6u/rKys+3aYoG0Te2qggxHQNEQGLD62B/UPWGC\\nlNIx2oe1kibQMbUY9wxOd4cdmyP3fM2nhSOQ3vWYBv18Una96kGvCbQEd6bT4Z/m\\n+tZit8FMVNRyj19cUNqcfVcoUNhJZj6YioHZsN9vXJ547FRmJcWVu4ljhmDMr6qT\\n+azJ1cveSj2YyHgLL6tIeRBt5C6/QBIgQD9umioFrMCF7CUtt61Bd+1I982XYNVH\\n4JxbT5c8kSQEfc+uEB8BwSjxuA/K3BTKhrpjnMxhcZJ93qEGSOXRJg==\\n-----END CERTIFICATE-----\", \"csr_payload\": \"\", \"prv_payload\": \"\"}}"
  },
  {
   "name": "trust_cert_add_sign_csr",
@@ -1517,6 +1588,20 @@
   "client": "root"
  },
  {
+  "name": "trust_crl_set_readonly",
+  "method": "POST",
+  "path": "/api/trust/crl/set/6b3000000aaa1",
+  "client": "readonly",
+  "body": "{\"crl\": {\"crlmethod\": \"internal\", \"descr\": \"Lab CRL\", \"lifetime\": \"30\", \"serial\": \"\", \"revoked_reason_1\": \"6b3000000bbb1\"}}"
+ },
+ {
+  "name": "trust_crl_del_readonly",
+  "method": "POST",
+  "path": "/api/trust/crl/del/6b3000000aaa1",
+  "client": "readonly",
+  "body": "{}"
+ },
+ {
   "name": "trust_crl_set_internal",
   "method": "POST",
   "path": "/api/trust/crl/set/6b3000000aaa1",
@@ -1734,6 +1819,12 @@
   "name": "routing_get_missing",
   "method": "GET",
   "path": "/api/routing/settings/get_gateway/NO_SUCH_GW",
+  "client": "root"
+ },
+ {
+  "name": "routing_get_empty",
+  "method": "GET",
+  "path": "/api/routing/settings/get_gateway/",
   "client": "root"
  },
  {
@@ -2281,6 +2372,13 @@
   "method": "GET",
   "path": "/api/core/initial_setup/get",
   "client": "root"
+ },
+ {
+  "name": "initial_setup_abort_readonly",
+  "method": "POST",
+  "path": "/api/core/initial_setup/abort",
+  "client": "readonly",
+  "body": "{}"
  },
  {
   "name": "interfaces_vlan_ifconfig",
@@ -3396,7 +3494,8 @@
  },
  {
   "name": "hostdiscovery_status_answer",
-  "configd": "'hostwatch' status"
+  "configd": "'hostwatch' status",
+  "run": "hostwatch status"
  },
  {
   "name": "hostdiscovery_status",
@@ -3425,7 +3524,8 @@
  },
  {
   "name": "hostdiscovery_status_running_answer",
-  "configd": "'hostwatch' status"
+  "configd": "'hostwatch' status",
+  "run": "hostwatch status"
  },
  {
   "name": "hostdiscovery_status_running",

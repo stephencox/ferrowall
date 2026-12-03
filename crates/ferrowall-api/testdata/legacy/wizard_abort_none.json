@@ -1,12 +1,15 @@
 {
  "api": "/api/core/initial_setup/abort",
+ "method": "POST",
  "user": "root",
+ "lab": null,
  "replace": [
   [
    "<trigger_initial_wizard/>",
    ""
   ]
  ],
+ "before": [],
  "body": {},
  "status": 200,
  "answer": {

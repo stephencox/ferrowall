@@ -179,6 +179,28 @@ PY
     echo "configd/$file"
   done
   trim_sysctl_gather
+  record_script_actions
+}
+
+# The actions configd runs as `type:script`, which it answers with `OK` when the script
+# succeeds: the tests' configd answers these so (a service's start, stop, reload).
+record_script_actions() {
+  guest > "$TESTDATA/configd/script_actions.json" <<'GUEST'
+python3 - <<'PY'
+import configparser, glob, json, os
+found = []
+for path in sorted(glob.glob('/usr/local/opnsense/service/conf/actions.d/actions_*.conf')):
+    topic = os.path.basename(path)[len('actions_'):-len('.conf')]
+    parser = configparser.RawConfigParser()
+    parser.read(path)
+    for section in parser.sections():
+        if parser.get(section, 'type', fallback='').strip() == 'script':
+            found.append(topic + ' ' + section.replace('.', ' '))
+print(json.dumps(sorted(found), indent=1))
+PY
+GUEST
+  no_keys "$TESTDATA/configd/script_actions.json"
+  echo "configd/script_actions.json"
 }
 
 # `system sysctl gather` lists every sysctl (over a megabyte). TunableField reads it only for

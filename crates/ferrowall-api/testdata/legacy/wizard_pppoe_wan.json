@@ -1,12 +1,15 @@
 {
  "api": "/api/core/initial_setup/configure",
+ "method": "POST",
  "user": "root",
+ "lab": null,
  "replace": [
   [
    "    </lan>",
    "    </lan>\n    <wan>\n      <if>vtnet1</if>\n      <enable>1</enable>\n      <ipaddr>dhcp</ipaddr>\n    </wan>"
   ]
  ],
+ "before": [],
  "body": {
   "wizard": {
    "hostname": "wizgate",
@@ -61,7 +64,7 @@
     {
      "attrs": {
       "description": "Gateways configuration",
-      "persisted_at": "1795182068.43",
+      "persisted_at": "1796283171.52",
       "version": "1.0.0"
      },
      "text": "",
@@ -72,7 +75,7 @@
     {
      "attrs": {
       "description": "Unbound configuration",
-      "persisted_at": "1795182068.54",
+      "persisted_at": "1796283171.94",
       "version": "1.0.15"
      },
      "text": "",
@@ -611,7 +614,7 @@
           "dot",
           {
            "attrs": {
-            "uuid": "958fc2f7-d19c-48a5-aaa4-554eed68e625"
+            "uuid": "bc6d57f0-8d98-4973-b07a-eb1665bed3e8"
            },
            "text": "",
            "children": [
@@ -869,7 +872,7 @@
     },
     {
      "attrs": {
-      "uuid": "ba6eb5b1-30bc-4576-9db0-01f4f99c8972"
+      "uuid": "2b94f197-2a83-487c-8ccf-b395a9b0e3ef"
      },
      "text": "",
      "children": [
@@ -1018,6 +1021,13 @@
        }
       ]
      ]
+    }
+   ],
+   "expand_hosts": [
+    {
+     "attrs": {},
+     "text": "0",
+     "children": []
     }
    ]
   },
@@ -1278,7 +1288,7 @@
    "item": [
     {
      "attrs": {
-      "uuid": "425bfc0a-260a-4859-a2b8-e1248676e86d"
+      "uuid": "e58b24ea-62d0-420e-800f-83ac4741f3ea"
      },
      "text": "",
      "children": [

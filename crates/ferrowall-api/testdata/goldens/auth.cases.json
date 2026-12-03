@@ -206,6 +206,15 @@
     "key": "KEYTHREE",
     "secret": "SECRETTHREE"
    }
+  },
+  {
+   "name": "t_key_described",
+   "password": "pw",
+   "apikey": {
+    "key": "KEYFOUR",
+    "secret": "SECRETFOUR"
+   },
+   "stored_after": "|1795000000|lab key|with a bar"
   }
  ],
  "local": [
@@ -282,6 +291,10 @@
   [
    "keyone",
    "SECRETONE"
+  ],
+  [
+   "KEYFOUR",
+   "SECRETFOUR"
   ],
   [
    "NOKEY",

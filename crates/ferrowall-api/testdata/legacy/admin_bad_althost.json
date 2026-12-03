@@ -1,7 +1,9 @@
 {
  "page": "system_advanced_admin.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "webguiproto",
@@ -99,5 +101,9 @@
   "Alternate hostname bad_host! is not a valid hostname."
  ],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

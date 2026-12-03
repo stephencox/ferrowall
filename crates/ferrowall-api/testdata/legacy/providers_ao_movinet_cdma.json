@@ -6,6 +6,10 @@
   "plan": "CDMA"
  },
  "status": 200,
+ "location": null,
  "content_type": "application/xml;",
- "answer": "<?xml version=\"1.0\" ?>\n<connection>\n<apn>CDMA</apn>\n<username>uname</username>\n<password></password>\n</connection>"
+ "answer": "<?xml version=\"1.0\" ?>\n<connection>\n<apn>CDMA</apn>\n<username>uname</username>\n<password></password>\n</connection>",
+ "lab": null,
+ "replace": [],
+ "configd": {}
 }

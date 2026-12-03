@@ -39,10 +39,10 @@ fn failed() -> Reply {
 fn user_error(call: &Call, message: &str) -> Reply {
     Reply::Error(
         StatusCode::INTERNAL_SERVER_ERROR,
-        json!({
-            "errorMessage": call.catalog.gettext(message),
-            "errorTitle": call.catalog.gettext("Snapshots"),
-        }),
+        crate::mvc::response::user_exception(
+            call.catalog.gettext(message),
+            call.catalog.gettext("Snapshots"),
+        ),
     )
 }
 

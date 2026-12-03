@@ -33,8 +33,8 @@ export SSHPASS="${PARITY_PASS:-opnsense}"
 USER_NAME="${PARITY_USER:-root}"
 WORK=$(mktemp -d)
 
-sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
-trap 'pkill -f "127.0.0.1:$LOCAL:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
+TUNNEL=
+trap '[ -z "$TUNNEL" ] || kill "$TUNNEL" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 
 LIMITED_PASS=limited-pw-1
 LIMITED_PRIV=page-diagnostics-backup-restore
@@ -47,6 +47,10 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
   sleep 3
 done
 python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
+# The tunnel goes up once the setup's save (and sshd's restart) is over; its PID is kept to
+# end it alone.
+sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
+TUNNEL=$(pgrep -n -f -- "-L 127.0.0.1:$LOCAL:127.0.0.1:8441 -p $PORT" || true)
 
 python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" "$PORT" "$SSH_OPTS" "$ROOT/tools/goldens/wireguard_lab.public" <<'PY2'
 import base64, json, os, re, shlex, subprocess, sys, time
@@ -92,12 +96,25 @@ def sign_in(name, user, password, page="/ui/core/license"):
         sys.exit(f"not signed in as {user}")
     return jar, token.group(1)
 
-sessions = {
-    "root": sign_in("root", root_user, root_pass),
-    "limited": sign_in("limited", "limited", limited_pass, "/diag_backup.php"),
-    "readonly": sign_in("readonly", "readonly", limited_pass),
-    "deutsch": sign_in("deutsch", "deutsch", limited_pass, "/diag_backup.php"),
-}
+class Sessions(dict):
+    """Each client signed in when a case first needs it: a page in German leaves its locale
+    in the PHP process that served it, and OPNsense 26.7.10 answers later API key calls
+    there in German (upstream-php-bugs #73), so no one signs in before they're needed."""
+    SIGN_IN = {
+        "root": lambda: sign_in("root", root_user, root_pass),
+        "limited": lambda: sign_in("limited", "limited", limited_pass, "/diag_backup.php"),
+        "readonly": lambda: sign_in("readonly", "readonly", limited_pass),
+        "deutsch": lambda: sign_in("deutsch", "deutsch", limited_pass, "/diag_backup.php"),
+    }
+
+    def __contains__(self, client):
+        return client in self.SIGN_IN
+
+    def __missing__(self, client):
+        self[client] = self.SIGN_IN[client]()
+        return self[client]
+
+sessions = Sessions()
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 made = []  # the uuids add actions returned, for {uuid0}, {uuid1}… in later paths
 secrets = [root_pass, limited_pass] + [k["key"] for k in keys.values()] + [k["secret"] for k in keys.values()]
@@ -224,8 +241,9 @@ for case in json.load(open(cases)):
         return found[-1] if found else None
     cookies = sorted({h.split(":", 1)[1].split("=", 1)[0].strip() for h in headers if h.lower().startswith("set-cookie:")})
     body = open(f"{work}/body", "rb").read().decode("utf-8", "replace")
+    # As they are, and JSON-escaped (a `/` written `\/`).
     for secret in secrets:
-        body = body.replace(secret, "<secret>")
+        body = body.replace(secret, "<secret>").replace(secret.replace("/", "\\/"), "<secret>")
     for _, token in sessions.values():
         body = body.replace(token, "<token>")
     try:
@@ -238,8 +256,9 @@ for case in json.load(open(cases)):
         body = export_download(body)
     body = UUID.sub("<uuid>", body)
     body = openvpn_keys(body)
-    # Password and API secret hashes (crypt()'s $2y$, $6$, $5$, $1$) never reach the files.
-    body = re.sub(r'\$(?:2[aby]|6|5|1)\$(?:\\.|[^"\\;\s<])+', "<hash>", body)
+    # Password and API secret hashes (crypt()'s $2y$, $6$, $5$, $1$, and Argon2's) never reach
+    # the files.
+    body = re.sub(r'\$(?:2[aby]|6|5|1|argon2i|argon2id)\$(?:\\.|[^"\\;\s<])+', "<hash>", body)
     # Private keys never reach the files: a PEM key (JSON-escaped), and base64 of one as
     # config.xml keeps it (Trust's `prv`), each as one placeholder.
     body = re.sub(r'-----BEGIN (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----.*?-----END (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----(?:\\n)?',

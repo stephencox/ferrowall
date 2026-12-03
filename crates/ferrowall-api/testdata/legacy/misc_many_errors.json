@@ -1,7 +1,9 @@
 {
  "page": "system_advanced_misc.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "powerd_ac_mode",
@@ -41,5 +43,9 @@
   "Please select a valid Thermal Hardware Sensor."
  ],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

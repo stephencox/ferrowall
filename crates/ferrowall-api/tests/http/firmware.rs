@@ -228,31 +228,49 @@ async fn settings_save_validates_like_php() {
     assert_eq!(ours, ["firmware flush", "firmware reload"]);
 }
 
+/// The settings as posted, `plugins` dropped: a mirror with a space is refused by its
+/// StrictTextField (26.7.10 no longer strips it), one without is saved.
 #[tokio::test]
-async fn settings_save_writes_the_sanitized_values_without_plugins() {
+async fn settings_save_refuses_spaces_and_drops_plugins() {
     let lab = lab_with(&[]);
     let key = base64::engine::general_purpose::STANDARD.encode(&lab.root_key);
-    let body = json!({"firmware": {
-        "mirror": "https://mirror.example.org/opn sense",
-        "flavour": "libressl",
-        "plugins": "os-acme-client",
-        "type": "",
-        "subscription": "",
-        "reboot": "1",
-        "aux": "0",
-    }});
-    let answer = send(
+    let save = |mirror: &str| {
+        json!({"firmware": {
+            "mirror": mirror,
+            "flavour": "libressl",
+            "plugins": "os-acme-client",
+            "type": "",
+            "subscription": "",
+            "reboot": "1",
+            "aux": "0",
+        }})
+        .to_string()
+    };
+    let headers = [
+        ("authorization", format!("Basic {key}")),
+        ("content-type", "application/json".into()),
+    ];
+    let refused = send(
         &lab.router,
         "POST",
         "/api/core/firmware/set",
-        &[
-            ("authorization", format!("Basic {key}")),
-            ("content-type", "application/json".into()),
-        ],
-        &body.to_string(),
+        &headers,
+        &save("https://mirror.example.org/opn sense"),
     )
     .await;
-    assert_eq!(answer.body, r#"{"status":"ok"}"#);
+    assert_eq!(
+        refused.body,
+        r#"{"status":"failure","status_msg":["Text may not contain spaces or tabs."]}"#
+    );
+    let saved = send(
+        &lab.router,
+        "POST",
+        "/api/core/firmware/set",
+        &headers,
+        &save("https://mirror.example.org/opnsense"),
+    )
+    .await;
+    assert_eq!(saved.body, r#"{"status":"ok"}"#);
     let config = std::fs::read_to_string(&lab.state.config_path).unwrap();
     assert!(config.contains("<mirror>https://mirror.example.org/opnsense</mirror>"));
     assert!(config.contains("<flavour>libressl</flavour>"));

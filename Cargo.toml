@@ -14,3 +14,11 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 too_many_lines = "deny"
 cognitive_complexity = "deny"
+
+# Argon2id at PHP's defaults (64 MiB, 4 passes) takes seconds unoptimised; the tests sign
+# in with such hashes and time the sign-in, so the hashing crates are built optimised.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

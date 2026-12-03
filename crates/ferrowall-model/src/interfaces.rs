@@ -143,14 +143,18 @@ pub(crate) fn laggs(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
             .collect();
         let shared: Vec<&str> = members
             .iter()
-            .filter(|member| used.iter().any(|(name, count)| name == *member && *count > 1))
+            .filter(|member| {
+                used.iter()
+                    .any(|(name, count)| name == *member && *count > 1)
+            })
             .map(String::as_str)
             .collect();
         if !shared.is_empty() {
             messages.push(Message {
                 field: format!("{}.members", item.state.reference),
                 message: php::sprintf(
-                    ctx.catalog.gettext("Members %s are already used in other laggs."),
+                    ctx.catalog
+                        .gettext("Members %s are already used in other laggs."),
                     &[&shared.join(",")],
                 ),
             });

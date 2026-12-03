@@ -193,6 +193,14 @@ pub(super) fn certificate_error(message: &str, call: &Call) -> Failure {
     }
 }
 
+/// A "Certificate error" naming how many sections a payload has.
+pub(super) fn sections_error(message: &str, sections: usize, call: &Call) -> Failure {
+    Failure::User {
+        message: ferrowall_model::sprintf(call.catalog.gettext(message), &[&sections.to_string()]),
+        title: "Certificate error".into(),
+    }
+}
+
 pub(super) fn helper_failure(err: &ferrowall_model::Error) -> Failure {
     Failure::Other(ferrowall_model::Error::Model(err.to_string()))
 }
@@ -321,6 +329,14 @@ fn import(hooked: &mut Hooked, uuid: &str) -> Result<(), Failure> {
         .flat_map(|array| array.items())
         .map(|(key, item)| (key.to_string(), field(item, "crt_payload")))
         .collect();
+    let sections = super::split_certs(&crt_payload).len();
+    if sections != 1 {
+        return Err(sections_error(
+            "Only a single certificate is allowed (found %d sections)",
+            sections,
+            hooked.call,
+        ));
+    }
     let mut pems = vec![crt_payload.clone()];
     pems.extend(cas.iter().map(|(_, _, pem)| pem.clone()));
     pems.extend(certs.iter().map(|(_, pem)| pem.clone()));
@@ -342,6 +358,14 @@ fn import(hooked: &mut Hooked, uuid: &str) -> Result<(), Failure> {
     if key_reads == Some(false) {
         return Err(certificate_error(
             "Invalid private key provided",
+            hooked.call,
+        ));
+    }
+    let keys = super::split_certs(&prv_payload).len();
+    if keys > 1 {
+        return Err(sections_error(
+            "Only a single private key is allowed (found %d sections)",
+            keys,
             hooked.call,
         ));
     }

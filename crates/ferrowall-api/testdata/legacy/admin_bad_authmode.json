@@ -1,7 +1,9 @@
 {
  "page": "system_advanced_admin.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "webguiproto",
@@ -103,5 +105,9 @@
   "Authentication server \"Nope\" is invalid."
  ],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

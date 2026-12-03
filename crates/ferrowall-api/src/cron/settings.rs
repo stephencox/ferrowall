@@ -114,15 +114,18 @@ fn set_job(call: Call) -> Action {
     }))
 }
 
-/// `delJobAction()`: a job of origin `cron` goes; one another service registered goes only
-/// when configd no longer knows its command.
+/// `delJobAction()`: an unknown job is `failed`; a job of origin `cron` goes; one another
+/// service registered goes only when configd no longer knows its command.
 fn del_job(call: Call) -> Action {
     let uuid = param(&call, 0).unwrap_or_default();
-    if call.method != Method::POST || uuid.is_empty() {
+    if uuid.is_empty() {
         return Box::pin(CRON.del_base(call, "jobs.job", uuid));
     }
     Box::pin(CRON.edit(call, move |edit| {
         let reference = format!("jobs.job.{uuid}");
+        if edit.model.get_node_by_reference(&reference).is_none() {
+            return Ok(json!({"result": "failed"}));
+        }
         if text(edit, &reference, "origin") != "cron" {
             let command = text(edit, &reference, "command");
             let found = edit

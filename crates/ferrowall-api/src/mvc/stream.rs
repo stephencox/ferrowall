@@ -61,3 +61,30 @@ pub struct Streamed {
     pub headers: Vec<(&'static str, String)>,
     pub chunks: mpsc::Receiver<Bytes>,
 }
+
+/// `ApiControllerBase::configdStream()`: configd's output for `event` streamed with
+/// `headers` and `X-Accel-Buffering: no` (so a reverse proxy passes it on at once); or, with
+/// every slot taken, the text saying so.
+pub fn configd_stream(
+    call: &crate::mvc::router::Call,
+    event: &str,
+    poll_timeout: std::time::Duration,
+    escape: bool,
+    mut headers: Vec<(&'static str, String)>,
+) -> crate::mvc::router::Reply {
+    use crate::mvc::router::Reply;
+    match call.state.configd.stream(event, poll_timeout, escape) {
+        Some(chunks) => {
+            headers.push(("x-accel-buffering", "no".into()));
+            Reply::Stream(Streamed { headers, chunks })
+        }
+        None => Reply::Text(
+            hyper::StatusCode::OK,
+            ferrowall_model::sprintf(
+                call.catalog
+                    .gettext("Unable to open stream, max slots (%d) used"),
+                &[&crate::backend::MAX_STREAMS.to_string()],
+            ),
+        ),
+    }
+}

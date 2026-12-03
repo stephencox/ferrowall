@@ -151,17 +151,17 @@ fn log(
 /// for each line; a browser gets each line escaped, an API key client the stream as it is.
 async fn stream_log(call: Call) -> Reply {
     let escape = call.api_key.is_none();
-    Reply::Stream(crate::mvc::stream::Streamed {
-        headers: vec![
-            ("content-type", "text/event-stream;charset=UTF-8".into()),
-            ("cache-control", "no-cache".into()),
-        ],
-        chunks: call.state.configd.stream(
-            "filter stream log",
-            std::time::Duration::from_secs(60),
-            escape,
-        ),
-    })
+    let headers = vec![
+        ("content-type", "text/event-stream;charset=UTF-8".into()),
+        ("cache-control", "no-cache".into()),
+    ];
+    crate::mvc::stream::configd_stream(
+        &call,
+        "filter stream log",
+        std::time::Duration::from_secs(60),
+        escape,
+        headers,
+    )
 }
 
 /// `logFiltersAction()`: the actions, the interfaces' names (not groups, not `openvpn`) in

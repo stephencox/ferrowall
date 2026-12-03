@@ -8,7 +8,7 @@ use std::sync::Arc;
 use base64::Engine;
 use bytes::Bytes;
 use ferrowall_model::syslog::{self, Facility, Severity};
-use ferrowall_model::Document;
+use ferrowall_model::{Backend, Document};
 use http_body_util::Full;
 use hyper::{Method, Response, StatusCode};
 use serde_json::{json, Value};
@@ -39,6 +39,13 @@ pub struct Authorized {
 }
 
 /// `getLogger()`: ident `api` on `LOG_LOCAL4`.
+/// `runInterfaceRegistration()`: the interfaces registered, and configd's cached list of
+/// assignable devices refreshed (`!` runs it past its cache).
+pub(crate) fn run_interface_registration(state: &AppState) {
+    let _ = state.configd.configd_run("interface invoke registration");
+    let _ = state.configd.configd_run("!interface list assign-opts");
+}
+
 fn api_log(severity: Severity, message: &str) {
     syslog::log(Facility::Local4, severity, "api", message);
 }

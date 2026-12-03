@@ -87,7 +87,11 @@ foreach ($cases['users'] as $index => $user) {
             $item->addChild('key', $key['key']);
             $item->addChild('secret', crypt($key['secret'], '$6$'));
         } else {
-            $node->addChild('apikeys', sprintf("%s|%s", $key['key'], crypt($key['secret'], '$6$')));
+            /* "stored_after": what 26.7.10 stores after the hash (|created|description) */
+            $node->addChild(
+                'apikeys',
+                sprintf("%s|%s%s", $key['key'], crypt($key['secret'], '$6$'), $user['stored_after'] ?? '')
+            );
         }
     }
     $users[] = $node;

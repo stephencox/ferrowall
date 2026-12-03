@@ -4,6 +4,10 @@
   "country": "XX"
  },
  "status": 200,
+ "location": null,
  "content_type": "text/html; charset=UTF-8",
- "answer": ""
+ "answer": "",
+ "lab": null,
+ "replace": [],
+ "configd": {}
 }

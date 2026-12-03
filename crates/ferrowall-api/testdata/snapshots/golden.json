@@ -27,10 +27,13 @@
             }
         },
         "answer": {
-            "total": 0,
-            "rowCount": 0,
+            "total": 2,
+            "rowCount": 2,
             "current": 1,
-            "rows": []
+            "rows": [
+                null,
+                null
+            ]
         },
         "sent": [
             "zfs snapshot list"
@@ -48,8 +51,9 @@
             ]
         },
         "answer": {
-            "name": "20261118073751",
-            "uuid": ""
+            "name": "20261203082140",
+            "uuid": "",
+            "note": ""
         },
         "sent": [
             "zfs snapshot list"
@@ -239,8 +243,9 @@
             ]
         },
         "answer": {
-            "name": "20261118073751",
-            "uuid": ""
+            "name": "20261203082140",
+            "uuid": "",
+            "note": ""
         },
         "sent": [
             "zfs snapshot list"

@@ -1,7 +1,9 @@
 {
  "page": "system_general.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "hostname",
@@ -178,5 +180,10 @@
     }
    ]
   }
- }
+ },
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

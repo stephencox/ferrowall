@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"Only a single private key is allowed (found 3 sections)\",\"errorTitle\":\"Certificate error\",\"errorLevel\":\"error\"}"
+}

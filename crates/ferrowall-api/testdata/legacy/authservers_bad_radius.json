@@ -1,7 +1,9 @@
 {
  "page": "system_authservers.php?act=new",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "password_policy_duration",
@@ -158,5 +160,9 @@
   "RADIUS Timeout value must be numeric and positive."
  ],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

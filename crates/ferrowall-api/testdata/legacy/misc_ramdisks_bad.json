@@ -1,7 +1,9 @@
 {
  "page": "system_advanced_misc.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "thermal_hardware",
@@ -40,5 +42,9 @@
   "Memory usage percentage out of bounds."
  ],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

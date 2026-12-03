@@ -15,11 +15,8 @@ fn lab() -> Lab {
 #[tokio::test]
 async fn the_cron_controller_answers_like_php_in_sequence() {
     let lab = lab();
-    let checked = replay(&lab, |name| {
-        name.starts_with("cron_") || name.starts_with("deutsch_cron_")
-    })
-    .await;
-    assert_eq!(checked, 21);
+    let checked = replay(&lab, |name| name.starts_with("cron_")).await;
+    assert_eq!(checked, 22);
 }
 
 /// A cron job added through the API, as root with a session or with root's API key.

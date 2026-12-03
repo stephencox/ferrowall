@@ -87,12 +87,17 @@ impl FakeConfigd {
 }
 
 /// configd answering a test's own answers first, else from the model crate's recordings of
-/// `configctl -- <action>`.
+/// `configctl -- <action>`, else `OK` for a `type:script` action (which configd answers so
+/// when its script succeeds).
 fn fake_configd(socket: &Path) -> FakeConfigd {
     use std::io::{Read, Write};
     let listener = std::os::unix::net::UnixListener::bind(socket).unwrap();
     let recorded =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/configd");
+    let scripts: Vec<String> = serde_json::from_str(
+        &std::fs::read_to_string(recorded.join("script_actions.json")).unwrap(),
+    )
+    .unwrap();
     let fake = FakeConfigd::default();
     let seen = fake.clone();
     std::thread::spawn(move || {
@@ -115,12 +120,32 @@ fn fake_configd(socket: &Path) -> FakeConfigd {
             let given = given.or_else(|| handlers.iter().find_map(|handler| handler(&action)));
             let answer = given.unwrap_or_else(|| {
                 std::fs::read_to_string(recorded.join(format!("{}.json", action.replace(' ', "_"))))
-                    .unwrap_or_else(|_| "Action not allowed or missing\n".to_string())
+                    .unwrap_or_else(|_| {
+                        if is_script_action(&scripts, &action) {
+                            "OK\n".to_string()
+                        } else {
+                            "Action not allowed or missing\n".to_string()
+                        }
+                    })
             });
             let _ = stream.write_all(format!("{answer}\0\0\0").as_bytes());
         }
     });
     fake
+}
+
+/// Whether configd runs `action` (its parameters after the action's own words, quotes
+/// dropped) as a script.
+fn is_script_action(scripts: &[String], action: &str) -> bool {
+    let words: Vec<&str> = action
+        .split_whitespace()
+        .map(|word| word.trim_matches('\''))
+        .collect();
+    (1..=words.len()).any(|count| {
+        scripts
+            .iter()
+            .any(|script| *script == words[..count].join(" "))
+    })
 }
 
 pub struct Lab {
@@ -510,8 +535,9 @@ pub fn mask(text: &str) -> String {
     let uuids =
         regex::Regex::new("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
             .unwrap();
-    // As http.sh masks crypt() hashes in the recordings.
-    let hashes = regex::Regex::new(r#"\$(?:2[aby]|6|5|1)\$(?:\\.|[^"\\;\s<])+"#).unwrap();
+    // As http.sh masks crypt() and Argon2 hashes in the recordings.
+    let hashes =
+        regex::Regex::new(r#"\$(?:2[aby]|6|5|1|argon2i|argon2id)\$(?:\\.|[^"\\;\s<])+"#).unwrap();
     let text = uuids.replace_all(text, "<uuid>");
     hashes.replace_all(&text, "<hash>").into_owned()
 }

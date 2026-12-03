@@ -101,7 +101,10 @@ async fn a_new_password_is_stored_as_php_stores_it_and_signs_in() {
     let start = config.find("<name>alice</name>").unwrap();
     let rest = &config[start..];
     let hash = &rest[rest.find("<password>").unwrap() + 10..rest.find("</password>").unwrap()];
-    assert!(hash.starts_with("$2y$11$"), "{hash}");
+    assert!(
+        hash.starts_with("$argon2id$v=19$m=65536,t=4,p=1$"),
+        "{hash}"
+    );
     // The membership went to the group, which keeps it.
     assert!(
         config.contains("<member>0,2003</member>") || config.contains("<member>2003</member>"),
@@ -137,7 +140,7 @@ async fn the_csv_download_and_upload_round_trip_as_php_does() {
     assert!(config.contains("<descr>Super user</descr>"));
     // A new user without a password gets a scrambled one.
     let carol = &config[config.find("<name>carol</name>").unwrap()..];
-    assert!(carol[..carol.find("</user>").unwrap()].contains("<password>$2y$11$"));
+    assert!(carol[..carol.find("</user>").unwrap()].contains("<password>$argon2id$"));
 }
 
 #[tokio::test]
@@ -208,7 +211,7 @@ async fn system_users_and_yourself_cannot_be_deleted() {
     assert_eq!(status, 500);
     assert_eq!(
         json(&answer),
-        json!({"errorMessage": "Not allowed to delete system user root", "errorTitle": "Usermanager"})
+        json!({"errorMessage": "Not allowed to delete system user root", "errorTitle": "Usermanager", "errorLevel": "error"})
     );
 }
 

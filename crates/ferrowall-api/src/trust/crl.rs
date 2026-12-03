@@ -12,6 +12,7 @@ use hyper::{Method, StatusCode};
 use serde_json::{json, Map, Value};
 
 use super::helper::trust;
+use crate::base::api_mutable_model_controller_base::read_only_refusal;
 use crate::base::search_recordset_base::search_recordset_base;
 use crate::mvc::router::{Call, Endpoints, Reply};
 use crate::www::legacy::set as set_child;
@@ -380,6 +381,9 @@ fn set(call: Call) -> Action {
         if call.method != Method::POST || caref.is_empty() {
             return json_reply(json!({"status": "failed"}));
         }
+        if let Some(refused) = read_only_refusal(&call) {
+            return refused;
+        }
         let state = Arc::clone(&call.state);
         let payload = call
             .post
@@ -455,6 +459,9 @@ fn del(call: Call) -> Action {
         let caref = param(&call);
         if call.method != Method::POST || caref.is_empty() {
             return json_reply(json!({"status": "failed"}));
+        }
+        if let Some(refused) = read_only_refusal(&call) {
+            return refused;
         }
         let state = Arc::clone(&call.state);
         let revision = call.revision(None);

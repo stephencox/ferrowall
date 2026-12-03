@@ -1,7 +1,10 @@
 {
  "api": "/api/core/initial_setup/configure",
+ "method": "POST",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "before": [],
  "body": {
   "wizard": {
    "hostname": "bad host",

@@ -667,7 +667,7 @@ impl ModelController {
             Ok(Ok(value)) => Reply::Json(StatusCode::OK, value),
             Ok(Err(Failure::User { message, title })) => Reply::Error(
                 StatusCode::INTERNAL_SERVER_ERROR,
-                json!({ "errorMessage": message, "errorTitle": title }),
+                crate::mvc::response::user_exception(&message, &title),
             ),
             Ok(Err(Failure::Other(err))) => {
                 ferrowall_model::syslog::log(
@@ -1270,4 +1270,39 @@ pub fn check_value_in_use(
             str::to_string,
         ),
     })
+}
+
+/// `ApiControllerBase::throwReadOnly()`: a user with `user-config-readonly` may not write.
+pub(crate) fn throw_read_only(state: &AppState, call: &Call) -> Result<(), Failure> {
+    let user = call.user.as_ref().map_or("", |user| user.name.as_str());
+    let doc = Config::open(&state.config_path)?.document;
+    if state
+        .acl()
+        .has_privilege(&doc, user, "user-config-readonly", Some(call.remote))
+    {
+        return Err(Failure::User {
+            message: ferrowall_model::sprintf(
+                call.catalog
+                    .gettext("User %s denied for write access (user-config-readonly set)"),
+                &[user],
+            ),
+            title: call.catalog.gettext("General access").into(),
+        });
+    }
+    Ok(())
+}
+
+/// [`throw_read_only`] for an action outside a model edit: the answer for a read-only user.
+pub(crate) fn read_only_refusal(call: &Call) -> Option<Reply> {
+    match throw_read_only(&call.state, call) {
+        Ok(()) => None,
+        Err(Failure::User { message, title }) => Some(Reply::Error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            crate::mvc::response::user_exception(&message, &title),
+        )),
+        Err(Failure::Other(_)) => Some(Reply::Error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({"errorMessage": call.catalog.gettext("Unexpected error, check log for details")}),
+        )),
+    }
 }

@@ -1,6 +1,7 @@
 {
  "page": "diag_backup.php",
  "user": "root",
+ "lab": null,
  "replace": [],
  "upload": {
   "replace": [
@@ -156,5 +157,9 @@
    ]
   }
  },
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

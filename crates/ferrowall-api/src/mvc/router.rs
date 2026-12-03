@@ -128,7 +128,8 @@ impl Call {
 pub enum Reply {
     Json(StatusCode, Value),
     Text(StatusCode, String),
-    /// An error as `api.php`'s `error_output()` writes it (`errorMessage`, `errorTitle`).
+    /// An error as `api.php`'s `error_output()` writes it (`errorMessage`, and a
+    /// `UserException`'s `errorTitle` and `errorLevel`).
     Error(StatusCode, Value),
     Stream(super::stream::Streamed),
 }

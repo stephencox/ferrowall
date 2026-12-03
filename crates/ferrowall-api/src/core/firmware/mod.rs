@@ -101,21 +101,8 @@ fn format_bytes_text(text: &str) -> String {
     format_bytes(text.parse().unwrap_or(0.0))
 }
 
-/// `filter_var($value, FILTER_SANITIZE_URL)`: every byte but letters, digits and
-/// `$-_.+!*'(),{}|\^~[]`<>#%";/?:@&=` removed; an array gives `false`.
-fn sanitize_url(value: &Value) -> Value {
-    if value.is_array() || value.is_object() {
-        return Value::Bool(false);
-    }
-    let kept: String = crate::php::string(value)
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || "$-_.+!*'(),{}|\\^~[]`<>#%\";/?:@&=".contains(*c))
-        .collect();
-    Value::String(kept)
-}
-
-/// `setAction()`: the posted settings, `plugins` dropped and each value URL-sanitized, set,
-/// validated, saved; then the package cache flushed and the repositories reloaded.
+/// `setAction()`: the posted settings, `plugins` dropped, set, validated, saved; then the
+/// package cache flushed and the repositories reloaded.
 async fn set(call: Call) -> Reply {
     if call.method != Method::POST {
         return answer(json!({"status": "failure"}));
@@ -126,7 +113,7 @@ async fn set(call: Call) -> Reply {
                 let values: Map<String, Value> = posted
                     .iter()
                     .filter(|(key, _)| *key != "plugins")
-                    .map(|(key, value)| (key.clone(), sanitize_url(value)))
+                    .map(|(key, value)| (key.clone(), value.clone()))
                     .collect();
                 edit.model.set_nodes(&Value::Object(values))?;
             }
@@ -325,15 +312,6 @@ mod tests {
         assert_eq!(format_bytes(1024.0), "1.0KiB");
         assert_eq!(format_bytes(1_310_720.0), "1.3MiB");
         assert_eq!(format_bytes_text("12 MiB"), "12 MiB");
-    }
-
-    #[test]
-    fn a_url_keeps_only_what_filter_sanitize_url_keeps() {
-        assert_eq!(
-            sanitize_url(&json!("https://a.example/x y<z>é\"")),
-            json!("https://a.example/xy<z>\"")
-        );
-        assert_eq!(sanitize_url(&json!(["x"])), json!(false));
     }
 
     #[test]

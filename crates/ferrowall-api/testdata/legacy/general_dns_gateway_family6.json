@@ -1,12 +1,14 @@
 {
  "page": "system_general.php",
  "user": "root",
+ "lab": null,
  "replace": [
   [
    "<Gateways version=\"1.0.0\" persisted_at=\"1794747274.08\" description=\"Gateways configuration\"/>",
    "<Gateways version=\"1.0.0\" persisted_at=\"1794747274.08\" description=\"Gateways configuration\"><gateway_item uuid=\"5a1e0c3e-1111-4a8e-8f21-6c1b7e9a4d01\"><disabled>0</disabled><name>GW4</name><descr/><interface>lan</interface><ipprotocol>inet</ipprotocol><gateway>10.0.2.1</gateway><defaultgw>0</defaultgw><fargw>0</fargw><monitor_disable>1</monitor_disable><monitor_noroute>0</monitor_noroute><monitor/><force_down>0</force_down><priority>255</priority><weight>1</weight><latencylow/><latencyhigh/><losslow/><losshigh/><interval/><time_period/><loss_interval/><data_length/></gateway_item><gateway_item uuid=\"5a1e0c3e-2222-4a8e-8f21-6c1b7e9a4d02\"><disabled>0</disabled><name>GW6</name><descr/><interface>lan</interface><ipprotocol>inet6</ipprotocol><gateway>fd00::1</gateway><defaultgw>0</defaultgw><fargw>0</fargw><monitor_disable>1</monitor_disable><monitor_noroute>0</monitor_noroute><monitor/><force_down>0</force_down><priority>255</priority><weight>1</weight><latencylow/><latencyhigh/><losslow/><losshigh/><interval/><time_period/><loss_interval/><data_length/></gateway_item></Gateways>"
   ]
  ],
+ "upload": null,
  "posted": [
   [
    "hostname",
@@ -107,5 +109,10 @@
  "input_errors": [
   "You can not specify IPv4 gateway 'GW4' for IPv6 DNS server '2001:db8::53'"
  ],
- "changes": {}
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

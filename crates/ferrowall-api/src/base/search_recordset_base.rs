@@ -63,24 +63,13 @@ pub fn posted_int(post: &Value, name: &str, default: i64) -> i64 {
     digits.parse().unwrap_or(0)
 }
 
-/// `preg_split('/\s+/', $phrase)`: empty pieces at either end are kept.
+/// `preg_split('/\s+/', trim($phrase), -1, PREG_SPLIT_NO_EMPTY)`: the words.
 fn split_clauses(phrase: &str) -> Vec<String> {
-    let mut clauses = vec![String::new()];
-    let mut in_space = false;
-    for c in phrase.chars() {
-        if matches!(c, ' ' | '\t' | '\n' | '\x0b' | '\x0c' | '\r') {
-            if !in_space {
-                clauses.push(String::new());
-                in_space = true;
-            }
-        } else {
-            in_space = false;
-            if let Some(last) = clauses.last_mut() {
-                last.push(c);
-            }
-        }
-    }
-    clauses
+    phrase
+        .split([' ', '\t', '\n', '\x0b', '\x0c', '\r'])
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 /// The clauses from `searchPhrase`, one item each.
@@ -337,11 +326,13 @@ pub fn search_recordset_clauses(
                 continue;
             }
         }
+        // Without clauses every record is kept, whatever it is (one that isn't an array is
+        // a `null` row); with clauses it must be an array that holds each.
         let record = records
             .iter()
             .find(|(other, _)| *other == key)
             .and_then(|(_, record)| record.as_object());
-        if record.is_some_and(|record| matches(record, &clauses, fields)) {
+        if clauses.is_empty() || record.is_some_and(|record| matches(record, &clauses, fields)) {
             kept.push(key);
         }
     }

@@ -155,6 +155,19 @@ async fn search(call: Call) -> Reply {
                 } else {
                     "0"
                 });
+                let authorities: Vec<String> = state
+                    .acl()
+                    .user_authorities(&doc, &name)
+                    .into_iter()
+                    .map(|(net, authority)| {
+                        let shown = match authority {
+                            "n/a" => authority,
+                            known => call.catalog.gettext(known),
+                        };
+                        format!("[{net}] {shown}")
+                    })
+                    .collect();
+                row["authority_fmt"] = json!(authorities.join(","));
             }
         }
         Ok(result)
@@ -680,7 +693,13 @@ fn api_key_records(doc: &Document) -> Value {
     for user in system(doc).filter(|node| node.name == "user") {
         let stored = crate::auth::api::stored_keys(user);
         for (key, id) in api_keys::all(&stored) {
-            records.push(json!({"username": text(user, "name"), "key": key, "id": id}));
+            records.push(json!({
+                "username": text(user, "name"),
+                "key": key.key,
+                "id": id,
+                "created": key.created,
+                "descr": key.descr,
+            }));
         }
     }
     Value::Array(records)

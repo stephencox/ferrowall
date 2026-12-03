@@ -109,7 +109,8 @@ fn config_with_users() -> Document {
                     "<apikeys><item><key>{key}</key><secret>{secret}</secret></item></apikeys>"
                 ));
             } else {
-                users.push_str(&format!("<apikeys>{key}|{secret}</apikeys>"));
+                let after = user["stored_after"].as_str().unwrap_or_default();
+                users.push_str(&format!("<apikeys>{key}|{secret}{after}</apikeys>"));
             }
         }
         users.push_str("</user>");
@@ -230,7 +231,7 @@ async fn authmode_tries_servers_in_order_and_logs_like_php() {
     );
     let factory = AuthenticationFactory::new().with_log(&log);
     let user = factory
-        .authenticate(Arc::clone(&doc), Service::WebGui, "alice", "pw", None)
+        .authenticate(Arc::clone(&doc), Service::WebGui, "alice", "pw", None, None)
         .await;
     assert_eq!(user.unwrap().name, "alice");
     let unavailable = next_line(&lines);
@@ -244,24 +245,24 @@ async fn authmode_tries_servers_in_order_and_logs_like_php() {
     let success = next_line(&lines);
     assert!(success.starts_with("<37>1 "), "{success}");
     assert!(
-        success.ends_with(" - - user alice authenticated successfully for WebGui [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\Local]"),
+        success.ends_with(" - - user alice authenticated successfully for WebGui [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\Local] at -"),
         "{success}"
     );
 
     let started = Instant::now();
     assert!(factory
-        .authenticate(doc, Service::WebGui, "alice", "wrong", None)
+        .authenticate(doc, Service::WebGui, "alice", "wrong", None, None)
         .await
         .is_none());
     assert!(started.elapsed() >= Duration::from_secs(2));
     let _ = next_line(&lines); // the unavailable server again
     let failed = next_line(&lines);
     assert!(failed.starts_with("<39>1 "), "{failed}");
-    assert!(failed.ends_with(" - - user alice failed authentication for WebGui on OPNsense\\Auth\\Services\\WebGui via OPNsense\\Auth\\Local"), "{failed}");
+    assert!(failed.ends_with(" - - user alice failed authentication for WebGui on OPNsense\\Auth\\Services\\WebGui via OPNsense\\Auth\\Local at -"), "{failed}");
     let warning = next_line(&lines);
     assert!(warning.starts_with("<36>1 "), "{warning}");
     assert!(
-        warning.ends_with(" - - user alice could not authenticate for WebGui. [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\Local]"),
+        warning.ends_with(" - - user alice could not authenticate for WebGui. [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\Local] at -"),
         "{warning}"
     );
 }
@@ -298,7 +299,7 @@ async fn authentication_attempts_are_limited_like_phps_workers() {
             let (factory, doc) = (Arc::clone(&factory), Arc::clone(&doc));
             tokio::spawn(async move {
                 factory
-                    .authenticate(doc, Service::WebGui, "nobody", "guess", None)
+                    .authenticate(doc, Service::WebGui, "nobody", "guess", None, None)
                     .await
             })
         })

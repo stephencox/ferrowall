@@ -1,7 +1,9 @@
 {
  "page": "system_authservers.php?act=edit&id=0",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "name",
@@ -243,5 +245,9 @@
    ]
   }
  },
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

@@ -22,6 +22,7 @@ const PASSWORD_CHANGE: [&str; 3] = [
 pub struct Acl {
     pages: Vec<(String, Vec<String>)>,
     compiled: HashMap<String, Option<Regex>>,
+    authorities: HashMap<String, String>,
 }
 
 /// One user as `loadUserGroupRights()` keeps them.
@@ -45,11 +46,15 @@ impl Acl {
     /// entry needs a `name`; a later module's entry replaces an earlier one with the same id,
     /// where the earlier one stood. Only entries with patterns grant anything.
     pub fn load(app_dir: &Path) -> Acl {
-        let pages: Vec<(String, Vec<String>)> =
-            ferrowall_model::acl::entries(&app_dir.join("models"))
-                .into_iter()
-                .filter_map(|entry| Some((entry.id, entry.patterns?)))
-                .collect();
+        let entries = ferrowall_model::acl::entries(&app_dir.join("models"));
+        let authorities = entries
+            .iter()
+            .map(|entry| (entry.id.clone(), entry.authority.clone()))
+            .collect();
+        let pages: Vec<(String, Vec<String>)> = entries
+            .into_iter()
+            .filter_map(|entry| Some((entry.id, entry.patterns?)))
+            .collect();
         let compiled = pages
             .iter()
             .flat_map(|(_, patterns)| patterns.iter().map(String::as_str))
@@ -57,7 +62,11 @@ impl Acl {
             .chain(PASSWORD_CHANGE)
             .map(|mask| (mask.to_string(), compile(mask)))
             .collect();
-        Acl { pages, compiled }
+        Acl {
+            pages,
+            compiled,
+            authorities,
+        }
     }
 
     fn page(&self, id: &str) -> Option<&[String]> {
@@ -186,6 +195,59 @@ impl Acl {
                         }))
             })
         })
+    }
+
+    /// `getUserAuthorities()` for one user: per source network (`*` for any), the highest
+    /// authority their privileges give from there (`unrestricted`, `administrative`,
+    /// `limited`, or `n/a` when none has one): their own privileges count from anywhere, a
+    /// group's from its `source_networks` (anywhere when it has none).
+    pub fn user_authorities(&self, doc: &Document, user: &str) -> Vec<(String, &'static str)> {
+        let (users, groups) = rights(doc);
+        let Some(rights) = users.get(user) else {
+            return Vec::new();
+        };
+        let mut nets: Vec<(String, Vec<String>)> = Vec::new();
+        let add = |nets: &mut Vec<(String, Vec<String>)>, net: &str, privilege: &str| {
+            let at = match nets.iter().position(|(name, _)| name == net) {
+                Some(at) => at,
+                None => {
+                    nets.push((net.to_string(), Vec::new()));
+                    nets.len() - 1
+                }
+            };
+            if let Some(authority) = self.authorities.get(privilege) {
+                if !nets[at].1.contains(authority) {
+                    nets[at].1.push(authority.clone());
+                }
+            }
+        };
+        for privilege in &rights.privileges {
+            add(&mut nets, "*", privilege);
+        }
+        for name in &rights.groups {
+            let Some(group) = groups.iter().find(|group| group.name == *name) else {
+                continue;
+            };
+            let networks = if group.source_networks.is_empty() {
+                vec!["*".to_string()]
+            } else {
+                group.source_networks.clone()
+            };
+            for privilege in &group.privileges {
+                for net in &networks {
+                    add(&mut nets, net, privilege);
+                }
+            }
+        }
+        nets.into_iter()
+            .map(|(net, found)| {
+                let highest = ["unrestricted", "administrative", "limited"]
+                    .into_iter()
+                    .find(|authority| found.iter().any(|held| held == authority))
+                    .unwrap_or("n/a");
+                (net, highest)
+            })
+            .collect()
     }
 
     /// `getLandingPage()`: the password page when a change is due; the user's own

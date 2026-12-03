@@ -3,12 +3,13 @@
 //! `ConfigMaintenance` finds them, a reset of the sections chosen, and the factory reset
 //! (configd's, detached, so the answer reaches the browser first).
 
+use crate::base::api_mutable_model_controller_base::throw_read_only;
 use ferrowall_model::config_maintenance::ConfigMaintenance;
 use ferrowall_model::{Config, Document};
 use hyper::Method;
 use serde_json::{json, Value};
 
-use crate::base::api_mutable_model_controller_base::{with_context, Failure, ModelController};
+use crate::base::api_mutable_model_controller_base::{with_context, ModelController};
 use crate::mvc::router::{Call, Endpoints, Reply};
 use crate::AppState;
 
@@ -21,26 +22,6 @@ pub fn routes(api: &mut Endpoints) {
     api.route("core", "defaults", "factory_defaults", |call| {
         Box::pin(factory_defaults(call))
     });
-}
-
-/// `throwReadOnly()`.
-pub(super) fn throw_read_only(state: &AppState, call: &Call) -> Result<(), Failure> {
-    let user = call.user.as_ref().map_or("", |user| user.name.as_str());
-    let doc = Config::open(&state.config_path)?.document;
-    if state
-        .acl()
-        .has_privilege(&doc, user, "user-config-readonly", Some(call.remote))
-    {
-        return Err(Failure::User {
-            message: ferrowall_model::sprintf(
-                call.catalog
-                    .gettext("User %s denied for write access (user-config-readonly set)"),
-                &[user],
-            ),
-            title: call.catalog.gettext("General access").into(),
-        });
-    }
-    Ok(())
 }
 
 /// `getAction()`: the factory config's LAN address, else `192.168.1.1`.

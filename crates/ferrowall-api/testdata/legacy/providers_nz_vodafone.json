@@ -5,6 +5,10 @@
   "provider": "Vodafone"
  },
  "status": 200,
+ "location": null,
  "content_type": "text/html; charset=UTF-8",
- "answer": "WAP:live.vodafone.com\nContract / Prepaid (Restricted):www.vodafone.net.nz\nUnrestricted (public):internet\n"
+ "answer": "WAP:live.vodafone.com\nContract / Prepaid (Restricted):www.vodafone.net.nz\nUnrestricted (public):internet\n",
+ "lab": null,
+ "replace": [],
+ "configd": {}
 }

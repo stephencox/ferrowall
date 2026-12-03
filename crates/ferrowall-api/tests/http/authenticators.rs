@@ -96,6 +96,8 @@ pub(crate) fn responder() -> u16 {
                 reply.extend_from_slice(b"cn=admins");
                 reply.extend_from_slice(&[27, 6]);
                 reply.extend_from_slice(&3600u32.to_be_bytes());
+                reply.extend_from_slice(&[28, 6]);
+                reply.extend_from_slice(&600u32.to_be_bytes());
             }
             let total = u16::try_from(reply.len()).unwrap();
             reply[2..4].copy_from_slice(&total.to_be_bytes());
@@ -152,7 +154,7 @@ async fn sign_in(
     password: &str,
 ) -> Option<String> {
     factory
-        .authenticate(Arc::clone(doc), Service::WebGui, user, password, None)
+        .authenticate(Arc::clone(doc), Service::WebGui, user, password, None, None)
         .await
         .map(|found| found.name)
 }
@@ -195,19 +197,27 @@ async fn a_wrong_password_is_refused_with_phps_audit_line() {
     let port = responder();
     let doc = document("Lab RADIUS", &radius("Lab RADIUS", port, "PAP", 2));
     let factory = AuthenticationFactory::new().with_log(&log);
+    // A refusal is answered no earlier than two seconds after the attempt began: RADIUS
+    // goes through Base::authenticate()'s padding since 26.7.10.
+    let started = Instant::now();
     assert_eq!(sign_in(&factory, &doc, "rita", "wrong").await, None);
+    assert!(
+        started.elapsed() >= Duration::from_secs(2),
+        "{:?}",
+        started.elapsed()
+    );
     let failed = next_line(&lines);
     assert!(failed.starts_with("<39>1 "), "{failed}");
-    assert!(failed.ends_with(" - - user rita failed authentication for WebGui on OPNsense\\Auth\\Services\\WebGui via OPNsense\\Auth\\Radius"), "{failed}");
+    assert!(failed.ends_with(" - - user rita failed authentication for WebGui on OPNsense\\Auth\\Services\\WebGui via OPNsense\\Auth\\Radius at -"), "{failed}");
     let warning = next_line(&lines);
     assert!(warning.starts_with("<36>1 "), "{warning}");
-    assert!(warning.ends_with(" - - user rita could not authenticate for WebGui. [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\Radius]"), "{warning}");
+    assert!(warning.ends_with(" - - user rita could not authenticate for WebGui. [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\Radius] at -"), "{warning}");
     assert_eq!(
         sign_in(&factory, &doc, "rita", "ritapass").await.as_deref(),
         Some("rita")
     );
     let success = next_line(&lines);
-    assert!(success.ends_with(" - - user rita authenticated successfully for WebGui [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\Radius]"), "{success}");
+    assert!(success.ends_with(" - - user rita authenticated successfully for WebGui [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\Radius] at -"), "{success}");
 }
 
 #[tokio::test]
@@ -283,6 +293,7 @@ async fn ldap_users_sign_in_with_their_groups() {
             "lisa",
             "lisapass",
             Some(system.clone()),
+            None,
         )
         .await;
     assert_eq!(*mismatches.lock().unwrap(), Vec::<String>::new());
@@ -300,7 +311,14 @@ async fn a_wrong_ldap_password_is_refused_with_phps_audit_line() {
     let started = Instant::now();
     let found = AuthenticationFactory::new()
         .with_log(&log)
-        .authenticate(doc, Service::WebGui, "lisa", "wrong", Some(system.clone()))
+        .authenticate(
+            doc,
+            Service::WebGui,
+            "lisa",
+            "wrong",
+            Some(system.clone()),
+            None,
+        )
         .await;
     assert_eq!(*mismatches.lock().unwrap(), Vec::<String>::new());
     assert!(found.is_none());
@@ -309,9 +327,9 @@ async fn a_wrong_ldap_password_is_refused_with_phps_audit_line() {
         "LDAP pads a failure as Base does"
     );
     let failed = next_line(&lines);
-    assert!(failed.ends_with(" - - user lisa failed authentication for WebGui on OPNsense\\Auth\\Services\\WebGui via OPNsense\\Auth\\LDAP"), "{failed}");
+    assert!(failed.ends_with(" - - user lisa failed authentication for WebGui on OPNsense\\Auth\\Services\\WebGui via OPNsense\\Auth\\LDAP at -"), "{failed}");
     let warning = next_line(&lines);
-    assert!(warning.ends_with(" - - user lisa could not authenticate for WebGui. [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\LDAP]"), "{warning}");
+    assert!(warning.ends_with(" - - user lisa could not authenticate for WebGui. [using OPNsense\\Auth\\Services\\WebGui + OPNsense\\Auth\\LDAP] at -"), "{warning}");
     assert_eq!(members(&system, "admins"), "", "no sync without a bind");
 }
 
@@ -320,7 +338,7 @@ async fn a_wildcard_username_matches_only_itself() {
     let dir = tempfile::tempdir().unwrap();
     let (doc, _, mismatches) = ldap_lab(dir.path(), "a_wildcard_user");
     let found = AuthenticationFactory::new()
-        .authenticate(doc, Service::WebGui, "*", "lisapass", None)
+        .authenticate(doc, Service::WebGui, "*", "lisapass", None, None)
         .await;
     assert_eq!(*mismatches.lock().unwrap(), Vec::<String>::new());
     assert!(found.is_none());
@@ -389,6 +407,7 @@ async fn the_factory_gives_a_connector_by_name() {
     .unwrap();
     assert!(answer.0);
     assert_eq!(answer.1["session_timeout"], 3600);
+    assert_eq!(answer.1["idle_timeout"], 600);
     assert!(
         !answer.1.contains_key("class"),
         "Class is kept only to sync groups"

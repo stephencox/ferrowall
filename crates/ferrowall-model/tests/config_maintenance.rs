@@ -132,6 +132,6 @@ fn defaults_reset_writes_what_php_writes_for_each_section() {
             failed.push(format!("{id}:\n  ours {found:?}\n  php  {expected:?}"));
         }
     }
-    assert_eq!(resets.len(), 48);
+    assert_eq!(resets.len(), 50);
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }

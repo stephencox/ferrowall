@@ -129,7 +129,7 @@ async fn each_group_change_syncs_through_configd_and_admins_stays() {
     assert_eq!(status, 500);
     assert_eq!(
         refused,
-        json!({"errorMessage": "Not allowed to delete system group admins", "errorTitle": ""})
+        json!({"errorMessage": "Not allowed to delete system group admins", "errorTitle": "", "errorLevel": "error"})
     );
 }
 

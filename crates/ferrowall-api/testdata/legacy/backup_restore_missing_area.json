@@ -1,6 +1,7 @@
 {
  "page": "diag_backup.php",
  "user": "root",
+ "lab": null,
  "replace": [],
  "upload": {
   "replace": [
@@ -59,5 +60,9 @@
   "At least one requested restore area could not be found: Firewall Schedules."
  ],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

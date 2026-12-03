@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"status\":\"ok\",\"started_processes\":1}"
+ "body": "{\"status\":\"failed\"}"
 }

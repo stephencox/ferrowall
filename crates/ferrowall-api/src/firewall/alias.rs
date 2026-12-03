@@ -649,7 +649,7 @@ async fn export(call: Call) -> Reply {
     if method != Method::GET && method != Method::POST {
         return Reply::Error(
             StatusCode::INTERNAL_SERVER_ERROR,
-            json!({ "errorMessage": "Unsupported request type", "errorTitle": "" }),
+            crate::mvc::response::user_exception("Unsupported request type", ""),
         );
     }
     let payload = tokio::task::spawn_blocking(move || {
@@ -691,7 +691,7 @@ async fn import(call: Call) -> Reply {
     if call.method != Method::POST {
         return Reply::Error(
             StatusCode::INTERNAL_SERVER_ERROR,
-            json!({ "errorMessage": "Unsupported request type", "errorTitle": "" }),
+            crate::mvc::response::user_exception("Unsupported request type", ""),
         );
     }
     let data = call.post.get("data").cloned().unwrap_or(Value::Null);

@@ -72,5 +72,18 @@ uuids and `uniqid()` values are replaced by `<uuid>` and `<uniqid>`.
 cases use fixed uuids, so nothing is replaced. `validate_cases.py` writes those cases, with
 the constraint definitions the core models use.
 
+Three recorders write the API crate's own fixtures, each from the throwaway:
+`log_configd.sh` (configd's answers to the log page's boot-log events, recorded in the boot
+of the `log_` HTTP cases), `trust_parsed.sh` (what the Trust helper parses from every
+certificate and request the `trust_` recordings hold; the port helpers installed first) and
+`snapshots.php` (Core's SnapshotsController over stand-in `zfs snapshot` answers, as
+`php snapshots.php cases.json`).
+
+The HTTP recordings need, besides their box state (`recipes.txt`): the authentication lab
+(`sh tools/lab/lab.sh start`) for the LDAP and RADIUS cases; `history_seed.sh` before
+`history_`; `record.sh configd` and `models` in the same boot as `tunables_` (a sysctl the
+box randomises per boot); and a fresh web GUI (`configctl webgui restart`) before the API key
+cases (upstream-php-bugs #73).
+
 Recorded on OPNsense 26.7.10 (PHP 8.5.13). ferrowall never runs these scripts; they exist so
 anyone can re-record the golden files and see where they came from.

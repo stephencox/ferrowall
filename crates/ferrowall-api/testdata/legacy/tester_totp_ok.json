@@ -1,6 +1,7 @@
 {
  "page": "diag_authentication.php",
  "user": "root",
+ "lab": null,
  "replace": [
   [
    "<webgui>",
@@ -11,6 +12,7 @@
    "<name>root</name><otp_seed>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</otp_seed>"
   ]
  ],
+ "upload": null,
  "posted": [
   [
    "authmode",
@@ -22,7 +24,7 @@
   ],
   [
    "password",
-   "018555opnsense"
+   "316146opnsense"
   ],
   [
    "save",
@@ -34,5 +36,9 @@
  "savemsg": "User: root authenticated successfully.This user is a member of these groups:  admins May access the following locations, depending on source address: UriNetworks*",
  "input_errors": [],
  "changes": {},
- "restart_url": null
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

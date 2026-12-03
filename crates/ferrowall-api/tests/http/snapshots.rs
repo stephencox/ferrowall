@@ -115,7 +115,7 @@ async fn replay(answers: &str, actions: Option<&[&str]>) -> usize {
             assert_eq!(answer.status, 500, "{what}");
             assert_eq!(
                 serde_json::from_str::<Value>(&answer.body).unwrap(),
-                json!({"errorMessage": message, "errorTitle": expected["__title"]}),
+                json!({"errorMessage": message, "errorTitle": expected["__title"], "errorLevel": "error"}),
                 "{what}"
             );
         } else if let Some(text) = expected.as_str() {

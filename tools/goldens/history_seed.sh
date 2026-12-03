@@ -34,5 +34,6 @@ touch -t 202611010000.01 config-1795000001.1.xml
 touch -t 202611010000.02 config-1795000002.2.xml
 touch -t 202611010000.03 config-1795000003.3.xml
 GUEST
-guest "rm -rf /tmp/history-seed && mkdir /tmp/history-seed"
+# The clean config the revert case restores as the fourth backup (history_seed_revert).
+guest "rm -rf /tmp/history-seed && mkdir /tmp/history-seed && cp /conf/config.xml /tmp/cfg.before"
 sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK"/* root@127.0.0.1:/tmp/history-seed/

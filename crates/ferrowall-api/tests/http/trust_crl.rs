@@ -11,7 +11,7 @@ async fn the_crl_controller_answers_like_php_in_sequence() {
     install_crl(&lab);
     let checked =
         crate::lab::replay_masked(&lab, |name| name.starts_with("trust_crl_"), mask_keys).await;
-    assert_eq!(checked, 20);
+    assert_eq!(checked, 22);
     let crl_runs = lab
         .configd
         .sent()

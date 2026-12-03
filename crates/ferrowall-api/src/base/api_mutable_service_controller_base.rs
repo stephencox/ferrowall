@@ -76,12 +76,19 @@ impl MutableServiceController {
         }
         let configd = &state.configd;
         let enabled = self.is_enabled(state, call)?;
-        // configdRun()'s answers are not read here, as PHP doesn't read them.
+        let run = |verb: &str| {
+            configd
+                .configd_run(&self.command(verb))
+                .unwrap_or_default()
+                .trim()
+                .to_string()
+        };
+        let (mut verb, mut result) = ("stop", "OK".to_string());
         if self.force_restart || !enabled {
-            let _ = configd.configd_run(&self.command("stop"));
+            result = run("stop");
         }
         if self.interface_registration {
-            let _ = configd.configd_run("interface invoke registration");
+            super::api_controller_base::run_interface_registration(state);
         }
         if self.firewall_reload {
             let _ = configd.configd_run("filter reload skip_alias");
@@ -102,12 +109,19 @@ impl MutableServiceController {
             }
         }
         if enabled {
-            let verb = if self.force_restart || self.status_of(state, call)? != "running" {
+            verb = if self.force_restart || self.status_of(state, call)? != "running" {
                 "start"
             } else {
                 "reload"
             };
-            let _ = configd.configd_run(&self.command(verb));
+            result = run(verb);
+        }
+        if result != "OK" {
+            let message = sprintf(
+                call.catalog.gettext("Service \"%s\" failed to %s."),
+                &[self.service, verb],
+            );
+            return Ok(json!({"status": "failed", "status_msg": message}));
         }
         Ok(json!({"status": "ok"}))
     }
@@ -139,8 +153,10 @@ impl MutableServiceController {
         self.verb(call, "restart").await
     }
 
-    /// `reconfigureAction()`: stopped first when forced or disabled, the template rendered,
-    /// then started, or reloaded when it already runs and no restart is forced.
+    /// `reconfigureAction()`: on a POST, stopped first when forced or disabled, the interfaces
+    /// registered, the filter and the template reloaded when the controller asks, then
+    /// started, or reloaded when it already runs and no restart is forced; `failed` with a
+    /// message when the last stop, start or reload didn't answer `OK`.
     pub async fn reconfigure(self, call: Call) -> Reply {
         ModelController::run(call, move |state, call| self.reconfigure_now(state, call)).await
     }

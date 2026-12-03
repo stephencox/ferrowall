@@ -277,6 +277,9 @@ fn is_uuid(text: &str) -> bool {
 /// a new item filled from it (a dynamic one without its address); else the base's.
 fn get_gateway(call: Call) -> Action {
     let uuid = param(&call, 0).unwrap_or_default();
+    if crate::php::empty_text(&uuid) {
+        return Box::pin(GATEWAYS.get_base(call, "gateway_item", "gateway_item", None));
+    }
     if is_uuid(&uuid) {
         return Box::pin(GATEWAYS.get_base(call, "gateway_item", "gateway_item", Some(uuid)));
     }

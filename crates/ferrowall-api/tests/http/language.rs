@@ -77,10 +77,13 @@ async fn the_menu_tree_matches_php_in_german() {
     assert!(ours.body.contains("\"VisibleName\":\"Abmelden\""));
 }
 
-/// `setLang()` without a session: an API key is answered in the system language, not its
-/// owner's, even when the owner chose German.
+/// An API key call never reaches `setLang()` (`ApiControllerBase` returns before it), so a
+/// fresh PHP worker answers it untranslated: English, though both the system and the key's
+/// owner chose German (checked on the throwaway, 26.7.10). A worker that served a German
+/// page first answers in German instead (upstream-php-bugs #73); ferrowall keeps no such
+/// state.
 #[tokio::test]
-async fn an_api_key_call_uses_the_system_language() {
+async fn an_api_key_call_is_never_translated() {
     let lab = lab();
     let config = lab.dir.path().join("config.xml");
     let mut doc = Document::parse(&std::fs::read_to_string(&config).unwrap()).unwrap();
@@ -94,6 +97,11 @@ async fn an_api_key_call_uses_the_system_language() {
         })
         .unwrap();
     root.append_element("language").set_text("de_DE");
+    let system = doc.root.child_mut("system").unwrap();
+    match system.child_mut("language") {
+        Some(language) => language.set_text("de_DE"),
+        None => system.append_element("language").set_text("de_DE"),
+    }
     std::fs::write(&config, doc.to_xml()).unwrap();
     let english = send(
         &lab.router,

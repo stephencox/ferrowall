@@ -158,5 +158,5 @@ async fn a_wizard_password_becomes_roots() {
 async fn the_wizard_answers_like_php() {
     let lab = crate::lab::lab_with(&[]);
     let checked = crate::lab::replay(&lab, |name| name.starts_with("initial_setup_")).await;
-    assert_eq!(checked, 4);
+    assert_eq!(checked, 5);
 }

@@ -1,7 +1,9 @@
 {
  "page": "system_general.php",
  "user": "root",
+ "lab": null,
  "replace": [],
+ "upload": null,
  "posted": [
   [
    "hostname",
@@ -103,5 +105,10 @@
   "A valid IP address must be specified for DNS server \"1\".",
   "A valid IP address must be specified for DNS server \"3\"."
  ],
- "changes": {}
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

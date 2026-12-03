@@ -1,67 +1,48 @@
 //! `Auth/API.php` and `Auth/FieldTypes/ApiKeyField.php`: API keys and their secrets.
 //!
-//! A user's `<apikeys>` holds one `key|crypt(secret, '$6$')` line per key. The older form, an
-//! `<item>` with `<key>` and `<secret>` per key, is read the same way, as `ApiKeyField`
-//! converts it on load.
+//! A user's `<apikeys>` holds one `key|crypt(secret, '$6$')|created|description` line per
+//! key (older releases wrote `key|crypt` only). The oldest form, an `<item>` with `<key>` and
+//! `<secret>` per key, is read the same way, as `ApiKeyField` converts it on load.
 
+use ferrowall_model::fields::auth::api_keys;
 use ferrowall_model::{Document, Element};
 
 use super::{local, password, text, User};
 
-/// A user's `<apikeys>` as `ApiKeyField` holds it: one `key|crypt` line per key.
+/// A user's `<apikeys>` as `ApiKeyField` holds it once loaded.
 pub fn stored_keys(user: &Element) -> String {
-    user.child("apikeys")
-        .map(|apikeys| {
-            keys(apikeys)
-                .into_iter()
-                .map(|(key, hashed)| format!("{key}|{hashed}"))
-                .collect::<Vec<_>>()
-                .join("\n")
-        })
-        .unwrap_or_default()
-}
-
-/// The `(key, crypt)` pairs of one user's `<apikeys>`.
-fn keys(apikeys: &Element) -> Vec<(String, String)> {
+    let Some(apikeys) = user.child("apikeys") else {
+        return String::new();
+    };
     let items: Vec<&Element> = apikeys
         .elements()
         .filter(|child| child.name == "item")
         .collect();
-    if !items.is_empty() {
-        return items
-            .iter()
-            .map(|item| (text(item, "key"), text(item, "secret")))
-            .collect();
+    if items.is_empty() {
+        return apikeys.text();
     }
-    apikeys
-        .text()
-        .split('\n')
-        .filter(|line| !line.is_empty())
-        .filter_map(|line| {
-            let parts: Vec<&str> = line.split('|').collect();
-            (parts.len() == 2).then(|| (parts[0].to_string(), parts[1].to_string()))
-        })
-        .collect()
+    items
+        .iter()
+        .map(|item| format!("{}|{}", text(item, "key"), text(item, "secret")))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// `API::_authenticate()`: the user holding `key` is not disabled or expired, and `secret`
 /// verifies against the key's stored crypt.
 pub fn authenticate(doc: &Document, key: &str, secret: &str) -> Option<User> {
     super::users(doc).find_map(|element| {
-        let apikeys = element.child("apikeys")?;
-        let (_, stored) = keys(apikeys)
-            .into_iter()
-            .find(|(candidate, _)| candidate == key)?;
+        let stored = api_keys::get(&stored_keys(element), key)?;
         let user = User::from_element(element);
         (!user.disabled
             && !local::expired(&user.expires, &jiff::Zoned::now())
-            && password::verify(secret, &stored))
+            && password::verify(secret, &stored.secret))
         .then_some(user)
     })
 }
 
 /// `ApiKeyField::add()` over a user's stored `value`: a new key and secret (each 60 random
-/// bytes in base64), and the value with `key|crypt(secret, '$6$')` appended.
+/// bytes in base64), and the value with the key, `crypt(secret, '$6$')` and the time added.
 pub fn new_key(value: &str) -> (String, String, String) {
     use base64::Engine;
     let random = || {
@@ -71,7 +52,8 @@ pub fn new_key(value: &str) -> (String, String, String) {
     };
     let (key, secret) = (random(), random());
     let hashed = password::sha512_crypt(&secret, "$6$");
-    let line = ferrowall_model::fields::auth::api_keys::with(value, &key, &hashed);
+    let created = jiff::Timestamp::now().as_second().to_string();
+    let line = api_keys::with(value, &key, &hashed, &created);
     (key, secret, line)
 }
 

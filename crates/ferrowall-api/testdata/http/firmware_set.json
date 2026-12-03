@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"status\":\"failure\",\"status_msg\":[\"A valid subscription is required for this firmware mirror\",\"Subscription requires the following type: Business\"]}"
+ "body": "{\"status\":\"failure\",\"status_msg\":[\"Text may not contain spaces or tabs.\",[\"The subscription contains invalid or unencoded characters.\",\"A valid subscription is required for this firmware mirror\"],\"Subscription requires the following type: Business\"]}"
 }

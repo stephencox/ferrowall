@@ -6,6 +6,10 @@
   "plan": "internet"
  },
  "status": 200,
+ "location": null,
  "content_type": "application/xml;",
- "answer": "<?xml version=\"1.0\" ?>\n<connection>\n<apn>internet</apn>\n<username></username>\n<password></password>\n<dns>202.73.206.16</dns>\n<dns>202.73.198.16</dns>\n</connection>"
+ "answer": "<?xml version=\"1.0\" ?>\n<connection>\n<apn>internet</apn>\n<username></username>\n<password></password>\n<dns>202.73.206.16</dns>\n<dns>202.73.198.16</dns>\n</connection>",
+ "lab": null,
+ "replace": [],
+ "configd": {}
 }

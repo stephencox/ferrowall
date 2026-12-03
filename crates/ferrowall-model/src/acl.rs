@@ -7,13 +7,19 @@ use std::path::{Path, PathBuf};
 
 use crate::Document;
 
-/// One privilege: its id, its (untranslated) name and the URL patterns it grants, if any.
+/// One privilege: its id, its (untranslated) name, the URL patterns it grants, if any, and
+/// its authority: how much of the system it puts in the user's hands (`limited`,
+/// `administrative`, the default, or `unrestricted`).
 #[derive(Debug, Clone)]
 pub struct AclEntry {
     pub id: String,
     pub name: String,
     pub patterns: Option<Vec<String>>,
+    pub authority: String,
 }
+
+/// `ACL::$authority_opts`.
+const AUTHORITIES: [&str; 3] = ["limited", "administrative", "unrestricted"];
 
 fn sorted_dirs(dir: &Path) -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(dir)
@@ -52,10 +58,16 @@ fn module_entries(module: &Path) -> Vec<AclEntry> {
                         .map(|pattern| pattern.text().trim().to_string())
                         .collect()
                 });
+            let authority = entry
+                .child("authority")
+                .map(crate::Element::text)
+                .filter(|authority| AUTHORITIES.contains(&authority.as_str()))
+                .unwrap_or_else(|| "administrative".to_string());
             Some(AclEntry {
                 id: entry.name.clone(),
                 name,
                 patterns,
+                authority,
             })
         })
         .collect()

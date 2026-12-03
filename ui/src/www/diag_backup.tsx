@@ -38,6 +38,8 @@ interface Field {
   label: string;
   help: string;
   value: unknown;
+  /** A dropdown's choices (26.7.10), as value and label. */
+  options?: [string, string][];
 }
 
 interface Provider {
@@ -180,6 +182,23 @@ function ProviderField({
             if (file) void file.text().then(onChange);
           }}
         />
+      );
+    case "dropdown":
+      return (
+        <TextField
+          select
+          label={field.label}
+          helperText={field.help}
+          value={str(value)}
+          onChange={(event) => onChange(event.target.value)}
+          slotProps={{ select: { native: true } }}
+        >
+          {(field.options ?? []).map(([choice, label]) => (
+            <option key={choice} value={choice}>
+              {label}
+            </option>
+          ))}
+        </TextField>
       );
     case "passwordarea":
     case "textarea":
@@ -503,7 +522,7 @@ export function DiagBackup() {
         </div>
         <Typography variant="body2">
           {t(
-            "Open a configuration XML file and click the button below to restore the configuration.",
+            "Open a configuration XML file and click the button above to restore the configuration.",
           )}
         </Typography>
       </Section>

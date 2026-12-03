@@ -12,9 +12,10 @@
  *
  * Steps:
  *   providers   BackupFactory::listProviders(): each provider's name and configuration
- *               fields (name, type, label, help, value), in the factory's order
+ *               fields (name, type, label, help, value, and a dropdown's options as
+ *               [value, label] pairs), in the factory's order
  *   setup       the page's "Setup/Test" for {provider, fields: {name: value}}:
- *               setConfiguration(), then backup() when enabled, then system_cron_configure():
+ *               setConfiguration(), then backup() when enabled, then configd's cron restart:
  *               {errors, enabled, files} (files: what backup() listed, or the error it threw)
  *   rrd_export  rrd_export(): the <rrddata> section the download appends
  *   rrd_import  rrd_import(): the RRD files from config.xml's <rrddata>, as a restore does
@@ -59,6 +60,12 @@ switch ($step) {
                     'label' => $field['label'] ?? '',
                     'help' => $field['help'] ?? '',
                     'value' => $field['value'] ?? null,
+                    /* a dropdown's choices (26.7.10), as [value, label] pairs in their order */
+                    'options' => array_map(
+                        fn($value, $label) => [(string)$value, (string)$label],
+                        array_keys($field['options'] ?? []),
+                        array_values($field['options'] ?? [])
+                    ),
                 ];
             }
             $result[] = ['id' => $id, 'name' => $provider['handle']->getName(), 'fields' => $fields];
@@ -81,7 +88,7 @@ switch ($step) {
                     $result['errors'][] = $e->getMessage();
                 }
             }
-            system_cron_configure();
+            configd_run('cron restart'); /* 26.7.10, for system_cron_configure() */
         }
         break;
     case 'rrd_export':

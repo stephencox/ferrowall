@@ -370,14 +370,7 @@ fn restore(visit: &mut Visit, post: &Value) -> Saved {
                 .into(),
         );
     }
-    let readonly = visit.user != "root"
-        && visit.state.acl().has_privilege(
-            visit.doc,
-            visit.user,
-            "user-config-readonly",
-            visit.remote,
-        );
-    if readonly {
+    if readonly(visit) {
         errors.push(
             catalog
                 .gettext("You do not have the permission to perform this action.")
@@ -718,7 +711,26 @@ impl Restoring {
 /// "Setup/Test": the provider's settings through the helper (which saves them, runs a
 /// backup when the provider is enabled, and configures cron), the config unlocked first as
 /// the provider's model saves it itself.
+/// `userHasPrivilege(getUserEntry(...), 'user-config-readonly')`.
+fn readonly(visit: &Visit) -> bool {
+    visit.user != "root"
+        && visit.state.acl().has_privilege(
+            visit.doc,
+            visit.user,
+            "user-config-readonly",
+            visit.remote,
+        )
+}
+
 fn setup_provider(visit: &mut Visit, provider: &Value, post: &Value) -> Saved {
+    // 26.7.10: providers save through the MVC config, which doesn't check this as
+    // write_config() does.
+    if readonly(visit) {
+        return Saved::Invalid(vec![visit
+            .catalog
+            .gettext("You do not have the permission to perform this action.")
+            .into()]);
+    }
     let id = text(provider, "id");
     let mut fields = Map::new();
     for field in provider["fields"].as_array().into_iter().flatten() {

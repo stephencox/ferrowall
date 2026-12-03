@@ -122,3 +122,47 @@ test("the backups page downloads and restores", async () => {
   });
   clicked.mockRestore();
 });
+
+test("a provider's dropdown offers its choices and posts the chosen one", async () => {
+  page.providers = [
+    {
+      id: "lab",
+      name: "Lab",
+      fields: [
+        {
+          name: "region",
+          type: "dropdown",
+          label: "Region",
+          help: "",
+          value: "eu",
+          options: [
+            ["us", "United States"],
+            ["eu", "Europe"],
+          ],
+        },
+      ],
+    },
+  ] as never;
+  (page.pconfig as Record<string, unknown>).lab_region = "eu";
+  const sent = serve([{ result: "saved" }]);
+  render(<DiagBackup />);
+  const region = await screen.findByLabelText<HTMLSelectElement>("Region");
+  expect([...region.options].map((option) => option.text)).toEqual([
+    "United States",
+    "Europe",
+  ]);
+  expect(region.value).toBe("eu");
+  await userEvent.selectOptions(region, "us");
+  await userEvent.click(screen.getByRole("button", { name: "Setup/Test Lab" }));
+  await waitFor(() =>
+    expect(posts(sent)[0]).toEqual({ setup_lab: "yes", lab_region: "us" }),
+  );
+  // 26.7.10's text: the restore button is above it.
+  expect(
+    screen.getByText(
+      "Open a configuration XML file and click the button above to restore the configuration.",
+    ),
+  ).toBeVisible();
+  page.providers = [];
+  delete (page.pconfig as Record<string, unknown>).lab_region;
+});

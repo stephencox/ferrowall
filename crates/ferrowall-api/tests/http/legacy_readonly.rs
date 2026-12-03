@@ -60,3 +60,38 @@ async fn a_readonly_user_cannot_save() {
     )
     .await;
 }
+
+/// 26.7.10: setting up a backup provider saves through the MVC config, which doesn't check
+/// `user-config-readonly`, so the page refuses such a user itself, before the helper.
+#[tokio::test]
+async fn a_readonly_user_cannot_set_up_a_backup_provider() {
+    let case = testdata("backup_count.json");
+    let lab = lab(&case);
+    lab.configd.handle(|action| {
+        action.starts_with("ferrowall backup 'providers' ").then(|| {
+            json!([{"id": "lab", "name": "Lab", "fields": [{"name": "enabled", "type": "checkbox"}]}])
+                .to_string()
+        })
+    });
+    let before = config(&lab);
+    let (status, answer) = post(
+        &lab,
+        "/ferrowall/www/diag_backup.php",
+        "readonly",
+        LIMITED_PASSWORD,
+        &json!({"setup_lab": "Setup/Test Lab", "lab_enabled": "on"}),
+        true,
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        answer,
+        json!({"result": "failed", "input_errors": ["You do not have the permission to perform this action."]})
+    );
+    assert_eq!(config(&lab), before);
+    assert!(!lab
+        .configd
+        .sent()
+        .iter()
+        .any(|event| event.starts_with("ferrowall backup 'setup'")));
+}

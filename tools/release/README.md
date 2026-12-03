@@ -25,8 +25,9 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
 4. **Refresh the copies** of the box's model definitions, forms and menus under
    `crates/*/testdata/` from the new archive.
 
-5. **Re-record everything** on the new golden: every `tools/goldens/record.sh` mode and the
-   other model recorders (`tools/goldens/README.md`), then every HTTP case with
+5. **Re-record everything** on the new golden: `record.sh configd` first (the model
+   recorders answer configd from its files), then every other `tools/goldens/record.sh`
+   mode and the other model recorders (`tools/goldens/README.md`), then every HTTP case with
    `tools/goldens/rerecord.sh <state>` for each state in `recipes.txt`, and the legacy
    pages' cases with `legacy.sh`. A recording that changed is a failing test: port the
    change, or, when the release diff has nothing that explains it, re-record that prefix

@@ -17,7 +17,7 @@
 #
 #   sh tools/release/gui_diff.sh ~/vm/opn-26.7/src/gui-26.7.0.tar.gz ~/vm/opn-26.7/src/gui-26.7.10.tar.gz
 set -eu
-REPO=${GUI_DIFF_REPO:-$(cd "$(dirname "$0")/../.." && pwd)}
+REPO=${RELEASE_REPO:-$(cd "$(dirname "$0")/../.." && pwd)}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/old" "$WORK/new"

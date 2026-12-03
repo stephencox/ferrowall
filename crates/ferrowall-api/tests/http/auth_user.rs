@@ -114,6 +114,36 @@ async fn a_new_password_is_stored_as_php_stores_it_and_signs_in() {
     assert!(!session.is_empty());
 }
 
+/// 26.7.10's `importBase()`: an existing record that fails validation, but isn't in the
+/// import, doesn't hold the import back.
+#[tokio::test]
+async fn an_invalid_user_left_out_of_an_import_does_not_stop_it() {
+    let lab = lab_with(&[]);
+    let config = std::fs::read_to_string(&lab.state.config_path).unwrap();
+    std::fs::write(
+        &lab.state.config_path,
+        config.replacen(
+            "</user>",
+            "</user><user><name>broken</name><uid>2500</uid><scope>user</scope>\
+             <email>not an address</email></user>",
+            1,
+        ),
+    )
+    .unwrap();
+    let (_, answer) = call(
+        &lab,
+        "POST",
+        "/api/auth/user/upload",
+        &json!({"payload": "name;descr\ncarol;Carol\n"}),
+    )
+    .await;
+    let answer = json(&answer);
+    assert_eq!(answer["validations"], json!([]), "{answer}");
+    assert_eq!(answer["inserted"], 1, "{answer}");
+    let config = std::fs::read_to_string(&lab.state.config_path).unwrap();
+    assert!(config.contains("<name>carol</name>"));
+}
+
 #[tokio::test]
 async fn the_csv_download_and_upload_round_trip_as_php_does() {
     let lab = lab_with(&[]);

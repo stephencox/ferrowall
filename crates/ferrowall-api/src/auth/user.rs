@@ -607,12 +607,15 @@ async fn upload(call: Call) -> Reply {
                 let Some(rest) = message.field.strip_prefix("user.") else {
                     continue;
                 };
+                let parts: Vec<&str> = rest.split('.').collect();
+                // 26.7.10: a user the import didn't touch is left alone, valid or not.
+                let Some(sequence) = result["uuids"].get(parts[0]).cloned() else {
+                    continue;
+                };
                 if seen.contains(&message.field) {
                     continue;
                 }
                 seen.push(message.field.clone());
-                let parts: Vec<&str> = rest.split('.').collect();
-                let sequence = result["uuids"].get(parts[0]).cloned().unwrap_or(Value::Null);
                 found.push(json!({"sequence": sequence, "message": message.message, "field": parts.last().copied().unwrap_or_default()}));
             }
             if let Some(Value::Array(validations)) = result.get_mut("validations") {

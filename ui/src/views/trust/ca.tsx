@@ -28,7 +28,14 @@ import type { FieldValue } from "../../forms/types";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
-import { byAction, download, InfoDialog, issuer, method } from "./shared";
+import {
+  byAction,
+  pemOpened,
+  download,
+  InfoDialog,
+  issuer,
+  method,
+} from "./shared";
 
 const API = "/api/trust/ca/";
 
@@ -136,6 +143,7 @@ export function TrustCa() {
               dialog={dialog}
               title={t("Edit Certificate")}
               shown={byAction("ca.action")}
+              opened={pemOpened("ca.action", ["existing"])}
               renderers={{
                 "ca.caref": issuer(API, "ca", false),
                 "ca.action": method(storedOnlyExisting),

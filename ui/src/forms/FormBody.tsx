@@ -1,18 +1,22 @@
 // A form's fields, as layout_partials/base_form.volt lays them out: its sections, its tabs,
 // and the "advanced mode" and "full help" switches when any field has either. Used by the
 // settings form and by a grid's edit dialog.
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
 import Checkbox from "@mui/material/Checkbox";
+import Collapse from "@mui/material/Collapse";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { useTranslations } from "../i18n";
 import { Field } from "./Field";
 import { Markup } from "./markup";
-import { fieldsOf, subtabs, type ModelData } from "./model";
+import { fieldsOf, type ModelData } from "./model";
 import {
   isSet,
   type FieldDefinition,
@@ -34,12 +38,9 @@ export type Shown = (
 /** The form's tabs as title and form, subtabs listed under their tab's title. */
 export function tabsOf(form: FormDefinition): [string, FormDefinition][] {
   return (form.tabs ?? []).flatMap((tab): [string, FormDefinition][] =>
-    Array.isArray(tab)
-      ? [[tab[1], tab[2]]]
-      : subtabs(tab.subtabs).map(([, title, sub]) => [
-          `${tab[1]}: ${title}`,
-          sub,
-        ]),
+    tab.subtabs
+      ? tab.subtabs.map((sub) => [`${tab.tab_descr}: ${sub.tab_descr}`, sub])
+      : [[tab.tab_descr, tab]],
   );
 }
 
@@ -69,6 +70,14 @@ export function revealed(
   return next;
 }
 
+/** A page's rule for whether a section is open (a page's script clicking its header, as
+ * ca.volt's PEM section for an import); `undefined` leaves it to the form and the user. A
+ * change of the answer starts the section over from it. */
+export type Opened = (
+  section: Section,
+  values: Record<string, FieldValue>,
+) => boolean | undefined;
+
 /** A page's own markup for one field, in place of the standard input. */
 export type FieldRenderer = (props: {
   field: FieldDefinition;
@@ -87,6 +96,7 @@ interface Props {
   onView: (view: View) => void;
   onChange: (id: string, value: FieldValue) => void;
   shown?: Shown;
+  opened?: Opened;
   renderers?: Record<string, FieldRenderer>;
   /** The page's own tabs after the form's (a volt's extra `<li>` in base_tabs_header), each
    * its title and content. */
@@ -101,14 +111,42 @@ export function FormBody({
   onView,
   onChange,
   shown: rule,
+  opened: ruled,
   renderers,
   extraTabs = [],
 }: Props) {
   const t = useTranslations();
   const fields = fieldsOf(form);
   const tabs = tabsOf(form);
-  const sections = (list: Section[]) =>
+  // Sections opened or closed on their header, by title and place.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  // The page rule's answer for each section; when one changes, that section starts over
+  // from it (the stock scripts click the header again on each change).
+  const answers: Record<string, string> = {};
+  [form.sections, ...tabsOf(form).map(([, sub]) => sub.sections)].forEach(
+    (list, at) =>
+      list.forEach((section, index) => {
+        answers[`${at}:${section.label ?? ""}${index}`] = String(
+          ruled?.(section, model.values),
+        );
+      }),
+  );
+  const [answered, setAnswered] = useState(answers);
+  const changed = Object.keys(answers).filter(
+    (key) => answered[key] !== answers[key],
+  );
+  if (changed.length > 0) {
+    setAnswered(answers);
+    setToggled((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([key]) => !changed.includes(key)),
+      ),
+    );
+  }
+  const sections = (list: Section[], at: number) =>
     list.map((section, index) => {
+      const asked = ruled?.(section, model.values);
+      const key = `${at}:${section.label ?? ""}${index}`;
       // base_form.volt marks only an advanced section's title row; its fields show by
       // their own `advanced`.
       if (rule && section.type && !rule(section, model.values)) return null;
@@ -118,44 +156,72 @@ export function FormBody({
           (view.advanced || !isSet(field.advanced)) &&
           (!rule || rule(field, model.values)),
       );
+      // base_form.volt: a header opens and closes its section unless `static`; `collapse`
+      // starts it closed. One holding a failed field is shown, so the message is seen.
+      const titledHeader = Boolean(titled && section.type && section.label);
+      const fixed = !titledHeader || isSet(section.static);
+      const failed = section.children.some((field) => field.id in errors);
+      const open =
+        fixed || failed || (toggled[key] ?? asked ?? !isSet(section.collapse));
       return (
-        <Stack key={`${section.label ?? ""}${index}`} spacing={2}>
-          {titled && section.type && section.label && (
+        <Stack key={key} spacing={2}>
+          {titledHeader && (
             <Typography
               variant="subtitle1"
               component="h2"
               sx={{ fontWeight: 600 }}
             >
-              <Markup html={section.label} />
+              {fixed ? (
+                <Markup html={section.label ?? ""} />
+              ) : (
+                <ButtonBase
+                  aria-expanded={open}
+                  onClick={() =>
+                    setToggled((current) => ({ ...current, [key]: !open }))
+                  }
+                  sx={{ font: "inherit", gap: 0.5 }}
+                >
+                  <Markup html={section.label ?? ""} />
+                  {open ? (
+                    <ExpandLessIcon fontSize="small" />
+                  ) : (
+                    <ExpandMoreIcon fontSize="small" />
+                  )}
+                </ButtonBase>
+              )}
             </Typography>
           )}
-          {shown.map((field) => {
-            const own = renderers?.[field.id];
-            if (own)
-              return (
-                <Fragment key={field.id}>
-                  {own({
-                    field,
-                    value: model.values[field.id] ?? "",
-                    model,
-                    error: errors[field.id],
-                    onChange,
-                  })}
-                </Fragment>
-              );
-            return (
-              <Field
-                key={field.id}
-                field={field}
-                value={model.values[field.id] ?? ""}
-                options={model.options[field.id]}
-                placeholder={model.placeholders[field.id]}
-                error={errors[field.id]}
-                showHelp={view.help}
-                onChange={(value) => onChange(field.id, value)}
-              />
-            );
-          })}
+          <Collapse in={open} unmountOnExit>
+            <Stack spacing={2}>
+              {shown.map((field) => {
+                const own = renderers?.[field.id];
+                if (own)
+                  return (
+                    <Fragment key={field.id}>
+                      {own({
+                        field,
+                        value: model.values[field.id] ?? "",
+                        model,
+                        error: errors[field.id],
+                        onChange,
+                      })}
+                    </Fragment>
+                  );
+                return (
+                  <Field
+                    key={field.id}
+                    field={field}
+                    value={model.values[field.id] ?? ""}
+                    options={model.options[field.id]}
+                    placeholder={model.placeholders[field.id]}
+                    error={errors[field.id]}
+                    showHelp={view.help}
+                    onChange={(value) => onChange(field.id, value)}
+                  />
+                );
+              })}
+            </Stack>
+          </Collapse>
         </Stack>
       );
     });
@@ -192,7 +258,7 @@ export function FormBody({
             )}
         </Stack>
       )}
-      {sections(form.sections)}
+      {sections(form.sections, 0)}
       {tabs.length > 0 && (
         <>
           <Tabs
@@ -208,7 +274,7 @@ export function FormBody({
           </Tabs>
           {tabs.map(([title, sub], index) => (
             <Box key={title} hidden={index !== view.tab} role="tabpanel">
-              <Stack spacing={3}>{sections(sub.sections)}</Stack>
+              <Stack spacing={3}>{sections(sub.sections, index + 1)}</Stack>
             </Box>
           ))}
           {extraTabs.map(([title, content], index) => (

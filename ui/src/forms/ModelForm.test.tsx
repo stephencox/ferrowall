@@ -135,16 +135,20 @@ describe("the settings form", () => {
       advanced: false,
       help: false,
       tabs: [
-        [
-          "one",
-          "First",
-          { ...general, advanced: false, sections: [general.sections[1]!] },
-        ],
-        [
-          "two",
-          "Second",
-          { ...general, advanced: false, sections: [general.sections[3]!] },
-        ],
+        {
+          tab_id: "one",
+          tab_descr: "First",
+          ...general,
+          advanced: false,
+          sections: [general.sections[1]!],
+        },
+        {
+          tab_id: "two",
+          tab_descr: "Second",
+          ...general,
+          advanced: false,
+          sections: [general.sections[3]!],
+        },
       ],
     };
     serve(() =>

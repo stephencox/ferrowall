@@ -35,7 +35,14 @@ import type { FieldValue } from "../../forms/types";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
-import { byAction, download, InfoDialog, issuer, method } from "./shared";
+import {
+  byAction,
+  pemOpened,
+  download,
+  InfoDialog,
+  issuer,
+  method,
+} from "./shared";
 
 const API = "/api/trust/cert/";
 
@@ -265,6 +272,11 @@ export function TrustCert() {
               title={t("Edit Certificate")}
               reload={reload}
               shown={byAction("cert.action")}
+              opened={pemOpened("cert.action", [
+                "import",
+                "import_csr",
+                "sign_csr",
+              ])}
               renderers={{
                 "cert.caref": issuer(API, "cert", true),
                 "cert.action": method(offered),

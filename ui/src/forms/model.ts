@@ -28,20 +28,9 @@ const isSelect = (field: FieldDefinition) =>
 export function fieldsOf(form: FormDefinition): FieldDefinition[] {
   const own = form.sections.flatMap((section) => section.children);
   const tabbed = (form.tabs ?? []).flatMap((tab) =>
-    Array.isArray(tab)
-      ? fieldsOf(tab[2])
-      : subtabs(tab.subtabs).flatMap(([, , sub]) => fieldsOf(sub)),
+    tab.subtabs ? tab.subtabs.flatMap(fieldsOf) : fieldsOf(tab),
   );
   return [...own, ...tabbed];
-}
-
-/** A tab's subtabs, which PHP gives as the numbered entries of a form. */
-export function subtabs(
-  form: FormDefinition,
-): [string, string, FormDefinition][] {
-  return Object.entries(form)
-    .filter(([key]) => /^\d+$/.test(key))
-    .map(([, subtab]) => subtab as [string, string, FormDefinition]);
 }
 
 /** `id`'s node in `data`, following its dotted parts. */

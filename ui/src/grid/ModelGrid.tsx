@@ -29,7 +29,7 @@ import TextField from "@mui/material/TextField";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
-import type { FieldRenderer, Shown } from "../forms/FormBody";
+import type { FieldRenderer, Opened, Shown } from "../forms/FormBody";
 import type {
   FieldValue,
   FormDefinition,
@@ -77,6 +77,8 @@ interface Props {
   open?: string;
   /** The page's rule for which of the dialog's fields show. */
   shown?: Shown;
+  /** The page's rule for which dialog sections are open. */
+  opened?: Opened;
   /** The page's own markup for some of the dialog's fields, by field id. */
   renderers?: Record<string, FieldRenderer>;
   /** The page's own column formatters (UIBootgrid's `options.formatters`), by name. */
@@ -171,6 +173,7 @@ export function ModelGrid({
   apply,
   open,
   shown,
+  opened,
   renderers,
   formatters,
   datakey,
@@ -421,6 +424,7 @@ export function ModelGrid({
     <EditDialog
       title={title ?? ""}
       shown={shown}
+      opened={opened}
       renderers={renderers}
       defaults={editing.kind === "add" ? addDefaults : undefined}
       form={dialog}

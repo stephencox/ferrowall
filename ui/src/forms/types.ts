@@ -33,14 +33,20 @@ export interface Section {
   /** The header's `style`: classes a page's rule may show or hide the whole section by. */
   style?: string | false;
   advanced?: Flag;
+  /** Starts closed (its header opens it). */
   collapse?: Flag;
+  /** A plain title: never closed. */
+  static?: Flag;
   children: FieldDefinition[];
 }
 
-/** A tab: its id, its title and its form; or its id, title and subtabs. */
-export type Tab =
-  | [string, string, FormDefinition]
-  | { 0: string; 1: string; subtabs: FormDefinition };
+/** A tab as 26.7.10's `parseFormNode()` gives it: its id and title with its own form, or
+ * with its subtabs, each a form with its own id and title. */
+export type Tab = FormDefinition & {
+  tab_id: string;
+  tab_descr: string;
+  subtabs?: (FormDefinition & { tab_id: string; tab_descr: string })[];
+};
 
 export interface FormDefinition {
   sections: Section[];

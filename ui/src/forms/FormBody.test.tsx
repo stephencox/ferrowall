@@ -1,0 +1,114 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { expect, test } from "vitest";
+import { FormBody, type Messages, type Opened, type View } from "./FormBody";
+import { fromModel } from "./model";
+import type { FieldDefinition, FormDefinition } from "./types";
+
+const field = (id: string, label: string): FieldDefinition => ({
+  id,
+  type: "text",
+  label,
+  help: false,
+  hint: false,
+  advanced: false,
+  style: false,
+  readonly: false,
+  allownew: false,
+});
+
+// base_form.volt's sections: `static` has no toggle, `collapse` starts closed (26.7.10's
+// Audit sections), any other opens and closes on its header.
+const form: FormDefinition = {
+  advanced: false,
+  help: false,
+  sections: [
+    { type: false, children: [] },
+    {
+      type: "header",
+      label: "General settings",
+      static: "true",
+      children: [field("rule.name", "Name")],
+    },
+    {
+      type: "header",
+      label: "Filter",
+      children: [field("rule.port", "Port")],
+    },
+    {
+      type: "header",
+      label: "Audit",
+      collapse: "true",
+      children: [field("rule.note", "Note")],
+    },
+  ],
+};
+
+function Body({ errors = {}, opened }: { errors?: Messages; opened?: Opened }) {
+  const [view, setView] = useState<View>({
+    advanced: false,
+    help: false,
+    tab: 0,
+  });
+  return (
+    <FormBody
+      form={form}
+      model={fromModel({}, form)}
+      errors={errors}
+      view={view}
+      onView={setView}
+      onChange={() => undefined}
+      opened={opened}
+    />
+  );
+}
+
+test("sections open and close on their header, as the form marks them", async () => {
+  render(<Body />);
+  // Static: a plain title, its fields always shown.
+  expect(
+    screen.getByRole("heading", { name: "General settings" }),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "General settings" })).toBeNull();
+  expect(screen.getByLabelText("Name")).toBeVisible();
+  // Collapsed at first, opened on its header.
+  const audit = screen.getByRole("button", { name: "Audit" });
+  expect(audit).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByLabelText("Note")).toBeNull();
+  await userEvent.click(audit);
+  expect(await screen.findByLabelText("Note")).toBeVisible();
+  // Open at first, closed on its header.
+  const filter = screen.getByRole("button", { name: "Filter" });
+  expect(filter).toHaveAttribute("aria-expanded", "true");
+  expect(screen.getByLabelText("Port")).toBeVisible();
+  await userEvent.click(filter);
+  expect(filter).toHaveAttribute("aria-expanded", "false");
+});
+
+test("a collapsed section holding a failed field is shown", () => {
+  render(<Body errors={{ "rule.note": "too long" }} />);
+  expect(screen.getByLabelText("Note")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Audit" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+});
+
+test("a page's rule opens a section, and a new answer starts it over", async () => {
+  const rule =
+    (open: boolean): Opened =>
+    (section) =>
+      section.label === "Audit" ? open : undefined;
+  const { rerender } = render(<Body opened={rule(true)} />);
+  const audit = screen.getByRole("button", { name: "Audit" });
+  expect(audit).toHaveAttribute("aria-expanded", "true");
+  await userEvent.click(audit);
+  expect(audit).toHaveAttribute("aria-expanded", "false");
+  rerender(<Body opened={rule(false)} />);
+  rerender(<Body opened={rule(true)} />);
+  expect(screen.getByRole("button", { name: "Audit" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+});

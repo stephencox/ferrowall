@@ -17,6 +17,7 @@ import {
   revealed,
   type FieldRenderer,
   type Messages,
+  type Opened,
   type Shown,
   type View,
 } from "../forms/FormBody";
@@ -34,6 +35,7 @@ interface Props {
   /** Told the save's answer (a page may read more from it, as cert.volt's key download). */
   onSaved: (answer: Saved) => void;
   shown?: Shown;
+  opened?: Opened;
   renderers?: Record<string, FieldRenderer>;
   /** Values a new item starts with in place of the server's defaults (a page's
    * `opnsense_bootgrid_mapped` handler setting them on add). */
@@ -48,6 +50,7 @@ export function EditDialog({
   onClose,
   onSaved,
   shown,
+  opened,
   renderers,
   defaults,
 }: Props) {
@@ -120,6 +123,7 @@ export function EditDialog({
             view={view}
             onView={setView}
             shown={shown}
+            opened={opened}
             renderers={renderers}
             onChange={(id, value) =>
               // From the latest values: a page's renderer may change several fields at once.

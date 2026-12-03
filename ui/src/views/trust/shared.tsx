@@ -9,7 +9,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { useId } from "react";
 import { call } from "../../api";
 import { Field } from "../../forms/Field";
-import type { FieldRenderer, Shown } from "../../forms/FormBody";
+import type { FieldRenderer, Opened, Shown } from "../../forms/FormBody";
 import type { FieldValue } from "../../forms/types";
 import { useTranslations } from "../../i18n";
 
@@ -27,6 +27,17 @@ export function byAction(methodField: string, name = "action"): Shown {
       typeof field.style === "string" ? field.style.split(" ") : [];
     if (!classes.includes(name)) return true;
     return classes.includes(`${name}_${chosen(values[methodField])}`);
+  };
+}
+
+/** The views' script on the method's change: the PEM section (`pem_section`) opened for
+ * the methods that paste PEM data, closed for the others. */
+export function pemOpened(methodField: string, pasting: string[]): Opened {
+  return (section, values) => {
+    const classes =
+      typeof section.style === "string" ? section.style.split(" ") : [];
+    if (!classes.includes("pem_section")) return undefined;
+    return pasting.includes(chosen(values[methodField]));
   };
 }
 

@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"status\":\"connected\",\"timestamp\":1795330145,\"virtual_address\":\"203.0.113.2\",\"real_address\":\"127.0.0.1\",\"socket\":\"\\/var\\/etc\\/openvpn\\/instance-<uuid>.sock\",\"bytes_received\":\"4195\",\"bytes_sent\":\"4247\",\"type\":\"client\",\"id\":\"<uuid>\",\"description\":\"lab_client\",\"connected_since\":\"2026-11-22 06:49:05\"}]}"
+ "body": "{\"total\":1,\"rowCount\":1,\"current\":1,\"rows\":[{\"status\":\"connected\",\"timestamp\":1796338237,\"virtual_address\":\"203.0.113.2\",\"real_address\":\"127.0.0.1\",\"socket\":\"\\/var\\/etc\\/openvpn\\/instance-<uuid>.sock\",\"bytes_received\":\"4303\",\"bytes_sent\":\"4247\",\"type\":\"client\",\"id\":\"<uuid>\",\"description\":\"lab_client\",\"connected_since\":\"2026-12-03 22:50:37\"}]}"
 }

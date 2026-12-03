@@ -69,7 +69,7 @@ async fn the_service_controller_answers_like_php_in_sequence() {
         install_legacy(&lab);
     })
     .await;
-    assert_eq!(ran, 32);
+    assert_eq!(ran, 34);
     // The service calls reached configd as PHP sends them, the id one quoted parameter.
     let sent = lab.configd.sent();
     for action in [
@@ -78,6 +78,7 @@ async fn the_service_controller_answers_like_php_in_sequence() {
         "service start 'openvpn' '1045a0a2-1d84-4a58-a4be-97be7479ce9f'",
         "openvpn configure",
         "interface invoke registration",
+        "!interface list assign-opts",
     ] {
         assert!(sent.iter().any(|s| s == action), "{action}: {sent:?}");
     }

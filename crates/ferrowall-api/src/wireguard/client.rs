@@ -367,7 +367,8 @@ async fn get_server_info(call: Call, uuid: Option<String>) -> Reply {
                     return Ok(Value::Object(result));
                 };
                 let value = |name: &str| node.child(name).map_or("", |field| field.value());
-                for name in ["endpoint", "peer_dns", "mtu", "pubkey"] {
+                // 26.7.10 adds the instance's `allowed_ips`.
+                for name in ["endpoint", "peer_dns", "allowed_ips", "mtu", "pubkey"] {
                     result.insert(name.into(), json!(value(name)));
                 }
                 // `$subnets[$proto]`: each family's first, in the order they are listed.

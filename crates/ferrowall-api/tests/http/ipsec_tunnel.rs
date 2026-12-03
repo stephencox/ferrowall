@@ -17,7 +17,7 @@ fn tunnel_lab() -> Lab {
 async fn the_tunnel_controller_answers_like_php_in_sequence() {
     let lab = tunnel_lab();
     let tunnel = |name: &str| name.starts_with("ipsec_tunnel_");
-    assert_eq!(replay(&lab, tunnel).await, 30);
+    assert_eq!(replay(&lab, tunnel).await, 32);
 }
 
 async fn call(lab: &Lab, method: &str, path: &str) -> serde_json::Value {

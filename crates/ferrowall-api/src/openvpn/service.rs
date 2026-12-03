@@ -330,6 +330,17 @@ async fn kill_session(call: Call) -> Reply {
         return Reply::Json(StatusCode::OK, json!({"result": "failed"}));
     }
     let given = |name: &str| parameter(&call, name).filter(|value| !value.is_null());
+    // 26.7.10: a control character in either is refused first (`/[\x00-\x1F\x7F]/u`).
+    for name in ["server_id", "session_id"] {
+        let control = given(name).is_some_and(|value| {
+            crate::php::string(&value)
+                .chars()
+                .any(|c| c < ' ' || c == '\x7f')
+        });
+        if control {
+            return Reply::Json(StatusCode::OK, json!({"result": format!("invalid {name}")}));
+        }
+    }
     let (server, session) = match (given("server_id"), given("session_id")) {
         (Some(server), Some(session))
             if !crate::php::string(&server).is_empty()
@@ -370,12 +381,17 @@ async fn service(call: Call, verb: &'static str) -> Reply {
     Reply::Json(StatusCode::OK, json!({"result": "ok"}))
 }
 
-/// `reconfigureAction()`: `openvpn configure`, then `interface invoke registration`.
+/// `reconfigureAction()`: `openvpn configure`, then the interface registration (26.7.10:
+/// `runInterfaceRegistration()`, which refreshes the assignable devices too).
 async fn reconfigure(call: Call) -> Reply {
     if call.method != Method::POST {
         return Reply::Json(StatusCode::OK, json!({"result": "failed"}));
     }
-    for action in ["openvpn configure", "interface invoke registration"] {
+    for action in [
+        "openvpn configure",
+        "interface invoke registration",
+        "!interface list assign-opts",
+    ] {
         let _ = call.state.configd.run_async(action).await;
     }
     Reply::Json(StatusCode::OK, json!({"result": "ok"}))

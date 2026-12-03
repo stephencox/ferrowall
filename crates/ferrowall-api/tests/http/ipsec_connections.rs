@@ -48,7 +48,7 @@ fn ipsec_lab() -> Lab {
 async fn the_connections_controller_answers_like_php_in_sequence() {
     let lab = ipsec_lab();
     let connections = |name: &str| name.starts_with("ipsec_connections_");
-    assert_eq!(replay_masked(&lab, connections, masked).await, 52);
+    assert_eq!(replay_masked(&lab, connections, masked).await, 54);
 }
 
 async fn call(lab: &Lab, method: &str, path: &str, body: &str) -> serde_json::Value {

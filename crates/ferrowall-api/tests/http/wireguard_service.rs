@@ -45,7 +45,9 @@ async fn reconfigure_sends_phps_configd_calls_in_order() {
         assert_eq!(
             sent,
             [
+                // 26.7.10's runInterfaceRegistration()
                 "interface invoke registration",
+                "!interface list assign-opts",
                 "template reload 'OPNsense/Wireguard'",
                 "wireguard configure",
             ],

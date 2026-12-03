@@ -10,6 +10,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
+import Chip from "@mui/material/Chip";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
 import LinearProgress from "@mui/material/LinearProgress";
@@ -31,7 +32,7 @@ import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { ServiceControl } from "../../service/ServiceControl";
 import { chosen } from "../trust/shared";
-import { gridOf as columnsOf, type Column } from "./grid";
+import { gridOf as columnsOf, text, type Column } from "./grid";
 
 const API = "/api/ipsec/connections/";
 
@@ -345,13 +346,37 @@ export function IpsecConnections() {
         <Stack spacing={2}>
           <ModelGrid
             grid={gridOf("grid-connections", [
-              ["description", t("Description")],
+              ["description", t("Description"), { formatter: "description" }],
               ["local_addrs", t("Local")],
               ["remote_addrs", t("Remote")],
               ["local_ts", t("Local Nets")],
               ["remote_ts", t("Remote Nets")],
             ])}
             reload={reload}
+            formatters={{
+              // 26.7.10: a connection that allows (version 0) or is (version 1) IKEv1 is
+              // labelled so after its description.
+              description: (row: Row) => {
+                const version = text(row.version);
+                const label =
+                  version === "0"
+                    ? t("Allows deprecated IKEv1")
+                    : version === "1"
+                      ? t("IKEv1 (deprecated)")
+                      : "";
+                return (
+                  <>
+                    {text(row.description)}
+                    {label && (
+                      <>
+                        {" "}
+                        <Chip size="small" color="warning" label={label} />
+                      </>
+                    )}
+                  </>
+                );
+              },
+            }}
             commands={() => ["delete"]}
             rowCommands={rowCommands}
             actions={

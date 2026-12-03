@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"client\":{\"enabled\":\"0\",\"name\":\"lab_peer_spare\",\"pubkey\":\"wlmyoKYtYZpmd3zdZuFAaLomai3rOEX7NOgtCME56AM=\",\"psk\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"tunneladdress\":{\"203.0.113.2\\/32\":{\"value\":\"203.0.113.2\\/32\",\"selected\":1},\"2001:db8:a::2\\/128\":{\"value\":\"2001:db8:a::2\\/128\",\"selected\":1}},\"serveraddress\":\"\",\"serverport\":\"\",\"endpoint\":\"\",\"keepalive\":\"\",\"servers\":{\"<uuid>\":{\"value\":\"lab_wg_a\",\"selected\":1},\"<uuid>\":{\"value\":\"lab_wg_b\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_wg_off\",\"selected\":1}}}}"
+ "body": "{\"client\":{\"enabled\":\"0\",\"name\":\"lab_peer_spare\",\"pubkey\":\"wlmyoKYtYZpmd3zdZuFAaLomai3rOEX7NOgtCME56AM=\",\"psk\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"tunneladdress\":{\"203.0.113.2\\/32\":{\"value\":\"203.0.113.2\\/32\",\"selected\":1},\"2001:db8:a::2\\/128\":{\"value\":\"2001:db8:a::2\\/128\",\"selected\":1}},\"serveraddress\":\"\",\"serverport\":\"\",\"endpoint\":\"\",\"keepalive\":\"\",\"servers\":{\"<uuid>\":{\"value\":\"lab_wg_a\",\"selected\":1},\"<uuid>\":{\"value\":\"lab_wg_b\",\"selected\":0},\"<uuid>\":{\"value\":\"lab_wg_off\",\"selected\":1}},\"privkey\":\"\"}}"
 }

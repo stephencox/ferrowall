@@ -60,11 +60,16 @@ switch ($step) {
         if ($get('client') !== null) {
             $cert = (new Store())->getCertificate($get('client'));
             $result['client'] = false;
-            if ($cert && !empty($cert['subject']) && !empty($cert['subject']['CN'])) {
+            if ($cert) {
+                /* 26.7.10: the CA and type first (downloadAction() refuses a certificate of
+                   another CA, or not a client one), then the CN */
+                $has_cn = !empty($cert['subject']) && !empty($cert['subject']['CN']);
                 $result['client'] = [
-                    'cn' => $cert['subject']['CN'],
-                    'crt' => $cert['crt'],
-                    'prv' => $cert['prv'] ?? null,
+                    'caref' => $cert['caref'] ?? null,
+                    'cert_type' => $cert['cert_type'] ?? null,
+                    'cn' => $has_cn ? $cert['subject']['CN'] : null,
+                    'crt' => $has_cn ? $cert['crt'] : null,
+                    'prv' => $has_cn ? ($cert['prv'] ?? null) : null,
                 ];
             }
         }

@@ -34,6 +34,11 @@ check(strpos($certs['server']['name'], 'CN=vpn.lab.internal') !== false, 'server
 check(strpos($certs['server']['ca_chain'], 'BEGIN CERTIFICATE') !== false, 'CA chain');
 check($certs['client']['cn'] === 'lab_ovpn_user', 'client CN');
 check(strpos($certs['client']['prv'], 'PRIVATE KEY') !== false, 'client key');
+/* 26.7.10: the client's CA and type, for the export's "belongs to the server CA" check */
+check($certs['client']['caref'] === '6b10000000c01', 'client CA');
+check($certs['client']['cert_type'] === 'usr_cert', 'client type');
+$other = step('certificates', ['client' => '6b10000000e03']);
+check($other['client']['caref'] === '6b10000000c02', 'other CA');
 $none = step('certificates', ['server' => 'nope', 'client' => 'nope']);
 check($none['server'] === false && $none['client'] === false, 'unknown certificates');
 $nothing = step('certificates', ['server' => '', 'client' => null]);

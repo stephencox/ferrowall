@@ -422,8 +422,13 @@ fn validate(edit: &mut Edit, vpnid: &str) -> Result<Map<String, Value>, Failure>
     Ok(result)
 }
 
-/// `storePresetsAction($vpnid)`: validated, and saved when valid and changed.
+/// `storePresetsAction($vpnid)`: refused to a read-only user (26.7.10), validated, and saved
+/// when valid and changed.
 fn store(edit: &mut Edit, vpnid: &str) -> Result<Map<String, Value>, Failure> {
+    {
+        let (_, _, state, call, _) = edit.parts();
+        crate::base::api_mutable_model_controller_base::throw_read_only(state, call)?;
+    }
     let result = validate(edit, vpnid)?;
     if result["result"] == "ok" && result["changed"] == true {
         edit.save()?;
@@ -508,17 +513,12 @@ fn exported(edit: &mut Edit, vpnid: &str, certref: Option<&str>) -> Outcome {
         }
     }
     if certref.is_some() {
-        if let Some(client) = certificates["client"].as_object() {
-            config.insert("client_cn".into(), client["cn"].clone());
-            config.insert("client_crt".into(), client["crt"].clone());
-            config.insert("client_prv".into(), client["prv"].clone());
-        }
-        if crate::php::empty(config.get("client_cn")) {
-            return Err(Failure::User {
-                message: "Client certificate not found".into(),
-                title: edit.call.catalog.gettext("OpenVPN export").into(),
-            });
-        }
+        client_fields(
+            &mut config,
+            certificates["client"].as_object(),
+            &server,
+            &edit.call.catalog,
+        )?;
     }
     let mut response = json!({"result": "failed"});
     let posted = parameter(edit.call, "openvpn_export");
@@ -552,6 +552,51 @@ fn exported(edit: &mut Edit, vpnid: &str, certref: Option<&str>) -> Outcome {
         }
     }
     Ok(response)
+}
+
+/// The client certificate's part of `downloadAction()`: refused when it isn't of the
+/// server's CA or not a client certificate (26.7.10: `$cert['caref'] != $server['caref']`,
+/// loose, a missing CA null); its CN, certificate and key into `config` when it has a CN;
+/// "Client certificate not found" without one.
+fn client_fields(
+    config: &mut Map<String, Value>,
+    client: Option<&Map<String, Value>>,
+    server: &Map<String, Value>,
+    catalog: &ferrowall_model::gettext::Catalog,
+) -> Result<(), Failure> {
+    if let Some(client) = client {
+        let caref = client.get("caref").cloned().unwrap_or(Value::Null);
+        let server_caref = server.get("caref").cloned().unwrap_or(Value::Null);
+        let kind = client
+            .get("cert_type")
+            .map(crate::php::string)
+            .unwrap_or_default();
+        // null against a string compares as "" (PHP 8's null == "" loose rule)
+        if !crate::php::loose_eq(
+            &crate::php::string(&caref),
+            &crate::php::string(&server_caref),
+        ) || !["usr_cert", "combined_server_client"].contains(&kind.as_str())
+        {
+            return Err(Failure::User {
+                message: catalog
+                    .gettext("Certificate does not belong to server CA")
+                    .into(),
+                title: catalog.gettext("OpenVPN export").into(),
+            });
+        }
+        if !crate::php::empty(client.get("cn")) {
+            config.insert("client_cn".into(), client["cn"].clone());
+            config.insert("client_crt".into(), client["crt"].clone());
+            config.insert("client_prv".into(), client["prv"].clone());
+        }
+    }
+    if crate::php::empty(config.get("client_cn")) {
+        return Err(Failure::User {
+            message: catalog.gettext("Client certificate not found").into(),
+            title: catalog.gettext("OpenVPN export").into(),
+        });
+    }
+    Ok(())
 }
 
 #[cfg(test)]

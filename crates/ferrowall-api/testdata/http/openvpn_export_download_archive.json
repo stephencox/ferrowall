@@ -1,9 +1,7 @@
 {
- "status": 200,
- "content_type": "application/json; charset=UTF-8",
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
  "location": null,
- "cookies": [
-  "PHPSESSID"
- ],
- "body": "{\"result\":\"ok\",\"changed\":true,\"filename\":\"lab_server_other_lab_internal.zip\",\"filetype\":\"application\\/zip\",\"content\":\"archive: lab_server_other_lab_internal\\/ 0, lab_server_other_lab_internal\\/lab_server_other_lab_internal.p12 1824, lab_server_other_lab_internal\\/lab_server_other_lab_internal-tls.key 635, lab_server_other_lab_internal\\/lab_server_other_lab_internal.ovpn 266\"}"
+ "cookies": [],
+ "body": "{\"errorMessage\":\"Certificate does not belong to server CA\",\"errorTitle\":\"OpenVPN export\",\"errorLevel\":\"error\"}"
 }

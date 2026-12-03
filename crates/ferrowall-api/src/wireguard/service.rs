@@ -54,7 +54,7 @@ async fn reconfigure(call: Call) -> Reply {
             return Ok(json!({ "result": "failed" }));
         }
         let configd = &state.configd;
-        let _ = configd.configd_run("interface invoke registration");
+        crate::base::api_controller_base::run_interface_registration(state);
         let _ = configd.configd_run(&format!(
             "template reload {}",
             escapeshellarg("OPNsense/Wireguard")

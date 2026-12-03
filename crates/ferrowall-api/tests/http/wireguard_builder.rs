@@ -14,7 +14,7 @@ async fn the_peer_generator_answers_like_php_in_sequence() {
     let lab = lab_with(&[]);
     with_wireguard_lab(&lab);
     let cases = |name: &str| name.starts_with("wireguard_builder_");
-    assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 17);
+    assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 19);
 }
 
 #[tokio::test]

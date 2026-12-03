@@ -12,7 +12,7 @@ import { IpsecConnections } from "./connections";
 const API = "/api/ipsec/connections/";
 const FORMS = "/ferrowall/forms/OPNsense/IPsec/";
 
-function serve(exists: () => boolean) {
+function serve(exists: () => boolean, search = (body: string) => body) {
   return stubFetch(({ url, method }) => {
     const ok = (name: string) =>
       new Response(recording(`ipsec_connections_${name}`).body, {
@@ -32,7 +32,10 @@ function serve(exists: () => boolean) {
           JSON.stringify(recordedForm(`OPNsense/IPsec/${form}`)),
           { status: 200 },
         );
-    if (plain === `${API}search_connection`) return ok("search");
+    if (plain === `${API}search_connection`)
+      return new Response(search(recording("ipsec_connections_search").body), {
+        status: 200,
+      });
     if (plain === `${API}is_enabled`) return ok("is_enabled");
     if (plain === `${API}get_connection`) return ok("get_new");
     if (plain.startsWith(`${API}get_connection/`)) return ok("get");
@@ -132,4 +135,23 @@ test("the local dialog shows the fields of its auth", async () => {
   );
   expect(within(dialog).getByLabelText("Public Keys")).toBeVisible();
   expect(within(dialog).queryByLabelText("EAP ID")).toBeNull();
+});
+
+test("a connection allowing IKEv1 is labelled so beside its description", async () => {
+  // The recorded rows, the first as IKEv1 and the second as auto (version 0).
+  serve(
+    () => true,
+    (body) =>
+      body
+        .replace('"version":"2"', '"version":"1"')
+        .replace('"version":"2"', '"version":"0"'),
+  );
+  render(<IpsecConnections />);
+  const first = (await screen.findByText("lab_ipsec_a")).closest("tr");
+  const second = (await screen.findByText("lab_ipsec_b")).closest("tr");
+  const third = (await screen.findByText("lab_ipsec_cert")).closest("tr");
+  if (!first || !second || !third) throw new Error("no rows");
+  expect(within(first).getByText("IKEv1 (deprecated)")).toBeVisible();
+  expect(within(second).getByText("Allows deprecated IKEv1")).toBeVisible();
+  expect(within(third).queryByText(/IKEv1/)).toBeNull();
 });

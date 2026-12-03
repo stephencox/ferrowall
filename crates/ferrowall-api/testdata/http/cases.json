@@ -8011,6 +8011,20 @@
   "body": "{\"server_id\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f\", \"session_id\": \"127.0.0.1:1\"}"
  },
  {
+  "name": "openvpn_status_kill_control_server",
+  "method": "POST",
+  "path": "/api/openvpn/service/kill_session",
+  "client": "root",
+  "body": "{\"server_id\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f\\t\", \"session_id\": \"lab_ovpn_user\"}"
+ },
+ {
+  "name": "openvpn_status_kill_control_session",
+  "method": "POST",
+  "path": "/api/openvpn/service/kill_session",
+  "client": "root",
+  "body": "{\"server_id\": \"1045a0a2-1d84-4a58-a4be-97be7479ce9f\", \"session_id\": \"lab_ovpn_user\\n\"}"
+ },
+ {
   "name": "openvpn_status_restart_client",
   "method": "POST",
   "path": "/api/openvpn/service/restart_service/32ccfa1a-e704-4664-b98b-cde020eb742a",
@@ -8205,6 +8219,13 @@
   "client": "root"
  },
  {
+  "name": "openvpn_export_store_readonly",
+  "method": "POST",
+  "path": "/api/openvpn/export/store_presets/1045a0a2-1d84-4a58-a4be-97be7479ce9f",
+  "client": "readonly",
+  "body": "{\"openvpn_export\": {\"hostname\": \"vpn2.lab.internal,vpn.lab.internal\", \"template\": \"PlainOpenVPN\", \"local_port\": \"1195\", \"random_local_port\": \"1\", \"validate_server_cn\": \"1\", \"cryptoapi\": \"0\", \"auth_nocache\": \"1\", \"static_challenge\": \"0\", \"plain_config\": \"\"}}"
+ },
+ {
   "name": "openvpn_export_download_get",
   "method": "GET",
   "path": "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e02",
@@ -8229,6 +8250,13 @@
   "method": "POST",
   "path": "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e02",
   "client": "root",
+  "body": "{\"openvpn_export\": {\"hostname\": \"vpn.lab.internal\", \"template\": \"PlainOpenVPN\", \"local_port\": \"1195\", \"random_local_port\": \"1\", \"validate_server_cn\": \"1\", \"cryptoapi\": \"0\", \"auth_nocache\": \"0\", \"static_challenge\": \"0\", \"plain_config\": \"\"}}"
+ },
+ {
+  "name": "openvpn_export_download_readonly",
+  "method": "POST",
+  "path": "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e02",
+  "client": "readonly",
   "body": "{\"openvpn_export\": {\"hostname\": \"vpn.lab.internal\", \"template\": \"PlainOpenVPN\", \"local_port\": \"1195\", \"random_local_port\": \"1\", \"validate_server_cn\": \"1\", \"cryptoapi\": \"0\", \"auth_nocache\": \"0\", \"static_challenge\": \"0\", \"plain_config\": \"\"}}"
  },
  {
@@ -8258,6 +8286,13 @@
   "path": "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e03",
   "client": "root",
   "body": "{\"openvpn_export\": {\"hostname\": \"vpn.lab.internal\", \"template\": \"ArchiveOpenVPN\", \"local_port\": \"1195\", \"random_local_port\": \"1\", \"validate_server_cn\": \"1\", \"cryptoapi\": \"0\", \"auth_nocache\": \"0\", \"static_challenge\": \"0\", \"plain_config\": \"\", \"p12_password\": \"lab-only-p12\"}}"
+ },
+ {
+  "name": "openvpn_export_download_archive_user",
+  "method": "POST",
+  "path": "/api/openvpn/export/download/1045a0a2-1d84-4a58-a4be-97be7479ce9f/6b10000000e02",
+  "client": "root",
+  "body": "{\"openvpn_export\": {\"hostname\": \"vpn.lab.internal\", \"template\": \"ArchiveOpenVPN\", \"local_port\": \"1195\", \"random_local_port\": \"1\", \"validate_server_cn\": \"1\", \"cryptoapi\": \"0\", \"auth_nocache\": \"0\", \"static_challenge\": \"0\", \"plain_config\": \"\", \"p12_password\": \"lab-p12-pass\"}}"
  },
  {
   "name": "openvpn_export_download_viscosity",
@@ -8380,6 +8415,12 @@
   "path": "/api/ipsec/key_pairs/set_item/{uuid0}",
   "client": "root",
   "body": "{\"keyPair\": {\"name\": \"http_pair_renamed\"}}"
+ },
+ {
+  "name": "ipsec_keypairs_status_dirty",
+  "method": "POST",
+  "path": "/api/ipsec/legacy_subsystem/status",
+  "client": "root"
  },
  {
   "name": "ipsec_keypairs_add_not_a_key",
@@ -8553,6 +8594,13 @@
   "path": "/api/ipsec/connections/search_connection",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": 2, \"sort\": {\"description\": \"desc\"}, \"searchPhrase\": \"lab\"}"
+ },
+ {
+  "name": "ipsec_connections_search_version",
+  "method": "POST",
+  "path": "/api/ipsec/connections/search_connection",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"IKEv2\"}"
  },
  {
   "name": "ipsec_connections_get",
@@ -8827,6 +8875,12 @@
   "method": "GET",
   "path": "/api/ipsec/connections/toggle",
   "client": "root"
+ },
+ {
+  "name": "ipsec_connections_toggle_ipsec_readonly",
+  "method": "POST",
+  "path": "/api/ipsec/connections/toggle/0",
+  "client": "readonly"
  },
  {
   "name": "ipsec_connections_toggle_ipsec_off",
@@ -9293,6 +9347,12 @@
   "client": "root"
  },
  {
+  "name": "ipsec_tunnel_toggle_phase1_readonly",
+  "method": "POST",
+  "path": "/api/ipsec/tunnel/toggle_phase1/1",
+  "client": "readonly"
+ },
+ {
   "name": "ipsec_tunnel_toggle_phase1",
   "method": "POST",
   "path": "/api/ipsec/tunnel/toggle_phase1/1",
@@ -9383,6 +9443,12 @@
   "method": "GET",
   "path": "/api/ipsec/tunnel/toggle",
   "client": "root"
+ },
+ {
+  "name": "ipsec_tunnel_toggle_readonly",
+  "method": "POST",
+  "path": "/api/ipsec/tunnel/toggle/0",
+  "client": "readonly"
  },
  {
   "name": "ipsec_tunnel_toggle_off",
@@ -10259,6 +10325,19 @@
  },
  {
   "name": "wireguard_builder_info_a_set",
+  "method": "GET",
+  "path": "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_builder_server_set_allowed",
+  "method": "POST",
+  "path": "/api/wireguard/server/set_server/45f08c65-7f02-49b0-9311-58891b9d02fb",
+  "client": "root",
+  "body": "{\"server\": {\"allowed_ips\": \"10.10.0.0/24,2001:db8:10::/64\"}}"
+ },
+ {
+  "name": "wireguard_builder_info_a_allowed",
   "method": "GET",
   "path": "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb",
   "client": "root"

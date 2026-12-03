@@ -15,7 +15,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import type { GridColumn } from "../../forms/types";
@@ -35,7 +35,11 @@ export function IpsecSessions() {
   const [phase1, setPhase1] = useState(0);
   const [phase2, setPhase2] = useState(0);
   const [failure, setFailure] = useState<string>();
+  // The phase 1 picked last, kept over the reloads its connect or disconnect makes
+  // (26.7.10).
+  const picked = useRef<string | undefined>(undefined);
   const select = (row: Row) => {
+    picked.current = text(row.name);
     setSelected({ name: text(row.name), connected: row.connected === true });
     setPhase2((count) => count + 1);
   };
@@ -118,7 +122,7 @@ export function IpsecSessions() {
             ],
             ["connected", t("Status"), { formatter: "status" }],
             ["phase1desc", t("Connection")],
-            ["version", t("Version")],
+            ["version", t("Version"), { formatter: "version", width: "8em" }],
             ["local-id", t("Local ID")],
             ["local-addrs", t("Local IP")],
             ["remote-id", t("Remote ID")],
@@ -144,6 +148,22 @@ export function IpsecSessions() {
           commands={() => []}
           rowCommands={commands}
           formatters={{
+            // 26.7.10: IKEv1 shown as deprecated.
+            version: (row: Row) => {
+              const version = text(row.version);
+              return version === "1" ||
+                version.toLowerCase().includes("ikev1") ? (
+                <Typography
+                  component="span"
+                  variant="inherit"
+                  color="warning.main"
+                >
+                  {t("IKEv1 (deprecated)")}
+                </Typography>
+              ) : (
+                version
+              );
+            },
             status: (row: Row) =>
               row.connected === true ? (
                 <PlayArrowIcon
@@ -160,8 +180,11 @@ export function IpsecSessions() {
               ),
           }}
           onResult={(answer) => {
-            const first = answer.rows?.[0];
-            if (first) select(first);
+            const rows = answer.rows ?? [];
+            const row =
+              rows.find((found) => text(found.name) === picked.current) ??
+              rows[0];
+            if (row) select(row);
             else setSelected(undefined);
           }}
           endpoints={{ search: "/api/ipsec/sessions/search_phase1", get: "" }}

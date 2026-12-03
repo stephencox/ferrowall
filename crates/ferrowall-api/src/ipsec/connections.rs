@@ -138,6 +138,8 @@ fn connections(api: &mut Endpoints) {
                     "remote_addrs",
                     "local_ts",
                     "remote_ts",
+                    // 26.7.10
+                    "version",
                 ]),
                 None,
             )
@@ -349,6 +351,8 @@ fn toggle_ipsec(
     if call.method != Method::POST {
         return Ok(json!({ "status": "failed" }));
     }
+    // 26.7.10: a read-only user is refused.
+    crate::base::api_mutable_model_controller_base::throw_read_only(state, call)?;
     let mut config = Config::open(&state.config_path)?;
     config.lock()?;
     let present = config

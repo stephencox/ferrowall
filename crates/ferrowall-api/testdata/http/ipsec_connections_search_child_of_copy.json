@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"connection\":\"<uuid>\",\"%connection\":\"copy of a\",\"reqid\":\"\",\"esp_proposals\":\"default\",\"sha256_96\":\"0\",\"start_action\":\"none\",\"%start_action\":\"None\",\"close_action\":\"none\",\"%close_action\":\"None\",\"dpd_action\":\"clear\",\"%dpd_action\":\"Clear\",\"mode\":\"tunnel\",\"%mode\":\"Tunnel\",\"policies\":\"1\",\"local_ts\":\"198.51.100.1\\/32\",\"remote_ts\":\"198.51.100.2\\/32\",\"rekey_time\":\"3600\",\"description\":\"lab_child_a\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"connection\":\"<uuid>\",\"%connection\":\"copy of a\",\"reqid\":\"\",\"esp_proposals\":\"default\",\"sha256_96\":\"0\",\"start_action\":\"none\",\"%start_action\":\"None\",\"close_action\":\"none\",\"%close_action\":\"None\",\"dpd_action\":\"clear\",\"%dpd_action\":\"Clear\",\"mode\":\"tunnel\",\"%mode\":\"Tunnel\",\"policies\":\"1\",\"local_ts\":\"198.51.100.1\\/32\",\"remote_ts\":\"198.51.100.2\\/32\",\"rekey_time\":\"3600\",\"replay_window\":\"\",\"description\":\"lab_child_a\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
 }

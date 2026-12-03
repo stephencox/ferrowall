@@ -2,6 +2,9 @@
 // gear that fills it from `client/psk`, and the Instances filter beside the search: its
 // choices from `client/list_servers`, fetched after a load while it has none; each change
 // searches again with the chosen instances as `servers`.
+import QrCodeIcon from "@mui/icons-material/QrCode";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 import Alert from "@mui/material/Alert";
 import LinearProgress from "@mui/material/LinearProgress";
 import TextField from "@mui/material/TextField";
@@ -9,6 +12,7 @@ import { useState } from "react";
 import { call } from "../../api";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
+import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { generated } from "./keys";
 
@@ -23,7 +27,15 @@ interface Listed {
   rows?: { uuid: string; name: string }[];
 }
 
-export function Peers({ reload }: { reload: number }) {
+/** The Peers grid; `onOpen` takes a peer with a stored private key to the generator
+ * (26.7.10's "Open in peer generator"). */
+export function Peers({
+  reload,
+  onOpen = () => undefined,
+}: {
+  reload: number;
+  onOpen?: (row: Row) => void;
+}) {
   const t = useTranslations();
   const dialog = useForm("OPNsense", "Wireguard", FORM);
   const grid = useFormGrid("OPNsense", "Wireguard", FORM, FORM);
@@ -55,6 +67,19 @@ export function Peers({ reload }: { reload: number }) {
         chosen.length > 0 ? { ...request, servers: chosen } : { ...request }
       }
       onResult={listServers}
+      rowCommands={(row) =>
+        typeof row.privkey === "string" && row.privkey !== "" ? (
+          <Tooltip title={t("Open in peer generator")}>
+            <IconButton
+              size="small"
+              aria-label={t("Open in peer generator")}
+              onClick={() => onOpen(row)}
+            >
+              <QrCodeIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        ) : null
+      }
       actions={
         <TextField
           select

@@ -1,5 +1,5 @@
 //! `controllers/OPNsense/IPsec/Api/LegacySubsystemController.php`: whether IPsec is enabled
-//! and has unapplied legacy changes (`/tmp/ipsec.dirty`), and their apply (`ipsec reload`,
+//! and has unapplied legacy changes (`/var/lib/php/tmp/ipsec.dirty`), and their apply (`ipsec reload`,
 //! which clears the marker when it answers `OK`).
 
 use ferrowall_model::{Backend, Config};

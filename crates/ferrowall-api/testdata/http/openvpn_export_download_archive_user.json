@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"ok\",\"changed\":true,\"filename\":\"lab_server_lab_ovpn_user.zip\",\"filetype\":\"application\\/zip\",\"content\":\"archive: lab_server_lab_ovpn_user\\/ 0, lab_server_lab_ovpn_user\\/lab_server_lab_ovpn_user.p12 1808, lab_server_lab_ovpn_user\\/lab_server_lab_ovpn_user-tls.key 635, lab_server_lab_ovpn_user\\/lab_server_lab_ovpn_user.ovpn 256\"}"
+}

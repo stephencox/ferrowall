@@ -121,8 +121,9 @@ fn recorded_files() -> Vec<Value> {
         "download_plain",
         "download_plain_no_port",
         "download_no_cert",
-        "download_server_cert",
-        "download_archive",
+        // 26.7.10 refuses the server's own certificate and one of another CA before any
+        // export: the archive is the user's (e02) now.
+        "download_archive_user",
         "download_viscosity",
     ]
     .iter()
@@ -137,14 +138,14 @@ fn recorded_files() -> Vec<Value> {
 async fn the_export_controller_answers_like_php_in_sequence() {
     let (lab, inputs) = export_lab(recorded_files());
     let export = |name: &str| name.starts_with("openvpn_export_");
-    assert_eq!(replay(&lab, export).await, 28);
+    assert_eq!(replay(&lab, export).await, 31);
     let inputs = inputs.lock().unwrap();
     let exports: Vec<&Value> = inputs
         .iter()
         .filter(|seen| seen["step"] == "export")
         .map(|seen| &seen["input"]["config"])
         .collect();
-    assert_eq!(exports.len(), 7);
+    assert_eq!(exports.len(), 6);
     // downloadAction()'s config: the instance, its certificates and every preset field.
     let plain = exports[0];
     // The preset's own vpnid (the server's uuid) is copied over the instance's too.
@@ -162,9 +163,9 @@ async fn the_export_controller_answers_like_php_in_sequence() {
     // Without a client certificate, no client fields.
     assert!(exports[2].get("client_cn").is_none());
     // The PKCS#12 password goes to the helper, and isn't stored.
-    assert_eq!(exports[4]["p12_password"], "lab-only-p12");
+    assert_eq!(exports[3]["p12_password"], "lab-p12-pass");
     let config = std::fs::read_to_string(lab.dir.path().join("config.xml")).unwrap();
-    assert!(!config.contains("lab-only-p12"));
+    assert!(!config.contains("lab-p12-pass"));
 }
 
 async fn post(lab: &Lab, path: &str, body: &Value) -> (u16, Value) {

@@ -50,11 +50,12 @@ both_forms() {
   sed 's|\\/|/|g; s|\\[ntr]| |g' "$1"
 }
 
-# Whether $1 holds a WireGuard-form key that WIREGUARD_PUBLIC doesn't list.
+# Whether $1 holds a WireGuard-form key that WIREGUARD_PUBLIC doesn't list: 43 base64
+# characters and exactly one "=" (a certificate's last line ends in "==").
 unlisted_wireguard_key() {
   both_forms "$1" \
-    | grep -oE '(^|[^A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=' \
-    | sed -E 's|^[^A-Za-z0-9+/]||' \
+    | grep -oE '(^|[^A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=($|[^=])' \
+    | sed -E 's|^[^A-Za-z0-9+/]||; s|=[^=]$|=|' \
     | grep -qvxFf "${WIREGUARD_PUBLIC:-/dev/null}" -
 }
 

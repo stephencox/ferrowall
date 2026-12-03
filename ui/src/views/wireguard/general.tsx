@@ -20,7 +20,7 @@ import type { FormDefinition } from "../../forms/types";
 import { useForm } from "../../forms/useForm";
 import { useTranslations } from "../../i18n";
 import { Instances } from "./instances";
-import { PeerGenerator } from "./peer_generator";
+import { PeerGenerator, type Reference } from "./peer_generator";
 import { Peers } from "./peers";
 
 const API = "/api/wireguard/";
@@ -30,8 +30,17 @@ type Kind = (typeof TABS)[number];
 const tabOf = (hash: string): Kind =>
   (TABS as readonly string[]).includes(hash) ? (hash as Kind) : "instances";
 
-/** WireGuard's switch and Apply. */
-function Switch({ form }: { form: FormDefinition }) {
+/** WireGuard's switch and Apply; the switch hidden on the generator tab, Apply too while
+ * it shows a stored peer (26.7.10). */
+function Switch({
+  form,
+  formHidden,
+  applyHidden,
+}: {
+  form: FormDefinition;
+  formHidden: boolean;
+  applyHidden: boolean;
+}) {
   const t = useTranslations();
   const general = useModelForm(form, `${API}general/get`, `${API}general/set`);
   const [applying, setApplying] = useState(false);
@@ -50,10 +59,10 @@ function Switch({ form }: { form: FormDefinition }) {
   };
   return (
     <>
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper variant="outlined" sx={{ p: 2 }} hidden={formHidden}>
         <Stack spacing={3}>{general.body}</Stack>
       </Paper>
-      <Stack spacing={1}>
+      <Stack spacing={1} hidden={applyHidden}>
         {failure && (
           <Alert severity="warning" title={t("Error reconfiguring service.")}>
             {failure}
@@ -85,8 +94,11 @@ export function WireguardGeneral({ tab }: { tab: string }) {
     configbuilder: tabOf(tab) === "configbuilder" ? 1 : 0,
   }));
   const general = useForm("OPNsense", "Wireguard", "general");
-  const show = (next: Kind) => {
+  // A stored peer opened from the Peers grid, for the generator to show.
+  const [reference, setReference] = useState<Reference | null>(null);
+  const show = (next: Kind, opened: Reference | null = null) => {
     setShown(next);
+    setReference(opened);
     setReloads((counts) => ({ ...counts, [next]: counts[next] + 1 }));
   };
   // A new hash (a menu entry of this page) shows its tab, as the volt's hashchange
@@ -109,20 +121,37 @@ export function WireguardGeneral({ tab }: { tab: string }) {
         <Tab value="configbuilder" label={t("Peer generator")} />
       </Tabs>
       <Box hidden={shown !== "peers"}>
-        <Peers reload={reloads.peers} />
+        <Peers
+          reload={reloads.peers}
+          onOpen={(row) => {
+            show("configbuilder", row);
+            window.history.pushState(null, "", "#configbuilder");
+          }}
+        />
       </Box>
       <Box hidden={shown !== "instances"}>
         <Instances reload={reloads.instances} />
       </Box>
       <Box hidden={shown !== "configbuilder"}>
-        <PeerGenerator shown={reloads.configbuilder} />
+        <PeerGenerator
+          shown={reloads.configbuilder}
+          reference={reference}
+          onCancel={() => {
+            show("peers");
+            window.history.pushState(null, "", "#peers");
+          }}
+        />
       </Box>
       {general instanceof Error ? (
         <Alert severity="error">{general.message}</Alert>
       ) : !general ? (
         <LinearProgress />
       ) : (
-        <Switch form={general} />
+        <Switch
+          form={general}
+          formHidden={shown === "configbuilder"}
+          applyHidden={shown === "configbuilder" && reference !== null}
+        />
       )}
     </Stack>
   );

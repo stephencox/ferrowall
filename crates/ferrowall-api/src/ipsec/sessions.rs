@@ -74,25 +74,33 @@ fn search_phase1(state: &AppState, call: &Call) -> Outcome {
     if let (false, Value::Object(connections)) = (empty(&data), &data) {
         for (connection, payload) in connections {
             let mut record = payload.as_object().cloned().unwrap_or_default();
-            let ikeid = if is_uuid(connection) {
-                connection.clone()
+            // 26.7.10: `connected` first; a name neither a uuid nor `con…` has no ikeid and
+            // isn't connected.
+            let sas = record.get("sas").cloned().unwrap_or(Value::Null);
+            record.insert("connected".into(), json!(!empty(&sas)));
+            let ikeid: Option<String> = if is_uuid(connection) {
+                Some(connection.clone())
+            } else if connection.starts_with("con") {
+                Some(
+                    connection
+                        .split('-')
+                        .next()
+                        .unwrap_or_default()
+                        .chars()
+                        .skip(3)
+                        .collect(),
+                )
             } else {
-                connection
-                    .split('-')
-                    .next()
-                    .unwrap_or_default()
-                    .chars()
-                    .skip(3)
-                    .collect()
+                record.insert("connected".into(), json!(false));
+                None
             };
             record.insert("ikeid".into(), json!(ikeid));
             record.insert("phase1desc".into(), Value::Null);
             record.insert("name".into(), json!(connection));
-            if let Some(description) = descriptions.get(&ikeid).filter(|d| !empty(d)) {
+            let key = ikeid.unwrap_or_default();
+            if let Some(description) = descriptions.get(&key).filter(|d| !empty(d)) {
                 record.insert("phase1desc".into(), description.clone());
             }
-            let sas = record.get("sas").cloned().unwrap_or(Value::Null);
-            record.insert("connected".into(), json!(!empty(&sas)));
             let mut counters: Vec<Value> = vec![json!(0); COUNTERS.len()];
             let mut installed = Value::Null;
             for sa in sas.as_array().into_iter().flatten() {

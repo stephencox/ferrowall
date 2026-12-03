@@ -2,7 +2,7 @@
 //! phase 2 entries as grid rows (their proposals and subnets spelt out as the stock page
 //! shows them), each toggled or deleted by ikeid (phase 1, as `intval()` reads it) or by
 //! position (phase 2), and IPsec's enable switch; every change marks IPsec dirty
-//! (`/tmp/ipsec.dirty`) for the legacy apply.
+//! (`/var/lib/php/tmp/ipsec.dirty`) for the legacy apply.
 
 use ferrowall_model::{intval, Config, Element, Node};
 use hyper::Method;
@@ -15,7 +15,12 @@ use crate::mvc::router::{Call, Endpoints};
 use crate::www::legacy_util::mark_subsystem_dirty;
 use crate::AppState;
 
-const PH1_TYPES: [(&str, &str); 3] = [("ikev1", "IKE"), ("ikev2", "IKEv2"), ("ike", "auto")];
+/// 26.7.10 marks IKEv1 deprecated.
+const PH1_TYPES: [(&str, &str); 3] = [
+    ("ikev1", "IKE (deprecated)"),
+    ("ikev2", "IKEv2"),
+    ("ike", "auto (allows deprecated IKEv1)"),
+];
 
 const PH1_ALGORITHMS: [(&str, &str); 9] = [
     ("aes", "AES"),
@@ -30,9 +35,9 @@ const PH1_ALGORITHMS: [(&str, &str); 9] = [
 ];
 
 const PH1_AUTHENTICATION: [(&str, &str); 11] = [
-    ("hybrid_rsa_server", "Hybrid RSA + Xauth"),
-    ("xauth_rsa_server", "Mutual RSA + Xauth"),
-    ("xauth_psk_server", "Mutual PSK + Xauth"),
+    ("hybrid_rsa_server", "Hybrid RSA + Xauth (deprecated)"),
+    ("xauth_rsa_server", "Mutual RSA + Xauth (deprecated)"),
+    ("xauth_psk_server", "Mutual PSK + Xauth (deprecated)"),
     ("eap-tls", "EAP-TLS"),
     ("psk_eap-tls", "RSA (local) + EAP-TLS (remote)"),
     ("eap-mschapv2", "EAP-MSCHAPV2"),
@@ -163,7 +168,10 @@ fn phase1_rows(root: &Element) -> Vec<Value> {
                 "inet6" => "IPv6",
                 _ => "IPv4",
             };
-            let iketype = lookup(&PH1_TYPES, &text(phase1, "iketype"));
+            // `$ph1type[!empty(iketype) ? iketype : 'ikev1'] ?? $ph1type['ikev1']`
+            let given = text(phase1, "iketype");
+            let iketype = lookup(&PH1_TYPES, if empty(&given) { "ikev1" } else { &given })
+                .or_else(|| lookup(&PH1_TYPES, "ikev1"));
             let interface = text(phase1, "interface");
             json!({
                 "id": intval(&text(phase1, "ikeid")),
@@ -174,7 +182,11 @@ fn phase1_rows(root: &Element) -> Vec<Value> {
                 "interface": name_of(&names, &interface).unwrap_or(interface),
                 "remote_gateway": text(phase1, "remote-gateway"),
                 "mobile": !empty(&text(phase1, "mobile")),
-                "mode": text(phase1, "mode"),
+                "mode": if text(phase1, "mode") == "aggressive" {
+                    "aggressive (deprecated)".to_string()
+                } else {
+                    text(phase1, "mode")
+                },
                 "proposal": proposal,
                 "authentication": lookup(&PH1_AUTHENTICATION, &text(phase1, "authentication_method")),
                 "description": text(phase1, "descr"),
@@ -306,6 +318,8 @@ fn change(
     if call.method != Method::POST {
         return Ok(json!({ "status": "failed" }));
     }
+    // 26.7.10: every write refuses a read-only user first.
+    crate::base::api_mutable_model_controller_base::throw_read_only(state, call)?;
     let mut config = Config::open(&state.config_path)?;
     config.lock()?;
     let ipsec = config.document.find_or_create("ipsec");

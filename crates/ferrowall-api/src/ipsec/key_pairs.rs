@@ -1,5 +1,5 @@
 //! `controllers/OPNsense/IPsec/Api/KeyPairsController.php`: the key pairs, as the base
-//! controller keeps them, each save or delete marking IPsec dirty (`/tmp/ipsec.dirty`), and
+//! controller keeps them, each save or delete marking IPsec dirty (`/var/lib/php/tmp/ipsec.dirty`), and
 //! `genKeyPair`, a new RSA or EC pair made by the IPsec helper's `generate` (PHP's OpenSSL).
 
 use serde_json::{json, Value};
@@ -11,7 +11,7 @@ use crate::www::legacy_util::mark_subsystem_dirty;
 
 const PAIRS: &str = "keyPairs.keyPair";
 
-/// `touch('/tmp/ipsec.dirty')` when the reply's `result` is `outcome`.
+/// `touch('/var/lib/php/tmp/ipsec.dirty')` when the reply's `result` is `outcome`.
 fn mark_dirty_on(tmp: &std::path::Path, reply: Reply, outcome: &str) -> Reply {
     if let Reply::Json(_, value) = &reply {
         if value["result"] == json!(outcome) {
@@ -32,13 +32,13 @@ pub(super) fn routes(api: &mut Endpoints) {
     });
     api.route("ipsec", "key_pairs", "add_item", |call| {
         Box::pin(async move {
-            let tmp = call.state.system.tmp_dir().to_path_buf();
+            let tmp = call.state.system.php_tmp_dir().to_path_buf();
             mark_dirty_on(&tmp, IPSEC.add_base(call, "keyPair", PAIRS).await, "saved")
         })
     });
     api.route("ipsec", "key_pairs", "set_item", |call| {
         Box::pin(async move {
-            let tmp = call.state.system.tmp_dir().to_path_buf();
+            let tmp = call.state.system.php_tmp_dir().to_path_buf();
             let uuid = param(&call, 0);
             mark_dirty_on(
                 &tmp,
@@ -49,7 +49,7 @@ pub(super) fn routes(api: &mut Endpoints) {
     });
     api.route("ipsec", "key_pairs", "del_item", |call| {
         Box::pin(async move {
-            let tmp = call.state.system.tmp_dir().to_path_buf();
+            let tmp = call.state.system.php_tmp_dir().to_path_buf();
             let uuid = param(&call, 0).unwrap_or_default();
             mark_dirty_on(&tmp, IPSEC.del_base(call, PAIRS, uuid).await, "deleted")
         })

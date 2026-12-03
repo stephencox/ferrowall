@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"name\":\"lab_wg_b\",\"instance\":\"1\",\"pubkey\":\"PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=\",\"privkey\":\"masked-key\",\"port\":\"51831\",\"mtu\":\"\",\"dns\":\"\",\"tunneladdress\":\"203.0.113.129\\/25\",\"disableroutes\":\"1\",\"gateway\":\"\",\"carp_depend_on\":\"\",\"peers\":\"<uuid>\",\"%peers\":\"lab_peer_a\",\"debug\":\"0\",\"cnfFilename\":\"\\/usr\\/local\\/etc\\/wireguard\\/wg1.conf\",\"statFilename\":\"\\/usr\\/local\\/etc\\/wireguard\\/wg1.stat\",\"interface\":\"wg1\",\"endpoint\":\"\",\"peer_dns\":\"\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"name\":\"lab_wg_b\",\"instance\":\"1\",\"pubkey\":\"PTZNLf1WWovvdQCzBZgETVXumzy5jckGTNMCVekj4zA=\",\"privkey\":\"masked-key\",\"port\":\"51831\",\"mtu\":\"\",\"dns\":\"\",\"tunneladdress\":\"203.0.113.129\\/25\",\"disableroutes\":\"1\",\"gateway\":\"\",\"carp_depend_on\":\"\",\"peers\":\"<uuid>\",\"%peers\":\"lab_peer_a\",\"debug\":\"0\",\"cnfFilename\":\"\\/usr\\/local\\/etc\\/wireguard\\/wg1.conf\",\"statFilename\":\"\\/usr\\/local\\/etc\\/wireguard\\/wg1.stat\",\"interface\":\"wg1\",\"endpoint\":\"\",\"peer_dns\":\"\",\"allowed_ips\":\"\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
 }

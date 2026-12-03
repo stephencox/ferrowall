@@ -37,4 +37,8 @@ expect yes '{"pubkey":"uMq+8r\/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM="}' "a liste
 expect no '{"body":"PrivateKey = x\nyAnz5TF+lXXJte14tji3zlMNq+hd2rYU\/gJBgB3fBmk="}' "an unlisted key after an escaped newline"
 expect no '{"body":"a\tyAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk="}' "an unlisted key after an escaped tab"
 expect yes '{"body":"PublicKey = x\nuMq+8r\/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM="}' "a listed key after an escaped newline"
+# A certificate's last base64 line (ending "==") is no key, raw or after an escaped newline;
+# a key ends in exactly one "=".
+expect yes '{"crt":"-----BEGIN CERTIFICATE-----\nAiAU\nn9lAeBuL5telaSqMx4zl3EB5joVJToAWoFnSp3NCEg==\n-----END CERTIFICATE-----"}' "a certificate line ending =="
+expect no '{"key":"x\nyAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=\n"}' "an unlisted key before an escaped newline"
 [ "$fails" -eq 0 ]

@@ -7,7 +7,7 @@ import { WireguardGeneral } from "./general";
 const API = "/api/wireguard/";
 
 /** The stock answers, the builder's add answered by `add` (its recording's name). */
-function serve(add = "builder_add") {
+function serve(add = "builder_add", search = (body: string) => body) {
   return stubFetch(({ url, method }) => {
     const ok = (name: string) =>
       new Response(recording(`wireguard_${name}`).body, { status: 200 });
@@ -25,8 +25,11 @@ function serve(add = "builder_add") {
         ),
         { status: 200 },
       );
-    if (path.endsWith("search_server") || path.endsWith("search_client"))
-      return ok(path.endsWith("server") ? "server_search" : "client_search");
+    if (path.endsWith("search_server")) return ok("server_search");
+    if (path.endsWith("search_client"))
+      return new Response(search(recording("wireguard_client_search").body), {
+        status: 200,
+      });
     if (path === `${API}client/list_servers`) return ok("client_list_servers");
     if (path === `${API}client/get_client_builder`) return ok("builder_get");
     if (path.startsWith(`${API}client/get_server_info/`))
@@ -81,9 +84,7 @@ test("store remaps the address error", async () => {
   render(<WireguardGeneral tab="configbuilder" />);
   const output = await screen.findByLabelText("Config");
   await waitFor(() => expect(output).toHaveValue(CONFIG.join("\n")));
-  await userEvent.click(
-    screen.getByRole("button", { name: "Store and generate next" }),
-  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
   // Shown on the address, where the stock page moves it.
   await waitFor(() =>
     expect(
@@ -103,6 +104,8 @@ test("store remaps the address error", async () => {
     enabled: "1",
     name: "",
     pubkey: "masked-key",
+    // 26.7.10: not stored unless asked
+    privkey: "",
     psk: "",
     tunneladdress: "203.0.113.4/32,2001:db8:a::3/128",
     keepalive: "",
@@ -122,9 +125,7 @@ test("a stored peer with a new endpoint saves the instance, then starts over", a
   const builds = sent.filter((r) =>
     r.url.endsWith("get_client_builder"),
   ).length;
-  await userEvent.click(
-    screen.getByRole("button", { name: "Store and generate next" }),
-  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() =>
     expect(
       sent.filter((r) => r.url.endsWith("get_client_builder")).length,
@@ -132,6 +133,59 @@ test("a stored peer with a new endpoint saves the instance, then starts over", a
   );
   const saved = sent.find((r) => r.url.includes("server/set_server/"));
   expect(JSON.parse(saved?.body ?? "{}")).toEqual({
-    server: { endpoint: "vpn.example.org:51830", peer_dns: "198.18.0.53" },
+    server: {
+      endpoint: "vpn.example.org:51830",
+      peer_dns: "198.18.0.53",
+      allowed_ips: "0.0.0.0/0,::/0",
+    },
   });
+});
+
+test("a private key is stored only when asked", async () => {
+  const sent = serve();
+  render(<WireguardGeneral tab="configbuilder" />);
+  const output = await screen.findByLabelText("Config");
+  await waitFor(() => expect(output).toHaveValue(CONFIG.join("\n")));
+  await userEvent.click(
+    screen.getByLabelText("Store private key on this firewall"),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() =>
+    expect(sent.some((r) => r.url.endsWith("add_client_builder"))).toBe(true),
+  );
+  const posted = sent.find((r) => r.url.endsWith("add_client_builder"));
+  const body = JSON.parse(posted?.body ?? "{}") as {
+    configbuilder: Record<string, string>;
+  };
+  expect(body.configbuilder.privkey).toBe("masked-key");
+});
+
+test("cancel goes back to the peers", async () => {
+  serve();
+  render(<WireguardGeneral tab="configbuilder" />);
+  await screen.findByLabelText("Config");
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(
+    await screen.findByRole("tab", { name: "Peers", selected: true }),
+  ).toBeVisible();
+});
+
+test("a peer with a stored key opens in the generator, its inputs hidden", async () => {
+  // The first recorded peer, with a stored private key.
+  serve("builder_add", (body) =>
+    body.replace('"privkey":""', '"privkey":"stored-key"'),
+  );
+  render(<WireguardGeneral tab="peers" />);
+  const open = await screen.findByRole("button", {
+    name: "Open in peer generator",
+  });
+  await userEvent.click(open);
+  const output = await screen.findByLabelText("Config");
+  await waitFor(() =>
+    expect((output as HTMLTextAreaElement).value).toContain(
+      "PrivateKey = stored-key",
+    ),
+  );
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  expect(screen.getByLabelText("Name")).toHaveAttribute("readonly");
 });

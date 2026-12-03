@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"status\":\"ok\",\"endpoint\":\"\",\"peer_dns\":\"\",\"mtu\":\"\",\"pubkey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"address\":\"198.18.11.1\\/32\"}"
+ "body": "{\"status\":\"ok\",\"endpoint\":\"\",\"peer_dns\":\"\",\"allowed_ips\":\"\",\"mtu\":\"\",\"pubkey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"address\":\"198.18.11.1\\/32\"}"
 }

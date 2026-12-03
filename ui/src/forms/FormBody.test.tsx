@@ -158,3 +158,52 @@ test("info fields show their text or description once decoded, info_link as a li
   expect(link).toHaveAttribute("target", "_blank");
   expect(link).toHaveAttribute("rel", "noreferrer noopener");
 });
+
+test("an empty select says its hint, else Nothing selected; advanced fields wear a cog", () => {
+  const selects: FormDefinition = {
+    advanced: true,
+    help: false,
+    sections: [
+      {
+        type: false,
+        children: [
+          {
+            ...field("rule.ports", "Ports"),
+            type: "select_multiple",
+            hint: "Any port",
+          },
+          { ...field("rule.hosts", "Hosts"), type: "select_multiple" },
+          {
+            ...field("rule.queue", "Queue"),
+            type: "dropdown",
+            advanced: "true",
+          },
+        ],
+      },
+    ],
+  };
+  const data = {
+    rule: {
+      ports: { "22": { value: "SSH", selected: 0 } },
+      hosts: { a: { value: "A", selected: 0 } },
+      queue: {},
+    },
+  };
+  render(
+    <FormBody
+      form={selects}
+      model={fromModel(data, selects)}
+      errors={{}}
+      view={{ advanced: true, help: false, tab: 0 }}
+      onView={() => undefined}
+      onChange={() => undefined}
+    />,
+  );
+  expect(screen.getByText("Any port")).toBeVisible();
+  // The hosts and the queue (a single select with nothing to choose).
+  expect(screen.getAllByText("Nothing selected")).toHaveLength(2);
+  const queue = screen.getByLabelText("Queue").closest("[data-field]");
+  expect(queue?.querySelector("[data-advanced-mark]")).not.toBeNull();
+  const ports = screen.getByLabelText("Ports").closest("[data-field]");
+  expect(ports?.querySelector("[data-advanced-mark]")).toBeNull();
+});

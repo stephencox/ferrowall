@@ -1,6 +1,7 @@
 // One form field, as layout_partials/form_input_tr.volt draws each type. Selects are native,
 // so their options and selection are in the page as the stock page has them.
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import SettingsIcon from "@mui/icons-material/Settings";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -160,9 +161,11 @@ export function Field({
             >
               {choices(options)}
             </NativeSelect>
-            {multiple && selected.length === 0 && (
-              // The stock selectpicker's noneSelectedText (layouts/default.volt).
-              <FormHelperText>{t("Nothing selected")}</FormHelperText>
+            {selected.length === 0 && (
+              // 26.7.10's data-none-selected-text: the field's hint, else "Nothing selected".
+              <FormHelperText>
+                {isSet(field.hint) ? String(field.hint) : t("Nothing selected")}
+              </FormHelperText>
             )}
           </FormControl>
           {free && (
@@ -254,9 +257,19 @@ export function Field({
       );
   }
   return (
-    <Box>
+    <Box data-field={field.id}>
       <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>{control}</Box>
+        {isSet(field.advanced) && (
+          // form_input_tr.volt's cog beside an advanced field (26.7.10).
+          <SettingsIcon
+            data-advanced-mark
+            aria-hidden
+            fontSize="small"
+            color="warning"
+            sx={{ mt: 1 }}
+          />
+        )}
         {helpToggle}
       </Stack>
       {below}

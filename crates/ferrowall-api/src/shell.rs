@@ -106,7 +106,7 @@ pub(crate) fn answer(
 /// in them. Each entry says whether it shows in `isVisible`; a link's own children, which
 /// are never drawn, come along for finding the selected entry.
 fn sidebar(state: &AppState, doc: &Document, viewer: Viewer) -> Value {
-    let system = MenuSystem::load(&state.app_dir, &state.www_dir, doc);
+    let system = MenuSystem::load(&state.app_dir, &state.www_dir, doc, viewer.user);
     let acl = state.acl();
     let link = |entry: &Entry| {
         entry.text("IsExternal") == "Y"
@@ -217,5 +217,10 @@ fn shell(state: &crate::AppState, doc: &Document, user: &str, language: &str) ->
         "product_version": crate::php::string(
             &crate::core::firmware::core_version(state)["product_version"]
         ),
+        // The layout's `data-favorites`: the user's menu favourites as stored.
+        "favorites": crate::menu::favorites(doc, user)
+            .into_iter()
+            .map(|(_, url)| url)
+            .collect::<Vec<Value>>(),
     })
 }

@@ -143,6 +143,20 @@ impl Edit<'_> {
         )
     }
 
+    /// `$mdl->serializeToConfig(false, true)` then `Config::getInstance()->save()`, with no
+    /// read-only check: for an action that saves a user's own preference regardless (menu
+    /// favourites). False when the model wrote nothing.
+    pub fn save_ignoring_read_only(&mut self) -> Result<bool, Failure> {
+        if !self
+            .model
+            .serialize_to_config(&mut self.config.document, self.ctx, false, true)?
+        {
+            return Ok(false);
+        }
+        self.config.save(&self.call.revision(None))?;
+        Ok(true)
+    }
+
     /// `Config::getInstance()->save()`: the locked config as other models left it, saved
     /// whatever this controller's own model holds (refused for a read-only user).
     pub fn save_config(&mut self) -> Outcome {

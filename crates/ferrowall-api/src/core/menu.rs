@@ -190,8 +190,10 @@ async fn answer(call: crate::mvc::router::Call, action: Action) -> crate::mvc::r
         );
     };
     let value = tokio::task::spawn_blocking(move || {
-        let system = MenuSystem::load(&state.app_dir, &state.www_dir, &doc);
         let user = call.user.as_ref().map_or("", |user| user.name.as_str());
+        // Only a session's user has favourites in the menu ($_SESSION['Username']).
+        let session_user = if call.api_key.is_some() { "" } else { user };
+        let system = MenuSystem::load(&state.app_dir, &state.www_dir, &doc, session_user);
         let viewer = Viewer {
             user,
             remote: call.remote,
@@ -203,4 +205,102 @@ async fn answer(call: crate::mvc::router::Call, action: Action) -> crate::mvc::r
     .await
     .unwrap_or_else(|_| json!([]));
     crate::mvc::router::Reply::Json(hyper::StatusCode::OK, value)
+}
+
+/// `POST /api/core/menu/set_favorite` (26.7.10): `menuUrl` made a favourite of the user's
+/// (`isFavorite` not empty) or not. Only a URL of the menu the user sees is taken; the
+/// favourites kept are those still in it, in their order, the new one last. Saved even for a
+/// read-only user ("intentionally skipping user-config-readonly check").
+pub fn set_favorite_action(
+    call: crate::mvc::router::Call,
+) -> std::pin::Pin<Box<dyn std::future::Future<Output = crate::mvc::router::Reply> + Send>> {
+    Box::pin(set_favorite(call))
+}
+
+async fn set_favorite(call: crate::mvc::router::Call) -> crate::mvc::router::Reply {
+    let failed =
+        || crate::mvc::router::Reply::Json(hyper::StatusCode::OK, json!({"result": "failed"}));
+    if call.method != hyper::Method::POST {
+        return failed();
+    }
+    let (Some(url), Some(favorite)) = (call.post.get("menuUrl"), call.post.get("isFavorite"))
+    else {
+        return failed();
+    };
+    if url.is_null() || favorite.is_null() {
+        return failed();
+    }
+    let favorite = !crate::php::empty(Some(favorite));
+    let url = match url {
+        Value::Array(_) | Value::Object(_) => return failed(),
+        other => crate::php::string(other),
+    };
+    let state = std::sync::Arc::clone(&call.state);
+    let Ok(doc) = state.document().await else {
+        return failed();
+    };
+    // getMenu('/') and extractMenuLeaves(): the URLs this user's menu shows.
+    let valid: Vec<String> = {
+        let user = call.user.as_ref().map_or("", |user| user.name.as_str());
+        let session_user = if call.api_key.is_some() { "" } else { user };
+        let system = MenuSystem::load(&state.app_dir, &state.www_dir, &doc, session_user);
+        let viewer = Viewer {
+            user,
+            remote: call.remote,
+            should_change_password: call.should_change_password,
+            catalog: &call.catalog,
+        };
+        search_items(&system, &state.acl(), &doc, viewer, "")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|item| crate::php::string(&item["Url"]))
+            .collect()
+    };
+    if !valid.contains(&url) {
+        return failed();
+    }
+    crate::auth::user::USER
+        .edit(call, move |edit| {
+            let name = edit
+                .call
+                .user
+                .as_ref()
+                .map_or("", |user| user.name.as_str())
+                .to_string();
+            let found = edit.model.get_node_by_reference("user").and_then(|array| {
+                array
+                    .items()
+                    .find(|(_, item)| item.child("name").is_some_and(|node| node.value() == name))
+                    .map(|(uuid, _)| uuid.to_string())
+            });
+            let Some(uuid) = found else {
+                return Ok(json!({"result": "failed"}));
+            };
+            let mut favorites: Vec<String> = crate::menu::favorites(edit.ctx.document, &name)
+                .into_iter()
+                .map(|(_, value)| crate::php::string(&value))
+                .filter(|stored| valid.contains(stored) && *stored != url)
+                .collect();
+            if favorite {
+                favorites.push(url);
+            }
+            let encoded = ferrowall_model::json::encode(&json!(favorites), false);
+            if encoded.len() > 1024 * 1024 {
+                return Ok(json!({"result": "failed"}));
+            }
+            let value = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, encoded);
+            if let Some(field) = edit
+                .model
+                .get_node_by_reference_mut(&format!("user.{uuid}.menu_favorites"))
+            {
+                field.set_value(&value);
+            }
+            Ok(if edit.save_ignoring_read_only()? {
+                json!({"result": "saved"})
+            } else {
+                json!({"result": "failed"})
+            })
+        })
+        .await
 }

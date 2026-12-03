@@ -1,4 +1,6 @@
-// The sidebar menu: the user's visible tree (views/layouts/default.volt's navigation).
+// The sidebar menu: the user's visible tree (views/layouts/default.volt's navigation), with
+// the Favorites section opnsense_favorites.js fills: each favourite that is a link drawn in
+// the menu, named by its path, in menu order.
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import AreaChartIcon from "@mui/icons-material/AreaChart";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
@@ -10,6 +12,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PowerIcon from "@mui/icons-material/Power";
 import PublicIcon from "@mui/icons-material/Public";
 import SettingsIcon from "@mui/icons-material/Settings";
+import StarIcon from "@mui/icons-material/Star";
 import StorageIcon from "@mui/icons-material/Storage";
 import Collapse from "@mui/material/Collapse";
 import List from "@mui/material/List";
@@ -19,7 +22,7 @@ import ListItemText from "@mui/material/ListItemText";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { destination, navigate } from "../navigation";
 import type { Pages } from "../pages";
-import { isSection } from "./menu";
+import { drawnLinks, isSection } from "./menu";
 import type { MenuEntry, ShellFacts } from "./types";
 
 /** The stock menu's Font Awesome classes for its sections, as MUI icons. */
@@ -33,6 +36,7 @@ const ICONS: Record<string, ReactNode> = {
   "fa fa-cog": <SettingsIcon />,
   "fa fa-plug": <PowerIcon />,
   "fa fa-support": <HelpIcon />,
+  "fa fa-star": <StarIcon />,
 };
 
 interface Props {
@@ -42,15 +46,77 @@ interface Props {
   pages: Pages;
 }
 
-export function Menu({ entries, ...rest }: Props) {
+export function Menu({
+  entries,
+  favorites,
+  ...rest
+}: Props & { favorites: string[] }) {
   return (
     <nav aria-label="Menu">
       <List dense disablePadding>
-        {entries.map((entry) => (
-          <Item key={entry.Id} entry={entry} depth={0} {...rest} />
-        ))}
+        {entries.map((entry) =>
+          entry.Id === "Favorites" ? (
+            <Favorites
+              key={entry.Id}
+              entry={entry}
+              entries={entries}
+              favorites={favorites}
+              {...rest}
+            />
+          ) : (
+            <Item key={entry.Id} entry={entry} depth={0} {...rest} />
+          ),
+        )}
       </List>
     </nav>
+  );
+}
+
+/** The Favorites section, drawn whatever the ACL says of its own items, hidden when none of
+ * the favourites is a link the menu draws. */
+function Favorites({
+  entry,
+  entries,
+  favorites,
+  shell,
+  pages,
+}: Omit<Props, "trail"> & { entry: MenuEntry; favorites: string[] }) {
+  const [open, setOpen] = useState(false);
+  const links = drawnLinks(entries).filter((link) =>
+    favorites.includes(link.entry.Url),
+  );
+  if (links.length === 0) return null;
+  return (
+    <>
+      <ListItemButton
+        sx={{ pl: 2 }}
+        aria-expanded={open}
+        data-menu-section
+        onClick={() => setOpen(!open)}
+      >
+        <ListItemIcon sx={{ minWidth: 36 }}>
+          {ICONS[entry.CssClass] ?? <StarIcon />}
+        </ListItemIcon>
+        <ListItemText primary={entry.VisibleName} />
+        {open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+      </ListItemButton>
+      <Collapse in={open}>
+        <List dense disablePadding data-menu-favorites>
+          {links.map((link) => (
+            <Link
+              key={link.entry.Url}
+              entry={link.entry}
+              name={link.breadcrumb}
+              depth={1}
+              selected={false}
+              shell={shell}
+              pages={pages}
+              onOpen={() => setOpen(false)}
+            />
+          ))}
+        </List>
+      </Collapse>
+    </>
   );
 }
 
@@ -93,6 +159,40 @@ function Item({
       </>
     );
   }
+  return (
+    <Link
+      entry={entry}
+      name={entry.VisibleName}
+      depth={depth}
+      icon={icon}
+      selected={trail.at(-1) === entry}
+      shell={shell}
+      pages={pages}
+    />
+  );
+}
+
+/** A menu link: a page opened in place, else the PHP GUI's or an external page in a new
+ * tab. */
+function Link({
+  entry,
+  name,
+  depth,
+  icon,
+  selected,
+  shell,
+  pages,
+  onOpen,
+}: {
+  entry: MenuEntry;
+  name: string;
+  depth: number;
+  icon?: ReactNode;
+  selected: boolean;
+  shell: ShellFacts;
+  pages: Pages;
+  onOpen?: () => void;
+}) {
   const target = destination(entry.Url, shell, pages);
   const href =
     target.kind === "page"
@@ -104,21 +204,22 @@ function Item({
     <ListItemButton
       component="a"
       href={href}
-      sx={indent}
-      selected={trail.at(-1) === entry}
+      sx={{ pl: 2 + depth * 2 }}
+      selected={selected}
       data-menu-url={entry.Url}
       {...((target.kind === "php" || target.kind === "external") && {
         target: "_blank",
         rel: "noopener noreferrer",
       })}
       onClick={(event: MouseEvent) => {
+        onOpen?.();
         if (target.kind !== "page") return;
         event.preventDefault();
         navigate(target.path, target.tab);
       }}
     >
       {icon}
-      <ListItemText primary={entry.VisibleName} />
+      <ListItemText primary={name} />
       {(target.kind === "php" || target.kind === "external") && (
         <OpenInNewIcon fontSize="small" sx={{ opacity: 0.6 }} />
       )}

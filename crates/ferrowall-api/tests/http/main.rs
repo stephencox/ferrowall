@@ -58,6 +58,7 @@ mod legacy_firewall;
 mod legacy_readonly;
 mod log;
 mod login;
+mod menu_favorites;
 mod openvpn_client_overwrites;
 mod openvpn_export;
 mod openvpn_instances;

@@ -8,7 +8,7 @@ use ferrowall_model::syslog::{self, Facility, Severity};
 use ferrowall_model::Document;
 
 use super::menu_item::{Entry, MenuItem};
-use super::{firewall, interfaces};
+use super::{core, firewall, interfaces};
 
 #[derive(Debug, Clone)]
 pub struct MenuSystem {
@@ -19,8 +19,10 @@ pub struct MenuSystem {
 
 impl MenuSystem {
     /// The menu of the MVC tree at `app_dir`, for the config `doc`. `www_dir` is the legacy
-    /// pages' directory (`/usr/local/www`), which the Firewall collector looks in.
-    pub fn load(app_dir: &Path, www_dir: &Path, doc: &Document) -> MenuSystem {
+    /// pages' directory (`/usr/local/www`), which the Firewall collector looks in; `user` the
+    /// session's user (`$_SESSION['Username']`, none for an API key), whose favourites the
+    /// Core collector adds.
+    pub fn load(app_dir: &Path, www_dir: &Path, doc: &Document, user: &str) -> MenuSystem {
         let mut root = MenuItem::new("root", 0);
         let modules = menu_modules(&app_dir.join("models"));
         for (_, _, dir) in &modules {
@@ -48,6 +50,7 @@ impl MenuSystem {
                 continue;
             }
             match (vendor.as_str(), module.as_str()) {
+                ("OPNsense", "Core") => core::collect(&mut root, doc, user),
                 ("OPNsense", "Interfaces") => interfaces::collect(&mut root, doc),
                 ("OPNsense", "Firewall") => firewall::collect(&mut root, doc, www_dir),
                 _ => {

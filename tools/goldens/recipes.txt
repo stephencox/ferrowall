@@ -11,7 +11,7 @@
 #   ipsec      ipsec_seed.sh seed, lab, port/test/configure.sh, ipsec_seed.sh start
 #   wireguard  wireguard_seed.sh lab, wireguard_seed.sh start
 
-golden action_ api_ controller_ deutsch_ empty_ index_ initial_ legacy_ login_ logout namespace_ query_ ui_ unknown_
+golden action_ api_ controller_ deutsch_ empty_ index_ initial_ legacy_ login_ logout menu_favorite_ namespace_ query_ ui_ unknown_
 golden auth_group_ auth_priv_ auth_user_ cron_ firmware_ hasync_ history_ hostdiscovery_ log_ syslog_ syslog_validation_ tunables_
 golden routes_ routing_ trust_ca_ trust_cert_ trust_crl_ trust_settings_ trafficshaper_
 golden diagnostics_firewall_ diagnostics_firewall_info_ diagnostics_firewall_log_ diagnostics_jobs_ diagnostics_neighbors_ diagnostics_routes_ diagnostics_tools_ diagnostics_vip_

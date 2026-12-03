@@ -165,7 +165,7 @@ fn assert_menu_matches_php(config: &str, action: &str) {
         with_collector_inputs()
     };
     let acl = Acl::load(&app);
-    let system = MenuSystem::load(&app, &www, &doc);
+    let system = MenuSystem::load(&app, &www, &doc, "");
     let cases = golden("menu.cases.json");
     let recorded = golden("menu.php.json");
     let mut checked = 0;
@@ -228,7 +228,7 @@ fn an_unknown_menu_php_is_skipped_and_logged() {
     )
     .unwrap();
     std::fs::write(plugin.join("Menu.php"), "").unwrap();
-    let system = MenuSystem::load(&app, &www, &lab());
+    let system = MenuSystem::load(&app, &www, &lab(), "");
     assert_eq!(system.skipped, vec![r"Vendor\Plugin\Menu\Menu".to_string()]);
     // Its Menu.xml items are still there, as PHP keeps them.
     let services = system

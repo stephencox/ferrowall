@@ -4,6 +4,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import Alert from "@mui/material/Alert";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import LinearProgress from "@mui/material/LinearProgress";
@@ -17,8 +18,9 @@ import { useTranslations } from "../i18n";
 import { phpGuiUrl, useLocation } from "../navigation";
 import { pageFor, pages as installed, type Page, type Pages } from "../pages";
 import { Breadcrumbs } from "./Breadcrumbs";
+import { FavoriteStar } from "./FavoriteStar";
 import { Menu } from "./Menu";
-import { selectedTrail } from "./menu";
+import { favoriteUrl, selectedTrail } from "./menu";
 import { MenuSearch } from "./MenuSearch";
 import { PageBoundary } from "./PageBoundary";
 import { PhpGuiPage } from "./PhpGuiPage";
@@ -32,6 +34,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
   const [facts, setFacts] = useState<ShellFacts>();
   const [menu, setMenu] = useState<MenuEntry[]>();
   const [failed, setFailed] = useState<string>();
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const wide = useMediaQuery(useTheme().breakpoints.up("md"), {
     defaultMatches: true,
@@ -39,11 +42,19 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
   });
   useEffect(() => {
     const fail = (error: unknown) => setFailed(String(error));
-    call<ShellFacts>("GET", "/ferrowall/shell").then(setFacts, fail);
+    call<ShellFacts>("GET", "/ferrowall/shell").then((found) => {
+      setFacts(found);
+      setFavorites(
+        (found.favorites ?? []).filter(
+          (url): url is string => typeof url === "string",
+        ),
+      );
+    }, fail);
     // /ferrowall/menu is not escaped (shell.rs), so its texts are used as they come.
     call<MenuEntry[]>("GET", "/ferrowall/menu").then(setMenu, fail);
   }, []);
   const trail = menu ? selectedTrail(menu, location) : [];
+  const starred = favoriteUrl(trail, location);
   const page = pageFor(location.pathname, pages);
   const here = location.tab
     ? `${location.path}#${location.tab}`
@@ -84,7 +95,13 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
       >
         <Toolbar />
         {menu && facts && (
-          <Menu entries={menu} trail={trail} shell={facts} pages={pages} />
+          <Menu
+            entries={menu}
+            trail={trail}
+            shell={facts}
+            pages={pages}
+            favorites={favorites}
+          />
         )}
       </Drawer>
       <Box component="main" sx={{ flexGrow: 1, p: 3, minWidth: 0 }}>
@@ -94,7 +111,16 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
           !failed && <LinearProgress />
         ) : (
           <>
-            <Breadcrumbs trail={trail} hostname={facts.hostname} />
+            <Stack direction="row" sx={{ alignItems: "flex-start" }}>
+              <Breadcrumbs trail={trail} hostname={facts.hostname} />
+              {starred && (
+                <FavoriteStar
+                  url={starred}
+                  favorites={favorites}
+                  onChange={setFavorites}
+                />
+              )}
+            </Stack>
             <PageBoundary key={location.path}>
               {page ? (
                 <PageView page={page} tab={location.tab} />

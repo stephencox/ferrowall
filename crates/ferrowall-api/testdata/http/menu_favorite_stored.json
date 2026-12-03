@@ -1,0 +1,4 @@
+{
+ "guest": "sed -n 's:.*<menu_favorites>\\(.*\\)</menu_favorites>.*:\\1:p' /conf/config.xml | b64decode -r",
+ "body": "[\"\\/ui\\/cron\",\"\\/ui\\/auth\\/user\"]"
+}

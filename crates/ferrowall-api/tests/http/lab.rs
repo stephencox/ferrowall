@@ -290,6 +290,7 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         "controllers/OPNsense/Core/LicenseController.php",
         "models/OPNsense/Interfaces/Menu/Menu.php",
         "models/OPNsense/Firewall/Menu/Menu.php",
+        "models/OPNsense/Core/Menu/Menu.php",
     ] {
         std::fs::write(app.join(marker), "").unwrap();
     }

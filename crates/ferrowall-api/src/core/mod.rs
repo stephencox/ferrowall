@@ -17,6 +17,7 @@ use crate::mvc::router::Endpoints;
 pub fn routes(api: &mut Endpoints) {
     api.route("core", "menu", "tree", menu::tree_action);
     api.route("core", "menu", "search", menu::search_action);
+    api.route("core", "menu", "set_favorite", menu::set_favorite_action);
     backup::routes(api);
     defaults::routes(api);
     firmware::routes(api);

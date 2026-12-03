@@ -10188,5 +10188,76 @@
   "path": "/api/diagnostics/interface/del_route",
   "client": "root",
   "body": "{\"destination\": \"192.0.2.99/32\", \"gateway\": \"10.0.2.2\"}"
+ },
+ {
+  "name": "menu_favorite_add_user",
+  "method": "POST",
+  "path": "/api/core/menu/set_favorite",
+  "client": "root",
+  "body": "{\"menuUrl\": \"/ui/auth/user\", \"isFavorite\": \"1\"}"
+ },
+ {
+  "name": "menu_favorite_add_cron",
+  "method": "POST",
+  "path": "/api/core/menu/set_favorite",
+  "client": "root",
+  "body": "{\"menuUrl\": \"/ui/cron\", \"isFavorite\": \"1\"}"
+ },
+ {
+  "name": "menu_favorite_add_user_again",
+  "method": "POST",
+  "path": "/api/core/menu/set_favorite",
+  "client": "root",
+  "body": "{\"menuUrl\": \"/ui/auth/user\", \"isFavorite\": \"1\"}"
+ },
+ {
+  "name": "menu_favorite_stored",
+  "guest": "sed -n 's:.*<menu_favorites>\\(.*\\)</menu_favorites>.*:\\1:p' /conf/config.xml | b64decode -r",
+  "record": true
+ },
+ {
+  "name": "menu_favorite_remove_cron",
+  "method": "POST",
+  "path": "/api/core/menu/set_favorite",
+  "client": "root",
+  "body": "{\"menuUrl\": \"/ui/cron\", \"isFavorite\": \"0\"}"
+ },
+ {
+  "name": "menu_favorite_stored_after",
+  "guest": "sed -n 's:.*<menu_favorites>\\(.*\\)</menu_favorites>.*:\\1:p' /conf/config.xml | b64decode -r",
+  "record": true
+ },
+ {
+  "name": "menu_favorite_unknown_url",
+  "method": "POST",
+  "path": "/api/core/menu/set_favorite",
+  "client": "root",
+  "body": "{\"menuUrl\": \"/ui/nowhere\", \"isFavorite\": \"1\"}"
+ },
+ {
+  "name": "menu_favorite_no_flag",
+  "method": "POST",
+  "path": "/api/core/menu/set_favorite",
+  "client": "root",
+  "body": "{\"menuUrl\": \"/ui/auth/user\"}"
+ },
+ {
+  "name": "menu_favorite_no_url",
+  "method": "POST",
+  "path": "/api/core/menu/set_favorite",
+  "client": "root",
+  "body": "{\"isFavorite\": \"1\"}"
+ },
+ {
+  "name": "menu_favorite_get",
+  "method": "GET",
+  "path": "/api/core/menu/set_favorite",
+  "client": "root"
+ },
+ {
+  "name": "menu_favorite_tree",
+  "method": "GET",
+  "path": "/api/core/menu/tree",
+  "client": "root"
  }
 ]

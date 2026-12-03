@@ -1,9 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { lazy } from "react";
 import { beforeEach, describe, expect, test } from "vitest";
+import { navigate } from "../navigation";
 import type { Page } from "../pages";
-import { answer, stubFetch } from "../test/recorded";
+import { answer, recording, stubFetch } from "../test/recorded";
 import { Shell } from "./Shell";
 
 const facts = {
@@ -14,17 +15,41 @@ const facts = {
   product_version: "26.7",
 };
 
+/** The favourites root has, and what `set_favorite` answers. */
+let favorites: string[] = [];
+let favoriteAnswer = { result: "saved" };
+
 function serve() {
   return stubFetch(({ url }) => {
     if (url === "/ferrowall/shell")
-      return new Response(JSON.stringify(facts), { status: 200 });
+      return new Response(JSON.stringify({ ...facts, favorites }), {
+        status: 200,
+      });
     if (url === "/ferrowall/translations")
       return new Response("{}", { status: 200 });
     // Root's menu as the stock GUI gave it unescaped (to an API key), every entry
-    // visible to root, as /ferrowall/menu gives it.
-    if (url === "/ferrowall/menu") return answer("api_key_ok");
+    // visible to root, as /ferrowall/menu gives it, with the Favorites section it adds.
+    if (url === "/ferrowall/menu")
+      return new Response(
+        JSON.stringify([
+          {
+            Id: "Favorites",
+            VisibleName: "Favorites",
+            Url: "",
+            CssClass: "fa fa-star",
+            Visibility: "all",
+            Selected: false,
+            Children: [],
+            isVisible: false,
+          },
+          ...(JSON.parse(recording("api_key_ok").body) as unknown[]),
+        ]),
+        { status: 200 },
+      );
     if (url.startsWith("/api/core/menu/search"))
       return answer("api_session_menu_search");
+    if (url === "/api/core/menu/set_favorite/")
+      return new Response(JSON.stringify(favoriteAnswer), { status: 200 });
     return new Response("", { status: 404 });
   });
 }
@@ -58,6 +83,8 @@ async function shown(path: string) {
 describe("the shell", () => {
   beforeEach(() => {
     document.title = "";
+    favorites = [];
+    favoriteAnswer = { result: "saved" };
   });
 
   test("the menu shows the visible tree", async () => {
@@ -252,5 +279,81 @@ describe("the shell", () => {
     const menu = await shown("/ui/core/tunables");
     expect(await screen.findByText("the page broke")).toBeVisible();
     expect(within(menu).getByText("System")).toBeVisible();
+  });
+
+  test("the favourites show in menu order, named by their path", async () => {
+    favorites = ["/ui/cron", "/ui/core/firmware#status", "/ui/gone"];
+    const menu = await shown("/ui/core/tunables");
+    const section = within(menu).getByRole("button", { name: "Favorites" });
+    await userEvent.click(section);
+    const listed = within(menu)
+      .getAllByRole("link")
+      .filter((link) => link.closest("[data-menu-favorites]"))
+      .map((link) => link.textContent);
+    // Firmware comes before Cron in the menu; a page no longer in it is left out.
+    expect(listed).toEqual([
+      "System: Firmware: Status",
+      "System: Settings: Cron",
+    ]);
+    await userEvent.click(
+      within(menu).getByRole("link", { name: "System: Firmware: Status" }),
+    );
+    expect(window.location.pathname).toBe("/ui/core/firmware");
+    expect(window.location.hash).toBe("#status");
+  });
+
+  test("without favourites there is no Favorites section", async () => {
+    const menu = await shown("/ui/core/firmware#status");
+    expect(within(menu).queryByText("Favorites")).toBeNull();
+  });
+
+  test("the star adds and removes the page as a favourite", async () => {
+    window.history.replaceState(null, "", "/ui/core/firmware#status");
+    const sent = serve();
+    render(<Shell pages={pages} />);
+    const add = await screen.findByRole("button", { name: "Add Favorite" });
+    await userEvent.click(add);
+    const remove = await screen.findByRole("button", {
+      name: "Remove Favorite",
+    });
+    const posted = sent.filter(
+      ({ url }) => url === "/api/core/menu/set_favorite/",
+    );
+    expect(JSON.parse(posted[0]?.body ?? "{}")).toEqual({
+      menuUrl: "/ui/core/firmware#status",
+      isFavorite: "1",
+    });
+    const menu = screen.getByRole("navigation", { name: "Menu" });
+    await userEvent.click(
+      within(menu).getByRole("button", { name: "Favorites" }),
+    );
+    expect(
+      within(menu).getByRole("link", { name: "System: Firmware: Status" }),
+    ).toBeVisible();
+    await userEvent.click(remove);
+    await screen.findByRole("button", { name: "Add Favorite" });
+    expect(within(menu).queryByText("Favorites")).toBeNull();
+  });
+
+  test("the star follows the tab, and stays when the save fails", async () => {
+    favoriteAnswer = { result: "failed" };
+    favorites = ["/ui/core/firmware#plugins"];
+    window.history.replaceState(null, "", "/ui/core/firmware#status");
+    const sent = serve();
+    render(<Shell pages={pages} />);
+    const add = await screen.findByRole("button", { name: "Add Favorite" });
+    await userEvent.click(add);
+    await waitFor(() =>
+      expect(
+        sent.filter(({ url }) => url === "/api/core/menu/set_favorite/"),
+      ).toHaveLength(1),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Add Favorite" }),
+    ).toBeVisible();
+    act(() => navigate("/ui/core/firmware", "plugins"));
+    expect(
+      await screen.findByRole("button", { name: "Remove Favorite" }),
+    ).toBeVisible();
   });
 });

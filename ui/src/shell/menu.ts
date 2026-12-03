@@ -51,3 +51,35 @@ export function selectedTrail(
   walk(entries, []);
   return best.trail.filter((entry) => entry.Visibility !== "hidden");
 }
+
+/** A link the sidebar draws, with its place: what the stock script's `MenuItem.breadcrumb()`
+ * reads off the drawn menu. */
+export interface DrawnLink {
+  entry: MenuEntry;
+  breadcrumb: string;
+}
+
+/** The links the sidebar draws, in menu order (the Favorites section left out). */
+export function drawnLinks(entries: MenuEntry[]): DrawnLink[] {
+  const found: DrawnLink[] = [];
+  const walk = (level: MenuEntry[], depth: number, above: string[]) => {
+    for (const entry of level) {
+      if (!entry.isVisible || (depth === 0 && entry.Id === "Favorites"))
+        continue;
+      const names = [...above, entry.VisibleName];
+      if (isSection(entry, depth)) walk(entry.Children, depth + 1, names);
+      else found.push({ entry, breadcrumb: names.join(": ") });
+    }
+  };
+  walk(entries, 0, []);
+  return found;
+}
+
+/** `getSelectedUrl()`: the URL of the first selected entry down the trail that has one; for
+ * a URL with a fragment, the page's own path with its current tab (opnsense_favorites.js). */
+export function favoriteUrl(trail: MenuEntry[], location: Location): string {
+  const url = trail.find((entry) => entry.Url !== "")?.Url ?? "";
+  const at = url.indexOf("#");
+  if (at === -1) return url;
+  return `${location.pathname}#${location.tab || url.slice(at + 1)}`;
+}

@@ -19,3 +19,16 @@ export function describe(error: unknown): string {
     return said(error.body) ?? `HTTP ${error.status}`;
   return error instanceof Error ? error.message : String(error);
 }
+
+/** A service action's answer refused (SimpleActionButton): a `status` other than "ok" or
+ * none, said by its `status_msg` or else the status itself; `undefined` when it went well. */
+export function refused(answer: unknown): string | undefined {
+  if (typeof answer !== "object" || answer === null || !("status" in answer))
+    return undefined;
+  const { status, status_msg } = answer as Record<string, unknown>;
+  const said = String(status).toLowerCase().trim();
+  if (said === "" || said === "ok") return undefined;
+  return typeof status_msg === "string" && status_msg !== ""
+    ? status_msg
+    : String(status);
+}

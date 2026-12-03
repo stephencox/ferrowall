@@ -228,6 +228,33 @@ describe("the grid", () => {
     ).toHaveLength(1);
   });
 
+  test("an Apply the service refused shows its message as a warning", async () => {
+    serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      "/api/cron/service/reconfigure": () =>
+        new Response(
+          JSON.stringify({
+            status: "failed",
+            status_msg: 'Service "cron" failed to restart.',
+          }),
+          { status: 200 },
+        ),
+    });
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        apply="/api/cron/service/reconfigure"
+      />,
+    );
+    await screen.findByText("zeta");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    const warning = await screen.findByRole("alert");
+    expect(warning).toHaveTextContent('Service "cron" failed to restart.');
+  });
+
   test("an invalid add shows its messages in the dialog", async () => {
     const sent = serve({
       [endpoints.search]: () => recorded("cron_search_all"),

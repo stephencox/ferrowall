@@ -21,11 +21,15 @@ function json(value: unknown) {
 }
 
 /** The stock GUI's answers: the recorded get, and `set` answering as given. */
-function serve(set: () => Response, get = () => answer("hasync_get")) {
+function serve(
+  set: () => Response,
+  get = () => answer("hasync_get"),
+  applied: unknown = { status: "ok" },
+) {
   return stubFetch(({ url }) => {
     if (url === "/api/core/hasync/get") return get();
     if (url === "/api/core/hasync/set") return set();
-    if (url === "/api/core/hasync/reconfigure") return json({ status: "ok" });
+    if (url === "/api/core/hasync/reconfigure") return json(applied);
     return new Response("", { status: 404 });
   });
 }
@@ -45,6 +49,19 @@ function show(props: Partial<Parameters<typeof ModelForm>[0]> = {}) {
 const field = (id: string) => document.getElementById(id) as HTMLInputElement;
 
 describe("the settings form", () => {
+  test("an Apply the service refused shows its message as a warning", async () => {
+    serve(
+      () => answer("hasync_set_ok"),
+      () => answer("hasync_get"),
+      { status: "failed" },
+    );
+    show();
+    await screen.findByLabelText("Sync compatibility");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    // No status_msg: the status itself, as the stock dialog shows it.
+    expect(await screen.findByRole("alert")).toHaveTextContent("failed");
+  });
+
   test("the form shows the recorded values", async () => {
     serve(() => answer("hasync_set_ok"));
     show();

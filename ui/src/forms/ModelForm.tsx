@@ -12,7 +12,7 @@ import Stack from "@mui/material/Stack";
 import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { useTranslations } from "../i18n";
-import { describe } from "./describe";
+import { describe, refused } from "./describe";
 import {
   FormBody,
   revealed,
@@ -142,11 +142,14 @@ export function ModelForm({ form, get, set, apply, shown, renderers }: Props) {
   const { body, save, busy } = useModelForm(form, get, set, shown, renderers);
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
+  const [warning, setWarning] = useState<string>();
   const run = async () => {
     setFailure(undefined);
+    setWarning(undefined);
     setApplying(true);
     try {
-      if ((await save()) && apply) await call<unknown>("POST", apply, {});
+      if ((await save()) && apply)
+        setWarning(refused(await call<unknown>("POST", apply, {})));
     } catch (error: unknown) {
       setFailure(describe(error));
     } finally {
@@ -158,6 +161,7 @@ export function ModelForm({ form, get, set, apply, shown, renderers }: Props) {
       <Stack spacing={3}>
         {body}
         {failure && <Alert severity="error">{failure}</Alert>}
+        {warning && <Alert severity="warning">{warning}</Alert>}
         <Box>
           <Button
             variant="contained"

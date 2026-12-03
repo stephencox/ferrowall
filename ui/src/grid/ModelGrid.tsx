@@ -28,7 +28,7 @@ import TableSortLabel from "@mui/material/TableSortLabel";
 import TextField from "@mui/material/TextField";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { call } from "../api";
-import { describe } from "../forms/describe";
+import { describe, refused } from "../forms/describe";
 import type { FieldRenderer, Opened, Shown } from "../forms/FormBody";
 import type {
   FieldValue,
@@ -223,6 +223,7 @@ export function ModelGrid({
   const [removing, setRemoving] = useState<string[]>();
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
+  const [warning, setWarning] = useState<string>();
   const key =
     datakey ??
     grid.fields.find((column) => column.identifier === "true")?.["column-id"] ??
@@ -312,9 +313,10 @@ export function ModelGrid({
   };
   const reconfigure = async () => {
     if (!apply) return;
+    setWarning(undefined);
     setApplying(true);
     try {
-      await call<unknown>("POST", apply, {});
+      setWarning(refused(await call<unknown>("POST", apply, {})));
       onApplied?.();
     } catch (error: unknown) {
       setFailure(describe(error));
@@ -479,6 +481,11 @@ export function ModelGrid({
         {actions}
       </Stack>
       {failure && <Alert severity="error">{failure}</Alert>}
+      {warning && (
+        <Alert severity="warning" onClose={() => setWarning(undefined)}>
+          {warning}
+        </Alert>
+      )}
       <TableContainer component={Paper} variant="outlined">
         <Table size="small">
           <TableHead>

@@ -1,19 +1,12 @@
 [
  {
-  "name": "seed_clone",
-  "page": "interfaces_wireless_edit.php",
-  "set": {
-   "if": "wtap0",
-   "mode": "adhoc",
-   "descr": "Lab radio"
-  }
- },
- {
   "name": "seed_ppp",
   "page": "interfaces_ppps_edit.php",
   "set": {
    "type": "pppoe",
-   "ports[]": ["vtnet2"],
+   "ports[]": [
+    "vtnet2"
+   ],
    "username": "lab",
    "password": "lab-ppp-secret",
    "descr": "Lab PPPoE"

@@ -17,9 +17,9 @@
 # (_IOW('W', 1, int)) from the guest's python3, as 26.7 ships no wtap tool, then the ad-hoc
 # clone wtap0_wlan1 as _interfaces_wlan_clone() makes it: system state only, for the
 # legacy.sh cases with "lab": "interfaces". `wireless-lab` (after `wireless`) makes the
-# config those cases start from, through the stock pages and API: the clone and a PPPoE
-# link on vtnet2 (interfaces_seed.cases.json, posted by legacy.sh), then vtnet1, the PPPoE
-# link and the clone assigned. It writes the guest's <interfaces>, <ppps> and <wireless> to
+# config those cases start from, through the stock pages and API: a PPPoE link on vtnet2
+# (interfaces_seed.cases.json, posted by legacy.sh) and the clone (the Wlan API), then
+# vtnet1, the PPPoE link and the clone assigned. It writes the guest's <interfaces>, <ppps> and <wireless> to
 # crates/ferrowall-api/testdata/legacy/interfaces_lab.xml.
 # The `lab` form puts crates/ferrowall-model/testdata/xml/lab.in.xml's vlans, laggs, bridges,
 # gifs, gres, virtualip and neighbors into the VM's config.xml, everything else kept, so the
@@ -102,8 +102,13 @@ post() {
   echo "$1: $answer"
   case "$answer" in *'"result":"saved"'*) ;; *) exit 1 ;; esac
 }
-# configd keeps assign-opts for 30 seconds (cache_ttl): the new link and clone show after.
-sleep 31
+# configd keeps wlan-adapters and assign-opts for 60 seconds (cache_ttl): the radios, the
+# new link and the clone show after.
+sleep 61
+# The clone through the Wlan model (26.7.10: the legacy wireless pages are gone), the one
+# device of its radio with the common settings.
+post interfaces/wireless_settings/add_item '{"wireless":{"if":"wtap0","mode":"adhoc","descr":"Lab radio","use_common":"1"}}'
+sleep 61
 post interfaces/assignment/add_item '{"interface":{"if":"vtnet1","descr":"LABSTATIC","lock":"0"}}'
 post interfaces/assignment/add_item '{"interface":{"if":"pppoe0","descr":"LABPPPOE","lock":"0"}}'
 post interfaces/assignment/add_item '{"interface":{"if":"wtap0_wlan1","descr":"LABWIFI","lock":"0"}}'

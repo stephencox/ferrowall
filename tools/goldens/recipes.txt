@@ -4,7 +4,8 @@
 # longest prefix that matches it. test_recipes.sh checks every case has one, in the state
 # its replay sets up.
 #
-#   golden     the golden box (http.sh adds its users and keys)
+#   golden     the golden box with lab.in.xml's interface devices and VIPs (interfaces_seed.sh
+#              lab), as the tests' lab has them; http.sh adds its users and keys
 #   firewall   firewall_seed.sh lab
 #   rules      firewall_seed.sh rules-lab
 #   openvpn    openvpn_seed.sh lab, port/test/configure.sh, openvpn_seed.sh start

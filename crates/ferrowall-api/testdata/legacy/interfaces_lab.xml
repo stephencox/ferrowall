@@ -41,7 +41,6 @@
     <opt3>
       <if>wtap0_wlan1</if>
       <descr>LABWIFI</descr>
-      <lock>0</lock>
     </opt3>
   </interfaces>
   <ppps>
@@ -54,18 +53,66 @@
       <password>bGFiLXBwcC1zZWNyZXQ=</password>
       <descr>Lab PPPoE</descr>
       <provider/>
+      <localip/>
+      <subnet>0</subnet>
+      <gateway/>
+      <remotenet>0</remotenet>
       <bandwidth/>
       <mtu/>
       <mru/>
       <mrru/>
     </ppp>
   </ppps>
-  <wireless>
-    <clone>
+  <wireless version="1.0.0" persisted_at="1796292147.39" description="Wireless configuration">
+    <clone uuid="d050838d-dd1e-4ab4-98c7-3d276aa3b83a">
       <if>wtap0</if>
       <mode>adhoc</mode>
       <descr>Lab radio</descr>
       <cloneif>wtap0_wlan1</cloneif>
+      <use_common>1</use_common>
+      <standard>auto</standard>
+      <pureg>0</pureg>
+      <puren>0</puren>
+      <protmode>off</protmode>
+      <txpower/>
+      <channel/>
+      <diversity/>
+      <txantenna/>
+      <rxantenna/>
+      <regdomain/>
+      <regcountry/>
+      <reglocation/>
+      <ssid/>
+      <wme>0</wme>
+      <hidessid>0</hidessid>
+      <wep>
+        <enable>0</enable>
+        <keys/>
+      </wep>
+      <wpa>
+        <enable>0</enable>
+        <auth_algs>1</auth_algs>
+        <wpa_mode>1</wpa_mode>
+        <wpa_key_mgmt>WPA-PSK</wpa_key_mgmt>
+        <wpa_eap_method>PEAP</wpa_eap_method>
+        <wpa_eap_p2_auth>MD5</wpa_eap_p2_auth>
+        <wpa_eap_cacertref/>
+        <wpa_eap_cltcertref/>
+        <wpa_pairwise>CCMP TKIP</wpa_pairwise>
+        <wpa_group_rekey/>
+        <wpa_gmk_rekey/>
+        <identity/>
+        <passphrase/>
+        <wpa_strict_rekey>0</wpa_strict_rekey>
+        <ieee8021x>0</ieee8021x>
+      </wpa>
+      <auth_server_addr/>
+      <auth_server_port/>
+      <auth_server_shared_secret/>
+      <auth_server_port2/>
+      <auth_server_shared_secret2/>
+      <apbridge>0</apbridge>
+      <rsn_preauth>0</rsn_preauth>
     </clone>
   </wireless>
 </lab>

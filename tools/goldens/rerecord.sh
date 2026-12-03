@@ -39,7 +39,8 @@ until echo true | guest 2>/dev/null; do sleep 5; done
 until echo 'sockstat -4l | grep -q ":8441 "' | guest 2>/dev/null; do sleep 5; done
 
 case $STATE in
-  golden) ;;
+  # The tests' lab always holds lab.in.xml's interface devices and VIPs.
+  golden) sh "$GOLDENS/interfaces_seed.sh" lab ;;
   firewall) sh "$GOLDENS/firewall_seed.sh" lab ;;
   rules) sh "$GOLDENS/firewall_seed.sh" rules-lab ;;
   openvpn)

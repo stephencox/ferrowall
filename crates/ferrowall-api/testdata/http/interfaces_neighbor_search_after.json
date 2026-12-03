@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"etheraddr\":\"02:00:00:00:00:21\",\"ipaddress\":\"10.0.2.61\",\"descr\":\"Lab ARP two, moved\",\"origin\":\"manual\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"etheraddr\":\"02:00:00:00:00:10\",\"ipaddress\":\"10.0.2.50\",\"descr\":\"Lab ARP\",\"origin\":\"manual\"},{\"uuid\":\"<uuid>\",\"etheraddr\":\"02:00:00:00:00:11\",\"ipaddress\":\"fd00:2::50\",\"descr\":\"Lab NDP\",\"origin\":\"manual\"},{\"uuid\":\"<uuid>\",\"etheraddr\":\"02:00:00:00:00:21\",\"ipaddress\":\"10.0.2.61\",\"descr\":\"Lab ARP two, moved\",\"origin\":\"manual\"}],\"rowCount\":3,\"total\":3,\"current\":1}"
 }

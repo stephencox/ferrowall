@@ -112,3 +112,49 @@ test("a page's rule opens a section, and a new answer starts it over", async () 
     "true",
   );
 });
+
+test("info fields show their text or description once decoded, info_link as a link", () => {
+  const info: FormDefinition = {
+    advanced: false,
+    help: false,
+    sections: [
+      {
+        type: false,
+        children: [
+          { ...field("rule.note", "Note"), type: "info" },
+          { ...field("rule.kind", "Kind"), type: "info" },
+          { ...field("rule.url", "Link"), type: "info_link" },
+        ],
+      },
+    ],
+  };
+  const data = {
+    rule: {
+      note: "&lt;b&gt;bold&lt;/b&gt; &amp; more",
+      kind: "1",
+      "%kind": "Enabled",
+      url: "https://lab.example.test/page",
+    },
+  };
+  const view = { advanced: false, help: false, tab: 0 };
+  render(
+    <FormBody
+      form={info}
+      model={fromModel(data, info)}
+      errors={{}}
+      view={view}
+      onView={() => undefined}
+      onChange={() => undefined}
+    />,
+  );
+  // The API's escaping undone once, as jQuery's append() parses it: shown as text.
+  expect(screen.getByText("<b>bold</b> & more")).toBeVisible();
+  expect(screen.getByText("Enabled")).toBeVisible();
+  expect(screen.queryByText("1")).toBeNull();
+  const link = screen.getByRole("link", {
+    name: "https://lab.example.test/page",
+  });
+  expect(link).toHaveAttribute("href", "https://lab.example.test/page");
+  expect(link).toHaveAttribute("target", "_blank");
+  expect(link).toHaveAttribute("rel", "noreferrer noopener");
+});

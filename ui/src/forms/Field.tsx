@@ -188,6 +188,23 @@ export function Field({
       );
       break;
     }
+    case "info_link":
+      // A link to the value, opened apart (26.7.10).
+      control = (
+        <Box>
+          <Typography variant="caption" component="div" color="text.secondary">
+            {label}
+          </Typography>
+          <Typography component="div" id={field.id}>
+            {text(value) !== "" && (
+              <a href={text(value)} target="_blank" rel="noreferrer noopener">
+                {text(value)}
+              </a>
+            )}
+          </Typography>
+        </Box>
+      );
+      break;
     case "info":
       control = (
         <Box>

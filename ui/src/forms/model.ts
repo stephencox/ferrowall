@@ -19,7 +19,14 @@ export interface ModelData {
 }
 
 /** Types without an input, which getFormData() doesn't read. */
-const NO_INPUT = new Set(["info", "header", "subheader", "ignore", "buttons"]);
+const NO_INPUT = new Set([
+  "info",
+  "info_link",
+  "header",
+  "subheader",
+  "ignore",
+  "buttons",
+]);
 
 const isSelect = (field: FieldDefinition) =>
   field.type === "dropdown" || field.type === "select_multiple";
@@ -111,6 +118,17 @@ export function fromModel(data: unknown, form: FormDefinition): ModelData {
     } else if (field.type === "color") {
       const color = typeof node === "string" ? node : "";
       model.values[field.id] = color.startsWith("#") ? color : `#${color}`;
+    } else if (field.type === "info" || field.type === "info_link") {
+      // As the API sent it (26.7.10's mapDataToFormUI() appends it as markup, so read
+      // once): an info field's description in its place when it has one.
+      const parts = field.id.split(".");
+      const last = parts.pop() ?? "";
+      const described = lookup(data, [...parts, `%${last}`].join("."));
+      model.values[field.id] =
+        field.type === "info" && typeof described === "string"
+          ? described
+          : scalar(node);
+      continue;
     } else {
       model.values[field.id] = decodeEntities(scalar(node));
     }

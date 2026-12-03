@@ -82,10 +82,29 @@ test("the settings, neighbor and discovery pages load and save", async () => {
     if (url === `${H}settings/get`) return ok("hostdiscovery_get");
     if (url === `${H}service/status`) return ok("hostdiscovery_status");
     if (url === `${H}service/search`) return ok("hostdiscovery_search");
+    // A name for one address; another resolving to itself, shown as no name.
+    if (url.startsWith("/api/diagnostics/dns/reverse_lookup"))
+      return new Response(
+        JSON.stringify({ "10.0.2.15": "fw.lab", "10.0.2.2": "10.0.2.2" }),
+        { status: 200 },
+      );
     return forms(url) ?? new Response("", { status: 404 });
   });
   render(<HostdiscoverySettings tab="hosts" />);
   expect((await screen.findAllByText("LAN")).length).toBeGreaterThan(0);
+  // 26.7.10: each address's hostname, looked up 50 addresses a call.
+  expect(screen.getByRole("columnheader", { name: "Hostname" })).toBeVisible();
+  const named = (await screen.findByText("fw.lab")).closest("tr");
+  expect(named).toHaveTextContent("10.0.2.15");
+  const lookups = sent.filter(({ url }) =>
+    url.startsWith("/api/diagnostics/dns/reverse_lookup"),
+  );
+  expect(lookups).toHaveLength(1);
+  expect(decodeURIComponent(lookups[0]?.url ?? "")).toContain(
+    "address[]=10.0.2.15",
+  );
+  const self = screen.getAllByText("10.0.2.2")[0]?.closest("tr");
+  expect(self?.textContent).not.toContain("10.0.2.210.0.2.2");
   expect(posts(sent, `${H}service/search`)[0]).toMatchObject({
     sort: { last_seen: "desc" },
   });

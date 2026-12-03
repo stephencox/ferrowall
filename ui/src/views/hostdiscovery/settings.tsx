@@ -1,8 +1,11 @@
-// views/OPNsense/Hostdiscovery/settings.volt: Neighbors: Automatic Discovery. The Settings
+// views/OPNsense/Hostdiscovery/settings.volt: Interfaces: Hostwatch. The Settings
 // tab's `general` form, and the Discovered Hosts tab's grid (`hostdiscovery/service/search`,
 // newest first unless sorted; built when first shown, searched again each time). Apply saves
 // the form, then `hostdiscovery/service/reconfigure`, and signals the service widget; it is
-// hidden on the hosts tab. The URL's `#settings` or `#hosts` picks the tab.
+// hidden on the hosts tab. The URL's `#settings` or `#hosts` picks the tab. Each host's name
+// (26.7.10) is looked up once per address after a search, 50 addresses a call
+// (`diagnostics/dns/reverse_lookup`): a spinner meanwhile, nothing when it resolves only to
+// itself or the lookup fails.
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -12,13 +15,14 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import { useModelForm } from "../../forms/ModelForm";
 import type { FormDefinition, FormGrid } from "../../forms/types";
 import { useForm } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
+import { shownValue, type Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { ServiceControl } from "../../service/ServiceControl";
 
@@ -40,6 +44,10 @@ function hostsGrid(t: (text: string) => string): FormGrid {
     fields: [
       column("interface_name", t("Interface")),
       column("ip_address", t("IP Address")),
+      column("hostname", t("Hostname"), {
+        formatter: "hostname",
+        sortable: "false",
+      }),
       column("ether_address", t("MAC Address")),
       column("organization_name", t("Organization")),
       column("first_seen", t("First Seen"), { visible: "false" }),
@@ -109,6 +117,45 @@ export function HostdiscoverySettings({ tab }: { tab: string }) {
   const [applied, setApplied] = useState(0);
   const [searched, setSearched] = useState(shown === 1 ? 1 : 0);
   const form = useForm("OPNsense", "Hostdiscovery", "general");
+  // Each address's name: null while looked up, "" for none.
+  const [hostnames, setHostnames] = useState<Record<string, string | null>>({});
+  const asked = useRef(new Set<string>());
+  const resolve = (rows: Row[]) => {
+    const pending: string[] = [];
+    for (const row of rows) {
+      const address = shownValue(row, "ip_address");
+      if (address && !asked.current.has(address)) {
+        asked.current.add(address);
+        pending.push(address);
+      }
+    }
+    if (pending.length === 0) return;
+    setHostnames((current) => {
+      const next = { ...current };
+      for (const address of pending) next[address] = null;
+      return next;
+    });
+    for (let at = 0; at < pending.length; at += 50) {
+      const batch = pending.slice(at, at + 50);
+      const query = batch
+        .map((address) => `address[]=${encodeURIComponent(address)}`)
+        .join("&");
+      const settle = (found: Record<string, unknown> | null) =>
+        setHostnames((current) => {
+          const next = { ...current };
+          for (const address of batch) {
+            const name = found?.[address];
+            next[address] =
+              typeof name === "string" && name !== address ? name : "";
+          }
+          return next;
+        });
+      call<Record<string, unknown> | null>(
+        "GET",
+        `/api/diagnostics/dns/reverse_lookup?${query}`,
+      ).then(settle, () => settle(null));
+    }
+  };
   const show = (next: number) => {
     setShown(next);
     window.history.pushState(null, "", `#${TABS[next] ?? ""}`);
@@ -149,6 +196,17 @@ export function HostdiscoverySettings({ tab }: { tab: string }) {
                   : request.sort,
             })}
             endpoints={{ search: "/api/hostdiscovery/service/search", get: "" }}
+            onResult={(answer) => resolve(answer.rows)}
+            formatters={{
+              hostname: (row) => {
+                const name = hostnames[shownValue(row, "ip_address")];
+                return name === null ? (
+                  <CircularProgress size={14} aria-label={t("Loading")} />
+                ) : (
+                  (name ?? "")
+                );
+              },
+            }}
           />
         </Box>
       )}

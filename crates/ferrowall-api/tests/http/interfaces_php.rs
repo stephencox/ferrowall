@@ -2,7 +2,8 @@
 //! the stock page's saves recorded on the throwaway VM (tools/goldens/legacy.sh `ifpage_`),
 //! from the lab's `opt1` (vtnet1), `opt2` (the PPPoE link) and `opt3` (the wtap clone): what
 //! each save writes to the config, the page's messages, and the pending Apply it leaves in
-//! `/tmp/.interfaces.apply` and `/tmp/interfaces.dirty` as the stock page does.
+//! `/var/lib/php/tmp/.interfaces.apply` and `interfaces.dirty` (26.7.10; the lab's tmp here)
+//! as the stock page does.
 
 use std::os::unix::fs::PermissionsExt;
 
@@ -30,6 +31,8 @@ const SAVES: &[&str] = &[
     "dhcp4_override",
     "ppp_pppoe",
     "ppp_pppoe_v6",
+    // 26.7.10 no longer refuses a DHCP type while the DHCP server runs on the interface.
+    "dhcp_server",
 ];
 
 fn path(case: &Value) -> String {
@@ -46,18 +49,10 @@ fn dirty(lab: &Lab) -> std::path::PathBuf {
     lab.dir.path().join("tmp/interfaces.dirty")
 }
 
-/// The case's lab, the interfaces helper answering as on the guest: Apply and destroy
-/// done, a clone wtap can't make in the mode (a test clone for an access point) not made.
+/// The case's lab, configd's legacy apply answering as on the guest.
 fn new_lab(case: &Value) -> Lab {
     let lab = lab(case);
-    lab.configd.handle(|event| {
-        if event.starts_with("ferrowall interfaces clone ") {
-            return Some(String::new());
-        }
-        (event.starts_with("ferrowall interfaces apply")
-            || event.starts_with("ferrowall interfaces destroy "))
-        .then(|| "OK".to_string())
-    });
+    lab.configd.answer("interface legacy apply", "OK");
     lab
 }
 
@@ -118,7 +113,7 @@ async fn interface_messages_are_phps_in_order() {
         assert!(!pending(&lab).exists(), "{name}");
         checked += 1;
     }
-    assert_eq!(checked, 32);
+    assert_eq!(checked, 27);
 }
 
 #[tokio::test]
@@ -127,7 +122,7 @@ async fn a_save_marks_the_interfaces_dirty_and_records_the_running_config() {
         let case = testdata(&format!("ifpage_{name}.json"));
         let lab = new_lab(&case);
         replay(&lab, &case).await;
-        let (_, content) = recorded_file(&case, "/tmp/.interfaces.apply").unwrap();
+        let (_, content) = recorded_file(&case, "/var/lib/php/tmp/.interfaces.apply").unwrap();
         assert_eq!(
             std::fs::read_to_string(pending(&lab)).unwrap(),
             content,
@@ -148,7 +143,7 @@ async fn a_second_save_before_apply_keeps_the_running_config() {
     let case = testdata("ifpage_two_saves.json");
     let lab = new_lab(&case);
     replay(&lab, &case).await;
-    let (_, content) = recorded_file(&case, "/tmp/.interfaces.apply").unwrap();
+    let (_, content) = recorded_file(&case, "/var/lib/php/tmp/.interfaces.apply").unwrap();
     assert_eq!(std::fs::read_to_string(pending(&lab)).unwrap(), content);
     assert!(
         content.contains(r#"s:5:"descr";s:9:"LABSTATIC""#),
@@ -157,7 +152,7 @@ async fn a_second_save_before_apply_keeps_the_running_config() {
 }
 
 #[tokio::test]
-async fn apply_runs_the_helper_then_redirects() {
+async fn apply_runs_configds_legacy_apply_then_redirects() {
     let case = testdata("ifpage_apply.json");
     let lab = new_lab(&case);
     let answer = replay(&lab, &case).await;
@@ -166,9 +161,9 @@ async fn apply_runs_the_helper_then_redirects() {
     let sent = lab.configd.sent();
     assert_eq!(
         sent.iter()
-            .filter(|event| event.starts_with("ferrowall interfaces"))
+            .filter(|event| event.starts_with("interface legacy apply"))
             .collect::<Vec<_>>(),
-        ["ferrowall interfaces apply"]
+        ["interface legacy apply"]
     );
     // Nothing pending: Apply does nothing and runs nothing, as the stock page does.
     let case = testdata("ifpage_apply_clean.json");
@@ -179,7 +174,7 @@ async fn apply_runs_the_helper_then_redirects() {
         .configd
         .sent()
         .iter()
-        .any(|event| event.starts_with("ferrowall interfaces")));
+        .any(|event| event.starts_with("interface legacy apply")));
 }
 
 #[tokio::test]
@@ -187,11 +182,11 @@ async fn a_failed_apply_keeps_the_pending_changes() {
     let case = testdata("ifpage_apply.json");
     let lab = lab(&case);
     lab.configd
-        .answer("ferrowall interfaces apply", "Execute error");
+        .answer("interface legacy apply", "Execute error");
     let answer = replay(&lab, &case).await;
     assert_eq!(
         answer["failed_steps"],
-        serde_json::json!(["ferrowall interfaces apply"])
+        serde_json::json!(["interface legacy apply"])
     );
     assert!(pending(&lab).exists());
     assert!(dirty(&lab).exists());
@@ -356,57 +351,6 @@ async fn a_track6_prefix_id_clash_is_refused_with_phps_message() {
         let lab = new_lab(&case);
         let answer = replay(&lab, &case).await;
         assert_eq!(answer["input_errors"], case["input_errors"], "{name}");
-    }
-}
-
-#[tokio::test]
-async fn wireless_saves_write_what_php_writes() {
-    let mut checked = 0;
-    for (name, case) in recordings("ifpage_wifi_") {
-        if case["status"] != 302 {
-            continue;
-        }
-        let lab = new_lab(&case);
-        let before = config(&lab);
-        let answer = replay(&lab, &case).await;
-        assert_eq!(answer["result"], "saved", "{name}: {answer}");
-        assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
-        checked += 1;
-    }
-    assert_eq!(checked, 5);
-}
-
-#[tokio::test]
-async fn a_refused_mode_change_keeps_the_mode_and_destroys_nothing() {
-    let case = testdata("ifpage_wifi_mode_refused.json");
-    let lab = new_lab(&case);
-    let before = config(&lab);
-    let answer = replay(&lab, &case).await;
-    assert_eq!(answer["input_errors"], case["input_errors"]);
-    assert_eq!(config(&lab), before);
-    let sent = lab.configd.sent();
-    assert!(
-        sent.contains(
-            &"ferrowall interfaces clone 'wtap0_wlan1_' 'wtap0_wlan1' 'hostap'".to_string()
-        ),
-        "{sent:?}"
-    );
-    assert!(!sent
-        .iter()
-        .any(|event| event.starts_with("ferrowall interfaces destroy")));
-}
-
-#[tokio::test]
-async fn wireless_secrets_never_reach_configd() {
-    let case = testdata("ifpage_wifi_wpa.json");
-    let lab = new_lab(&case);
-    let answer = replay(&lab, &case).await;
-    assert_eq!(answer["result"], "saved");
-    for secret in ["lab-wifi-passphrase", "lab-radius-secret"] {
-        for event in lab.configd.sent() {
-            assert!(!event.contains(secret), "{event}");
-        }
-        assert!(!answer.to_string().contains(secret));
     }
 }
 

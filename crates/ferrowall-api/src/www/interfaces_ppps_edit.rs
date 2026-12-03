@@ -16,9 +16,9 @@ use ferrowall_model::interfaces_inc::{
 use ferrowall_model::{sprintf, Error};
 use serde_json::{json, Map, Value};
 
+use super::interfaces_common::radios;
+use super::interfaces_common::{field, posted_id};
 use super::interfaces_ppps::{ppps, put_ppps};
-use super::interfaces_wireless::{field, posted_id};
-use super::interfaces_wireless_edit::radios;
 use super::legacy::{Page, Saved, Step, Visit, Write};
 use super::legacy_util::{do_input_validation, empty, is_domain, is_ipaddr, list, text};
 
@@ -43,7 +43,6 @@ const COPY_FIELDS: &[&str] = &[
     "type",
     "username",
     "idletimeout",
-    "uptime",
     "descr",
     "simpin",
     "pin-wait",
@@ -63,6 +62,7 @@ const EXPLODE_FIELDS: &[&str] = &[
     "gateway",
     "subnet",
     "ports",
+    "remotenet",
 ];
 const BOOL_FIELDS: &[&str] = &[
     "ondemand",
@@ -286,9 +286,15 @@ fn required(kind: &str, ondemand: bool) -> Option<Vec<(&'static str, &'static st
                 ("subnet", "Subnet"),
                 ("gateway", "Remote IP address"),
             ];
+            // 26.7.10 adds `remotenet` to the fields but not to their labels, which
+            // do_input_validation() pairs by position: each later field takes the label
+            // after its own, the last none (upstream-php-bugs #78).
             if ondemand {
-                fields.push(("ondemand", "Dial on demand"));
-                fields.push(("idletimeout", "Idle timeout value"));
+                fields.push(("remotenet", "Dial on demand"));
+                fields.push(("ondemand", "Idle timeout value"));
+                fields.push(("idletimeout", ""));
+            } else {
+                fields.push(("remotenet", ""));
             }
             Some(fields)
         }
@@ -300,7 +306,7 @@ fn required(kind: &str, ondemand: bool) -> Option<Vec<(&'static str, &'static st
 type PortCheck = (&'static str, fn(&str) -> bool, &'static str);
 
 /// The page's checks of each chosen port's values, in its order.
-const PORT_CHECKS: [PortCheck; 5] = [
+const PORT_CHECKS: [PortCheck; 8] = [
     (
         "localip",
         |v| !is_ipaddr(v),
@@ -315,6 +321,22 @@ const PORT_CHECKS: [PortCheck; 5] = [
         "bandwidth",
         |v| !is_numericint(v),
         "The bandwidth value for %s must be an integer.",
+    ),
+    // 26.7.10: the sizes must be integers, then at least 576.
+    (
+        "mtu",
+        |v| !is_numericint(v),
+        "The MTU for %s must be an integer.",
+    ),
+    (
+        "mru",
+        |v| !is_numericint(v),
+        "The MRU for %s must be an integer.",
+    ),
+    (
+        "mrru",
+        |v| !is_numericint(v),
+        "The MRRU for %s must be an integer.",
     ),
     (
         "mtu",
@@ -355,13 +377,23 @@ fn validate(visit: &Visit, post: &Value, ports: &[String]) -> Vec<String> {
                 .to_string(),
         );
     }
-    let username = text(post, "username");
-    if !username.is_empty() && username.contains(['\n', '\r']) {
-        errors.push(
-            catalog
-                .gettext("The username contains invalid characters.")
-                .to_string(),
-        );
+    // 26.7.10: any posted text (or list entry) with a line break, by its field name.
+    for (key, value) in post.as_object().into_iter().flatten() {
+        let entries = match value {
+            Value::Array(items) => items.clone(),
+            other => vec![other.clone()],
+        };
+        for entry in entries {
+            if entry
+                .as_str()
+                .is_some_and(|text| text.contains(['\n', '\r']))
+            {
+                errors.push(sprintf(
+                    catalog.gettext("The %s field contains invalid characters."),
+                    &[key],
+                ));
+            }
+        }
     }
     let at = |name: &str, index: usize| list(post, name).get(index).cloned().unwrap_or_default();
     for (index, port) in ports.iter().enumerate() {
@@ -393,7 +425,6 @@ fn build(post: &Value, ports: &[String]) -> Value {
     if filled("idletimeout") {
         ppp.insert("idletimeout".into(), posted("idletimeout"));
     }
-    ppp.insert("uptime".into(), json!(filled("uptime")));
     if filled("descr") {
         ppp.insert("descr".into(), posted("descr"));
     }
@@ -425,14 +456,15 @@ fn build(post: &Value, ports: &[String]) -> Value {
                 ppp.insert("connect-timeout".into(), posted("connect-timeout"));
             }
         }
-        "pppoe" => {
-            ppp.insert("provider".into(), posted("provider"));
-            if filled("hostuniq") {
-                ppp.insert("hostuniq".into(), posted("hostuniq"));
+        // 26.7.10: PPPoE falls through to the PPTP and L2TP addresses.
+        "pppoe" | "pptp" | "l2tp" => {
+            if kind == "pppoe" {
+                ppp.insert("provider".into(), posted("provider"));
+                if filled("hostuniq") {
+                    ppp.insert("hostuniq".into(), posted("hostuniq"));
+                }
             }
-        }
-        "pptp" | "l2tp" => {
-            for name in ["localip", "subnet", "gateway"] {
+            for name in ["localip", "subnet", "gateway", "remotenet"] {
                 ppp.insert(name.into(), json!(port_data(name)));
             }
         }
@@ -463,10 +495,13 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
     }
     put_ppps(visit.doc, links);
     let interfaces = config_section(visit.doc, "interfaces");
+    // 26.7.10: configd's `interface ppp configure` for the first interface on the link, once
+    // the save succeeded.
     let steps = get_configured_interface_with_descr(visit.doc)
         .keys()
-        .filter(|name| field(&interfaces[name.as_str()], "if") == device)
-        .map(|name| Step::interfaces("ppps", &[name]))
+        .find(|name| field(&interfaces[name.as_str()], "if") == device)
+        .map(|name| Step::configd("interface ppp configure", &[name]))
+        .into_iter()
         .collect();
     Saved::Page {
         answer: json!({"result": "saved", "savemsg": null}),

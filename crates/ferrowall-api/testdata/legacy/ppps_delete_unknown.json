@@ -24,5 +24,8 @@
  "input_errors": [],
  "changes": {},
  "restart_url": null,
- "configd": {}
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

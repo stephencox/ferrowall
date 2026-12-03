@@ -317,7 +317,7 @@ fn change(
     }
     if dirty {
         // @touch(): a marker it can't make is no failure.
-        let _ = mark_subsystem_dirty(state.system.tmp_dir(), "ipsec");
+        let _ = mark_subsystem_dirty(state.system.php_tmp_dir(), "ipsec");
     }
     Ok(answer)
 }

@@ -175,7 +175,6 @@ const TEXT_FIELDS = [
   "idletimeout",
 ];
 const CHECKBOXES = [
-  "uptime",
   "ondemand",
   "vjcomp",
   "tcpmssfix",
@@ -183,11 +182,17 @@ const CHECKBOXES = [
   "acfcomp",
   "protocomp",
 ];
+/** A prefix length, 0 to 32 (26.7.10's order, so an untouched one posts 0). */
+const BITS: [string, string][] = Array.from({ length: 33 }, (_, i) => [
+  String(i),
+  String(i),
+]);
 /** Each chosen port's fields, and what an untouched one posts. */
 const PORT_FIELDS: [string, string][] = [
   ["localip", ""],
-  ["subnet", "31"],
+  ["subnet", "0"],
   ["gateway", ""],
+  ["remotenet", "0"],
   ["bandwidth", ""],
   ["mtu", ""],
   ["mru", ""],
@@ -548,7 +553,7 @@ export function InterfacesPppsEdit() {
             {type !== "ppp" &&
               ports.flatMap((port, index) => [
                 <TableRow key={`localip-${port}`}>
-                  <TableCell>{`${t("Local IP")} ( ${port} )`}</TableCell>
+                  <TableCell>{`${t("Local IP")} (${port})`}</TableCell>
                   <TableCell>
                     <Stack direction="row" spacing={1}>
                       <TextField
@@ -561,11 +566,8 @@ export function InterfacesPppsEdit() {
                       />
                       <Select
                         label={`${t("Subnet")} ${port}`}
-                        value={at("subnet", index, "31")}
-                        options={Array.from({ length: 31 }, (_, i) => {
-                          const bits = String(31 - i);
-                          return [bits, bits];
-                        })}
+                        value={at("subnet", index, "0")}
+                        options={BITS}
                         onChange={([next]) =>
                           setAt("subnet", index, next ?? "")
                         }
@@ -574,16 +576,26 @@ export function InterfacesPppsEdit() {
                   </TableCell>
                 </TableRow>,
                 <TableRow key={`gateway-${port}`}>
-                  <TableCell>{`${t("Gateway")} ( ${port} )`}</TableCell>
+                  <TableCell>{`${t("Remote IP")} (${port})`}</TableCell>
                   <TableCell>
-                    <TextField
-                      size="small"
-                      label={`${t("Gateway")} ${port}`}
-                      value={at("gateway", index, "")}
-                      onChange={(event) =>
-                        setAt("gateway", index, event.target.value)
-                      }
-                    />
+                    <Stack direction="row" spacing={1}>
+                      <TextField
+                        size="small"
+                        label={`${t("Remote IP")} ${port}`}
+                        value={at("gateway", index, "")}
+                        onChange={(event) =>
+                          setAt("gateway", index, event.target.value)
+                        }
+                      />
+                      <Select
+                        label={`${t("Remote IP")} ${port} ${t("Subnet")}`}
+                        value={at("remotenet", index, "0")}
+                        options={BITS}
+                        onChange={([next]) =>
+                          setAt("remotenet", index, next ?? "")
+                        }
+                      />
+                    </Stack>
                   </TableCell>
                 </TableRow>,
               ])}
@@ -615,11 +627,6 @@ export function InterfacesPppsEdit() {
                   {field("pin-wait", t("SIM PIN wait"))}
                   {field("initstr", t("Init String"))}
                   {field("connect-timeout", t("Connection Timeout"))}
-                  {box(
-                    "uptime",
-                    t("Uptime Logging"),
-                    t("Enable persistent logging of connection uptime."),
-                  )}
                 </>
               )}
               {box(

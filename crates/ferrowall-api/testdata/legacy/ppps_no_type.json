@@ -51,11 +51,15 @@
   ],
   [
    "subnet[]",
-   "31"
+   "0"
   ],
   [
    "gateway[]",
    ""
+  ],
+  [
+   "remotenet[]",
+   "0"
   ],
   [
    "localip[]",
@@ -63,11 +67,15 @@
   ],
   [
    "subnet[]",
-   "31"
+   "0"
   ],
   [
    "gateway[]",
    ""
+  ],
+  [
+   "remotenet[]",
+   "0"
   ],
   [
    "localip[]",
@@ -75,11 +83,15 @@
   ],
   [
    "subnet[]",
-   "31"
+   "0"
   ],
   [
    "gateway[]",
    ""
+  ],
+  [
+   "remotenet[]",
+   "0"
   ],
   [
    "localip[]",
@@ -87,11 +99,15 @@
   ],
   [
    "subnet[]",
-   "31"
+   "0"
   ],
   [
    "gateway[]",
    ""
+  ],
+  [
+   "remotenet[]",
+   "0"
   ],
   [
    "localip[]",
@@ -99,11 +115,15 @@
   ],
   [
    "subnet[]",
-   "31"
+   "0"
   ],
   [
    "gateway[]",
    ""
+  ],
+  [
+   "remotenet[]",
+   "0"
   ],
   [
    "apnum",
@@ -236,6 +256,9 @@
  "restart_url": null,
  "configd": {
   "system sysctl values dev.u3g": "{}\n",
-  "system sysctl values net.wlan.devices": "{}\n"
- }
+  "system sysctl values net.wlan.devices": "{\"net.wlan.devices\":\"wtap1 wtap0\"}\n"
+ },
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

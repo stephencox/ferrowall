@@ -39,7 +39,6 @@ mod interfaces_ppps;
 mod interfaces_settings;
 mod interfaces_vip;
 mod interfaces_vlan;
-mod interfaces_wireless;
 mod ipsec_connections;
 mod ipsec_key_pairs;
 mod ipsec_pools;

@@ -1629,188 +1629,6 @@
   "body": {}
  },
  {
-  "name": "wireless_add_adhoc",
-  "page": "interfaces_wireless_edit.php",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "if": "wtap0",
-   "mode": "adhoc",
-   "descr": "Second"
-  }
- },
- {
-  "name": "wireless_add_bss",
-  "page": "interfaces_wireless_edit.php",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "if": "wtap1",
-   "descr": "Station"
-  }
- },
- {
-  "name": "wireless_empty_mode",
-  "page": "interfaces_wireless_edit.php",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "if": "wtap0",
-   "mode": ""
-  }
- },
- {
-  "name": "wireless_empty_parent",
-  "page": "interfaces_wireless_edit.php",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "if": "",
-   "mode": "adhoc"
-  }
- },
- {
-  "name": "wireless_assigned_parent",
-  "page": "interfaces_wireless_edit.php?id=0",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "id": "0",
-   "if": "wtap1",
-   "mode": "adhoc"
-  }
- },
- {
-  "name": "wireless_assigned_mode",
-  "page": "interfaces_wireless_edit.php?id=0",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "id": "0",
-   "mode": "bss"
-  }
- },
- {
-  "name": "wireless_assigned_descr",
-  "page": "interfaces_wireless_edit.php?id=0",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "id": "0",
-   "descr": "Renamed"
-  }
- },
- {
-  "name": "wireless_spare_parent",
-  "page": "interfaces_wireless_edit.php?id=1",
-  "lab": "interfaces",
-  "replace": [
-   [
-    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
-    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <clone>\n      <if>wtap0</if>\n      <mode>adhoc</mode>\n      <descr>Spare</descr>\n      <cloneif>wtap0_wlan2</cloneif>\n    </clone>"
-   ]
-  ],
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "id": "1",
-   "if": "wtap1",
-   "mode": "adhoc"
-  }
- },
- {
-  "name": "wireless_unknown_id",
-  "page": "interfaces_wireless_edit.php",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "id": "99",
-   "if": "wtap1",
-   "mode": "adhoc",
-   "descr": "Unknown id"
-  }
- },
- {
-  "name": "wireless_parent_shell",
-  "page": "interfaces_wireless_edit.php",
-  "lab": "interfaces",
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "if": "wtap0;id",
-   "mode": "adhoc"
-  }
- },
- {
-  "name": "wireless_resorted",
-  "page": "interfaces_wireless_edit.php?id=0",
-  "lab": "interfaces",
-  "replace": [
-   [
-    "<wireless>\n    <clone>",
-    "<wireless>\n    <clone>\n      <if>wtap1</if>\n      <mode>adhoc</mode>\n      <descr>First</descr>\n      <cloneif>wtap1_wlan5</cloneif>\n    </clone>\n    <clone>"
-   ]
-  ],
-  "configd": [
-   "system sysctl values net.wlan.devices"
-  ],
-  "set": {
-   "id": "0",
-   "descr": "Now second"
-  }
- },
- {
-  "name": "wireless_delete_spare",
-  "page": "interfaces_wireless.php",
-  "lab": "interfaces",
-  "replace": [
-   [
-    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
-    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <clone>\n      <if>wtap0</if>\n      <mode>adhoc</mode>\n      <descr>Spare</descr>\n      <cloneif>wtap0_wlan2</cloneif>\n    </clone>"
-   ]
-  ],
-  "set": {
-   "action": "del",
-   "id": "1"
-  }
- },
- {
-  "name": "wireless_delete_assigned",
-  "page": "interfaces_wireless.php",
-  "lab": "interfaces",
-  "set": {
-   "action": "del",
-   "id": "0"
-  }
- },
- {
-  "name": "wireless_delete_unknown",
-  "page": "interfaces_wireless.php",
-  "lab": "interfaces",
-  "set": {
-   "action": "del",
-   "id": "9"
-  }
- },
- {
   "name": "ppps_add_pppoe",
   "page": "interfaces_ppps_edit.php",
   "lab": "interfaces",
@@ -2118,8 +1936,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2136,8 +1954,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2154,8 +1972,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2176,8 +1994,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2194,8 +2012,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2212,8 +2030,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2230,8 +2048,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2248,8 +2066,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2266,8 +2084,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2282,8 +2100,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2298,8 +2116,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2315,8 +2133,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2331,8 +2149,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2347,8 +2165,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2363,8 +2181,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2384,8 +2202,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2403,8 +2221,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2422,8 +2240,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -2444,8 +2262,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -2469,8 +2287,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ]
  },
  {
@@ -2481,8 +2299,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "if": "opt9",
@@ -2498,8 +2316,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "before": [
    {
@@ -2528,8 +2346,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "before": [
    {
@@ -2557,8 +2375,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "only": true,
   "set": {
@@ -2574,8 +2392,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "unset": [
    "dhcpoverridemtu"
@@ -2598,8 +2416,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2626,8 +2444,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2644,8 +2462,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2662,8 +2480,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2679,8 +2497,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2696,8 +2514,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2713,8 +2531,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2729,8 +2547,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2746,8 +2564,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2770,8 +2588,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2794,8 +2612,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2812,8 +2630,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2831,8 +2649,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -2855,8 +2673,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2871,8 +2689,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2887,8 +2705,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2910,8 +2728,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2933,8 +2751,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2953,8 +2771,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -2970,8 +2788,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -2995,8 +2813,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "set": {
    "enable": "yes",
@@ -3014,8 +2832,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3042,8 +2860,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3070,8 +2888,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3099,8 +2917,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3123,8 +2941,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3148,8 +2966,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3173,8 +2991,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3199,8 +3017,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3223,8 +3041,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3251,8 +3069,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "unset": [
    "dhcp6_request_dns"
@@ -3271,8 +3089,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3296,8 +3114,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3324,8 +3142,8 @@
    "interface list ifconfig"
   ],
   "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
+   "/var/lib/php/tmp/.interfaces.apply",
+   "/var/lib/php/tmp/interfaces.dirty"
   ],
   "replace": [
    [
@@ -3342,292 +3160,6 @@
    "prefix-6rd": "2001:db9::/32",
    "gateway-6rd": "198.51.100.1",
    "prefix-6rd-v4plen": "0"
-  }
- },
- {
-  "name": "ifpage_wifi_adhoc",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
-   ]
-  ],
-  "set": {
-   "enable": "yes",
-   "mode": "adhoc",
-   "ssid": "lab",
-   "channel": "1",
-   "standard": "11b"
-  }
- },
- {
-  "name": "ifpage_wifi_wpa",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
-   ]
-  ],
-  "set": {
-   "enable": "yes",
-   "mode": "adhoc",
-   "ssid": "lab",
-   "channel": "1",
-   "standard": "11b",
-   "wpa_enable": "yes",
-   "passphrase": "lab-wifi-passphrase",
-   "wpa_mode": "2",
-   "wpa_key_mgmt": "WPA-PSK",
-   "wpa_pairwise": "CCMP",
-   "auth_server_addr": "192.0.2.5",
-   "auth_server_shared_secret": "lab-radius-secret"
-  }
- },
- {
-  "name": "ifpage_wifi_wep_bad",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
-   ]
-  ],
-  "set": {
-   "enable": "yes",
-   "mode": "adhoc",
-   "ssid": "lab",
-   "channel": "1",
-   "standard": "11b",
-   "wep_enable": "yes",
-   "key1": "abcdef"
-  }
- },
- {
-  "name": "ifpage_wifi_wep_hex",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
-   ]
-  ],
-  "set": {
-   "enable": "yes",
-   "mode": "adhoc",
-   "ssid": "lab",
-   "channel": "1",
-   "standard": "11b",
-   "wep_enable": "yes",
-   "key1": "0123456789",
-   "key2": "0123456789abcdef0123456789",
-   "txkey": "2"
-  }
- },
- {
-  "name": "ifpage_wifi_short_passphrase",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
-   ]
-  ],
-  "set": {
-   "enable": "yes",
-   "mode": "adhoc",
-   "ssid": "lab",
-   "channel": "1",
-   "standard": "11b",
-   "wpa_enable": "yes",
-   "passphrase": "short"
-  }
- },
- {
-  "name": "ifpage_wifi_hostap_no_ssid",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
-   ]
-  ],
-  "set": {
-   "enable": "yes",
-   "mode": "hostap",
-   "ssid": "",
-   "channel": "1",
-   "standard": "11b"
-  }
- },
- {
-  "name": "ifpage_wifi_mode_refused",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
-   ],
-   [
-    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
-    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <clone>\n      <if>wtap0</if>\n      <mode>adhoc</mode>\n      <descr>Second</descr>\n      <cloneif>wtap0_wlan2</cloneif>\n    </clone>"
-   ]
-  ],
-  "set": {
-   "enable": "yes",
-   "mode": "hostap",
-   "ssid": "lab",
-   "channel": "1",
-   "standard": "11b"
-  }
- },
- {
-  "name": "ifpage_wifi_persist",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>\n      <wireless/>"
-   ]
-  ],
-  "set": {
-   "enable": "yes",
-   "mode": "adhoc",
-   "ssid": "lab",
-   "channel": "1",
-   "standard": "11b",
-   "persistcommonwireless": "yes",
-   "regcountry": "NZ",
-   "reglocation": "indoor"
-  }
- },
- {
-  "name": "ifpage_wifi_disable",
-  "page": "interfaces.php?if=opt3",
-  "lab": "interfaces",
-  "configd": [
-   "interface list ifconfig",
-   "ferrowall interfaces list wtap0_wlan1 caps",
-   "ferrowall interfaces list wtap0_wlan1 chan",
-   "ferrowall interfaces list wtap0_wlan1 txpower",
-   "system sysctl values dev.wtap.0.diversity,dev.wtap.0.txantenna,dev.wtap.0.rxantenna"
-  ],
-  "files": [
-   "/tmp/.interfaces.apply",
-   "/tmp/interfaces.dirty"
-  ],
-  "replace": [
-   [
-    "<if>wtap0_wlan1</if>\n      <descr>LABWIFI</descr>",
-    "<if>wtap0_wlan1</if>\n      <enable>1</enable>\n      <descr>LABWIFI</descr>\n      <wireless>\n        <mode>bss</mode>\n        <ssid>lab</ssid>\n        <standard>11g</standard>\n        <channel>6</channel>\n      </wireless>"
-   ],
-   [
-    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>",
-    "<cloneif>wtap0_wlan1</cloneif>\n    </clone>\n    <interfaces>\n      <wtap0>\n        <standard>11b</standard>\n        <channel>1</channel>\n      </wtap0>\n    </interfaces>"
-   ]
-  ],
-  "unset": [
-   "enable"
-  ],
-  "set": {
-   "descr": "LABWIFI"
   }
  },
  {
@@ -3656,7 +3188,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "edit",
@@ -3680,7 +3212,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "edit"
@@ -3702,7 +3234,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "apply": "Apply changes"
@@ -3730,7 +3262,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del",
@@ -3749,7 +3281,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del",
@@ -3768,7 +3300,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del",
@@ -3787,7 +3319,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del_x",
@@ -3809,7 +3341,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del_x",
@@ -3831,7 +3363,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del_x"
@@ -3849,7 +3381,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "move",
@@ -3871,7 +3403,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "move",
@@ -3893,7 +3425,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "move",
@@ -3916,7 +3448,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "move",
@@ -3939,7 +3471,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "move",
@@ -3962,7 +3494,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle",
@@ -3981,7 +3513,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle",
@@ -4000,7 +3532,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle",
@@ -4019,7 +3551,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "bogus",
@@ -4038,7 +3570,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "descr": "Lab scrub edited",
@@ -4056,7 +3588,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "descr": "edited"
@@ -4073,7 +3605,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "descr": "copied"
@@ -4090,7 +3622,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4116,7 +3648,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4142,7 +3674,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4163,7 +3695,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4184,7 +3716,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4205,7 +3737,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4226,7 +3758,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4248,7 +3780,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4270,7 +3802,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4292,7 +3824,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4315,7 +3847,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4338,7 +3870,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4359,7 +3891,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "descr": "none"
@@ -4379,7 +3911,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4399,7 +3931,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4419,7 +3951,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4439,7 +3971,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4459,7 +3991,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4479,7 +4011,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface[]": [
@@ -4500,7 +4032,7 @@
    ]
   ],
   "files": [
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "proto": "tcp",
@@ -5111,8 +4643,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "mode": "automatic",
@@ -5134,8 +4666,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "mode": "advanced",
@@ -5157,8 +4689,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "mode": "disabled",
@@ -5180,8 +4712,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "mode": "<b>x</b>",
@@ -5203,8 +4735,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "mode": "advanced",
@@ -5226,8 +4758,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "apply": "Apply changes"
@@ -5258,8 +4790,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del",
@@ -5281,8 +4813,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del",
@@ -5304,8 +4836,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del_x",
@@ -5330,8 +4862,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "del_x",
@@ -5356,8 +4888,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle_enable",
@@ -5382,8 +4914,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle_disable",
@@ -5408,8 +4940,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle_enable",
@@ -5433,8 +4965,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle_disable",
@@ -5458,8 +4990,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "move",
@@ -5484,8 +5016,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "move",
@@ -5511,8 +5043,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "move",
@@ -5537,8 +5069,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle",
@@ -5560,8 +5092,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle",
@@ -5583,8 +5115,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle",
@@ -5606,8 +5138,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "bogus",
@@ -5629,8 +5161,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {}
  },
@@ -5645,8 +5177,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "descr": "edited"
@@ -5663,8 +5195,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {}
  },
@@ -5679,8 +5211,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "descr": "copied"
@@ -5697,8 +5229,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5722,8 +5254,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5751,8 +5283,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5778,8 +5310,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5804,8 +5336,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5832,8 +5364,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5858,8 +5390,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5885,8 +5417,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5917,8 +5449,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5946,8 +5478,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5972,8 +5504,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -5998,8 +5530,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6023,8 +5555,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6050,8 +5582,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6074,8 +5606,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6098,8 +5630,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6124,8 +5656,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6149,8 +5681,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6173,8 +5705,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6200,8 +5732,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "descr": "x"
@@ -6224,8 +5756,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "interface": "lan",
@@ -6556,8 +6088,8 @@
    ]
   ],
   "files": [
-   "/tmp/natconf.dirty",
-   "/tmp/filter.dirty"
+   "/var/lib/php/tmp/natconf.dirty",
+   "/var/lib/php/tmp/filter.dirty"
   ],
   "set": {
    "act": "toggle_disable",

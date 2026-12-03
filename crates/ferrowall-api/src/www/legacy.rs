@@ -165,12 +165,6 @@ impl Step {
             },
         }
     }
-
-    /// `ferrowall interfaces <step> <args…>` (port/files/ferrowall-interfaces.php), each
-    /// argument quoted as `configdp` quotes it.
-    pub fn interfaces(step: &'static str, args: &[&str]) -> Step {
-        Step::configd(&format!("ferrowall interfaces {step}"), args)
-    }
 }
 
 /// A legacy page: its GET (the page's data) and its POST (the save).
@@ -201,8 +195,6 @@ pub fn pages() -> &'static [Page] {
         super::interfaces::PAGE,
         super::interfaces_ppps::PAGE,
         super::interfaces_ppps_edit::PAGE,
-        super::interfaces_wireless::PAGE,
-        super::interfaces_wireless_edit::PAGE,
         super::status_wireless::PAGE,
         super::firewall_scrub::PAGE,
         super::firewall_scrub_edit::PAGE,
@@ -648,18 +640,6 @@ pub(crate) fn answer(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_interfaces_step_quotes_each_argument() {
-        let step = Step::interfaces("clone", &["wtap0_wlan1", "wtap0;id", "adhoc $(id)"]);
-        let event = "ferrowall interfaces clone 'wtap0_wlan1' 'wtap0;id' 'adhoc $(id)'";
-        assert_eq!(step.name, event);
-        assert!(matches!(&step.run, StepKind::Configd(run) if run == event));
-        assert_eq!(
-            Step::interfaces("apply", &[]).name,
-            "ferrowall interfaces apply"
-        );
-    }
 
     #[test]
     fn a_state_file_is_never_written_through_a_planted_temporary_file() {

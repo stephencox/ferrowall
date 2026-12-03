@@ -18,21 +18,16 @@
    "Save"
   ]
  ],
- "status": 302,
- "location": "/interfaces_ppps.php",
+ "status": 200,
+ "location": null,
  "savemsg": null,
- "input_errors": [],
- "changes": {
-  "ppps": {
-   "ppp": [
-    {
-     "attrs": {},
-     "text": "",
-     "children": []
-    }
-   ]
-  }
- },
+ "input_errors": [
+  "This point-to-point link cannot be deleted because it is still being used as an interface."
+ ],
+ "changes": {},
  "restart_url": null,
- "configd": {}
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
 }

@@ -187,7 +187,7 @@ fn get(visit: &Visit) -> Result<Value, Error> {
     let doc = &*visit.doc;
     let catalog = visit.catalog;
     let mode = mode(doc);
-    let dirty = is_subsystem_dirty(visit.state.system.tmp_dir(), "natconf");
+    let dirty = is_subsystem_dirty(visit.state.system.php_tmp_dir(), "natconf");
     // `$interface_names`: each interface's IPv4 address, as "<descr> address".
     let names: Vec<(String, String)> = config_section(doc, "interfaces")
         .as_object()
@@ -334,7 +334,7 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
     let act = text(post, "act");
     let id = list_key(&text(post, "id"), rules.len());
     let selected = list(post, "rule");
-    let tmp = visit.state.system.tmp_dir().to_path_buf();
+    let tmp = visit.state.system.php_tmp_dir().to_path_buf();
     if post.get("apply").is_some_and(|value| !value.is_null()) {
         clear_subsystem_dirty(&tmp, "natconf");
         clear_subsystem_dirty(&tmp, "filter");

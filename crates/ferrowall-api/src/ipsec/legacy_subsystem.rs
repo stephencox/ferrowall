@@ -20,7 +20,7 @@ pub(super) fn routes(api: &mut Endpoints) {
                 .is_some_and(|ipsec| ipsec.child("enable").is_some());
             Ok(json!({
                 "enabled": enabled,
-                "isDirty": is_subsystem_dirty(state.system.tmp_dir(), "ipsec"),
+                "isDirty": is_subsystem_dirty(state.system.php_tmp_dir(), "ipsec"),
             }))
         }))
     });
@@ -37,7 +37,7 @@ pub(super) fn routes(api: &mut Endpoints) {
                         .catalog
                         .gettext("The changes have been applied successfully."));
                     result["status"] = json!("ok");
-                    clear_subsystem_dirty(state.system.tmp_dir(), "ipsec");
+                    clear_subsystem_dirty(state.system.php_tmp_dir(), "ipsec");
                 }
             }
             Ok(result)

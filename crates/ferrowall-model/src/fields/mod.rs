@@ -95,6 +95,9 @@ pub struct SystemFiles {
     trust: PathBuf,
     /// Where the interfaces' dynamic settings are kept (`/tmp/<if>_router[v6]`, Autoconf).
     tmp: PathBuf,
+    /// The GUI's own state (`/var/lib/php/tmp`, 26.7.10): the subsystems' dirty markers and
+    /// the interfaces todo; the tmp directory itself when not set (a test's system).
+    php_tmp: Option<PathBuf>,
     read: [OnceLock<String>; 3],
 }
 
@@ -109,6 +112,7 @@ impl SystemFiles {
             "/var/lib/ferrowall/trust".into(),
         )
         .with_tmp_dir("/tmp")
+        .with_php_tmp_dir("/var/lib/php/tmp")
     }
 
     /// The same three files, all in `dir`.
@@ -135,6 +139,7 @@ impl SystemFiles {
             countries,
             trust,
             tmp: PathBuf::new(),
+            php_tmp: None,
             read: Default::default(),
         }
     }
@@ -147,6 +152,18 @@ impl SystemFiles {
     /// Where the interfaces' dynamic settings (Autoconf's files) are read from.
     pub fn tmp_dir(&self) -> &Path {
         &self.tmp
+    }
+
+    /// Where the GUI keeps its own state: the dirty markers, the interfaces todo.
+    pub fn php_tmp_dir(&self) -> &Path {
+        self.php_tmp.as_deref().unwrap_or(&self.tmp)
+    }
+
+    /// The same files, the GUI's own state kept in `dir`.
+    #[must_use]
+    pub fn with_php_tmp_dir(mut self, dir: impl Into<PathBuf>) -> SystemFiles {
+        self.php_tmp = Some(dir.into());
+        self
     }
 
     /// The same files, Autoconf's read from `dir`.
@@ -458,4 +475,23 @@ pub(crate) fn setter_text(data: &OptionData) -> &str {
 /// `strtoupper(trim($value)) == 'Y'`.
 pub(crate) fn setter_flag(data: &OptionData) -> bool {
     setter_text(data).trim().eq_ignore_ascii_case("y")
+}
+
+#[cfg(test)]
+mod system_files_tests {
+    use super::SystemFiles;
+    use std::path::Path;
+
+    /// 26.7.10 keeps the GUI's own state (the dirty markers, the interfaces todo) in
+    /// `/var/lib/php/tmp`; a test's system keeps it in its tmp directory.
+    #[test]
+    fn the_guis_state_is_kept_in_var_lib_php_tmp() {
+        assert_eq!(
+            SystemFiles::installed().php_tmp_dir(),
+            Path::new("/var/lib/php/tmp")
+        );
+        assert_eq!(SystemFiles::installed().tmp_dir(), Path::new("/tmp"));
+        let lab = SystemFiles::at(Path::new("/lab")).with_tmp_dir("/lab/state");
+        assert_eq!(lab.php_tmp_dir(), Path::new("/lab/state"));
+    }
 }

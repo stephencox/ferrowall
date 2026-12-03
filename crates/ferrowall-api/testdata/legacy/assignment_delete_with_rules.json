@@ -1,6 +1,8 @@
 {
  "api": "/api/interfaces/assignment/reconfigure",
+ "method": "POST",
  "user": "root",
+ "lab": null,
  "replace": [
   [
    "    </lan>",

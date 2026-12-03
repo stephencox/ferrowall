@@ -18,7 +18,6 @@ import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
 import { Dhcp, Ppp } from "./interfaces/ipv4";
 import { Dhcp6, PD_LENGTHS, SixRd, Track } from "./interfaces/ipv6";
-import { Wireless, wirelessDefaults, type Radio } from "./interfaces/wireless";
 import {
   bits,
   CheckRow,
@@ -47,7 +46,6 @@ interface Data {
   mymac: string | null;
   pppid: number;
   track6: [string, string][];
-  wireless?: Radio | null;
   dirty: boolean;
 }
 
@@ -90,7 +88,6 @@ function withSelects(data: Data): Form {
   const parents = (data.track6 ?? []).map(([name]) => name);
   choose("track6-interface", parents);
   choose("idassoc6-interface", parents);
-  if (data.wireless) wirelessDefaults(form, data.wireless);
   // The presets' radio starts at "Saved Cfg", whatever was saved.
   form.adv_dhcp_pt_values = "SavedCfg";
   return form;
@@ -100,7 +97,7 @@ function Generic({ form, onChange, data }: InterfaceSection & { data: Data }) {
   const t = useTranslations();
   const shared = { form, onChange };
   const media = text(form.media);
-  const chosen = media ? `${media} ${text(form.mediaopt)}`.trim() : "";
+  const chosen = media ? `${media}\t${text(form.mediaopt)}`.trim() : "";
   return (
     <Section title={t("Generic configuration")}>
       <CheckRow
@@ -415,7 +412,6 @@ export function Interfaces() {
           {text(form.type6) === "staticv6" && (
             <Static {...shared} v6 gateways={data.gateways6} />
           )}
-          {data.wireless && <Wireless {...shared} radio={data.wireless} />}
         </>
       )}
       <Box>

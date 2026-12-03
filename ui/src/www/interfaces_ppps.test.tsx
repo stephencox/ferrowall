@@ -31,7 +31,6 @@ const empty = {
   type: null,
   username: null,
   idletimeout: null,
-  uptime: null,
   descr: null,
   simpin: null,
   "pin-wait": null,
@@ -49,6 +48,7 @@ const empty = {
   gateway: [],
   subnet: [],
   ports: [],
+  remotenet: [],
   ondemand: false,
   shortseq: false,
   acfcomp: false,
@@ -172,8 +172,10 @@ test("the ppp pages add and edit a pppoe link", async () => {
     password: "second-ppp-secret",
     ptpid: "1",
     localip: [""],
-    subnet: ["31"],
+    // 26.7.10: subnets 0-32 (the first, 0, posted when untouched) and the remote's.
+    subnet: ["0"],
     gateway: [""],
+    remotenet: ["0"],
     mtu: [""],
     Submit: "Save",
   });
@@ -191,8 +193,8 @@ test("editing a link keeps its id and a modem fills from its provider", async ()
   expect(await screen.findByLabelText("Username")).toHaveValue("lab");
   expect(screen.getByLabelText("Password")).toHaveValue("lab-ppp-secret");
   // Each chosen port's address rows, as the stock form draws them.
-  expect(screen.getByText("Local IP ( vtnet2 )")).toBeVisible();
-  expect(screen.getByText("Gateway ( vtnet2 )")).toBeVisible();
+  expect(screen.getByText("Local IP (vtnet2)")).toBeVisible();
+  expect(screen.getByText("Remote IP (vtnet2)")).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(posted(sent, EDIT).id).toBe("0"));
   expect(posted(sent, EDIT)).toMatchObject({ ports: ["vtnet2"], ptpid: "0" });

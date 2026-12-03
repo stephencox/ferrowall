@@ -109,7 +109,7 @@ fn get(visit: &Visit) -> Result<Value, Error> {
     let doc = &*visit.doc;
     let system = config_section(doc, "system");
     let gettext = |msgid| visit.catalog.gettext(msgid).to_string();
-    let dirty = is_subsystem_dirty(visit.state.system.tmp_dir(), "filter");
+    let dirty = is_subsystem_dirty(visit.state.system.php_tmp_dir(), "filter");
     let rules = crate::base::api_mutable_model_controller_base::with_context(
         visit.state,
         doc,
@@ -168,7 +168,7 @@ pub(super) fn saved_dirty(visit: &Visit, location: &str, subsystem: &str) -> Sav
             visit
                 .state
                 .system
-                .tmp_dir()
+                .php_tmp_dir()
                 .join(format!("{subsystem}.dirty")),
             String::new(),
             0o644,
@@ -205,7 +205,7 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
         return saved_dirty(visit, "/firewall_scrub.php", "filter");
     }
     if post.get("apply").is_some_and(|value| !value.is_null()) {
-        clear_subsystem_dirty(visit.state.system.tmp_dir(), "filter");
+        clear_subsystem_dirty(visit.state.system.php_tmp_dir(), "filter");
         return Saved::Page {
             answer: json!({ "result": "saved", "location": "/firewall_scrub.php?savemsg=yes" }),
             write: None,

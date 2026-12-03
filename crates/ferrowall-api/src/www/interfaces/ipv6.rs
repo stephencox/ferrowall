@@ -18,35 +18,36 @@ use super::Form;
 use crate::www::legacy::Visit;
 use crate::www::legacy_util::{do_input_validation, empty, is_ipaddrv4, subnet_family, text};
 
-/// The DHCPv6 client's settings the save copies as posted, in the page's order.
+/// The DHCPv6 client's settings the save copies when posted (26.7.10: `isset()`), in the
+/// page's (alphabetical) order.
 const DHCP6_FIELDS: &[&str] = &[
-    "adv_dhcp6_interface_statement_send_options",
-    "adv_dhcp6_interface_statement_request_options",
-    "adv_dhcp6_interface_statement_information_only_enable",
-    "adv_dhcp6_interface_statement_script",
-    "adv_dhcp6_id_assoc_statement_address_enable",
-    "adv_dhcp6_id_assoc_statement_address",
-    "adv_dhcp6_id_assoc_statement_address_id",
-    "adv_dhcp6_id_assoc_statement_address_pltime",
-    "adv_dhcp6_id_assoc_statement_address_vltime",
-    "adv_dhcp6_id_assoc_statement_prefix_enable",
-    "adv_dhcp6_id_assoc_statement_prefix",
-    "adv_dhcp6_id_assoc_statement_prefix_id",
-    "adv_dhcp6_id_assoc_statement_prefix_pltime",
-    "adv_dhcp6_id_assoc_statement_prefix_vltime",
-    "adv_dhcp6_prefix_interface_statement_sla_len",
+    "adv_dhcp6_authentication_statement_algorithm",
     "adv_dhcp6_authentication_statement_authname",
     "adv_dhcp6_authentication_statement_protocol",
-    "adv_dhcp6_authentication_statement_algorithm",
     "adv_dhcp6_authentication_statement_rdm",
-    "adv_dhcp6_key_info_statement_keyname",
-    "adv_dhcp6_key_info_statement_realm",
-    "adv_dhcp6_key_info_statement_keyid",
-    "adv_dhcp6_key_info_statement_secret",
-    "adv_dhcp6_key_info_statement_expire",
     "adv_dhcp6_config_advanced",
     "adv_dhcp6_config_file_override",
     "adv_dhcp6_config_file_override_path",
+    "adv_dhcp6_id_assoc_statement_address",
+    "adv_dhcp6_id_assoc_statement_address_enable",
+    "adv_dhcp6_id_assoc_statement_address_id",
+    "adv_dhcp6_id_assoc_statement_address_pltime",
+    "adv_dhcp6_id_assoc_statement_address_vltime",
+    "adv_dhcp6_id_assoc_statement_prefix",
+    "adv_dhcp6_id_assoc_statement_prefix_enable",
+    "adv_dhcp6_id_assoc_statement_prefix_id",
+    "adv_dhcp6_id_assoc_statement_prefix_pltime",
+    "adv_dhcp6_id_assoc_statement_prefix_vltime",
+    "adv_dhcp6_interface_statement_information_only_enable",
+    "adv_dhcp6_interface_statement_request_options",
+    "adv_dhcp6_interface_statement_script",
+    "adv_dhcp6_interface_statement_send_options",
+    "adv_dhcp6_key_info_statement_expire",
+    "adv_dhcp6_key_info_statement_keyid",
+    "adv_dhcp6_key_info_statement_keyname",
+    "adv_dhcp6_key_info_statement_realm",
+    "adv_dhcp6_key_info_statement_secret",
+    "adv_dhcp6_prefix_interface_statement_sla_len",
 ];
 
 /// `ctype_xdigit()`: one or more hex digits.
@@ -320,6 +321,16 @@ fn validate_track6_idassoc6(visit: &Visit, name: &str, form: &Form, errors: &mut
                 if tracker == name {
                     continue;
                 }
+                // 26.7.10 compares with the tracking interface's own association (26.7.0
+                // compared the reference with itself: upstream-php-bugs #23).
+                let link = if empty(cfg.get("track6_assoc_pd")) {
+                    default_id.clone()
+                } else {
+                    text(&cfg, "track6_assoc_pd")
+                };
+                if !loose(&reference, &link) {
+                    continue;
+                }
                 // "the end of non-overlapping intervals needs to specify 0 ... n-1"
                 let end = if empty(Some(&json!(range))) {
                     0.0
@@ -433,7 +444,9 @@ pub fn store_type6(form: &Form, new_config: &mut Map<String, Value>) {
                 new_config.insert("dhcp6_assoc_pd".into(), value("dhcp6_assoc_pd"));
             }
             for key in DHCP6_FIELDS {
-                new_config.insert((*key).into(), value(key));
+                if form.get(*key).is_some_and(|posted| !posted.is_null()) {
+                    new_config.insert((*key).into(), value(key));
+                }
             }
         }
         "6rd" => {

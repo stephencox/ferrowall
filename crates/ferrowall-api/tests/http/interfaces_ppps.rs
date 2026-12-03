@@ -64,7 +64,7 @@ async fn ppp_saves_write_what_php_writes() {
         assert_eq!(changes(&before, &config(&lab)), case["changes"], "{name}");
         checked += 1;
     }
-    assert_eq!(checked, 7);
+    assert_eq!(checked, 6);
 }
 
 #[tokio::test]
@@ -80,7 +80,7 @@ async fn ppp_messages_are_phps_in_order() {
         assert_eq!(config(&lab), before, "{name}");
         checked += 1;
     }
-    assert_eq!(checked, 5);
+    assert_eq!(checked, 6);
 }
 
 #[tokio::test]
@@ -89,12 +89,12 @@ async fn saving_an_assigned_link_reconfigures_its_interface() {
         lab.configd
             .sent()
             .into_iter()
-            .filter(|event| event.starts_with("ferrowall interfaces ppps "))
+            .filter(|event| event.starts_with("interface ppp configure "))
             .collect()
     };
     // `get_configured_interface_with_descr()`: only an enabled interface is reconfigured.
     let (lab, _, _) = replay(&testdata("ppps_mtu_enabled.json")).await;
-    assert_eq!(ppps(&lab), ["ferrowall interfaces ppps 'opt2'"]);
+    assert_eq!(ppps(&lab), ["interface ppp configure 'opt2'"]);
     let (lab, _, _) = replay(&testdata("ppps_mtu.json")).await;
     assert!(ppps(&lab).is_empty());
     let (lab, _, _) = replay(&testdata("ppps_add_pppoe.json")).await;

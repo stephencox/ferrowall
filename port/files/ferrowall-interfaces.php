@@ -34,20 +34,14 @@
  */
 
 /*
- * What the stock interface pages (interfaces.php, interfaces_ppps_edit.php,
- * interfaces_wireless.php, interfaces_wireless_edit.php, status_wireless.php) do in-process
- * that 26.7 offers no configd action for: Apply's reset and configure of each changed
- * interface, a PPP link's reconfigure, and the wireless clone and ifconfig calls. ferrowall
- * saves as the pages do and runs these one step at a time, by name (see PORT.md):
+ * What the stock wireless status page (status_wireless.php) does in-process that 26.7.10
+ * offers no configd action for: its ifconfig calls, one at a time, by name (interfaces.php's
+ * Apply and interfaces_ppps_edit.php's reconfigure are configd actions since 26.7.10):
  *
- *     configctl ferrowall interfaces apply
- *     configctl ferrowall interfaces ppps opt2
- *     configctl ferrowall interfaces clone wtap0_wlan1 wtap0 adhoc
- *     configctl ferrowall interfaces destroy wtap0_wlan1
  *     configctl ferrowall interfaces list wtap0_wlan1 caps
  *     configctl ferrowall interfaces scan wtap0_wlan1
  *
- * Apply is interfaces.php's own block, unchanged; the ifconfig lines are the pages' own.
+ * The ifconfig lines are the page's own.
  */
 
 require_once 'config.inc';
@@ -66,63 +60,6 @@ $step = $argv[1] ?? '';
 $device = $argv[2] ?? '';
 
 switch ($step) {
-    case 'apply':
-        /* interfaces.php, `if (!empty($pconfig['apply']))`, once the subsystem is dirty */
-        if (file_exists('/tmp/.interfaces.apply')) {
-            $toapplylist = unserialize(file_get_contents('/tmp/.interfaces.apply'), ['allowed_classes' => false]);
-            foreach ($toapplylist as $ifapply => $ifcfgo) {
-                interface_reset($ifapply, $ifcfgo, isset($ifcfgo['enable']));
-                interface_configure(false, $ifapply, true);
-            }
-
-            system_routing_configure(false, array_keys($toapplylist));
-            filter_configure();
-            configd_run('webgui restart 3', true);
-        }
-
-        clear_subsystem_dirty('interfaces');
-        @unlink('/tmp/.interfaces.apply');
-        echo "OK\n";
-        break;
-    case 'ppps':
-        /* interfaces_ppps_edit.php, for each assigned interface on the saved link */
-        interface_ppps_configure($device);
-        echo "OK\n";
-        break;
-    case 'clone':
-        /* interfaces_wireless_edit.php and interfaces.php's mode test: the device, or nothing */
-        $parent = $argv[3] ?? '';
-        /*
-         * _interfaces_wlan_clone() destroys a device that is in another mode to remake it, so
-         * only the radio's own clones (`<radio>_wlan<n>`) or the mode test's (`..._`) are taken.
-         * The parent is the radio, or (interfaces.php's $wlcfg['if']) one of its clones.
-         */
-        $radio = interface_get_wireless_base($parent);
-        if ($radio === '' || !preg_match('/^' . preg_quote($radio, '/') . '_wlan[0-9]+_?$/', $device)) {
-            refuse("not a wireless clone of {$radio}: {$device}");
-        }
-        $wlcfg = ['if' => $parent];
-        if (($argv[4] ?? '') !== '') {
-            /* without one, _interfaces_wlan_clone() takes bss, as for an interface's config */
-            $wlcfg['mode'] = $argv[4];
-        }
-        echo _interfaces_wlan_clone($device, $wlcfg) . "\n";
-        break;
-    case 'destroy':
-        /* only a clone the config names, or interfaces.php's test clone of it (`<clone>_`) */
-        $allowed = [];
-        foreach (config_read_array('wireless', 'clone', false) as $clone) {
-            if (!empty($clone['cloneif'])) {
-                $allowed[] = $clone['cloneif'];
-                $allowed[] = "{$clone['cloneif']}_";
-            }
-        }
-        if (!in_array($device, $allowed, true)) {
-            refuse("not a wireless clone: {$device}");
-        }
-        legacy_interface_destroy($device);
-        echo "OK\n";
-        break;
     case 'list':
         /* the pages' `ifconfig ... list` reads, their output as shell_safe(..., true) has it */
         $lists = [

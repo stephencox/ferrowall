@@ -286,14 +286,6 @@ const scrubEdit = page(() =>
 const statusWireless = page(() =>
   import("./www/status_wireless").then((view) => view.StatusWireless),
 );
-const wireless = page(() =>
-  import("./www/interfaces_wireless").then((view) => view.InterfacesWireless),
-);
-const wirelessEdit = page(() =>
-  import("./www/interfaces_wireless").then(
-    (view) => view.InterfacesWirelessEdit,
-  ),
-);
 const initialSetup = page(() =>
   import("./views/core/initial_setup").then((view) => view.CoreInitialSetup),
 );
@@ -478,9 +470,7 @@ export const pages: Pages = new Map([
   ["/interfaces.php", interfacesPage],
   ["/interfaces_ppps.php", ppps],
   ["/interfaces_ppps_edit.php", pppsEdit],
-  ["/interfaces_wireless.php", wireless],
   ["/status_wireless.php", statusWireless],
-  ["/interfaces_wireless_edit.php", wirelessEdit],
   ["/crash_reporter.php", reporter],
   ["/firewall_nat_out.php", natOut],
   ["/firewall_nat_out_edit.php", natOutEdit],

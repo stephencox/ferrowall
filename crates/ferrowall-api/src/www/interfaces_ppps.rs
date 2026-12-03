@@ -1,18 +1,17 @@
 //! `www/interfaces_ppps.php`: Interfaces: Point-to-Point: Devices. The GET is the link list
 //! (`$config['ppps']['ppp']`), each link's ports with an interface's description in place of
-//! its name (not for a modem link); the POST is the delete. `ppp_inuse()` tests
-//! `!is_array($config['ppps']['ppp'])` after `config_read_array()` has made it an array, so it
-//! never finds a use, and 26.7 deletes a link an interface still uses; ferrowall does the
-//! same (upstream-php-bugs.md #9).
+//! its name (not for a modem link); the POST is the delete, refused while an interface uses
+//! the link (`ppp_inuse()`, which 26.7.0 never found true: upstream-php-bugs.md #9, fixed in
+//! 26.7.10).
 
 use ferrowall_model::interfaces_inc::{
     config_section, convert_friendly_interface_to_friendly_descr, get_real_interface,
-    set_config_section,
+    legacy_config_get_interfaces, set_config_section,
 };
 use ferrowall_model::{Document, Error};
 use serde_json::{json, Map, Value};
 
-use super::interfaces_wireless::{field, posted_id};
+use super::interfaces_common::{field, posted_id};
 use super::legacy::{Page, Saved, Visit, Write};
 use super::legacy_util::text;
 
@@ -75,6 +74,16 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
     let mut list = ppps(visit.doc);
     match posted_id(post, list.len()).filter(|_| text(post, "action") == "del") {
         Some(id) => {
+            let device = field(&list[id], "if");
+            let used = legacy_config_get_interfaces(visit.doc, Some(false))
+                .values()
+                .any(|intf| field(intf, "if") == device);
+            if used {
+                return Saved::Invalid(vec![visit
+                    .catalog
+                    .gettext("This point-to-point link cannot be deleted because it is still being used as an interface.")
+                    .to_string()]);
+            }
             list.remove(id);
             put_ppps(visit.doc, list);
             Saved::Page {

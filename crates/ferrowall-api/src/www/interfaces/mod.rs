@@ -14,22 +14,20 @@
 mod apply;
 mod ipv4;
 mod ipv6;
-mod wireless;
 
 pub use ipv4::{store_type4, validate_type4};
 pub use ipv6::{store_type6, validate_type6};
 
 use ferrowall_model::interfaces_inc::{
     config_section, get_interface_list, get_real_interfaces, interface_parent_devices,
-    interface_ppps_capable, interface_sync_wireless_clones, is_ipaddr_configured,
-    legacy_config_get_interfaces, set_config_section,
+    interface_ppps_capable, is_ipaddr_configured, legacy_config_get_interfaces, set_config_section,
 };
 use ferrowall_model::{is_numeric, serialize, sprintf, unserialize, Error};
 use serde_json::{json, Map, Value};
 
+use super::interfaces_common::field;
+use super::interfaces_common::radios;
 use super::interfaces_ppps::ppps;
-use super::interfaces_wireless::field;
-use super::interfaces_wireless_edit::radios;
 use super::legacy::{Page, Saved, Step, Visit, Write};
 use super::legacy_util::{
     above, below, empty, gen_subnet, is_hostname, is_ipaddrv4, is_ipaddrv6, is_subsystem_dirty,
@@ -200,7 +198,8 @@ fn pconfig(visit: &Visit, name: &str) -> Form {
         p.insert((*key).into(), value);
     }
     p.insert("enable".into(), json!(isset("enable")));
-    p.insert("lock".into(), json!(isset("lock")));
+    // 26.7.10: `!empty()`, no longer `isset()`.
+    p.insert("lock".into(), json!(!empty(iface.get("lock"))));
     p.insert("blockpriv".into(), json!(!empty(iface.get("blockpriv"))));
     p.insert(
         "blockbogons".into(),
@@ -373,8 +372,7 @@ fn get(visit: &Visit) -> Result<Value, Error> {
     let Some(name) = assigned(visit, &asked).filter(|_| !asked.is_empty()) else {
         return Ok(json!({ "redirect": ASSIGNMENTS }));
     };
-    let mut p = pconfig(visit, &name);
-    let radio = wireless::get(visit, &name, &mut p);
+    let p = pconfig(visit, &name);
     let device = text(&Value::Object(p.clone()), "if");
     let details = details(visit);
     let media = details
@@ -425,8 +423,7 @@ fn get(visit: &Visit) -> Result<Value, Error> {
         "mymac": client_mac(visit),
         "pppid": pppid,
         "track6": ipv6::track6_parents(visit),
-        "wireless": radio,
-        "dirty": is_subsystem_dirty(visit.state.system.tmp_dir(), "interfaces"),
+        "dirty": is_subsystem_dirty(visit.state.system.php_tmp_dir(), "interfaces"),
     }))
 }
 
@@ -488,30 +485,17 @@ fn disable(visit: &mut Visit, name: &str, form: &Form) -> Saved {
     } else {
         iface.insert("lock".into(), json!(true));
     }
-    if let Some(wireless) = iface.get_mut("wireless") {
-        // config_read_array('interfaces', $if, 'wireless'), then the clone's settings synced in.
-        if !wireless.is_object() {
-            *wireless = json!({});
-        }
-        let mut synced = Value::Object(iface);
-        interface_sync_wireless_clones(visit.doc, &mut synced, false);
-        iface = match synced {
-            Value::Object(entries) => entries,
-            _ => Map::new(),
-        };
-    }
     iface.insert("descr".into(), json!(clean_descr(form)));
     all.insert(name.into(), Value::Object(iface.clone()));
     set_config_section(visit.doc, "interfaces", &Value::Object(all));
-    let mut running = iface;
-    running.insert("devices".into(), devices(visit, name));
+    let running = iface;
     let posted = text(&Value::Object(form.clone()), "descr");
     Saved::Page {
         answer: json!({ "result": "saved", "location": location(visit, name) }),
         write: Some(Write::Described(format!(
             "Interface {posted}({name}) is now disabled."
         ))),
-        steps: pending_steps(visit, name, Value::Object(running)),
+        steps: pending_steps(visit, name, devices(visit, name), Value::Object(running)),
     }
 }
 
@@ -523,10 +507,11 @@ fn clean_descr(form: &Form) -> String {
         .collect()
 }
 
-/// The pending Apply after a save: the interface's running config recorded unless it
-/// already is (`empty($toapplylist[$if])`), with the PPP links, then the dirty marker.
-fn pending_steps(visit: &Visit, name: &str, running: Value) -> Vec<Step> {
-    let tmp = visit.state.system.tmp_dir();
+/// The pending Apply after a save: the interface's devices and running config recorded
+/// unless they already are (`empty($toapplylist[$if])`), with the PPP links, then the dirty
+/// marker (26.7.10: `devices` beside `ifcfg`, in /var/lib/php/tmp).
+fn pending_steps(visit: &Visit, name: &str, devices: Value, running: Value) -> Vec<Step> {
+    let tmp = visit.state.system.php_tmp_dir();
     let path = tmp.join(PENDING);
     let mut list = std::fs::read_to_string(&path)
         .ok()
@@ -547,7 +532,7 @@ fn pending_steps(visit: &Visit, name: &str, running: Value) -> Vec<Step> {
     if empty(list.get(name)) {
         list.insert(
             name.into(),
-            json!({ "ifcfg": running, "ppps": Value::Array(ppps(visit.doc)) }),
+            json!({ "devices": devices, "ifcfg": running, "ppps": Value::Array(ppps(visit.doc)) }),
         );
         steps.push(Step::file(path, serialize(&Value::Object(list)), 0o600));
     }
@@ -608,21 +593,6 @@ fn validate(visit: &Visit, name: &str, form: &mut Form) -> Vec<String> {
             break;
         }
     }
-    let dhcpd = config_section(visit.doc, "dhcpd");
-    let served = dhcpd.get(name).and_then(|server| server.get("enable"));
-    if served.is_some_and(|enable| !enable.is_null()) && !get("type").starts_with("staticv4") {
-        errors.push(t("The DHCP Server is active on this interface and it can be used only with a static IP configuration. Please disable the DHCP Server service on this interface first, then change the interface configuration."));
-    }
-    let dhcpdv6 = config_section(visit.doc, "dhcpdv6");
-    let served6 = dhcpdv6.get(name).and_then(|server| server.get("enable"));
-    if served6.is_some_and(|enable| !enable.is_null() && crate::php::string(enable) != "-1")
-        && !get("type6").starts_with("staticv6")
-        && form
-            .get("dhcpd6track6allowoverride")
-            .is_none_or(Value::is_null)
-    {
-        errors.push(t("The DHCPv6 Server is active on this interface and it can be used only with a static IPv6 configuration. Please disable the DHCPv6 Server service on this interface first, then change the interface configuration."));
-    }
     let device = get("if");
     for (pattern, configurable) in DEVICES {
         let matched = regex::Regex::new(pattern).is_ok_and(|found| found.is_match(&device));
@@ -636,7 +606,6 @@ fn validate(visit: &Visit, name: &str, form: &mut Form) -> Vec<String> {
     validate_type6(visit, name, form, &mut errors);
     validate_addresses(visit, name, form, &mut errors);
     validate_generic(visit, name, form, &mut errors);
-    wireless::validate(visit, name, form, &mut errors);
     errors
 }
 
@@ -816,9 +785,6 @@ fn save(visit: &mut Visit, name: &str, form: &Form) -> Saved {
     let posted = Value::Object(form.clone());
     let mut new_config = Map::new();
     new_config.insert("if".into(), old.get("if").cloned().unwrap_or(Value::Null));
-    if let Some(wireless) = old.get("wireless") {
-        new_config.insert("wireless".into(), wireless.clone());
-    }
     new_config.insert("descr".into(), json!(clean_descr(form)));
     new_config.insert("enable".into(), flag("enable"));
     new_config.insert("lock".into(), flag("lock"));
@@ -836,7 +802,7 @@ fn save(visit: &mut Visit, name: &str, form: &Form) -> Saved {
     }
     if !empty(form.get("mediaopt")) {
         let options = text(&posted, "mediaopt");
-        let mut parts = options.split(' ');
+        let mut parts = options.split('\t');
         if let Some(media) = parts.next() {
             new_config.insert("media".into(), json!(media));
         }
@@ -846,7 +812,6 @@ fn save(visit: &mut Visit, name: &str, form: &Form) -> Saved {
     }
     store_type4(form, &mut new_config);
     store_type6(form, &mut new_config);
-    wireless::store(visit, form, &mut new_config);
     if !empty(form.get("hw_settings_overwrite")) {
         new_config.insert("hw_settings_overwrite".into(), json!(true));
         for key in [
@@ -865,15 +830,13 @@ fn save(visit: &mut Visit, name: &str, form: &Form) -> Saved {
             );
         }
     }
-    let mut running = old;
-    running.insert("devices".into(), devices(visit, name));
-    // The wireless sync may have changed the radio's other clones: as they now are.
+    let running = old;
     let mut all = interfaces(visit);
     all.insert(name.into(), Value::Object(new_config));
     set_config_section(visit.doc, "interfaces", &Value::Object(all));
     Saved::Page {
         answer: json!({ "result": "saved", "location": location(visit, name) }),
         write: Some(Write::Default),
-        steps: pending_steps(visit, name, Value::Object(running)),
+        steps: pending_steps(visit, name, devices(visit, name), Value::Object(running)),
     }
 }

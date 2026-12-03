@@ -66,9 +66,14 @@ mod new_key_tests {
         let (key, secret, line) = new_key("");
         assert_eq!(key.len(), 80, "base64 of 60 bytes");
         assert_eq!(secret.len(), 80);
-        let (stored_key, hashed) = line.split_once('|').unwrap();
+        // key|secret|created|descr (26.7.10).
+        let fields: Vec<&str> = line.split('|').collect();
+        assert_eq!(fields.len(), 4, "{line}");
+        let (stored_key, hashed) = (fields[0], fields[1]);
         assert_eq!(stored_key, key);
         assert!(hashed.starts_with("$6$$"), "{hashed}");
+        assert!(fields[2].parse::<i64>().is_ok(), "{line}");
+        assert_eq!(fields[3], "");
         assert!(crate::auth::password::verify(&secret, hashed));
         assert!(!crate::auth::password::verify("wrong", hashed));
         // A second key goes on its own line after the first.

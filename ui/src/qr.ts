@@ -1,6 +1,7 @@
-// The QR encoder the stock Users page draws the OTP code with: `qrcode.js`, ported to
-// TypeScript (byte mode, the error correction level `jquery.qrcode` asks for, the version
-// chosen by length, and the mask with the fewest lost points), so the code is the same.
+// The QR encoder the stock Users and WireGuard pages draw their codes with: 26.7.10's
+// `qrcode.js` with `qrcode_UTF8.js`, ported to TypeScript (byte mode over the text's UTF-8
+// bytes, the error correction level M `jquery.qrcode` asks for, the version chosen by
+// length, and the mask with the fewest lost points), so the code is the same.
 //
 // QRCode for JavaScript
 // Copyright (c) 2009 Kazuhiko Arase
@@ -330,11 +331,12 @@ function lengthInBits(type: number): number {
   throw new Error(`type:${type}`);
 }
 
-/** The text in `qrcode.js`'s byte mode: one byte per UTF-16 unit (`charCodeAt`). */
+/** The text in byte mode, as its UTF-8 bytes (`qrcode_UTF8.js`'s stringToBytes). */
 function writeData(buffer: BitBuffer, text: string, typeNumber: number) {
+  const bytes = new TextEncoder().encode(text);
   buffer.put(MODE_8BIT_BYTE, 4);
-  buffer.put(text.length, lengthInBits(typeNumber));
-  for (let i = 0; i < text.length; i++) buffer.put(text.charCodeAt(i), 8);
+  buffer.put(bytes.length, lengthInBits(typeNumber));
+  for (const byte of bytes) buffer.put(byte, 8);
 }
 
 function errorCorrectPolynomial(length: number): Polynomial {
@@ -628,8 +630,8 @@ function lostPoint(modules: Modules): number {
   return lost;
 }
 
-/** `new QRCode(-1, level); addData(text); make()`: the module matrix, dark as true. */
-export function qrModules(text: string, level: number = Level.H): boolean[][] {
+/** `qrcode(0, level); addData(text); make()`: the module matrix, dark as true. */
+export function qrModules(text: string, level: number = Level.M): boolean[][] {
   let typeNumber: number;
   for (typeNumber = 1; typeNumber < 40; typeNumber++) {
     const total = rsBlocks(typeNumber, level).reduce(

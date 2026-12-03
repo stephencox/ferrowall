@@ -144,9 +144,12 @@ function crl($get)
     }
     foreach ($get('revoked', []) as $item) {
         $tmp = @openssl_x509_parse($item['crt'] ?? '');
-        if ($tmp !== false && isset($tmp['serialNumber'])) {
+        if ($tmp !== false && isset($tmp['serialNumberHex'])) {
+            /* as CrlController (26.7.10): serialNumber (decimal) is unreliable for serials with
+               the high bit set */
+            $serial = new \phpseclib3\Math\BigInteger($tmp['serialNumberHex'], 16);
             $x509_crl->setRevokedCertificateExtension(
-                (string)$tmp['serialNumber'],
+                (string)$serial,
                 'id-ce-cRLReasons',
                 CRL_STATUS_CODES[(string)$item['reason']]
             );

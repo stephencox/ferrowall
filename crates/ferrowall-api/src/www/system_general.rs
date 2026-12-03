@@ -236,6 +236,31 @@ fn direct_networks(visit: &Visit) -> Vec<String> {
 }
 
 /// The page's checks, in its order, with its messages.
+/// What the save runs (26.7.10): each stale host route removed by its family, then
+/// configd's actions.
+fn apply_steps(stale: Vec<String>) -> Vec<Step> {
+    let mut steps = Vec::new();
+    for host in stale {
+        let family = if ferrowall_model::filter_inc::is_ipaddrv4(&host) {
+            "ipv4"
+        } else {
+            "ipv6"
+        };
+        steps.push(Step::configd("interface route del", &[family, &host]));
+    }
+    for action in [
+        "service restart timezone",
+        "service restart hostname",
+        "dns reload",
+        "plugins configure dns",
+        "plugins configure dhcp",
+        "filter reload",
+    ] {
+        steps.push(Step::configd(action, &[]));
+    }
+    steps
+}
+
 /// Whether `getimagesize()` reads `data` as a GIF, JPEG or PNG: its signature, and the
 /// header that gives its size (a JPEG's start-of-frame segment).
 fn is_gif_jpeg_or_png(data: &[u8]) -> bool {
@@ -483,25 +508,7 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
         }
     }
     set_list(system, "dnsserver", &servers);
-    // 26.7.10: each stale host route removed by its family, then configd's actions.
-    for host in stale {
-        let family = if ferrowall_model::filter_inc::is_ipaddrv4(&host) {
-            "ipv4"
-        } else {
-            "ipv6"
-        };
-        steps.push(Step::configd("interface route del", &[family, &host]));
-    }
-    for action in [
-        "service restart timezone",
-        "service restart hostname",
-        "dns reload",
-        "plugins configure dns",
-        "plugins configure dhcp",
-        "filter reload",
-    ] {
-        steps.push(Step::configd(action, &[]));
-    }
+    steps.extend(apply_steps(stale));
     Saved::Done {
         message: "The changes have been applied successfully.",
         args: Vec::new(),

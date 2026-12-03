@@ -89,7 +89,7 @@ async fn authserver_messages_are_phps_in_order() {
         assert_eq!(config(&lab), before, "{name}: nothing written");
         checked += 1;
     }
-    assert_eq!(checked, 8);
+    assert_eq!(checked, 9);
 }
 
 /// 26.7.10: a server name is letters, digits, `_+-.` and spaces only (it was any name but

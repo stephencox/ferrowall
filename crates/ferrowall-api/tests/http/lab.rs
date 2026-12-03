@@ -365,12 +365,12 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     state.crash_dir = dir.path().join("crash");
     state.php_errors_log = dir.path().join("PHP_errors.log");
     state.dmesg_boot = dir.path().join("dmesg.boot");
-    state.uname_version = "FreeBSD 15.1-RELEASE-p1 stable/26.7-n283674-12334a596709 SMP".into();
+    state.uname_version = "FreeBSD 15.1-RELEASE-p7 stable/26.7-n284337-9d35d0d196e4 SMP".into();
     let themes = dir.path().join("themes");
     std::fs::create_dir_all(themes.join("opnsense")).unwrap();
     state.themes_dir = themes;
     // php_uname() on the throwaway VM the recordings came from.
-    state.uname = ("FreeBSD".into(), "15.1-RELEASE-p1".into());
+    state.uname = ("FreeBSD".into(), "15.1-RELEASE-p7".into());
     state.system = ferrowall_model::fields::SystemFiles::at(
         &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/system"),
     )

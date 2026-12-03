@@ -23,20 +23,8 @@ impl FieldType for ApiKeyField {
     }
 
     fn load(&self, state: &mut FieldState, stored: &[&Element]) {
-        let Some(first) = stored.first() else {
-            return;
-        };
-        if first.child("item").is_some() {
-            let text = |element: &Element, name: &str| {
-                element.child(name).map(Element::text).unwrap_or_default()
-            };
-            let lines: Vec<String> = first
-                .elements()
-                .map(|item| format!("{}|{}", text(item, "key"), text(item, "secret")))
-                .collect();
-            state.store(&lines.join("\n"));
-        } else {
-            state.store(&first.text());
+        if let Some(first) = stored.first() {
+            state.store(&loaded(first));
         }
     }
 
@@ -46,6 +34,21 @@ impl FieldType for ApiKeyField {
             state.store(value);
         }
     }
+}
+
+/// The value `setValue()` makes of the stored `<apikeys>`: its text, or an older config's
+/// `<item><key/><secret/></item>` elements as lines.
+pub fn loaded(stored: &Element) -> String {
+    if stored.child("item").is_none() {
+        return stored.text();
+    }
+    let text =
+        |element: &Element, name: &str| element.child(name).map(Element::text).unwrap_or_default();
+    stored
+        .elements()
+        .map(|item| format!("{}|{}", text(item, "key"), text(item, "secret")))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// `get()`, `all()`, `del()`, `setDescription()` and `add()`, over the field's value: one

@@ -2,7 +2,8 @@
 // form, with the page's name formatter (admins red, disabled grey, a warning for a shell
 // that isn't active), its commands (the user's certificates, a new API key downloaded as a
 // file), CSV import and export, and the OTP seed shown only on request with its QR code;
-// and the API keys grid.
+// and the API keys grid (`auth/user_api_key`): each key's user, creation time and
+// description, the description edited in `DialogApiKey`.
 import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import PersonIcon from "@mui/icons-material/Person";
@@ -40,24 +41,33 @@ import { navigate } from "../../navigation";
 import { QrCode } from "../../QrCode";
 
 const API = "/api/auth/user/";
+const KEYS = "/api/auth/user_api_key/";
 
 /** The API keys grid's own columns, as the view's table declares them. */
 function apiKeyGrid(t: (text: string) => string): FormGrid {
-  const column = (id: string, label: string, visible = "true") => ({
+  const column = (
+    id: string,
+    label: string,
+    visible = "true",
+    formatter?: string,
+  ) => ({
     "column-id": id,
     label,
     type: "string",
     visible,
     sortable: "true",
     identifier: id === "id" ? "true" : "false",
+    ...(formatter ? { formatter } : {}),
   });
   return {
-    edit_dialog_id: "",
+    edit_dialog_id: "DialogApiKey",
     table_id: "grid-apikey",
     fields: [
       column("id", t("ID"), "false"),
       column("username", t("Username")),
       column("key", t("Api key")),
+      column("created", t("Created"), "true", "datetime"),
+      column("descr", t("Description")),
     ],
   };
 }
@@ -172,8 +182,11 @@ function OtpSeedField({
 export function AuthUser() {
   const t = useTranslations();
   const dialog = useForm("OPNsense", "Auth", "dialogUser");
+  const keyDialog = useForm("OPNsense", "Auth", "dialogApiKey");
   const grid = useFormGrid("OPNsense", "Auth", "dialogUser", "dialogUser");
-  const failed = [dialog, grid].find((found) => found instanceof Error);
+  const failed = [dialog, grid, keyDialog].find(
+    (found) => found instanceof Error,
+  );
   const [tab, setTab] = useState(0);
   const [users, setUsers] = useState(0);
   const [keys, setKeys] = useState(0);
@@ -316,16 +329,22 @@ export function AuthUser() {
       </Box>
       {/* Built at load, as the stock page builds both grids. */}
       <Box hidden={tab !== 1}>
-        <ModelGrid
-          grid={apiKeyGrid(t)}
-          commands={() => ["delete"]}
-          reload={keys}
-          endpoints={{
-            search: `${API}search_api_key/`,
-            get: "",
-            del: `${API}del_api_key/`,
-          }}
-        />
+        {keyDialog && !(keyDialog instanceof Error) && (
+          <ModelGrid
+            grid={apiKeyGrid(t)}
+            dialog={keyDialog}
+            title={t("API key")}
+            datakey="uuid"
+            commands={() => ["edit", "delete"]}
+            reload={keys}
+            endpoints={{
+              search: `${KEYS}search/`,
+              get: `${KEYS}get/`,
+              set: `${KEYS}set/`,
+              del: `${KEYS}del/`,
+            }}
+          />
+        )}
       </Box>
       <CsvImportDialog
         open={importing}

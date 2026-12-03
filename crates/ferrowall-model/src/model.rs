@@ -281,6 +281,10 @@ impl Model {
         if definition.class == r"OPNsense\Core\InitialSetup" {
             crate::initial_setup::init(&mut root, ctx)?;
         }
+        // ApiKey's own `__construct()`, filled from the users' keys.
+        if definition.class == crate::api_key::CLASS {
+            crate::api_key::init(&mut root, ctx)?;
+        }
         // NetworkInterface's own `__construct()`.
         if definition.class == crate::network_interface::CLASS {
             crate::network_interface::init(&mut root, ctx)?;
@@ -479,6 +483,11 @@ impl Model {
                 syslog::log(Facility::Local2, Severity::Error, "config", line);
             }
             return Err(Error::Validation(text));
+        }
+        // ApiKey writes into the users' keys.
+        if self.class == crate::api_key::CLASS {
+            crate::api_key::serialize_to_config(&self.root, document)?;
+            return Ok(true);
         }
         // NetworkInterface writes the legacy section itself.
         if self.class == crate::network_interface::CLASS {

@@ -54,7 +54,7 @@ fn alice() -> Value {
 async fn the_user_controller_answers_like_php_in_sequence() {
     let lab = lab_with(&[]);
     let checked = replay_masked(&lab, |name| name.starts_with("auth_user_"), timeless).await;
-    assert_eq!(checked, 16);
+    assert_eq!(checked, 23);
 }
 
 #[tokio::test]
@@ -230,4 +230,58 @@ async fn a_new_otp_seed_is_base32_with_its_uri() {
         // As a session client gets it, escaped (htmlspecialchars).
         format!("otpauth://totp/|USER|@labgate.internal?secret={seed}&amp;issuer=OPNsense&amp;image=https://docs.opnsense.org/_static/favicon.png")
     );
+}
+
+/// `UserApiKeyController` over the in-memory `ApiKey` model: a key listed with its user and
+/// creation time, its description set (one with a `|`, the field separator, refused), then
+/// deleted.
+#[tokio::test]
+async fn user_api_keys_are_listed_described_and_deleted() {
+    let lab = lab_with(&[]);
+    let (_, added) = call(&lab, "POST", "/api/auth/user/add_api_key/root", &json!({})).await;
+    let key = json(&added)["key"].as_str().unwrap().to_string();
+    let id = base64::engine::general_purpose::STANDARD.encode(&key);
+    let search = json!({"current": 1, "rowCount": -1, "sort": {}, "searchPhrase": ""});
+    let (_, listed) = call(&lab, "POST", "/api/auth/user_api_key/search", &search).await;
+    let rows = json(&listed)["rows"].as_array().unwrap().clone();
+    let row = rows.iter().find(|row| row["uuid"] == id).unwrap().clone();
+    assert_eq!(row["username"], "root");
+    assert_eq!(row["key"], key);
+    assert_eq!(row["descr"], "");
+    assert!(!row["created"].as_str().unwrap().is_empty());
+    let (_, got) = call(
+        &lab,
+        "GET",
+        &format!("/api/auth/user_api_key/get/{id}"),
+        &json!({}),
+    )
+    .await;
+    assert_eq!(json(&got)["apikey"]["username"], "root");
+    let path = format!("/api/auth/user_api_key/set/{id}");
+    let (_, refused) = call(&lab, "POST", &path, &json!({"apikey": {"descr": "a|b"}})).await;
+    assert_eq!(json(&refused)["result"], "failed", "{refused}");
+    let (_, saved) = call(
+        &lab,
+        "POST",
+        &path,
+        &json!({"apikey": {"descr": "lab key"}}),
+    )
+    .await;
+    assert_eq!(json(&saved), json!({"result": "saved"}));
+    let config = std::fs::read_to_string(&lab.state.config_path).unwrap();
+    assert!(config.contains(&format!("{key}|")), "{config}");
+    assert!(
+        config.contains("|lab key</apikeys>") || config.contains("|lab key\n"),
+        "{config}"
+    );
+    let (_, deleted) = call(
+        &lab,
+        "POST",
+        &format!("/api/auth/user_api_key/del/{id}"),
+        &json!({}),
+    )
+    .await;
+    assert_eq!(json(&deleted), json!({"result": "deleted"}));
+    let config = std::fs::read_to_string(&lab.state.config_path).unwrap();
+    assert!(!config.contains(&key));
 }

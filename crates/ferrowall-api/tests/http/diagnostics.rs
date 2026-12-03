@@ -31,7 +31,7 @@ fn lab() -> Lab {
     }
     // PHP's stand-in Backend answered an empty string to what it had no answer for.
     lab.configd
-        .answer("interface route del '192.0.2.0/24' '10.0.2.2'", "");
+        .answer("interface route del 'inet' '192.0.2.0/24' '10.0.2.2'", "");
     lab
 }
 
@@ -142,9 +142,17 @@ async fn the_route_table_answers_like_php() {
     assert_eq!(check(&["getRoutesAction"]).await, 2);
 }
 
+/// `diagnostics_routes_`, the stock API's answers over HTTP: the table, a route that isn't
+/// there (`not_found`), and a delete without its family (`error`).
+#[tokio::test]
+async fn the_routes_answer_like_php_over_http() {
+    let checked = crate::lab::replay(&lab(), |name| name.starts_with("diagnostics_routes_")).await;
+    assert_eq!(checked, 3);
+}
+
 #[tokio::test]
 async fn del_route_needs_post_and_sends_the_route() {
-    assert_eq!(check(&["delRouteAction"]).await, 3);
+    assert_eq!(check(&["delRouteAction"]).await, 4);
 }
 
 /// systemTime's parts, which PHP formats from the clock: its uptime and dates, against
@@ -182,17 +190,33 @@ async fn system_time_reports_the_boot_and_the_load() {
     .await;
     let time: Value = serde_json::from_str(&answer.body).unwrap();
     let zone = jiff::tz::TimeZone::system();
-    // kern.boottime as recorded: sec = 1794980218.
-    assert_eq!(
-        time["boottime"],
-        ferrowall_api::php::date(1_794_980_218, &zone)
-    );
-    // vm.loadavg as recorded: { 0.41 0.32 0.30 }.
-    assert_eq!(time["loadavg"], "0.41, 0.32, 0.30");
+    // kern.boottime and vm.loadavg as recorded.
+    let recorded: Value = serde_json::from_str(
+        testdata("configd.json")["system sysctl values kern.boottime,vm.loadavg"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    let boot: i64 = recorded["kern.boottime"]
+        .as_str()
+        .unwrap()
+        .split("sec = ")
+        .nth(1)
+        .and_then(|rest| rest.split(',').next())
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert_eq!(time["boottime"], ferrowall_api::php::date(boot, &zone));
+    let load: Vec<&str> = recorded["vm.loadavg"]
+        .as_str()
+        .unwrap()
+        .trim_matches(['{', '}', ' '])
+        .split_whitespace()
+        .collect();
+    assert_eq!(time["loadavg"], load.join(", "));
     let catalog = ferrowall_model::gettext::Catalog::english();
     let now = jiff::Timestamp::now().as_second();
-    let since =
-        |at: i64| ferrowall_api::diagnostics::system::format_uptime(at - 1_794_980_218, catalog);
+    let since = |at: i64| ferrowall_api::diagnostics::system::format_uptime(at - boot, catalog);
     // The clock may have ticked between the answer and here.
     assert!(
         [since(now), since(now - 1)].contains(&time["uptime"].as_str().unwrap().to_string()),

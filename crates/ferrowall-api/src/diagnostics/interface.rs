@@ -68,11 +68,9 @@ pub fn get_routes(call: Call) -> Action {
                 let netif = php::string(entry.get("netif").unwrap_or(&Value::Null));
                 let description = names.get(&netif).cloned().unwrap_or_default();
                 entry.insert("intf_description".into(), json!(description));
-                let id = format!(
-                    "{},{}",
-                    php::string(entry.get("destination").unwrap_or(&Value::Null)),
-                    php::string(entry.get("gateway").unwrap_or(&Value::Null))
-                );
+                let id = ["proto", "destination", "gateway"]
+                    .map(|key| php::string(entry.get(key).unwrap_or(&Value::Null)))
+                    .join(",");
                 entry.insert("id".into(), json!(id));
             }
         }
@@ -80,8 +78,9 @@ pub fn get_routes(call: Call) -> Action {
     })
 }
 
-/// `delRouteAction()`: on a POST with both, `interface route del <destination> <gateway>`,
-/// tags stripped, answering configd's message.
+/// `delRouteAction()`: on a POST with a family, destination and gateway (tags stripped),
+/// `interface route del <family> <destination> <gateway>`; `found` when configd answered
+/// `OK`, else `not_found`.
 pub fn del_route(call: Call) -> Action {
     Box::pin(async move {
         let posted = |name: &str| {
@@ -89,7 +88,9 @@ pub fn del_route(call: Call) -> Action {
                 .get(name)
                 .map(|value| php::strip_tags(&php::string(value)))
         };
-        let (Some(destination), Some(gateway)) = (posted("destination"), posted("gateway")) else {
+        let (Some(destination), Some(gateway), Some(family)) =
+            (posted("destination"), posted("gateway"), posted("family"))
+        else {
             return Reply::Json(StatusCode::OK, json!({"message": "error"}));
         };
         if call.method != Method::POST {
@@ -98,10 +99,18 @@ pub fn del_route(call: Call) -> Action {
         let answer = call
             .state
             .configd
-            .run_async(&configdp("interface route del", &[&destination, &gateway]))
+            .run_async(&configdp(
+                "interface route del",
+                &[&family, &destination, &gateway],
+            ))
             .await
             .unwrap_or_default();
-        Reply::Json(StatusCode::OK, json!({"message": answer.trim()}))
+        let found = if answer.trim() == "OK" {
+            "found"
+        } else {
+            "not_found"
+        };
+        Reply::Json(StatusCode::OK, json!({ "message": found }))
     })
 }
 

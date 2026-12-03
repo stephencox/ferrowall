@@ -1,7 +1,8 @@
 // views/OPNsense/Diagnostics/routes.volt: the route table from
 // `diagnostics/interface/get_routes`, paged, sorted and searched here; a route removed
-// after asking (`del_route` with its destination and gateway), and Refresh reading the
-// table again, with names resolved when asked.
+// after asking (`del_route` with its family, destination and gateway: the table read again
+// when it was found, a dialog saying so when not), and Refresh reading the table again,
+// with names resolved when asked.
 import DeleteIcon from "@mui/icons-material/Delete";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import Button from "@mui/material/Button";
@@ -69,6 +70,8 @@ export function DiagnosticsRoutes() {
   // Refresh (and a delete) read the table with the option as it is then.
   const [reading, setReading] = useState<Reading>({ resolve: false, count: 0 });
   const [removing, setRemoving] = useState<string>();
+  const [failed, setFailed] = useState(false);
+  const failedId = useId();
   useEffect(() => {
     call<Row[]>(
       "GET",
@@ -85,15 +88,17 @@ export function DiagnosticsRoutes() {
     [routes],
   );
   const remove = async (id: string) => {
-    const [destination, gateway] = id.split(",");
+    const [family, destination, gateway] = id.split(",");
     try {
-      await call<unknown>("POST", "/api/diagnostics/interface/del_route/", {
-        destination,
-        gateway,
-      });
+      const answer = await call<{ message?: string }>(
+        "POST",
+        "/api/diagnostics/interface/del_route/",
+        { family, destination, gateway },
+      );
+      if (answer.message === "found") update();
+      else setFailed(true);
     } finally {
       setRemoving(undefined);
-      update();
     }
   };
   const commands = (row: Row) => (
@@ -141,7 +146,7 @@ export function DiagnosticsRoutes() {
         </DialogTitle>
         <DialogContent>
           {t(
-            "Are you sure you want to remove this route? Caution, this could potentially lead to loss of connectivity",
+            "Are you sure you want to remove this route? Proceeding may lead to loss of connectivity.",
           )}
         </DialogContent>
         <DialogActions>
@@ -153,6 +158,17 @@ export function DiagnosticsRoutes() {
           >
             {t("Yes")}
           </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog open={failed} aria-labelledby={failedId}>
+        <DialogTitle id={failedId}>{t("Route removal failed")}</DialogTitle>
+        <DialogContent>
+          {t(
+            "The route was either not found or the kernel refused to delete it.",
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setFailed(false)}>{t("Close")}</Button>
         </DialogActions>
       </Dialog>
     </Stack>

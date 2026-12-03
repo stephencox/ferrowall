@@ -1,0 +1,168 @@
+{
+ "cases": [
+  {
+   "class": "OPNsense\\Core\\Api\\ServiceController",
+   "action": "searchAction",
+   "method": "POST",
+   "post": {
+    "current": 1,
+    "rowCount": -1,
+    "sort": []
+   }
+  },
+  {
+   "class": "OPNsense\\Core\\Api\\ServiceController",
+   "action": "searchAction",
+   "method": "POST",
+   "post": {
+    "current": 1,
+    "rowCount": 5,
+    "sort": {
+     "name": "desc"
+    },
+    "searchPhrase": "o"
+   }
+  },
+  {
+   "class": "OPNsense\\Core\\Api\\ServiceController",
+   "action": "startAction",
+   "method": "POST",
+   "args": [
+    "cron"
+   ]
+  },
+  {
+   "class": "OPNsense\\Core\\Api\\ServiceController",
+   "action": "stopAction",
+   "method": "POST",
+   "args": [
+    "dhcpd",
+    "2"
+   ]
+  },
+  {
+   "class": "OPNsense\\Core\\Api\\ServiceController",
+   "action": "restartAction",
+   "method": "POST",
+   "args": [
+    "o'q",
+    ""
+   ]
+  },
+  {
+   "class": "OPNsense\\Core\\Api\\ServiceController",
+   "action": "restartAction",
+   "method": "GET",
+   "args": [
+    "cron"
+   ]
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\ActivityController",
+   "action": "getActivityAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\SystemController",
+   "action": "memoryAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\SystemController",
+   "action": "systemInformationAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\SystemController",
+   "action": "systemTimeAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\SystemController",
+   "action": "systemResourcesAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\SystemController",
+   "action": "systemDiskAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\SystemController",
+   "action": "systemMbufAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\SystemController",
+   "action": "systemSwapAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\SystemController",
+   "action": "systemTemperatureAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\InterfaceController",
+   "action": "getRoutesAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\InterfaceController",
+   "action": "getRoutesAction",
+   "method": "GET",
+   "get": {
+    "resolve": "yes"
+   }
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\InterfaceController",
+   "action": "delRouteAction",
+   "method": "POST",
+   "post": {
+    "family": "inet",
+    "destination": "192.0.2.0/24<b>",
+    "gateway": "10.0.2.2"
+   }
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\InterfaceController",
+   "action": "delRouteAction",
+   "method": "POST",
+   "post": {
+    "destination": "192.0.2.0/24"
+   }
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\InterfaceController",
+   "action": "delRouteAction",
+   "method": "GET"
+  },
+  {
+   "class": "OPNsense\\Diagnostics\\Api\\InterfaceController",
+   "action": "delRouteAction",
+   "method": "POST",
+   "post": {
+    "destination": "192.0.2.0/24",
+    "gateway": "10.0.2.2"
+   }
+  }
+ ],
+ "uptimes": [
+  0,
+  59,
+  3599,
+  3600,
+  86399,
+  86400,
+  90061,
+  172800,
+  1000000
+ ],
+ "dates": [
+  0,
+  1794980218,
+  1700000000,
+  1735689599
+ ]
+}

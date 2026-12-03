@@ -64,6 +64,7 @@ async fn reconfigure_sends_phps_configd_calls_in_order() {
         sent_after(&lab, from),
         [
             "interface invoke registration",
+            "!interface list assign-opts",
             "filter reload skip_alias",
             "template reload 'OPNsense/IPsec'",
             "'ipsec' status",
@@ -85,6 +86,7 @@ async fn reconfigure_sends_phps_configd_calls_in_order() {
         [
             "'ipsec' stop",
             "interface invoke registration",
+            "!interface list assign-opts",
             "filter reload skip_alias",
             "template reload 'OPNsense/IPsec'",
         ]

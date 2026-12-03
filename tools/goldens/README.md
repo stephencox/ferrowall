@@ -72,12 +72,15 @@ uuids and `uniqid()` values are replaced by `<uuid>` and `<uniqid>`.
 cases use fixed uuids, so nothing is replaced. `validate_cases.py` writes those cases, with
 the constraint definitions the core models use.
 
-Three recorders write the API crate's own fixtures, each from the throwaway:
+Four recorders write the API crate's own fixtures, each from the throwaway:
 `log_configd.sh` (configd's answers to the log page's boot-log events, recorded in the boot
 of the `log_` HTTP cases), `trust_parsed.sh` (what the Trust helper parses from every
 certificate and request the `trust_` recordings hold; the port helpers installed first) and
 `snapshots.php` (Core's SnapshotsController over stand-in `zfs snapshot` answers, as
-`php snapshots.php cases.json`).
+`php snapshots.php cases.json`) and `diagnostics.sh` (Core's ServiceController and the
+Diagnostics Activity, System and routes controllers, from `testdata/diagnostics/cases.json`,
+into `golden.json`, with configd's read-only answers into `configd.json`; nothing that
+changes the box is sent to configd).
 
 The HTTP recordings need, besides their box state (`recipes.txt`): the authentication lab
 (`sh tools/lab/lab.sh start`) for the LDAP and RADIUS cases; `history_seed.sh` before

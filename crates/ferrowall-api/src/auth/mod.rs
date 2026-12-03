@@ -13,12 +13,14 @@ pub mod privileges;
 pub mod radius;
 pub mod totp;
 pub mod user;
+pub mod user_api_key;
 
 /// The Auth module's API controllers.
 pub fn routes(api: &mut crate::mvc::router::Endpoints) {
     group::routes(api);
     privileges::routes(api);
     user::routes(api);
+    user_api_key::routes(api);
 }
 
 use std::time::{Duration, Instant};

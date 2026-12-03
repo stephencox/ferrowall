@@ -1015,6 +1015,52 @@
   "body": "{}"
  },
  {
+  "name": "auth_user_api_key_search_none",
+  "method": "POST",
+  "path": "/api/auth/user_api_key/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"nosuchkey\"}"
+ },
+ {
+  "name": "auth_user_api_key_get_new",
+  "method": "GET",
+  "path": "/api/auth/user_api_key/get",
+  "client": "root"
+ },
+ {
+  "name": "auth_user_api_key_get_unknown",
+  "method": "GET",
+  "path": "/api/auth/user_api_key/get/bm9zdWNoa2V5",
+  "client": "root"
+ },
+ {
+  "name": "auth_user_api_key_set_separator",
+  "method": "POST",
+  "path": "/api/auth/user_api_key/set/bm9zdWNoa2V5",
+  "client": "root",
+  "body": "{\"apikey\": {\"descr\": \"a|b\"}}"
+ },
+ {
+  "name": "auth_user_api_key_set_unknown",
+  "method": "POST",
+  "path": "/api/auth/user_api_key/set/bm9zdWNoa2V5",
+  "client": "root",
+  "body": "{\"apikey\": {\"descr\": \"lab\"}}"
+ },
+ {
+  "name": "auth_user_api_key_del_unknown",
+  "method": "POST",
+  "path": "/api/auth/user_api_key/del/bm9zdWNoa2V5",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "auth_user_api_key_set_get",
+  "method": "GET",
+  "path": "/api/auth/user_api_key/set/bm9zdWNoa2V5",
+  "client": "root"
+ },
+ {
   "name": "auth_group_search",
   "method": "POST",
   "path": "/api/auth/group/search",
@@ -10113,5 +10159,30 @@
   "method": "GET",
   "path": "/api/wireguard/client/get_server_info/45f08c65-7f02-49b0-9311-58891b9d02fb",
   "client": "root"
+ },
+ {
+  "name": "diagnostics_routes_list",
+  "method": "GET",
+  "path": "/api/diagnostics/interface/get_routes",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_routes_del_missing_answer",
+  "configd": "interface route del 'inet' '192.0.2.99/32' '10.0.2.2'",
+  "run": "interface route del inet 192.0.2.99/32 10.0.2.2"
+ },
+ {
+  "name": "diagnostics_routes_del_missing",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/del_route",
+  "client": "root",
+  "body": "{\"family\": \"inet\", \"destination\": \"192.0.2.99/32\", \"gateway\": \"10.0.2.2\"}"
+ },
+ {
+  "name": "diagnostics_routes_del_without_family",
+  "method": "POST",
+  "path": "/api/diagnostics/interface/del_route",
+  "client": "root",
+  "body": "{\"destination\": \"192.0.2.99/32\", \"gateway\": \"10.0.2.2\"}"
  }
 ]

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "[{\"proto\":\"ipv4\",\"destination\":\"default\",\"gateway\":\"10.0.2.2\",\"flags\":\"UGS\",\"nhop#\":\"1\",\"mtu\":\"1500\",\"netif\":\"vtnet0\",\"expire\":\"\",\"intf_description\":\"LAN\",\"id\":\"ipv4,default,10.0.2.2\"},{\"proto\":\"ipv4\",\"destination\":\"10.0.2.0\\/24\",\"gateway\":\"link#1\",\"flags\":\"U\",\"nhop#\":\"3\",\"mtu\":\"1500\",\"netif\":\"vtnet0\",\"expire\":\"\",\"intf_description\":\"LAN\",\"id\":\"ipv4,10.0.2.0\\/24,link#1\"},{\"proto\":\"ipv4\",\"destination\":\"10.0.2.15\",\"gateway\":\"link#4\",\"flags\":\"UHS\",\"nhop#\":\"4\",\"mtu\":\"16384\",\"netif\":\"lo0\",\"expire\":\"\",\"intf_description\":\"Loopback\",\"id\":\"ipv4,10.0.2.15,link#4\"},{\"proto\":\"ipv4\",\"destination\":\"127.0.0.1\",\"gateway\":\"link#4\",\"flags\":\"UH\",\"nhop#\":\"2\",\"mtu\":\"16384\",\"netif\":\"lo0\",\"expire\":\"\",\"intf_description\":\"Loopback\",\"id\":\"ipv4,127.0.0.1,link#4\"},{\"proto\":\"ipv6\",\"destination\":\"::1\",\"gateway\":\"link#4\",\"flags\":\"UHS\",\"nhop#\":\"1\",\"mtu\":\"16384\",\"netif\":\"lo0\",\"expire\":\"\",\"intf_description\":\"Loopback\",\"id\":\"ipv6,::1,link#4\"},{\"proto\":\"ipv6\",\"destination\":\"fe80::%lo0\\/64\",\"gateway\":\"link#4\",\"flags\":\"U\",\"nhop#\":\"3\",\"mtu\":\"16384\",\"netif\":\"lo0\",\"expire\":\"\",\"intf_description\":\"Loopback\",\"id\":\"ipv6,fe80::%lo0\\/64,link#4\"},{\"proto\":\"ipv6\",\"destination\":\"fe80::1%lo0\",\"gateway\":\"link#4\",\"flags\":\"UHS\",\"nhop#\":\"2\",\"mtu\":\"16384\",\"netif\":\"lo0\",\"expire\":\"\",\"intf_description\":\"Loopback\",\"id\":\"ipv6,fe80::1%lo0,link#4\"}]"
+}

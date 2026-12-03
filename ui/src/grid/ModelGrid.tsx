@@ -47,7 +47,7 @@ import {
   type SearchRequest,
   type SearchResult,
 } from "./search";
-import { isoDateTime } from "./datetime";
+import { dateTime, isoDateTime } from "./datetime";
 
 /** The stock grid's page sizes; "All" is -1. */
 const ROW_COUNTS = [50, 100, 200, 500, 1000];
@@ -387,6 +387,7 @@ export function ModelGrid({
     if (own) return own(row, column);
     if (column.formatter === "isodatetime")
       return isoDateTime(shownValue(row, id));
+    if (column.formatter === "datetime") return dateTime(shownValue(row, id));
     if (column.formatter === "bytes") {
       // byteFormat(value, 2) for a positive value, else nothing.
       const value = Number(row[id]);

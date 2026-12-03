@@ -10,7 +10,7 @@ mod store_b64_field;
 mod uid_field;
 mod username_field;
 
-pub use api_key_field::api_keys;
+pub use api_key_field::{api_keys, loaded as stored_api_keys};
 
 use super::FieldType;
 use crate::Element;

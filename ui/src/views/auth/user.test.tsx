@@ -10,6 +10,7 @@ import {
 import { AuthUser } from "./user";
 
 const API = "/api/auth/user/";
+const KEYS = "/api/auth/user_api_key/";
 const ok = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200 });
 
@@ -24,14 +25,34 @@ function serve() {
       return new Response(recording("auth_user_search_after").body);
     if (url.startsWith(`${API}get/`) && url.length > `${API}get/`.length)
       return new Response(recording("auth_user_get").body);
-    if (url === `${API}search_api_key/`)
+    if (url === "/ferrowall/forms/OPNsense/Auth/dialogApiKey")
+      return ok(recordedForm("OPNsense/Auth/dialogApiKey"));
+    if (url === `${KEYS}search/`)
       return ok({
         total: 1,
         rowCount: 1,
         current: 1,
-        rows: [{ username: "root", key: "KEYROOT", id: "S0VZUk9PVA==" }],
+        rows: [
+          {
+            uuid: "S0VZUk9PVA==",
+            username: "root",
+            key: "KEYROOT",
+            created: String(new Date(2026, 11, 3, 8, 32).getTime() / 1000),
+            descr: "lab key",
+          },
+        ],
       });
-    if (url.startsWith(`${API}del_api_key/`)) return ok({ result: "deleted" });
+    if (url === `${KEYS}get/S0VZUk9PVA==`)
+      return ok({
+        apikey: {
+          username: "root",
+          key: "KEYROOT",
+          created: "",
+          descr: "lab key",
+        },
+      });
+    if (url.startsWith(`${KEYS}set/`)) return ok({ result: "saved" });
+    if (url.startsWith(`${KEYS}del/`)) return ok({ result: "deleted" });
     if (url === `${API}new_otp_seed`)
       return ok({
         seed: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
@@ -71,14 +92,34 @@ test("the users page lists, edits and keeps the OTP seed hidden until asked", as
   ).toBeVisible();
 });
 
-test("the api keys tab lists and deletes a key", async () => {
+test("the api keys tab lists, describes and deletes a key", async () => {
   const sent = serve();
   render(<AuthUser />);
   await userEvent.click(await screen.findByRole("tab", { name: "ApiKeys" }));
   expect(await screen.findByText("KEYROOT")).toBeVisible();
-  const row = screen.getByText("KEYROOT").closest("tr");
-  if (!row) throw new Error("no row");
-  await userEvent.click(within(row).getByRole("button", { name: "Delete" }));
+  const row = () => {
+    const found = screen.getByText("KEYROOT").closest("tr");
+    if (!found) throw new Error("no row");
+    return found;
+  };
+  expect(row()).toHaveTextContent("Dec 3, 2026 8:32 AM");
+  expect(row()).toHaveTextContent("lab key");
+  await userEvent.click(within(row()).getByRole("button", { name: "Edit" }));
+  const dialog = await screen.findByRole("dialog", { name: "API key" });
+  const descr = within(dialog).getByLabelText("Description");
+  await userEvent.clear(descr);
+  await userEvent.type(descr, "renamed");
+  await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+  await waitFor(() => {
+    const set = posts(sent).find(
+      ({ url }) => url === `${KEYS}set/S0VZUk9PVA==`,
+    );
+    expect(JSON.parse(set?.body ?? "{}")).toMatchObject({
+      apikey: { descr: "renamed" },
+    });
+  });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await userEvent.click(within(row()).getByRole("button", { name: "Delete" }));
   await userEvent.click(
     within(await screen.findByRole("dialog")).getByRole("button", {
       name: "Delete",
@@ -86,7 +127,7 @@ test("the api keys tab lists and deletes a key", async () => {
   );
   await waitFor(() =>
     expect(posts(sent).map(({ url }) => url)).toContain(
-      `${API}del_api_key/S0VZUk9PVA==`,
+      `${KEYS}del/S0VZUk9PVA==`,
     ),
   );
 });

@@ -129,7 +129,8 @@ fn del(call: Call) -> Action {
     })
 }
 
-/// `CertificateContainerField::extns()`: the alternative names as `subjectAltName`.
+/// `CertificateContainerField::extns()`: the alternative names as `subjectAltName`, and
+/// (26.7.10) an OCSP URI as `authorityInfoAccess`.
 fn extns(item: &ferrowall_model::fields::Field) -> Map<String, Value> {
     let mut names = Vec::new();
     for topic in ["DNS", "IP", "email", "URI"] {
@@ -147,6 +148,13 @@ fn extns(item: &ferrowall_model::fields::Field) -> Map<String, Value> {
     let mut extns = Map::new();
     if !names.is_empty() {
         extns.insert("subjectAltName".into(), json!(names.join(",")));
+    }
+    let ocsp_uri = field(item, "ocsp_uri");
+    if !ocsp_uri.is_empty() {
+        extns.insert(
+            "authorityInfoAccess".into(),
+            json!(format!("OCSP;URI:{ocsp_uri}")),
+        );
     }
     extns
 }

@@ -151,3 +151,34 @@ async fn a_csr_signed_later_keeps_its_key() {
     assert_eq!(stored(&after, "prv"), prv, "the key stays");
     assert!(!stored(&after, "crt").is_empty(), "the certificate is in");
 }
+
+/// 26.7.10's `CertificateContainerField::extns()`: an OCSP URI becomes the certificate's
+/// `authorityInfoAccess`, beside its alternative names.
+#[tokio::test]
+async fn an_ocsp_uri_is_the_certificates_authority_info_access() {
+    let lab = lab_with(&[]);
+    let asked = install_cert(&lab);
+    post(
+        &lab,
+        "/api/trust/cert/add",
+        &cert(json!({
+            "ocsp_uri": "http://ocsp.lab.internal/",
+            "altnames_dns": "server.lab.internal",
+        })),
+    )
+    .await;
+    let create = asked
+        .lock()
+        .unwrap()
+        .iter()
+        .find(|(step, _)| step == "create")
+        .map(|(_, input)| input.clone())
+        .unwrap();
+    assert_eq!(
+        create["extns"],
+        json!({
+            "subjectAltName": "DNS:server.lab.internal",
+            "authorityInfoAccess": "OCSP;URI:http://ocsp.lab.internal/",
+        })
+    );
+}

@@ -47,6 +47,7 @@ rust() {
 parity() {
   set -e
   sh "$ROOT/tools/goldens/test_guards.sh" >"$LOG/guards.log"
+  sh "$ROOT/tools/release/test_gui_diff.sh" >"$LOG/gui-diff.log"
   cd "$ROOT/tools/parity"
   npm run --silent lint
   npm test >"$LOG/parity-test.log" 2>&1 || { tail -n 40 "$LOG/parity-test.log"; return 1; }

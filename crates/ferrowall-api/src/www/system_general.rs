@@ -380,7 +380,8 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
         "dnsallowoverride_exclude",
         &list(post, "dnsallowoverride_exclude").join(","),
     );
-    if text(post, "dnslocalhost") == "yes" {
+    // 26.7.10: any value set (`!empty()`), no longer "yes" only.
+    if !empty(post.get("dnslocalhost")) {
         set(system, "dnslocalhost", "1");
     } else {
         unset(system, "dnslocalhost");
@@ -417,25 +418,29 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
         }
         let old_server = old_servers.get(at - 1).cloned().unwrap_or_default();
         if old_gateway != "none" && (old_gateway != this_gateway || old_server != server) {
-            stale.push((old_server, old_gateway));
+            stale.push(old_server);
         }
     }
     set_list(system, "dnsserver", &servers);
-    // system_host_route($host, null): the host route through the old gateway, removed.
-    for (host, gateway) in stale {
-        let address = gateways
-            .iter()
-            .find(|found| found.name == gateway)
-            .map(|found| found.gateway.clone())
-            .unwrap_or_default();
-        steps.push(Step::configd("interface route del", &[&host, &address]));
+    // 26.7.10: each stale host route removed by its family, then configd's actions.
+    for host in stale {
+        let family = if ferrowall_model::filter_inc::is_ipaddrv4(&host) {
+            "ipv4"
+        } else {
+            "ipv6"
+        };
+        steps.push(Step::configd("interface route del", &[family, &host]));
     }
-    steps.push(Step::configure("timezone"));
-    steps.push(Step::configure("hostname"));
-    steps.push(Step::pluginctl("dns_reload"));
-    steps.push(Step::pluginctl("dns"));
-    steps.push(Step::pluginctl("dhcp"));
-    steps.push(Step::configd("filter reload", &[]));
+    for action in [
+        "service restart timezone",
+        "service restart hostname",
+        "dns reload",
+        "plugins configure dns",
+        "plugins configure dhcp",
+        "filter reload",
+    ] {
+        steps.push(Step::configd(action, &[]));
+    }
     Saved::Done {
         message: "The changes have been applied successfully.",
         args: Vec::new(),

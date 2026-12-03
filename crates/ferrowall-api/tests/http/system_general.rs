@@ -109,20 +109,28 @@ async fn the_steps_run_in_phps_order_after_the_save() {
             .position(|sent| sent == event)
             .unwrap_or_else(|| panic!("{event} not in {sent:?}"))
     };
-    // The old server's host route through GW4 (10.0.2.1), then the time zone and host name.
-    assert!(
-        at("interface route del '198.51.100.53' '10.0.2.1'") < at("ferrowall configure 'timezone'")
-    );
-    assert!(at("ferrowall configure 'timezone'") < at("ferrowall configure 'hostname'"));
-    assert_eq!(pluginctl_log(&lab), ["dns_reload", "dns", "dhcp"]);
-    assert!(at("ferrowall configure 'hostname'") < at("filter reload"));
+    // 26.7.10: the old server's host route by its family, then configd's actions in
+    // order, all after the save.
+    let steps = [
+        "interface route del 'ipv4' '198.51.100.53'",
+        "service restart timezone",
+        "service restart hostname",
+        "dns reload",
+        "plugins configure dns",
+        "plugins configure dhcp",
+        "filter reload",
+    ];
+    for pair in steps.windows(2) {
+        assert!(at(pair[0]) < at(pair[1]), "{pair:?} in {sent:?}");
+    }
+    assert!(pluginctl_log(&lab).is_empty());
 }
 
 #[tokio::test]
 async fn a_failed_reload_is_reported_after_the_save() {
     let case = testdata("general_hostname.json");
     let lab = lab(&case);
-    std::fs::write(lab.dir.path().join("pluginctl.fail"), "dns_reload").unwrap();
+    lab.configd.answer("dns reload", "Execute error\n");
     let (_, answer) = post(
         &lab,
         PAGE,
@@ -133,11 +141,12 @@ async fn a_failed_reload_is_reported_after_the_save() {
     )
     .await;
     assert_eq!(answer["result"], "saved");
-    assert_eq!(answer["failed_steps"], json!(["pluginctl -c dns_reload"]));
+    assert_eq!(answer["failed_steps"], json!(["dns reload"]));
     assert!(config(&lab).contains("<hostname>fw2</hostname>"));
     // The later steps ran all the same.
-    assert_eq!(pluginctl_log(&lab), ["dns_reload", "dns", "dhcp"]);
-    assert!(lab.configd.sent().contains(&"filter reload".to_string()));
+    let sent = lab.configd.sent();
+    assert!(sent.contains(&"plugins configure dhcp".to_string()));
+    assert_eq!(sent.last().unwrap(), "filter reload");
 }
 
 #[tokio::test]
@@ -262,7 +271,7 @@ async fn a_failed_configd_step_is_reported_after_the_save() {
     let case = testdata("general_hostname.json");
     let lab = lab(&case);
     lab.configd
-        .answer("ferrowall configure 'timezone'", "Execute error\n");
+        .answer("service restart timezone", "Execute error\n");
     let (_, answer) = post(
         &lab,
         PAGE,
@@ -275,11 +284,11 @@ async fn a_failed_configd_step_is_reported_after_the_save() {
     assert_eq!(answer["result"], "saved");
     assert_eq!(
         answer["failed_steps"],
-        json!(["ferrowall configure timezone"])
+        json!(["service restart timezone"])
     );
     assert!(config(&lab).contains("<hostname>fw2</hostname>"));
     let sent = lab.configd.sent();
-    assert!(sent.contains(&"ferrowall configure 'hostname'".to_string()));
+    assert!(sent.contains(&"service restart hostname".to_string()));
     assert_eq!(sent.last().unwrap(), "filter reload");
 }
 

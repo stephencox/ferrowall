@@ -1,4 +1,4 @@
-//! The ACL, against acl.php's recording of OPNsense 26.7's Core\ACL for test users added to
+//! The ACL, against acl.php's recording of OPNsense 26.7.10's Core\ACL for test users added to
 //! the lab config, over URIs built from every installed ACL pattern.
 
 use std::net::IpAddr;
@@ -143,6 +143,7 @@ page_access_matches_php! {
     page_access_matches_php_for_a_landing_page => "a_landing",
     page_access_matches_php_for_api_only => "a_api_only",
     page_access_matches_php_for_the_admins_group => "a_admin_group",
+    page_access_matches_php_for_a_network_limited_privilege => "a_net_readonly",
 }
 
 #[test]
@@ -154,12 +155,15 @@ fn privileges_and_landing_pages_match_php() {
     for user in cases["users"].as_array().unwrap() {
         let name = user["name"].as_str().unwrap();
         let should_change = user["should_change_password"] == Value::Bool(true);
-        for (privilege, expected) in recorded["privileges"][name].as_object().unwrap() {
-            assert_eq!(
-                acl.has_privilege(&doc, name, privilege),
-                expected.as_bool().unwrap(),
-                "{name} {privilege}"
-            );
+        for (remote, privileges) in recorded["privileges"][name].as_object().unwrap() {
+            let address: Option<IpAddr> = remote.parse().ok();
+            for (privilege, expected) in privileges.as_object().unwrap() {
+                assert_eq!(
+                    acl.has_privilege(&doc, name, privilege, address),
+                    expected.as_bool().unwrap(),
+                    "{name} {privilege} from {remote}"
+                );
+            }
         }
         for (remote, expected) in recorded["landing"][name].as_object().unwrap() {
             let remote: IpAddr = remote.parse().unwrap();

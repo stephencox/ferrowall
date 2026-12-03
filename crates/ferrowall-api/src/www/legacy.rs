@@ -305,9 +305,12 @@ pub fn post(
     // outright, nothing written or run.
     if writes
         && user != "root"
-        && state
-            .acl()
-            .has_privilege(&config.document, user, "user-config-readonly")
+        && state.acl().has_privilege(
+            &config.document,
+            user,
+            "user-config-readonly",
+            client.remote,
+        )
     {
         config.unlock()?;
         let refused = format!("User {user} denied for write access (user-config-readonly set)");

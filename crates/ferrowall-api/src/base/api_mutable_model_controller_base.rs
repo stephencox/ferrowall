@@ -151,11 +151,12 @@ impl Edit<'_> {
             .user
             .as_ref()
             .map_or("", |user| user.name.as_str());
-        if self
-            .state
-            .acl()
-            .has_privilege(&self.config.document, user, "user-config-readonly")
-        {
+        if self.state.acl().has_privilege(
+            &self.config.document,
+            user,
+            "user-config-readonly",
+            Some(self.call.remote),
+        ) {
             return Err(Failure::User {
                 message: format!("User {user} denied for write access (user-config-readonly set)"),
                 title: "General access".into(),
@@ -768,10 +769,12 @@ impl ModelController {
         (disable_validation, audit): (bool, Option<&str>),
     ) -> Outcome {
         let user = call.user.as_ref().map_or("", |user| user.name.as_str());
-        if state
-            .acl()
-            .has_privilege(&config.document, user, "user-config-readonly")
-        {
+        if state.acl().has_privilege(
+            &config.document,
+            user,
+            "user-config-readonly",
+            Some(call.remote),
+        ) {
             return Err(Failure::User {
                 message: format!("User {user} denied for write access (user-config-readonly set)"),
                 title: "General access".into(),

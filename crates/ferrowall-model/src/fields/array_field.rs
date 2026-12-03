@@ -36,10 +36,14 @@ pub(super) fn post_load_columns(array: &mut Field) {
         .map(|(tag, field)| (tag.clone(), field.kind.clone_box()))
         .collect();
     for (tag, kind) in kinds {
-        let mut column: Vec<&mut super::FieldState> = array
+        let mut column: Vec<(&mut super::FieldState, bool)> = array
             .children
             .iter_mut()
-            .filter_map(|(_, item)| item.child_mut(&tag).map(|field| &mut field.state))
+            .filter_map(|(_, item)| {
+                let in_virtual = item.state.is_virtual;
+                item.child_mut(&tag)
+                    .map(|field| (&mut field.state, in_virtual))
+            })
             .collect();
         kind.post_load_column(&mut column);
     }

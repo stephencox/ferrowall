@@ -31,7 +31,8 @@
                                 "value": "lab_wg_off",
                                 "selected": 0
                             }
-                        }
+                        },
+                        "privkey": ""
                     },
                     "dbab6153-38f7-4990-9d58-dbeeee68da8a": {
                         "enabled": "1",
@@ -61,7 +62,8 @@
                                 "value": "lab_wg_off",
                                 "selected": 0
                             }
-                        }
+                        },
+                        "privkey": ""
                     },
                     "87aeeeb3-09c8-4247-acb6-021f52171b53": {
                         "enabled": "0",
@@ -95,7 +97,8 @@
                                 "value": "lab_wg_off",
                                 "selected": 1
                             }
-                        }
+                        },
+                        "privkey": ""
                     },
                     "c3794e41-2994-4fb5-ac4c-369b0ea920e8": {
                         "enabled": "1",
@@ -125,7 +128,8 @@
                                 "value": "lab_wg_off",
                                 "selected": 0
                             }
-                        }
+                        },
+                        "privkey": ""
                     }
                 }
             }
@@ -144,7 +148,8 @@
                         "endpoint": "",
                         "keepalive": "25",
                         "servers": "b74ea0a0-8f14-4ac5-920d-e2de580c4de6",
-                        "%servers": "lab_wg_b"
+                        "%servers": "lab_wg_b",
+                        "privkey": ""
                     },
                     "dbab6153-38f7-4990-9d58-dbeeee68da8a": {
                         "enabled": "1",
@@ -157,7 +162,8 @@
                         "endpoint": "",
                         "keepalive": "25",
                         "servers": "45f08c65-7f02-49b0-9311-58891b9d02fb",
-                        "%servers": "lab_wg_a"
+                        "%servers": "lab_wg_a",
+                        "privkey": ""
                     },
                     "87aeeeb3-09c8-4247-acb6-021f52171b53": {
                         "enabled": "0",
@@ -170,7 +176,8 @@
                         "endpoint": "",
                         "keepalive": "",
                         "servers": "45f08c65-7f02-49b0-9311-58891b9d02fb,a69d0616-ead8-4054-92c5-06f120f92470",
-                        "%servers": "lab_wg_a, lab_wg_off"
+                        "%servers": "lab_wg_a, lab_wg_off",
+                        "privkey": ""
                     },
                     "c3794e41-2994-4fb5-ac4c-369b0ea920e8": {
                         "enabled": "1",
@@ -182,7 +189,8 @@
                         "serverport": "",
                         "endpoint": "",
                         "keepalive": "",
-                        "servers": ""
+                        "servers": "",
+                        "privkey": ""
                     }
                 }
             }
@@ -251,7 +259,8 @@
                         "statFilename": "/usr/local/etc/wireguard/wg0.stat",
                         "interface": "wg0",
                         "endpoint": "",
-                        "peer_dns": ""
+                        "peer_dns": "",
+                        "allowed_ips": ""
                     },
                     "b74ea0a0-8f14-4ac5-920d-e2de580c4de6": {
                         "enabled": "1",
@@ -308,7 +317,8 @@
                         "statFilename": "/usr/local/etc/wireguard/wg1.stat",
                         "interface": "wg1",
                         "endpoint": "",
-                        "peer_dns": ""
+                        "peer_dns": "",
+                        "allowed_ips": ""
                     },
                     "a69d0616-ead8-4054-92c5-06f120f92470": {
                         "enabled": "0",
@@ -365,7 +375,8 @@
                         "statFilename": "/usr/local/etc/wireguard/wg2.stat",
                         "interface": "wg2",
                         "endpoint": "",
-                        "peer_dns": ""
+                        "peer_dns": "",
+                        "allowed_ips": ""
                     }
                 }
             }
@@ -393,7 +404,8 @@
                         "statFilename": "/usr/local/etc/wireguard/wg0.stat",
                         "interface": "wg0",
                         "endpoint": "",
-                        "peer_dns": ""
+                        "peer_dns": "",
+                        "allowed_ips": ""
                     },
                     "b74ea0a0-8f14-4ac5-920d-e2de580c4de6": {
                         "enabled": "1",
@@ -415,7 +427,8 @@
                         "statFilename": "/usr/local/etc/wireguard/wg1.stat",
                         "interface": "wg1",
                         "endpoint": "",
-                        "peer_dns": ""
+                        "peer_dns": "",
+                        "allowed_ips": ""
                     },
                     "a69d0616-ead8-4054-92c5-06f120f92470": {
                         "enabled": "0",
@@ -437,7 +450,8 @@
                         "statFilename": "/usr/local/etc/wireguard/wg2.stat",
                         "interface": "wg2",
                         "endpoint": "",
-                        "peer_dns": ""
+                        "peer_dns": "",
+                        "allowed_ips": ""
                     }
                 }
             }

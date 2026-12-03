@@ -1,6 +1,6 @@
 # Test data
 
-Everything here is input for the tests, or output recorded from OPNsense 26.7 by
+Everything here is input for the tests, or output recorded from OPNsense 26.7.10 by
 `tools/goldens/record.sh`. None of it is read outside the tests. The recorders run OPNsense's
 models against `xml/lab.in.xml`, whose keys are redacted, and refuse to write a file that
 holds a private key; `tests/secrets.rs` checks every file here for one.
@@ -21,8 +21,8 @@ holds a private key; `tests/secrets.rs` checks every file here for one.
   attribute, as `Config::__toString()` writes it.
 - `models/OPNsense/Firewall/static_aliases/core.json`: the static aliases Firewall's
   DynamicAliases read beside the models.
-- `models/`: every model XML with a `<mount>` under OPNsense 26.7's
-  `/usr/local/opnsense/mvc/app/models/OPNsense` (59 files, same layout).
+- `models/`: every model XML with a `<mount>` under OPNsense 26.7.10's
+  `/usr/local/opnsense/mvc/app/models/OPNsense` (62 files, same layout).
 - `goldens/fields.cases.json`: field cases, each a model `<items>` snippet, a stored
   section and a `setNodes()` input; `goldens/fields.php.json` is what PHP did with each.
 - `goldens/models.php.json`: what each core model's own PHP class did with the lab config.

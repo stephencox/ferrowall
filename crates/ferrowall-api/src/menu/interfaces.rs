@@ -104,7 +104,8 @@ fn read(doc: &Document) -> Targets {
         if empty(&text(node, "virtual")) {
             insert(&mut targets.interfaces, &node.name, label.clone());
         }
-        if node.child("wireless").is_some() {
+        // A wireless clone's device is named `<parent>_wlan<n>`.
+        if text(node, "if").contains("_wlan") {
             insert(&mut targets.wireless, &node.name, label);
         }
     }

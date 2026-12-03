@@ -3,7 +3,8 @@
 /*
  * Records OPNsense's ACL for crates/ferrowall-api: isPageAccessible() for test users over
  * URIs built from every installed ACL pattern (from each remote address, for the groups that
- * limit source networks), hasPrivilege(), getLandingPage() and urlMatch(). Users and groups
+ * limit source networks), hasPrivilege() from each remote address and from none,
+ * getLandingPage() and urlMatch(). Users and groups
  * are added to the config in memory; nothing is saved. Run on the throwaway VM only:
  *
  *     php acl.php acl.cases.json
@@ -65,9 +66,14 @@ foreach ($cases['users'] as $user) {
         }
         $access[$user['name']][$remote] = $bits;
         $landing[$user['name']][$remote] = $acl->getLandingPage($user['name']);
+        foreach ($cases['privileges'] as $privilege) {
+            $privileges[$user['name']][$remote][$privilege] = $acl->hasPrivilege($user['name'], $privilege);
+        }
     }
+    /* without a client address, as the command line asks */
+    unset($_SERVER['REMOTE_ADDR']);
     foreach ($cases['privileges'] as $privilege) {
-        $privileges[$user['name']][$privilege] = $acl->hasPrivilege($user['name'], $privilege);
+        $privileges[$user['name']]['none'][$privilege] = $acl->hasPrivilege($user['name'], $privilege);
     }
 }
 $_SESSION = [];

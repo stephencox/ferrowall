@@ -108,7 +108,7 @@ foreach ($cases['api'] as [$key, $secret]) {
     $api[] = $authenticate(new OPNsense\Auth\API(), $key, $secret);
 }
 $made = [
-    'bcrypt' => (new OPNsense\Auth\User())->generatePasswordHash('made-by-php'),
+    'default' => (new OPNsense\Auth\User())->generatePasswordHash('made-by-php'),
     'sha512' => trim(shell_exec("printf %s made-by-php | /usr/local/bin/openssl passwd -6 -stdin")),
 ];
 

@@ -184,7 +184,7 @@ fn validation_matches_php(keep: impl Fn(&Value) -> bool) -> usize {
 
 #[test]
 fn swanctl_validation_matches_php() {
-    assert_eq!(validation_matches_php(|case| case["model"] != "ipsec"), 23);
+    assert_eq!(validation_matches_php(|case| case["model"] != "ipsec"), 26);
 }
 
 /// Review Focus 1: key pairs that don't parse or don't match, their stored size and

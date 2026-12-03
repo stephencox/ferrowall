@@ -1,208 +1,24 @@
---- backup06.old	2026-11-20 12:15:53.261973000 +0000
-+++ backup06.new	2026-11-20 12:15:53.264400000 +0000
-@@ -31,7 +31,7 @@
-       <landing_page/>
-       <comment/>
-       <email/>
--      <apikeys>o/KKSuoQyiXmxiMMK6kbp/pOgm7ix3tywm7nDtY7wwm11Vg4APVaJz3wXeRq/3hXgA9u6d5t+BkKxqfx|[hash]</apikeys>
-+      <apikeys/>
-       <priv/>
-       <language/>
-       <descr>System Administrator</descr>
-@@ -74,66 +74,6 @@
-     <secondaryconsole/>
-     <serialspeed/>
-     <serialusb/>
--    <user uuid="862b78af-175b-44c5-a458-d9c3bf0b4a5d">
--      <uid>2000</uid>
--      <name>limited</name>
--      <disabled>0</disabled>
--      <scope>user</scope>
--      <expires/>
--      <authorizedkeys/>
--      <otp_seed/>
--      <shell/>
--      <password>[hash]</password>
--      <pwd_changed_at/>
--      <landing_page/>
--      <comment/>
--      <email/>
--      <apikeys>MvyrBorZCzG+PS5xHvPZsrBGZnJf4CG3gkJLAfc04PvEFrmUrpAAENkaqVHev+YhMjVrpvSoap0P3mK1|[hash]</apikeys>
--      <priv>page-diagnostics-backup-restore</priv>
--      <language/>
--      <descr/>
--      <dashboard/>
--    </user>
--    <user uuid="b21fa637-0731-4046-8b6c-3311d890ff8e">
--      <uid>2001</uid>
--      <name>readonly</name>
--      <disabled>0</disabled>
--      <scope>user</scope>
--      <expires/>
--      <authorizedkeys/>
--      <otp_seed/>
--      <shell/>
--      <password>[hash]</password>
--      <pwd_changed_at/>
--      <landing_page/>
--      <comment/>
--      <email/>
--      <apikeys/>
--      <priv>page-all,user-config-readonly</priv>
--      <language/>
--      <descr/>
--      <dashboard/>
--    </user>
--    <user uuid="3c1f8a84-a0b1-4ad9-a2b8-0eff5d8ed0d0">
--      <uid>2002</uid>
--      <name>deutsch</name>
--      <disabled>0</disabled>
--      <scope>user</scope>
--      <expires/>
--      <authorizedkeys/>
--      <otp_seed/>
--      <shell/>
--      <password>[hash]</password>
--      <pwd_changed_at/>
--      <landing_page/>
--      <comment/>
--      <email/>
--      <apikeys/>
--      <priv>page-diagnostics-backup-restore,page-system-cron</priv>
--      <language>de_DE</language>
--      <descr/>
--      <dashboard/>
--    </user>
-   </system>
-   <interfaces>
-     <lan>
-@@ -849,7 +789,80 @@
-       </test>
-     </monit>
-     <radvd version="1.0.1" persisted_at="1794747273.99" description="Radvd configuration"/>
--    <Gateways version="1.0.0" persisted_at="1795174611.75" description="Gateways configuration"/>
-+    <Gateways version="1.0.0" persisted_at="1794747274.08" description="Gateways configuration">
-+      <gateway_item uuid="7a3e7b10-0000-4000-8000-000000000001">
-+        <disabled>0</disabled>
-+        <name>LAB_GW</name>
-+        <descr>Lab router</descr>
-+        <interface>lan</interface>
-+        <ipprotocol>inet</ipprotocol>
-+        <gateway>10.0.2.2</gateway>
-+        <defaultgw>1</defaultgw>
-+        <fargw>0</fargw>
-+        <monitor_disable>1</monitor_disable>
-+        <monitor_noroute>0</monitor_noroute>
-+        <monitor/>
-+        <force_down>0</force_down>
-+        <priority>200</priority>
-+        <weight>1</weight>
-+        <latencylow/>
-+        <latencyhigh/>
-+        <losslow/>
-+        <losshigh/>
-+        <interval/>
-+        <time_period/>
-+        <loss_interval/>
-+        <data_length/>
-+      </gateway_item>
-+      <gateway_item uuid="7a3e7b10-0000-4000-8000-000000000002">
-+        <disabled>0</disabled>
-+        <name>FAR_GW</name>
-+        <descr>Off the subnet</descr>
-+        <interface>lan</interface>
-+        <ipprotocol>inet</ipprotocol>
-+        <gateway>192.0.2.99</gateway>
-+        <defaultgw>0</defaultgw>
-+        <fargw>0</fargw>
-+        <monitor_disable>0</monitor_disable>
-+        <monitor_noroute>0</monitor_noroute>
-+        <monitor>192.0.2.98</monitor>
-+        <force_down>0</force_down>
-+        <priority>255</priority>
-+        <weight>1</weight>
-+        <latencylow/>
-+        <latencyhigh>800</latencyhigh>
-+        <losslow/>
-+        <losshigh/>
-+        <interval/>
-+        <time_period/>
-+        <loss_interval/>
-+        <data_length/>
-+      </gateway_item>
-+      <gateway_item uuid="7a3e7b10-0000-4000-8000-000000000003">
-+        <disabled>1</disabled>
-+        <name>OLD_GW</name>
-+        <descr>Retired</descr>
-+        <interface>lan</interface>
-+        <ipprotocol>inet</ipprotocol>
-+        <gateway>10.0.2.9</gateway>
-+        <defaultgw>0</defaultgw>
-+        <fargw>0</fargw>
-+        <monitor_disable>1</monitor_disable>
-+        <monitor_noroute>0</monitor_noroute>
-+        <monitor/>
-+        <force_down>0</force_down>
-+        <priority>255</priority>
-+        <weight>1</weight>
-+        <latencylow/>
-+        <latencyhigh/>
-+        <losslow/>
-+        <losshigh/>
-+        <interval/>
-+        <time_period/>
-+        <loss_interval/>
-+        <data_length/>
-+      </gateway_item>
-+    </Gateways>
-     <Syslog version="1.0.2" persisted_at="1794739211.39" description="System logging settings">
+--- backup06.old	2026-12-03 05:29:17.198201000 +0000
++++ backup06.new	2026-12-03 05:29:17.201574000 +0000
+@@ -819,7 +819,7 @@
+         <MinProtocol_DTLS/>
+       </general>
+     </trust>
+-    <unboundplus version="1.0.15" persisted_at="1794739474.47" description="Unbound configuration">
++    <unboundplus version="1.0.15" persisted_at="1794775712.34" description="Unbound configuration">
        <general>
          <enabled>1</enabled>
-@@ -956,8 +969,8 @@
+         <port>53</port>
+@@ -895,9 +895,9 @@
+     </unboundplus>
    </OPNsense>
    <revision>
-     <username>root@127.0.0.1</username>
--    <description>/api/routing/settings/del_gateway/345544ec-5c4c-4339-9920-e2d364802ccd made changes</description>
--    <time>1795174611.75</time>
-+    <description>/api/routes/routes/setroute/8a3e7b10-0000-4000-8000-000000000001 made changes</description>
-+    <time>1795174901.32</time>
+-    <username>root@10.0.2.2</username>
+-    <description>/api/firewall/d_nat/set made changes</description>
+-    <time>1794772502.44</time>
++    <username>root@127.0.0.1</username>
++    <description>/api/unbound/settings/set made changes</description>
++    <time>1794775712.34</time>
    </revision>
-   <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
+   <hasync version="1.0.2" persisted_at="1794727854.45" description="HA sync">
      <disablepreempt>0</disablepreempt>
-@@ -981,7 +994,20 @@
-   <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
-   <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
-   <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
--  <staticroutes version="1.0.1" persisted_at="1795174611.74" description="Static routes"/>
-+  <staticroutes version="1.0.1" persisted_at="1795174901.32" description="Static routes">
-+    <route uuid="8a3e7b10-0000-4000-8000-000000000001">
-+      <network>10.10.0.0/16</network>
-+      <gateway>LAB_GW</gateway>
-+      <descr>Lab net, moved</descr>
-+      <enabled>1</enabled>
-+    </route>
-+    <route uuid="8a3e7b10-0000-4000-8000-000000000002">
-+      <network>fd00:9::/64</network>
-+      <gateway>LAN_IDASSOC6</gateway>
-+      <descr>Lab v6, off</descr>
-+      <enabled>0</enabled>
-+    </route>
-+  </staticroutes>
-   <cert uuid="edbc6cc1-30de-4fc7-befa-d76f7d4444c3">
-     <refid>6af95fb98f26c</refid>
-     <descr>Web GUI TLS certificate</descr>
-@@ -991,4 +1017,14 @@
-     <prv>masked</prv>
-   </cert>
-   <schedules/>
-+  <gateways>
-+    <gateway_group uuid="7a3e7b10-0000-4000-8000-0000000000aa">
-+      <name>LegacyPair</name>
-+      <item>LAB_GW|1</item>
-+      <item>FAR_GW|2</item>
-+      <item>OLD_GW|2</item>
-+      <trigger>down</trigger>
-+      <descr>Stored the legacy way</descr>
-+    </gateway_group>
-+  </gateways>
- </opnsense>

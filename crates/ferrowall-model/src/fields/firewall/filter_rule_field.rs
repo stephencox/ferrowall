@@ -48,14 +48,28 @@ fn group_sequences(ctx: &Context) -> Vec<(String, i64)> {
         .collect()
 }
 
-/// `FilterRuleContainerField::getPriority()`: floating (several interfaces, none, or one
-/// inverted) 200000, a group 300000 plus its sequence, an interface 400000.
+/// `FilterRuleContainerField::getPriority()`: 600000 for a rule pf never applies (its
+/// interfaces, or its received-on interfaces, name none that exists), floating (several
+/// interfaces, none, or one inverted) 200000, a group 300000 plus its sequence, an
+/// interface 400000.
 fn priority(rule: &Field, ctx: &Context, groups: &mut Option<Vec<(String, i64)>>) -> i64 {
+    let configured = ctx.document.root.child("interfaces");
     let interface = value(rule, "interface");
     let interfaces: Vec<&str> = interface
         .split(',')
         .filter(|name| !name.is_empty())
         .collect();
+    let received_on = value(rule, "received-on");
+    let received: Vec<&str> = received_on
+        .split(',')
+        .filter(|name| !name.is_empty())
+        .collect();
+    for set in [&interfaces, &received] {
+        let exists = |name: &&str| configured.is_some_and(|all| all.child(name).is_some());
+        if !set.is_empty() && !set.iter().any(exists) {
+            return 600_000;
+        }
+    }
     if interfaces.len() != 1 || !php::empty(&value(rule, "interfacenot")) {
         return 200_000;
     }

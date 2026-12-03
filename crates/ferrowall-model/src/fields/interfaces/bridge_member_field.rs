@@ -28,9 +28,7 @@ impl FieldType for BridgeMemberField {
         Ok(self.listed.list.configure(setter, data))
     }
 
-    /// Every interface but the virtual ones. PHP means to skip GRE and loopback devices too,
-    /// but calls `str_starts_with('gre', $node->if)` with its arguments swapped, so only a
-    /// device named a prefix of "gre" or "lo" is skipped; ferrowall does the same.
+    /// Every interface but the virtual ones and those on a GRE or loopback device.
     fn post_load(
         &mut self,
         _state: &mut FieldState,
@@ -42,8 +40,8 @@ impl FieldType for BridgeMemberField {
             .filter(|(_, node)| {
                 let device = text(node, "if");
                 php::empty(&text(node, "virtual"))
-                    && !(!php::empty(&device) && "gre".starts_with(device.as_str()))
-                    && !(!php::empty(&device) && "lo".starts_with(device.as_str()))
+                    && !(!php::empty(&device) && device.starts_with("gre"))
+                    && !(!php::empty(&device) && device.starts_with("lo"))
             })
             .map(|(key, node)| (key.to_string(), described(key, node)));
         self.listed.options = as_choices(labels(options));

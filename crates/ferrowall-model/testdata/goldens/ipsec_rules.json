@@ -225,6 +225,21 @@
                             "optgroup": "Commonly used, but insecure cipher suites",
                             "selected": 0
                         },
+                        "aes256gcm16-sha256-x25519-ke1_mlkem768": {
+                            "value": "aes256gcm16-sha256-x25519-ke1_mlkem768 [DH31, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-sha256-ecp256-ke1_mlkem768": {
+                            "value": "aes256gcm16-sha256-ecp256-ke1_mlkem768 [DH19, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-sha384-ecp384-ke1_mlkem1024": {
+                            "value": "aes256gcm16-sha384-ecp384-ke1_mlkem1024 [DH20, ML-KEM-1024 (ID 37)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
                         "aes128-sha256-modp3072": {
                             "value": "aes128-sha256-modp3072 [DH15]",
                             "optgroup": "Miscellaneous",
@@ -1927,11 +1942,11 @@
                     "aggressive": "0",
                     "version": [
                         {
-                            "value": "IKEv1+IKEv2",
+                            "value": "IKEv1+IKEv2 (allows deprecated IKEv1)",
                             "selected": 0
                         },
                         {
-                            "value": "IKEv1",
+                            "value": "IKEv1 (deprecated)",
                             "selected": 0
                         },
                         {
@@ -2235,6 +2250,21 @@
                             "optgroup": "Commonly used, but insecure cipher suites",
                             "selected": 0
                         },
+                        "aes256gcm16-sha256-x25519-ke1_mlkem768": {
+                            "value": "aes256gcm16-sha256-x25519-ke1_mlkem768 [DH31, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-sha256-ecp256-ke1_mlkem768": {
+                            "value": "aes256gcm16-sha256-ecp256-ke1_mlkem768 [DH19, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-sha384-ecp384-ke1_mlkem1024": {
+                            "value": "aes256gcm16-sha384-ecp384-ke1_mlkem1024 [DH20, ML-KEM-1024 (ID 37)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
                         "aes128-sha256-modp3072": {
                             "value": "aes128-sha256-modp3072 [DH15]",
                             "optgroup": "Miscellaneous",
@@ -3937,11 +3967,11 @@
                     "aggressive": "0",
                     "version": [
                         {
-                            "value": "IKEv1+IKEv2",
+                            "value": "IKEv1+IKEv2 (allows deprecated IKEv1)",
                             "selected": 0
                         },
                         {
-                            "value": "IKEv1",
+                            "value": "IKEv1 (deprecated)",
                             "selected": 0
                         },
                         {
@@ -4245,6 +4275,21 @@
                             "optgroup": "Commonly used, but insecure cipher suites",
                             "selected": 0
                         },
+                        "aes256gcm16-sha256-x25519-ke1_mlkem768": {
+                            "value": "aes256gcm16-sha256-x25519-ke1_mlkem768 [DH31, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-sha256-ecp256-ke1_mlkem768": {
+                            "value": "aes256gcm16-sha256-ecp256-ke1_mlkem768 [DH19, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-sha384-ecp384-ke1_mlkem1024": {
+                            "value": "aes256gcm16-sha384-ecp384-ke1_mlkem1024 [DH20, ML-KEM-1024 (ID 37)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
                         "aes128-sha256-modp3072": {
                             "value": "aes128-sha256-modp3072 [DH15]",
                             "optgroup": "Miscellaneous",
@@ -5947,11 +5992,11 @@
                     "aggressive": "0",
                     "version": [
                         {
-                            "value": "IKEv1+IKEv2",
+                            "value": "IKEv1+IKEv2 (allows deprecated IKEv1)",
                             "selected": 0
                         },
                         {
-                            "value": "IKEv1",
+                            "value": "IKEv1 (deprecated)",
                             "selected": 0
                         },
                         {
@@ -6071,7 +6116,7 @@
                             "selected": 0
                         },
                         "xauth-pam": {
-                            "value": "Xauth PAM",
+                            "value": "Xauth PAM (deprecated)",
                             "selected": 0
                         },
                         "eap-radius": {
@@ -6138,7 +6183,7 @@
                             "selected": 0
                         },
                         "xauth-pam": {
-                            "value": "Xauth PAM",
+                            "value": "Xauth PAM (deprecated)",
                             "selected": 0
                         },
                         "eap-radius": {
@@ -6205,7 +6250,7 @@
                             "selected": 0
                         },
                         "xauth-pam": {
-                            "value": "Xauth PAM",
+                            "value": "Xauth PAM (deprecated)",
                             "selected": 0
                         },
                         "eap-radius": {
@@ -6276,7 +6321,7 @@
                             "selected": 0
                         },
                         "xauth-pam": {
-                            "value": "Xauth PAM",
+                            "value": "Xauth PAM (deprecated)",
                             "selected": 0
                         },
                         "eap-radius": {
@@ -6355,7 +6400,7 @@
                             "selected": 0
                         },
                         "xauth-pam": {
-                            "value": "Xauth PAM",
+                            "value": "Xauth PAM (deprecated)",
                             "selected": 0
                         },
                         "eap-radius": {
@@ -6434,7 +6479,7 @@
                             "selected": 0
                         },
                         "xauth-pam": {
-                            "value": "Xauth PAM",
+                            "value": "Xauth PAM (deprecated)",
                             "selected": 0
                         },
                         "eap-radius": {
@@ -6670,6 +6715,21 @@
                             "optgroup": "Commonly used, but insecure cipher suites",
                             "selected": 0
                         },
+                        "aes256gcm16-x25519-ke1_mlkem768": {
+                            "value": "aes256gcm16-x25519-ke1_mlkem768 [DH31, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-ecp256-ke1_mlkem768": {
+                            "value": "aes256gcm16-ecp256-ke1_mlkem768 [DH19, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-ecp384-ke1_mlkem1024": {
+                            "value": "aes256gcm16-ecp384-ke1_mlkem1024 [DH20, ML-KEM-1024 (ID 37)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
                         "aes128-sha256-modp3072": {
                             "value": "aes128-sha256-modp3072 [DH15]",
                             "optgroup": "Miscellaneous",
@@ -8699,6 +8759,7 @@
                         }
                     },
                     "rekey_time": "3600",
+                    "replay_window": "",
                     "description": "lab_child_a"
                 },
                 "4b2d9485-c77f-4c19-a288-0cfcdf66ffeb": {
@@ -8889,6 +8950,21 @@
                             "optgroup": "Commonly used, but insecure cipher suites",
                             "selected": 0
                         },
+                        "aes256gcm16-x25519-ke1_mlkem768": {
+                            "value": "aes256gcm16-x25519-ke1_mlkem768 [DH31, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-ecp256-ke1_mlkem768": {
+                            "value": "aes256gcm16-ecp256-ke1_mlkem768 [DH19, ML-KEM-768 (ID 36)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
+                        "aes256gcm16-ecp384-ke1_mlkem1024": {
+                            "value": "aes256gcm16-ecp384-ke1_mlkem1024 [DH20, ML-KEM-1024 (ID 37)]",
+                            "optgroup": "Post-quantum options",
+                            "selected": 0
+                        },
                         "aes128-sha256-modp3072": {
                             "value": "aes128-sha256-modp3072 [DH15]",
                             "optgroup": "Miscellaneous",
@@ -10918,6 +10994,7 @@
                         }
                     },
                     "rekey_time": "3600",
+                    "replay_window": "",
                     "description": "lab_child_b"
                 }
             }
@@ -11256,6 +11333,7 @@
                     "local_ts": "198.51.100.1/32",
                     "remote_ts": "198.51.100.2/32",
                     "rekey_time": "3600",
+                    "replay_window": "",
                     "description": "lab_child_a"
                 },
                 "4b2d9485-c77f-4c19-a288-0cfcdf66ffeb": {
@@ -11277,6 +11355,7 @@
                     "local_ts": "198.51.100.2/32",
                     "remote_ts": "198.51.100.1/32",
                     "rekey_time": "3600",
+                    "replay_window": "",
                     "description": "lab_child_b"
                 }
             }

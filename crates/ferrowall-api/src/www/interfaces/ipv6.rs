@@ -208,7 +208,7 @@ fn validate_dhcp6(visit: &Visit, name: &str, form: &Form, errors: &mut Vec<Strin
         && !visit
             .state
             .acl()
-            .has_privilege(visit.doc, visit.user, "page-all")
+            .has_privilege(visit.doc, visit.user, "page-all", visit.remote)
     {
         errors.push(t("Advanced options may only be edited by system administrators due to the increased possibility of privilege escalation."));
     }

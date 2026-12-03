@@ -1,7 +1,7 @@
 //! `Interfaces/FieldTypes/VlanInterfaceField.php`: the devices a VLAN may be built on.
 //!
 //! Those `interface list ifconfig` reports that aren't VLANs, QinQs, loopbacks, `enc`,
-//! `pflog`, `pfsync`, bridges or point-to-point, then the model's own VLANs, applied or not.
+//! `pflog`, `pfsync` or point-to-point, then the model's own VLANs, applied or not.
 //! PHP builds the list once (a static) when the model first loads, so a VLAN added later in
 //! the same request isn't in it.
 
@@ -23,7 +23,7 @@ pub(super) struct VlanInterfaceField {
     related: bool,
 }
 
-const SKIPPED: [&str; 6] = ["qinq", "lo", "enc", "pflog", "pfsync", "bridge"];
+const SKIPPED: [&str; 5] = ["qinq", "lo", "enc", "pflog", "pfsync"];
 
 impl VlanInterfaceField {
     fn named(&self, device: &str) -> String {

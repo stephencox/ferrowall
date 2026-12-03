@@ -35,6 +35,9 @@ pub struct FieldState {
     /// tiers, LinkAddressField's `if` and `ipaddr`), set on its parent's other fields as
     /// PHP's `setValue()` does.
     pub(crate) assigns: Vec<(String, String)>,
+    /// Values this field's load gives every field of its own class in its container,
+    /// itself included (JsonAuditField's legacy audit data).
+    pub(crate) class_assigns: Vec<String>,
 }
 
 /// `$internalInitialValue`: `false` until the first value arrives, then that value, or
@@ -134,6 +137,7 @@ impl Field {
                 is_volatile: false,
                 loaded: false,
                 assigns: Vec::new(),
+                class_assigns: Vec::new(),
             },
             kind,
             children: Vec::new(),
@@ -198,9 +202,15 @@ impl Field {
         self.kind.set_value(&mut self.state, value);
     }
 
-    /// `setValue()` from the stored XML: every element of this field's tag.
-    pub fn load_xml(&mut self, stored: &[&crate::Element]) {
-        self.kind.load(&mut self.state, stored);
+    /// `setValue()` from the stored XML: every element of this field's tag in `container`,
+    /// the stored element of the item or section it belongs to.
+    pub fn load_xml(&mut self, stored: &[&crate::Element], container: &crate::Element) {
+        self.kind.load_in(&mut self.state, stored, container);
+    }
+
+    /// A value a sibling's load or set gives this field.
+    pub fn assign(&mut self, value: &str) {
+        self.kind.assign(&mut self.state, value);
     }
 
     /// `__toString()`.
@@ -235,11 +245,16 @@ impl Field {
         }
     }
 
-    /// `isFieldChanged()`. A container has changed when a child has; `ContainerField` and
-    /// `ArrayField` both override it this way.
+    /// `isFieldChanged()`. An array has changed when an item has; any other container when
+    /// a child that isn't volatile has (`ArrayField` and `ContainerField` override it so).
     pub fn is_changed(&self) -> bool {
-        if self.is_container() {
+        if self.is_array() {
             return self.items().any(|(_, child)| child.is_changed());
+        }
+        if self.is_container() {
+            return self
+                .items()
+                .any(|(_, child)| child.is_changed() && !child.state.is_volatile);
         }
         self.state.initial != Initial::Value(self.state.value.clone())
     }
@@ -449,6 +464,13 @@ impl Field {
                     )));
                 }
                 child.set_nodes(&list_as_object(input))?;
+            } else if child.kind.is_structured() {
+                if !is_list {
+                    return Err(Error::Model(format!(
+                        "Invalid input type for {key}: expected structured input"
+                    )));
+                }
+                child.kind.set_structured(&mut child.state, input);
             } else {
                 if is_list {
                     return Err(Error::Model(format!(
@@ -460,7 +482,7 @@ impl Field {
                 let assigns = std::mem::take(&mut child.state.assigns);
                 for (sibling, value) in assigns {
                     if let Some(found) = self.child_mut(&sibling) {
-                        found.set_value(&value);
+                        found.assign(&value);
                     }
                 }
             }
@@ -573,7 +595,7 @@ fn list_as_object(input: &Value) -> Value {
 }
 
 /// `(string)$value` for a decoded JSON scalar.
-fn php_string(value: &Value) -> String {
+pub(super) fn php_string(value: &Value) -> String {
     match value {
         Value::String(text) => text.clone(),
         Value::Bool(true) => "1".into(),
@@ -606,7 +628,7 @@ fn translated(setter: &str, data: &OptionData, catalog: &Catalog) -> OptionData 
                                 .map(|(subkey, label)| {
                                     let label = match label {
                                         OptionData::Text(label) if label.is_empty() => {
-                                            OptionData::Text(key.clone())
+                                            OptionData::Text(subkey.clone())
                                         }
                                         OptionData::Text(label) => text(label),
                                         nested @ OptionData::Map(_) => nested.clone(),

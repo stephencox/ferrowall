@@ -168,21 +168,22 @@ fn api_keys_authenticate_in_both_storage_forms() {
 }
 
 #[test]
-fn new_hashes_verify_and_use_cost_11() {
+fn new_hashes_use_argon2id_with_php_defaults_and_verify() {
+    let php = golden("auth.php.json")["made"]["default"]
+        .as_str()
+        .unwrap()
+        .to_string();
     let hash = password::hash("made-by-ferrowall", false);
-    assert!(hash.starts_with("$2y$11$"), "{hash}");
-    assert_eq!(
-        hash.len(),
-        golden("auth.php.json")["made"]["bcrypt"]
-            .as_str()
-            .unwrap()
-            .len()
+    // password_hash($password, PASSWORD_ARGON2ID): 64 MiB, 4 passes, one lane, a 16-byte
+    // salt and a 32-byte hash, unpadded base64.
+    assert!(
+        hash.starts_with("$argon2id$v=19$m=65536,t=4,p=1$"),
+        "{hash}"
     );
+    assert_eq!(hash.len(), php.len());
     assert!(password::verify("made-by-ferrowall", &hash));
-    assert!(password::verify(
-        "made-by-php",
-        golden("auth.php.json")["made"]["bcrypt"].as_str().unwrap()
-    ));
+    assert!(!password::verify("made-by-php", &hash));
+    assert!(password::verify("made-by-php", &php));
 }
 
 #[test]

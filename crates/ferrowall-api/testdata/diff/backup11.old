@@ -31,7 +31,7 @@
       <landing_page/>
       <comment/>
       <email/>
-      <apikeys>GBhk2wc/m79ZU164sQmg6ybgRICdR3uXJN7rXMnZndM3JkPZpjkbgPHxDuy/NSCl3dk5H0em39qrsl7e|[hash]</apikeys>
+      <apikeys/>
       <priv/>
       <language/>
       <descr>System Administrator</descr>
@@ -74,66 +74,6 @@
     <secondaryconsole/>
     <serialspeed/>
     <serialusb/>
-    <user uuid="e9a9e03f-6e9b-41e4-99f5-4906b119d81a">
-      <uid>2000</uid>
-      <name>limited</name>
-      <disabled>0</disabled>
-      <scope>user</scope>
-      <expires/>
-      <authorizedkeys/>
-      <otp_seed/>
-      <shell/>
-      <password>[hash]</password>
-      <pwd_changed_at/>
-      <landing_page/>
-      <comment/>
-      <email/>
-      <apikeys>EPtORKcuTcfEIsTl7yPaPTgUx/0XAYiRWZ/kkl36lyzhhLkVVAfZ89q9alk39tcTbve0OqD/Pp3073b7|[hash]</apikeys>
-      <priv>page-diagnostics-backup-restore</priv>
-      <language/>
-      <descr/>
-      <dashboard/>
-    </user>
-    <user uuid="e4671533-e1e4-4955-9d30-6fcc53986314">
-      <uid>2001</uid>
-      <name>readonly</name>
-      <disabled>0</disabled>
-      <scope>user</scope>
-      <expires/>
-      <authorizedkeys/>
-      <otp_seed/>
-      <shell/>
-      <password>[hash]</password>
-      <pwd_changed_at/>
-      <landing_page/>
-      <comment/>
-      <email/>
-      <apikeys/>
-      <priv>page-all,user-config-readonly</priv>
-      <language/>
-      <descr/>
-      <dashboard/>
-    </user>
-    <user uuid="656082d2-3e1f-4fba-b159-df94af0ac845">
-      <uid>2002</uid>
-      <name>deutsch</name>
-      <disabled>0</disabled>
-      <scope>user</scope>
-      <expires/>
-      <authorizedkeys/>
-      <otp_seed/>
-      <shell/>
-      <password>[hash]</password>
-      <pwd_changed_at/>
-      <landing_page/>
-      <comment/>
-      <email/>
-      <apikeys/>
-      <priv>page-diagnostics-backup-restore,page-system-cron</priv>
-      <language>de_DE</language>
-      <descr/>
-      <dashboard/>
-    </user>
   </system>
   <interfaces>
     <lan>
@@ -254,7 +194,7 @@
   </ntpd>
   <OPNsense>
     <Firewall>
-      <Filter version="1.0.5" persisted_at="1794775773.02" description="Firewall rules (new)">
+      <Filter version="1.0.5" persisted_at="1794772502.39" description="Firewall rules (new)">
         <general/>
         <rules>
           <rule uuid="3151ef82-349c-4581-b1fb-793e7e660ee2">
@@ -955,9 +895,9 @@
     </unboundplus>
   </OPNsense>
   <revision>
-    <username>(root)</username>
-    <description>/tmp/golden-http-setup.php made changes</description>
-    <time>1795175132.59</time>
+    <username>root@10.0.2.2</username>
+    <description>/api/core/hasync/set made changes</description>
+    <time>1794775715.81</time>
   </revision>
   <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
     <disablepreempt>0</disablepreempt>
@@ -972,7 +912,7 @@
     <password/>
     <syncitems/>
   </hasync>
-  <sysctl version="1.0.2" persisted_at="1794775715.98" description="System Tunables"/>
+  <sysctl version="1.0.2" persisted_at="1794775712.45" description="System Tunables"/>
   <openvpn/>
   <ifgroups version="1.0.0" persisted_at="1794747622.12" description="Firewall interface groups"/>
   <bridges version="1.0.0" persisted_at="1794747273.26" description="Bridge devices"/>

@@ -29,7 +29,7 @@ pub(super) fn throw_read_only(state: &AppState, call: &Call) -> Result<(), Failu
     let doc = Config::open(&state.config_path)?.document;
     if state
         .acl()
-        .has_privilege(&doc, user, "user-config-readonly")
+        .has_privilege(&doc, user, "user-config-readonly", Some(call.remote))
     {
         return Err(Failure::User {
             message: ferrowall_model::sprintf(

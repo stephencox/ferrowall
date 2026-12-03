@@ -1,50 +1,186 @@
---- backup20.old	2026-11-20 12:15:53.335371000 +0000
-+++ backup20.new	2026-11-20 12:15:53.337921000 +0000
-@@ -849,35 +849,7 @@
+--- backup20.old	2026-12-03 05:29:17.275829000 +0000
++++ backup20.new	2026-12-03 05:29:17.279197000 +0000
+@@ -194,7 +194,7 @@
+   </ntpd>
+   <OPNsense>
+     <Firewall>
+-      <Filter version="1.0.5" persisted_at="1794775773.02" description="Firewall rules (new)">
++      <Filter version="1.0.6" persisted_at="1796272316.73" description="Firewall rules (new)">
+         <general/>
+         <rules>
+           <rule uuid="3151ef82-349c-4581-b1fb-793e7e660ee2">
+@@ -206,6 +206,8 @@
+             <quick>1</quick>
+             <interfacenot>0</interfacenot>
+             <interface>lan</interface>
++            <received-on-not>0</received-on-not>
++            <received-on/>
+             <direction>in</direction>
+             <ipprotocol>inet</ipprotocol>
+             <protocol>any</protocol>
+@@ -235,6 +237,8 @@
+             <max/>
+             <max-src-conn-rate/>
+             <max-src-conn-rates/>
++            <max-pkt-rate-number/>
++            <max-pkt-rate-seconds/>
+             <overload/>
+             <adaptivestart/>
+             <adaptiveend/>
+@@ -252,6 +256,7 @@
+             <shaper1/>
+             <shaper2/>
+             <description>Default allow LAN to any rule</description>
++            <audit/>
+           </rule>
+           <rule uuid="9d2f5a2c-4f1d-425b-9cc4-fdfd92a00f3b">
+             <enabled>1</enabled>
+@@ -262,6 +267,8 @@
+             <quick>1</quick>
+             <interfacenot>0</interfacenot>
+             <interface>lan</interface>
++            <received-on-not>0</received-on-not>
++            <received-on/>
+             <direction>in</direction>
+             <ipprotocol>inet6</ipprotocol>
+             <protocol>any</protocol>
+@@ -291,6 +298,8 @@
+             <max/>
+             <max-src-conn-rate/>
+             <max-src-conn-rates/>
++            <max-pkt-rate-number/>
++            <max-pkt-rate-seconds/>
+             <overload/>
+             <adaptivestart/>
+             <adaptiveend/>
+@@ -308,13 +317,14 @@
+             <shaper1/>
+             <shaper2/>
+             <description>Default allow LAN IPv6 to any rule</description>
++            <audit/>
+           </rule>
+         </rules>
+         <snatrules/>
+         <npt/>
+         <onetoone/>
+       </Filter>
+-      <Lvtemplate version="0.0.1" persisted_at="1794747272.79" description="Firewall Live View filter templates">
++      <Lvtemplate version="1.0.0" persisted_at="1796272316.50" description="Firewall Live View filter templates">
+         <templates/>
+       </Lvtemplate>
+       <Alias version="1.0.1" persisted_at="1794739786.45" description="Firewall aliases">
+@@ -338,7 +348,7 @@
+         <servers/>
+       </server>
+     </wireguard>
+-    <IPsec version="1.0.5" persisted_at="1794747274.29" description="IPsec settings">
++    <IPsec version="1.0.6" persisted_at="1796272316.77" description="IPsec settings">
+       <general>
+         <enabled/>
+         <preferred_oldsa>0</preferred_oldsa>
+@@ -363,6 +373,7 @@
+         <retransmit_jitter/>
+         <retransmit_limit/>
+         <reqid_base/>
++        <retry_initiate_interval>30</retry_initiate_interval>
+         <syslog>
+           <daemon>
+             <ike_name>1</ike_name>
+@@ -377,7 +388,6 @@
+             <ike>1</ike>
+             <imc>1</imc>
+             <imv>1</imv>
+-            <imv>1</imv>
+             <job>1</job>
+             <knl>1</knl>
+             <lib>1</lib>
+@@ -432,7 +442,7 @@
+       <Instances/>
+       <StaticKeys/>
+     </OpenVPN>
+-    <captiveportal version="1.0.5" persisted_at="1794747272.62" description="Captive portal application model">
++    <captiveportal version="1.0.6" persisted_at="1796272316.26" description="Captive portal application model">
+       <zones/>
+       <templates/>
+     </captiveportal>
+@@ -524,6 +534,7 @@
+         <dhcp6_ratimeout>10</dhcp6_ratimeout>
+       </settings>
+       <vxlans version="1.0.2" persisted_at="1794747273.95" description="VXLAN configuration"/>
++      <taps version="1.0.0" persisted_at="1796272316.96" description="TAP configuration"/>
+     </Interfaces>
+     <Kea>
+       <ctrl_agent version="0.0.1" persisted_at="1794739474.68" description="Kea Control Agent configuration">
+@@ -541,7 +552,7 @@
+           <server_port>53001</server_port>
+         </general>
+       </ddns>
+-      <dhcp4 version="1.0.5" persisted_at="1794739474.88" description="Kea DHCPv4 configuration">
++      <dhcp4 version="1.0.7" persisted_at="1796272317.11" description="Kea DHCPv4 configuration">
+         <general>
+           <enabled>0</enabled>
+           <manual_config>0</manual_config>
+@@ -572,7 +583,7 @@
+         <options/>
+         <ha_peers/>
+       </dhcp4>
+-      <dhcp6 version="1.0.2" persisted_at="1794739474.97" description="Kea DHCPv6 configuration">
++      <dhcp6 version="1.0.3" persisted_at="1796272317.15" description="Kea DHCPv6 configuration">
+         <general>
+           <enabled>0</enabled>
+           <manual_config>0</manual_config>
+@@ -604,7 +615,7 @@
+         <ha_peers/>
+       </dhcp6>
+     </Kea>
+-    <monit version="1.0.14" persisted_at="1794739475.05" description="Monit settings">
++    <monit version="1.0.15" persisted_at="1796272317.15" description="Monit settings">
+       <general>
+         <enabled>0</enabled>
+         <interval>120</interval>
+@@ -720,7 +731,7 @@
+       <test uuid="ed65e93c-d907-4bba-81e4-bd14df0f358a">
+         <name>NetworkLink</name>
+         <type>NetworkInterface</type>
+-        <condition>failed link</condition>
++        <condition>link down</condition>
+         <action>alert</action>
+         <path/>
        </test>
+@@ -790,7 +801,7 @@
      </monit>
      <radvd version="1.0.1" persisted_at="1794747273.99" description="Radvd configuration"/>
--    <Gateways version="1.0.0" persisted_at="1795175133.41" description="Gateways configuration">
--      <gateway_item uuid="664ebdcc-8774-4807-995a-0e83e1292a6c">
--        <disabled>0</disabled>
--        <name>RT_GW</name>
--        <descr>Route gateway</descr>
--        <interface>lan</interface>
--        <ipprotocol>inet</ipprotocol>
--        <gateway>10.0.2.2</gateway>
--        <defaultgw>0</defaultgw>
--        <fargw>0</fargw>
--        <monitor_disable>1</monitor_disable>
--        <monitor_noroute>0</monitor_noroute>
--        <monitor_killstates>0</monitor_killstates>
--        <monitor_killstates_priority>0</monitor_killstates_priority>
--        <monitor/>
--        <force_down>0</force_down>
--        <nosync>0</nosync>
--        <priority>255</priority>
--        <weight>1</weight>
--        <latencylow/>
--        <latencyhigh/>
--        <losslow/>
--        <losshigh/>
--        <interval/>
--        <time_period/>
--        <loss_interval/>
--        <data_length/>
--      </gateway_item>
--    </Gateways>
-+    <Gateways version="1.0.0" persisted_at="1795175156.03" description="Gateways configuration"/>
-     <Syslog version="1.0.2" persisted_at="1794739211.39" description="System logging settings">
+     <Gateways version="1.0.0" persisted_at="1794747274.08" description="Gateways configuration"/>
+-    <Syslog version="1.0.2" persisted_at="1794739211.39" description="System logging settings">
++    <Syslog version="1.0.3" persisted_at="1796272317.19" description="System logging settings">
        <general>
          <enabled>1</enabled>
-@@ -984,8 +956,8 @@
+         <loglocal>1</loglocal>
+@@ -805,7 +816,7 @@
+       <rules/>
+     </TrafficShaper>
+     <trust>
+-      <general version="1.0.1" persisted_at="1794727855.46" description="Trust general settings">
++      <general version="1.0.2" persisted_at="1796272317.32" description="Trust general settings">
+         <store_intermediate_certs>0</store_intermediate_certs>
+         <install_crls>0</install_crls>
+         <fetch_crls>0</fetch_crls>
+@@ -895,9 +906,9 @@
+     </unboundplus>
    </OPNsense>
    <revision>
-     <username>root@127.0.0.1</username>
--    <description>/api/routes/routes/delroute/c69c801b-0410-42b5-a819-b27818fa51ff made changes</description>
--    <time>1795175156.02</time>
-+    <description>/api/routing/settings/del_gateway/664ebdcc-8774-4807-995a-0e83e1292a6c made changes</description>
-+    <time>1795175156.03</time>
+-    <username>root@10.0.2.2</username>
+-    <description>/api/firewall/d_nat/set made changes</description>
+-    <time>1794775773.07</time>
++    <username>(root)</username>
++    <description>/usr/local/opnsense/mvc/script/run_migrations.php made changes</description>
++    <time>1796272317.33</time>
    </revision>
    <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
      <disablepreempt>0</disablepreempt>
+@@ -931,4 +942,5 @@
+     <prv>masked</prv>
+   </cert>
+   <schedules/>
++  <wireless version="1.0.0" persisted_at="1796272317.07" description="Wireless configuration"/>
+ </opnsense>

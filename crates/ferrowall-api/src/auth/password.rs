@@ -1,11 +1,11 @@
 //! PHP's `password_verify()` and the hashes `User::generatePasswordHash()` makes.
 //!
-//! OPNsense stores bcrypt (`$2y$`, cost 11) by default, SHA-512 crypt (`$6$`) in password
-//! compliance mode and for API key secrets (`crypt($secret, '$6$')`, an empty salt), and may
-//! hold older `$5$`, `$1$` or Argon2 hashes, all of which `password_verify()` accepts through
-//! `crypt()`. Anything else does not verify.
+//! OPNsense stores Argon2id (`password_hash()`'s defaults) by default, SHA-512 crypt (`$6$`)
+//! in password compliance mode and for API key secrets (`crypt($secret, '$6$')`, an empty
+//! salt), and may hold older bcrypt (`$2y$`), `$5$` or `$1$` hashes, all of which
+//! `password_verify()` accepts. Anything else does not verify.
 
-use argon2::PasswordVerifier;
+use argon2::{PasswordHasher, PasswordVerifier};
 use md5::{Digest, Md5};
 use sha_crypt::Params;
 
@@ -27,9 +27,9 @@ pub fn verify(password: &str, hash: &str) -> bool {
     }
 }
 
-/// `User::generatePasswordHash()`: bcrypt at cost 11, written `$2y$` as PHP writes it; in
-/// password compliance mode SHA-512 crypt with a 16-character random salt, as
-/// `openssl passwd -6` writes it.
+/// `User::generatePasswordHash()`: `password_hash($password, PASSWORD_ARGON2ID)`, PHP's
+/// defaults (64 MiB, 4 passes, one lane, a 16-byte random salt); in password compliance
+/// mode SHA-512 crypt with a 16-character random salt, as `openssl passwd -6` writes it.
 pub fn hash(password: &str, compliance: bool) -> String {
     if compliance {
         let mut random = [0u8; 16];
@@ -40,9 +40,13 @@ pub fn hash(password: &str, compliance: bool) -> String {
             .collect();
         sha_crypt(password, &format!("$6${salt}$")).expect("a well-formed SHA-512 crypt setting")
     } else {
-        bcrypt::hash_with_result(password, 11)
-            .expect("bcrypt at cost 11")
-            .format_for_version(bcrypt::Version::TwoY)
+        let mut salt = [0u8; 16];
+        getrandom::fill(&mut salt).expect("the system's random source");
+        let params = argon2::Params::new(65536, 4, 1, Some(32)).expect("PHP's Argon2 defaults");
+        argon2::Argon2::new(argon2::Algorithm::Argon2id, argon2::Version::V0x13, params)
+            .hash_password_with_salt(password.as_bytes(), &salt)
+            .expect("an Argon2id hash")
+            .to_string()
     }
 }
 

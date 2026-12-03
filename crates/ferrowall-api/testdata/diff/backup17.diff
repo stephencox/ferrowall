@@ -1,28 +1,23 @@
---- backup17.old	2026-11-20 12:15:53.318454000 +0000
-+++ backup17.new	2026-11-20 12:15:53.321057000 +0000
-@@ -984,8 +984,8 @@
+--- backup17.old	2026-12-03 05:29:17.259385000 +0000
++++ backup17.new	2026-12-03 05:29:17.262388000 +0000
+@@ -194,7 +194,7 @@
+   </ntpd>
+   <OPNsense>
+     <Firewall>
+-      <Filter version="1.0.5" persisted_at="1794775772.97" description="Firewall rules (new)">
++      <Filter version="1.0.5" persisted_at="1794775773.02" description="Firewall rules (new)">
+         <general/>
+         <rules>
+           <rule uuid="3151ef82-349c-4581-b1fb-793e7e660ee2">
+@@ -895,9 +895,9 @@
+     </unboundplus>
    </OPNsense>
    <revision>
-     <username>root@127.0.0.1</username>
--    <description>/api/routes/routes/toggleroute/208f2a34-737b-412c-9a6e-c5e75bf66420 made changes</description>
--    <time>1795175155.11</time>
-+    <description>/api/routes/routes/toggleroute/c69c801b-0410-42b5-a819-b27818fa51ff/0 made changes</description>
-+    <time>1795175155.12</time>
+-    <username>root@127.0.0.1</username>
++    <username>root@10.0.2.2</username>
+     <description>/api/firewall/one_to_one/set made changes</description>
+-    <time>1794775772.97</time>
++    <time>1794775773.02</time>
    </revision>
    <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
      <disablepreempt>0</disablepreempt>
-@@ -1009,12 +1009,12 @@
-   <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
-   <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
-   <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
--  <staticroutes version="1.0.1" persisted_at="1795175155.11" description="Static routes">
-+  <staticroutes version="1.0.1" persisted_at="1795175155.12" description="Static routes">
-     <route uuid="c69c801b-0410-42b5-a819-b27818fa51ff">
-       <network>10.11.0.0/16</network>
-       <gateway>RT_GW</gateway>
-       <descr>Lab net, moved</descr>
--      <enabled>1</enabled>
-+      <enabled>0</enabled>
-     </route>
-     <route uuid="208f2a34-737b-412c-9a6e-c5e75bf66420">
-       <network>10.8.0.0/24</network>

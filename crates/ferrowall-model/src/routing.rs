@@ -329,7 +329,9 @@ fn interface_default(ctx: &Context, ifname: &str, iface: &Element, family: &str)
     let device = real_interface(ctx.document, ifname, family).unwrap_or_default();
     let ctype = convert_type(family, iface).unwrap_or_else(|| "GW".into());
     let name = format!("{descr}_{ctype}").to_uppercase();
-    let tunnel = device.contains("gre") || device.contains("gif") || device.contains("ovpn");
+    let tunnel = ["gre", "gif", "ovpn", "wg", "ipsec"]
+        .iter()
+        .any(|prefix| device.starts_with(prefix));
     record(vec![
         ("interface", json!(ifname)),
         ("weight", json!("1")),

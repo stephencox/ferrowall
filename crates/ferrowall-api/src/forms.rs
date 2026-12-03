@@ -40,6 +40,17 @@ impl PhpArray {
         self.next += 1;
     }
 
+    /// `array_merge($this, $other)`: `other`'s string keys set over these, its numbered
+    /// entries appended.
+    fn merge(&mut self, other: PhpArray) {
+        for (key, value) in other.entries {
+            match key {
+                Key::Str(name) => self.set(&name, value),
+                Key::Int(_) => self.push(value),
+            }
+        }
+    }
+
     fn get(&self, key: &str) -> Option<&Value> {
         let key = Key::Str(key.to_string());
         self.entries
@@ -102,7 +113,7 @@ pub fn form(app_dir: &Path, module: &str, name: &str, catalog: &Catalog) -> Resu
 }
 
 /// The field properties every field has, `false` when not given.
-const FIELD_DEFAULTS: [&str; 9] = [
+const FIELD_DEFAULTS: [&str; 11] = [
     "advanced",
     "help",
     "hint",
@@ -112,7 +123,12 @@ const FIELD_DEFAULTS: [&str; 9] = [
     "allownew",
     "readonly",
     "type",
+    "collapse",
+    "static",
 ];
+
+/// The field properties that, set on any field, set the form's own flag.
+const FORM_FLAGS: [&str; 4] = ["advanced", "help", "collapse", "static"];
 
 fn empty(value: &Value) -> bool {
     match value {
@@ -124,8 +140,8 @@ fn empty(value: &Value) -> bool {
 }
 
 /// `parseFormNode()`: a root section and the `advanced` and `help` flags, then each child:
-/// tabs, fields (a `header` field starting a new section), translated texts, and anything
-/// else as its text.
+/// tabs (each its id, description and own parse, or its subtabs'), fields (a `header` field
+/// starting a new section), translated texts, and anything else as its text.
 fn parse_form_node(node: &Element, catalog: &Catalog) -> PhpArray {
     let description = |node: &Element| {
         Value::String(
@@ -148,33 +164,38 @@ fn parse_form_node(node: &Element, catalog: &Catalog) -> PhpArray {
                     result.set("tabs", Value::Array(Vec::new()));
                 }
                 let mut tab = PhpArray::default();
-                tab.push(Value::String(child.attr("id").unwrap_or("").to_string()));
-                tab.push(description(child));
+                tab.set(
+                    "tab_id",
+                    Value::String(child.attr("id").unwrap_or("").to_string()),
+                );
+                tab.set("tab_descr", description(child));
                 if child.child("subtab").is_some() {
-                    tab.set("subtabs", parse_form_node(child, catalog).into_value());
+                    let mut subtabs = Vec::new();
+                    for subnode in child.elements().filter(|node| node.name == "subtab") {
+                        let mut subtab = parse_form_node(subnode, catalog);
+                        subtab.set("tab_id", attribute_object(subnode, "id"));
+                        subtab.set("tab_descr", description(subnode));
+                        subtabs.push(subtab.into_value());
+                    }
+                    tab.set("subtabs", Value::Array(subtabs));
                 } else {
-                    tab.push(parse_form_node(child, catalog).into_value());
+                    tab.merge(parse_form_node(child, catalog));
                 }
                 if let Some(Value::Array(tabs)) = result.get_mut("tabs") {
                     tabs.push(tab.into_value());
                 }
             }
-            "subtab" => {
-                let mut subtab = PhpArray::default();
-                subtab.push(Value::String(child.attr("id").unwrap_or("").to_string()));
-                subtab.push(description(child));
-                subtab.push(parse_form_node(child, catalog).into_value());
-                result.push(subtab.into_value());
-            }
+            // Only read inside a tab.
+            "subtab" => {}
             "field" => add_field(&mut result, parse_form_node(child, catalog)),
             "help" | "hint" | "label" => {
                 let text = child.text();
-                if !text.is_empty() {
-                    result.set(
-                        &child.name,
-                        Value::String(catalog.gettext(&text).to_string()),
-                    );
-                }
+                let shown = if text.is_empty() {
+                    String::new()
+                } else {
+                    catalog.gettext(&text).to_string()
+                };
+                result.set(&child.name, Value::String(shown));
             }
             "grid_view" => {}
             name => result.set(name, Value::String(child.text())),
@@ -183,13 +204,23 @@ fn parse_form_node(node: &Element, catalog: &Catalog) -> PhpArray {
     result
 }
 
+/// `json_encode()` of a `SimpleXMLElement` attribute, as a subtab's id is kept: an object
+/// holding its text under `0`.
+fn attribute_object(node: &Element, name: &str) -> Value {
+    match node.attr(name) {
+        Some(text) => serde_json::json!({ "0": text }),
+        None => Value::Null,
+    }
+}
+
 /// A parsed `<field>` with its defaults, into the form: a header starts a section, anything
-/// else joins the last one. A field with `advanced` or `help` sets the form's flag.
+/// else joins the last one. A field with `advanced`, `help`, `collapse` or `static` sets the
+/// form's flag.
 fn add_field(result: &mut PhpArray, mut field: PhpArray) {
     for name in FIELD_DEFAULTS {
         match field.get(name) {
             None => field.set(name, Value::Bool(false)),
-            Some(value) if !empty(value) && (name == "advanced" || name == "help") => {
+            Some(value) if !empty(value) && FORM_FLAGS.contains(&name) => {
                 result.set(name, Value::Bool(true))
             }
             Some(_) => {}
@@ -314,6 +345,15 @@ fn column(
             match item.name.as_str() {
                 "ignore" if item.text() != "false" => return None,
                 "sequence" => sequence = item.text(),
+                "label" => {
+                    let text = item.text();
+                    let shown = if text.is_empty() {
+                        String::new()
+                    } else {
+                        catalog.gettext(&text).to_string()
+                    };
+                    record.insert("label".into(), Value::String(shown));
+                }
                 name => {
                     record.insert(name.into(), Value::String(item.text()));
                 }

@@ -52,7 +52,7 @@ pub fn validate_type4(visit: &Visit, _name: &str, form: &Form, errors: &mut Vec<
                 && !visit
                     .state
                     .acl()
-                    .has_privilege(visit.doc, visit.user, "page-all")
+                    .has_privilege(visit.doc, visit.user, "page-all", visit.remote)
             {
                 errors.push(visit.catalog.gettext("Advanced options may only be edited by system administrators due to the increased possibility of privilege escalation.").to_string());
             }

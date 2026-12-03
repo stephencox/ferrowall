@@ -50,9 +50,11 @@ impl FieldType for GroupNameField {
                     .to_string(),
             );
         }
-        // `$cnf->$value`: a top-level config section of that name, not an interface
-        // (upstream-php-bugs).
-        let taken = ctx.document.root.child(value);
+        let taken = ctx
+            .document
+            .root
+            .child("interfaces")
+            .and_then(|interfaces| interfaces.child(value));
         if present(taken) && !present(taken.and_then(|section| section.child("virtual"))) {
             messages.push(
                 ctx.catalog

@@ -1318,6 +1318,11 @@
    "name": "a_admin_group",
    "priv": "",
    "group": "admins"
+  },
+  {
+   "name": "a_net_readonly",
+   "priv": "page-all",
+   "group": "g_net_readonly"
   }
  ],
  "groups": [
@@ -1325,6 +1330,11 @@
    "name": "g_net",
    "priv": "page-diagnostics-backup-restore",
    "source_networks": "10.0.0.0/8,fd00::/8"
+  },
+  {
+   "name": "g_net_readonly",
+   "priv": "user-config-readonly",
+   "source_networks": "10.0.0.0/8"
   }
  ],
  "remotes": [

@@ -1,8 +1,8 @@
 //! `Firewall/FieldTypes/DNatSequenceField.php`: a port forward's sequence, numbered by one
 //! counter (a static property, so one request's). It starts at the highest stored sequence
 //! (at least 0: `$this->minimum_value` is AutoNumberField's private, which PHP reads here as
-//! null) and goes up 100 for each rule loaded without one, in order,
-//! the template included, and for each new rule. The counter is left in each rule's
+//! null) and goes up 100 for each rule loaded without one, in order, and for each new
+//! rule; the template of an empty list isn't numbered. The counter is left in each rule's
 //! default, which a new rule's copy of the template keeps.
 
 use super::super::auto_number_field::AutoNumberField;
@@ -27,16 +27,19 @@ impl FieldType for DNatSequenceField {
 
     inherit!(inner; configure, default_message, validators);
 
-    fn post_load_column(&self, column: &mut [&mut FieldState]) {
-        let values: Vec<String> = column.iter().map(|state| state.value.clone()).collect();
+    fn post_load_column(&self, column: &mut [(&mut FieldState, bool)]) {
+        let values: Vec<String> = column
+            .iter()
+            .map(|(state, _)| state.value.clone())
+            .collect();
         let mut counter = highest(0, &values);
-        for state in column.iter_mut() {
-            if state.value.is_empty() {
+        for (state, in_virtual) in column.iter_mut() {
+            if state.value.is_empty() && !*in_virtual {
                 counter += 100;
                 state.value = counter.to_string();
             }
         }
-        for state in column.iter_mut() {
+        for (state, _) in column.iter_mut() {
             state.default = counter.to_string();
         }
     }

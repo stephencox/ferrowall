@@ -1,34 +1,16 @@
---- backup07.old	2026-11-20 12:15:53.266770000 +0000
-+++ backup07.new	2026-11-20 12:15:53.269156000 +0000
-@@ -969,8 +969,8 @@
+--- backup07.old	2026-12-03 05:29:17.203972000 +0000
++++ backup07.new	2026-12-03 05:29:17.207082000 +0000
+@@ -896,10 +896,10 @@
    </OPNsense>
    <revision>
      <username>root@127.0.0.1</username>
--    <description>/api/routes/routes/setroute/8a3e7b10-0000-4000-8000-000000000001 made changes</description>
--    <time>1795174901.32</time>
-+    <description>/api/routes/routes/delroute/8a3e7b10-0000-4000-8000-000000000002 made changes</description>
-+    <time>1795174901.33</time>
+-    <description>/api/unbound/settings/set made changes</description>
+-    <time>1794775712.34</time>
++    <description>/api/core/hasync/set made changes</description>
++    <time>1794775712.38</time>
    </revision>
-   <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
+-  <hasync version="1.0.2" persisted_at="1794727854.45" description="HA sync">
++  <hasync version="1.0.2" persisted_at="1794775712.38" description="HA sync">
      <disablepreempt>0</disablepreempt>
-@@ -994,19 +994,13 @@
-   <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
-   <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
-   <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
--  <staticroutes version="1.0.1" persisted_at="1795174901.32" description="Static routes">
-+  <staticroutes version="1.0.1" persisted_at="1795174901.33" description="Static routes">
-     <route uuid="8a3e7b10-0000-4000-8000-000000000001">
-       <network>10.10.0.0/16</network>
-       <gateway>LAB_GW</gateway>
-       <descr>Lab net, moved</descr>
-       <enabled>1</enabled>
-     </route>
--    <route uuid="8a3e7b10-0000-4000-8000-000000000002">
--      <network>fd00:9::/64</network>
--      <gateway>LAN_IDASSOC6</gateway>
--      <descr>Lab v6, off</descr>
--      <enabled>0</enabled>
--    </route>
-   </staticroutes>
-   <cert uuid="edbc6cc1-30de-4fc7-befa-d76f7d4444c3">
-     <refid>6af95fb98f26c</refid>
+     <disconnectppps>0</disconnectppps>
+     <pfsyncinterface/>

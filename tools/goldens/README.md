@@ -72,5 +72,5 @@ uuids and `uniqid()` values are replaced by `<uuid>` and `<uniqid>`.
 cases use fixed uuids, so nothing is replaced. `validate_cases.py` writes those cases, with
 the constraint definitions the core models use.
 
-Recorded on OPNsense 26.7 (PHP 8.5.8). ferrowall never runs these scripts; they exist so
+Recorded on OPNsense 26.7.10 (PHP 8.5.13). ferrowall never runs these scripts; they exist so
 anyone can re-record the golden files and see where they came from.

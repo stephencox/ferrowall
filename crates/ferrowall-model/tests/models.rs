@@ -131,12 +131,19 @@ fn recorded() -> Vec<Value> {
 
 /// Models that load, but whose own class code (a `performValidation()` that changes the
 /// model, or a constructor) isn't ported yet, until their area plan ports it: what it does.
-const UNPORTED_RULES: &[(&str, &str)] = &[];
+const UNPORTED_RULES: &[(&str, &str)] = &[(
+    r"OPNsense\Interfaces\Wlan",
+    "performValidation(): exactly one clone of a device marks use_common (the Wireless page)",
+)];
 
 /// Models whose fields aren't all ported: they fail to load with PHP's own error for the
 /// first missing class, until their area plan ports it. A model that relates to one of
 /// these fails the same way.
 const UNPORTED: &[(&str, &str)] = &[
+    (
+        r"OPNsense\CaptivePortal\CaptivePortal",
+        r"class OPNsense\CaptivePortal\FieldTypes\OriginField missing",
+    ),
     (
         r"OPNsense\Dnsmasq\Dnsmasq",
         r"class OPNsense\Dnsmasq\FieldTypes\HostnameField missing",
@@ -146,8 +153,12 @@ const UNPORTED: &[(&str, &str)] = &[
         r"class OPNsense\IDS\FieldTypes\PolicyRulesField missing",
     ),
     (
+        r"OPNsense\Interfaces\NetworkInterface",
+        r"class OPNsense\Interfaces\FieldTypes\NetworkInterfaceField missing",
+    ),
+    (
         r"OPNsense\Kea\KeaDhcpv4",
-        r"class OPNsense\Kea\FieldTypes\KeaStaticRoutesField missing",
+        r"class OPNsense\Kea\FieldTypes\KeaOptionDataField missing",
     ),
     (
         r"OPNsense\Kea\KeaDhcpv6",
@@ -207,7 +218,7 @@ fn model_matches_php_for_every_loadable_core_model() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 59 - UNPORTED.len() - UNPORTED_RULES.len());
+    assert_eq!(checked, 62 - UNPORTED.len() - UNPORTED_RULES.len());
     assert!(differences.is_empty(), "{}", differences.join("\n\n"));
 }
 

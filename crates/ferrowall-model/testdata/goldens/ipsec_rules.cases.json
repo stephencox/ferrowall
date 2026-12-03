@@ -416,5 +416,31 @@
    "keyType": "XAUTH",
    "Key": "x"
   }
+ },
+ {
+  "name": "Connection with post-quantum proposals on IKEv1",
+  "path": "Connections.Connection",
+  "item": "lab_ipsec_cert",
+  "set": {
+   "version": "1",
+   "proposals": "aes256gcm16-sha256-x25519-ke1_mlkem768"
+  }
+ },
+ {
+  "name": "Connection with post-quantum proposals on IKEv2",
+  "path": "Connections.Connection",
+  "item": "lab_ipsec_cert",
+  "set": {
+   "version": "2",
+   "proposals": "aes256gcm16-sha256-x25519-ke1_mlkem768"
+  }
+ },
+ {
+  "name": "Child with post-quantum proposals on an IKEv1 connection",
+  "path": "children.child",
+  "item": "lab_child_a",
+  "set": {
+   "esp_proposals": "aes256gcm16-x25519-ke1_mlkem768"
+  }
  }
 ]

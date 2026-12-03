@@ -39,9 +39,11 @@ fn checked<'a>(root: &'a Field, path: &str, full: bool) -> Vec<&'a Field> {
         .unwrap_or_default()
 }
 
-/// `Swanctl::performValidation()`: each changed VTI (not a legacy one) has both of its
-/// addresses or neither, and each pair one family; each changed SPD has a reqid or a child,
-/// not both; each changed remote matches certificates or authorities, not both.
+/// `Swanctl::performValidation()`: each changed connection offers post-quantum (ML-KEM)
+/// proposals only with IKEv2; each changed VTI (not a legacy one) has both of its addresses
+/// or neither, and each pair one family; each changed SPD has a reqid or a child, not both;
+/// each changed remote matches certificates or authorities, not both; and each changed
+/// child offers ML-KEM only on an IKEv2 connection.
 pub(crate) fn swanctl_validation(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
     let mut messages = Vec::new();
     let mut add = |key: &str, field: &str, text: &str| {
@@ -50,6 +52,12 @@ pub(crate) fn swanctl_validation(root: &Field, ctx: &Context, full: bool) -> Vec
             message: ctx.catalog.gettext(text).into(),
         });
     };
+    const PQ_IKEV2: &str = "A post-quantum key exchange method (mlkem) can only be used with IKEv2";
+    for connection in checked(root, "Connections.Connection", full) {
+        if value(connection, "proposals").contains("mlkem") && value(connection, "version") != "2" {
+            add(&connection.state.reference, "proposals", PQ_IKEV2);
+        }
+    }
     for vti in checked(root, "VTIs.VTI", full) {
         if php::loose_eq(value(vti, "origin").as_bytes(), b"legacy") {
             continue;
@@ -90,6 +98,17 @@ pub(crate) fn swanctl_validation(root: &Field, ctx: &Context, full: bool) -> Vec
                 "certs",
                 "Either match on a certificate or an autority, but not both.",
             );
+        }
+    }
+    for child in checked(root, "children.child", full) {
+        let on_ikev1 = root
+            .find(&format!(
+                "Connections.Connection.{}",
+                value(child, "connection")
+            ))
+            .is_some_and(|connection| value(connection, "version") != "2");
+        if on_ikev1 && value(child, "esp_proposals").contains("mlkem") {
+            add(&child.state.reference, "esp_proposals", PQ_IKEV2);
         }
     }
     messages

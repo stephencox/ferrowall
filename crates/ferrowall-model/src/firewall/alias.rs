@@ -4,6 +4,7 @@
 
 use super::{children_at, children_at_mut, text};
 use crate::fields::Context;
+use crate::php;
 use crate::{Document, Element};
 
 /// `getAliasSource()`: each section that names aliases, and the field in its items.
@@ -116,7 +117,8 @@ fn content_items(alias: &Element) -> Vec<String> {
         .collect()
 }
 
-/// `whereUsed($name)`: each reference that uses the alias, with the item's description.
+/// `whereUsed($name)`: each reference that uses the alias, with the item's description (a
+/// nesting alias's name when it has none).
 pub fn where_used(doc: &Document, name: &str) -> Vec<(String, String)> {
     let mut result: Vec<(String, String)> = Vec::new();
     let mut put = |key: String, value: String| match result.iter_mut().find(|(k, _)| *k == key) {
@@ -131,10 +133,14 @@ pub fn where_used(doc: &Document, name: &str) -> Vec<(String, String)> {
             continue;
         }
         if content_items(alias).iter().any(|item| item == name) {
-            // `!empty($alias->description)` tests the field object, never empty, so the
-            // name is never shown instead (upstream-php-bugs).
             let uuid = alias.attr("uuid").unwrap_or_default();
-            put(format!("aliases.alias.{uuid}"), text(alias, "description"));
+            let description = text(alias, "description");
+            let shown = if php::empty(&description) {
+                text(alias, "name")
+            } else {
+                description
+            };
+            put(format!("aliases.alias.{uuid}"), shown);
         }
     }
     result
@@ -198,8 +204,8 @@ pub fn names(ctx: &Context) -> Vec<String> {
     names
 }
 
-/// `performValidation()`'s own checks: a URL alias's credentials for its authentication type,
-/// for each changed alias (every one with `full`).
+/// `performValidation()`'s own checks, for each changed alias (every one with `full`): a URL
+/// alias's credentials for its authentication type, and a port alias's content.
 pub(crate) fn validation(
     root: &crate::fields::Field,
     ctx: &Context,
@@ -250,6 +256,15 @@ pub(crate) fn validation(
             messages.push(crate::validation::Message {
                 field: format!("{}.authtype", alias.state.reference),
                 message: ctx.catalog.gettext(message).into(),
+            });
+        }
+        if value("type") == "port" && empty(&value("content")) {
+            messages.push(crate::validation::Message {
+                field: format!("{}.content", alias.state.reference),
+                message: ctx
+                    .catalog
+                    .gettext("The selected alias type requires content.")
+                    .into(),
             });
         }
     }

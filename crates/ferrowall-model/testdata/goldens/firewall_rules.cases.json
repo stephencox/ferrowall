@@ -522,5 +522,86 @@
    "target": "192.0.2.10",
    "local-port": "22"
   }
+ },
+ {
+  "name": "Filter rule received-on with direction in",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "received-on": "lan"
+  }
+ },
+ {
+  "name": "Filter rule received-on out",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "direction": "out",
+   "received-on": "lan"
+  }
+ },
+ {
+  "name": "Filter rule received-on inverted without one",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "direction": "out",
+   "received-on-not": "1"
+  }
+ },
+ {
+  "name": "Source NAT rule target port alias of several ports",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "lanip",
+   "protocol": "TCP",
+   "target_port": "lab_ports"
+  }
+ },
+ {
+  "name": "Source NAT rule endpoint independent without udp",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "lanip",
+   "protocol": "TCP",
+   "endpoint-independent": "1"
+  }
+ },
+ {
+  "name": "Source NAT rule endpoint independent with udp",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "lanip",
+   "protocol": "UDP",
+   "endpoint-independent": "1"
+  }
+ },
+ {
+  "name": "Source NAT rule source hash key without source hash",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "lanip",
+   "poolopts": "round-robin",
+   "poolopts_sourcehashkey": "0x0123456789abcdef0123456789abcdef"
+  }
+ },
+ {
+  "name": "Source NAT rule source hash key with source hash",
+  "model": "Filter",
+  "path": "snatrules.rule",
+  "set": {
+   "interface": "lan",
+   "target": "lanip",
+   "poolopts": "source-hash",
+   "poolopts_sourcehashkey": "0x0123456789abcdef0123456789abcdef"
+  }
  }
 ]

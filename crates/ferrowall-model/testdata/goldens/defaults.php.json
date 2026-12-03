@@ -1,6 +1,7 @@
 {
     "classes": {
-        "OPNsense/Auth/Group.php": "namespace OPNsense\\Auth;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass Group extends BaseModel",
+        "OPNsense/Auth/ApiKey.php": "namespace OPNsense\\Auth;\nuse OPNsense\\Auth\\User;\nuse OPNsense\\Base\\BaseModel;\nclass ApiKey extends BaseModel",
+        "OPNsense/Auth/Group.php": "namespace OPNsense\\Auth;\nuse OPNsense\\Base\\BaseModel;\nclass Group extends BaseModel",
         "OPNsense/Auth/Priv.php": "namespace OPNsense\\Auth;\nuse OPNsense\\Base\\BaseModel;\nclass Priv extends BaseModel",
         "OPNsense/Auth/User.php": "namespace OPNsense\\Auth;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass User extends BaseModel",
         "OPNsense/CaptivePortal/CaptivePortal.php": "namespace OPNsense\\CaptivePortal;\nuse OPNsense\\Base\\BaseModel;\nclass CaptivePortal extends BaseModel",
@@ -8,13 +9,14 @@
         "OPNsense/Core/Firmware.php": "namespace OPNsense\\Core;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Firmware extends BaseModel",
         "OPNsense/Core/Hasync.php": "namespace OPNsense\\Core;\nuse OPNsense\\Base\\BaseModel;\nclass Hasync extends BaseModel",
         "OPNsense/Core/InitialSetup.php": "namespace OPNsense\\Core;\nuse OPNsense\\Auth\\User;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Dnsmasq\\Dnsmasq;\nuse OPNsense\\Firewall\\Util;\nuse OPNsense\\Routing\\Gateways;\nclass InitialSetup extends BaseModel",
+        "OPNsense/Core/Menu/Menu.php": "namespace OPNsense\\Core\\Menu;\nuse OPNsense\\Auth\\User;\nuse OPNsense\\Base\\Menu\\MenuContainer;\nclass Menu extends MenuContainer",
         "OPNsense/Core/Tunables.php": "namespace OPNsense\\Core;\nuse OPNsense\\Base\\BaseModel;\nclass Tunables extends BaseModel",
         "OPNsense/Cron/Cron.php": "namespace OPNsense\\Cron;\nuse OPNsense\\Base\\BaseModel;\nclass Cron extends BaseModel",
         "OPNsense/DHCRelay/DHCRelay.php": "namespace OPNsense\\DHCRelay;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass DHCRelay extends BaseModel",
         "OPNsense/Diagnostics/DnsDiagnostics.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass DnsDiagnostics extends BaseModel",
         "OPNsense/Diagnostics/Lvtemplate.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass Lvtemplate extends BaseModel",
         "OPNsense/Diagnostics/Netflow.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass Netflow extends BaseModel",
-        "OPNsense/Diagnostics/PacketCapture.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass PacketCapture extends BaseModel",
+        "OPNsense/Diagnostics/PacketCapture.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass PacketCapture extends BaseModel",
         "OPNsense/Diagnostics/Ping.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass Ping extends BaseModel",
         "OPNsense/Diagnostics/Portprobe.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass Portprobe extends BaseModel",
         "OPNsense/Diagnostics/SystemHealth.php": "namespace OPNsense\\Diagnostics;\nuse OPNsense\\Base\\BaseModel;\nclass SystemHealth extends BaseModel",
@@ -26,7 +28,7 @@
         "OPNsense/Firewall/Filter.php": "namespace OPNsense\\Firewall;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Firewall\\Util;\nuse OPNsense\\TrafficShaper\\TrafficShaper;\nclass Filter extends BaseModel",
         "OPNsense/Firewall/Group.php": "namespace OPNsense\\Firewall;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass Group extends BaseModel",
         "OPNsense/Firewall/Menu/Menu.php": "namespace OPNsense\\Firewall\\Menu;\nuse OPNsense\\Base\\Menu\\MenuContainer;\nuse OPNsense\\Core\\Config;\nclass Menu extends MenuContainer",
-        "OPNsense/Hostdiscovery/Hostwatch.php": "namespace OPNsense\\Hostdiscovery;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Hostwatch extends BaseModel",
+        "OPNsense/Hostdiscovery/Hostwatch.php": "namespace OPNsense\\Hostdiscovery;\nuse OPNsense\\Base\\BaseModel;\nclass Hostwatch extends BaseModel",
         "OPNsense/IDS/IDS.php": "namespace OPNsense\\IDS;\nuse OPNsense\\Base\\BaseModel;\nclass IDS extends BaseModel",
         "OPNsense/IPsec/IPsec.php": "namespace OPNsense\\IPsec;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass IPsec extends BaseModel",
         "OPNsense/IPsec/Swanctl.php": "namespace OPNsense\\IPsec;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Firewall\\Util;\nclass Swanctl extends BaseModel",
@@ -37,11 +39,13 @@
         "OPNsense/Interfaces/Loopback.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nclass Loopback extends BaseModel",
         "OPNsense/Interfaces/Menu/Menu.php": "namespace OPNsense\\Interfaces\\Menu;\nuse OPNsense\\Base\\Menu\\MenuContainer;\nuse OPNsense\\Core\\Config;\nclass Menu extends MenuContainer",
         "OPNsense/Interfaces/Neighbor.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nclass Neighbor extends BaseModel",
-        "OPNsense/Interfaces/NetworkInterface.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Core\\FileObject;\nclass NetworkInterface extends BaseModel",
+        "OPNsense/Interfaces/NetworkInterface.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\FieldTypes\\BooleanField;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Backend;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Core\\FileObject;\nuse OPNsense\\Routing\\Gateways;\nclass NetworkInterface extends BaseModel",
         "OPNsense/Interfaces/Settings.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nclass Settings extends BaseModel",
+        "OPNsense/Interfaces/Tap.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nclass Tap extends BaseModel",
         "OPNsense/Interfaces/Vip.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Firewall\\Util;\nclass Vip extends BaseModel",
         "OPNsense/Interfaces/Vlan.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nclass Vlan extends BaseModel",
         "OPNsense/Interfaces/VxLan.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass VxLan extends BaseModel",
+        "OPNsense/Interfaces/Wlan.php": "namespace OPNsense\\Interfaces;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Wlan extends BaseModel",
         "OPNsense/Kea/KeaCtrlAgent.php": "namespace OPNsense\\Kea;\nuse OPNsense\\Core\\File;\nuse OPNsense\\Base\\BaseModel;\nclass KeaCtrlAgent extends BaseModel",
         "OPNsense/Kea/KeaDdns.php": "namespace OPNsense\\Kea;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\File;\nclass KeaDdns extends BaseModel",
         "OPNsense/Kea/KeaDhcpv4.php": "namespace OPNsense\\Kea;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Core\\Backend;\nuse OPNsense\\Core\\File;\nuse OPNsense\\Firewall\\Util;\nclass KeaDhcpv4 extends BaseModel",
@@ -55,8 +59,8 @@
         "OPNsense/Routing/Gateways.php": "namespace OPNsense\\Routing;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Core\\Config;\nuse OPNsense\\Firewall\\Util;\nuse OPNsense\\Interface\\Autoconf;\nuse OPNsense\\Base\\Messages\\Message;\nclass Gateways extends BaseModel",
         "OPNsense/Syslog/Syslog.php": "namespace OPNsense\\Syslog;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Firewall\\Util;\nclass Syslog extends BaseModel",
         "OPNsense/TrafficShaper/TrafficShaper.php": "namespace OPNsense\\TrafficShaper;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass TrafficShaper extends BaseModel",
-        "OPNsense/Trust/Ca.php": "namespace OPNsense\\Trust;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Base\\BaseModel;\nclass Ca extends BaseModel",
-        "OPNsense/Trust/Cert.php": "namespace OPNsense\\Trust;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass Cert extends BaseModel",
+        "OPNsense/Trust/Ca.php": "namespace OPNsense\\Trust;\nuse OPNsense\\Base\\BaseModel;\nclass Ca extends BaseModel",
+        "OPNsense/Trust/Cert.php": "namespace OPNsense\\Trust;\nuse OPNsense\\Base\\BaseModel;\nclass Cert extends BaseModel",
         "OPNsense/Trust/General.php": "namespace OPNsense\\Trust;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nclass General extends BaseModel",
         "OPNsense/Unbound/Unbound.php": "namespace OPNsense\\Unbound;\nuse OPNsense\\Base\\BaseModel;\nuse OPNsense\\Base\\Messages\\Message;\nuse OPNsense\\Core\\Backend;\nclass Unbound extends BaseModel",
         "OPNsense/Wireguard/Client.php": "namespace OPNsense\\Wireguard;\nuse OPNsense\\Base\\BaseModel;\nclass Client extends BaseModel",
@@ -111,6 +115,10 @@
         "OPNsense.Interfaces.settings": {
             "description": "Global interface settings",
             "class": "OPNsense\\Interfaces\\Settings"
+        },
+        "OPNsense.Interfaces.taps": {
+            "description": "TAP configuration",
+            "class": "OPNsense\\Interfaces\\Tap"
         },
         "OPNsense.Interfaces.vxlans": {
             "description": "VXLAN configuration",
@@ -267,6 +275,10 @@
         "vlans": {
             "description": "VLAN configuration",
             "class": "OPNsense\\Interfaces\\Vlan"
+        },
+        "wireless": {
+            "description": "Wireless configuration",
+            "class": "OPNsense\\Interfaces\\Wlan"
         }
     },
     "sections": [
@@ -526,7 +538,7 @@
             "<DHCRelay version=\"1.0.1\" persisted_at=\"<time>\" description=\"DHCRelay configuration\"/>"
         ],
         "dnsmasq": [
-            "<dnsmasq version=\"1.0.9\" persisted_at=\"<time>\" description=\"Dnsmasq DNS and DHCP\"><enable>0</enable><regdhcp>0</regdhcp><regdhcpstatic>0</regdhcpstatic><dhcpfirst>0</dhcpfirst><strict_order>0</strict_order><domain_needed>0</domain_needed><no_private_reverse>0</no_private_reverse><no_resolv>0</no_resolv><log_queries>0</log_queries><no_hosts>0</no_hosts><strictbind>0</strictbind><dnssec>0</dnssec><regdhcpdomain/><interface/><port/><dns_forward_max/><cache_size/><local_ttl/><add_mac/><add_subnet>0</add_subnet><strip_subnet>0</strip_subnet><dhcp><no_interface/><fqdn>1</fqdn><domain/><local>1</local><lease_max/><authoritative>0</authoritative><default_fw_rules>1</default_fw_rules><reply_delay/><enable_ra>0</enable_ra><host_ping>1</host_ping><nosync>0</nosync><log_dhcp>0</log_dhcp><log_quiet>0</log_quiet></dhcp><no_ident>1</no_ident></dnsmasq>"
+            "<dnsmasq version=\"1.0.9\" persisted_at=\"<time>\" description=\"Dnsmasq DNS and DHCP\"><enable>0</enable><regdhcp>0</regdhcp><regdhcpstatic>0</regdhcpstatic><dhcpfirst>0</dhcpfirst><strict_order>0</strict_order><domain_needed>0</domain_needed><no_private_reverse>0</no_private_reverse><no_resolv>0</no_resolv><log_queries>0</log_queries><no_hosts>0</no_hosts><expand_hosts>0</expand_hosts><strictbind>0</strictbind><dnssec>0</dnssec><regdhcpdomain/><interface/><port/><dns_forward_max/><cache_size/><local_ttl/><add_mac/><add_subnet>0</add_subnet><strip_subnet>0</strip_subnet><dhcp><no_interface/><fqdn>1</fqdn><domain/><local>1</local><lease_max/><authoritative>0</authoritative><default_fw_rules>1</default_fw_rules><reply_delay/><enable_ra>0</enable_ra><host_ping>1</host_ping><nosync>0</nosync><log_dhcp>0</log_dhcp><log_quiet>0</log_quiet></dhcp><no_ident>1</no_ident></dnsmasq>"
         ],
         "OPNsense.Firewall.Alias": [
             "<Alias version=\"1.0.1\" persisted_at=\"<time>\" description=\"Firewall aliases\"><geoip><url/></geoip><aliases/></Alias>"
@@ -560,7 +572,7 @@
         ],
         "system.group": [],
         "hasync": [
-            "<hasync version=\"1.0.2\" persisted_at=\"<time>\" description=\"HA sync\"><disablepreempt>0</disablepreempt><disconnectppps>0</disconnectppps><pfsyncinterface/><pfsyncpeerip/><pfsyncversion>1400</pfsyncversion><pfsyncdefer>0</pfsyncdefer><synchronizetoip/><verifypeer>0</verifypeer><username/><password/><syncitems/></hasync>"
+            "<hasync version=\"1.0.2\" persisted_at=\"<time>\" description=\"HA sync\"><disablepreempt>0</disablepreempt><disconnectppps>0</disconnectppps><pfsyncinterface/><pfsyncpeerip/><pfsyncversion>1500</pfsyncversion><pfsyncdefer>0</pfsyncdefer><synchronizetoip/><verifypeer>0</verifypeer><username/><password/><syncitems/></hasync>"
         ],
         "OPNsense.Hostwatch": [
             "<Hostwatch version=\"1.0.0\" persisted_at=\"<time>\" description=\"Host discovery\"><general><enabled>1</enabled><promisc>0</promisc><verbose>0</verbose><skip_nets/><expire4_interval/><expire6_interval/><interface/></general></Hostwatch>"
@@ -572,7 +584,7 @@
             "<Swanctl version=\"1.0.0\" persisted_at=\"<time>\" description=\"IPsec connections\"><Connections/><locals/><remotes/><children/><Pools/><VTIs/><SPDs/></Swanctl>"
         ],
         "OPNsense.IPsec": [
-            "<IPsec version=\"1.0.5\" persisted_at=\"<time>\" description=\"IPsec settings\"><general><enabled/><preferred_oldsa>0</preferred_oldsa><disablevpnrules>0</disablevpnrules><passthrough_networks/><user_source/><local_group/></general><charon><max_ikev1_exchanges/><threads>16</threads><ikesa_table_size>32</ikesa_table_size><ikesa_table_segments>4</ikesa_table_segments><init_limit_half_open>1000</init_limit_half_open><ignore_acquire_ts>1</ignore_acquire_ts><install_routes>0</install_routes><cisco_unity>0</cisco_unity><make_before_break>0</make_before_break><retransmit_tries/><retransmit_timeout/><retransmit_base/><retransmit_jitter/><retransmit_limit/><reqid_base/><syslog><daemon><ike_name>1</ike_name><log_level>0</log_level><app>1</app><asn>1</asn><cfg>1</cfg><chd>1</chd><dmn>1</dmn><enc>1</enc><esp>1</esp><ike>1</ike><imc>1</imc><imv>1</imv><job>1</job><knl>1</knl><lib>1</lib><mgr>1</mgr><net>1</net><pts>1</pts><tls>1</tls><tnc>1</tnc></daemon></syslog><plugins><attr><subnet/><split-include/><x_28674/><x_28675/><x_28672/><x_28673>0</x_28673><x_28679/><dns/><nbns/></attr><eap-radius><servers/><accounting>0</accounting><class_group>0</class_group></eap-radius><xauth-pam><pam_service>ipsec</pam_service><session>0</session><trim_email>1</trim_email></xauth-pam></plugins></charon><keyPairs/><preSharedKeys/></IPsec>"
+            "<IPsec version=\"1.0.5\" persisted_at=\"<time>\" description=\"IPsec settings\"><general><enabled/><preferred_oldsa>0</preferred_oldsa><disablevpnrules>0</disablevpnrules><passthrough_networks/><user_source/><local_group/></general><charon><max_ikev1_exchanges/><threads>16</threads><ikesa_table_size>32</ikesa_table_size><ikesa_table_segments>4</ikesa_table_segments><init_limit_half_open>1000</init_limit_half_open><ignore_acquire_ts>1</ignore_acquire_ts><install_routes>0</install_routes><cisco_unity>0</cisco_unity><make_before_break>0</make_before_break><retransmit_tries/><retransmit_timeout/><retransmit_base/><retransmit_jitter/><retransmit_limit/><reqid_base/><retry_initiate_interval>30</retry_initiate_interval><syslog><daemon><ike_name>1</ike_name><log_level>0</log_level><app>1</app><asn>1</asn><cfg>1</cfg><chd>1</chd><dmn>1</dmn><enc>1</enc><esp>1</esp><ike>1</ike><imc>1</imc><imv>1</imv><job>1</job><knl>1</knl><lib>1</lib><mgr>1</mgr><net>1</net><pts>1</pts><tls>1</tls><tnc>1</tnc></daemon></syslog><plugins><attr><subnet/><split-include/><x_28674/><x_28675/><x_28672/><x_28673>0</x_28673><x_28679/><dns/><nbns/></attr><eap-radius><servers/><accounting>0</accounting><class_group>0</class_group></eap-radius><xauth-pam><pam_service>ipsec</pam_service><session>0</session><trim_email>1</trim_email></xauth-pam></plugins></charon><keyPairs/><preSharedKeys/></IPsec>"
         ],
         "OPNsense.Kea.ctrl_agent": [
             "<ctrl_agent version=\"0.0.1\" persisted_at=\"<time>\" description=\"Kea Control Agent configuration\"><general><enabled>0</enabled><http_host>127.0.0.1</http_host><http_port>8000</http_port></general></ctrl_agent>"

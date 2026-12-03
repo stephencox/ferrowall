@@ -31,7 +31,7 @@
       <landing_page/>
       <comment/>
       <email/>
-      <apikeys>GBhk2wc/m79ZU164sQmg6ybgRICdR3uXJN7rXMnZndM3JkPZpjkbgPHxDuy/NSCl3dk5H0em39qrsl7e|[hash]</apikeys>
+      <apikeys/>
       <priv/>
       <language/>
       <descr>System Administrator</descr>
@@ -74,66 +74,6 @@
     <secondaryconsole/>
     <serialspeed/>
     <serialusb/>
-    <user uuid="e9a9e03f-6e9b-41e4-99f5-4906b119d81a">
-      <uid>2000</uid>
-      <name>limited</name>
-      <disabled>0</disabled>
-      <scope>user</scope>
-      <expires/>
-      <authorizedkeys/>
-      <otp_seed/>
-      <shell/>
-      <password>[hash]</password>
-      <pwd_changed_at/>
-      <landing_page/>
-      <comment/>
-      <email/>
-      <apikeys>EPtORKcuTcfEIsTl7yPaPTgUx/0XAYiRWZ/kkl36lyzhhLkVVAfZ89q9alk39tcTbve0OqD/Pp3073b7|[hash]</apikeys>
-      <priv>page-diagnostics-backup-restore</priv>
-      <language/>
-      <descr/>
-      <dashboard/>
-    </user>
-    <user uuid="e4671533-e1e4-4955-9d30-6fcc53986314">
-      <uid>2001</uid>
-      <name>readonly</name>
-      <disabled>0</disabled>
-      <scope>user</scope>
-      <expires/>
-      <authorizedkeys/>
-      <otp_seed/>
-      <shell/>
-      <password>[hash]</password>
-      <pwd_changed_at/>
-      <landing_page/>
-      <comment/>
-      <email/>
-      <apikeys/>
-      <priv>page-all,user-config-readonly</priv>
-      <language/>
-      <descr/>
-      <dashboard/>
-    </user>
-    <user uuid="656082d2-3e1f-4fba-b159-df94af0ac845">
-      <uid>2002</uid>
-      <name>deutsch</name>
-      <disabled>0</disabled>
-      <scope>user</scope>
-      <expires/>
-      <authorizedkeys/>
-      <otp_seed/>
-      <shell/>
-      <password>[hash]</password>
-      <pwd_changed_at/>
-      <landing_page/>
-      <comment/>
-      <email/>
-      <apikeys/>
-      <priv>page-diagnostics-backup-restore,page-system-cron</priv>
-      <language>de_DE</language>
-      <descr/>
-      <dashboard/>
-    </user>
   </system>
   <interfaces>
     <lan>
@@ -254,7 +194,7 @@
   </ntpd>
   <OPNsense>
     <Firewall>
-      <Filter version="1.0.5" persisted_at="1794775773.02" description="Firewall rules (new)">
+      <Filter version="1.0.5" persisted_at="1794775772.88" description="Firewall rules (new)">
         <general/>
         <rules>
           <rule uuid="3151ef82-349c-4581-b1fb-793e7e660ee2">
@@ -849,35 +789,7 @@
       </test>
     </monit>
     <radvd version="1.0.1" persisted_at="1794747273.99" description="Radvd configuration"/>
-    <Gateways version="1.0.0" persisted_at="1795175133.41" description="Gateways configuration">
-      <gateway_item uuid="664ebdcc-8774-4807-995a-0e83e1292a6c">
-        <disabled>0</disabled>
-        <name>RT_GW</name>
-        <descr>Route gateway</descr>
-        <interface>lan</interface>
-        <ipprotocol>inet</ipprotocol>
-        <gateway>10.0.2.2</gateway>
-        <defaultgw>0</defaultgw>
-        <fargw>0</fargw>
-        <monitor_disable>1</monitor_disable>
-        <monitor_noroute>0</monitor_noroute>
-        <monitor_killstates>0</monitor_killstates>
-        <monitor_killstates_priority>0</monitor_killstates_priority>
-        <monitor/>
-        <force_down>0</force_down>
-        <nosync>0</nosync>
-        <priority>255</priority>
-        <weight>1</weight>
-        <latencylow/>
-        <latencyhigh/>
-        <losslow/>
-        <losshigh/>
-        <interval/>
-        <time_period/>
-        <loss_interval/>
-        <data_length/>
-      </gateway_item>
-    </Gateways>
+    <Gateways version="1.0.0" persisted_at="1794747274.08" description="Gateways configuration"/>
     <Syslog version="1.0.2" persisted_at="1794739211.39" description="System logging settings">
       <general>
         <enabled>1</enabled>
@@ -983,9 +895,9 @@
     </unboundplus>
   </OPNsense>
   <revision>
-    <username>root@127.0.0.1</username>
-    <description>/api/routes/routes/addroute made changes</description>
-    <time>1795175155.05</time>
+    <username>root@10.0.2.2</username>
+    <description>/api/firewall/filter/set made changes</description>
+    <time>1794775772.88</time>
   </revision>
   <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
     <disablepreempt>0</disablepreempt>
@@ -1009,20 +921,7 @@
   <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
   <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
   <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
-  <staticroutes version="1.0.1" persisted_at="1795175155.05" description="Static routes">
-    <route uuid="c69c801b-0410-42b5-a819-b27818fa51ff">
-      <network>10.9.0.0/16</network>
-      <gateway>RT_GW</gateway>
-      <descr>Lab net</descr>
-      <enabled>1</enabled>
-    </route>
-    <route uuid="208f2a34-737b-412c-9a6e-c5e75bf66420">
-      <network>10.8.0.0/24</network>
-      <gateway>RT_GW</gateway>
-      <descr>Second</descr>
-      <enabled>0</enabled>
-    </route>
-  </staticroutes>
+  <staticroutes version="1.0.1" persisted_at="1794747274.05" description="Static routes"/>
   <cert uuid="edbc6cc1-30de-4fc7-befa-d76f7d4444c3">
     <refid>6af95fb98f26c</refid>
     <descr>Web GUI TLS certificate</descr>

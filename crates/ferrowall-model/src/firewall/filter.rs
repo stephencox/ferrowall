@@ -139,11 +139,10 @@ fn common(rule: &Field, out: &mut Messages) {
             "Inverting sources is only allowed for single targets to avoid mis-interpretations",
         );
     }
-    // The message is put on the network, where the source's is put on its "not".
     if destination.contains(',') && value(rule, "destination_not") == "1" {
         out.add(
             rule,
-            "destination_net",
+            "destination_not",
             "Inverting destinations is only allowed for single targets to avoid mis-interpretations",
         );
     }
@@ -191,17 +190,41 @@ fn source_nat(rule: &Field, out: &mut Messages) {
             "Target address type should match selected TCP/IP protocol version.",
         );
     }
-    if set(rule, "target_port") && !PORT_PROTOCOLS.contains(&value(rule, "protocol").as_str()) {
+    let target_port = value(rule, "target_port");
+    if !php::empty(&target_port) && !PORT_PROTOCOLS.contains(&value(rule, "protocol").as_str()) {
         out.add(
             rule,
             "target_port",
             "Target ports are only valid for tcp or udp type rules.",
         );
     }
+    if !php::empty(&target_port)
+        && crate::filter_inc::is_alias(out.ctx, &target_port)
+        && crate::filter_inc::port_alias(out.ctx, &target_port).len() != 1
+    {
+        out.add(
+            rule,
+            "target_port",
+            "Target port aliases must resolve to exactly one port or port range.",
+        );
+    }
+    if set(rule, "endpoint-independent") && value(rule, "protocol") != "UDP" {
+        out.add(
+            rule,
+            "endpoint-independent",
+            "Endpoint Independent NAT is only available for UDP.",
+        );
+    }
+    if set(rule, "poolopts_sourcehashkey") && value(rule, "poolopts") != "source-hash" {
+        out.add(
+            rule,
+            "poolopts_sourcehashkey",
+            "Source Hash Key is only valid for Source Hash type.",
+        );
+    }
 }
 
-/// The adaptive timeouts, one message at most. The first msgid is single-quoted around a
-/// `". "` in the PHP, so it holds those characters and the line's indent as they are.
+/// The adaptive timeouts, one message at most.
 fn adaptive(rule: &Field, out: &mut Messages) {
     let start = value(rule, "adaptivestart");
     let end = value(rule, "adaptiveend");
@@ -210,7 +233,7 @@ fn adaptive(rule: &Field, out: &mut Messages) {
         out.add(
             rule,
             "max",
-            "Disabling adaptive timeouts is only supported in \".\n                                    \"combination with a configured maximum number of states for the same rule.",
+            "Disabling adaptive timeouts is only supported in combination with a configured maximum number of states for the same rule.",
         );
     } else if (start == "0") ^ (end == "0") {
         out.add(
@@ -222,7 +245,7 @@ fn adaptive(rule: &Field, out: &mut Messages) {
         out.add(
             rule,
             "adaptivestart",
-            "The adaptive timouts values must be set together.",
+            "The adaptive timeouts values must be set together.",
         );
     } else if !php::empty(&max) && !php::empty(&end) && php::intval(&max) > php::intval(&end) {
         out.add(
@@ -241,6 +264,23 @@ fn adaptive(rule: &Field, out: &mut Messages) {
 
 /// A filter rule's own.
 fn filter(rule: &Field, targets: &[(String, &'static str)], out: &mut Messages) {
+    if set(rule, "received-on") && value(rule, "direction") != "out" {
+        out.add(
+            rule,
+            "received-on",
+            "Received-on is only valid for out direction rules.",
+        );
+    }
+    let received_on = value(rule, "received-on");
+    if set(rule, "received-on-not")
+        && (received_on.split(',').count() != 1 || php::empty(&received_on))
+    {
+        out.add(
+            rule,
+            "received-on-not",
+            "Inverting received-on interfaces is only allowed for single targets to avoid mis-interpretations",
+        );
+    }
     adaptive(rule, out);
     if value(rule, "statetype") == "none" {
         for tag in [

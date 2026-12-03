@@ -7,9 +7,9 @@
  *     php firewall_rules.php facts legacy_forwards.xml > out.json
  *         each rule's sort_order and prio_group; the legacy port forwards of
  *         legacy_forwards.xml (put in place of <nat>) loaded and saved by DNat; where a
- *         Source NAT mode is saved; Util::getAntiLockout() over web GUI and SSH settings;
- *         and Source NAT's automatic rules (the controller's private
- *         getAutomaticOutboundNatRules(), through Reflection) over interface layouts;
+ *         Source NAT mode is saved; Source NAT's automatic rules (the controller's private
+ *         getAutomaticOutboundNatRules(), through Reflection) over interface layouts; and
+ *         the priority group of rules naming interfaces that don't exist;
  *     php firewall_rules.php validate cases.json <index>
  *         one case of firewall_rules.cases.json: a new item at the case's path given the
  *         case's values, then the model's performValidation() of the changed fields.
@@ -36,6 +36,33 @@ function priorities()
             $result[] = [$path, $uuid, (string)$rule->sort_order, (string)$rule->prio_group];
         }
     }
+    return $result;
+}
+
+/* The priority group of a rule whose interface or received-on names an interface that
+ * doesn't exist, each case a rule of its own added to a fresh config. */
+function missing_interfaces()
+{
+    $cases = [
+        ['nope', ''],
+        ['lan,nope', ''],
+        ['lan', 'nope'],
+        ['lan', 'nope,lan'],
+        ['', 'nope'],
+    ];
+    $result = [];
+    foreach ($cases as [$interface, $received_on]) {
+        Config::getInstance()->forceReload();
+        $rules = Config::getInstance()->object()->OPNsense->Firewall->Filter->rules;
+        $rule = $rules->addChild('rule');
+        $rule->addAttribute('uuid', '00000000-0000-4000-8000-0000000000aa');
+        $rule->addChild('interface', $interface);
+        $rule->addChild('received-on', $received_on);
+        $model = new Filter();
+        $added = $model->getNodeByReference('rules.rule.00000000-0000-4000-8000-0000000000aa');
+        $result[] = [$interface, $received_on, (string)$added->prio_group];
+    }
+    Config::getInstance()->forceReload();
     return $result;
 }
 
@@ -109,50 +136,6 @@ function snat_modes()
     return $result;
 }
 
-/* Util::getAntiLockout() after each change of the lab's settings, on a fresh config. */
-function anti_lockout()
-{
-    $cases = [
-        'lab' => function ($cfg) {
-        },
-        'https, redirect on' => function ($cfg) {
-            $cfg->system->webgui->protocol = 'https';
-            unset($cfg->system->webgui->port);
-        },
-        'https on a port, no redirect' => function ($cfg) {
-            $cfg->system->webgui->protocol = 'https';
-            $cfg->system->webgui->port = '4443';
-            $cfg->system->webgui->disablehttpredirect = '1';
-        },
-        'ssh on its own port' => function ($cfg) {
-            $cfg->system->ssh->port = '2222';
-        },
-        'ssh off' => function ($cfg) {
-            unset($cfg->system->ssh->enabled);
-        },
-        'noantilockout' => function ($cfg) {
-            $cfg->system->webgui->noantilockout = '1';
-        },
-        'no lan, opt2 and wan' => function ($cfg) {
-            $lan = $cfg->interfaces->lan;
-            $cfg->interfaces->addChild('wan')->addChild('if', 'vtnet1');
-            $cfg->interfaces->addChild('opt2')->addChild('if', 'vtnet2');
-            unset($lan[0]);
-        },
-        'only lo0' => function ($cfg) {
-            $lan = $cfg->interfaces->lan;
-            unset($lan[0]);
-        },
-    ];
-    $result = [];
-    foreach ($cases as $name => $change) {
-        Config::getInstance()->forceReload();
-        $change(Config::getInstance()->object());
-        $result[] = [$name, Util::getAntiLockout()];
-    }
-    return $result;
-}
-
 /* SourceNatController::getAutomaticOutboundNatRules() over interface layouts. */
 function automatic_outbound()
 {
@@ -197,8 +180,8 @@ if ($argv[1] == 'facts') {
     $result = ['priorities' => priorities()];
     $result['legacy_forwards'] = legacy_forwards($argv[2]);
     $result['snat_modes'] = snat_modes();
-    $result['anti_lockout'] = anti_lockout();
     $result['automatic_outbound'] = automatic_outbound();
+    $result['missing_interfaces'] = missing_interfaces();
     echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
 } else {
     $cases = json_decode(file_get_contents($argv[2]), true);

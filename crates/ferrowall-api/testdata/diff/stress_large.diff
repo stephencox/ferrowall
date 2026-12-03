@@ -1,5 +1,5 @@
---- stress_large.old	2026-11-20 12:15:53.338402000 +0000
-+++ stress_large.new	2026-11-20 12:15:53.338387000 +0000
+--- stress_large.old	2026-12-03 05:29:17.279712000 +0000
++++ stress_large.new	2026-12-03 05:29:17.279696000 +0000
 @@ -1,4 +1,5 @@
  <entry id="0">value 5</entry>
 +<entry id="new1">inserted</entry>

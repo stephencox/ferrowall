@@ -27,9 +27,10 @@ impl Known {
     }
 }
 
-/// `getCountryCodes()`: Maxmind's `EU`, then each code in the contrib ISO 3166 table.
+/// `getCountryCodes()`: `XK` (Kosovo, missing from IANA's list), then each code in the
+/// contrib ISO 3166 table.
 fn country_codes(ctx: &Context) -> Vec<String> {
-    std::iter::once("EU".to_string())
+    std::iter::once("XK".to_string())
         .chain(ctx.system.countries().split('\n').filter_map(|line| {
             let line = line.trim();
             (line.len() > 3 && !line.starts_with('#')).then(|| line.chars().take(2).collect())

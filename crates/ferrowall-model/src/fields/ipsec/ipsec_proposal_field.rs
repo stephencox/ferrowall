@@ -1,7 +1,8 @@
 //! `IPsec/FieldTypes/IPsecProposalField.php`: the cipher proposals of IKE (`Phase` 1) or of
 //! ESP and AH (any other phase), each with its optgroup. The named suites come first, then
-//! every cipher, integrity and DH group combination, and for phase 2 the AEAD ciphers with
-//! a PRF after those. PHP caches the list by phase in a static.
+//! the post-quantum hybrids, every cipher, integrity and DH group combination, and for
+//! phase 2 the AEAD ciphers with a PRF after those. PHP caches the list by phase in a
+//! static.
 
 use serde_json::{json, Map, Value};
 
@@ -171,6 +172,39 @@ fn entry(value: Value, optgroup: &str) -> Value {
     json!({"value": value, "optgroup": optgroup})
 }
 
+/// `postQuantumCiphers()` for phase 1: hybrid key exchanges, a classical group with one
+/// ML-KEM exchange (KE1) added.
+const POST_QUANTUM_PHASE1: [(&str, &str); 3] = [
+    (
+        "aes256gcm16-sha256-x25519-ke1_mlkem768",
+        "aes256gcm16-sha256-x25519-ke1_mlkem768 [DH31, ML-KEM-768 (ID 36)]",
+    ),
+    (
+        "aes256gcm16-sha256-ecp256-ke1_mlkem768",
+        "aes256gcm16-sha256-ecp256-ke1_mlkem768 [DH19, ML-KEM-768 (ID 36)]",
+    ),
+    (
+        "aes256gcm16-sha384-ecp384-ke1_mlkem1024",
+        "aes256gcm16-sha384-ecp384-ke1_mlkem1024 [DH20, ML-KEM-1024 (ID 37)]",
+    ),
+];
+
+/// `postQuantumCiphers()` for the other phases.
+const POST_QUANTUM_PHASE2: [(&str, &str); 3] = [
+    (
+        "aes256gcm16-x25519-ke1_mlkem768",
+        "aes256gcm16-x25519-ke1_mlkem768 [DH31, ML-KEM-768 (ID 36)]",
+    ),
+    (
+        "aes256gcm16-ecp256-ke1_mlkem768",
+        "aes256gcm16-ecp256-ke1_mlkem768 [DH19, ML-KEM-768 (ID 36)]",
+    ),
+    (
+        "aes256gcm16-ecp384-ke1_mlkem1024",
+        "aes256gcm16-ecp384-ke1_mlkem1024 [DH20, ML-KEM-1024 (ID 37)]",
+    ),
+];
+
 /// `actionPostLoadingEvent()`'s list for `phase`.
 fn options(phase: &str, ctx: &Context) -> Vec<(String, Choice)> {
     let gettext = |text| ctx.catalog.gettext(text).to_string();
@@ -205,6 +239,15 @@ fn options(phase: &str, ctx: &Context) -> Vec<(String, Choice)> {
             &insecure,
         ),
     );
+    let post_quantum = gettext("Post-quantum options");
+    let hybrid: &[(&str, &str)] = if phase == "1" {
+        &POST_QUANTUM_PHASE1
+    } else {
+        &POST_QUANTUM_PHASE2
+    };
+    for (cipher, label) in hybrid {
+        list.insert((*cipher).into(), entry(json!(label), &post_quantum));
+    }
     let miscellaneous = gettext("Miscellaneous");
     let mut gcm_prf = Map::new();
     for encryption in [

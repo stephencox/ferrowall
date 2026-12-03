@@ -251,6 +251,17 @@ fn text(value: &Value) -> String {
     }
 }
 
+/// guiconfig.inc's `date_default_timezone_set()`: the config's `<timezone>`, else UTC.
+pub fn timezone(doc: &crate::Document) -> jiff::tz::TimeZone {
+    doc.root
+        .child("system")
+        .and_then(|system| system.child("timezone"))
+        .map(Element::text)
+        .filter(|zone| !zone.is_empty())
+        .and_then(|zone| jiff::tz::TimeZone::get(&zone).ok())
+        .unwrap_or(jiff::tz::TimeZone::UTC)
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;

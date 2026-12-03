@@ -101,6 +101,49 @@ fn alias_by_name(ctx: &Context, name: &str) -> Option<serde_json::Map<String, Va
         .find(|alias| field(alias, "name") == name)
 }
 
+/// `Util::getPortAlias($name)`: the ports of the port alias of that name, its nested
+/// port aliases' ports in their place (each alias once), every port once.
+pub fn port_alias(ctx: &Context, name: &str) -> Vec<String> {
+    let all = aliases(ctx);
+    let mut seen = Vec::new();
+    port_alias_in(&all, name, &mut seen)
+}
+
+fn port_alias_in(
+    all: &[serde_json::Map<String, Value>],
+    name: &str,
+    seen: &mut Vec<String>,
+) -> Vec<String> {
+    let mut result: Vec<String> = Vec::new();
+    for alias in all {
+        if php::empty(name) || field(alias, "name") != name || field(alias, "type") != "port" {
+            continue;
+        }
+        seen.push(name.to_string());
+        let content = field(alias, "content");
+        let items: Vec<&str> = if content.is_empty() {
+            Vec::new()
+        } else {
+            content.split('\n').collect()
+        };
+        for item in items {
+            let nested = !php::empty(item) && all.iter().any(|other| field(other, "name") == item);
+            if nested {
+                if !seen.iter().any(|done| done == item) {
+                    for port in port_alias_in(all, item, &mut seen.clone()) {
+                        if !result.contains(&port) {
+                            result.push(port);
+                        }
+                    }
+                }
+            } else if !result.iter().any(|port| port == item) {
+                result.push(item.to_string());
+            }
+        }
+    }
+    result
+}
+
 /// `legacy_list_aliases($type)`: each alias's name and type, the internal ones left out;
 /// for `port` only the port aliases, for anything else every other kind.
 pub fn list_aliases(ctx: &Context, kind: &str) -> Vec<(String, String)> {

@@ -156,40 +156,41 @@ impl Acl {
             .any(|mask| self.matches(mask, uri))
     }
 
-    /// `hasPrivilege()`: whether the user, or a group listing their uid, holds the privilege.
-    /// Networks don't count here.
-    pub fn has_privilege(&self, doc: &Document, user: &str, privilege: &str) -> bool {
-        let system = doc.root.child("system");
-        let elements = || system.into_iter().flat_map(Element::elements);
-        let mut privileges: Vec<String> = Vec::new();
-        let mut uid: Option<String> = None;
-        for node in elements().filter(|node| node.name == "user" && text(node, "name") == user) {
-            privileges.extend(split_filtered(node, "priv"));
-            uid = Some(text(node, "uid"));
+    /// `hasPrivilege()`: whether the user holds the privilege, or one of their groups does
+    /// and `remote` (`$_SERVER['REMOTE_ADDR']`, none on the command line) is in the group's
+    /// `source_networks` or it has none.
+    pub fn has_privilege(
+        &self,
+        doc: &Document,
+        user: &str,
+        privilege: &str,
+        remote: Option<IpAddr>,
+    ) -> bool {
+        let (users, groups) = rights(doc);
+        let Some(rights) = users.get(user) else {
+            return false;
+        };
+        if rights.privileges.iter().any(|held| held == privilege) {
+            return true;
         }
-        for group in elements().filter(|node| node.name == "group") {
-            // in_array($uid, explode(',', $member)): a missing user's null equals an empty entry.
-            let member = group
-                .elements()
-                .filter(|node| node.name == "member")
-                .any(|member| {
-                    member.text().split(',').any(|candidate| match &uid {
-                        Some(uid) => loose_eq(uid, candidate),
-                        None => candidate.is_empty(),
-                    })
-                });
-            if member {
-                privileges.extend(split_filtered(group, "priv"));
-            }
-        }
-        privileges.iter().any(|held| held == privilege)
+        rights.groups.iter().any(|name| {
+            groups.iter().any(|group| {
+                group.name == *name
+                    && group.privileges.iter().any(|held| held == privilege)
+                    && (group.source_networks.is_empty()
+                        || remote.is_some_and(|remote| {
+                            group
+                                .source_networks
+                                .iter()
+                                .any(|network| in_cidr(remote, network))
+                        }))
+            })
+        })
     }
 
     /// `getLandingPage()`: the password page when a change is due; the user's own
     /// `landing_page` if they may open it; `index.php` if they may open `/`; else the first of
-    /// their patterns without its trailing wildcard. PHP skips patterns with
-    /// `str_starts_with('api', $pattern)`, its arguments reversed, so only `*` and the
-    /// prefixes of `api` are skipped; that is kept.
+    /// their patterns without its trailing wildcard, `*` and the API's patterns skipped.
     pub fn landing_page(
         &self,
         doc: &Document,
@@ -217,7 +218,7 @@ impl Acl {
         let first = self
             .url_masks(doc, user, remote)
             .into_iter()
-            .find(|pattern| !("api".starts_with(pattern.as_str()) || pattern == "*"))?;
+            .find(|pattern| !(pattern.starts_with("api") || pattern == "*"))?;
         Some(trim_wildcard(&first))
     }
 }
@@ -225,10 +226,11 @@ impl Acl {
 /// The ACL entries of one module: `(id, patterns)`, patterns `None` when the entry has none.
 /// `loadUserGroupRights()`: users by name (a later one with the same name replaces the
 /// earlier), and groups by name in the order first seen. A user is in a group whose `member`
-/// lists their uid.
+/// lists their uid (every user of that uid). Privileges are kept once each, in the order
+/// first seen, privileges with no page (`user-config-readonly`) too.
 fn rights(doc: &Document) -> (HashMap<String, UserRights>, Vec<GroupRights>) {
     let mut users: HashMap<String, UserRights> = HashMap::new();
-    let mut uid_names: HashMap<String, String> = HashMap::new();
+    let mut uid_names: HashMap<String, Vec<String>> = HashMap::new();
     let mut group_nodes: Vec<(String, &Element)> = Vec::new();
     for node in doc
         .root
@@ -239,12 +241,12 @@ fn rights(doc: &Document) -> (HashMap<String, UserRights>, Vec<GroupRights>) {
         if node.name == "user" {
             let name = text(node, "name");
             let uid = text(node, "uid");
-            uid_names.insert(uid.clone(), name.clone());
+            uid_names.entry(uid.clone()).or_default().push(name.clone());
             users.insert(
                 name,
                 UserRights {
                     uid,
-                    privileges: split_filtered(node, "priv"),
+                    privileges: unique(split_filtered(node, "priv")),
                     landing_page: Some(text(node, "landing_page")).filter(|page| !php_empty(page)),
                     groups: Vec::new(),
                 },
@@ -268,19 +270,21 @@ fn rights(doc: &Document) -> (HashMap<String, UserRights>, Vec<GroupRights>) {
                 continue;
             }
             for uid in members.split(',') {
-                let Some(user) = uid_names.get(uid) else {
+                let Some(names) = uid_names.get(uid) else {
                     continue;
                 };
-                if let Some(rights) = users.get_mut(user) {
-                    if loose_eq(&rights.uid, uid) {
-                        rights.groups.push(name.clone());
+                for user in names {
+                    if let Some(rights) = users.get_mut(user) {
+                        if loose_eq(&rights.uid, uid) {
+                            rights.groups.push(name.clone());
+                        }
                     }
                 }
             }
         }
         groups.push(GroupRights {
             name,
-            privileges: split_filtered(node, "priv"),
+            privileges: unique(split_filtered(node, "priv")),
             source_networks: text(node, "source_networks")
                 .split(',')
                 .filter(|network| !php_empty(network))
@@ -289,6 +293,17 @@ fn rights(doc: &Document) -> (HashMap<String, UserRights>, Vec<GroupRights>) {
         });
     }
     (users, groups)
+}
+
+/// The items of `list` once each, in the order first seen (a PHP array keyed by them).
+fn unique(list: Vec<String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for item in list {
+        if !out.contains(&item) {
+            out.push(item);
+        }
+    }
+    out
 }
 
 /// `urlMatch()`: `.` and `?` are literal and `*` is a wildcard; a mask ending in `/*`, `&*`

@@ -24,6 +24,7 @@ pub mod initial_setup;
 pub mod interfaces;
 pub mod interfaces_inc;
 pub mod ipsec;
+pub mod json;
 pub mod legacy_config;
 mod model;
 mod model_rules;

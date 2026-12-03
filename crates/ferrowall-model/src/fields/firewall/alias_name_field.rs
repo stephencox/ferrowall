@@ -8,12 +8,15 @@ use regex::Regex;
 
 use super::super::{Context, FieldState, FieldType};
 use crate::firewall::util::{is_protocol_name, is_service_name};
+use crate::php;
 use crate::validation::Validator;
 
-/// pfctl's reserved words (`parse.y`), as the PHP lists them.
+/// pfctl's reserved words (`parse.y`), as the PHP lists them (`$reservedWords`).
 const RESERVED: &[&str] = &[
+    "af-to",
     "all",
     "allow-opts",
+    "allow-related",
     "altq",
     "anchor",
     "antispoof",
@@ -21,20 +24,24 @@ const RESERVED: &[&str] = &[
     "bandwidth",
     "binat",
     "binat-anchor",
+    "binat-to",
     "bitmask",
     "block",
     "block-policy",
+    "bridge-to",
     "buckets",
     "cbq",
     "code",
     "codelq",
-    "crop",
     "debug",
     "divert-reply",
     "divert-to",
+    "dnpipe",
+    "dnqueue",
     "drop",
-    "drop-ovl",
     "dup-to",
+    "endpoint-independent",
+    "ether",
     "fail-policy",
     "fairq",
     "fastroute",
@@ -60,14 +67,21 @@ const RESERVED: &[&str] = &[
     "inet6",
     "interval",
     "keep",
+    "keepcounters",
+    "l3",
     "label",
     "limit",
     "linkshare",
     "load",
     "log",
     "loginterface",
+    "map-e-portset",
+    "match",
+    "matches",
     "max",
     "max-mss",
+    "max-pkt-rate",
+    "max-pkt-size",
     "max-src-conn",
     "max-src-conn-rate",
     "max-src-nodes",
@@ -76,6 +90,7 @@ const RESERVED: &[&str] = &[
     "modulate",
     "nat",
     "nat-anchor",
+    "nat-to",
     "no",
     "no-df",
     "no-route",
@@ -86,7 +101,9 @@ const RESERVED: &[&str] = &[
     "out",
     "overload",
     "pass",
+    "pflow",
     "port",
+    "prefer-ipv6-nexthop",
     "prio",
     "priority",
     "priq",
@@ -99,14 +116,17 @@ const RESERVED: &[&str] = &[
     "random-id",
     "rdr",
     "rdr-anchor",
+    "rdr-to",
     "realtime",
     "reassemble",
+    "received-on",
     "reply-to",
     "require-order",
     "return",
     "return-icmp",
     "return-icmp6",
     "return-rst",
+    "ridentifier",
     "round-robin",
     "route",
     "route-to",
@@ -125,6 +145,7 @@ const RESERVED: &[&str] = &[
     "state-policy",
     "static-port",
     "sticky-address",
+    "syncookies",
     "synproxy",
     "table",
     "tag",
@@ -169,12 +190,11 @@ impl FieldType for AliasNameField {
             messages.push(ctx.catalog.gettext("The name must start with a letter or single underscore, be less than 32 characters and only consist of alphanumeric characters or underscores.").to_string());
         }
         if RESERVED.contains(&value) {
-            // The PHP never fills in its `%s` (upstream-php-bugs).
-            messages.push(
+            messages.push(php::sprintf(
                 ctx.catalog
-                    .gettext(r#"The name cannot be the internally reserved keyword "%s"."#)
-                    .to_string(),
-            );
+                    .gettext(r#"The name cannot be the internally reserved keyword "%s"."#),
+                &[value],
+            ));
         }
         if is_service_name(value, ctx.system) || is_protocol_name(value, ctx.system) {
             messages.push(

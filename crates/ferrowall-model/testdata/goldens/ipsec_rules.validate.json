@@ -35,6 +35,9 @@
 {"name":"Lab key pair given another public key","messages":[["keyPairs.keyPair.96278267-00a5-4de1-a12f-7c4b8944f9ff.privateKey","Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"]],"read":{"keySize":"2048","keyFingerprint":"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"}},
 {"name":"Full validation of the key pairs","messages":[["keyPairs.keyPair.b1286cd2-8495-4e1c-952a-3ee9cf251317.privateKey","Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"],["keyPairs.keyPair.96278267-00a5-4de1-a12f-7c4b8944f9ff.privateKey","Could not load potentially invalid private key: error:1E08010C:DECODER routines::unsupported"]],"read":{"keySize":"2048","keyFingerprint":"46:8a:de:59:e6:73:11:31:8b:14:03:f4:a2:56:8e:ff:af:48:59:de"}},
 {"name":"PSK with a bad identifier","messages":[["preSharedKeys.preSharedKey.{new}.ident","The identifier contains invalid characters."]],"read":[]},
-{"name":"PSK of the lab's identifiers","messages":[["preSharedKeys.preSharedKey.{new}.ident","Another entry with the same identifier already exists."]],"read":[]},
-{"name":"PSK of another type","messages":[["preSharedKeys.preSharedKey.{new}.keyType","Option [] not in list."]],"read":[]}
+{"name":"PSK of the lab's identifiers","messages":[["preSharedKeys.preSharedKey.{new}.ident","Another entry with the same identifier already exists."],["preSharedKeys.preSharedKey.{new}.ident","Another entry with the same identifier already exists."]],"read":[]},
+{"name":"PSK of another type","messages":[["preSharedKeys.preSharedKey.{new}.keyType","Option [] not in list."]],"read":[]},
+{"name":"Connection with post-quantum proposals on IKEv1","messages":[["Connections.Connection.77414f65-1057-4df0-b0a4-c4037e751461.proposals","A post-quantum key exchange method (mlkem) can only be used with IKEv2"]],"read":[]},
+{"name":"Connection with post-quantum proposals on IKEv2","messages":[],"read":[]},
+{"name":"Child with post-quantum proposals on an IKEv1 connection","messages":[],"read":[]}
 ]

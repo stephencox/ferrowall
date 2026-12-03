@@ -29,6 +29,7 @@ mod interface_field;
 pub mod interfaces;
 mod ip_port_field;
 mod ipsec;
+mod json_audit_field;
 mod json_field;
 mod json_key_value_store_field;
 mod legacy_link_field;
@@ -228,6 +229,31 @@ pub trait FieldType: Debug + Send + Sync {
         }
     }
 
+    /// [`FieldType::load`], given the stored element of the item or section the field
+    /// belongs to, for a class that reads its siblings' stored XML.
+    fn load_in(
+        &self,
+        state: &mut FieldState,
+        stored: &[&crate::Element],
+        _container: &crate::Element,
+    ) {
+        self.load(state, stored);
+    }
+
+    /// A value a sibling's load or set gives this field (`$this->getParentNode()->$property
+    /// = ...`, or a sibling's own `setValue()` call).
+    fn assign(&self, state: &mut FieldState, value: &str) {
+        self.set_value(state, value);
+    }
+
+    /// `IStructuredInput`: `setNodes()` gives it an array, never a single value.
+    fn is_structured(&self) -> bool {
+        false
+    }
+
+    /// `setValue()` of the array `setNodes()` gives an `IStructuredInput` field.
+    fn set_structured(&self, _state: &mut FieldState, _input: &Value) {}
+
     /// `__toString()`.
     fn display(&self, state: &FieldState) -> String {
         state.value.clone()
@@ -285,9 +311,10 @@ pub trait FieldType: Debug + Send + Sync {
     }
 
     /// When an array's items have each loaded, this field's state in every item, the
-    /// template's too, in order: for a field whose `actionPostLoadingEvent()` reads and sets
-    /// its siblings in the other items (a counter in a static property).
-    fn post_load_column(&self, _column: &mut [&mut FieldState]) {}
+    /// template's too, in order, each with whether its item is virtual (the template of an
+    /// array with nothing stored): for a field whose `actionPostLoadingEvent()` reads and
+    /// sets its siblings in the other items (a counter in a static property).
+    fn post_load_column(&self, _column: &mut [(&mut FieldState, bool)]) {}
 
     /// The rest of an array type's own `actionPostLoadingEvent()`, after `ArrayField`'s (the
     /// template taken and the static items added): over every item, the static ones too.
@@ -333,7 +360,8 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         container_field::ContainerField, country_field::CountryField, csv_list_field::CSVListField,
         description_field::DescriptionField, email_field::EmailField,
         hostname_field::HostnameField, integer_field::IntegerField,
-        interface_field::InterfaceField, ip_port_field::IPPortField, json_field::JsonField,
+        interface_field::InterfaceField, ip_port_field::IPPortField,
+        json_audit_field::JsonAuditField, json_field::JsonField,
         json_key_value_store_field::JsonKeyValueStoreField, legacy_link_field::LegacyLinkField,
         mac_address_field::MacAddressField, model_relation_field::ModelRelationField,
         network_alias_field::NetworkAliasField, network_field::NetworkField,
@@ -399,6 +427,7 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         "EmailField" => Box::new(EmailField),
         "IntegerField" => Box::new(IntegerField::default()),
         "JsonField" => Box::new(JsonField),
+        "JsonAuditField" => Box::new(JsonAuditField),
         "JsonKeyValueStoreField" => Box::new(JsonKeyValueStoreField::default()),
         "LegacyLinkField" => Box::new(LegacyLinkField::default()),
         "NumericField" => Box::new(NumericField::default()),

@@ -45,7 +45,7 @@ impl FieldType for OptionField {
                         .map(|(subkey, subvalue)| {
                             let label = match subvalue {
                                 OptionData::Text(label) if !label.is_empty() => label.clone(),
-                                _ => key.clone(),
+                                _ => subkey.clone(),
                             };
                             let mut entry = serde_json::Map::new();
                             entry.insert("value".into(), Value::String(label));

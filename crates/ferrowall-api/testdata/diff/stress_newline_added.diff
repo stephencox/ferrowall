@@ -1,5 +1,5 @@
---- stress_newline_added.old	2026-11-20 12:15:53.338440000 +0000
-+++ stress_newline_added.new	2026-11-20 12:15:53.338431000 +0000
+--- stress_newline_added.old	2026-12-03 05:29:17.279761000 +0000
++++ stress_newline_added.new	2026-12-03 05:29:17.279752000 +0000
 @@ -7,4 +7,4 @@
  line 7
  line 8

@@ -120,12 +120,20 @@ fn numbered(device: &str, prefix: &str) -> bool {
     })
 }
 
-/// `Lagg::performValidation()`: the primary member is one of the members.
-///
-/// PHP also means to refuse members used by other LAGGs, but it overwrites its map of every
-/// LAGG's members with this LAGG's own list before reading it, so that message never shows;
-/// ferrowall doesn't show it either.
+/// `Lagg::performValidation()`: no member is used by another LAGG, and the primary member
+/// is one of the members.
 pub(crate) fn laggs(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
+    let mut used: Vec<(String, usize)> = Vec::new();
+    if let Some(all) = root.find("lagg") {
+        for (_, item) in all.items() {
+            for member in value(item, "members").split(',') {
+                match used.iter_mut().find(|(name, _)| name == member) {
+                    Some(entry) => entry.1 += 1,
+                    None => used.push((member.to_string(), 1)),
+                }
+            }
+        }
+    }
     let mut messages = Vec::new();
     for item in changed(root, "lagg", full) {
         let primary = value(item, "primary_member");
@@ -133,6 +141,20 @@ pub(crate) fn laggs(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
             .split(',')
             .map(str::to_string)
             .collect();
+        let shared: Vec<&str> = members
+            .iter()
+            .filter(|member| used.iter().any(|(name, count)| name == *member && *count > 1))
+            .map(String::as_str)
+            .collect();
+        if !shared.is_empty() {
+            messages.push(Message {
+                field: format!("{}.members", item.state.reference),
+                message: php::sprintf(
+                    ctx.catalog.gettext("Members %s are already used in other laggs."),
+                    &[&shared.join(",")],
+                ),
+            });
+        }
         if !php::empty(&primary) && !members.contains(&primary) {
             messages.push(Message {
                 field: format!("{}.primary_member", item.state.reference),

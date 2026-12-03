@@ -10,13 +10,14 @@ use crate::validation::Validator;
 use crate::{Element, Error, OptionData};
 
 /// `PortField::$wellknownservices`, in its order, each with its port.
-pub(crate) const WELL_KNOWN: [(&str, u16); 46] = [
+pub(crate) const WELL_KNOWN: [(&str, u16); 50] = [
     ("afs3-fileserver", 7000),
     ("aol", 5190),
     ("auth", 113),
     ("avt-profile-1", 5004),
     ("cvsup", 5999),
     ("domain", 53),
+    ("domain-s", 853),
     ("ftp", 21),
     ("hbci", 3000),
     ("http", 80),
@@ -29,6 +30,7 @@ pub(crate) const WELL_KNOWN: [(&str, u16); 46] = [
     ("isakmp", 500),
     ("l2f", 1701),
     ("ldap", 389),
+    ("ldaps", 636),
     ("microsoft-ds", 445),
     ("ms-streaming", 1755),
     ("ms-wbt-server", 3389),
@@ -47,11 +49,13 @@ pub(crate) const WELL_KNOWN: [(&str, u16); 46] = [
     ("radius-acct", 1813),
     ("rfb", 5900),
     ("sip", 5060),
+    ("sip-tls", 5061),
     ("smtp", 25),
     ("snmp", 161),
     ("snmptrap", 162),
     ("ssh", 22),
     ("submission", 587),
+    ("submissions", 465),
     ("telnet", 23),
     ("teredo", 3544),
     ("tftp", 69),
@@ -59,10 +63,9 @@ pub(crate) const WELL_KNOWN: [(&str, u16); 46] = [
     ("wins", 1512),
 ];
 
-/// `['any'] + array_keys(self::$wellknownservices)`: the union keeps `any` at key 0 and so
-/// drops the first service name.
+/// `any` and every well-known service name.
 fn selectable_services() -> impl Iterator<Item = &'static str> {
-    std::iter::once("any").chain(WELL_KNOWN.iter().skip(1).map(|(name, _)| *name))
+    std::iter::once("any").chain(WELL_KNOWN.iter().map(|(name, _)| *name))
 }
 
 #[derive(Debug, Clone, Default)]

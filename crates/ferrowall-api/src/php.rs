@@ -176,16 +176,7 @@ pub fn date_format(format: &str, timestamp: i64, zone: &jiff::tz::TimeZone) -> S
     out
 }
 
-/// guiconfig.inc's `date_default_timezone_set()`: the config's `<timezone>`, else UTC.
-pub fn config_timezone(doc: &ferrowall_model::Document) -> jiff::tz::TimeZone {
-    doc.root
-        .child("system")
-        .and_then(|system| system.child("timezone"))
-        .map(ferrowall_model::Element::text)
-        .filter(|zone| !zone.is_empty())
-        .and_then(|zone| jiff::tz::TimeZone::get(&zone).ok())
-        .unwrap_or(jiff::tz::TimeZone::UTC)
-}
+pub use ferrowall_model::legacy_config::timezone as config_timezone;
 
 /// `json_encode()` of a string with PHP's default flags: `/` escaped, and every character
 /// beyond ASCII as `\uXXXX` (UTF-16).

@@ -54,7 +54,7 @@ fn forms_match(recording: &str, catalog: &Catalog) {
         );
         checked += 1;
     }
-    assert_eq!(checked, 114);
+    assert_eq!(checked, 117);
 }
 
 #[test]

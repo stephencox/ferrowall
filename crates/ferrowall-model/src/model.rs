@@ -607,11 +607,9 @@ fn parse_xml(
         let mut field = field_object(definition, &reference, ctx)?;
         let stored = section.and_then(|section| section.child(tag));
         if !field.is_container() {
-            if stored.is_some() {
-                let all: Vec<&Element> = section
-                    .map(|section| section.children_named(tag).collect())
-                    .unwrap_or_default();
-                field.load_xml(&all);
+            if let (Some(section), Some(_)) = (section, stored) {
+                let all: Vec<&Element> = section.children_named(tag).collect();
+                field.load_xml(&all, section);
             }
         } else if field.is_array() {
             load_array(definition, section, &mut field, missing_uuids, ctx)?;
@@ -625,11 +623,20 @@ fn parse_xml(
             )?;
         }
         let assigns = std::mem::take(&mut field.state.assigns);
+        let class_assigns = std::mem::take(&mut field.state.class_assigns);
+        let class = field.class();
         parent.add_child(tag, field);
         // A field's load may set its siblings (`$this->getParentNode()->$property`).
         for (sibling, value) in assigns {
             if let Some(found) = parent.child_mut(&sibling) {
-                found.set_value(&value);
+                found.assign(&value);
+            }
+        }
+        for value in class_assigns {
+            for (_, sibling) in &mut parent.children {
+                if sibling.class() == class {
+                    sibling.assign(&value);
+                }
             }
         }
     }

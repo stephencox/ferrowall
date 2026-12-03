@@ -17,7 +17,7 @@
                 ],
                 [
                     "aliases.alias.7513e204-3c8c-4da0-a704-4e0c58b0376e",
-                    ""
+                    "lab_nested"
                 ],
                 [
                     "aliases.alias.27103367-7512-41ae-bff9-1033f4b10406",
@@ -55,7 +55,7 @@
                 ],
                 [
                     "aliases.alias.7513e204-3c8c-4da0-a704-4e0c58b0376e",
-                    ""
+                    "lab_nested"
                 ],
                 [
                     "aliases.alias.27103367-7512-41ae-bff9-1033f4b10406",
@@ -505,7 +505,7 @@
             "Alias": {
                 "@attributes": {
                     "version": "1.0.1",
-                    "persisted_at": "1795254373.04",
+                    "persisted_at": "1796275031.96",
                     "description": "Firewall aliases"
                 },
                 "geoip": {

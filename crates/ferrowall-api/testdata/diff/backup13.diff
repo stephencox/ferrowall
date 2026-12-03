@@ -1,31 +1,23 @@
---- backup13.old	2026-11-20 12:15:53.297821000 +0000
-+++ backup13.new	2026-11-20 12:15:53.300317000 +0000
-@@ -985,7 +985,7 @@
+--- backup13.old	2026-12-03 05:29:17.237875000 +0000
++++ backup13.new	2026-12-03 05:29:17.240880000 +0000
+@@ -194,7 +194,7 @@
+   </ntpd>
+   <OPNsense>
+     <Firewall>
+-      <Filter version="1.0.5" persisted_at="1794775772.84" description="Firewall rules (new)">
++      <Filter version="1.0.5" persisted_at="1794775772.88" description="Firewall rules (new)">
+         <general/>
+         <rules>
+           <rule uuid="3151ef82-349c-4581-b1fb-793e7e660ee2">
+@@ -895,9 +895,9 @@
+     </unboundplus>
+   </OPNsense>
    <revision>
-     <username>root@127.0.0.1</username>
-     <description>/api/routes/routes/addroute made changes</description>
--    <time>1795175155.04</time>
-+    <time>1795175155.05</time>
+-    <username>root@127.0.0.1</username>
++    <username>root@10.0.2.2</username>
+     <description>/api/firewall/filter/set made changes</description>
+-    <time>1794775772.84</time>
++    <time>1794775772.88</time>
    </revision>
    <hasync version="1.0.2" persisted_at="1794775715.81" description="HA sync">
      <disablepreempt>0</disablepreempt>
-@@ -1009,12 +1009,18 @@
-   <laggs version="1.0.0" persisted_at="1794747273.47" description="LAGG devices"/>
-   <virtualip version="1.0.1" persisted_at="1794747273.63" description="Virtual IP configuration"/>
-   <vlans version="1.0.0" persisted_at="1794747622.10" description="VLAN configuration"/>
--  <staticroutes version="1.0.1" persisted_at="1795175155.04" description="Static routes">
-+  <staticroutes version="1.0.1" persisted_at="1795175155.05" description="Static routes">
-     <route uuid="c69c801b-0410-42b5-a819-b27818fa51ff">
-       <network>10.9.0.0/16</network>
-       <gateway>RT_GW</gateway>
-       <descr>Lab net</descr>
-       <enabled>1</enabled>
-+    </route>
-+    <route uuid="208f2a34-737b-412c-9a6e-c5e75bf66420">
-+      <network>10.8.0.0/24</network>
-+      <gateway>RT_GW</gateway>
-+      <descr>Second</descr>
-+      <enabled>0</enabled>
-     </route>
-   </staticroutes>
-   <cert uuid="edbc6cc1-30de-4fc7-befa-d76f7d4444c3">

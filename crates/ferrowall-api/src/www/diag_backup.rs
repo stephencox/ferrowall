@@ -371,10 +371,12 @@ fn restore(visit: &mut Visit, post: &Value) -> Saved {
         );
     }
     let readonly = visit.user != "root"
-        && visit
-            .state
-            .acl()
-            .has_privilege(visit.doc, visit.user, "user-config-readonly");
+        && visit.state.acl().has_privilege(
+            visit.doc,
+            visit.user,
+            "user-config-readonly",
+            visit.remote,
+        );
     if readonly {
         errors.push(
             catalog

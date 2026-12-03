@@ -207,6 +207,7 @@ field_matches_php! {
     field_matches_php_for_email_field => "EmailField",
     field_matches_php_for_url_field => "UrlField",
     field_matches_php_for_json_field => "JsonField",
+    field_matches_php_for_json_audit_field => "JsonAuditField",
     field_matches_php_for_unique_id_field => "UniqueIdField",
     field_matches_php_for_auto_number_field => "AutoNumberField",
     field_matches_php_for_array_field => "ArrayField",

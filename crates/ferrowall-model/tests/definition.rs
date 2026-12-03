@@ -137,9 +137,9 @@ fn broken_model_files_fail_like_get_model_xml() {
 }
 
 #[test]
-fn all_59_core_models_parse() {
+fn all_62_core_models_parse() {
     let classes = ModelDefinition::all(&models_dir());
-    assert_eq!(classes.len(), 59);
+    assert_eq!(classes.len(), 62);
     assert!(classes.contains(&r"OPNsense\Cron\Cron".to_string()));
     for class in classes {
         let definition = ModelDefinition::load(&models_dir(), &class).unwrap();

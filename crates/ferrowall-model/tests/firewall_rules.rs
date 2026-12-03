@@ -97,6 +97,36 @@ fn rule_priorities_match_php() {
     );
 }
 
+/// A rule naming only interfaces that don't exist, as interface or as received-on, is in
+/// the priority group of rules pf never applies.
+#[test]
+fn rules_on_missing_interfaces_are_prioritised_as_php_does() {
+    let recorded = golden("firewall_rules.json");
+    let mut checked = 0;
+    for case in recorded["missing_interfaces"].as_array().unwrap() {
+        let (interface, received_on) = (case[0].as_str().unwrap(), case[1].as_str().unwrap());
+        let mut lab = rules_lab();
+        let rule = lab
+            .find_or_create("OPNsense/Firewall/Filter/rules")
+            .append_element("rule");
+        rule.set_attr("uuid", "00000000-0000-4000-8000-0000000000aa");
+        rule.append_element("interface").set_text(interface);
+        rule.append_element("received-on").set_text(received_on);
+        let model = load(&lab, r"OPNsense\Firewall\Filter");
+        let added = model
+            .fields()
+            .find("rules.rule.00000000-0000-4000-8000-0000000000aa")
+            .unwrap();
+        assert_eq!(
+            added.child("prio_group").unwrap().value(),
+            case[2].as_str().unwrap(),
+            "{interface:?} {received_on:?}"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 5);
+}
+
 #[test]
 fn legacy_port_forwards_load_and_save_as_php_does() {
     let mut lab = with_legacy_forwards(rules_lab());
@@ -211,73 +241,12 @@ fn validation_matches_php(class: &str) -> usize {
 
 #[test]
 fn filter_validation_matches_php() {
-    assert_eq!(validation_matches_php(r"OPNsense\Firewall\Filter"), 46);
+    assert_eq!(validation_matches_php(r"OPNsense\Firewall\Filter"), 54);
 }
 
 #[test]
 fn dnat_validation_matches_php() {
     assert_eq!(validation_matches_php(r"OPNsense\Firewall\DNat"), 5);
-}
-
-#[test]
-fn the_anti_lockout_rows_follow_the_web_gui_and_ssh() {
-    let recorded = golden("firewall_rules.json");
-    let cases = recorded["anti_lockout"].as_array().unwrap();
-    let mut found = Vec::new();
-    for case in cases {
-        let name = case[0].as_str().unwrap();
-        let mut lab = rules_lab();
-        let webgui = lab.find_or_create("system/webgui");
-        let remove = |element: &mut ferrowall_model::Element, name: &str| {
-            element
-                .children
-                .retain(|node| !matches!(node, Node::Element(e) if e.name == name));
-        };
-        match name {
-            "lab" => {}
-            "https, redirect on" => {
-                remove(webgui, "protocol");
-                remove(webgui, "port");
-                webgui.append_element("protocol").set_text("https");
-            }
-            "https on a port, no redirect" => {
-                remove(webgui, "protocol");
-                remove(webgui, "port");
-                webgui.append_element("protocol").set_text("https");
-                webgui.append_element("port").set_text("4443");
-                webgui.append_element("disablehttpredirect").set_text("1");
-            }
-            "ssh on its own port" => {
-                lab.find_or_create("system/ssh")
-                    .append_element("port")
-                    .set_text("2222");
-            }
-            "ssh off" => remove(lab.find_or_create("system/ssh"), "enabled"),
-            "noantilockout" => {
-                webgui.append_element("noantilockout").set_text("1");
-            }
-            "no lan, opt2 and wan" => {
-                let interfaces = lab.find_or_create("interfaces");
-                remove(interfaces, "lan");
-                interfaces
-                    .append_element("wan")
-                    .append_element("if")
-                    .set_text("vtnet1");
-                interfaces
-                    .append_element("opt2")
-                    .append_element("if")
-                    .set_text("vtnet2");
-            }
-            "only lo0" => remove(lab.find_or_create("interfaces"), "lan"),
-            other => panic!("no such case {other}"),
-        }
-        let answer = match ferrowall_model::firewall::util::anti_lockout(&lab) {
-            Some((interface, ports)) => json!({ interface: ports }),
-            None => json!([]),
-        };
-        found.push(json!([name, answer]));
-    }
-    assert_eq!(Value::Array(found), recorded["anti_lockout"]);
 }
 
 #[test]

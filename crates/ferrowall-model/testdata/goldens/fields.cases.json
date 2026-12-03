@@ -972,5 +972,46 @@
   "name": "VTIField",
   "items": "<VTIs><VTI type=\"OPNsense\\IPsec\\FieldTypes\\VTIField\"><enabled type=\"BooleanField\"/><reqid type=\"IntegerField\"/><local type=\"TextField\"/><description type=\"TextField\"/><origin type=\"TextField\" volatile=\"true\"/></VTI></VTIs>",
   "config": "<VTIs><VTI uuid=\"00000000-0000-4000-8000-0000000000f2\"><enabled>1</enabled><reqid>5</reqid><local>192.0.2.1</local><description>mvc</description></VTI></VTIs>"
+ },
+ {
+  "name": "JsonAuditField legacy audit data and notes",
+  "items": "<rule type=\"ArrayField\"><audit type=\"JsonAuditField\"/><created type=\"JsonAuditField\" volatile=\"true\"/><descr type=\"TextField\"/></rule>",
+  "config": "<rule uuid=\"00000000-0000-0000-0000-0000000000c1\"><descr>legacy</descr><created><username>root@10.0.2.2</username><time>1733200000.25</time><description>/firewall_nat_edit.php made changes</description></created><updated><username>admin</username><time>1733200100.75</time><description>/firewall_nat_edit.php made changes</description></updated></rule><rule uuid=\"00000000-0000-0000-0000-0000000000c2\"><descr>noted</descr><audit>eyJ1c2VyZGF0YSI6eyJub3RlIjoia2VwdCJ9fQ==</audit></rule><rule uuid=\"00000000-0000-0000-0000-0000000000c3\"><descr>both</descr><audit>eyJjcmVhdGVkIjp7InVzZXJuYW1lIjoibWUiLCJ0aW1lIjoiMTcwMDAwMDAwMC4wMCIsImRlc2NyaXB0aW9uIjoib2xkZXIifX0=</audit><updated><username>admin</username></updated><created><time>1733200200</time></created></rule><rule uuid=\"00000000-0000-0000-0000-0000000000c4\"><descr>plain</descr></rule><rule uuid=\"00000000-0000-0000-0000-0000000000c5\"><descr>untouched</descr><audit>eyJ1c2VyZGF0YSI6eyJub3RlIjoia2VwdCJ9fQ==</audit></rule>",
+  "set": {
+   "rule": {
+    "00000000-0000-0000-0000-0000000000c2": {
+     "audit": {
+      "userdata": {
+       "note": "new / ü"
+      }
+     }
+    },
+    "00000000-0000-0000-0000-0000000000c4": {
+     "audit": {
+      "created": {
+       "username": "forged"
+      },
+      "userdata": {
+       "note": "n"
+      }
+     }
+    },
+    "00000000-0000-0000-0000-0000000000c1": {
+     "audit": {
+      "userdata": {
+       "other": "ignored"
+      }
+     },
+     "descr": "changed"
+    }
+   }
+  }
+ },
+ {
+  "name": "JsonAuditField takes structured input only",
+  "items": "<audit type=\"JsonAuditField\"/>",
+  "set": {
+   "audit": "x"
+  }
  }
 ]

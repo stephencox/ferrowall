@@ -1,9 +1,12 @@
 //! `controllers/OPNsense/Interfaces/Api/AssignmentController.php`: Interfaces: Assignments,
 //! over `OPNsense\Interfaces\NetworkInterface`.
 //!
-//! A removed or relinked interface only becomes a todo when saved; `reconfigure` has
-//! `interface apply` reset them first, then, under the lock, removes the deleted ones (and
-//! their rules) and relinks the others in `config.xml`, and reloads the filter.
+//! A changed, removed or relinked interface only becomes a todo when saved (26.7.10: with its
+//! settings as `pending`); `reconfigure` has `interface apply` carry them out first, then,
+//! under the lock, removes the deleted ones (and their rules), writes the others' settings
+//! into `config.xml`, and reloads the filter. `pending` says whether a todo is waiting.
+
+use std::os::unix::fs::OpenOptionsExt;
 
 use ferrowall_model::network_interface;
 use ferrowall_model::{Backend, Document, Element};
@@ -28,7 +31,7 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(ASSIGNMENT.get_base(call, "interface", "interface", name))
     });
     api.route("interfaces", "assignment", "add_item", |call| {
-        Box::pin(ASSIGNMENT.add_base(call, "interface", "interface"))
+        Box::pin(add_item(call))
     });
     api.route("interfaces", "assignment", "set_item", |call| {
         let name = param(&call, 0);
@@ -41,6 +44,49 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("interfaces", "assignment", "reconfigure", |call| {
         Box::pin(reconfigure(call))
     });
+    api.route("interfaces", "assignment", "pending", |call| {
+        Box::pin(async move {
+            let todo = network_interface::todo_file(call.state.system.php_tmp_dir());
+            let status = if todo.exists() { "pending" } else { "ok" };
+            Reply::Json(StatusCode::OK, json!({ "status": status }))
+        })
+    });
+}
+
+/// The interfaces' keys as the config holds them.
+fn assigned(document: &Document) -> Vec<String> {
+    document
+        .root
+        .child("interfaces")
+        .into_iter()
+        .flat_map(Element::elements)
+        .map(|node| node.name.clone())
+        .collect()
+}
+
+/// `addItemAction()`: `addBase()`, its uuid the new interface's key once saved (26.7.10's
+/// `serializeToConfig()` gives the node its `optN` as its uuid).
+async fn add_item(call: Call) -> Reply {
+    ASSIGNMENT
+        .edit(call, |edit| -> Outcome {
+            let before = assigned(edit.document());
+            let mut answer = edit.add_base(
+                "interface",
+                "interface",
+                &crate::base::api_mutable_model_controller_base::Saving::default(),
+                None,
+            )?;
+            if answer["result"] == "saved" {
+                if let Some(key) = assigned(edit.document())
+                    .into_iter()
+                    .find(|key| !before.contains(key))
+                {
+                    answer["uuid"] = json!(key);
+                }
+            }
+            Ok(answer)
+        })
+        .await
 }
 
 /// The sections whose members may name an interface, and the message for one that does.
@@ -177,12 +223,38 @@ fn clean_rules(document: &mut Document, name: &str) {
     }
 }
 
-/// `reconfigureAction()`: `interface apply` first, then each todo carried into the config
-/// under the lock, the todo removed and the filter reloaded.
+/// What the apply never keeps: the advanced DHCP settings the page doesn't offer.
+const REMOVED: [&str; 4] = [
+    "adv_dhcp6_config_advanced",
+    "adv_dhcp6_config_file_override",
+    "adv_dhcp_config_advanced",
+    "adv_dhcp_config_file_override",
+];
+
+/// `reconfigureAction()` (26.7.10): refused to a read-only user; the todo locked while it
+/// runs; `interface apply` first, then each todo carried into the config under the lock (a
+/// deleted interface removed with its rules; any other given its pending settings, the keys
+/// it no longer has removed), the todo removed and the filter reloaded.
 async fn reconfigure(call: Call) -> Reply {
     if call.method != Method::POST {
         return Reply::Json(StatusCode::OK, json!({ "status": "failed" }));
     }
+    if let Some(refused) = crate::base::api_mutable_model_controller_base::read_only_refusal(&call)
+    {
+        return refused;
+    }
+    // "lock status file while processing" (FileObject 'a+', 0660): rc.newwanip's
+    // interfaces_merge_pending() reads it while this holds it.
+    let todo = network_interface::todo_file(call.state.system.php_tmp_dir());
+    let held = std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .mode(0o660)
+        .open(&todo)
+        .and_then(|file| file.lock().map(|()| file));
+    let Ok(_held) = held else {
+        return Reply::Json(StatusCode::OK, json!({ "status": "failed" }));
+    };
     let state = std::sync::Arc::clone(&call.state);
     let applied =
         tokio::task::spawn_blocking(move || state.configd.configd_run("interface apply")).await;
@@ -192,8 +264,16 @@ async fn reconfigure(call: Call) -> Reply {
     ASSIGNMENT
         .edit(call, |edit| -> Outcome {
             let (_, _, state, _, _) = edit.parts();
-            let tmp = state.system.tmp_dir().to_path_buf();
+            let tmp = state.system.php_tmp_dir().to_path_buf();
             let todos = network_interface::pending(&tmp);
+            let pending: Vec<(String, serde_json::Map<String, Value>)> = todos
+                .keys()
+                .filter_map(|name| {
+                    edit.model
+                        .get_node_by_reference(&format!("interface.{name}"))
+                        .map(|item| (name.clone(), network_interface::to_legacy(item, true)))
+                })
+                .collect();
             let doc = edit.document();
             for (name, todo) in &todos {
                 let exists = doc
@@ -203,29 +283,41 @@ async fn reconfigure(call: Call) -> Reply {
                 if !exists {
                     continue;
                 }
-                match todo["pending_action"].as_str() {
-                    Some("delete") => {
-                        clean_rules(doc, name);
-                        if let Some(interfaces) = doc.root.child_mut("interfaces") {
-                            interfaces.children.retain(|node| {
-                                !matches!(node, ferrowall_model::Node::Element(found) if found.name == *name)
-                            });
-                        }
+                if todo["pending_action"].as_str() == Some("delete") {
+                    clean_rules(doc, name);
+                    if let Some(interfaces) = doc.root.child_mut("interfaces") {
+                        interfaces.children.retain(|node| {
+                            !matches!(node, ferrowall_model::Node::Element(found) if found.name == *name)
+                        });
                     }
-                    Some("relink") => {
-                        let device = crate::php::string(&todo["pending_if"]);
-                        if let Some(node) = doc
-                            .root
-                            .child_mut("interfaces")
-                            .and_then(|interfaces| interfaces.child_mut(name))
-                        {
-                            match node.child_mut("if") {
-                                Some(found) => found.set_text(&device),
-                                None => node.append_element("if").set_text(&device),
-                            }
-                        }
+                    continue;
+                }
+                // "update pending changes"
+                let Some((_, settings)) = pending.iter().find(|(found, _)| found == name) else {
+                    continue;
+                };
+                let Some(node) = doc
+                    .root
+                    .child_mut("interfaces")
+                    .and_then(|interfaces| interfaces.child_mut(name))
+                else {
+                    continue;
+                };
+                let mut removals: Vec<String> = REMOVED.iter().map(|key| key.to_string()).collect();
+                removals.extend(
+                    node.elements()
+                        .map(|child| child.name.clone())
+                        .filter(|key| !settings.contains_key(key)),
+                );
+                node.children.retain(|child| {
+                    !matches!(child, ferrowall_model::Node::Element(found) if removals.contains(&found.name))
+                });
+                for (key, value) in settings {
+                    let text = crate::php::string(value);
+                    match node.child_mut(key) {
+                        Some(found) => found.set_text(&text),
+                        None => node.append_element(key).set_text(&text),
                     }
-                    _ => {}
                 }
             }
             edit.save_config()?;

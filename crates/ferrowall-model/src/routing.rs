@@ -39,7 +39,7 @@ pub struct Included {
     pub inactive: bool,
 }
 
-type Record = Map<String, Value>;
+pub(crate) type Record = Map<String, Value>;
 
 fn empty(value: Option<&Value>) -> bool {
     match value {

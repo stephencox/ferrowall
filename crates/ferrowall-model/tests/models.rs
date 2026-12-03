@@ -131,10 +131,7 @@ fn recorded() -> Vec<Value> {
 
 /// Models that load, but whose own class code (a `performValidation()` that changes the
 /// model, or a constructor) isn't ported yet, until their area plan ports it: what it does.
-const UNPORTED_RULES: &[(&str, &str)] = &[(
-    r"OPNsense\Interfaces\Wlan",
-    "performValidation(): exactly one clone of a device marks use_common (the Wireless page)",
-)];
+const UNPORTED_RULES: &[(&str, &str)] = &[];
 
 /// Models whose fields aren't all ported: they fail to load with PHP's own error for the
 /// first missing class, until their area plan ports it. A model that relates to one of
@@ -151,10 +148,6 @@ const UNPORTED: &[(&str, &str)] = &[
     (
         r"OPNsense\IDS\IDS",
         r"class OPNsense\IDS\FieldTypes\PolicyRulesField missing",
-    ),
-    (
-        r"OPNsense\Interfaces\NetworkInterface",
-        r"class OPNsense\Interfaces\FieldTypes\NetworkInterfaceField missing",
     ),
     (
         r"OPNsense\Kea\KeaDhcpv4",
@@ -541,4 +534,102 @@ fn a_legacy_gateway_group_loads_its_tiers() {
     assert_eq!(item["item2"], "BACKUP_GW,THIRD_GW");
     assert_eq!(item["item3"], "");
     assert_eq!(item["item4"], "FOURTH_GW");
+}
+
+/// A model over the lab with `section` (a root section's XML) swapped in.
+fn lab_model(section: &str, class: &str, change: Option<&Value>) -> (Model, Document) {
+    let document = lab_with(Some(&json!([section])));
+    let model = with_ctx(&document, |ctx| {
+        let definition = ModelDefinition::load(&testdata("models"), class).unwrap();
+        let mut model = Model::load(&definition, ctx).unwrap();
+        if let Some(change) = change {
+            model.set_nodes(change).unwrap();
+        }
+        model
+    });
+    (model, document)
+}
+
+/// `Tap::__construct()`: each item's device named `tap0<deviceId>` (volatile, never stored).
+#[test]
+fn each_tap_is_named_after_its_device_id() {
+    let section = r#"<OPNsense><Interfaces><taps version="1.0.0">
+<tap uuid="b6e1c0de-0000-4000-8000-000000000001"><deviceId>1</deviceId><description>one</description></tap>
+<tap uuid="b6e1c0de-0000-4000-8000-000000000002"><deviceId>12</deviceId><description>twelve</description></tap>
+</taps></Interfaces></OPNsense>"#;
+    let (model, document) = lab_model(section, r"OPNsense\Interfaces\Tap", None);
+    let content = with_ctx(&document, |ctx| model.get_node_content(ctx));
+    let names: Vec<&str> = content["tap"]
+        .as_object()
+        .unwrap()
+        .values()
+        .map(|item| item["deviceName"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["tap01", "tap012"]);
+}
+
+const FIRST_CLONE: &str = "5a1e0000-0000-4000-8000-000000000001";
+const SECOND_CLONE: &str = "5a1e0000-0000-4000-8000-000000000002";
+
+fn wlan_clone(uuid: &str, radio: &str, common: &str) -> String {
+    format!(
+        "<clone uuid=\"{uuid}\"><if>{radio}</if><mode>bss</mode><cloneif>{radio}_wlan1</cloneif><use_common>{common}</use_common></clone>"
+    )
+}
+
+/// `Wlan::performValidation()`'s messages over the given clones, after `change`.
+fn wlan_messages(clones: &str, change: Option<Value>, full: bool) -> Vec<(String, String)> {
+    let section = format!(r#"<wireless version="1.0.0">{clones}</wireless>"#);
+    let (model, document) = lab_model(&section, r"OPNsense\Interfaces\Wlan", change.as_ref());
+    with_ctx(&document, |ctx| model.perform_validation(ctx, full))
+        .into_iter()
+        .map(|message| (message.field, message.message))
+        .collect()
+}
+
+/// Exactly one clone of each radio carries the common settings.
+#[test]
+fn a_radio_needs_exactly_one_clone_with_the_common_settings() {
+    let common = "Exactly one device should be marked as used for common settings.";
+    let field = |uuid: &str| (format!("clone.{uuid}.use_common"), common.to_string());
+    let two = wlan_clone(FIRST_CLONE, "wtap0", "1") + &wlan_clone(SECOND_CLONE, "wtap0", "1");
+    let found = wlan_messages(&two, None, true);
+    assert!(found.contains(&field(FIRST_CLONE)), "{found:?}");
+    assert!(found.contains(&field(SECOND_CLONE)), "{found:?}");
+    let none = wlan_clone(FIRST_CLONE, "wtap0", "0");
+    assert!(wlan_messages(&none, None, true).contains(&field(FIRST_CLONE)));
+    let one = wlan_clone(FIRST_CLONE, "wtap0", "1") + &wlan_clone(SECOND_CLONE, "wtap0", "0");
+    assert!(!wlan_messages(&one, None, true)
+        .iter()
+        .any(|(_, text)| text == common));
+}
+
+/// A stored clone keeps its radio.
+#[test]
+fn a_clone_keeps_its_radio() {
+    let stored = wlan_clone(FIRST_CLONE, "wtap0", "1");
+    let moved = wlan_messages(
+        &stored,
+        Some(json!({"clone": {FIRST_CLONE: {"if": "wtap1"}}})),
+        false,
+    );
+    let refused = (
+        format!("clone.{FIRST_CLONE}.if"),
+        "Changing interface binding is not allowed".to_string(),
+    );
+    assert!(moved.contains(&refused), "{moved:?}");
+}
+
+/// Runs `body` with a context over `document`.
+fn with_ctx<T>(document: &Document, body: impl FnOnce(&Context) -> T) -> T {
+    let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
+    let ctx = Context {
+        document,
+        system: &system,
+        backend: &RecordedConfigd,
+        models: &models,
+        catalog: ferrowall_model::gettext::Catalog::english(),
+    };
+    body(&ctx)
 }

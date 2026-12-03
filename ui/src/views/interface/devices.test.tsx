@@ -13,8 +13,10 @@ import { InterfaceGif } from "./gif";
 import { InterfaceGre } from "./gre";
 import { InterfaceLagg } from "./lagg";
 import { InterfaceLoopback } from "./loopback";
+import { InterfaceTap } from "./tap";
 import { InterfaceVlan } from "./vlan";
 import { InterfaceVxlan } from "./vxlan";
+import { InterfaceWireless } from "./wireless";
 
 /** The stock answers of `<prefix>_<case>` for each endpoint of `api`, and form `form`. */
 function serve(
@@ -106,7 +108,10 @@ test("each device page lists, edits and applies", async () => {
     ["gre", InterfaceGre, "dialogGre", "From the alias"],
     // The device column, as loFormatter and vxlanFormatter draw it.
     ["loopback", InterfaceLoopback, "dialogLoopback", "lo2"],
+    // The device name the model sets, tap0<deviceId>.
+    ["tap", InterfaceTap, "dialogTap", "tap02"],
     ["vxlan", InterfaceVxlan, "dialogVxlan", "vxlan1"],
+    ["wireless", InterfaceWireless, "dialogWireless", "Lab AP renamed"],
   ] as const) {
     const api = `/api/interfaces/${name}_settings/`;
     const sent = serve(api, form, `interfaces_${name}`);
@@ -141,7 +146,7 @@ test("the assignments page adds, relinks and applies", async () => {
   );
   render(<InterfaceAssignment />);
   // The relinked interface, its device drawn by the grid's description.
-  const opt1 = (await screen.findByText("LABOPT relinked")).closest("tr");
+  const opt1 = (await screen.findByText("LABOPT_relinked")).closest("tr");
   if (!opt1) throw new Error("no row");
   expect(within(opt1).getByText("vtnet2 (52:54:00:12:34:58)")).toBeVisible();
   // The status column: the device's plug, green for a device that's there.
@@ -162,4 +167,51 @@ test("the assignments page adds, relinks and applies", async () => {
   await waitFor(() =>
     expect(posted(sent, `${API}reconfigure`)).toHaveLength(1),
   );
+});
+
+test("the assignments page shows each type's own fields and a pending change", async () => {
+  const API = "/api/interfaces/assignment/";
+  const FORM = "/ferrowall/forms/OPNsense/Interfaces/dialogAssignment";
+  stubFetch(({ url, method }) => {
+    const ok = (name: string) =>
+      new Response(recording(`interfaces_assignment_${name}`).body, {
+        status: 200,
+      });
+    if (url === FORM)
+      return new Response(
+        JSON.stringify(recordedForm("OPNsense/Interfaces/dialogAssignment")),
+        { status: 200 },
+      );
+    if (url === `${FORM}/grid/dialogAssignment`)
+      return new Response(
+        JSON.stringify(
+          recordedForm("OPNsense/Interfaces/dialogAssignment", "grid"),
+        ),
+        { status: 200 },
+      );
+    if (url.replace(/\/$/, "") === `${API}search_item` && method === "POST")
+      return ok("search_relinked");
+    if (url === `${API}get_item/lan`) return ok("get_lan");
+    if (url === `${API}pending`)
+      return new Response('{"status":"pending"}', { status: 200 });
+    return new Response("", { status: 404 });
+  });
+  render(<InterfaceAssignment />);
+  expect(
+    await screen.findByText(/Apply the pending changes in order for them/),
+  ).toBeVisible();
+  // ipv4typeformatter: LAN's static address rather than its type.
+  const lan = (await screen.findByText("10.0.2.15/24")).closest("tr");
+  if (!lan) throw new Error("no row");
+  await userEvent.click(within(lan).getByRole("button", { name: "Edit" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(await within(dialog).findByLabelText("IPv4 address")).toBeVisible();
+  // The DHCP rows are hidden for a static type, as are the hardware rows until the
+  // overwrite is on.
+  expect(within(dialog).queryByLabelText("Hostname")).toBeNull();
+  expect(within(dialog).queryByLabelText("Hardware CRC")).toBeNull();
+  await userEvent.click(
+    within(dialog).getByLabelText("Overwrite global settings"),
+  );
+  expect(within(dialog).getByText("Hardware CRC")).toBeVisible();
 });

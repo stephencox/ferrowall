@@ -3,10 +3,13 @@
 
 mod bridge_member_field;
 mod device_field;
+mod dhcp_options_field;
 mod duid_field;
+mod gateway_field;
 mod if_desc_field;
 mod lagg_interface_field;
 mod link_address_field;
+mod media_types_field;
 mod neighbor_field;
 mod vip_field;
 mod vip_interface_field;
@@ -26,9 +29,24 @@ pub(super) fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         "BridgeMemberField" => Box::new(bridge_member_field::BridgeMemberField::default()),
         "DeviceField" => Box::new(device_field::DeviceField::default()),
         "DUIDField" => Box::new(duid_field::DUIDField::default()),
+        "Dhcp4SendOptionsField" => Box::new(dhcp_options_field::DhcpOptionsField::new(
+            dhcp_options_field::Kind::Dhcp4Send,
+        )),
+        "Dhcp4RequestOptionsField" => Box::new(dhcp_options_field::DhcpOptionsField::new(
+            dhcp_options_field::Kind::Dhcp4Request,
+        )),
+        "Dhcp6SendOptionsField" => Box::new(dhcp_options_field::DhcpOptionsField::new(
+            dhcp_options_field::Kind::Dhcp6Send,
+        )),
+        "Dhcp6RequestOptionsField" => Box::new(dhcp_options_field::DhcpOptionsField::new(
+            dhcp_options_field::Kind::Dhcp6Request,
+        )),
+        "GatewayField" => Box::new(gateway_field::GatewayField::default()),
         "IfDescField" => Box::new(if_desc_field::IfDescField::default()),
         "LaggInterfaceField" => Box::new(lagg_interface_field::LaggInterfaceField::default()),
         "LinkAddressField" => Box::new(link_address_field::LinkAddressField::default()),
+        "MediaTypesField" => Box::new(media_types_field::MediaTypesField::default()),
+        "NetworkInterfaceField" => Box::new(super::array_field::ArrayField),
         "NeighborField" => Box::new(neighbor_field::NeighborField),
         "VipField" => Box::new(vip_field::VipField),
         "VipInterfaceField" => Box::new(vip_interface_field::VipInterfaceField::default()),

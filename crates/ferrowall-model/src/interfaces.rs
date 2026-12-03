@@ -581,3 +581,53 @@ fn uses<'a>(
     }
     chain.pop();
 }
+
+/// `Wlan::performValidation()`: a clone's radio can't change, and each radio a changed clone
+/// is on needs exactly one clone marked for the common settings.
+pub(crate) fn wlans(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
+    let clones: Vec<&Field> = root
+        .child("clone")
+        .into_iter()
+        .flat_map(|array| array.items().map(|(_, item)| item))
+        .collect();
+    let mut commons: Vec<(String, usize)> = Vec::new();
+    for clone in &clones {
+        let radio = value(clone, "if");
+        let marked = usize::from(!php::empty(&value(clone, "use_common")));
+        match commons.iter_mut().find(|(found, _)| *found == radio) {
+            Some((_, count)) => *count += marked,
+            None => commons.push((radio, marked)),
+        }
+    }
+    let mut messages = Vec::new();
+    for clone in clones {
+        if !full && !clone.is_changed() {
+            continue;
+        }
+        let key = &clone.state.reference;
+        let radio = value(clone, "if");
+        let initial = clone
+            .child("if")
+            .map(Field::initial_value)
+            .unwrap_or_default();
+        if initial != radio {
+            messages.push(message(
+                ctx,
+                format!("{key}.if"),
+                "Changing interface binding is not allowed",
+            ));
+        }
+        let count = commons
+            .iter()
+            .find(|(found, _)| *found == radio)
+            .map_or(0, |(_, count)| *count);
+        if count != 1 {
+            messages.push(message(
+                ctx,
+                format!("{key}.use_common"),
+                "Exactly one device should be marked as used for common settings.",
+            ));
+        }
+    }
+    messages
+}

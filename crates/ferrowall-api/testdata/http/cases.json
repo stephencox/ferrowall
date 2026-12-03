@@ -3055,6 +3055,213 @@
   "body": "{}"
  },
  {
+  "name": "interfaces_tap_search",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_tap_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/tap_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_tap_add_bad",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/add_item",
+  "client": "root",
+  "body": "{\"tap\": {\"description\": \"\"}}"
+ },
+ {
+  "name": "interfaces_tap_add",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/add_item",
+  "client": "root",
+  "body": "{\"tap\": {\"description\": \"Lab tap\"}}"
+ },
+ {
+  "name": "interfaces_tap_add_second",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/add_item",
+  "client": "root",
+  "body": "{\"tap\": {\"description\": \"Second tap\"}}"
+ },
+ {
+  "name": "interfaces_tap_set",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"tap\": {\"description\": \"Lab tap, renamed\"}}"
+ },
+ {
+  "name": "interfaces_tap_get",
+  "method": "GET",
+  "path": "/api/interfaces/tap_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_tap_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_tap_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/tap_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_tap_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_tap_del",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_wireless_search",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_wireless_get_new",
+  "method": "GET",
+  "path": "/api/interfaces/wireless_settings/get_item",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_wireless_add_no_common",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/add_item",
+  "client": "root",
+  "body": "{\"wireless\": {\"if\": \"wtap0\", \"mode\": \"bss\", \"descr\": \"no common\", \"use_common\": \"0\"}}"
+ },
+ {
+  "name": "interfaces_wireless_add_bad_radio",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/add_item",
+  "client": "root",
+  "body": "{\"wireless\": {\"if\": \"wtap9\", \"mode\": \"bss\", \"descr\": \"no radio\", \"use_common\": \"1\"}}"
+ },
+ {
+  "name": "interfaces_wireless_add",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/add_item",
+  "client": "root",
+  "body": "{\"wireless\": {\"if\": \"wtap0\", \"mode\": \"hostap\", \"descr\": \"Lab AP\", \"use_common\": \"1\", \"ssid\": \"labap\", \"channel\": \"6\"}}"
+ },
+ {
+  "name": "interfaces_wireless_add_second",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/add_item",
+  "client": "root",
+  "body": "{\"wireless\": {\"if\": \"wtap0\", \"mode\": \"bss\", \"descr\": \"Lab client\", \"use_common\": \"0\"}}"
+ },
+ {
+  "name": "interfaces_wireless_add_two_common",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/add_item",
+  "client": "root",
+  "body": "{\"wireless\": {\"if\": \"wtap0\", \"mode\": \"bss\", \"descr\": \"Second common\", \"use_common\": \"1\"}}"
+ },
+ {
+  "name": "interfaces_wireless_add_named",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/add_item",
+  "client": "root",
+  "body": "{\"wireless\": {\"if\": \"wtap1\", \"mode\": \"bss\", \"descr\": \"Named\", \"use_common\": \"1\", \"cloneif\": \"wtap1_wlan7\"}}"
+ },
+ {
+  "name": "interfaces_wireless_set_move",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"wireless\": {\"if\": \"wtap1\", \"mode\": \"hostap\", \"descr\": \"Lab AP\", \"use_common\": \"1\"}}"
+ },
+ {
+  "name": "interfaces_wireless_set",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/set_item/{uuid0}",
+  "client": "root",
+  "body": "{\"wireless\": {\"if\": \"wtap0\", \"mode\": \"hostap\", \"descr\": \"Lab AP renamed\", \"use_common\": \"1\", \"ssid\": \"labap\", \"channel\": \"11\"}}"
+ },
+ {
+  "name": "interfaces_wireless_get",
+  "method": "GET",
+  "path": "/api/interfaces/wireless_settings/get_item/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_wireless_search_after",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_wireless_search_phrase",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/search_item",
+  "client": "root",
+  "body": "{\"searchPhrase\": \"labap\"}"
+ },
+ {
+  "name": "interfaces_wireless_reconfigure_get",
+  "method": "GET",
+  "path": "/api/interfaces/wireless_settings/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_wireless_reconfigure",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_wireless_in_use_setup",
+  "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt1\"); $n->addChild(\"if\", \"wtap0_wlan1\"); $c->save();'"
+ },
+ {
+  "name": "interfaces_wireless_del_in_use",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/del_item/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_wireless_del_get",
+  "method": "GET",
+  "path": "/api/interfaces/wireless_settings/del_item/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_wireless_del",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/del_item/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_wireless_search_deleted",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/search_item",
+  "client": "root",
+  "body": "{}"
+ },
+ {
   "name": "interfaces_vxlan_search",
   "method": "POST",
   "path": "/api/interfaces/vxlan_settings/search_item",
@@ -3208,11 +3415,18 @@
   "body": "{}"
  },
  {
-  "name": "interfaces_assignment_set_relink",
+  "name": "interfaces_assignment_set_bad_descr",
   "method": "POST",
   "path": "/api/interfaces/assignment/set_item/opt1",
   "client": "root",
   "body": "{\"interface\": {\"descr\": \"LABOPT relinked\", \"lock\": \"0\", \"if\": \"vtnet2\"}}"
+ },
+ {
+  "name": "interfaces_assignment_set_relink",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/set_item/opt1",
+  "client": "root",
+  "body": "{\"interface\": {\"descr\": \"LABOPT_relinked\", \"lock\": \"0\", \"if\": \"vtnet2\"}}"
  },
  {
   "name": "interfaces_assignment_get_relinked",
@@ -3259,7 +3473,7 @@
   "method": "POST",
   "path": "/api/interfaces/assignment/set_item/opt1",
   "client": "root",
-  "body": "{\"interface\": {\"descr\": \"LABOPT relinked\", \"lock\": \"1\", \"if\": \"vtnet2\"}}"
+  "body": "{\"interface\": {\"descr\": \"LABOPT_relinked\", \"lock\": \"1\", \"if\": \"vtnet2\"}}"
  },
  {
   "name": "interfaces_assignment_del_locked",

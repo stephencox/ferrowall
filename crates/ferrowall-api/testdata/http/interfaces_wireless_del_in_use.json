@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"This wireless clone cannot be deleted because it is assigned to interface 'OPT1'.\",\"errorTitle\":\"Wireless\",\"errorLevel\":\"error\"}"
+}

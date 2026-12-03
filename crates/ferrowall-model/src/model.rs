@@ -289,6 +289,20 @@ impl Model {
         if definition.class == crate::network_interface::CLASS {
             crate::network_interface::init(&mut root, ctx)?;
         }
+        // Tap's own `__construct()`: each device named `tap0<deviceId>`.
+        if definition.class == r"OPNsense\Interfaces\Tap" {
+            if let Some(array) = root.child_mut("tap") {
+                for (_, tap) in &mut array.children {
+                    let id = tap
+                        .child("deviceId")
+                        .map(|id| id.value().to_string())
+                        .unwrap_or_default();
+                    if let Some(name) = tap.child_mut("deviceName") {
+                        name.set_value(&format!("tap0{id}"));
+                    }
+                }
+            }
+        }
         // ModelRelationField lists its own model from that model's content.
         let content = root.get_node_content(ctx);
         let own_relations = root.relate_to_own_model(&content);

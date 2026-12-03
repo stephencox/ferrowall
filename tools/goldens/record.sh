@@ -163,6 +163,8 @@ found = {"configd actions json", "system list shells", "syslog stats", "syslog s
          "system sysctl gather", "system sysctl defaults", "openssh query", "system ssl ciphers",
          # Interfaces' DeviceField, VlanInterfaceField, LaggInterfaceField and InterfaceField.
          "interface list assign-opts", "interface list ifconfig",
+         # NetworkInterface's MediaTypesField (26.7.10).
+         "interface list media-opts",
          # Firewall's AliasField (each alias's table size and counters).
          "filter diag table_size",
          # IPsec's VTIField (the legacy VTIs, static items).

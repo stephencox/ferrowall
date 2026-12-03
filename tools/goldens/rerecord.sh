@@ -41,6 +41,13 @@ until echo 'sockstat -4l | grep -q ":8441 "' | guest 2>/dev/null; do sleep 5; do
 case $STATE in
   # The tests' lab always holds lab.in.xml's interface devices and VIPs.
   golden) sh "$GOLDENS/interfaces_seed.sh" lab ;;
+  wireless)
+    sh "$GOLDENS/interfaces_seed.sh" lab
+    sh "$GOLDENS/interfaces_seed.sh" wireless
+    # configd caches `interface list wlan-adapters` for 60 s: an answer from before the
+    # radios existed would leave the Wlan model without them.
+    sleep 61
+    ;;
   firewall) sh "$GOLDENS/firewall_seed.sh" lab ;;
   rules) sh "$GOLDENS/firewall_seed.sh" rules-lab ;;
   openvpn)

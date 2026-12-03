@@ -57,6 +57,12 @@ const interfaceGre = page(() =>
 const interfaceLoopback = page(() =>
   import("./views/interface/loopback").then((view) => view.InterfaceLoopback),
 );
+const interfaceTap = page(() =>
+  import("./views/interface/tap").then((view) => view.InterfaceTap),
+);
+const interfaceWireless = page(() =>
+  import("./views/interface/wireless").then((view) => view.InterfaceWireless),
+);
 const interfaceVxlan = page(() =>
   import("./views/interface/vxlan").then((view) => view.InterfaceVxlan),
 );
@@ -443,7 +449,9 @@ export const pages: Pages = new Map([
   ["/ui/interfaces/gif", interfaceGif],
   ["/ui/interfaces/gre", interfaceGre],
   ["/ui/interfaces/loopback", interfaceLoopback],
+  ["/ui/interfaces/tap", interfaceTap],
   ["/ui/interfaces/vxlan", interfaceVxlan],
+  ["/ui/interfaces/wireless", interfaceWireless],
   ["/ui/core/backup/history", backupHistory],
   ["/ui/core/backup/history/*", backupHistory],
   ["/ui/core/defaults", defaults],

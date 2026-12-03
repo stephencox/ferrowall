@@ -1,5 +1,5 @@
 //! `controllers/OPNsense/Interfaces/Api`: the devices (VLAN, LAGG, bridge, GIF, GRE,
-//! loopback, VXLAN), assignments, the overview, settings, neighbors and virtual IPs.
+//! loopback, TAP, VXLAN, wireless), assignments, the overview, settings, neighbors and virtual IPs.
 
 mod assignment;
 mod bridge_settings;
@@ -10,9 +10,11 @@ mod loopback_settings;
 mod neighbor_settings;
 mod overview;
 mod settings;
+mod tap_settings;
 mod vip_settings;
 mod vlan_settings;
 mod vxlan_settings;
+mod wireless_settings;
 
 use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
@@ -31,7 +33,9 @@ pub fn routes(api: &mut Endpoints) {
     gif_settings::routes(api);
     gre_settings::routes(api);
     loopback_settings::routes(api);
+    tap_settings::routes(api);
     vxlan_settings::routes(api);
+    wireless_settings::routes(api);
     overview::routes(api);
     settings::routes(api);
     neighbor_settings::routes(api);

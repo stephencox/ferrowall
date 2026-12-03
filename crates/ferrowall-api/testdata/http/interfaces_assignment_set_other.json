@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\"}"
+ "body": "{\"result\":\"failed\",\"validations\":{\"interface.track6-interface\":\"Option [] not in list.\"}}"
 }

@@ -1,6 +1,6 @@
-//! Interfaces: Devices: Bridge, GIF, GRE, Loopback and VXLAN (their
+//! Interfaces: Devices: Bridge, GIF, GRE, Loopback, TAP and VXLAN (their
 //! `Interfaces/Api/*SettingsController.php`), against the stock API's sequences recorded on
-//! the throwaway VM (`interfaces_bridge_`, `_gif_`, `_gre_`, `_loopback_`, `_vxlan_`), each
+//! the throwaway VM (`interfaces_bridge_`, `_gif_`, `_gre_`, `_loopback_`, `_tap_`, `_vxlan_`), each
 //! from the lab's own items. A bridge needs an assigned member, and an "in use" device an
 //! interface on it: the recordings' guest steps assign them, and the tests do the same.
 
@@ -15,7 +15,7 @@ const GRE0: &str = "45dbed2f-5bc9-4b8e-963e-e5fbfa582946";
 
 fn device_lab() -> Lab {
     let lab = lab_with(&[]);
-    for kind in ["loopback", "vxlan"] {
+    for kind in ["loopback", "tap", "vxlan"] {
         // As configd answered the VM's reconfigure (PHP answers it in lower case).
         lab.configd
             .answer(&format!("interface {kind} configure"), "OK");
@@ -51,6 +51,7 @@ async fn each_device_controller_answers_like_php_in_sequence() {
         ("gif", 15),
         ("gre", 15),
         ("loopback", 10),
+        ("tap", 11),
         ("vxlan", 12),
     ] {
         let lab = device_lab();

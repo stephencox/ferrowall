@@ -259,6 +259,16 @@ impl Field {
         self.state.initial != Initial::Value(self.state.value.clone())
     }
 
+    /// `getInitialValue()`: the value loaded (or first set), the current one for a field
+    /// just added, empty when none was set.
+    pub fn initial_value(&self) -> String {
+        match &self.state.initial {
+            Initial::Value(value) => value.clone(),
+            Initial::Changed => self.state.value.clone(),
+            Initial::Unset => String::new(),
+        }
+    }
+
     /// `setChanged()`.
     pub fn set_changed(&mut self) {
         self.state.initial = Initial::Changed;

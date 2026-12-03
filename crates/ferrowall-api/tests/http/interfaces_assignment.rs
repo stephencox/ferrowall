@@ -59,7 +59,7 @@ fn devices(lab: &Lab) -> Vec<(String, String)> {
 }
 
 fn todo(lab: &Lab) -> Value {
-    std::fs::read_to_string(lab.dir.path().join("tmp/.interfaces.todo"))
+    std::fs::read_to_string(lab.dir.path().join("tmp/interfaces.todo"))
         .map_or(Value::Null, |text| serde_json::from_str(&text).unwrap())
 }
 
@@ -72,41 +72,58 @@ async fn the_assignment_controller_answers_like_php_in_sequence() {
         |name| guest(&lab, name),
     )
     .await;
-    assert_eq!(checked, 23);
+    assert_eq!(checked, 24);
 }
 
-/// New interfaces are the first free `optN`, from 1.
+/// New interfaces are the first free `optN`, from 1, and the add answers it as the uuid.
 #[tokio::test]
 async fn a_new_interface_takes_the_next_free_opt_number() {
     let lab = assignment_lab();
     assign(&lab, "opt2", "vtnet9", "TAKEN");
-    let adds = |name: &str| {
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let mut answers = Vec::new();
+    for (descr, device) in [("LABOPT", "vtnet1"), ("LABTWO", "vtnet2")] {
+        let answer = send(
+            &lab.router,
+            "POST",
+            "/api/interfaces/assignment/add_item",
+            &[
+                ("cookie", format!("ferrowall_session={session}")),
+                ("x-csrftoken", token.clone()),
+                ("content-type", "application/json".into()),
+            ],
+            &json!({"interface": {"descr": descr, "lock": "0", "if": device}}).to_string(),
+        )
+        .await;
+        answers.push(answer.body);
+    }
+    assert_eq!(
+        answers,
         [
-            "interfaces_assignment_options",
-            "interfaces_assignment_add",
-            "interfaces_assignment_add_second",
+            r#"{"result":"saved","uuid":"opt1"}"#,
+            r#"{"result":"saved","uuid":"opt3"}"#
         ]
-        .contains(&name)
-    };
-    replay_with_guests(&lab, adds, |_| {}).await;
+    );
     let keys: Vec<String> = devices(&lab).into_iter().map(|(key, _)| key).collect();
     assert_eq!(keys, ["lan", "lo0", "opt2", "opt1", "opt3"]);
 }
 
-/// Review Focus 2: a relink and a delete wait for the apply in `/tmp/.interfaces.todo`;
-/// config.xml keeps both as they were.
+/// Review Focus 2: a relink and a delete wait for the apply in `/var/lib/php/tmp/interfaces.todo`
+/// (26.7.10: a changed interface with its settings as `pending`); config.xml keeps the
+/// device and the deleted interface as they were, the description saved at once.
 #[tokio::test]
 async fn a_relink_waits_for_apply() {
     let lab = assignment_lab();
     replay_with_guests(&lab, until("interfaces_assignment_search_relinked"), |_| {}).await;
     assert!(devices(&lab).contains(&("opt1".into(), "vtnet1".into())));
     assert!(devices(&lab).contains(&("opt2".into(), "vtnet2".into())));
+    assert!(config(&lab).contains("<descr>LABOPT_relinked</descr>"));
+    let pending = todo(&lab);
+    assert_eq!(pending["opt2"]["pending_action"], "delete");
+    assert_eq!(pending["opt1"]["pending_action"], "relink");
     assert_eq!(
-        todo(&lab),
-        json!({
-            "opt2": {"pending_action": "delete"},
-            "opt1": {"pending_action": "relink", "pending_if": "vtnet2"},
-        })
+        pending["opt1"]["pending"],
+        json!({"descr": "LABOPT_relinked", "if": "vtnet2", "enable": "1", "spoofmac": ""})
     );
     // The apply carries both out, and the todo goes.
     replay_with_guests(

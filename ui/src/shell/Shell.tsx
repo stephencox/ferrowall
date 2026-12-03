@@ -53,6 +53,14 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
     // /ferrowall/menu is not escaped (shell.rs), so its texts are used as they come.
     call<MenuEntry[]>("GET", "/ferrowall/menu").then(setMenu, fail);
   }, []);
+  // A link followed closes the narrow screen's menu: a new page does, and 26.7.10's layout
+  // closes it for another tab of the same page too.
+  const href = `${location.path}#${location.tab}`;
+  const [shownAt, setShownAt] = useState(href);
+  if (shownAt !== href) {
+    setShownAt(href);
+    setDrawerOpen(false);
+  }
   const trail = menu ? selectedTrail(menu, location) : [];
   const starred = favoriteUrl(trail, location);
   const page = pageFor(location.pathname, pages);

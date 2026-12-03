@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { lazy } from "react";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { navigate } from "../navigation";
 import type { Page } from "../pages";
 import { answer, recording, stubFetch } from "../test/recorded";
@@ -230,6 +230,39 @@ describe("the shell", () => {
     await userEvent.click(within(menu).getByRole("link", { name: "Plugins" }));
     expect(await screen.findByText("firmware page, tab plugins")).toBeVisible();
     expect(window.location.hash).toBe("#plugins");
+  });
+
+  test("on a narrow screen, following a menu link closes the menu", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+    try {
+      window.history.replaceState(null, "", "/ui/core/firmware#status");
+      serve();
+      render(<Shell pages={pages} />);
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Menu" }),
+      );
+      const menu = await screen.findByRole("navigation", { name: "Menu" });
+      await userEvent.click(
+        within(menu).getByRole("link", { name: "Plugins" }),
+      );
+      expect(
+        await screen.findByText("firmware page, tab plugins"),
+      ).toBeVisible();
+      await waitFor(() =>
+        expect(screen.queryByRole("navigation", { name: "Menu" })).toBeNull(),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test("the breadcrumbs name the selected path", async () => {

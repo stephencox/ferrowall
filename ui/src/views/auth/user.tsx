@@ -2,6 +2,7 @@
 // form, with the page's name formatter (admins red, disabled grey, a warning for a shell
 // that isn't active), its commands (the user's certificates, a new API key downloaded as a
 // file), CSV import and export, and the OTP seed shown only on request with its QR code;
+// expired users shown as disabled, and each user's authorities one per line;
 // and the API keys grid (`auth/user_api_key`): each key's user, creation time and
 // description, the description edited in `DialogApiKey`.
 import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
@@ -26,11 +27,11 @@ import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import type { FieldRenderer } from "../../forms/FormBody";
-import type { FormGrid } from "../../forms/types";
+import type { FormGrid, GridColumn } from "../../forms/types";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { CsvImportDialog } from "../../grid/CsvImportDialog";
 import { ModelGrid } from "../../grid/ModelGrid";
@@ -223,14 +224,27 @@ export function AuthUser() {
   };
   const formatters = {
     username: (row: Row) => {
-      const color =
-        shownValue(row, "disabled") === "1"
-          ? "text.disabled"
+      // 26.7.10: a user past their expiry date shows as disabled.
+      const expires = shownValue(row, "expires");
+      const expired = expires !== "" && new Date() > new Date(expires);
+      const state =
+        shownValue(row, "disabled") === "1" || expired
+          ? "disabled"
           : shownValue(row, "is_admin") === "1"
-            ? "error.main"
-            : "info.main";
+            ? "admin"
+            : "user";
+      const color = {
+        disabled: "text.disabled",
+        admin: "error.main",
+        user: "info.main",
+      }[state];
       return (
-        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{ alignItems: "center" }}
+          data-user-state={state}
+        >
           <PersonIcon fontSize="small" sx={{ color }} />
           <span>{shownValue(row, "name")}</span>
           {shownValue(row, "shell_warning") === "1" && (
@@ -245,6 +259,19 @@ export function AuthUser() {
         </Stack>
       );
     },
+    // Each authority on its own line.
+    authority: (row: Row, column: GridColumn) => (
+      <span>
+        {shownValue(row, column["column-id"])
+          .split(",")
+          .map((line, index) => (
+            <Fragment key={index}>
+              {index > 0 && <br />}
+              {line}
+            </Fragment>
+          ))}
+      </span>
+    ),
   };
   const rowCommands = (row: Row) => {
     const uuid = shownValue(row, "uuid");

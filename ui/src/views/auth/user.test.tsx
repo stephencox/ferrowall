@@ -21,8 +21,19 @@ function serve() {
       return ok(recordedForm("OPNsense/Auth/dialogUser"));
     if (url === "/ferrowall/forms/OPNsense/Auth/dialogUser/grid/dialogUser")
       return ok(recordedForm("OPNsense/Auth/dialogUser", "grid"));
-    if (url === `${API}search/`)
-      return new Response(recording("auth_user_search_after").body);
+    if (url === `${API}search/`) {
+      // alice past her expiry date, and held by two authorities.
+      const found = JSON.parse(recording("auth_user_search_after").body) as {
+        rows: Record<string, unknown>[];
+      };
+      for (const row of found.rows)
+        if (row.name === "alice")
+          Object.assign(row, {
+            expires: "01/31/2020",
+            authority_fmt: "[*] unrestricted,[2] limited",
+          });
+      return ok(found);
+    }
     if (url.startsWith(`${API}get/`) && url.length > `${API}get/`.length)
       return new Response(recording("auth_user_get").body);
     if (url === "/ferrowall/forms/OPNsense/Auth/dialogApiKey")
@@ -130,6 +141,30 @@ test("the api keys tab lists, describes and deletes a key", async () => {
       `${KEYS}del/S0VZUk9PVA==`,
     ),
   );
+});
+
+test("an expired user is shown as disabled, each authority on its own line", async () => {
+  serve();
+  render(<AuthUser />);
+  const alice = (await screen.findByText("alice")).closest("tr");
+  const root = screen
+    .getAllByText("root")
+    .map((cell) => cell.closest("tr"))
+    .find((found) => found?.querySelector("[data-user-state]"));
+  if (!alice || !root) throw new Error("no rows");
+  expect(alice.querySelector("[data-user-state]")).toHaveAttribute(
+    "data-user-state",
+    "disabled",
+  );
+  expect(root.querySelector("[data-user-state]")).toHaveAttribute(
+    "data-user-state",
+    "admin",
+  );
+  const lines = [...alice.querySelectorAll("span")].find((span) =>
+    span.querySelector("br"),
+  );
+  expect(lines?.querySelectorAll("br")).toHaveLength(1);
+  expect(lines).toHaveTextContent("[*] unrestricted[2] limited");
 });
 
 test("users import from a csv file", async () => {

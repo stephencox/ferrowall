@@ -163,3 +163,37 @@ async fn each_removed_device_is_left_for_reconfigure() {
         "the POST only"
     );
 }
+
+/// 26.7.10: each device controller's reconfigure registers the interfaces after configuring
+/// (`runInterfaceRegistration()`).
+#[tokio::test]
+async fn a_reconfigure_registers_the_interfaces_after_it() {
+    let lab = vlan_lab();
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let headers = [
+        ("cookie", format!("ferrowall_session={session}")),
+        ("x-csrftoken", token),
+        ("content-type", "application/json".to_string()),
+    ];
+    for kind in ["vlan", "bridge", "gif", "gre", "lagg", "loopback", "vxlan"] {
+        let from = lab.configd.sent().len();
+        send(
+            &lab.router,
+            "POST",
+            &format!("/api/interfaces/{kind}_settings/reconfigure"),
+            &headers,
+            &json!({}).to_string(),
+        )
+        .await;
+        let sent = lab.configd.sent()[from..].to_vec();
+        assert_eq!(
+            sent,
+            [
+                format!("interface {kind} configure"),
+                "interface invoke registration".to_string(),
+                "!interface list assign-opts".to_string(),
+            ],
+            "{kind}"
+        );
+    }
+}

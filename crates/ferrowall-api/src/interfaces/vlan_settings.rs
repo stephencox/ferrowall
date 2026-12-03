@@ -250,6 +250,7 @@ async fn reconfigure(call: Call) -> Reply {
             .configd
             .configd_run("interface vlan configure")
             .unwrap_or_default();
+        crate::base::api_controller_base::run_interface_registration(state);
         Ok(json!({ "status": answer.trim().to_lowercase() }))
     })
     .await

@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\",\"validations\":{\"gre.local-addr\":\"A valid network address is required.\"}}"
+ "body": "{\"result\":\"saved\",\"uuid\":\"<uuid>\"}"
 }

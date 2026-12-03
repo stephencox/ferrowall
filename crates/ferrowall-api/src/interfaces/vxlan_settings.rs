@@ -42,6 +42,7 @@ pub(super) fn routes(api: &mut Endpoints) {
                 .configd
                 .configd_run("interface vxlan configure")
                 .unwrap_or_default();
+            crate::base::api_controller_base::run_interface_registration(state);
             Ok(json!({ "status": answer.trim().to_lowercase() }))
         }))
     });

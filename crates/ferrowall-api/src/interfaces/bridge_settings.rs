@@ -56,6 +56,7 @@ pub(super) fn routes(api: &mut Endpoints) {
                 return Ok(json!({ "status": "failed" }));
             }
             let _ = state.configd.configd_run("interface bridge configure");
+            crate::base::api_controller_base::run_interface_registration(state);
             Ok(json!({ "status": "ok" }))
         }))
     });

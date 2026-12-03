@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"if\":\"vtnet1\",\"%if\":\"vtnet1 (52:54:00:12:34:57)\",\"tag\":\"40\",\"pcp\":\"0\",\"%pcp\":\"Best Effort (0, default)\",\"proto\":\"\",\"descr\":\"\",\"vlanif\":\"vlan0.40\"},{\"uuid\":\"<uuid>\",\"if\":\"vtnet1\",\"%if\":\"vtnet1 (52:54:00:12:34:57)\",\"tag\":\"31\",\"pcp\":\"0\",\"%pcp\":\"Best Effort (0, default)\",\"proto\":\"\",\"descr\":\"\",\"vlanif\":\"vlan09\"}],\"rowCount\":2,\"total\":2,\"current\":1}"
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"if\":\"vlan01\",\"%if\":\"vlan01 (Tag: 10, Parent: vtnet1)\",\"tag\":\"20\",\"pcp\":\"0\",\"%pcp\":\"Best Effort (0, default)\",\"proto\":\"\",\"descr\":\"Lab QinQ\",\"vlanif\":\"qinq01\"},{\"uuid\":\"<uuid>\",\"if\":\"vtnet1\",\"%if\":\"vtnet1 (52:54:00:12:34:57)\",\"tag\":\"40\",\"pcp\":\"0\",\"%pcp\":\"Best Effort (0, default)\",\"proto\":\"\",\"descr\":\"\",\"vlanif\":\"vlan0.40\"},{\"uuid\":\"<uuid>\",\"if\":\"vtnet1\",\"%if\":\"vtnet1 (52:54:00:12:34:57)\",\"tag\":\"10\",\"pcp\":\"0\",\"%pcp\":\"Best Effort (0, default)\",\"proto\":\"\",\"descr\":\"Lab VLAN\",\"vlanif\":\"vlan01\"},{\"uuid\":\"<uuid>\",\"if\":\"vtnet1\",\"%if\":\"vtnet1 (52:54:00:12:34:57)\",\"tag\":\"31\",\"pcp\":\"0\",\"%pcp\":\"Best Effort (0, default)\",\"proto\":\"\",\"descr\":\"\",\"vlanif\":\"vlan09\"}],\"rowCount\":4,\"total\":4,\"current\":1}"
 }

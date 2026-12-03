@@ -72,15 +72,24 @@ fn assigned(document: &Document, device: &str) -> bool {
     assigned_as(document, device).is_some()
 }
 
-/// The first interface assigned to `device`: its key, and the node as `(string)$value`
-/// prints it in the "in use" messages (its own text, which is none).
+/// The first interface assigned to `device`: its key, and its name in the "in use"
+/// messages.
 fn assigned_as(document: &Document, device: &str) -> Option<(String, String)> {
     let interfaces = document.root.child("interfaces");
     interfaces
         .iter()
         .flat_map(|interfaces| interfaces.elements())
         .find(|node| node.child("if").map(|e| e.text()).unwrap_or_default() == device)
-        .map(|node| (node.name.clone(), node.text()))
+        .map(|node| {
+            // 26.7.10: the interface's description, else its key.
+            let descr = node.child("descr").map(|e| e.text()).unwrap_or_default();
+            let label = if crate::php::empty_text(&descr) {
+                node.name.clone()
+            } else {
+                descr
+            };
+            (node.name.clone(), label)
+        })
 }
 
 /// `file_put_contents($path, "{$line}\n", FILE_APPEND | LOCK_EX)`.

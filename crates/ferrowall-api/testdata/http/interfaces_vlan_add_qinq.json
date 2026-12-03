@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\",\"validations\":{\"vlan.if\":\"Option [] not in list.\"}}"
+ "body": "{\"result\":\"saved\",\"uuid\":\"<uuid>\"}"
 }

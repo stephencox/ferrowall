@@ -121,6 +121,7 @@ impl Tunnel {
                 return Ok(json!({ "status": "failed" }));
             }
             let _ = state.configd.configd_run(self.configure);
+            crate::base::api_controller_base::run_interface_registration(state);
             Ok(json!({ "status": "ok" }))
         }))
     }

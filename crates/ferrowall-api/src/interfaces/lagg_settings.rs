@@ -88,14 +88,12 @@ fn uses(edit: &mut Edit, device: &str) -> Vec<(String, String)> {
         node.child(name).map(|e| e.text()).unwrap_or_default()
     };
     let mut found = Vec::new();
-    let mut last_key = String::new();
     for node in doc
         .root
         .child("interfaces")
         .iter()
         .flat_map(|i| i.elements())
     {
-        last_key = node.name.clone();
         if text(node, "if") == device {
             let descr = text(node, "descr");
             let label = if crate::php::empty_text(&descr) {
@@ -114,8 +112,9 @@ fn uses(edit: &mut Edit, device: &str) -> Vec<(String, String)> {
     {
         if text(vlan, "if") == device {
             let descr = text(vlan, "descr");
+            // 26.7.10: the VLAN's description, else its device.
             let label = if crate::php::empty_text(&descr) {
-                last_key.clone()
+                text(vlan, "vlanif")
             } else {
                 descr
             };
@@ -177,6 +176,7 @@ async fn reconfigure(call: Call) -> Reply {
             return Ok(json!({ "status": "failed" }));
         }
         let _ = state.configd.configd_run("interface lagg configure");
+        crate::base::api_controller_base::run_interface_registration(state);
         Ok(json!({ "status": "ok" }))
     })
     .await

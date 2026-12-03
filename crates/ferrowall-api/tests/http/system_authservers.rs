@@ -92,6 +92,48 @@ async fn authserver_messages_are_phps_in_order() {
     assert_eq!(checked, 8);
 }
 
+/// 26.7.10: a server name is letters, digits, `_+-.` and spaces only (it was any name but
+/// one with a comma).
+#[tokio::test]
+async fn a_server_name_outside_its_characters_is_refused() {
+    let (_, comma) = recordings("authservers_")
+        .into_iter()
+        .find(|(name, _)| name == "bad_comma")
+        .unwrap();
+    for (name, refused) in [
+        ("Lab/LDAP", true),
+        ("Lab<b>", true),
+        ("Lab é", true),
+        ("Lab_LDAP+2 v.1-a", false),
+    ] {
+        let mut case = comma.clone();
+        for pair in case["posted"].as_array_mut().unwrap() {
+            if pair[0] == "name" {
+                pair[1] = serde_json::json!(name);
+            }
+        }
+        let lab = lab(&case);
+        let (_, answer) = post(
+            &lab,
+            PAGE,
+            "root",
+            ROOT_PASSWORD,
+            &form(&case["posted"]),
+            true,
+        )
+        .await;
+        let errors = answer["input_errors"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        assert_eq!(
+            errors.contains(&serde_json::json!("Invalid server name given.")),
+            refused,
+            "{name}: {answer}"
+        );
+    }
+}
+
 /// A new refid is `uniqid()`'s: 13 hex digits.
 #[tokio::test]
 async fn a_new_server_gets_a_uniqid_refid() {

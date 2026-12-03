@@ -715,7 +715,11 @@ fn validate(visit: &Visit, post: &Value, id: Option<usize>) -> Vec<String> {
     }
     if php_empty(&name) {
         errors.push(catalog.gettext("A server name must be provided.").into());
-    } else if name.contains(',') {
+    // 26.7.10: `/^[a-z0-9_\+\-.\s]+$/i`, PCRE's \s being ASCII white space.
+    } else if !name
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || "_+-. \t\n\x0b\x0c\r".contains(c))
+    {
         errors.push(catalog.gettext("Invalid server name given.").into());
     }
     if !empty(post.get("sync_create_local_users"))

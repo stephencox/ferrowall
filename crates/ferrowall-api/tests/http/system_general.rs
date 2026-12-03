@@ -282,10 +282,7 @@ async fn a_failed_configd_step_is_reported_after_the_save() {
     )
     .await;
     assert_eq!(answer["result"], "saved");
-    assert_eq!(
-        answer["failed_steps"],
-        json!(["service restart timezone"])
-    );
+    assert_eq!(answer["failed_steps"], json!(["service restart timezone"]));
     assert!(config(&lab).contains("<hostname>fw2</hostname>"));
     let sent = lab.configd.sent();
     assert!(sent.contains(&"service restart hostname".to_string()));

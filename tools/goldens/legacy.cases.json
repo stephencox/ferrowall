@@ -748,6 +748,31 @@
   }
  },
  {
+  "name": "authservers_bad_slash",
+  "page": "system_authservers.php?act=new",
+  "submit": "save",
+  "set": {
+   "type": "ldap",
+   "name": "Lab/LDAP",
+   "ldap_host": "ldap.example.test",
+   "ldap_port": "389",
+   "ldap_urltype": "TCP - Standard",
+   "ldap_protver": "3",
+   "ldap_scope": "subtree",
+   "ldap_basedn": "dc=example,dc=test",
+   "ldapauthcontainers": "ou=people,dc=example,dc=test",
+   "ldap_attr_user": "uid",
+   "ldap_binddn": "cn=admin,dc=example,dc=test",
+   "ldap_bindpw": "labadmin",
+   "ldap_read_properties": "on",
+   "sync_memberof": "on",
+   "sync_memberof_groups[]": [
+    "admins"
+   ],
+   "ldap_extended_query": "memberOf=cn=vpn,dc=example,dc=test"
+  }
+ },
+ {
   "name": "authservers_bad_radius",
   "page": "system_authservers.php?act=new",
   "submit": "save",

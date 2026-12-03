@@ -280,6 +280,55 @@ fn validate_dhcp6(visit: &Visit, name: &str, form: &Form, errors: &mut Vec<Strin
     }
 }
 
+/// The first tracking interface of `parent` (but `name`) on the same association whose
+/// prefix id, or range, overlaps this one's: the message for it.
+fn prefix_clash(
+    visit: &Visit,
+    name: &str,
+    parent: &str,
+    reference: &str,
+    default_id: &str,
+    prefix_id: i64,
+    range: &str,
+) -> Option<&'static str> {
+    for (tracker, cfg) in link_interface_to_track6(visit.doc, parent) {
+        if tracker == name {
+            continue;
+        }
+        // 26.7.10 compares with the tracking interface's own association (26.7.0
+        // compared the reference with itself: upstream-php-bugs #23).
+        let link = if empty(cfg.get("track6_assoc_pd")) {
+            default_id.to_string()
+        } else {
+            text(&cfg, "track6_assoc_pd")
+        };
+        if !loose(reference, &link) {
+            continue;
+        }
+        // "the end of non-overlapping intervals needs to specify 0 ... n-1"
+        let end = if empty(Some(&json!(range))) {
+            0.0
+        } else {
+            number(range) - 1.0
+        };
+        let end = end + prefix_id as f64;
+        let theirs = number(&text(&cfg, "track6-prefix-id"));
+        let their_range = text(&cfg, "track6_prefix_range");
+        let their_end = if empty(cfg.get("track6_prefix_range")) {
+            0.0
+        } else {
+            number(&their_range) - 1.0
+        };
+        let their_end = their_end + theirs;
+        if loose(&text(&cfg, "track6-prefix-id"), &prefix_id.to_string()) {
+            return Some("You specified an IPv6 prefix ID that is already in use.");
+        } else if theirs <= end && prefix_id as f64 <= their_end {
+            return Some("You specified an IPv6 prefix range that is already in use.");
+        }
+    }
+    None
+}
+
 /// `validate_track6_idassoc6($pconfig, $if)`, its fields named after the type (`track6-` or
 /// `idassoc6-`).
 fn validate_track6_idassoc6(visit: &Visit, name: &str, form: &Form, errors: &mut Vec<String>) {
@@ -317,44 +366,16 @@ fn validate_track6_idassoc6(visit: &Visit, name: &str, form: &Form, errors: &mut
             } else {
                 default_id.clone()
             };
-            for (tracker, cfg) in link_interface_to_track6(visit.doc, &parent) {
-                if tracker == name {
-                    continue;
-                }
-                // 26.7.10 compares with the tracking interface's own association (26.7.0
-                // compared the reference with itself: upstream-php-bugs #23).
-                let link = if empty(cfg.get("track6_assoc_pd")) {
-                    default_id.clone()
-                } else {
-                    text(&cfg, "track6_assoc_pd")
-                };
-                if !loose(&reference, &link) {
-                    continue;
-                }
-                // "the end of non-overlapping intervals needs to specify 0 ... n-1"
-                let end = if empty(Some(&json!(range))) {
-                    0.0
-                } else {
-                    number(&range) - 1.0
-                };
-                let end = end + prefix_id as f64;
-                let theirs = number(&text(&cfg, "track6-prefix-id"));
-                let their_range = text(&cfg, "track6_prefix_range");
-                let their_end = if empty(cfg.get("track6_prefix_range")) {
-                    0.0
-                } else {
-                    number(&their_range) - 1.0
-                };
-                let their_end = their_end + theirs;
-                if loose(&text(&cfg, "track6-prefix-id"), &prefix_id.to_string()) {
-                    errors.push(t("You specified an IPv6 prefix ID that is already in use."));
-                    break;
-                } else if theirs <= end && prefix_id as f64 <= their_end {
-                    errors.push(t(
-                        "You specified an IPv6 prefix range that is already in use.",
-                    ));
-                    break;
-                }
+            if let Some(clash) = prefix_clash(
+                visit,
+                name,
+                &parent,
+                &reference,
+                &default_id,
+                prefix_id,
+                &range,
+            ) {
+                errors.push(t(clash));
             }
             let interfaces = config_section(visit.doc, "interfaces");
             let parent_cfg = interfaces.get(&parent).cloned().unwrap_or(Value::Null);

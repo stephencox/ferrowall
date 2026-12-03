@@ -58,19 +58,6 @@ fn text(value: Option<&Value>) -> String {
     }
 }
 
-/// `$array[$key]` for writing: an empty string or null becomes an array first, as PHP's
-/// assignment to an unset entry makes one. (A non-empty string is left to PHP's fatal
-/// error; ferrowall answers an empty array instead of stopping.)
-fn slot<'a>(value: &'a mut Value, key: &str) -> &'a mut Value {
-    if !value.is_object() {
-        *value = Value::Object(Map::new());
-    }
-    match value {
-        Value::Object(entries) => entries.entry(key).or_insert(Value::Null),
-        _ => unreachable!("made an object above"),
-    }
-}
-
 /// An array's values, as `foreach` walks a list or a keyed array.
 fn values(value: Option<&Value>) -> Vec<&Value> {
     match value {
@@ -152,18 +139,6 @@ pub fn get_interface_list(details: &Value, wlan: &[String]) -> Map<String, Value
     list
 }
 
-/// `interface_get_wireless_base($wlif)`: the radio a `_wlan` clone is made on.
-pub fn interface_get_wireless_base(device: &str) -> String {
-    if !device.contains("_wlan") {
-        return device.to_string();
-    }
-    let at = device
-        .to_ascii_lowercase()
-        .find("_wlan")
-        .unwrap_or(device.len());
-    device[..at].to_string()
-}
-
 /// `legacy_config_get_interfaces($filters)` with no filter or `['virtual' => false]`:
 /// each interface with `descr` (its name upper-cased when empty), `ipaddr`, `ipaddrv6` and
 /// `if` (null when empty), by description in natural order.
@@ -215,6 +190,8 @@ fn interfaces_where(doc: &Document, keep: impl Fn(&Value) -> bool) -> Map<String
                 entries.insert(key.into(), Value::Null);
             }
         }
+        // 26.7.10: each entry also names itself.
+        entries.insert("uuid".into(), Value::String(name.clone()));
         found.push((name.clone(), iface));
     }
     found.sort_by(|(_, a), (_, b)| {
@@ -400,140 +377,4 @@ pub fn convert_friendly_interface_to_friendly_descr(
         }
     }
     Some(interface.to_string())
-}
-
-/// The wireless settings a radio's clones share.
-const SHARED_SETTINGS: &[&str] = &[
-    "channel",
-    "diversity",
-    "protmode",
-    "regcountry",
-    "regdomain",
-    "reglocation",
-    "rxantenna",
-    "standard",
-    "turbo",
-    "txantenna",
-    "txpower",
-];
-
-/// `interface_sync_wireless_clones(&$ifcfg, $sync_changes)`: reading, the settings the
-/// interface's radio shares (from a sibling clone that has a `standard`, then the radio's
-/// `<wireless><interfaces>` entry) and its clone's mode into `ifcfg`; syncing, `ifcfg`'s
-/// into the siblings, that entry and the clone, written back to the document.
-pub fn interface_sync_wireless_clones(doc: &mut Document, ifcfg: &mut Value, sync_changes: bool) {
-    let mut interfaces = config_section(doc, "interfaces");
-    let mut wireless = config_section(doc, "wireless");
-    let device = text(ifcfg.get("if"));
-    let base = interface_get_wireless_base(&device);
-    for name in legacy_config_get_interfaces(doc, Some(false)).keys() {
-        let other = text(interfaces.get(name).and_then(|cfg| cfg.get("if")));
-        if base != interface_get_wireless_base(&other) || device == other {
-            continue;
-        }
-        let has_standard = isset(
-            interfaces
-                .get(name)
-                .and_then(|cfg| cfg.get("wireless"))
-                .and_then(|settings| settings.get("standard")),
-        );
-        if !has_standard && !sync_changes {
-            continue;
-        }
-        let sibling = slot(&mut interfaces, name);
-        if sync_changes {
-            share(ifcfg, sibling);
-        } else {
-            take(ifcfg, sibling);
-            break;
-        }
-    }
-    let entry_set = !empty(
-        wireless
-            .get("interfaces")
-            .and_then(|radios| radios.get(base.as_str())),
-    );
-    if entry_set {
-        let radio = slot(slot(&mut wireless, "interfaces"), &base);
-        if sync_changes {
-            for setting in SHARED_SETTINGS {
-                copy_setting(ifcfg.get("wireless"), radio, setting);
-            }
-        } else {
-            for setting in SHARED_SETTINGS {
-                if isset(radio.get(*setting)) {
-                    *slot(slot(ifcfg, "wireless"), setting) = radio[*setting].clone();
-                }
-            }
-        }
-    }
-    if device.contains("_wlan") && !empty(wireless.get("clone")) {
-        if let Some(clone) = clone_named(&mut wireless, &device) {
-            if sync_changes {
-                *slot(clone, "mode") = ifcfg
-                    .get("wireless")
-                    .and_then(|settings| settings.get("mode"))
-                    .cloned()
-                    .unwrap_or(Value::Null);
-            } else {
-                *slot(slot(ifcfg, "wireless"), "mode") =
-                    clone.get("mode").cloned().unwrap_or(Value::Null);
-            }
-        }
-    }
-    if sync_changes {
-        set_config_section(doc, "interfaces", &interfaces);
-        set_config_section(doc, "wireless", &wireless);
-    }
-}
-
-/// Syncing: the sibling's shared settings become `ifcfg`'s, removed where `ifcfg` has none.
-fn share(ifcfg: &Value, sibling: &mut Value) {
-    for setting in SHARED_SETTINGS {
-        let mine = ifcfg
-            .get("wireless")
-            .and_then(|settings| settings.get(*setting));
-        if isset(mine) {
-            *slot(slot(sibling, "wireless"), setting) = mine.cloned().unwrap_or(Value::Null);
-        } else if let Some(settings) = sibling.get_mut("wireless").and_then(Value::as_object_mut) {
-            settings.shift_remove(*setting);
-        }
-    }
-}
-
-/// Reading: `ifcfg`'s shared settings become the sibling's, removed where it has none.
-fn take(ifcfg: &mut Value, sibling: &Value) {
-    for setting in SHARED_SETTINGS {
-        let theirs = sibling
-            .get("wireless")
-            .and_then(|settings| settings.get(*setting));
-        if isset(theirs) {
-            *slot(slot(ifcfg, "wireless"), setting) = theirs.cloned().unwrap_or(Value::Null);
-        } else if let Some(settings) = ifcfg.get_mut("wireless").and_then(Value::as_object_mut) {
-            settings.shift_remove(*setting);
-        }
-    }
-}
-
-/// Syncing into the radio's shared entry: set where `ifcfg` has the setting, removed where
-/// it hasn't.
-fn copy_setting(from: Option<&Value>, radio: &mut Value, setting: &str) {
-    let mine = from.and_then(|settings| settings.get(setting));
-    if isset(mine) {
-        *slot(radio, setting) = mine.cloned().unwrap_or(Value::Null);
-    } else if let Some(entries) = radio.as_object_mut() {
-        entries.shift_remove(setting);
-    }
-}
-
-fn clone_named<'a>(wireless: &'a mut Value, device: &str) -> Option<&'a mut Value> {
-    match wireless.get_mut("clone")? {
-        Value::Array(items) => items
-            .iter_mut()
-            .find(|clone| text(clone.get("cloneif")) == device),
-        Value::Object(entries) => entries
-            .values_mut()
-            .find(|clone| text(clone.get("cloneif")) == device),
-        _ => None,
-    }
 }

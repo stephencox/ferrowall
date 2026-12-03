@@ -7,8 +7,7 @@ use std::path::Path;
 use ferrowall_model::interfaces_inc::{
     config_section, convert_friendly_interface_to_friendly_descr,
     get_configured_interface_with_descr, get_interface_list, get_real_interface,
-    get_real_interfaces, interface_dhcpv6_id, interface_get_wireless_base,
-    interface_parent_devices, interface_ppps_capable, interface_sync_wireless_clones,
+    get_real_interfaces, interface_dhcpv6_id, interface_parent_devices, interface_ppps_capable,
     is_ipaddr_configured, legacy_config_get_interfaces, link_interface_to_track6,
     set_config_section,
 };
@@ -82,7 +81,6 @@ fn check(doc: &Document, golden: &Value, call: &Value) {
                 text(&args[0])
             ))
         }
-        "interface_get_wireless_base" => json!(interface_get_wireless_base(text(&args[0]))),
         "legacy_config_get_interfaces" => {
             let virtual_ = args[0].get("virtual").and_then(Value::as_bool);
             json!(legacy_config_get_interfaces(doc, virtual_))
@@ -123,7 +121,7 @@ fn interfaces_inc_matches_php() {
     for call in calls {
         check(&doc, &golden, call);
     }
-    assert_eq!(calls.len(), 79);
+    assert_eq!(calls.len(), 75);
 }
 
 #[test]
@@ -139,37 +137,6 @@ fn interfaces_the_lab_lacks_answer_as_php_answers() {
         }
     }
     assert_eq!(checked, 17);
-}
-
-#[test]
-fn wireless_clones_sync_as_php_syncs_them() {
-    for case in golden()["sync"].as_array().unwrap() {
-        let mut doc = lab();
-        let before = &case["before"];
-        set_config_section(&mut doc, "interfaces", &before["interfaces"]);
-        set_config_section(&mut doc, "wireless", &before["wireless"]);
-        let mut ifcfg = before["ifcfg"].clone();
-        interface_sync_wireless_clones(&mut doc, &mut ifcfg, case["sync_changes"] == true);
-        let after = &case["after"];
-        assert_eq!(
-            ifcfg.to_string(),
-            after["ifcfg"].to_string(),
-            "{}: ifcfg",
-            case["name"]
-        );
-        assert_eq!(
-            config_section(&doc, "interfaces").to_string(),
-            after["interfaces"].to_string(),
-            "{}",
-            case["name"]
-        );
-        assert_eq!(
-            config_section(&doc, "wireless").to_string(),
-            after["wireless"].to_string(),
-            "{}",
-            case["name"]
-        );
-    }
 }
 
 #[test]

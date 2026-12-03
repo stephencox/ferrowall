@@ -36,9 +36,6 @@ foreach ($keys as $if) {
     record('link_interface_to_track6', [$if]);
     record('convert_friendly_interface_to_friendly_descr', [$if]);
 }
-foreach (['wtap0_wlan1', 'wtap0', 'ath0_wlan12', 'vtnet1_wlan'] as $device) {
-    record('interface_get_wireless_base', [$device]);
-}
 record('legacy_config_get_interfaces', [[]]);
 record('legacy_config_get_interfaces', [['virtual' => false]]);
 record('get_configured_interface_with_descr', []);
@@ -82,50 +79,6 @@ $variants = [['interfaces' => $variant, 'calls' => $calls]];
 $calls = $plain;
 $config = $base;
 
-/* interface_sync_wireless_clones(): each case's arrays in, what the call made of them out */
-$sync = [];
-$base = $config;
-$cases = [
-    'read from the clone' => [$config['interfaces']['opt3'], false, []],
-    'read the shared settings' => [$config['interfaces']['opt3'], false, [
-        'wireless' => ['interfaces' => ['wtap0' => ['channel' => '1', 'regdomain' => 'ETSI']]],
-    ]],
-    'read a sibling clone' => [$config['interfaces']['opt3'], false, [
-        'opt9' => ['if' => 'wtap0_wlan2', 'wireless' => ['standard' => '11b', 'channel' => '3', 'mode' => 'adhoc']],
-    ]],
-    'write past a sibling without a standard' => [
-        array_merge($config['interfaces']['opt3'], ['wireless' => ['mode' => 'adhoc', 'channel' => '11']]),
-        true,
-        ['opt9' => ['if' => 'wtap0_wlan2', 'wireless' => ['channel' => '3']]],
-    ],
-    'write to the clone and siblings' => [
-        array_merge($config['interfaces']['opt3'], ['wireless' => ['mode' => 'hostap', 'channel' => '6', 'standard' => '11g']]),
-        true,
-        [
-            'opt9' => ['if' => 'wtap0_wlan2', 'wireless' => ['standard' => '11b', 'txpower' => '5']],
-            'wireless' => ['interfaces' => ['wtap0' => ['channel' => '1']]],
-        ],
-    ],
-];
-foreach ($cases as $name => [$ifcfg, $sync_changes, $extra]) {
-    $config = $base;
-    if (isset($extra['opt9'])) {
-        $config['interfaces']['opt9'] = $extra['opt9'];
-    }
-    if (isset($extra['wireless'])) {
-        $config['wireless'] = array_merge($config['wireless'], $extra['wireless']);
-    }
-    $before = ['interfaces' => $config['interfaces'], 'wireless' => $config['wireless'], 'ifcfg' => $ifcfg];
-    interface_sync_wireless_clones($ifcfg, $sync_changes);
-    $sync[] = [
-        'name' => $name,
-        'sync_changes' => $sync_changes,
-        'before' => $before,
-        'after' => ['interfaces' => $config['interfaces'], 'wireless' => $config['wireless'], 'ifcfg' => $ifcfg],
-    ];
-}
-$config = $base;
-
 /* serialize(): what interfaces.php stores in /tmp/.interfaces.apply, and the odd cases */
 $serialize = [];
 foreach ([
@@ -155,6 +108,5 @@ echo json_encode([
     'wlan' => $wlan,
     'calls' => $calls,
     'variants' => $variants,
-    'sync' => $sync,
     'serialize' => $serialize,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";

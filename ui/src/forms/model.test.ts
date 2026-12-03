@@ -15,7 +15,8 @@ describe("fromModel and toModel", () => {
     expect(model.values["hasync.pfsyncpeerip"]).toBe("");
     expect(model.options["hasync.pfsyncversion"]).toEqual([
       { value: "1301", label: "OPNsense 24.1 or below", optgroup: "" },
-      { value: "1400", label: "OPNsense 24.7 or above", optgroup: "" },
+      { value: "1400", label: "OPNsense 24.7 - 26.1", optgroup: "" },
+      { value: "1500", label: "OPNsense 26.7 or above", optgroup: "" },
     ]);
   });
 

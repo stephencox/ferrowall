@@ -40,7 +40,7 @@ test("the history and defaults pages load", async () => {
     name: "Changes between selected versions",
   });
   expect(
-    await within(changes).findByText(/^@@ -984,8 \+984,8 @@$/),
+    await within(changes).findByText(/^@@ -895,9 \+895,9 @@$/),
   ).toBeVisible();
   const added = within(changes)
     .getAllByRole("cell")

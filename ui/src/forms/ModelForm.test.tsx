@@ -53,7 +53,8 @@ describe("the settings form", () => {
     expect(version.value).toBe("1400");
     expect([...version.options].map((option) => option.text)).toEqual([
       "OPNsense 24.1 or below",
-      "OPNsense 24.7 or above",
+      "OPNsense 24.7 - 26.1",
+      "OPNsense 26.7 or above",
     ]);
     const via = screen.getByLabelText<HTMLSelectElement>(
       "Synchronize all states via",

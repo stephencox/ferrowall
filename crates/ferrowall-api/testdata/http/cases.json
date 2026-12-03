@@ -4091,6 +4091,10 @@
   "body": "{}"
  },
  {
+  "name": "diagnostics_jobs_capture_ifconfig_answer",
+  "configd": "interface list ifconfig"
+ },
+ {
   "name": "diagnostics_jobs_capture_get",
   "method": "GET",
   "path": "/api/diagnostics/packet_capture/get",

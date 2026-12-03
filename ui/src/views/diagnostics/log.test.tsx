@@ -41,13 +41,19 @@ beforeEach(() => {
   }
 });
 
+/** The recorded boot log's first line (its pid is the recording boot's). */
+const FIRST =
+  (
+    JSON.parse(recording("log_boot_search").body) as {
+      rows: { line: string }[];
+    }
+  ).rows[0]?.line ?? "";
+
 test("the log page filters by severity and text", async () => {
   at("/ui/diagnostics/log/core/system");
   const sent = serve();
   render(<DiagnosticsLog />);
-  expect(
-    (await screen.findAllByText("unbound_configure_do[544] done."))[0],
-  ).toBeVisible();
+  expect((await screen.findAllByText(FIRST))[0]).toBeVisible();
   // The system log starts at Notice: every severity up to it, from the last day.
   const first = searches(sent)[0] ?? {};
   expect(first.severity).toEqual(RANGE.slice(0, 6));
@@ -105,7 +111,7 @@ test("flushing the log asks first", async () => {
   at("/ui/diagnostics/log/core/routing");
   const sent = serve();
   render(<DiagnosticsLog />);
-  await screen.findAllByText("unbound_configure_do[544] done.");
+  await screen.findAllByText(FIRST);
   await userEvent.click(screen.getByRole("button", { name: "Clear log" }));
   const ask = await screen.findByRole("dialog", { name: "Log" });
   expect(ask).toHaveTextContent("Do you really want to flush this log?");
@@ -121,7 +127,7 @@ test("the download link carries the search and severities", async () => {
   at("/ui/diagnostics/log/core/audit");
   serve();
   render(<DiagnosticsLog />);
-  await screen.findAllByText("unbound_configure_do[544] done.");
+  await screen.findAllByText(FIRST);
   await userEvent.type(screen.getByPlaceholderText("Search"), "a b");
   await waitFor(
     () =>

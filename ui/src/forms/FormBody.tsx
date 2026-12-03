@@ -101,6 +101,52 @@ interface Props {
   /** The page's own tabs after the form's (a volt's extra `<li>` in base_tabs_header), each
    * its title and content. */
   extraTabs?: [string, ReactNode][];
+  /** A dialog's "Search form" phrase (26.7.10): only what matches it shows. */
+  search?: string;
+}
+
+/** Text as initFormSearchUI() compares it: lower case, markup and entities read. */
+function plain(text: string): string {
+  return new DOMParser()
+    .parseFromString(text, "text/html")
+    .body.textContent.toLowerCase();
+}
+
+/** The text a field's row shows: its label, help and choices. */
+function rowText(field: FieldDefinition, model: ModelData): string {
+  const help = typeof field.help === "string" ? field.help : "";
+  const choices = (model.options[field.id] ?? [])
+    .map((option) => option.label)
+    .join(" ");
+  return plain(`${field.label ?? ""} ${help} ${choices}`);
+}
+
+/** initFormSearchUI()'s filter of one section: every field when its title matches, the
+ * fields after a matching subheader, and any field whose own text matches, with the
+ * subheader above it; advanced or not. `undefined` without a search. */
+function searched(
+  section: Section,
+  terms: string[],
+  model: ModelData,
+): FieldDefinition[] | undefined {
+  if (terms.length === 0) return undefined;
+  const all = (text: string) => terms.every((term) => text.includes(term));
+  const sectionMatches = all(plain(section.label ?? ""));
+  const found: FieldDefinition[] = [];
+  let subheader: FieldDefinition | undefined;
+  let subheaderMatches = false;
+  for (const field of section.children) {
+    if (field.type === "subheader") {
+      subheader = field;
+      subheaderMatches = all(plain(field.label ?? ""));
+      continue;
+    }
+    if (sectionMatches || subheaderMatches || all(rowText(field, model))) {
+      if (subheader && !found.includes(subheader)) found.push(subheader);
+      found.push(field);
+    }
+  }
+  return found;
 }
 
 export function FormBody({
@@ -114,6 +160,7 @@ export function FormBody({
   opened: ruled,
   renderers,
   extraTabs = [],
+  search = "",
 }: Props) {
   const t = useTranslations();
   const fields = fieldsOf(form);
@@ -143,6 +190,7 @@ export function FormBody({
       ),
     );
   }
+  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const sections = (list: Section[], at: number) =>
     list.map((section, index) => {
       const asked = ruled?.(section, model.values);
@@ -150,10 +198,13 @@ export function FormBody({
       // base_form.volt marks only an advanced section's title row; its fields show by
       // their own `advanced`.
       if (rule && section.type && !rule(section, model.values)) return null;
-      const titled = view.advanced || !isSet(section.advanced);
-      const shown = section.children.filter(
+      const matching = searched(section, terms, model);
+      if (matching?.length === 0) return null;
+      const titled =
+        matching !== undefined || view.advanced || !isSet(section.advanced);
+      const shown = (matching ?? section.children).filter(
         (field) =>
-          (view.advanced || !isSet(field.advanced)) &&
+          (matching !== undefined || view.advanced || !isSet(field.advanced)) &&
           (!rule || rule(field, model.values)),
       );
       // base_form.volt: a header opens and closes its section unless `static`; `collapse`
@@ -162,7 +213,10 @@ export function FormBody({
       const fixed = !titledHeader || isSet(section.static);
       const failed = section.children.some((field) => field.id in errors);
       const open =
-        fixed || failed || (toggled[key] ?? asked ?? !isSet(section.collapse));
+        fixed ||
+        failed ||
+        matching !== undefined ||
+        (toggled[key] ?? asked ?? !isSet(section.collapse));
       return (
         <Stack key={key} spacing={2}>
           {titledHeader && (
@@ -259,6 +313,16 @@ export function FormBody({
         </Stack>
       )}
       {sections(form.sections, 0)}
+      {terms.length > 0 &&
+        [form.sections, ...tabs.map(([, sub]) => sub.sections)].every((list) =>
+          list.every(
+            (section) => searched(section, terms, model)?.length === 0,
+          ),
+        ) && (
+          <Typography color="text.secondary" sx={{ textAlign: "center" }}>
+            {t("No matches found")}
+          </Typography>
+        )}
       {tabs.length > 0 && (
         <>
           <Tabs

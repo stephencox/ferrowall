@@ -299,6 +299,28 @@ describe("the grid", () => {
     expect(screen.getByRole("dialog", { name: "Job" })).toBeVisible();
   });
 
+  test("the dialog's form search narrows the fields, and a failed save clears it", async () => {
+    serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.get]: () => recorded("cron_get_job_new"),
+      [endpoints.add]: () => recorded("cron_add_invalid"),
+    });
+    show();
+    await screen.findByText("zeta");
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    const edit = await screen.findByRole("dialog", { name: "Job" });
+    await within(edit).findByLabelText("Minutes");
+    const search = within(edit).getByLabelText("Search form");
+    await userEvent.type(search, "hours");
+    expect(within(edit).getByLabelText("Hours")).toBeVisible();
+    expect(within(edit).queryByLabelText("Minutes")).toBeNull();
+    await userEvent.click(within(edit).getByRole("button", { name: "Save" }));
+    expect(
+      await within(edit).findByText(/Value needs to be between 0 and 59/),
+    ).toBeVisible();
+    expect(within(edit).getByLabelText("Search form")).toHaveValue("");
+  });
+
   test("toggle and delete call their endpoints", async () => {
     const sent = serve({
       [endpoints.search]: () => recorded("cron_search_all"),

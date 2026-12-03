@@ -8,6 +8,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+import TextField from "@mui/material/TextField";
 import LinearProgress from "@mui/material/LinearProgress";
 import { useEffect, useId, useRef, useState } from "react";
 import { call } from "../api";
@@ -58,6 +59,8 @@ export function EditDialog({
   const titleId = useId();
   const [model, setModel] = useState<ModelData>();
   const [errors, setErrors] = useState<Messages>({});
+  // 26.7.10's "Search form" (initFormSearchUI()).
+  const [search, setSearch] = useState("");
   const [view, setView] = useState<View>({
     advanced: false,
     help: false,
@@ -93,6 +96,8 @@ export function EditDialog({
         toModel(form, current.values),
       );
       if (answer.validations !== undefined) {
+        // A failed validation clears the form search, so every message shows.
+        setSearch("");
         setErrors(answer.validations);
         setView((current) => revealed(form, current, answer.validations ?? {}));
         return;
@@ -113,7 +118,23 @@ export function EditDialog({
       maxWidth="md"
       aria-labelledby={titleId}
     >
-      <DialogTitle id={titleId}>{title}</DialogTitle>
+      <DialogTitle
+        // Its own id: the dialog is named by the title alone, not the search box.
+        id={`${titleId}-bar`}
+        sx={{ display: "flex", alignItems: "center", gap: 2 }}
+      >
+        <span id={titleId} style={{ flexGrow: 1 }}>
+          {title}
+        </span>
+        <TextField
+          type="search"
+          size="small"
+          placeholder={t("Search form")}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          slotProps={{ htmlInput: { "aria-label": t("Search form") } }}
+        />
+      </DialogTitle>
       <DialogContent dividers>
         {model ? (
           <FormBody
@@ -124,6 +145,7 @@ export function EditDialog({
             onView={setView}
             shown={shown}
             opened={opened}
+            search={search}
             renderers={renderers}
             onChange={(id, value) =>
               // From the latest values: a page's renderer may change several fields at once.

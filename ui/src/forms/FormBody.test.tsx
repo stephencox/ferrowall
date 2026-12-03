@@ -207,3 +207,44 @@ test("an empty select says its hint, else Nothing selected; advanced fields wear
   const ports = screen.getByLabelText("Ports").closest("[data-field]");
   expect(ports?.querySelector("[data-advanced-mark]")).toBeNull();
 });
+
+test("a search shows the fields matching it, their sections opened", () => {
+  const searched = (search: string) =>
+    render(
+      <FormBody
+        form={{
+          ...form,
+          sections: form.sections.map((section) =>
+            section.label === "Audit"
+              ? {
+                  ...section,
+                  children: [
+                    { ...field("rule.note", "Note"), help: "Free text" },
+                  ],
+                }
+              : section,
+          ),
+        }}
+        model={fromModel({}, form)}
+        errors={{}}
+        view={{ advanced: false, help: false, tab: 0 }}
+        onView={() => undefined}
+        onChange={() => undefined}
+        search={search}
+      />,
+    );
+  // A field by its help text: its collapsed section opens, the others go.
+  const first = searched("free");
+  expect(screen.getByLabelText("Note")).toBeVisible();
+  expect(screen.queryByLabelText("Name")).toBeNull();
+  expect(screen.queryByLabelText("Port")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Filter" })).toBeNull();
+  first.unmount();
+  // A section by its title: all of its fields.
+  const second = searched("general");
+  expect(screen.getByLabelText("Name")).toBeVisible();
+  expect(screen.queryByLabelText("Port")).toBeNull();
+  second.unmount();
+  searched("nowhere to be found");
+  expect(screen.getByText("No matches found")).toBeVisible();
+});

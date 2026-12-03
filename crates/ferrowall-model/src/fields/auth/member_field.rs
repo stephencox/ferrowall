@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use super::super::base_list_field::{as_choices, labels, Listed, NOT_IN_LIST};
+use super::super::base_list_field::{as_choices, Listed, NOT_IN_LIST};
 use super::super::{Context, FieldState, FieldType, Scope};
 use crate::validation::Validator;
 use crate::{Element, Error, OptionData};
@@ -27,7 +27,8 @@ impl FieldType for MemberField {
         state.store(&super::joined(stored));
     }
 
-    /// The users of `Auth\User`, uid to name, in their order.
+    /// The users of `Auth\User`, uid to name, in their order (several names for a shared
+    /// uid).
     fn post_load(
         &mut self,
         _state: &mut FieldState,
@@ -48,7 +49,18 @@ impl FieldType for MemberField {
             .into_iter()
             .flatten()
             .map(|(_, user)| (text(user, "uid"), text(user, "name")));
-        self.0.options = as_choices(labels(users));
+        // 26.7.10: users sharing a uid are one option, named by all of them.
+        let mut options: Vec<(String, String)> = Vec::new();
+        for (uid, name) in users {
+            match options.iter_mut().find(|(existing, _)| *existing == uid) {
+                Some(entry) => {
+                    entry.1.push_str(", ");
+                    entry.1.push_str(&name);
+                }
+                None => options.push((uid, name)),
+            }
+        }
+        self.0.options = as_choices(options);
         Ok(())
     }
 

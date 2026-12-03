@@ -197,3 +197,30 @@ async fn a_privilege_granted_here_opens_the_page_for_that_user() {
     .await;
     assert_eq!(after, 200);
 }
+
+/// 26.7.10's `MemberField`: users sharing a uid are one member, named by all of them in the
+/// users' order ("root, toor").
+#[tokio::test]
+async fn users_sharing_a_uid_are_one_member_named_by_all() {
+    let lab = lab_with(&[]);
+    let config = std::fs::read_to_string(&lab.state.config_path).unwrap();
+    std::fs::write(
+        &lab.state.config_path,
+        config.replacen(
+            "</user>",
+            "</user><user><name>toor</name><uid>0</uid><scope>user</scope></user>",
+            1,
+        ),
+    )
+    .unwrap();
+    let admins = uuid_of(&lab, "group", "admins");
+    let (_, got) = call(
+        &lab,
+        ROOT,
+        "GET",
+        &format!("/api/auth/group/get/{admins}"),
+        &Value::Null,
+    )
+    .await;
+    assert_eq!(got["group"]["member"]["0"]["value"], "root, toor", "{got}");
+}

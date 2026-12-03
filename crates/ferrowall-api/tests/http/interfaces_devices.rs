@@ -7,7 +7,7 @@
 use std::os::unix::fs::PermissionsExt;
 
 use crate::interfaces::{assign, stored};
-use crate::lab::{lab_with, replay_with_guests, Lab};
+use crate::lab::{lab_with, replay_with_guests, send, sign_in, Lab, ROOT_PASSWORD};
 
 const BRIDGE0: &str = "e07226df-8ef5-4300-b510-b98257895ef3";
 const GIF0: &str = "a9abbb9e-d62e-4f4c-bded-e0ef169a1940";
@@ -105,5 +105,35 @@ async fn each_tunnel_save_is_stashed_for_reconfigure() {
         assert_eq!(std::fs::read_to_string(&todo).unwrap(), expected, "{kind}");
         let mode = std::fs::metadata(&todo).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o750, "{kind}");
+    }
+}
+
+/// 26.7.10 queues only the tunnels a delete found: a uuid that matches none (here beside the
+/// lab's own) adds no empty line to `/tmp/.<kind>.todo`.
+#[tokio::test]
+async fn a_delete_stashes_only_the_tunnels_it_found() {
+    for (kind, uuid, device) in [("gif", GIF0, "gif0"), ("gre", GRE0, "gre0")] {
+        let lab = device_lab();
+        let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+        let missing = "00000000-0000-4000-8000-000000000000";
+        let answer = send(
+            &lab.router,
+            "POST",
+            &format!("/api/interfaces/{kind}_settings/del_item/{uuid},{missing}"),
+            &[
+                ("cookie", format!("ferrowall_session={session}")),
+                ("x-csrftoken", token),
+                ("content-type", "application/json".into()),
+            ],
+            "{}",
+        )
+        .await;
+        assert_eq!(answer.status, 200, "{kind}: {}", answer.body);
+        let todo = lab.dir.path().join(format!("tmp/.{kind}.todo"));
+        assert_eq!(
+            std::fs::read_to_string(&todo).unwrap(),
+            format!("{device}\n"),
+            "{kind}"
+        );
     }
 }

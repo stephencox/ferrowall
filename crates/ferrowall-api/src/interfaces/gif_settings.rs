@@ -162,19 +162,21 @@ impl Tunnel {
     fn del_item(self, edit: &mut Edit, uuids: &str) -> Outcome {
         let mut removed = Vec::new();
         for uuid in uuids.split(',').filter(|_| !uuids.is_empty()) {
-            let device = stored(edit, &format!("{}.{uuid}.{}", self.kind, self.device));
-            if let Some(device) = &device {
-                if let Some((key, text)) = assigned_as(edit.document(), device) {
-                    return Err(Failure::User {
-                        message: ferrowall_model::sprintf(
-                            edit.ctx.catalog.gettext(self.in_use),
-                            &[&key, &text],
-                        ),
-                        title: edit.ctx.catalog.gettext(self.in_use_title).to_string(),
-                    });
-                }
+            // 26.7.10: only the tunnels found are queued for the reconfigure.
+            let Some(device) = stored(edit, &format!("{}.{uuid}.{}", self.kind, self.device))
+            else {
+                continue;
+            };
+            if let Some((key, text)) = assigned_as(edit.document(), &device) {
+                return Err(Failure::User {
+                    message: ferrowall_model::sprintf(
+                        edit.ctx.catalog.gettext(self.in_use),
+                        &[&key, &text],
+                    ),
+                    title: edit.ctx.catalog.gettext(self.in_use_title).to_string(),
+                });
             }
-            removed.push(device.unwrap_or_default());
+            removed.push(device);
         }
         let result = edit.del_base(self.kind, uuids)?;
         if result["result"] != "failed" {

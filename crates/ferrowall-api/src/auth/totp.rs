@@ -102,12 +102,12 @@ impl Totp {
         Some((code, password))
     }
 
-    /// `authTOTP()`: the code matches one of the moments' tokens (PHP's loose `==`).
+    /// `authTOTP()`: the code is one of the moments' tokens (26.7.10: `===`).
     pub fn verify(&self, seed: &str, code: &str, now: i64) -> bool {
         let secret = base32_decode(seed);
         self.moments(now)
             .into_iter()
-            .any(|moment| crate::php::loose_eq(code, &self.token(moment, &secret)))
+            .any(|moment| code == self.token(moment, &secret))
     }
 
     /// `TOTP::_authenticate()`'s first half: the password after the token checks out, or
@@ -150,6 +150,22 @@ pub fn base32_decode(text: &str) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 26.7.10's `authTOTP()` compares with `===`: a code equal to the token only as a
+    /// number (a sign, an exponent) no longer passes.
+    #[test]
+    fn only_the_token_itself_passes() {
+        let eight = Totp {
+            length: 8,
+            ..Totp::default()
+        };
+        // "12345678901234567890" in base32; at 1111111109 the token is 07081804.
+        let seed = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+        assert!(eight.verify(seed, "07081804", 1_111_111_109));
+        for loose in ["+7081804", "7081804.", " 7081804", "07081804 "] {
+            assert!(!eight.verify(seed, loose, 1_111_111_109), "{loose:?}");
+        }
+    }
 
     /// RFC 6238, Appendix B, the SHA-1 rows.
     #[test]

@@ -123,13 +123,16 @@ async fn replay(answers: &str, actions: Option<&[&str]>) -> usize {
         } else {
             let ours: Value = serde_json::from_str(&answer.body).unwrap();
             if expected["uuid"] == "" && expected.get("name").is_some() {
-                // A new snapshot's name is date('YmdHis'): now, not when the golden ran.
-                assert_eq!(ours["uuid"], "", "{what}");
+                // A new snapshot's name is date('YmdHis'): now, not when the golden ran;
+                // the rest as recorded.
                 let name = ours["name"].as_str().unwrap();
                 assert!(
                     name.len() == 14 && name.bytes().all(|b| b.is_ascii_digit()),
                     "{what}: {name}"
                 );
+                let mut same = expected.clone();
+                same["name"] = ours["name"].clone();
+                assert_eq!(&ours, &same, "{what}");
             } else {
                 assert_eq!(&ours, expected, "{what}");
             }

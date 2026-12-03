@@ -211,7 +211,7 @@ async fn get(call: Call) -> Reply {
     let now = jiff::Zoned::now().with_time_zone(jiff::tz::TimeZone::system());
     Reply::Json(
         StatusCode::OK,
-        json!({"name": now.strftime("%Y%m%d%H%M%S").to_string(), "uuid": ""}),
+        json!({"name": now.strftime("%Y%m%d%H%M%S").to_string(), "uuid": "", "note": ""}),
     )
 }
 

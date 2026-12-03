@@ -446,3 +446,42 @@ async fn a_gateway_added_just_now_is_accepted_as_a_dns_gateway() {
         "the gateways are read from the model, not configd's cached list"
     );
 }
+
+/// 26.7.10: the picture must be a GIF, JPEG or PNG (`getimagesize()`), and under 10 MB.
+#[tokio::test]
+async fn only_a_gif_jpeg_or_png_picture_is_kept() {
+    use base64::Engine;
+    let b64 = |bytes: &[u8]| base64::engine::general_purpose::STANDARD.encode(bytes);
+    // A 1x1 PNG.
+    let png: &[u8] = &[
+        0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, b'I', b'H', b'D', b'R', 0, 0,
+        0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0x1f, 0x15, 0xc4, 0x89, 0, 0, 0, 0, b'I', b'E', b'N',
+        b'D', 0xae, 0x42, 0x60, 0x82,
+    ];
+    let case = testdata("general_hostname.json");
+    for (bytes, refused) in [
+        (
+            b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>".to_vec(),
+            true,
+        ),
+        (b"GIF89a".to_vec(), true),
+        (png.to_vec(), false),
+    ] {
+        let lab = lab(&case);
+        let mut body = form(&case["posted"]);
+        body["picture"] = serde_json::json!(b64(&bytes));
+        body["picture_filename"] = serde_json::json!("logo.png");
+        let (_, answer) = post(&lab, PAGE, "root", ROOT_PASSWORD, &body, true).await;
+        if refused {
+            assert_eq!(
+                answer["input_errors"],
+                json!(["Only GIF, JPEG, and PNG images are supported."]),
+                "{answer}"
+            );
+            assert!(!config(&lab).contains("<picture>"));
+        } else {
+            assert_eq!(answer["result"], "saved", "{answer}");
+            assert!(config(&lab).contains(&format!("<picture>{}</picture>", b64(png))));
+        }
+    }
+}

@@ -3,6 +3,7 @@
 //! its writes to `$config`, then its backend steps: stale DNS host routes removed, the time
 //! zone and host name applied, the resolver, DNS and DHCP reloaded, and the filter.
 
+use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{sprintf, Element, Error};
 use serde_json::{json, Map, Value};
 
@@ -235,9 +236,69 @@ fn direct_networks(visit: &Visit) -> Vec<String> {
 }
 
 /// The page's checks, in its order, with its messages.
+/// Whether `getimagesize()` reads `data` as a GIF, JPEG or PNG: its signature, and the
+/// header that gives its size (a JPEG's start-of-frame segment).
+fn is_gif_jpeg_or_png(data: &[u8]) -> bool {
+    if data.starts_with(b"GIF87a") || data.starts_with(b"GIF89a") {
+        return data.len() >= 10;
+    }
+    if data.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return data.len() >= 24 && &data[12..16] == b"IHDR";
+    }
+    if !data.starts_with(&[0xff, 0xd8]) {
+        return false;
+    }
+    let mut at = 2;
+    loop {
+        // Each segment starts with 0xff (more of them pad it), then its marker.
+        if data.get(at) != Some(&0xff) {
+            return false;
+        }
+        while data.get(at) == Some(&0xff) {
+            at += 1;
+        }
+        let Some(&marker) = data.get(at) else {
+            return false;
+        };
+        match marker {
+            0xc0..=0xcf if ![0xc4, 0xc8, 0xcc].contains(&marker) => {
+                return data.len() >= at + 8;
+            }
+            0xd9 | 0xda => return false,
+            _ => {
+                let (Some(&high), Some(&low)) = (data.get(at + 1), data.get(at + 2)) else {
+                    return false;
+                };
+                at += 1 + usize::from(u16::from_be_bytes([high, low]));
+            }
+        }
+    }
+}
+
+/// The posted picture's checks (26.7.10): under 10 MB, and a GIF, JPEG or PNG.
+fn picture_errors(catalog: &Catalog, post: &Value) -> Option<String> {
+    if empty(post.get("picture")) {
+        return None;
+    }
+    let data = crate::php::base64_decode(&text(post, "picture")).unwrap_or_default();
+    if data.len() > 10 * 1024 * 1024 {
+        return Some(
+            catalog
+                .gettext("The image file is too large. Please upload something smaller than 10MB.")
+                .into(),
+        );
+    }
+    (!is_gif_jpeg_or_png(&data)).then(|| {
+        catalog
+            .gettext("Only GIF, JPEG, and PNG images are supported.")
+            .into()
+    })
+}
+
 fn validate(visit: &Visit, post: &Value, gateways: &[Gateway]) -> Vec<String> {
     let catalog = visit.catalog;
     let mut errors = Vec::new();
+    errors.extend(picture_errors(catalog, post));
     do_input_validation(
         post,
         &[("hostname", "Hostname"), ("domain", "Domain")],
@@ -446,5 +507,25 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
         args: Vec::new(),
         steps,
         extra: Map::new(),
+    }
+}
+
+#[cfg(test)]
+mod picture_tests {
+    use super::is_gif_jpeg_or_png;
+
+    /// A JPEG reads by its start-of-frame segment, after any others; one without is no image.
+    #[test]
+    fn a_jpeg_needs_its_frame_header() {
+        let mut jfif = vec![0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10];
+        jfif.extend_from_slice(b"JFIF\0\x01\x01\0\0\x01\0\x01\0\0");
+        let mut framed = jfif.clone();
+        framed.extend_from_slice(&[0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x01, 0x00, 0x01, 0x03]);
+        assert!(is_gif_jpeg_or_png(&framed));
+        let mut ended = jfif;
+        ended.extend_from_slice(&[0xff, 0xd9]);
+        assert!(!is_gif_jpeg_or_png(&ended));
+        assert!(!is_gif_jpeg_or_png(&[0xff, 0xd8, 0x00]));
+        assert!(is_gif_jpeg_or_png(b"GIF87a\x01\0\x01\0"));
     }
 }

@@ -70,6 +70,27 @@ describe("the grid", () => {
     expect(within(table).queryByText("<uuid>")).toBeNull();
   });
 
+  test("the search clears with its button; the grid maximizes and back", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    await screen.findByText("zeta");
+    const search = screen.getByPlaceholderText("Search");
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
+    await userEvent.type(search, "zeta");
+    await userEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getByPlaceholderText("Search")).toHaveValue("");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Maximize grid" }),
+    );
+    const maximized = await screen.findByRole("dialog");
+    expect(within(maximized).getByText("zeta")).toBeVisible();
+    await userEvent.click(
+      within(maximized).getByRole("button", { name: "Minimize grid" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByText("zeta")).toBeVisible();
+  });
+
   test("paging and sorting post what the stock grid posts", async () => {
     const page = JSON.parse(recording("cron_search_all").body) as Record<
       string,

@@ -6,6 +6,8 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
+import CloseFullscreenIcon from "@mui/icons-material/CloseFullscreen";
+import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
@@ -213,6 +215,8 @@ export function ModelGrid({
     resultHandler.current = onResult;
   }, [onResult]);
   const [typed, setTyped] = useState(initialPhrase);
+  // 26.7.10's "Maximize grid": the grid over the whole page, until minimized.
+  const [maximized, setMaximized] = useState(false);
   const [phrase, setPhrase] = useState(initialPhrase);
   const [reloads, setReloads] = useState(0);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -451,7 +455,7 @@ export function ModelGrid({
       }}
     />
   );
-  return (
+  const body = (
     <Stack spacing={2}>
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         <TextField
@@ -460,6 +464,24 @@ export function ModelGrid({
           placeholder={t("Search")}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
+          slotProps={{
+            input: {
+              // 26.7.10's clear button, shown while there is something to clear.
+              endAdornment:
+                typed !== "" ? (
+                  <IconButton
+                    size="small"
+                    aria-label={t("Clear search")}
+                    onClick={() => {
+                      setTyped("");
+                      setPhrase("");
+                    }}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                ) : undefined,
+            },
+          }}
         />
         {dialog && endpoints.add && (
           <Button
@@ -479,6 +501,12 @@ export function ModelGrid({
           </Button>
         )}
         {actions}
+        <IconButton
+          aria-label={maximized ? t("Minimize grid") : t("Maximize grid")}
+          onClick={() => setMaximized(!maximized)}
+        >
+          {maximized ? <CloseFullscreenIcon /> : <OpenInFullIcon />}
+        </IconButton>
       </Stack>
       {failure && <Alert severity="error">{failure}</Alert>}
       {warning && (
@@ -643,5 +671,12 @@ export function ModelGrid({
         </DialogActions>
       </Dialog>
     </Stack>
+  );
+  return maximized ? (
+    <Dialog fullScreen open onClose={() => setMaximized(false)}>
+      <DialogContent>{body}</DialogContent>
+    </Dialog>
+  ) : (
+    body
   );
 }

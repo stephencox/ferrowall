@@ -127,6 +127,35 @@ fn rules_on_missing_interfaces_are_prioritised_as_php_does() {
     assert_eq!(checked, 5);
 }
 
+/// 26.7.10: a Source NAT rule naming only interfaces that don't exist sorts into 600000
+/// (the Defunct group), as `SourceNatRuleField::getPriority()` puts it.
+#[test]
+fn source_nat_rules_on_missing_interfaces_are_defunct_as_php_has_them() {
+    let recorded = golden("firewall_rules.json");
+    let mut checked = 0;
+    for case in recorded["missing_snat_interfaces"].as_array().unwrap() {
+        let interface = case[0].as_str().unwrap();
+        let mut lab = rules_lab();
+        let rule = lab
+            .find_or_create("OPNsense/Firewall/Filter/snatrules")
+            .append_element("rule");
+        rule.set_attr("uuid", "00000000-0000-4000-8000-0000000000ab");
+        rule.append_element("interface").set_text(interface);
+        let model = load(&lab, r"OPNsense\Firewall\Filter");
+        let added = model
+            .fields()
+            .find("snatrules.rule.00000000-0000-4000-8000-0000000000ab")
+            .unwrap();
+        assert_eq!(
+            added.child("prio_group").unwrap().value(),
+            case[1].as_str().unwrap(),
+            "{interface:?}"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}
+
 #[test]
 fn legacy_port_forwards_load_and_save_as_php_does() {
     let mut lab = with_legacy_forwards(rules_lab());

@@ -148,15 +148,31 @@ impl FieldType for SourceNatRuleField {
         true
     }
 
+    /// `getPriority()` (26.7.10): 600000 when the rule names interfaces and none of them
+    /// exists (pf never applies it), else 400000.
     fn post_load_items(
         &mut self,
         items: &mut Vec<(String, Field)>,
-        _ctx: &Context,
+        ctx: &Context,
     ) -> Result<(), Error> {
+        let configured = ctx.document.root.child("interfaces");
         for (_, rule) in items.iter_mut() {
-            let order = sort_order(400_000, &value(rule, "sequence"));
+            let interface = value(rule, "interface");
+            let named: Vec<&str> = interface
+                .split(',')
+                .filter(|name| !name.is_empty())
+                .collect();
+            let exists = named
+                .iter()
+                .any(|name| configured.is_some_and(|all| all.child(name).is_some()));
+            let priority = if !named.is_empty() && !exists {
+                600_000
+            } else {
+                400_000
+            };
+            let order = sort_order(priority, &value(rule, "sequence"));
             set(rule, "sort_order", &order);
-            set(rule, "prio_group", "400000");
+            set(rule, "prio_group", &priority.to_string());
         }
         Ok(())
     }

@@ -8,7 +8,8 @@
  *         each rule's sort_order and prio_group; the legacy port forwards of
  *         legacy_forwards.xml (put in place of <nat>) loaded and saved by DNat; where a
  *         Source NAT mode is saved; and
- *         the priority group of rules naming interfaces that don't exist;
+ *         the priority group of rules naming interfaces that don't exist (filter and
+ *         Source NAT rules);
  *     php firewall_rules.php validate cases.json <index>
  *         one case of firewall_rules.cases.json: a new item at the case's path given the
  *         case's values, then the model's performValidation() of the changed fields.
@@ -60,6 +61,25 @@ function missing_interfaces()
         $model = new Filter();
         $added = $model->getNodeByReference('rules.rule.00000000-0000-4000-8000-0000000000aa');
         $result[] = [$interface, $received_on, (string)$added->prio_group];
+    }
+    Config::getInstance()->forceReload();
+    return $result;
+}
+
+/* 26.7.10's SourceNatRuleField::getPriority(): a Source NAT rule naming only interfaces that
+ * don't exist sorts into 600000. */
+function missing_snat_interfaces()
+{
+    $result = [];
+    foreach (['nope', 'lan,nope', 'lan', ''] as $interface) {
+        Config::getInstance()->forceReload();
+        $rules = Config::getInstance()->object()->OPNsense->Firewall->Filter->snatrules;
+        $rule = $rules->addChild('rule');
+        $rule->addAttribute('uuid', '00000000-0000-4000-8000-0000000000ab');
+        $rule->addChild('interface', $interface);
+        $model = new Filter();
+        $added = $model->getNodeByReference('snatrules.rule.00000000-0000-4000-8000-0000000000ab');
+        $result[] = [$interface, (string)$added->prio_group];
     }
     Config::getInstance()->forceReload();
     return $result;
@@ -154,6 +174,7 @@ if ($argv[1] == 'facts') {
     $result['legacy_forwards'] = legacy_forwards($argv[2]);
     $result['snat_modes'] = snat_modes();
     $result['missing_interfaces'] = missing_interfaces();
+    $result['missing_snat_interfaces'] = missing_snat_interfaces();
     echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
 } else {
     $cases = json_decode(file_get_contents($argv[2]), true);

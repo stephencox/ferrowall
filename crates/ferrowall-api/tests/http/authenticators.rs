@@ -77,9 +77,19 @@ fn verified(request: &[u8]) -> bool {
     response[26..50] == mschap::nt_response(&challenge, peer, &user, password)
 }
 
-/// A RADIUS server on a free port: Access-Accept (with Class `cn=admins`) or Access-Reject,
-/// each signed with a Message-Authenticator first, as FreeRADIUS 3.2 answers.
+/// A RADIUS server on a free port: Access-Accept (with Class `cn=admins` and a
+/// Session-Timeout, as the auth lab's server answers rita) or Access-Reject, each signed with
+/// a Message-Authenticator first, as FreeRADIUS 3.2 answers.
 pub(crate) fn responder() -> u16 {
+    serve_radius(false)
+}
+
+/// `responder()`, its Access-Accept with an Idle-Timeout (attribute 28) as well.
+fn responder_with_idle_timeout() -> u16 {
+    serve_radius(true)
+}
+
+fn serve_radius(idle_timeout: bool) -> u16 {
     let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
     let port = socket.local_addr().unwrap().port();
     std::thread::spawn(move || {
@@ -96,8 +106,10 @@ pub(crate) fn responder() -> u16 {
                 reply.extend_from_slice(b"cn=admins");
                 reply.extend_from_slice(&[27, 6]);
                 reply.extend_from_slice(&3600u32.to_be_bytes());
-                reply.extend_from_slice(&[28, 6]);
-                reply.extend_from_slice(&600u32.to_be_bytes());
+                if idle_timeout {
+                    reply.extend_from_slice(&[28, 6]);
+                    reply.extend_from_slice(&600u32.to_be_bytes());
+                }
             }
             let total = u16::try_from(reply.len()).unwrap();
             reply[2..4].copy_from_slice(&total.to_be_bytes());
@@ -425,7 +437,7 @@ async fn a_local_totp_user_signs_in_with_the_token_then_the_password() {
 /// learnt about the user.
 #[tokio::test]
 async fn the_factory_gives_a_connector_by_name() {
-    let port = responder();
+    let port = responder_with_idle_timeout();
     let doc = document("Local Database", &radius("Lab RADIUS", port, "PAP", 2));
     let factory = AuthenticationFactory::new();
     assert!(factory

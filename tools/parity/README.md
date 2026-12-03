@@ -23,7 +23,7 @@ installed Chrome instead of Playwright's own browser.
 
 ```
 node bin/parity.mjs --php http://127.0.0.1:10440 --rust http://127.0.0.1:10443 --out out/run1
-node bin/parity.mjs --php … --rust … --only /ui/cron --only /firewall_nat_out.php --out out/cron
+node bin/parity.mjs --php … --rust … --only /ui/cron --only /firewall_scrub.php --out out/cron
 node bin/parity.mjs --self-check out/run1/sigs.jsonl
 ```
 

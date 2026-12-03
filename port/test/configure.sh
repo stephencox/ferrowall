@@ -3,8 +3,8 @@
 # them; the Trust helper's every step with a lab CA (test/trust-check.php). The crash helper's `upload` is never run: it sends to crash.opnsense.org.
 # The backup helper's providers (none on a core box) and rrd_export. The interfaces helper
 # on the wtap radio the seed makes (tools/goldens/interfaces_seed.sh wireless, run first):
-# its ifconfig list and clone steps, and `destroy` refusing what isn't a configured clone.
-# The firewall helper's steps. The OpenVPN helper's, with the OpenVPN lab in place
+# its ifconfig list steps (26.7.10: clone and destroy went with the legacy wireless pages).
+# The OpenVPN helper's, with the OpenVPN lab in place
 # (tools/goldens/openvpn_seed.sh lab; skipped without it, test/openvpn-check.php). The IPsec
 # helper's key and generate steps (keys made and parsed in place, nothing of the lab needed).
 #   sh port/test/configure.sh      (from the repository root, with the VM running)
@@ -18,7 +18,6 @@ sshpass -e scp $O -P 10122 files/ferrowall-crash.php root@127.0.0.1:/tmp/ferrowa
 sshpass -e scp $O -P 10122 files/ferrowall-trust.php root@127.0.0.1:/tmp/ferrowall-trust.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-backup.php root@127.0.0.1:/tmp/ferrowall-backup.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-interfaces.php root@127.0.0.1:/tmp/ferrowall-interfaces.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-firewall.php root@127.0.0.1:/tmp/ferrowall-firewall.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-openvpn.php root@127.0.0.1:/tmp/ferrowall-openvpn.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-ipsec.php root@127.0.0.1:/tmp/ferrowall-ipsec.php >/dev/null
 sshpass -e scp $O -P 10122 test/openvpn-check.php root@127.0.0.1:/tmp/ferrowall-openvpn-check.php >/dev/null
@@ -32,7 +31,6 @@ install -m 0755 /tmp/ferrowall-crash.php /usr/local/ferrowall/libexec/ferrowall-
 install -m 0755 /tmp/ferrowall-trust.php /usr/local/ferrowall/libexec/ferrowall-trust.php
 install -m 0755 /tmp/ferrowall-backup.php /usr/local/ferrowall/libexec/ferrowall-backup.php
 install -m 0755 /tmp/ferrowall-interfaces.php /usr/local/ferrowall/libexec/ferrowall-interfaces.php
-install -m 0755 /tmp/ferrowall-firewall.php /usr/local/ferrowall/libexec/ferrowall-firewall.php
 install -m 0755 /tmp/ferrowall-openvpn.php /usr/local/ferrowall/libexec/ferrowall-openvpn.php
 install -m 0755 /tmp/ferrowall-ipsec.php /usr/local/ferrowall/libexec/ferrowall-ipsec.php
 install -m 0644 /tmp/actions_ferrowall.conf /usr/local/opnsense/service/conf/actions.d/actions_ferrowall.conf
@@ -42,7 +40,6 @@ php -l /usr/local/ferrowall/libexec/ferrowall-crash.php
 php -l /usr/local/ferrowall/libexec/ferrowall-trust.php
 php -l /usr/local/ferrowall/libexec/ferrowall-backup.php
 php -l /usr/local/ferrowall/libexec/ferrowall-interfaces.php
-php -l /usr/local/ferrowall/libexec/ferrowall-firewall.php
 php -l /usr/local/ferrowall/libexec/ferrowall-openvpn.php
 php -l /usr/local/ferrowall/libexec/ferrowall-ipsec.php
 # configd answers a failed script with its own "Execute error" (the reason goes to its log).
@@ -71,43 +68,16 @@ configctl ferrowall backup mismatch /tmp/ferrowall-backup-input.json | php -r '$
   if (($r["mismatch"] ?? null) !== false) { echo "mismatch on the VM config\n"; exit(1); }'
 rm -f /tmp/ferrowall-backup-input.json
 echo "backup helper: ok"
-# The interfaces helper: unknown steps and lists refused, LAN never destroyed.
+# The interfaces helper: unknown steps (destroy and clone among them) and lists refused,
+# LAN never destroyed.
 test "$(configctl ferrowall interfaces nosuchstep | head -1)" = "Execute error"
 test "$(configctl ferrowall interfaces list wtap0_wlan1 nosuchlist | head -1)" = "Execute error"
 test "$(configctl ferrowall interfaces destroy vtnet0 | head -1)" = "Execute error"
-# clone remakes a device in another mode by destroying it first: only a wireless clone of
-# the named radio, never another device (a loopback made for the check, then removed).
-ifconfig lo9 create
-test "$(configctl ferrowall interfaces clone lo9 wtap0 adhoc | head -1)" = "Execute error"
-ifconfig lo9 >/dev/null || { echo "lo9 destroyed"; exit 1; }
-ifconfig lo9 destroy
+test "$(configctl ferrowall interfaces clone wtap0_wlan7 wtap0 adhoc | head -1)" = "Execute error"
 ifconfig vtnet0 | head -1 | grep -q '<UP,' || { echo "vtnet0 is down"; exit 1; }
 configctl ferrowall interfaces list wtap0_wlan1 caps | grep -q '^drivercaps=' || { echo "no caps"; exit 1; }
 configctl ferrowall interfaces list wtap0_wlan1 chan | grep -q '^Channel' || { echo "no channels"; exit 1; }
-# A clone wtap supports (ad-hoc) is made and named; one it doesn't (bss) answers nothing.
-test "$(configctl ferrowall interfaces clone wtap0_wlan7 wtap0 adhoc)" = "wtap0_wlan7"
-ifconfig wtap0_wlan7 destroy
-# interfaces.php names the interface's own device as the parent ($wlcfg['if']), its radio
-# the base of that, and its mode test's clone ends in "_".
-test "$(configctl ferrowall interfaces clone wtap0_wlan1_ wtap0_wlan1 adhoc)" = "wtap0_wlan1_"
-ifconfig wtap0_wlan1_ destroy
-test -z "$(configctl ferrowall interfaces clone wtap0_wlan8 wtap0 bss)"
-if ifconfig wtap0_wlan8 >/dev/null 2>&1; then echo "a bss clone was made"; exit 1; fi
 echo "interfaces helper: ok"
-# The firewall helper: an unknown step refused; Outbound NAT's automatic rules as JSON, the
-# loopback's network and the default 127.0.0.0/8 among them.
-test "$(configctl ferrowall firewall nosuchstep | head -1)" = "Execute error"
-configctl ferrowall firewall outbound | php -r '$r = json_decode(stream_get_contents(STDIN), true);
-  if (!in_array("127.0.0.0/8", $r["networks"] ?? []) || !is_array($r["uplinks"] ?? null)) { echo "no outbound\n"; exit(1); }'
-# lookup: nothing for an unknown rid or none; the anti-lockout rule's page for its label.
-test -z "$(configctl ferrowall firewall lookup nope)"
-test -z "$(configctl ferrowall firewall lookup)"
-label=$(configctl filter list non_mvc_rules | php -r 'foreach (json_decode(stream_get_contents(STDIN), true) as $r) {
-  if (($r["ref"] ?? "") == "system_advanced_firewall.php#noantilockout") { echo $r["uuid"]; break; } }')
-if [ -n "$label" ]; then
-  test "$(configctl ferrowall firewall lookup "$label")" = "/system_advanced_firewall.php#search=$label"
-fi
-echo "firewall helper: ok"
 # The OpenVPN helper: an unknown step and input that isn't JSON refused; the rest with the lab.
 test "$(configctl ferrowall openvpn nosuchstep /nonexistent | head -1)" = "Execute error"
 echo 'not json' > /tmp/ferrowall-openvpn-bad.json

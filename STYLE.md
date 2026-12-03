@@ -9,7 +9,7 @@ open any file, find the PHP it corresponds to, and check it.
   Rust twin at `crates/ferrowall-api/src/<module>/<name>.rs`. Module and controller names are
   in snake case: `Api/SourceNatController.php` in `Firewall` becomes `firewall/source_nat.rs`.
 - A legacy page `www/<page>.php` is one module named after the page, for example
-  `www/firewall_nat_out.php` becomes `legacy/firewall_nat_out.rs`.
+  `www/firewall_scrub.php` becomes `legacy/firewall_scrub.rs`.
 - Model code lives in `crates/ferrowall-model`. A model `mvc/app/models/OPNsense/<Module>/<Name>.php`
   with its own validation has a file named after it.
 

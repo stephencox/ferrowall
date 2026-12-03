@@ -121,6 +121,8 @@ pub enum StepKind {
         contents: String,
         mode: u32,
     },
+    /// A state file removed (`@unlink()`): one already gone is the wanted state.
+    Remove(std::path::PathBuf),
 }
 
 impl Step {
@@ -165,6 +167,13 @@ impl Step {
             },
         }
     }
+
+    pub fn remove(path: std::path::PathBuf) -> Step {
+        Step {
+            name: format!("remove {}", path.display()),
+            run: StepKind::Remove(path),
+        }
+    }
 }
 
 /// A legacy page: its GET (the page's data) and its POST (the save).
@@ -200,10 +209,7 @@ pub fn pages() -> &'static [Page] {
         super::firewall_scrub_edit::PAGE,
         super::firewall_schedule::PAGE,
         super::firewall_schedule_edit::PAGE,
-        super::firewall_nat_out::PAGE,
-        super::firewall_nat_out_edit::PAGE,
         super::system_advanced_firewall::PAGE,
-        super::firewall_rule_lookup::PAGE,
     ]
 }
 
@@ -427,6 +433,10 @@ fn run(state: &AppState, step: &Step) -> bool {
             contents,
             mode,
         } => file_safe(path, contents, *mode).is_ok(),
+        StepKind::Remove(path) => match std::fs::remove_file(path) {
+            Ok(()) => true,
+            Err(err) => err.kind() == std::io::ErrorKind::NotFound,
+        },
     }
 }
 

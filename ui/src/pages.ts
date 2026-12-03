@@ -263,12 +263,6 @@ const ppps = page(() =>
 const pppsEdit = page(() =>
   import("./www/interfaces_ppps").then((view) => view.InterfacesPppsEdit),
 );
-const natOut = page(() =>
-  import("./www/firewall_nat_out").then((view) => view.FirewallNatOut),
-);
-const natOutEdit = page(() =>
-  import("./www/firewall_nat_out").then((view) => view.FirewallNatOutEdit),
-);
 const schedules = page(() =>
   import("./www/firewall_schedule").then((view) => view.FirewallSchedule),
 );
@@ -279,9 +273,6 @@ const advancedFirewall = page(() =>
   import("./www/system_advanced_firewall").then(
     (view) => view.SystemAdvancedFirewall,
   ),
-);
-const ruleLookup = page(() =>
-  import("./www/firewall_rule_lookup").then((view) => view.FirewallRuleLookup),
 );
 const scrub = page(() =>
   import("./www/firewall_scrub").then((view) => view.FirewallScrub),
@@ -480,9 +471,6 @@ export const pages: Pages = new Map([
   ["/interfaces_ppps_edit.php", pppsEdit],
   ["/status_wireless.php", statusWireless],
   ["/crash_reporter.php", reporter],
-  ["/firewall_nat_out.php", natOut],
-  ["/firewall_nat_out_edit.php", natOutEdit],
-  ["/firewall_rule_lookup.php", ruleLookup],
   ["/firewall_schedule.php", schedules],
   ["/firewall_schedule_edit.php", scheduleEdit],
   ["/firewall_scrub.php", scrub],

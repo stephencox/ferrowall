@@ -2267,24 +2267,6 @@
             "saved": "hybrid"
         }
     ],
-    "automatic_outbound": [
-        [
-            "lab",
-            []
-        ],
-        [
-            "dhcp wan",
-            []
-        ],
-        [
-            "static wan with a gateway, an opt",
-            []
-        ],
-        [
-            "pppoe and an OpenVPN with a gateway",
-            []
-        ]
-    ],
     "missing_interfaces": [
         [
             "nope",

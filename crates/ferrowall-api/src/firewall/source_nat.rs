@@ -3,7 +3,7 @@
 //! hybrid and advanced mode, the automatic ones the PHP works out from the interfaces (shown
 //! only, in automatic and hybrid mode, whatever category is picked), and the rule actions.
 
-use ferrowall_model::{Config, Document, Element};
+use ferrowall_model::{Backend, Config, Document, Element};
 use hyper::{Method, StatusCode};
 use serde_json::{json, Map, Value};
 
@@ -29,8 +29,6 @@ const META: &[&str] = &[
     "target",
     "target_port",
 ];
-
-const VOLATILE: &[&str] = &["sort_order", "prio_group"];
 
 pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "source_nat", "get", |call| Box::pin(get(call)));
@@ -61,7 +59,7 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "source_nat", "move_rule_before", |call| {
         let selected = param(&call, 0).unwrap_or_default();
         let target = param(&call, 1).unwrap_or_default();
-        Box::pin(RULES.move_before(call, selected, target))
+        Box::pin(RULES.move_before(call, selected, target, None))
     });
     api.route("firewall", "source_nat", "toggle_rule_log", |call| {
         let uuid = param(&call, 0).unwrap_or_default();
@@ -69,10 +67,10 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(RULES.toggle_log(call, uuid, log))
     });
     api.route("firewall", "source_nat", "download_rules", |call| {
-        Box::pin(RULES.download(call, VOLATILE, &[]))
+        Box::pin(RULES.download(call, &[], &[]))
     });
     api.route("firewall", "source_nat", "upload_rules", |call| {
-        Box::pin(RULES.upload(call, VOLATILE, &[]))
+        Box::pin(RULES.upload(call, &[], &[]))
     });
     api.route("firewall", "source_nat", "list_categories", |call| {
         Box::pin(RULES.list_categories(call))
@@ -94,17 +92,17 @@ pub(super) fn routes(api: &mut Endpoints) {
     });
 }
 
-/// `getAction()`: the base's answer cut down to `general` (null when the base answered
-/// nothing, as it does to anything but a GET).
+/// `getAction()` (26.7.10): the model's `general` nodes, whatever the method.
 async fn get(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
-        let data = FILTER.get_action(state, call)?;
-        let general = data
-            .get("filter")
-            .and_then(|filter| filter.get("general"))
-            .cloned()
-            .unwrap_or(Value::Null);
-        Ok(json!({ "filter": { "general": general } }))
+        let doc = Config::open(&state.config_path)?.document;
+        with_context(state, &doc, &call.catalog, |ctx| {
+            let model = FILTER.load(state, ctx)?;
+            let general = model
+                .get_node_by_reference("general")
+                .map_or(Value::Null, |node| node.get_nodes(ctx));
+            Ok(json!({ "filter": { "general": general } }))
+        })
     })
     .await
 }
@@ -136,93 +134,81 @@ async fn set(call: Call) -> Reply {
         .await
 }
 
-/// `getAutomaticOutboundNatRules()`: for each interface with an IPv4 address (static, or
-/// DHCP or PPPoE) that looks like an uplink (DHCP, PPPoE, or a gateway) and isn't OpenVPN,
-/// an ISAKMP rule and a catch-all rule from every other such interface's network to its
-/// address. Shown only: the backend makes its own.
-pub fn automatic_rules(doc: &Document, catalog: &ferrowall_model::gettext::Catalog) -> Vec<Value> {
-    let mut sources: Vec<String> = Vec::new();
-    let mut uplinks: Vec<(String, String)> = Vec::new();
-    for interface in doc
-        .root
-        .child("interfaces")
-        .into_iter()
-        .flat_map(Element::elements)
-    {
-        let text = |name: &str| interface.child(name).map(Element::text).unwrap_or_default();
-        let (ipaddr, gateway, device) = (text("ipaddr"), text("gateway"), text("if"));
-        let mut descr = text("descr");
-        if descr.is_empty() {
-            descr = interface.name.to_uppercase();
-        }
-        let dynamic = matches!(ipaddr.as_str(), "dhcp" | "pppoe");
-        if !dynamic && !ferrowall_model::firewall::util::is_ipv4_address(&ipaddr) {
-            continue;
-        }
-        let uplink = dynamic || (!gateway.is_empty() && gateway != "none");
-        if uplink && !device.starts_with("ovpn") {
-            uplinks.push((interface.name.clone(), descr));
-        } else {
-            sources.push(interface.name.clone());
-        }
-    }
-    let source_net = sources.join(",");
+/// `getAutomaticOutboundNatRules()` (26.7.10): from configd's `filter list
+/// automatic_source_nat` (`{pf: {interface: {network: label}}}`, what the last filter
+/// reload made), for each interface an ISAKMP rule and a catch-all rule from its networks,
+/// named by the interface's description (an empty one stays empty; a missing one is the
+/// key in capitals). Shown only: the backend makes its own.
+pub fn automatic_rules(
+    doc: &Document,
+    answer: &str,
+    catalog: &ferrowall_model::gettext::Catalog,
+) -> Vec<Value> {
+    let decoded: Value = serde_json::from_str(answer).unwrap_or(Value::Null);
     let mut rows = Vec::new();
     let mut sequence = 1;
-    for (interface, descr) in uplinks {
-        for (uuid, port, static_port, description) in [
-            (
-                format!("automatic_isakmp_{interface}"),
-                "500",
-                "1",
-                catalog.gettext("Auto created rule for ISAKMP"),
-            ),
-            (
-                format!("automatic_{interface}"),
-                "",
-                "0",
-                catalog.gettext("Auto created rule"),
-            ),
-        ] {
-            rows.push(json!({
-                "uuid": uuid,
-                "enabled": "1",
-                "nonat": "0",
-                "nosync": "0",
-                "sequence": sequence.to_string(),
-                "interface": interface,
-                "%interface": descr,
-                "ipprotocol": "inet",
-                "%ipprotocol": "IPv4",
-                "protocol": "any",
-                "%protocol": "*",
-                "source_net": source_net,
-                "source_not": "0",
-                "source_port": "",
-                "destination_net": "any",
-                "destination_not": "0",
-                "destination_port": port,
-                "target": format!("{interface}ip"),
-                "target_port": "",
-                "staticnatport": static_port,
-                "log": "0",
-                "categories": "",
-                "tag": "",
-                "tagged": "",
-                "description": description,
-                "is_automatic": true,
-                "sort_order": format!("500000.0{sequence:06}"),
-                "prio_group": "500000",
-            }));
-            sequence += 1;
-        }
+    let Some(Value::Object(interfaces)) = decoded.get("pf") else {
+        return rows;
+    };
+    for (interface, networks) in interfaces {
+        // `(string)($config->interfaces->{$if}->descr ?? strtoupper($if))`
+        let descr = doc
+            .root
+            .child("interfaces")
+            .and_then(|found| found.child(interface))
+            .and_then(|found| found.child("descr"))
+            .map_or_else(|| interface.to_uppercase(), Element::text);
+        let source_net = match networks {
+            Value::Object(entries) => entries.keys().cloned().collect::<Vec<_>>().join(","),
+            Value::Array(items) => (0..items.len())
+                .map(|index| index.to_string())
+                .collect::<Vec<_>>()
+                .join(","),
+            _ => String::new(),
+        };
+        rows.push(json!({
+            "uuid": format!("automatic_isakmp_{interface}"),
+            "enabled": "1",
+            "sequence": sequence.to_string(),
+            "interface": interface,
+            "%interface": descr,
+            "ipprotocol": "inet",
+            "%ipprotocol": "IPv4",
+            "protocol": "any",
+            "source_net": source_net,
+            "destination_port": "500",
+            "staticnatport": "1",
+            "description": catalog.gettext("Auto created rule for ISAKMP"),
+            "is_automatic": true,
+            "sort_order": format!("500000.0{sequence:06}"),
+            "prio_group": "500000",
+        }));
+        sequence += 1;
+        rows.push(json!({
+            "uuid": format!("automatic_{interface}"),
+            "enabled": "1",
+            "sequence": sequence.to_string(),
+            "interface": interface,
+            "%interface": descr,
+            "ipprotocol": "inet",
+            "%ipprotocol": "IPv4",
+            "protocol": "any",
+            "source_net": source_net,
+            "staticnatport": "0",
+            "description": catalog.gettext("Auto created rule"),
+            "is_automatic": true,
+            "sort_order": format!("500000.0{sequence:06}"),
+            "prio_group": "500000",
+        }));
+        sequence += 1;
     }
     rows
 }
 
 /// `searchRuleAction()`: by mode, the manual rules (as `getNodeContent()` gives them) and
-/// the automatic ones, each with its colours and its networks' and ports' alias details, in
-/// a requested category (the automatic ones always), sorted by `sort_order`.
+/// the automatic ones, in a requested category (the automatic ones always), sorted by
+/// `sort_order`; the rows returned then get their colours and their networks' and ports'
+/// alias details.
 async fn search(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
@@ -246,38 +232,51 @@ async fn search(call: Call) -> Reply {
                 }
             }
             if matches!(mode.as_str(), "automatic" | "hybrid") {
-                records.extend(automatic_rules(&doc, &call.catalog));
+                let answer = state
+                    .configd
+                    .configd_run("filter list automatic_source_nat")
+                    .unwrap_or_default();
+                records.extend(automatic_rules(&doc, &answer, &call.catalog));
             }
             let wanted = requested_categories(call);
-            let networks = Networks::new(ctx, &call.catalog);
             let mut filter = |record: &mut Map<String, Value>| {
-                let row = Value::Object(record.clone());
-                let ids = split(&row, "categories");
-                let names: Vec<&str> = ids.iter().map(String::as_str).collect();
-                record.insert(
-                    "category_colors".into(),
-                    filter_base::category_colors(ctx, &names),
-                );
-                for field in META {
-                    let value = record
-                        .get(*field)
-                        .map(crate::php::string)
-                        .unwrap_or_default();
-                    if !crate::php::empty_text(&value) {
-                        record.insert(format!("alias_meta_{field}"), networks.meta(&value));
-                    }
-                }
+                let ids = split(&Value::Object(record.clone()), "categories");
+                // "Always show the automatic rules, even when a category is selected"
                 !crate::php::empty(record.get("is_automatic"))
                     || wanted.is_empty()
                     || ids.iter().any(|id| wanted.contains(id))
             };
-            Ok(search_recordset_base(
+            let mut result = search_recordset_base(
                 &call.post,
                 &Value::Array(records),
                 None,
                 Some("sort_order"),
                 Some(&mut filter),
-            ))
+            );
+            // 26.7.10 decorates only the rows returned, after the search: a phrase no longer
+            // matches a category name or an alias' details.
+            let networks = Networks::new(ctx, &call.catalog);
+            if let Some(Value::Array(rows)) = result.get_mut("rows") {
+                for row in rows.iter_mut() {
+                    let Value::Object(record) = row else { continue };
+                    let ids = split(&Value::Object(record.clone()), "categories");
+                    let names: Vec<&str> = ids.iter().map(String::as_str).collect();
+                    record.insert(
+                        "category_colors".into(),
+                        filter_base::category_colors(ctx, &names),
+                    );
+                    for field in META {
+                        let value = record
+                            .get(*field)
+                            .map(crate::php::string)
+                            .unwrap_or_default();
+                        if !crate::php::empty_text(&value) {
+                            record.insert(format!("alias_meta_{field}"), networks.meta(&value));
+                        }
+                    }
+                }
+            }
+            Ok(result)
         })
     })
     .await

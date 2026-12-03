@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"rule\":{\"enabled\":\"1\",\"log\":\"0\",\"sequence\":\"100\",\"sort_order\":\"400000.0000100\",\"prio_group\":\"400000\",\"interface\":{\"lab_group\":{\"value\":\"lab_group\",\"selected\":0},\"lan\":{\"value\":\"LAN\",\"selected\":1}},\"source_net\":\"2001:db8:1::\\/48\",\"destination_net\":\"2001:db8:2::\\/48\",\"trackif\":{\"\":{\"value\":\"None\",\"selected\":1},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"categories\":{\"<uuid>\":{\"value\":\"lab_cat\",\"selected\":0}},\"description\":\"lab_npt\"}}"
+ "body": "{\"rule\":{\"enabled\":\"1\",\"log\":\"0\",\"sequence\":\"100\",\"sort_order\":\"400000.0000100\",\"prio_group\":\"400000\",\"interface\":{\"lab_group\":{\"value\":\"lab_group\",\"selected\":0},\"lan\":{\"value\":\"LAN\",\"selected\":1}},\"source_net\":\"2001:db8:1::\\/48\",\"destination_net\":\"2001:db8:2::\\/48\",\"trackif\":{\"\":{\"value\":\"None\",\"selected\":1},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"categories\":{\"<uuid>\":{\"value\":\"lab_cat\",\"selected\":0}},\"description\":\"lab_npt\",\"audit\":{\"created\":{\"username\":\"\",\"time\":\"\",\"description\":\"\"},\"updated\":{\"username\":\"\",\"time\":\"\",\"description\":\"\"},\"userdata\":{\"note\":\"\"}}}}"
 }

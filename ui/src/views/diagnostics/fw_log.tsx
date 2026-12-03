@@ -284,7 +284,7 @@ function Details({
                   value.length >= 32 ? (
                     <Link
                       target="_blank"
-                      href={`/firewall_rule_lookup.php?rid=${value}`}
+                      href={`/ui/diagnostics/firewall/rule_lookup?rid=${value}`}
                     >
                       {value}
                     </Link>

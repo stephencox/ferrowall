@@ -133,7 +133,7 @@ test.each(["source_nat", "d_nat", "one_to_one", "npt"] as Entry[])(
     );
     await userEvent.click(
       within(target).getByRole("button", {
-        name: "Move selected rule before this rule",
+        name: "Move 1 rule(s) before this rule in selection order",
       }),
     );
     await waitFor(() =>
@@ -155,18 +155,18 @@ test.each(["source_nat", "d_nat", "one_to_one", "npt"] as Entry[])(
   },
 );
 
-test("a move asks for exactly one selected rule", async () => {
+test("a move asks for at least one selected rule", async () => {
   window.history.replaceState({}, "", "/ui/firewall/one_to_one");
   const sent = serve("one_to_one");
   render(<NatRules entrypoint="one_to_one" />);
   const target = await row("rec_third");
   await userEvent.click(
     within(target).getByRole("button", {
-      name: "Move selected rule before this rule",
+      name: "Select rules to move before this rule",
     }),
   );
   expect(
-    await screen.findByText("Please select exactly one rule to move."),
+    await screen.findByText("Please select at least one rule to move."),
   ).toBeInTheDocument();
   expect(
     posted(sent, "/api/firewall/one_to_one/move_rule_before/"),
@@ -178,11 +178,14 @@ test("the port forwards' automatic rules stay folded until opened", async () => 
   serve("d_nat");
   render(<NatRules entrypoint="d_nat" />);
   await row("Lab port forward");
-  expect(screen.queryByText("Anti-Lockout Rule")).not.toBeInTheDocument();
+  // 26.7.10: configd's anti-lockout rules, described as filter.inc describes them.
+  const lockout =
+    "Anti-lockout; prevent redirects for protected ports to this interface address";
+  expect(screen.queryByText(lockout)).not.toBeInTheDocument();
   await userEvent.click(
     screen.getByRole("button", { name: "Automatically generated rules" }),
   );
-  expect(await screen.findAllByText("Anti-Lockout Rule")).toHaveLength(2);
+  expect(await screen.findAllByText(lockout)).toHaveLength(2);
 });
 
 test("the Source NAT mode changes what is listed", async () => {

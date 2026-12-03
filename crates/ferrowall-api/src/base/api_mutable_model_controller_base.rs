@@ -331,6 +331,19 @@ impl Edit<'_> {
             result.insert("result".into(), json!("failed"));
             return Ok(Some(Value::Object(result)));
         }
+        // `setAuditMetadata($node)`, before the hook: "<user>@<REMOTE_ADDR>".
+        let username = format!(
+            "{}@{}",
+            crate::auth::group::user_name(self.call),
+            self.call.remote
+        );
+        if let Some(item) = self.model.get_node_by_reference_mut(reference) {
+            item.set_audit_metadata(
+                &username,
+                &format!("{SCRIPT_NAME} made changes"),
+                microtime(),
+            );
+        }
         saving.hook(
             self.state,
             self.call,
@@ -546,8 +559,13 @@ impl Edit<'_> {
                 .model
                 .get_node_by_reference_mut(&format!("{path}.{uuid}"))
             {
+                // 26.7.10 steps into dotted names (`source.network`), a field at a time.
                 for (name, content) in record {
-                    if let Some(field) = item.child_mut(name) {
+                    let mut node = Some(&mut *item);
+                    for step in name.split('.') {
+                        node = node.and_then(|found| found.child_mut(step));
+                    }
+                    if let Some(field) = node {
                         field.set_value(content);
                     }
                 }
@@ -1319,4 +1337,16 @@ pub(crate) fn read_only_refusal(call: &Call) -> Option<Reply> {
             json!({"errorMessage": call.catalog.gettext("Unexpected error, check log for details")}),
         )),
     }
+}
+
+/// `$_SERVER['SCRIPT_NAME']` for an API call: the web server hands every `/api/` request
+/// to the one script, so it is the same whatever the endpoint.
+const SCRIPT_NAME: &str = "/api/api.php";
+
+/// `microtime(true)`.
+fn microtime() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs_f64())
+        .unwrap_or_default()
 }

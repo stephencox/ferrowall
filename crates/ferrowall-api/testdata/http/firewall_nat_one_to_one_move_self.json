@@ -1,9 +1,7 @@
 {
- "status": 200,
- "content_type": "application/json; charset=UTF-8",
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
  "location": null,
- "cookies": [
-  "PHPSESSID"
- ],
- "body": "{\"status\":\"ok\"}"
+ "cookies": [],
+ "body": "{\"errorMessage\":\"Cannot move rule to the same spot as a currently selected rule.\",\"errorTitle\":\"\",\"errorLevel\":\"error\"}"
 }

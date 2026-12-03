@@ -58,7 +58,7 @@ export function stateFormatters(
       text(row.label) !== "" ? (
         <Link
           target="_blank"
-          href={`/firewall_rule_lookup.php?rid=${text(row.label)}`}
+          href={`/ui/diagnostics/firewall/rule_lookup?rid=${text(row.label)}`}
         >
           {text(row[id])}
         </Link>

@@ -80,7 +80,7 @@ test("the states page searches by rule, drops a state and kills the matches", as
   expect(within(row).getByTitle("in")).toBeInTheDocument();
   expect(within(row).getByRole("link", { name: STATE.descr })).toHaveAttribute(
     "href",
-    `/firewall_rule_lookup.php?rid=${STATE.label}`,
+    `/ui/diagnostics/firewall/rule_lookup?rid=${STATE.label}`,
   );
   await userEvent.click(within(row).getByRole("button", { name: "Drop" }));
   const remove = await screen.findByRole("dialog", { name: "Remove" });

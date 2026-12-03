@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "@uuid;enabled;log;sequence;interface;type;source_net;source_not;destination_net;destination_not;external;natreflection;categories;description\n<uuid>;1;0;150;lan;binat;192.0.2.10;0;any;0;198.51.100.10;;;lab_binat\n<uuid>;1;1;50;lan;binat;192.0.2.11;0;any;0;198.51.100.11;;lab_cat;\"rec_binat edited\"\n<uuid>;1;0;100;lan;binat;192.0.2.13;0;any;0;198.51.100.13;;lab_cat;rec_third\n"
+ "body": "@uuid;enabled;log;sequence;interface;type;source_net;source_not;destination_net;destination_not;external;natreflection;categories;description\n<uuid>;1;0;51;lan;binat;192.0.2.10;0;any;0;198.51.100.10;;;lab_binat\n<uuid>;1;1;1;lan;binat;192.0.2.11;0;any;0;198.51.100.11;;lab_cat;\"rec_binat edited\"\n<uuid>;1;0;2;lan;binat;192.0.2.13;0;any;0;198.51.100.13;;lab_cat;rec_third\n"
 }

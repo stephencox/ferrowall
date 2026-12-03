@@ -417,16 +417,17 @@ fn list_categories(model: &Model, ctx: &ferrowall_model::Context) -> Outcome {
     Ok(json!({ "rows": rows }))
 }
 
-/// `listCountriesAction()`: Maxmind's `EU`, then each country of the contrib ISO 3166 table
-/// with the region its first zone gives it.
+/// `listCountriesAction()`: `XK` (Kosovo, "missing from iana's list"; 26.7.10 in place of
+/// Maxmind's `EU`), then each country of the contrib ISO 3166 table with the region its
+/// first zone gives it.
 fn list_countries(state: &AppState, call: &Call) -> Value {
     let read = |name: &str| {
         std::fs::read_to_string(state.contrib_dir.join("iana").join(name)).unwrap_or_default()
     };
     let mut result = Map::new();
     result.insert(
-        "EU".into(),
-        json!({ "name": call.catalog.gettext("Unclassified"), "region": "Europe" }),
+        "XK".into(),
+        json!({ "name": call.catalog.gettext("Kosovo"), "region": "Europe" }),
     );
     for line in read("tzdata-iso3166.tab").split('\n') {
         let line = crate::php::trim(line);

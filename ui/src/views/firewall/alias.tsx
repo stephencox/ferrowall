@@ -9,7 +9,10 @@
 //   content as a token list, or as the countries by region (GeoIP), the network aliases
 //   (network group) or the groups (OpenVPN group); the refresh frequency as days and
 //   hours; the credentials the authorization type asks for;
-// - `/ui/firewall/alias/index/<name>` opens that alias (`indexAction($selected)`).
+// - `#aliases&edit=<uuid>` opens that alias (26.7.10's `triggerEditFor: getUrlHash('edit')`;
+//   `/ui/firewall/alias/index/<name>` no longer opens anything);
+// - "dynamic" content is a shuffle icon and the word.
+import ShuffleIcon from "@mui/icons-material/Shuffle";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
@@ -57,7 +60,6 @@ import type {
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
-import { useLocation } from "../../navigation";
 import { download } from "../trust/shared";
 
 const API = "/api/firewall/alias/";
@@ -532,10 +534,14 @@ function Authorization({ props }: { props: Parameters<FieldRenderer>[0] }) {
   );
 }
 
-/** The alias name `/ui/firewall/alias/index/<name>` asks for, if any. */
-function selectedName(path: string): string {
-  const found = /^\/ui\/firewall\/alias\/index\/([^/?#]+)/.exec(path);
-  return found?.[1] ? decodeURIComponent(found[1]) : "";
+/** `getUrlHash(key)`: the value after `key=` in the hash, past a tab name before `&`. */
+function urlHash(key: string): string {
+  const hash = window.location.hash.slice(1);
+  const at = hash.indexOf("&");
+  const action = at === -1 ? hash : hash.slice(at + 1);
+  if (!action.includes("=")) return "";
+  const [prefix, raw] = action.split("=");
+  return prefix === key && raw ? decodeURIComponent(raw.trim()) : "";
 }
 
 /** `get_aliases_stat()`: how full pf's tables are, as the bar beside the service status. */
@@ -706,20 +712,21 @@ const TABS = ["aliases", "geoip", "actions"] as const;
 
 export function FirewallAlias() {
   const t = useTranslations();
-  const { path } = useLocation();
   const [types, setTypes] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>();
   const [chosen, setChosen] = useState<string[]>([]);
   const [countries, setCountries] = useState<Countries>({});
   const [networks, setNetworks] = useState<Named>({});
   const [groups, setGroups] = useState<Named>({});
-  // `open` is read when the grid mounts: the grid waits for the alias the path names.
-  const [open, setOpen] = useState<string>();
-  const [looked, setLooked] = useState(selectedName(path) === "");
+  // `triggerEditFor: getUrlHash('edit')` (26.7.10, for the rule grids' alias links).
+  const [open] = useState<string | undefined>(
+    () => urlHash("edit") || undefined,
+  );
   const [reload, setReload] = useState(0);
   const [failure, setFailure] = useState<string>();
   const [tab, setTab] = useState<(typeof TABS)[number]>(() => {
-    const hash = window.location.hash.slice(1);
+    // the tab's name, before any `&edit=…`
+    const hash = window.location.hash.slice(1).split("&")[0] ?? "";
     return (TABS as readonly string[]).includes(hash)
       ? (hash as (typeof TABS)[number])
       : "aliases";
@@ -761,19 +768,10 @@ export function FirewallAlias() {
     call<Countries>("GET", `${API}list_countries`).then(setCountries, failed);
     call<Named>("GET", `${API}list_user_groups`).then(setGroups, failed);
     call<Named>("GET", `${API}list_network_aliases`).then(setNetworks, failed);
-    const name = selectedName(path);
-    if (name !== "")
-      call<{ uuid?: string }>(
-        "GET",
-        `${API}get_alias_u_u_i_d/${encodeURIComponent(name)}`,
-      ).then((found) => {
-        if (found.uuid !== undefined) setOpen(found.uuid);
-        setLooked(true);
-      }, failed);
-  }, [path, reload]);
+  }, [reload]);
 
   if (failure) return <Alert severity="error">{failure}</Alert>;
-  if (!categories || !looked) return <LinearProgress />;
+  if (!categories) return <LinearProgress />;
 
   const dynamic = (row: Row) =>
     typeof row.uuid === "string" && !row.uuid.includes("-");
@@ -813,9 +811,9 @@ export function FirewallAlias() {
     },
     alias_content: (row: Row, at: GridColumn) =>
       ["internal", "external", "authgroup"].includes(String(row.type)) ? (
-        <strong>
-          <small>{t("dynamic")}</small>
-        </strong>
+        <span>
+          <ShuffleIcon fontSize="inherit" /> {t("dynamic")}
+        </span>
       ) : (
         text(row[at["column-id"]])
       ),

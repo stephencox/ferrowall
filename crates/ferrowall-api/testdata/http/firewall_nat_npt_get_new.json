@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"rule\":{\"enabled\":\"1\",\"log\":\"0\",\"sequence\":\"200\",\"sort_order\":\"\",\"prio_group\":\"\",\"interface\":{\"lab_group\":{\"value\":\"lab_group\",\"selected\":0},\"lan\":{\"value\":\"LAN\",\"selected\":1}},\"source_net\":\"\",\"destination_net\":\"\",\"trackif\":{\"\":{\"value\":\"None\",\"selected\":1},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"categories\":{\"<uuid>\":{\"value\":\"lab_cat\",\"selected\":0}},\"description\":\"\"}}"
+ "body": "{\"rule\":{\"enabled\":\"1\",\"log\":\"0\",\"sequence\":\"200\",\"sort_order\":\"\",\"prio_group\":\"\",\"interface\":{\"lab_group\":{\"value\":\"lab_group\",\"selected\":0},\"lan\":{\"value\":\"LAN\",\"selected\":1}},\"source_net\":\"\",\"destination_net\":\"\",\"trackif\":{\"\":{\"value\":\"None\",\"selected\":1},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"categories\":{\"<uuid>\":{\"value\":\"lab_cat\",\"selected\":0}},\"description\":\"\",\"audit\":{\"created\":{\"username\":\"\",\"time\":\"\",\"description\":\"\"},\"updated\":{\"username\":\"\",\"time\":\"\",\"description\":\"\"},\"userdata\":{\"note\":\"\"}}}}"
 }

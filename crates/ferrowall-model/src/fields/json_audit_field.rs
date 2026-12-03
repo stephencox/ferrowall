@@ -201,3 +201,25 @@ impl FieldType for JsonAuditField {
         Value::Object(data)
     }
 }
+
+/// `update($username, $description)`: the change recorded as made by `username` at `time`
+/// (`microtime(true)`), and as the creation too when none is recorded yet; nothing stored
+/// when the JSON would pass the field's size.
+pub(crate) fn update(state: &mut FieldState, username: &str, description: &str, time: f64) {
+    let mut metadata = replace_recursive(schema(), deserialize(&state.value));
+    let mut entry = Map::new();
+    entry.insert("username".into(), Value::String(username.into()));
+    entry.insert("time".into(), Value::String(format!("{time:.2}")));
+    entry.insert("description".into(), Value::String(description.into()));
+    let created = metadata
+        .get("created")
+        .and_then(|created| created.get("time"))
+        .is_some_and(|time| !php_empty(time));
+    if !created {
+        metadata.insert("created".into(), Value::Object(entry.clone()));
+    }
+    metadata.insert("updated".into(), Value::Object(entry));
+    if let Some(value) = serialized(&metadata) {
+        state.store(&value);
+    }
+}

@@ -278,16 +278,16 @@ fn executable(path: &Path, script: &str) {
     .unwrap();
 }
 
-/// The lab, its API answering `extra` routes besides ferrowall's own.
-pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)]) -> Lab {
-    let dir = tempfile::tempdir().unwrap();
-    let app = dir.path().join("app");
+/// The lab's MVC tree: the recorded app, the marker files and the models with their classes.
+fn app_tree(dir: &Path) -> PathBuf {
+    let app = dir.join("app");
     copy_tree(&testdata("app"), &app);
     // Only whether these exist counts: UI pages resolve to controller files, and the two
     // menu collectors run where their Menu.php is.
     for marker in [
         "controllers/OPNsense/Core/FirmwareController.php",
         "controllers/OPNsense/Core/LicenseController.php",
+        "controllers/OPNsense/Diagnostics/FirewallController.php",
         "models/OPNsense/Interfaces/Menu/Menu.php",
         "models/OPNsense/Firewall/Menu/Menu.php",
         "models/OPNsense/Core/Menu/Menu.php",
@@ -300,9 +300,15 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
         &app.join("models"),
     );
     write_model_classes(&app.join("models"));
+    app
+}
+
+/// The lab, its API answering `extra` routes besides ferrowall's own.
+pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)]) -> Lab {
+    let dir = tempfile::tempdir().unwrap();
+    let app = app_tree(dir.path());
     let www = dir.path().join("www");
     std::fs::create_dir_all(&www).unwrap();
-    std::fs::write(www.join("firewall_nat_out.php"), "").unwrap();
     let ui = dir.path().join("ui");
     std::fs::create_dir_all(&ui).unwrap();
     std::fs::write(
@@ -543,6 +549,30 @@ pub fn mask(text: &str) -> String {
     hashes.replace_all(&text, "<hash>").into_owned()
 }
 
+/// The rules' audit (26.7.10's JsonAuditField), which holds when and from where a rule was
+/// saved: each base64 `audit`/`created` blob decoded, and in it and in the structured audit
+/// the times, their dates and the client address after `user@` masked, so the rest (who,
+/// what, the note, which of created/updated) is still compared.
+pub fn audit_masked(text: &str) -> String {
+    use base64::Engine;
+    let blob = regex::Regex::new(r#""(audit|created)":"([A-Za-z0-9+/=\\]{16,})""#).unwrap();
+    let decoded = blob.replace_all(text, |found: &regex::Captures| {
+        let raw = found[2].replace("\\/", "/");
+        match base64::engine::general_purpose::STANDARD.decode(raw.as_bytes()) {
+            Ok(bytes) => format!(
+                "\"{}\":\"<base64 {}>\"",
+                &found[1],
+                String::from_utf8_lossy(&bytes).replace('"', "'")
+            ),
+            Err(_) => found[0].to_string(),
+        }
+    });
+    let time = regex::Regex::new(r#"(['"]%?time['"]:\s*['"])[0-9][0-9.: -]*(['"])"#).unwrap();
+    let addr = regex::Regex::new(r#"(['"]username['"]:\s*['"][^'"@]*)@[0-9A-Fa-f.:]+"#).unwrap();
+    let text = time.replace_all(&decoded, "${1}<time>${2}");
+    addr.replace_all(&text, "${1}@<addr>").into_owned()
+}
+
 /// Sends the recorded cases `wanted` picks, in recording order, each as its client (root,
 /// `readonly` or `deutsch`), with the uuids the adds answered put into later paths as
 /// http.sh does, and checks each answer against the stock GUI's. Returns how many ran.
@@ -652,8 +682,8 @@ pub async fn replay_guided(
             "{name}: content type"
         );
         assert_eq!(
-            extra(&mask(&ours.body)),
-            extra(php["body"].as_str().unwrap()),
+            audit_masked(&extra(&mask(&ours.body))),
+            audit_masked(&extra(php["body"].as_str().unwrap())),
             "{name}: body"
         );
         checked += 1;

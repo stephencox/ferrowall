@@ -10,6 +10,7 @@ import FolderIcon from "@mui/icons-material/Folder";
 import LanIcon from "@mui/icons-material/Lan";
 import LinkIcon from "@mui/icons-material/Link";
 import MoveIcon from "@mui/icons-material/West";
+import WarningIcon from "@mui/icons-material/WarningAmber";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import NotificationsOffIcon from "@mui/icons-material/NotificationsOff";
 import AutoFixIcon from "@mui/icons-material/AutoFixHigh";
@@ -162,7 +163,17 @@ export function NatRules({ entrypoint }: { entrypoint: Entry }) {
       expanded: false,
       icon: <AutoFixIcon fontSize="small" />,
     },
+    // 26.7.10: rules on an interface that no longer exists, not processed.
+    {
+      idx: 600000,
+      uuid: "defunct",
+      label: t("Defunct rules"),
+      expanded: false,
+      icon: <WarningIcon fontSize="small" />,
+    },
   ];
+  /** A rule in 26.7.10's defunct group (600000): it can only be copied or deleted. */
+  const defunct = (row: Row) => text(row.prio_group) === "600000";
   const isOpen = (uuid: string) =>
     open[uuid] ?? types.find((type) => type.uuid === uuid)?.expanded ?? false;
 
@@ -185,30 +196,51 @@ export function NatRules({ entrypoint }: { entrypoint: Entry }) {
     entrypoint === "source_nat" &&
     (snat.saved === "" || snat.saved === "disabled");
 
+  // 26.7.10: the selected rules, in the order they were picked, moved in one request.
   const move = (target: string) => {
-    if (selected.length !== 1) {
+    if (selected.length === 0) {
       setWarning({
         title: t("Selection Error"),
-        message: t("Please select exactly one rule to move."),
-      });
-      return;
-    }
-    const [moved] = selected;
-    if (moved === target) {
-      setWarning({
-        title: t("Move Error"),
-        message: t("Cannot move a rule before itself."),
+        message: t("Please select at least one rule to move."),
       });
       return;
     }
     call<{ status?: string }>(
       "POST",
-      `${api}move_rule_before/${moved ?? ""}/${target}`,
+      `${api}move_rule_before/${selected.join(",")}/${target}`,
       {},
     ).then(
       (answer) => {
         if (answer.status === "ok") setReload((count) => count + 1);
       },
+      (error: unknown) =>
+        setWarning({ title: t("Request Failed"), message: describe(error) }),
+    );
+  };
+  const moveTitle =
+    selected.length === 0
+      ? t("Select rules to move before this rule")
+      : t("Move %s rule(s) before this rule in selection order").replace(
+          "%s",
+          String(selected.length),
+        );
+
+  // "Enable/Disable logging for selected", in batches of 40 as the grid posts them.
+  const logSelected = (on: boolean) => {
+    const uuids = selected.filter((uuid) => uuid.includes("-"));
+    const batches: string[][] = [];
+    for (let at = 0; at < uuids.length; at += 40)
+      batches.push(uuids.slice(at, at + 40));
+    void Promise.all(
+      batches.map((batch) =>
+        call<unknown>(
+          "POST",
+          `${api}toggle_rule_log/${batch.join(",")}/${on ? "1" : "0"}`,
+          {},
+        ),
+      ),
+    ).then(
+      () => setReload((count) => count + 1),
       (error: unknown) =>
         setWarning({ title: t("Request Failed"), message: describe(error) }),
     );
@@ -353,6 +385,26 @@ export function NatRules({ entrypoint }: { entrypoint: Entry }) {
 
   const actions = (
     <>
+      {selected.length > 0 && !readonly && (
+        <>
+          <Tooltip title={t("Enable logging for selected")}>
+            <IconButton
+              aria-label={t("Enable logging for selected")}
+              onClick={() => logSelected(true)}
+            >
+              <NotificationsIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={t("Disable logging for selected")}>
+            <IconButton
+              aria-label={t("Disable logging for selected")}
+              onClick={() => logSelected(false)}
+            >
+              <NotificationsOffIcon />
+            </IconButton>
+          </Tooltip>
+        </>
+      )}
       {categoryFilter}
       <Tooltip title={t("Show categories as folders")}>
         <IconButton
@@ -422,38 +474,46 @@ export function NatRules({ entrypoint }: { entrypoint: Entry }) {
           onSelect={setSelected}
           selectable={isRule}
           toggleOn={(row) => {
-            if (!isRule(row)) return null;
+            if (!isRule(row) || defunct(row)) return null;
             // the Destination NAT flag is inverted in its model
             return entrypoint === "d_nat"
               ? text(row.disabled) === "0"
               : text(row.enabled) === "1";
           }}
           commands={(row) =>
-            isRule(row) && !readonly ? ["edit", "copy", "delete"] : []
+            !isRule(row) || readonly
+              ? []
+              : defunct(row)
+                ? ["copy", "delete"]
+                : ["edit", "copy", "delete"]
           }
           rowCommands={(row) => {
-            if (!isRule(row))
+            if (!isRule(row)) {
+              // 26.7.10: the row's own `ref`; a row without one (Source NAT's automatic
+              // rows) shows the button, which then opens nothing (upstream row B4).
+              const ref = text(row.ref);
               return (
                 <IconButton
                   size="small"
-                  component="a"
-                  href="/system_advanced_firewall.php"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   title={t("Lookup rule reference")}
                   aria-label={t("Lookup rule reference")}
+                  onClick={() => {
+                    if (ref)
+                      window.open(`/${ref}`, "_blank", "noopener,noreferrer");
+                  }}
                 >
                   <LinkIcon fontSize="small" />
                 </IconButton>
               );
-            if (readonly) return null;
+            }
+            if (readonly || defunct(row)) return null;
             const logged = text(row.log) === "1";
             return (
               <>
                 <IconButton
                   size="small"
-                  title={t("Move selected rule before this rule")}
-                  aria-label={t("Move selected rule before this rule")}
+                  title={moveTitle}
+                  aria-label={moveTitle}
                   onClick={() => move(text(row.uuid))}
                 >
                   <MoveIcon fontSize="small" />

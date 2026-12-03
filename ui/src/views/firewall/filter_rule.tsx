@@ -13,6 +13,7 @@ import LanIcon from "@mui/icons-material/Lan";
 import LayersIcon from "@mui/icons-material/Layers";
 import LinkIcon from "@mui/icons-material/Link";
 import MoveIcon from "@mui/icons-material/West";
+import WarningIcon from "@mui/icons-material/WarningAmber";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import NotificationsOffIcon from "@mui/icons-material/NotificationsOff";
 import RefreshIcon from "@mui/icons-material/Refresh";
@@ -91,6 +92,8 @@ const INFO = "#5bc0de";
 
 /** A rule's type: the first digit of its `sort_order` (as the stock page reads it). */
 const typeOf = (row: Row) => Number(text(row.sort_order).charAt(0));
+/** A rule on an interface that no longer exists (26.7.10's 600000 group). */
+const defunct = (row: Row) => typeOf(row) === 6;
 
 /** The page's own `#interface=`. */
 function hashInterface(): string | null {
@@ -117,11 +120,13 @@ function store(key: string, on: boolean) {
   }
 }
 
-/** The advanced fields' ids, as `getAdvancedIds()` lists them for the mode icon. */
-function advancedIds(form: {
+/** The advanced fields' ids, as `getAdvancedIds()` lists them for the mode icon (26.7.10:
+ * `statetype` always, `interfacenot` and `received-on-not` never). */
+export function advancedIds(form: {
   sections: { children: { id: string; advanced: unknown }[] }[];
 }) {
-  const ids = ["icmptype", "icmp6type"];
+  const ids = ["icmptype", "icmp6type", "statetype"];
+  const exclude = ["sequence", "sort_order", "interfacenot", "received-on-not"];
   for (const section of form.sections)
     for (const field of section.children) {
       // a section header has no id
@@ -130,7 +135,7 @@ function advancedIds(form: {
       if (
         (field.advanced === "true" || field.advanced === true) &&
         id &&
-        !["sequence", "sort_order"].includes(id) &&
+        !exclude.includes(id) &&
         !ids.includes(id)
       )
         ids.push(id);
@@ -171,6 +176,8 @@ export function FirewallFilter() {
   const [warning, setWarning] = useState<{ title: string; message: string }>();
   // `initialSearchPhrase: getUrlHash('search')`
   const [initialPhrase] = useState(() => hashParam("search"));
+  // The banner for an interface without rules shows only while nothing is searched for.
+  const [phrase, setPhrase] = useState(initialPhrase);
   const [answered, setAnswered] = useState<Row[]>();
   const selectedRef = useRef(selectedInterface);
   useEffect(() => {
@@ -251,6 +258,15 @@ export function FirewallFilter() {
       groupType: null,
       icon: <AutoFixIcon fontSize="small" />,
     },
+    // 26.7.10: rules on an interface that no longer exists, not processed.
+    {
+      idx: 6,
+      uuid: "defunct",
+      label: t("Defunct rules"),
+      expanded: false,
+      groupType: null,
+      icon: <WarningIcon fontSize="small" />,
+    },
   ];
   // The picked type's bucket opens (every one but the automatic for All rules); a pick of
   // another type folds what was opened by hand.
@@ -297,14 +313,21 @@ export function FirewallFilter() {
   const columnLabels = Object.fromEntries(
     grid.fields.map((column) => [column["column-id"], column.label]),
   );
-  const shownGrid = inspect
-    ? grid
-    : {
-        ...grid,
-        fields: grid.fields.filter(
-          (column) => column["column-id"] !== "statistics",
-        ),
-      };
+  // 26.7.10's header formatters: the rule's interface as "Rule", where it was received as
+  // "Origin".
+  const headers: Record<string, string> = {
+    interface: t("Rule"),
+    "received-on": t("Origin"),
+  };
+  const shownGrid = {
+    ...grid,
+    fields: grid.fields
+      .filter((column) => inspect || column["column-id"] !== "statistics")
+      .map((column) => {
+        const header = headers[column["column-id"]];
+        return header ? { ...column, label: header } : column;
+      }),
+  };
 
   const shown: Shown = (field, values) => {
     const style = typeof field.style === "string" ? field.style : "";
@@ -326,30 +349,53 @@ export function FirewallFilter() {
     );
   };
 
+  // 26.7.10: the selected rules, in the order they were picked, moved before the target in
+  // one request; the server refuses what it can't do.
   const move = (target: string) => {
-    if (selected.length !== 1) {
+    if (selected.length === 0) {
       setWarning({
         title: t("Selection Error"),
-        message: t("Please select exactly one rule to move."),
-      });
-      return;
-    }
-    const [moved] = selected;
-    if (moved === target) {
-      setWarning({
-        title: t("Move Error"),
-        message: t("Cannot move a rule before itself."),
+        message: t("Please select at least one rule to move."),
       });
       return;
     }
     call<{ status?: string }>(
       "POST",
-      `${API}move_rule_before/${moved ?? ""}/${target}`,
+      `${API}move_rule_before/${selected.join(",")}/${target}`,
       {},
     ).then(
       (answer) => {
         if (answer.status === "ok") setReload((count) => count + 1);
       },
+      (error: unknown) =>
+        setWarning({ title: t("Request Failed"), message: describe(error) }),
+    );
+  };
+  const moveTitle =
+    selected.length === 0
+      ? t("Select rules to move before this rule")
+      : t("Move %s rule(s) before this rule in selection order").replace(
+          "%s",
+          String(selected.length),
+        );
+
+  // "Enable/Disable logging for selected": the selection in batches of 40, as the grid's
+  // `command_toggle_selected` posts them.
+  const logSelected = (on: boolean) => {
+    const uuids = selected.filter((uuid) => uuid.includes("-"));
+    const batches: string[][] = [];
+    for (let at = 0; at < uuids.length; at += 40)
+      batches.push(uuids.slice(at, at + 40));
+    void Promise.all(
+      batches.map((batch) =>
+        call<unknown>(
+          "POST",
+          `${API}toggle_rule_log/${batch.join(",")}/${on ? "1" : "0"}`,
+          {},
+        ),
+      ),
+    ).then(
+      () => setReload((count) => count + 1),
       (error: unknown) =>
         setWarning({ title: t("Request Failed"), message: describe(error) }),
     );
@@ -437,8 +483,12 @@ export function FirewallFilter() {
       const id = column["column-id"];
       const listed = text(row[`%${id}`]) || text(row[id]);
       if (listed === "") return "*";
+      // 26.7.10: inverted by the row's `<column>…not` field (`received-on-not` too).
+      const invert = Object.keys(row).find(
+        (field) => field.startsWith(id) && field.endsWith("not"),
+      );
       if (!listed.includes(","))
-        return (text(row.interfacenot) === "1" ? "! " : "") + listed;
+        return (invert && text(row[invert]) === "1" ? "! " : "") + listed;
       const list = listed.split(",");
       return (
         <Tooltip title={list.join(", ")}>
@@ -637,6 +687,26 @@ export function FirewallFilter() {
 
   const actions = (
     <>
+      {selected.length > 0 && (
+        <>
+          <Tooltip title={t("Enable logging for selected")}>
+            <IconButton
+              aria-label={t("Enable logging for selected")}
+              onClick={() => logSelected(true)}
+            >
+              <NotificationsIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={t("Disable logging for selected")}>
+            <IconButton
+              aria-label={t("Disable logging for selected")}
+              onClick={() => logSelected(false)}
+            >
+              <NotificationsOffIcon />
+            </IconButton>
+          </Tooltip>
+        </>
+      )}
       {interfacePicker}
       {categoryFilter}
       {toggleButton(
@@ -699,6 +769,7 @@ export function FirewallFilter() {
     : [];
   const empty =
     answered !== undefined &&
+    phrase === "" &&
     (groupType === "groups" || groupType === "interfaces") &&
     !buckets.some(
       (bucket) =>
@@ -718,7 +789,7 @@ export function FirewallFilter() {
             "All incoming connections on this interface will be blocked until you add a pass rule. ",
           )}
           {t(
-            "Exceptions for automatically generated or floating rules may apply.",
+            "Exceptions for automatically generated, group or floating rules may apply.",
           )}
         </Alert>
       )}
@@ -737,6 +808,7 @@ export function FirewallFilter() {
         reload={reload}
         requestHandler={requestHandler}
         initialPhrase={initialPhrase}
+        onPhrase={setPhrase}
         rowCounts={[500, 20, 50, 100, 200, 1000, 2000]}
         actions={actions}
         shown={shown}
@@ -746,8 +818,16 @@ export function FirewallFilter() {
         onSelect={setSelected}
         onResult={(found) => setAnswered(found.rows)}
         selectable={isRule}
-        toggleOn={(row) => (isRule(row) ? text(row.enabled) === "1" : null)}
-        commands={(row) => (isRule(row) ? ["edit", "copy", "delete"] : [])}
+        toggleOn={(row) =>
+          isRule(row) && !defunct(row) ? text(row.enabled) === "1" : null
+        }
+        commands={(row) =>
+          !isRule(row)
+            ? []
+            : defunct(row)
+              ? ["copy", "delete"]
+              : ["edit", "copy", "delete"]
+        }
         rowCommands={(row) => {
           if (!isRule(row)) {
             const ref = text(row.ref);
@@ -770,13 +850,14 @@ export function FirewallFilter() {
               </>
             );
           }
+          if (defunct(row)) return null;
           const logged = text(row.log) === "1";
           return (
             <>
               <IconButton
                 size="small"
-                title={t("Move selected rule before this rule")}
-                aria-label={t("Move selected rule before this rule")}
+                title={moveTitle}
+                aria-label={moveTitle}
                 onClick={() => move(text(row.uuid))}
               >
                 <MoveIcon fontSize="small" />

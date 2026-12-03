@@ -289,7 +289,7 @@ export function SystemAdvancedFirewall() {
         box("enablebinatreflection", t("Reflection for 1:1")),
         box(
           "enablenatreflectionhelper",
-          t("Automatic outbound NAT for Reflection"),
+          t("Automatic source NAT for Reflection"),
         ),
       ])}
       {section(t("Bogon Networks"), [
@@ -342,8 +342,8 @@ export function SystemAdvancedFirewall() {
         ),
         box(
           "logoutboundnat",
-          t("Outbound NAT"),
-          t("Log packets matched by automatic outbound NAT rules"),
+          t("Source NAT"),
+          t("Log packets matched by automatic source NAT rules"),
         ),
         box(
           "logbogons",

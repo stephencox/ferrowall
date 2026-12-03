@@ -63,9 +63,9 @@ async fn moving_a_nat_rule_renumbers_as_php_does() {
             && !name.contains("download")
     };
     assert_eq!(replay(&lab, moves).await, 30);
-    // PHP's answer to the search after the moves lists these: the first move put the new
-    // rule halfway from 1 (50), the tight one put the third after it (100) and the seeded
-    // one, which was in its way, 50 further (150).
+    // PHP's answer to the search after the moves lists these (26.7.10): the first move put
+    // the new rule at the start (1, the gap before the first rule fits it), the tight one
+    // the third right after it (2), and the seeded one, which was in the way, 50 on (51).
     let rules = one_to_one_rules(&lab);
     let sequence = |description: &str| {
         rules
@@ -73,9 +73,9 @@ async fn moving_a_nat_rule_renumbers_as_php_does() {
             .find(|(found, _)| found == description)
             .map(|(_, sequence)| sequence.clone())
     };
-    assert_eq!(sequence("rec_binat edited").as_deref(), Some("50"));
-    assert_eq!(sequence("rec_third").as_deref(), Some("100"));
-    assert_eq!(sequence("lab_binat").as_deref(), Some("150"));
+    assert_eq!(sequence("rec_binat edited").as_deref(), Some("1"));
+    assert_eq!(sequence("rec_third").as_deref(), Some("2"));
+    assert_eq!(sequence("lab_binat").as_deref(), Some("51"));
 }
 
 #[tokio::test]
@@ -150,7 +150,7 @@ async fn the_select_options_match_php() {
 }
 
 #[tokio::test]
-async fn a_copy_is_numbered_after_the_last_rule() {
+async fn a_copy_is_numbered_after_its_rule() {
     let lab = rules_lab();
     let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
     let answer = send(
@@ -162,8 +162,9 @@ async fn a_copy_is_numbered_after_the_last_rule() {
     )
     .await;
     let body: Value = serde_json::from_str(&answer.body).unwrap();
-    // PHP answers the sequence as a number, the highest plus 100.
-    assert_eq!(body["rule"]["sequence"], json!(200));
+    // PHP answers the sequence as a number: 26.7.10 the rule's own plus 1 (was the highest
+    // plus 100).
+    assert_eq!(body["rule"]["sequence"], json!(101));
     assert_eq!(body["rule"]["description"], json!("lab_binat"));
 }
 
@@ -180,7 +181,7 @@ async fn source_nat_answers_like_php_in_sequence() {
     let lab = rules_lab();
     assert_eq!(
         replay(&lab, |name| name.starts_with("firewall_snat_")).await,
-        31
+        32
     );
     // The last mode set (hybrid) went to the legacy outbound section.
     let doc = document(&lab);
@@ -210,7 +211,7 @@ async fn new_port_forwards_number_as_php_numbers_them() {
     };
     assert_eq!(crate::lab::replay_masked(&lab, adds, stamp_times).await, 7);
     // As PHP numbered them: the counter starts at the highest stored (200) and goes up 100
-    // for each new rule, and each add is a request of its own; the forged creation stamp was dropped.
+    // for each new rule, and each add is a request of its own.
     let doc = document(&lab);
     let rules = doc.find("nat/rule");
     let rule = |description: &str| {
@@ -233,97 +234,110 @@ async fn new_port_forwards_number_as_php_numbers_them() {
     };
     assert_eq!(text(rule("rec_rdr"), "sequence"), "300");
     assert_eq!(text(rule("rec_rdr created"), "sequence"), "400");
+    // 26.7.10: the stamp is the rule's `audit` (base64 JSON), by "<user>@<address>"; the
+    // posted `created` reaches nothing (a volatile JsonAuditField takes no value).
     let forged = rule("rec_rdr created");
-    assert_eq!(text(forged, "created/username"), "root");
-    assert_eq!(
-        text(forged, "created/description"),
-        "/api/api.php made changes"
-    );
+    let audit: Value = {
+        use base64::Engine;
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(text(forged, "audit"))
+            .unwrap();
+        serde_json::from_slice(&bytes).unwrap()
+    };
+    let username = audit["created"]["username"].as_str().unwrap_or_default();
+    assert!(username.starts_with("root@"), "{audit}");
+    assert_eq!(audit["created"]["description"], "/api/api.php made changes");
+    assert_eq!(text(forged, "created/username"), "");
 }
 
+/// 26.7.10's automatic rows come from configd's `filter list automatic_source_nat`: an
+/// ISAKMP and a catch-all rule per interface, from its networks, named by the interface's
+/// description (an empty `<descr/>` stays empty, upstream row B2; an interface the config
+/// lacks is its key in capitals); shown in the automatic and hybrid modes only.
 #[tokio::test]
 async fn the_source_nat_list_follows_the_mode() {
-    let recorded: Value = serde_json::from_str(
-        &std::fs::read_to_string(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../ferrowall-model/testdata/goldens/firewall_rules.json"),
+    for mode in ["automatic", "hybrid", "advanced", "disabled"] {
+        let lab = rules_lab();
+        lab.configd.answer(
+            "filter list automatic_source_nat",
+            r#"{"pf":{"wan":{"lan":"LAN net","lo0":"Loopback net"},"opt7":{"lan":"LAN net"},"opt8":{}}}"#,
+        );
+        let path = lab.dir.path().join("config.xml");
+        let mut config = ferrowall_model::Config::open(&path).unwrap();
+        let added = ferrowall_model::Document::parse(
+            "<x><wan><if>vtnet1</if><descr>Uplink</descr></wan><opt7><if>vtnet2</if><descr/></opt7></x>",
         )
-        .unwrap(),
-    )
-    .unwrap();
-    let layouts = [
-        ("lab", ""),
-        ("dhcp wan", "<wan><enable>1</enable><if>vtnet1</if><ipaddr>dhcp</ipaddr></wan>"),
-        (
-            "static wan with a gateway, an opt",
-            "<wan><enable>1</enable><if>vtnet1</if><descr>Uplink</descr><ipaddr>198.51.100.2</ipaddr><gateway>WAN_GW</gateway></wan><opt1><if>vtnet2</if><ipaddr>192.0.2.1</ipaddr></opt1>",
-        ),
-        (
-            "pppoe and an OpenVPN with a gateway",
-            "<wan><if>pppoe0</if><ipaddr>pppoe</ipaddr></wan><opt3><if>ovpns1</if><ipaddr>10.8.0.1</ipaddr><gateway>VPN_GW</gateway></opt3><opt4><if>vtnet3</if><ipaddr>dhcp6</ipaddr></opt4><opt5><if>vtnet4</if><ipaddr>none</ipaddr><gateway>none</gateway></opt5>",
-        ),
-    ];
-    for (name, extra) in layouts {
-        let expected = recorded["automatic_outbound"]
-            .as_array()
-            .unwrap()
+        .unwrap();
+        let interfaces = config.document.find_or_create("interfaces");
+        interfaces.children.extend(
+            added
+                .root
+                .elements()
+                .cloned()
+                .map(ferrowall_model::Node::Element),
+        );
+        config
+            .document
+            .find_or_create("nat/outbound/mode")
+            .set_text(mode);
+        std::fs::write(&path, config.document.to_xml()).unwrap();
+        let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+        let answer = send(
+            &lab.router,
+            "GET",
+            "/api/firewall/source_nat/search_rule",
+            &[("cookie", format!("ferrowall_session={session}"))],
+            "",
+        )
+        .await;
+        let body: Value = serde_json::from_str(&answer.body).unwrap();
+        let rows = body["rows"].as_array().unwrap();
+        let automatic: Vec<(String, String, String, String)> = rows
             .iter()
-            .find(|entry| entry[0] == name)
-            .map(|entry| entry[1].clone())
-            .unwrap();
-        for mode in ["automatic", "hybrid", "advanced", "disabled"] {
-            let lab = rules_lab();
-            let path = lab.dir.path().join("config.xml");
-            let mut config = ferrowall_model::Config::open(&path).unwrap();
-            let added = ferrowall_model::Document::parse(&format!("<x>{extra}</x>")).unwrap();
-            let interfaces = config.document.find_or_create("interfaces");
-            interfaces.children.extend(
-                added
-                    .root
-                    .elements()
-                    .cloned()
-                    .map(ferrowall_model::Node::Element),
-            );
-            config
-                .document
-                .find_or_create("nat/outbound/mode")
-                .set_text(mode);
-            std::fs::write(&path, config.document.to_xml()).unwrap();
-            let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
-            let answer = send(
-                &lab.router,
-                "GET",
-                "/api/firewall/source_nat/search_rule",
-                &[("cookie", format!("ferrowall_session={session}"))],
-                "",
+            .filter(|row| row["is_automatic"] == json!(true))
+            .map(|row| {
+                let text = |key: &str| row[key].as_str().unwrap_or_default().to_string();
+                (
+                    text("uuid"),
+                    text("%interface"),
+                    text("source_net"),
+                    text("sequence"),
+                )
+            })
+            .collect();
+        let shown = matches!(mode, "automatic" | "hybrid");
+        let row = |uuid: &str, descr: &str, net: &str, sequence: &str| {
+            (
+                uuid.to_string(),
+                descr.to_string(),
+                net.to_string(),
+                sequence.to_string(),
             )
-            .await;
-            let body: Value = serde_json::from_str(&answer.body).unwrap();
-            let rows = body["rows"].as_array().unwrap();
-            // The automatic rows, as PHP made them for this layout, without what the search
-            // adds to every row.
-            let automatic: Vec<Value> = rows
-                .iter()
-                .filter(|row| row["is_automatic"] == json!(true))
-                .map(|row| {
-                    let mut row = row.as_object().unwrap().clone();
-                    row.retain(|key, _| {
-                        key != "category_colors" && !key.starts_with("alias_meta_")
-                    });
-                    Value::Object(row)
-                })
-                .collect();
-            let shown = matches!(mode, "automatic" | "hybrid");
-            let wanted = if shown { expected.clone() } else { json!([]) };
-            assert_eq!(Value::Array(automatic), wanted, "{name}, {mode}");
-            let manual = rows
-                .iter()
-                .any(|row| row["description"] == json!("lab_snat"));
-            assert_eq!(
-                manual,
-                matches!(mode, "hybrid" | "advanced"),
-                "{name}, {mode}"
-            );
+        };
+        let wanted = if shown {
+            vec![
+                row("automatic_isakmp_wan", "Uplink", "lan,lo0", "1"),
+                row("automatic_wan", "Uplink", "lan,lo0", "2"),
+                row("automatic_isakmp_opt7", "", "lan", "3"),
+                row("automatic_opt7", "", "lan", "4"),
+                row("automatic_isakmp_opt8", "OPT8", "", "5"),
+                row("automatic_opt8", "OPT8", "", "6"),
+            ]
+        } else {
+            Vec::new()
+        };
+        assert_eq!(automatic, wanted, "{mode}");
+        let isakmp = rows
+            .iter()
+            .find(|row| row["uuid"] == "automatic_isakmp_wan");
+        if let Some(isakmp) = isakmp {
+            assert_eq!(isakmp["destination_port"], "500");
+            assert_eq!(isakmp["staticnatport"], "1");
+            assert!(isakmp.get("target").is_none(), "{isakmp}");
         }
+        let manual = rows
+            .iter()
+            .any(|row| row["description"] == json!("lab_snat"));
+        assert_eq!(manual, matches!(mode, "hybrid" | "advanced"), "{mode}");
     }
 }

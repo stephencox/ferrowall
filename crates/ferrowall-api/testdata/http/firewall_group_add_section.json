@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\",\"validations\":{\"group.ifname\":\"The specified group name is already used by an interface. Please choose another name.\"}}"
+ "body": "{\"result\":\"saved\",\"uuid\":\"<uuid>\"}"
 }

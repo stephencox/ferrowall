@@ -3,5 +3,5 @@
  "content_type": "application/json;charset=utf-8",
  "location": null,
  "cookies": [],
- "body": "{\"errorMessage\":\"Cannot delete alias lab_ports. Currently in use by \\n[filter.rule.0/destination.port] Lab legacy rule\\n[filter.scrub.rule.0/dstport] Lab scrub\\n[nat.rule.0/destination.port] Lab port forward\\n[nat.outbound.rule.1/dstport] Lab outbound to the group\",\"errorTitle\":\"Alias in use\"}"
+ "body": "{\"errorMessage\":\"Cannot delete alias lab_ports. Currently in use by \\n[filter.rule.0/destination.port] Lab legacy rule\\n[filter.scrub.rule.0/dstport] Lab scrub\\n[nat.rule.0/destination.port] Lab port forward\\n[nat.outbound.rule.1/dstport] Lab outbound to the group\",\"errorTitle\":\"Alias in use\",\"errorLevel\":\"error\"}"
 }

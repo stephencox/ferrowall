@@ -5,8 +5,8 @@
 //! interface the anti-lockout help names. The POST is the page's checks in its order, its
 //! writes, then its steps: `system_cron_configure()` (configd's `cron restart`),
 //! `system_sysctl_configure()` (the `sysctl` service's restart) and `filter_configure()`.
-//! A syncookies or debug value the page doesn't know is a fatal error in PHP before anything
-//! is saved (upstream-php-bugs.md #52); ferrowall answers its own error and saves nothing.
+//! A syncookies or debug value the page doesn't know is an input error (26.7.10 fixed the
+//! fatal error of upstream-php-bugs.md #52).
 
 use ferrowall_model::{Element, Error};
 use serde_json::{json, Map, Value};
@@ -177,8 +177,8 @@ fn less_than(a: &str, b: &str) -> bool {
     }
 }
 
-/// The page's checks, in its order; `None` for the values PHP dies on.
-fn validate(visit: &Visit, post: &Value) -> Option<Vec<String>> {
+/// The page's checks, in its order.
+fn validate(visit: &Visit, post: &Value) -> Vec<String> {
     let gettext = |msgid| visit.catalog.gettext(msgid).to_string();
     let given = |name: &str| !empty(post.get(name));
     let value = |name: &str| text(post, name);
@@ -221,7 +221,10 @@ fn validate(visit: &Visit, post: &Value) -> Option<Vec<String>> {
     if given("syncookies") {
         let kind = value("syncookies");
         if !["always", "adaptive"].contains(&kind.as_str()) {
-            return None;
+            errors.push(ferrowall_model::sprintf(
+                visit.catalog.gettext("Unknown syncookie type %s."),
+                &[&kind],
+            ));
         }
         if kind == "adaptive" && (!given("syncookies_adaptstart") || !given("syncookies_adaptend"))
         {
@@ -249,9 +252,12 @@ fn validate(visit: &Visit, post: &Value) -> Option<Vec<String>> {
     }
     if given("pfdebug") && !["none", "urgent", "misc", "loud"].contains(&value("pfdebug").as_str())
     {
-        return None;
+        errors.push(ferrowall_model::sprintf(
+            visit.catalog.gettext("Unknown debug type %s."),
+            &[&value("pfdebug")],
+        ));
     }
-    Some(errors)
+    errors
 }
 
 /// `if (!empty($pconfig[$name])) $config[...][$key] = $value; elseif (isset(...)) unset(...)`.
@@ -418,13 +424,7 @@ fn write_rest(visit: &mut Visit, post: &Value) {
 }
 
 fn post(visit: &mut Visit, post: &Value) -> Saved {
-    let Some(errors) = validate(visit, post) else {
-        return Saved::Custom(Box::new(|_, _, _| {
-            Err(Error::Model(
-                "system_advanced_firewall.php: an unknown syncookies or debug value (PHP's fatal ArgumentCountError)".into(),
-            ))
-        }));
-    };
+    let errors = validate(visit, post);
     if !errors.is_empty() {
         return Saved::Invalid(errors);
     }

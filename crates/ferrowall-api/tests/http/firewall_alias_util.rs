@@ -37,16 +37,16 @@ fn content(lab: &Lab, name: &str) -> String {
 async fn the_alias_util_controller_answers_like_php_in_sequence() {
     let lab = util_lab();
     let util = |name: &str| name.starts_with("firewall_alias_util_");
-    assert_eq!(replay_masked(&lab, util, table_counters).await, 24);
-    // What the adds and deletes left: 192.0.2.10 was the first address, so PHP's
-    // `!array_search()` added it again (upstream-php-bugs #30); `::1` got `/32` (#31).
+    assert_eq!(replay_masked(&lab, util, table_counters).await, 27);
+    // What the adds and deletes left (26.7.10 fixed upstream-php-bugs #30 and #31): the
+    // first address isn't added again, `::1` got `/128`; the read-only user changed nothing.
     assert_eq!(
         content(&lab, "lab_hosts"),
-        "192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example\n192.0.2.10"
+        "192.0.2.10\n192.0.2.11-192.0.2.12\nlab.example"
     );
     assert_eq!(
         content(&lab, "lab_nets"),
-        "192.0.2.0/24\n2001:db8::/48\n::1/32"
+        "192.0.2.0/24\n2001:db8::/48\n::1/128"
     );
 }
 

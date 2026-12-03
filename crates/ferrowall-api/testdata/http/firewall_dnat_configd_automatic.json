@@ -1,0 +1,4 @@
+{
+ "configd": "filter list automatic_destination_nat",
+ "body": "{\n    \"pf\": [\n        {\n            \"descr\": \"Anti-lockout; prevent redirects for protected ports to this interface address\",\n            \"destination\": {\n                \"network\": \"lanip\",\n                \"port\": \"22\"\n            },\n            \"interface\": \"lan\",\n            \"nordr\": true,\n            \"protocol\": \"tcp\",\n            \"#ref\": \"system_advanced_firewall.php#noantilockout\"\n        },\n        {\n            \"descr\": \"Anti-lockout; prevent redirects for protected ports to this interface address\",\n            \"destination\": {\n                \"network\": \"lanip\",\n                \"port\": \"8441\"\n            },\n            \"interface\": \"lan\",\n            \"nordr\": true,\n            \"protocol\": \"tcp\",\n            \"#ref\": \"system_advanced_firewall.php#noantilockout\"\n        }\n    ]\n}\n"
+}

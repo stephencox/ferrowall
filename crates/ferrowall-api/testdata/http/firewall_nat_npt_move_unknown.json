@@ -3,5 +3,5 @@
  "content_type": "application/json;charset=utf-8",
  "location": null,
  "cookies": [],
- "body": "{\"errorMessage\":\"Either source or destination is not a rule managed with this component\",\"errorTitle\":\"\"}"
+ "body": "{\"errorMessage\":\"Target rule not found.\",\"errorTitle\":\"\",\"errorLevel\":\"error\"}"
 }

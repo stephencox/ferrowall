@@ -97,8 +97,8 @@ export function FirewallMigration() {
           if (answer.status === "ok")
             window.location.assign(
               kind === "rules"
-                ? "/ui/firewall/filter/"
-                : "/ui/firewall/source_nat/",
+                ? "/ui/firewall/filter"
+                : "/ui/firewall/source_nat",
             );
         },
         () => undefined,

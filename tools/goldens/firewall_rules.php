@@ -7,8 +7,7 @@
  *     php firewall_rules.php facts legacy_forwards.xml > out.json
  *         each rule's sort_order and prio_group; the legacy port forwards of
  *         legacy_forwards.xml (put in place of <nat>) loaded and saved by DNat; where a
- *         Source NAT mode is saved; Source NAT's automatic rules (the controller's private
- *         getAutomaticOutboundNatRules(), through Reflection) over interface layouts; and
+ *         Source NAT mode is saved; and
  *         the priority group of rules naming interfaces that don't exist;
  *     php firewall_rules.php validate cases.json <index>
  *         one case of firewall_rules.cases.json: a new item at the case's path given the
@@ -136,32 +135,6 @@ function snat_modes()
     return $result;
 }
 
-/* SourceNatController::getAutomaticOutboundNatRules() over interface layouts. */
-function automatic_outbound()
-{
-    $layouts = [
-        'lab' => '',
-        'dhcp wan' => '<wan><enable>1</enable><if>vtnet1</if><ipaddr>dhcp</ipaddr></wan>',
-        'static wan with a gateway, an opt' => '<wan><enable>1</enable><if>vtnet1</if><descr>Uplink</descr><ipaddr>198.51.100.2</ipaddr><gateway>WAN_GW</gateway></wan><opt1><if>vtnet2</if><ipaddr>192.0.2.1</ipaddr></opt1>',
-        'pppoe and an OpenVPN with a gateway' => '<wan><if>pppoe0</if><ipaddr>pppoe</ipaddr></wan><opt3><if>ovpns1</if><ipaddr>10.8.0.1</ipaddr><gateway>VPN_GW</gateway></opt3><opt4><if>vtnet3</if><ipaddr>dhcp6</ipaddr></opt4><opt5><if>vtnet4</if><ipaddr>none</ipaddr><gateway>none</gateway></opt5>',
-    ];
-    $method = new ReflectionMethod(\OPNsense\Firewall\Api\SourceNatController::class, 'getAutomaticOutboundNatRules');
-    $controller = (new ReflectionClass(\OPNsense\Firewall\Api\SourceNatController::class))->newInstanceWithoutConstructor();
-    $result = [];
-    foreach ($layouts as $name => $xml) {
-        Config::getInstance()->forceReload();
-        if ($xml !== '') {
-            $target = dom_import_simplexml(Config::getInstance()->object()->interfaces);
-            $fragment = dom_import_simplexml(simplexml_load_string("<x>$xml</x>"));
-            foreach ($fragment->childNodes as $child) {
-                $target->appendChild($target->ownerDocument->importNode($child, true));
-            }
-        }
-        $result[] = [$name, $method->invoke($controller)];
-    }
-    return $result;
-}
-
 function validate_case($case)
 {
     $class = $case['model'] == 'DNat' ? DNat::class : Filter::class;
@@ -180,7 +153,6 @@ if ($argv[1] == 'facts') {
     $result = ['priorities' => priorities()];
     $result['legacy_forwards'] = legacy_forwards($argv[2]);
     $result['snat_modes'] = snat_modes();
-    $result['automatic_outbound'] = automatic_outbound();
     $result['missing_interfaces'] = missing_interfaces();
     echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
 } else {

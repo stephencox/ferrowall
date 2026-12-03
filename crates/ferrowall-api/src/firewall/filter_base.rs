@@ -82,13 +82,38 @@ fn alias_content(ctx: &ferrowall_model::Context) -> Value {
 }
 
 fn alias_items(content: &Value) -> Vec<&Map<String, Value>> {
+    alias_entries(content)
+        .into_iter()
+        .map(|(_, alias)| alias)
+        .collect()
+}
+
+/// The aliases with their keys: a configured alias' uuid, a dynamic one's own name.
+fn alias_entries(content: &Value) -> Vec<(&str, &Map<String, Value>)> {
     content
         .pointer("/aliases/alias")
         .and_then(Value::as_object)
         .into_iter()
-        .flat_map(|aliases| aliases.values())
-        .filter_map(Value::as_object)
+        .flat_map(|aliases| aliases.iter())
+        .filter_map(|(key, alias)| alias.as_object().map(|alias| (key.as_str(), alias)))
         .collect()
+}
+
+/// `Type::isUUID()`: a version 4 uuid in lower case.
+fn is_uuid(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let hex = |at: usize| {
+        bytes
+            .get(at)
+            .is_some_and(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(b))
+    };
+    bytes.len() == 36
+        && (0..36).all(|at| match at {
+            8 | 13 | 18 | 23 => bytes[at] == b'-',
+            14 => bytes[at] == b'4',
+            19 => matches!(bytes[at], b'8' | b'9' | b'a' | b'b'),
+            _ => hex(at),
+        })
 }
 
 fn text(item: &Map<String, Value>, key: &str) -> String {
@@ -145,13 +170,16 @@ impl Networks {
             .collect();
         let content = alias_content(ctx);
         let summaries = ferrowall_model::firewall::util::alias_summaries(&content);
-        for alias in alias_items(&content) {
+        for (key, alias) in alias_entries(&content) {
             let name = text(alias, "name");
             let summary = summaries
                 .iter()
                 .find(|(found, _)| *found == name)
                 .map_or(Value::Null, |(_, summary)| json!(summary));
+            // 26.7.10: "'uuid' is included for ui edit actions, uuid=null therefore means
+            // not editable".
             let entry = json!({
+                "uuid": if is_uuid(key) { json!(key) } else { Value::Null },
                 "summary": summary,
                 "description": text(alias, "description"),
                 "value": name,
@@ -279,7 +307,8 @@ impl RuleSet {
     }
 
     /// `getBase('rule', $path, $uuid)` through `setCopySequence()`: with `fetchmode=copy`,
-    /// the rule's sequence is the highest stored plus 100, as a number.
+    /// the copy's sequence is the rule's own plus 1 (26.7.10; it was the highest plus 100),
+    /// as a number.
     pub async fn get(self, call: Call, uuid: Option<String>) -> Reply {
         ModelController::run(call, move |state, call| {
             let mut result =
@@ -289,12 +318,8 @@ impl RuleSet {
             if copy.as_deref() != Some("copy") || crate::php::empty(result.get("rule")) {
                 return Ok(result);
             }
-            let doc = Config::open(&state.config_path)?.document;
-            let highest = with_context(state, &doc, &call.catalog, |ctx| {
-                let model = self.controller.load(state, ctx)?;
-                Ok::<i64, Failure>(highest_sequence(&model, self.path))
-            })?;
-            result["rule"]["sequence"] = json!(highest + 100);
+            let sequence = crate::php::string(&result["rule"]["sequence"]);
+            result["rule"]["sequence"] = json!(as_int(&sequence) + 1);
             Ok(result)
         })
         .await
@@ -362,50 +387,111 @@ impl RuleSet {
         .await
     }
 
-    /// `moveRuleBeforeBase($selected, $target, $path, 'sequence')`.
-    pub async fn move_before(self, call: Call, selected: String, target: String) -> Reply {
+    /// `moveRuleBeforeBase($selected, $target, $path, 'sequence', $group_key)` (26.7.10):
+    /// the comma-separated selection (at most 50, each once, the target not among them,
+    /// all in the target's group) moved before the target in the order given. The rules
+    /// are walked by group and sequence without the selected ones: a gap before the target
+    /// that fits them all is used; otherwise the selection starts 50 past the rule before
+    /// (or at 1) and the rules from the target on move up by 50 while they collide. Saved
+    /// even when nothing moved.
+    pub async fn move_before(
+        self,
+        call: Call,
+        selected: String,
+        target: String,
+        group_key: Option<&'static str>,
+    ) -> Reply {
         if call.method != Method::POST {
             let answer = invalid_method(&call);
             return Reply::Json(StatusCode::OK, answer);
         }
         self.controller
             .edit(call, move |edit| {
-                let found = |uuid: &str| {
-                    edit.model
-                        .get_node_by_reference(&format!("{}.{uuid}", self.path))
-                        .is_some()
-                };
-                if !found(&target) || !found(&selected) {
-                    return Err(Failure::user(edit.ctx.catalog.gettext(
-                        "Either source or destination is not a rule managed with this component",
+                let refuse = |message: &str| Failure::user(edit.ctx.catalog.gettext(message));
+                let uuids: Vec<String> = selected
+                    .split(',')
+                    .filter(|uuid| !uuid.is_empty())
+                    .map(str::to_string)
+                    .collect();
+                let mut unique = uuids.clone();
+                unique.sort();
+                unique.dedup();
+                if uuids.is_empty() || unique.len() != uuids.len() {
+                    return Err(refuse("Invalid rule selection."));
+                }
+                if uuids.len() > MOVE_STEP as usize {
+                    return Err(Failure::user(ferrowall_model::sprintf(
+                        edit.ctx
+                            .catalog
+                            .gettext("A maximum of %d rules can be moved at once."),
+                        &[&MOVE_STEP.to_string()],
                     )));
                 }
-                let order = sorted_uuids(&edit.model, self.path, edit.ctx);
-                if let Some(changes) =
-                    renumbered(&edit.model, self.path, &order, &selected, &target)
-                {
-                    apply_sequences(&mut edit.model, self.path, &changes);
-                    edit.save()?;
+                if uuids.contains(&target) {
+                    return Err(refuse(
+                        "Cannot move rule to the same spot as a currently selected rule.",
+                    ));
                 }
+                let field = |uuid: &str, key: &str| {
+                    edit.model
+                        .get_node_by_reference(&format!("{}.{uuid}.{key}", self.path))
+                        .map(|field| field.value().to_string())
+                };
+                if edit
+                    .model
+                    .get_node_by_reference(&format!("{}.{target}", self.path))
+                    .is_none()
+                {
+                    return Err(refuse("Target rule not found."));
+                }
+                let target_group = group_key.and_then(|key| field(&target, key));
+                for uuid in &uuids {
+                    if edit
+                        .model
+                        .get_node_by_reference(&format!("{}.{uuid}", self.path))
+                        .is_none()
+                    {
+                        return Err(refuse("Selected rule not found."));
+                    }
+                    if let Some(key) = group_key {
+                        if field(uuid, key) != target_group {
+                            return Err(refuse("Cannot move rules between priority groups."));
+                        }
+                    }
+                }
+                let changes = move_sequences(
+                    &edit.model,
+                    edit.ctx,
+                    self.path,
+                    &uuids,
+                    &target,
+                    group_key,
+                    target_group.as_deref(),
+                );
+                apply_sequences(&mut edit.model, self.path, &changes);
+                edit.save()?;
                 Ok(json!({ "status": "ok" }))
             })
             .await
     }
 
-    /// `toggleRuleLogBase($uuid, $log, $path)`: the log flag set to the value given, and
-    /// saved (validated, so a value the field refuses fails the save).
-    pub async fn toggle_log(self, call: Call, uuid: String, log: String) -> Reply {
+    /// `toggleRuleLogBase($uuids, $log, $path)` (26.7.10): the log flag of each of the
+    /// comma-separated rules set to the value given ("Rule not found", nothing saved, for
+    /// one that isn't there), then saved (validated, so a value the field refuses fails).
+    pub async fn toggle_log(self, call: Call, uuids: String, log: String) -> Reply {
         if call.method != Method::POST {
             let answer = invalid_method(&call);
             return Reply::Json(StatusCode::OK, answer);
         }
         self.controller
             .edit(call, move |edit| {
-                let reference = format!("{}.{uuid}.log", self.path);
-                let Some(field) = edit.model.get_node_by_reference_mut(&reference) else {
-                    return Err(Failure::user(edit.ctx.catalog.gettext("Rule not found")));
-                };
-                field.set_value(&log);
+                for uuid in uuids.split(',') {
+                    let reference = format!("{}.{uuid}.log", self.path);
+                    let Some(field) = edit.model.get_node_by_reference_mut(&reference) else {
+                        return Err(Failure::user(edit.ctx.catalog.gettext("Rule not found")));
+                    };
+                    field.set_value(&log);
+                }
                 edit.save()?;
                 Ok(json!({ "status": "ok" }))
             })
@@ -417,7 +503,7 @@ impl RuleSet {
     pub async fn download(
         self,
         call: Call,
-        ignore: &'static [&'static str],
+        extra: &'static [&'static str],
         alias_fields: &'static [&'static str],
     ) -> Reply {
         if call.method != Method::GET {
@@ -446,7 +532,12 @@ impl RuleSet {
                     .filter(|(_, item)| !item.state.is_static)
                     .map(|(uuid, item)| {
                         let mut record = vec![("@uuid".to_string(), uuid.to_string())];
-                        for (tag, field) in item.items().filter(|(tag, _)| !ignore.contains(tag)) {
+                        for (tag, field) in item
+                            .recursive_leaves()
+                            .into_iter()
+                            .filter(|(tag, _)| !ignored(extra, tag))
+                        {
+                            let tag = tag.as_str();
                             let mut value = field.value().to_string();
                             if tag == "categories" && !value.is_empty() {
                                 value = value
@@ -481,7 +572,7 @@ impl RuleSet {
     pub async fn upload(
         self,
         call: Call,
-        ignore: &'static [&'static str],
+        extra: &'static [&'static str],
         alias_fields: &'static [&'static str],
     ) -> Reply {
         let payload = call
@@ -527,7 +618,7 @@ impl RuleSet {
                             }
                         }
                     }
-                    record.retain(|(field, _)| !ignore.contains(&field.as_str()));
+                    record.retain(|(field, _)| !ignored(extra, field));
                 };
                 edit.import_csv_with(self.path, &payload, &["@uuid"], &mapping)
             })
@@ -561,31 +652,6 @@ fn names_by_uuid(
         .collect()
 }
 
-/// The highest `sequence->asInt()` of the rules at `path`, 0 without any.
-pub fn highest_sequence(model: &Model, path: &str) -> i64 {
-    model
-        .get_node_by_reference(path)
-        .into_iter()
-        .flat_map(|array| array.items())
-        .filter_map(|(_, rule)| rule.child("sequence"))
-        .map(|field| as_int(field.value()))
-        .fold(0, i64::max)
-}
-
-/// The rules' uuids at `path`, as `sortedBy(['sequence'])` orders them.
-fn sorted_uuids(model: &Model, path: &str, ctx: &ferrowall_model::Context) -> Vec<String> {
-    model
-        .get_node_by_reference(path)
-        .map(|array| {
-            array
-                .sorted_by(&["sequence"], false, ctx)
-                .into_iter()
-                .filter_map(|rule| rule.attribute("uuid").map(str::to_string))
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
 /// `asFloat()` of a sequence.
 fn as_float(text: &str) -> f64 {
     crate::php::number(Some(&Value::String(text.to_string())))
@@ -596,70 +662,79 @@ fn as_int(text: &str) -> i64 {
     crate::php::whole(as_float(text)).parse().unwrap_or(0)
 }
 
-/// The move's new sequences, by uuid, in the order `order` lists the rules: halfway into
-/// the gap before the target when it is wider than 2, else the target 50 past where the
-/// moved rule goes, the rules after it pushed past one another by 50 as needed. `None`
-/// when the target isn't among them.
-pub fn renumbered(
+/// The move's new sequences, by uuid (`moveRuleBeforeBase()`'s walk): the rules by group
+/// and sequence, the selected ones left out; a gap before the target that fits the whole
+/// selection is used, otherwise the selection starts 50 past the rule before (or at 1) and
+/// the rules from the target on move up by 50 while they collide; the selection then gets
+/// consecutive sequences in the order given.
+fn move_sequences(
     model: &Model,
+    ctx: &ferrowall_model::Context,
     path: &str,
-    order: &[String],
-    selected: &str,
+    uuids: &[String],
     target: &str,
-) -> Option<Vec<(String, String)>> {
-    const STEP: f64 = 50.0;
-    let mut sequences: Vec<(String, f64)> = order
-        .iter()
-        .map(|uuid| {
-            let value = model
-                .get_node_by_reference(&format!("{path}.{uuid}.sequence"))
-                .map(|field| field.value().to_string())
-                .unwrap_or_default();
-            (uuid.clone(), as_float(&value))
+    group_key: Option<&str>,
+    target_group: Option<&str>,
+) -> Vec<(String, String)> {
+    let keys: Vec<&str> = group_key.into_iter().chain(["sequence"]).collect();
+    let order: Vec<(String, Option<String>, i64)> = model
+        .get_node_by_reference(path)
+        .map(|array| {
+            array
+                .sorted_by(&keys, false, ctx)
+                .into_iter()
+                .filter_map(|rule| {
+                    let uuid = rule.attribute("uuid")?.to_string();
+                    let group = group_key
+                        .and_then(|key| rule.child(key))
+                        .map(|field| field.value().to_string());
+                    let sequence = rule
+                        .child("sequence")
+                        .map_or(0, |field| as_int(field.value()));
+                    Some((uuid, group, sequence))
+                })
+                .collect()
         })
-        .collect();
-    let mut changes: Vec<(String, String)> = Vec::new();
-    let mut new_key: Option<f64> = None;
-    let mut previous: Option<usize> = None;
-    for at in 0..sequences.len() {
-        let (uuid, sequence) = sequences[at].clone();
-        if uuid == target {
-            let previous_sequence = previous.map_or(1.0, |index| sequences[index].1);
-            let distance = sequence - previous_sequence;
-            if distance > 2.0 {
-                // intdiv() of the float, then added to it
-                new_key = Some((distance / 2.0).trunc() + previous_sequence);
+        .unwrap_or_default();
+    let count = i64::try_from(uuids.len()).unwrap_or(i64::MAX);
+    let mut changes = Vec::new();
+    let (mut previous, mut start, mut next) = (None::<i64>, None::<i64>, 0_i64);
+    for (uuid, group, sequence) in order {
+        if group_key.is_some() && group.as_deref() != target_group {
+            continue;
+        }
+        if uuids.contains(&uuid) {
+            continue;
+        }
+        if start.is_none() {
+            if uuid != target {
+                previous = Some(sequence);
+                continue;
+            }
+            // "Use the existing gap if it fits the entire selection."
+            let first = previous.unwrap_or(0) + 1;
+            start = Some(first);
+            if sequence >= first + count {
                 break;
             }
-            let key = if previous.is_none() {
-                1.0
-            } else {
-                previous_sequence + STEP
-            };
-            new_key = Some(key);
-            sequences[at].1 = key + STEP;
-            changes.push((uuid, number(key + STEP)));
-        } else if new_key.is_some() {
-            if let Some(index) = previous {
-                if sequence < sequences[index].1 {
-                    let pushed = sequences[index].1 + STEP;
-                    sequences[at].1 = pushed;
-                    changes.push((uuid, number(pushed)));
-                }
-            }
+            // "Otherwise reserve space and shift collisions forward."
+            let first = previous.map_or(1, |previous| previous + MOVE_STEP);
+            start = Some(first);
+            next = first + MOVE_STEP;
         }
-        previous = Some(at);
+        if sequence >= next {
+            break;
+        }
+        changes.push((uuid, next.to_string()));
+        next += MOVE_STEP;
     }
-    let key = new_key?;
-    changes.push((selected.to_string(), number(key)));
-    Some(changes)
+    for (sequence, uuid) in (start.unwrap_or(1)..).zip(uuids) {
+        changes.push((uuid.clone(), sequence.to_string()));
+    }
+    changes
 }
 
-/// `(string)` of the float PHP's sequence arithmetic gives.
-fn number(value: f64) -> String {
-    crate::php::string(&crate::php::float(value))
-}
-
+/// The new sequences, by uuid, set.
 fn apply_sequences(model: &mut Model, path: &str, changes: &[(String, String)]) {
     for (uuid, sequence) in changes {
         if let Some(field) = model.get_node_by_reference_mut(&format!("{path}.{uuid}.sequence")) {
@@ -723,13 +798,6 @@ pub async fn port_options(call: Call) -> Reply {
         let doc = Config::open(&state.config_path)?.document;
         with_context(state, &doc, &call.catalog, |ctx| {
             let gettext = |msgid| call.catalog.gettext(msgid).to_string();
-            let mut ports = vec![(String::new(), json!(gettext("any")))];
-            for (service, port) in ferrowall_model::fields::well_known_services() {
-                ports.push((
-                    (*service).to_string(),
-                    json!(format!("{} ({port})", service.to_uppercase())),
-                ));
-            }
             let mut aliases: Vec<(String, String)> = Vec::new();
             for alias in alias_items(&alias_content(ctx)) {
                 if text(alias, "type") == "port" {
@@ -738,6 +806,22 @@ pub async fn port_options(call: Call) -> Reply {
                 }
             }
             natcasesort(&mut aliases);
+            // 26.7.10: a well-known service a port alias is named after (in any case) is
+            // left out.
+            let skip: Vec<String> = aliases
+                .iter()
+                .map(|(_, name)| name.to_lowercase())
+                .collect();
+            let mut ports = vec![(String::new(), json!(gettext("any")))];
+            for (service, port) in ferrowall_model::fields::well_known_services() {
+                if skip.iter().any(|name| name == service) {
+                    continue;
+                }
+                ports.push((
+                    (*service).to_string(),
+                    json!(format!("{} ({port})", service.to_uppercase())),
+                ));
+            }
             Ok(json!({
                 "single": { "label": gettext("Single port or range") },
                 "aliases": { "label": gettext("Aliases"), "items": php_map(as_values(aliases)) },
@@ -789,3 +873,14 @@ fn union(items: &mut Vec<(String, Value)>, more: Vec<(String, String)>) {
 fn natcasesort(list: &mut [(String, String)]) {
     list.sort_by(|(_, a), (_, b)| ferrowall_model::strnatcasecmp(a, b));
 }
+
+/// `$export_ignore`: what no rule export or import carries; each controller adds its own.
+const EXPORT_IGNORE: [&str; 3] = ["sort_order", "prio_group", "audit"];
+
+/// `array_merge($this->export_ignore, $ignored_fields)` holds `field`.
+fn ignored(extra: &[&str], field: &str) -> bool {
+    EXPORT_IGNORE.contains(&field) || extra.contains(&field)
+}
+
+/// The step between moved rules (`$step`, also the most moved at once).
+const MOVE_STEP: i64 = 50;

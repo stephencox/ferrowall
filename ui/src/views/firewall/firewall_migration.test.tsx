@@ -54,7 +54,7 @@ test("the migration page shows a tab per kind with rules", async () => {
   ).toBeInTheDocument();
   await userEvent.click(within(dialog).getByRole("button", { name: "Yes" }));
   await waitFor(() =>
-    expect(assign).toHaveBeenCalledWith("/ui/firewall/filter/"),
+    expect(assign).toHaveBeenCalledWith("/ui/firewall/filter"),
   );
   expect(sent.filter((request) => request.url.endsWith("flush"))).toHaveLength(
     1,

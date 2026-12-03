@@ -121,7 +121,7 @@ test("the live view shows a record's details and looks its hosts up", async () =
   });
   expect(within(dialog).getByRole("link", { name: BLOCK.rid })).toHaveAttribute(
     "href",
-    `/firewall_rule_lookup.php?rid=${BLOCK.rid}`,
+    `/ui/diagnostics/firewall/rule_lookup?rid=${BLOCK.rid}`,
   );
   expect(within(dialog).queryByText("__digest__")).toBeNull();
   await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));

@@ -13,8 +13,9 @@
  "body": {},
  "status": 500,
  "answer": {
-  "errorMessage": "Cannot delete alias lab_hosts. Currently in use by \n[filter.rule.0/source.address] Lab legacy rule\n[filter.scrub.rule.1/src] &lt;b&gt;\"q\"&amp;'s&lt;/b&gt;\n[nat.rule.0/target] Lab port forward\n[OPNsense.Firewall.Filter.rules.rule.2/source_net] \n[OPNsense.Firewall.Filter.rules.rule.4/destination_net] \n[aliases.alias.7513e204-3c8c-4da0-a704-4e0c58b0376e] \n[aliases.alias.27103367-7512-41ae-bff9-1033f4b10406] Lab network group",
-  "errorTitle": "Alias in use"
+  "errorMessage": "Cannot delete alias lab_hosts. Currently in use by \n[filter.rule.0/source.address] Lab legacy rule\n[filter.scrub.rule.1/src] &amp;lt;b&amp;gt;\"q\"&amp;amp;'s&amp;lt;/b&amp;gt;\n[nat.rule.0/target] Lab port forward\n[OPNsense.Firewall.Filter.rules.rule.2/source_net] \n[OPNsense.Firewall.Filter.rules.rule.4/destination_net] \n[aliases.alias.7513e204-3c8c-4da0-a704-4e0c58b0376e] lab_nested\n[aliases.alias.27103367-7512-41ae-bff9-1033f4b10406] Lab network group",
+  "errorTitle": "Alias in use",
+  "errorLevel": "error"
  },
  "changes": {}
 }

@@ -18,6 +18,7 @@
 # replay's fake configd answers so from there on); a path or body naming {uuidN} gets the Nth
 # uuid an earlier case of the run made; "wait" sleeps that many seconds first, for
 # configd's cached answers to expire; "guest" runs a command on the guest there instead.
+# A "configd" case with "php" asks it through PHP's Backend, as the GUI does.
 # A "configd" case with "keep_uuids" keeps the uuids in its answer (the lab's own instances,
 # which the replay's fake configd must name); with "run", that command is what runs on the
 # guest instead (the event's own quotes are undone as configd undoes them).
@@ -183,12 +184,18 @@ for case in json.load(open(cases)):
         action = case.get("run", case["configd"])
         for index, uuid in enumerate(made):
             action = action.replace("{uuid%d}" % index, uuid)
+        if case.get("php"):
+            # `php`: asked as the GUI asks it, through PHP's Backend::configdRun() (26.7.10's
+            # configctl answers some actions differently from what the GUI's own call gets).
+            remote = ("php -r 'require_once \"/usr/local/opnsense/mvc/script/load_phalcon.php\"; "
+                      "echo (new OPNsense\\Core\\Backend())->configdRun($argv[1]);' -- " + shlex.quote(action))
+        else:
+            # the words as configd reads PHP's event (its quotes undone, '' an empty word),
+            # each quoted again for the guest's shell: configctl would pass the quotes on
+            # literally, and since 26.7.10 `pluginctl -D "''"` answers [] where '' meant all
+            remote = "configctl -- " + " ".join(shlex.quote(word) for word in shlex.split(action))
         answer = subprocess.run(["sshpass", "-e", "ssh", "-n", *ssh_opts.split(), "-p", port, "root@127.0.0.1",
-                                 # the words as configd reads PHP's event (its quotes undone,
-                                 # '' an empty word), each quoted again for the guest's shell:
-                                 # configctl would pass the quotes on literally, and since
-                                 # 26.7.10 `pluginctl -D "''"` answers [] where '' meant all
-                                 "configctl -- " + " ".join(shlex.quote(word) for word in shlex.split(action))],
+                                 remote],
                                 capture_output=True, text=True, check=True).stdout
         with open(f"{out}/{case['name']}.json", "w") as f:
             # `keep_uuids`: the answer names the lab's own instances (uuids the repository

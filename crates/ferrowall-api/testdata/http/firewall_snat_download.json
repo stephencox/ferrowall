@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "@uuid;enabled;nonat;nosync;sequence;interface;ipprotocol;protocol;source_net;source_not;source_port;destination_net;destination_not;destination_port;target;target_port;staticnatport;log;categories;tag;tagged;description\n<uuid>;1;0;0;100;lan;inet;any;192.0.2.0/24;0;;any;0;;lanip;;0;0;;;;lab_snat\n<uuid>;0;1;0;50;lan;inet;TCP;192.0.2.0/25;0;1024-65535;lab_hosts;0;lab_ports;lanip;5000;0;1;lab_cat;;;\"rec_snat edited\"\n"
+ "body": "@uuid;enabled;nonat;nosync;sequence;interface;ipprotocol;protocol;source_net;source_not;source_port;destination_net;destination_not;destination_port;target;target_port;poolopts;poolopts_sourcehashkey;staticnatport;log;categories;tag;tagged;endpoint-independent;description\n<uuid>;1;0;0;100;lan;inet;any;192.0.2.0/24;0;;any;0;;lanip;;;;0;0;;;;0;lab_snat\n<uuid>;0;1;0;1;lan;inet;TCP;192.0.2.0/25;0;1024-65535;lab_hosts;0;lab_ports;lanip;5000;;;0;1;lab_cat;;;0;\"rec_snat edited\"\n"
 }

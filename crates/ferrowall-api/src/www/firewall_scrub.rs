@@ -15,7 +15,7 @@ use ferrowall_model::{Document, Error};
 use serde_json::{json, Map, Value};
 
 use super::legacy::{Page, Saved, Step, Visit, Write};
-use super::legacy_util::{clear_subsystem_dirty, empty, is_subsystem_dirty, list, text};
+use super::legacy_util::{empty, is_subsystem_dirty, list, text};
 
 pub const PAGE: Page = Page {
     name: "firewall_scrub.php",
@@ -205,11 +205,15 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
         return saved_dirty(visit, "/firewall_scrub.php", "filter");
     }
     if post.get("apply").is_some_and(|value| !value.is_null()) {
-        clear_subsystem_dirty(visit.state.system.php_tmp_dir(), "filter");
+        // 26.7.10: `if (write_config())` ("misuse write to check for write access"), then the
+        // reload and the marker cleared.
         return Saved::Page {
             answer: json!({ "result": "saved", "location": "/firewall_scrub.php?savemsg=yes" }),
-            write: None,
-            steps: vec![Step::configd("filter reload", &[])],
+            write: Some(Write::Default),
+            steps: vec![
+                Step::configd("filter reload", &[]),
+                Step::remove(visit.state.system.php_tmp_dir().join("filter.dirty")),
+            ],
         };
     }
     match act.as_str() {

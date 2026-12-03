@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"filter\":{\"general\":null}}"
+ "body": "{\"filter\":{\"general\":{\"snat_mode\":{\"automatic\":{\"value\":\"Automatic Source NAT rule generation\",\"selected\":0},\"hybrid\":{\"value\":\"Hybrid Source NAT rule generation\",\"selected\":1},\"advanced\":{\"value\":\"Manual Source NAT rule generation\",\"selected\":0},\"disabled\":{\"value\":\"Disable Source NAT rule generation\",\"selected\":0}}}}}"
 }

@@ -43,7 +43,8 @@ pub(super) fn routes(api: &mut Endpoints) {
 }
 
 /// `setItemAction($uuid)`: a rename refactored into the rules, the base's set, then (when
-/// a rule changed, whatever the save did) `interface invoke registration`.
+/// a rule changed, whatever the save did) the interface registration (26.7.10:
+/// `runInterfaceRegistration()`, which also refreshes the assignable devices).
 async fn set_item(call: Call) -> Reply {
     let uuid = param(&call, 0);
     GROUP
@@ -69,10 +70,7 @@ async fn set_item(call: Call) -> Reply {
             let result = edit.set_base("group", ITEMS, uuid.as_deref(), &Saving::default(), None);
             if refactored {
                 let (_, _, state, _, _) = edit.parts();
-                state
-                    .configd
-                    .configd_run("interface invoke registration")
-                    .unwrap_or_default();
+                crate::base::api_controller_base::run_interface_registration(state);
             }
             result
         })
@@ -123,10 +121,7 @@ async fn reconfigure(call: Call) -> Reply {
             return Ok(json!({ "status": "failed" }));
         }
         // configdRun() answers '' for a step that fails, and PHP carries on.
-        state
-            .configd
-            .configd_run("interface invoke registration")
-            .unwrap_or_default();
+        crate::base::api_controller_base::run_interface_registration(state);
         state
             .configd
             .configd_run("filter reload skip_alias")

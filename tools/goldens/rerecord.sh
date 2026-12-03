@@ -71,7 +71,10 @@ echo 'cp /conf/config.xml /tmp/rerecord-state.xml' | guest
 
 echo "logs in $LOGS"
 for prefix in $prefixes; do
-  echo 'cp /tmp/rerecord-state.xml /conf/config.xml' | guest
+  # The config put back, and the filter reloaded with it: since 26.7.10 configd's
+  # `filter list non_mvc_rules` and the automatic NAT lists read /tmp/rules_internal.json,
+  # which only a reload writes, so each prefix starts from the same rules whatever ran before.
+  echo 'cp /tmp/rerecord-state.xml /conf/config.xml && configctl filter reload >/dev/null' | guest
   exclude=$(recipes | awk -v prefix="$prefix" \
     'index($2, prefix) == 1 && $2 != prefix { print $2 }' | tr '\n' ' ')
   if HTTP_EXCLUDE="$exclude" sh "$GOLDENS/http.sh" "$prefix" >"$LOGS/$prefix.log" 2>&1; then

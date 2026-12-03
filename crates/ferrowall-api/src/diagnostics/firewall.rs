@@ -437,7 +437,7 @@ async fn query_pf_top(call: Call) -> Reply {
             } else if is_subnet(item) {
                 networks.push(item.to_string());
             } else if is_ip_address(item) {
-                let v6 = item.find(':').is_some_and(|at| at > 0);
+                let v6 = item.contains(':');
                 networks.push(format!("{item}/{}", if v6 { "128" } else { "32" }));
             } else {
                 clauses.push(item.to_string());
@@ -590,4 +590,87 @@ async fn pf_states(call: Call) -> Reply {
         Ok(json!({ "current": second(lines.first()), "limit": second(lines.get(1)) }))
     })
     .await
+}
+
+/// `/ui/diagnostics/firewall/rule_lookup` (26.7.10's `ruleLookupAction()`, which replaces
+/// `firewall_rule_lookup.php`): to a GET with a non-empty `rid`, a redirect to the rule it
+/// names: an MVC rule's uuid to the rules page searching for it; else the first rule of
+/// `filter list non_mvc_rules` with that uuid and a `ref`, to that page (when the ref is a
+/// local path). Anything else is a 404 without a body.
+pub(crate) fn rule_lookup(
+    state: &crate::AppState,
+    doc: &ferrowall_model::Document,
+    method: &hyper::Method,
+    query: &str,
+) -> hyper::Response<http_body_util::Full<hyper::body::Bytes>> {
+    use crate::mvc::response::{response, HTML};
+    let not_found = || response(hyper::StatusCode::NOT_FOUND, HTML, "");
+    let found = |location: &str| {
+        let mut answer = response(hyper::StatusCode::FOUND, HTML, "");
+        if let Ok(value) = hyper::header::HeaderValue::from_str(location) {
+            answer.headers_mut().insert(hyper::header::LOCATION, value);
+        }
+        answer
+    };
+    let rid = match crate::mvc::request::parse_input(query).get("rid") {
+        Some(Value::String(rid)) if !rid.is_empty() => rid.clone(),
+        _ => return not_found(),
+    };
+    if *method != Method::GET {
+        return not_found();
+    }
+    let is_rule = |uuid: &str| {
+        doc.find("OPNsense/Firewall/Filter/rules/rule")
+            .iter()
+            .any(|rule| rule.attr("uuid") == Some(uuid))
+    };
+    if is_uuid(&rid) && is_rule(&rid) {
+        return found(&format!(
+            "/ui/firewall/filter#search={}",
+            rawurlencode(&rid)
+        ));
+    }
+    let answer = state
+        .configd
+        .configd_run("filter list non_mvc_rules")
+        .unwrap_or_default();
+    let rules = match serde_json::from_str::<Value>(&answer) {
+        Ok(Value::Array(rules)) => rules,
+        Ok(Value::Object(rules)) => rules.into_iter().map(|(_, rule)| rule).collect(),
+        _ => Vec::new(),
+    };
+    for rule in rules {
+        let Some(Value::String(reference)) = rule.get("ref") else {
+            continue;
+        };
+        if rule.get("uuid") == Some(&Value::String(rid.clone())) && !reference.is_empty() {
+            let target = format!("/{}", reference.trim_start_matches('/'));
+            return match crate::www::authgui::local_uri(&target) {
+                Some(location) => found(&location),
+                None => not_found(),
+            };
+        }
+    }
+    not_found()
+}
+
+/// `Type::isUUID()`: a version 4 uuid in lower case.
+fn is_uuid(text: &str) -> bool {
+    static UUID: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+            .expect("a valid pattern")
+    });
+    UUID.is_match(text)
+}
+
+/// `rawurlencode()`: letters, digits and `-_.~` as they are, every other byte as `%XX`.
+fn rawurlencode(text: &str) -> String {
+    text.bytes()
+        .map(|byte| match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                char::from(byte).to_string()
+            }
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
 }

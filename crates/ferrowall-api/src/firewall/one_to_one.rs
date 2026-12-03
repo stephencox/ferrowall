@@ -15,9 +15,6 @@ const RULES: RuleSet = RuleSet {
 /// The fields a row gets `alias_meta_` details for.
 const META: &[&str] = &["source_net", "destination_net"];
 
-/// `downloadRulesBase()` and `uploadRulesBase()` leave these out.
-const VOLATILE: &[&str] = &["sort_order", "prio_group"];
-
 pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "one_to_one", "search_rule", |call| {
         Box::pin(RULES.search(call, META))
@@ -53,7 +50,7 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "one_to_one", "move_rule_before", |call| {
         let selected = param(&call, 0).unwrap_or_default();
         let target = param(&call, 1).unwrap_or_default();
-        Box::pin(RULES.move_before(call, selected, target))
+        Box::pin(RULES.move_before(call, selected, target, None))
     });
     api.route("firewall", "one_to_one", "toggle_rule_log", |call| {
         let uuid = param(&call, 0).unwrap_or_default();
@@ -61,10 +58,10 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(RULES.toggle_log(call, uuid, log))
     });
     api.route("firewall", "one_to_one", "download_rules", |call| {
-        Box::pin(RULES.download(call, VOLATILE, &[]))
+        Box::pin(RULES.download(call, &[], &[]))
     });
     api.route("firewall", "one_to_one", "upload_rules", |call| {
-        Box::pin(RULES.upload(call, VOLATILE, &[]))
+        Box::pin(RULES.upload(call, &[], &[]))
     });
     api.route("firewall", "one_to_one", "list_categories", |call| {
         Box::pin(RULES.list_categories(call))

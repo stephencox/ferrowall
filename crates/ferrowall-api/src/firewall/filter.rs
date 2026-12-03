@@ -25,9 +25,7 @@ const RULES: RuleSet = RuleSet {
     categories: Some(PATH),
 };
 
-/// `downloadRulesBase()` and `uploadRulesBase()` leave these out; `overload` goes by the
-/// alias's name.
-const VOLATILE: &[&str] = &["sort_order", "prio_group"];
+/// `downloadRulesBase()` and `uploadRulesBase()` name `overload` by the alias's name.
 const ALIAS_FIELDS: &[&str] = &["overload"];
 
 const META: &[&str] = &[
@@ -69,16 +67,16 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "filter", "move_rule_before", |call| {
         let selected = param(&call, 0).unwrap_or_default();
         let target = param(&call, 1).unwrap_or_default();
-        Box::pin(move_before(call, selected, target))
+        Box::pin(RULES.move_before(call, selected, target, Some("prio_group")))
     });
     api.route("firewall", "filter", "get_interface_list", |call| {
         Box::pin(interface_list(call))
     });
     api.route("firewall", "filter", "download_rules", |call| {
-        Box::pin(RULES.download(call, VOLATILE, ALIAS_FIELDS))
+        Box::pin(RULES.download(call, &[], ALIAS_FIELDS))
     });
     api.route("firewall", "filter", "upload_rules", |call| {
-        Box::pin(RULES.upload(call, VOLATILE, ALIAS_FIELDS))
+        Box::pin(RULES.upload(call, &[], ALIAS_FIELDS))
     });
     api.route("firewall", "filter", "flush_inspect_cache", |call| {
         Box::pin(flush_inspect_cache(call))
@@ -302,9 +300,9 @@ impl RuleFilter {
         }
     }
 
-    /// Whether the record is kept, and when it is, the legacy fields translated, the
-    /// statistics merged, and the colours and alias details added.
-    fn keep(&self, record: &mut Map<String, Value>, ctx: &ferrowall_model::Context) -> bool {
+    /// Whether the record is kept, and when it is, the legacy fields translated and the
+    /// statistics merged.
+    fn keep(&self, record: &mut Map<String, Value>) -> bool {
         let mine: Vec<String> = if crate::php::empty(record.get("categories")) {
             Vec::new()
         } else {
@@ -344,6 +342,20 @@ impl RuleFilter {
                 }
             }
         }
+        true
+    }
+
+    /// `$decorate_funct_rs` (26.7.10, over the rows returned only): the colours of the
+    /// record's categories and its networks' and ports' alias details.
+    fn decorate(&self, record: &mut Map<String, Value>, ctx: &ferrowall_model::Context) {
+        let mine: Vec<String> = if crate::php::empty(record.get("categories")) {
+            Vec::new()
+        } else {
+            text(record, "categories")
+                .split(',')
+                .map(|id| crate::php::trim(id).to_string())
+                .collect()
+        };
         let ids: Vec<&str> = mine.iter().map(String::as_str).collect();
         record.insert(
             "category_colors".into(),
@@ -355,7 +367,6 @@ impl RuleFilter {
                 record.insert(format!("alias_meta_{field}"), self.networks.meta(&value));
             }
         }
-        true
     }
 }
 
@@ -400,129 +411,38 @@ async fn search(call: Call) -> Reply {
                 fieldmap: legacy_field_map(ctx, &call.catalog),
                 networks: Networks::new(ctx, &call.catalog),
             };
-            let mut filter = |record: &mut Map<String, Value>| rules.keep(record, ctx);
+            let mut filter = |record: &mut Map<String, Value>| rules.keep(record);
             let clauses = clauses(state, call, show_all);
-            Ok(search_recordset_clauses(
+            let mut result = search_recordset_clauses(
                 &call.post,
                 &Value::Array(records),
                 None,
                 Some("sort_order"),
                 Some(&mut filter),
                 Some(clauses),
-            ))
+            );
+            if let Some(Value::Array(rows)) = result.get_mut("rows") {
+                for row in rows.iter_mut() {
+                    if let Value::Object(record) = row {
+                        rules.decorate(record, ctx);
+                    }
+                }
+            }
+            Ok(result)
         })
     })
     .await
 }
 
-/// `preg_split('/\s+/', $phrase)`: empty pieces at either end kept.
+/// `preg_split('/\s+/', trim($phrase), -1, PREG_SPLIT_NO_EMPTY)` (26.7.10): the words.
 fn split_whitespace(phrase: &str) -> Vec<String> {
-    let mut pieces = vec![String::new()];
-    let mut in_space = false;
-    for c in phrase.chars() {
-        if matches!(c, ' ' | '\t' | '\n' | '\x0b' | '\x0c' | '\r') {
-            if !in_space {
-                pieces.push(String::new());
-                in_space = true;
-            }
-        } else {
-            in_space = false;
-            if let Some(last) = pieces.last_mut() {
-                last.push(c);
-            }
-        }
-    }
-    pieces
-}
-
-/// The rule type by the first digit of its `prio_group`, as the refusal names it.
-fn type_name(prio_group: &str, catalog: &ferrowall_model::gettext::Catalog) -> String {
-    match prio_group.chars().next() {
-        Some('2') => catalog.gettext("Floating"),
-        Some('3') => catalog.gettext("Group"),
-        Some('4') => catalog.gettext("Interface"),
-        _ => catalog.gettext("Unknown"),
-    }
-    .to_string()
-}
-
-/// `moveRuleBeforeAction($selected, $target)`: as the base's move, within the target's
-/// priority group, refused for rules of different groups or onto itself (title "Filter").
-async fn move_before(call: Call, selected: String, target: String) -> Reply {
-    if call.method != Method::POST {
-        let answer = json!({
-            "status": "error",
-            "message": call.catalog.gettext("Invalid request method"),
-        });
-        return Reply::Json(StatusCode::OK, answer);
-    }
-    FILTER
-        .edit(call, move |edit| {
-            let catalog = edit.ctx.catalog;
-            let refuse = |message: String| Failure::User {
-                message,
-                title: catalog.gettext("Filter").into(),
-            };
-            let group = |uuid: &str| {
-                edit.model
-                    .get_node_by_reference(&format!("{PATH}.{uuid}"))
-                    .map(|rule| {
-                        rule.child("prio_group")
-                            .map(|field| field.value().to_string())
-                            .unwrap_or_default()
-                    })
-            };
-            let (Some(target_group), Some(selected_group)) = (group(&target), group(&selected))
-            else {
-                return Err(refuse(
-                    catalog
-                        .gettext(
-                            "Either source or destination is not a rule managed with this component",
-                        )
-                        .into(),
-                ));
-            };
-            if selected_group != target_group {
-                return Err(refuse(ferrowall_model::sprintf(
-                    catalog.gettext("Cannot move '%s Rule' before '%s Rule'."),
-                    &[
-                        &type_name(&selected_group, catalog),
-                        &type_name(&target_group, catalog),
-                    ],
-                )));
-            }
-            if selected == target {
-                return Err(refuse(catalog.gettext("Cannot move to the same spot.").into()));
-            }
-            // ittrRules(): the target's group, by prio_group then sequence
-            let order: Vec<String> = edit
-                .model
-                .get_node_by_reference(PATH)
-                .map(|array| {
-                    array
-                        .sorted_by(&["prio_group", "sequence"], false, edit.ctx)
-                        .into_iter()
-                        .filter(|rule| {
-                            rule.child("prio_group").map(|field| field.value()) == Some(target_group.as_str())
-                        })
-                        .filter_map(|rule| rule.attribute("uuid").map(str::to_string))
-                        .collect()
-                })
-                .unwrap_or_default();
-            if let Some(changes) = filter_base::renumbered(&edit.model, PATH, &order, &selected, &target) {
-                for (uuid, sequence) in &changes {
-                    if let Some(field) = edit
-                        .model
-                        .get_node_by_reference_mut(&format!("{PATH}.{uuid}.sequence"))
-                    {
-                        field.set_value(sequence);
-                    }
-                }
-                edit.save()?;
-            }
-            Ok(json!({ "status": "ok" }))
-        })
-        .await
+    // trim()'s set holds NUL (and not form feed), unlike `\s`.
+    phrase
+        .trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\0' | '\x0b'))
+        .split([' ', '\t', '\n', '\x0b', '\x0c', '\r'])
+        .filter(|piece| !piece.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 /// `getInterfaceListAction()`: the pickers' sections (Floating, Groups, Interfaces and All

@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\",\"validations\":{\"alias.name\":\"The name cannot be the internally reserved keyword \\\"%s\\\".\"}}"
+ "body": "{\"result\":\"failed\",\"validations\":{\"alias.name\":\"The name cannot be the internally reserved keyword \\\"pass\\\".\"}}"
 }

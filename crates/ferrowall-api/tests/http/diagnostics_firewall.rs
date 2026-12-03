@@ -71,7 +71,7 @@ async fn the_states_and_sessions_answer_like_php() {
             && !name.starts_with("diagnostics_firewall_log_")
             && !name.starts_with("diagnostics_firewall_info_")
     };
-    assert_eq!(replay_masked(&lab, states, live).await, 16);
+    assert_eq!(replay_masked(&lab, states, live).await, 17);
 }
 
 #[tokio::test]
@@ -221,10 +221,10 @@ async fn the_sessions_and_states_read_configds_rows_as_php_does() {
     assert_eq!(sources(&answer), ["10.0.2.15"]);
     let answer = post(&lab, "query_pf_top", &search("", "bbbb")).await;
     assert_eq!(sources(&answer), ["10.0.2.15"]);
-    // `::1` is given /32, as PHP's `strpos()` reads position 0 as none (upstream-php-bugs
-    // #32): every address in ::/32 matches.
+    // `::1` is given /128 (26.7.10 fixed upstream-php-bugs #32, which gave it /32 and so
+    // matched every address in ::/32).
     let answer = post(&lab, "query_pf_top", &search("::1", "")).await;
-    assert_eq!(sources(&answer), ["::5", "::1"]);
+    assert_eq!(sources(&answer), ["::1"]);
 
     // Each state's interface by its description, else its key; lo0's own description is
     // kept over "loopback"; a device not configured shows as itself.

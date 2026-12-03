@@ -269,6 +269,18 @@ impl Field {
         }
     }
 
+    /// `setAuditMetadata($node)` for this item: each direct child that is a JsonAuditField
+    /// and not volatile records the change (`update()`).
+    pub fn set_audit_metadata(&mut self, username: &str, description: &str, time: f64) {
+        for (_, child) in &mut self.children {
+            if child.class() == r"OPNsense\Base\FieldTypes\JsonAuditField"
+                && !child.state.is_volatile
+            {
+                super::json_audit_field::update(&mut child.state, username, description, time);
+            }
+        }
+    }
+
     /// `setChanged()`.
     pub fn set_changed(&mut self) {
         self.state.initial = Initial::Changed;
@@ -361,6 +373,28 @@ impl Field {
             .iter()
             .filter(|(_, child)| !child.state.is_virtual || child.state.is_static)
             .map(|(key, child)| (key.as_str(), child))
+    }
+
+    /// `iterateRecursiveItems()` below this node: each leaf (a field without children) with
+    /// its dotted name relative to here (`source.network`), every child walked.
+    pub fn recursive_leaves(&self) -> Vec<(String, &Field)> {
+        fn walk<'a>(node: &'a Field, prefix: &str, out: &mut Vec<(String, &'a Field)>) {
+            for (tag, child) in &node.children {
+                let name = if prefix.is_empty() {
+                    tag.clone()
+                } else {
+                    format!("{prefix}.{tag}")
+                };
+                if child.children.is_empty() {
+                    out.push((name, child));
+                } else {
+                    walk(child, &name, out);
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(self, "", &mut out);
+        out
     }
 
     pub fn child(&self, key: &str) -> Option<&Field> {

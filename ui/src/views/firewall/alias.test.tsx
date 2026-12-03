@@ -202,13 +202,19 @@ test("the alias editor shows the content widget for each type", async () => {
   expect(within(dialog).getByLabelText("Interface")).toBeVisible();
 });
 
-test("the page opens the alias its path names", async () => {
+test("the page opens the alias its hash names", async () => {
   serve();
-  window.history.replaceState({}, "", "/ui/firewall/alias/index/lab_hosts");
+  // 26.7.10: `triggerEditFor: getUrlHash('edit')`, past the tab's name.
+  window.history.replaceState(
+    {},
+    "",
+    `/ui/firewall/alias/index#aliases&edit=${HOSTS}`,
+  );
   render(<FirewallAlias />);
   await dismissNotice();
   const dialog = await screen.findByRole("dialog", { name: "Edit Alias" });
   expect(await within(dialog).findByLabelText("Name")).toHaveValue("lab_hosts");
+  window.history.replaceState({}, "", "/ui/firewall/alias/index");
 });
 
 test("the alias page imports, exports, updates and saves geoip", async () => {
@@ -222,7 +228,7 @@ test("the alias page imports, exports, updates and saves geoip", async () => {
     ),
   ).toBeVisible();
   await dismissNotice();
-  expect(await screen.findByText("0% (3/6070500)")).toBeVisible();
+  expect(await screen.findByText("0% (23/6070500)")).toBeVisible();
 
   // Every alias exported, then a file with an invalid alias refused with its message.
   await userEvent.click(screen.getByRole("button", { name: "download" }));

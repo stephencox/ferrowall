@@ -572,6 +572,17 @@ impl Router {
         if refused.contains(&incoming.method) {
             return response(StatusCode::METHOD_NOT_ALLOWED, HTML, "");
         }
+        // 26.7.10's one server-side UI action: the rule lookup's redirect.
+        let lookup = Route::parse("/ui/", &incoming.uri).is_some_and(|route| {
+            route.namespace == "Diagnostics"
+                && route.controller == "FirewallController"
+                && route.action == "ruleLookupAction"
+        });
+        if lookup {
+            let query = incoming.uri.split_once('?').map_or("", |(_, query)| query);
+            let query = query.split('#').next().unwrap_or_default();
+            return diagnostics::firewall::rule_lookup(&self.state, &doc, &incoming.method, query);
+        }
         self.ui_page(&mut session)
     }
 

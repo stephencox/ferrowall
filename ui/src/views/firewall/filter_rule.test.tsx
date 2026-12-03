@@ -7,7 +7,7 @@ import {
   stubFetch,
   type Sent,
 } from "../../test/recorded";
-import { FirewallFilter } from "./filter_rule";
+import { advancedIds, FirewallFilter } from "./filter_rule";
 
 const API = "/api/firewall/filter/";
 
@@ -127,23 +127,49 @@ test("inspect shows the statistics columns", async () => {
   ).toBeInTheDocument();
 });
 
-test("a rule is moved before the one clicked", async () => {
+test("the selected rules are moved before the one clicked, in the order picked", async () => {
   const sent = serve();
   render(<FirewallFilter />);
-  const moved = await row("lab_off");
+  const shaped = await row("lab_shaped");
+  const off = await row("lab_off");
   const target = await row("lab_pass");
+  // Nothing selected: the button says so (26.7.10).
+  expect(
+    within(target).getByRole("button", {
+      name: "Select rules to move before this rule",
+    }),
+  ).toBeVisible();
   await userEvent.click(
-    within(moved).getByRole("checkbox", { name: "Select" }),
+    within(shaped).getByRole("checkbox", { name: "Select" }),
   );
+  await userEvent.click(within(off).getByRole("checkbox", { name: "Select" }));
   await userEvent.click(
     within(target).getByRole("button", {
-      name: "Move selected rule before this rule",
+      name: "Move 2 rule(s) before this rule in selection order",
     }),
   );
   await waitFor(() =>
     expect(
       sent.filter((request) =>
         request.url.startsWith(`${API}move_rule_before/`),
+      ),
+    ).toHaveLength(1),
+  );
+  const url =
+    sent.find((request) => request.url.startsWith(`${API}move_rule_before/`))
+      ?.url ?? "";
+  const [moved] = url.slice(`${API}move_rule_before/`.length).split("/");
+  expect(moved?.split(",")).toHaveLength(2);
+  // Logging for the selection: one request for both.
+  await userEvent.click(
+    screen.getByRole("button", { name: "Enable logging for selected" }),
+  );
+  await waitFor(() =>
+    expect(
+      sent.filter(
+        (request) =>
+          request.url.startsWith(`${API}toggle_rule_log/${moved ?? ""}/1`) &&
+          request.method === "POST",
       ),
     ).toHaveLength(1),
   );
@@ -213,4 +239,27 @@ test("a rule's match mode and advanced options show without hovering", async () 
   expect(within(plain).getByLabelText("First match")).toHaveStyle({
     color: "#f0ad4e",
   });
+});
+
+test("the advanced mode icon reads 26.7.10's advanced fields", () => {
+  const form = {
+    sections: [
+      {
+        children: [
+          { id: "rule.sequence", advanced: "true" },
+          { id: "rule.interfacenot", advanced: "true" },
+          { id: "rule.received-on-not", advanced: "true" },
+          { id: "rule.statetype", advanced: "false" },
+          { id: "rule.max", advanced: "true" },
+          { id: "", advanced: "true" },
+        ],
+      },
+    ],
+  };
+  expect(advancedIds(form)).toEqual([
+    "icmptype",
+    "icmp6type",
+    "statetype",
+    "max",
+  ]);
 });

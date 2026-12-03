@@ -123,15 +123,18 @@ export function aliasCell(
               >
                 <span>{text(info.value)}&nbsp;</span>
               </Tooltip>
-              <IconButton
-                size="small"
-                component="a"
-                href={`/ui/firewall/alias/index/${encodeURIComponent(text(info.value))}`}
-                title={t("Edit alias")}
-                aria-label={t("Edit alias")}
-              >
-                <ListIcon fontSize="inherit" />
-              </IconButton>
+              {/* 26.7.10: the alias by its uuid, none for one without (a dynamic alias) */}
+              {text(info.uuid) !== "" && (
+                <IconButton
+                  size="small"
+                  component="a"
+                  href={`/ui/firewall/alias/index#aliases&edit=${encodeURIComponent(text(info.uuid))}`}
+                  title={t("Edit alias")}
+                  aria-label={t("Edit alias")}
+                >
+                  <ListIcon fontSize="inherit" />
+                </IconButton>
+              )}
             </>
           ) : (
             text(info["%value"])

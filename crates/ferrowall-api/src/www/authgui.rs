@@ -171,7 +171,7 @@ fn local_addresses(doc: &Document, visit: &Visit) -> Vec<String> {
 /// characters (`[\x00-\x1F\x7F]`) are stripped before it is decoded, as PHP strips them; one
 /// decoded from `%09` and the like refuses it, where PHP lets it through: browsers drop tabs
 /// and newlines from a URL, so `/%09/evil.example` would leave this host.
-fn local_uri(input: &str) -> Option<String> {
+pub(crate) fn local_uri(input: &str) -> Option<String> {
     let ascii_control = |c: char| c.is_ascii_control();
     let input: String = percent_decode(&input.replace(ascii_control, ""));
     if input.contains(ascii_control) {

@@ -5244,6 +5244,27 @@
   "client": "root"
  },
  {
+  "name": "firewall_alias_util_flush_readonly",
+  "method": "POST",
+  "path": "/api/firewall/alias_util/flush/lab_url",
+  "client": "readonly",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_alias_util_add_readonly",
+  "method": "POST",
+  "path": "/api/firewall/alias_util/add/lab_hosts",
+  "client": "readonly",
+  "body": "{\"address\": \"192.0.2.98\"}"
+ },
+ {
+  "name": "firewall_alias_util_delete_readonly",
+  "method": "POST",
+  "path": "/api/firewall/alias_util/delete/lab_hosts",
+  "client": "readonly",
+  "body": "{\"address\": \"192.0.2.10\"}"
+ },
+ {
   "name": "firewall_alias_util_flush_get",
   "method": "GET",
   "path": "/api/firewall/alias_util/flush/lab_url",
@@ -5326,6 +5347,13 @@
   "path": "/api/diagnostics/firewall/query_pf_top",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"192.0.2.99\"}"
+ },
+ {
+  "name": "diagnostics_firewall_top_v6",
+  "method": "POST",
+  "path": "/api/diagnostics/firewall/query_pf_top",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"::1\"}"
  },
  {
   "name": "diagnostics_firewall_top_rule",
@@ -6525,6 +6553,10 @@
   "body": "{}"
  },
  {
+  "name": "firewall_snat_configd_automatic",
+  "configd": "filter list automatic_source_nat"
+ },
+ {
   "name": "firewall_snat_get",
   "method": "GET",
   "path": "/api/firewall/source_nat/get",
@@ -6618,6 +6650,13 @@
   "path": "/api/firewall/source_nat/search_rule",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"category\": [\"17a36811-f22a-4bd4-aa9e-157af0447e76\"]}"
+ },
+ {
+  "name": "firewall_snat_search_decoration",
+  "method": "POST",
+  "path": "/api/firewall/source_nat/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"lab_cat\"}"
  },
  {
   "name": "firewall_snat_list_categories",
@@ -6728,6 +6767,10 @@
   "path": "/api/firewall/source_nat/apply",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "firewall_dnat_configd_automatic",
+  "configd": "filter list automatic_destination_nat"
  },
  {
   "name": "firewall_dnat_search",
@@ -6903,7 +6946,8 @@
  },
  {
   "name": "firewall_filter_configd_non_mvc",
-  "configd": "filter list non_mvc_rules"
+  "configd": "filter list non_mvc_rules",
+  "php": true
  },
  {
   "name": "firewall_filter_configd_rule_stats",
@@ -7009,11 +7053,73 @@
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"lab_float  'x\\\"\"}"
  },
  {
+  "name": "firewall_filter_search_decoration",
+  "method": "POST",
+  "path": "/api/firewall/filter/search_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"lab_cat\"}"
+ },
+ {
   "name": "firewall_filter_search_page",
   "method": "POST",
   "path": "/api/firewall/filter/search_rule",
   "client": "root",
   "body": "{\"current\": 2, \"rowCount\": 3, \"sort\": {\"description\": \"desc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "firewall_filter_lookup_mvc",
+  "method": "GET",
+  "path": "/ui/diagnostics/firewall/rule_lookup?rid=eae56c08-0feb-4f6f-a1ac-90008f893336",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_lookup_antilockout",
+  "method": "GET",
+  "path": "/ui/diagnostics/firewall/rule_lookup?rid=60533d555322b9f6a009f71c1c471480",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_lookup_default_deny",
+  "method": "GET",
+  "path": "/ui/diagnostics/firewall/rule_lookup?rid=02f4bab031b57d1e30553ce08e0ec131",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_lookup_dhcp",
+  "method": "GET",
+  "path": "/ui/diagnostics/firewall/rule_lookup?rid=56d97e04b8ce723a8524bdda932fe056",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_lookup_unknown",
+  "method": "GET",
+  "path": "/ui/diagnostics/firewall/rule_lookup?rid=nope",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_lookup_empty",
+  "method": "GET",
+  "path": "/ui/diagnostics/firewall/rule_lookup?rid=",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_lookup_none",
+  "method": "GET",
+  "path": "/ui/diagnostics/firewall/rule_lookup",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_lookup_array",
+  "method": "GET",
+  "path": "/ui/diagnostics/firewall/rule_lookup?rid[]=x",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_lookup_post",
+  "method": "POST",
+  "path": "/ui/diagnostics/firewall/rule_lookup?rid=eae56c08-0feb-4f6f-a1ac-90008f893336",
+  "client": "root",
+  "body": "{}"
  },
  {
   "name": "firewall_filter_get_interface_list",
@@ -7121,6 +7227,18 @@
   "client": "root"
  },
  {
+  "name": "firewall_filter_log_multi",
+  "method": "POST",
+  "path": "/api/firewall/filter/toggle_rule_log/d22ff15b-7568-469f-a43b-863acf11c3f6,157d7e08-5d41-4d73-9c2d-0d70faf6de0f/1",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_log_multi_unknown",
+  "method": "POST",
+  "path": "/api/firewall/filter/toggle_rule_log/d22ff15b-7568-469f-a43b-863acf11c3f6,abc/0",
+  "client": "root"
+ },
+ {
   "name": "firewall_filter_move",
   "method": "POST",
   "path": "/api/firewall/filter/move_rule_before/{uuid0}/eae56c08-0feb-4f6f-a1ac-90008f893336",
@@ -7148,6 +7266,30 @@
   "name": "firewall_filter_move_get",
   "method": "GET",
   "path": "/api/firewall/filter/move_rule_before/{uuid0}/eae56c08-0feb-4f6f-a1ac-90008f893336",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_move_multi",
+  "method": "POST",
+  "path": "/api/firewall/filter/move_rule_before/d22ff15b-7568-469f-a43b-863acf11c3f6,157d7e08-5d41-4d73-9c2d-0d70faf6de0f/eae56c08-0feb-4f6f-a1ac-90008f893336",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_move_duplicate",
+  "method": "POST",
+  "path": "/api/firewall/filter/move_rule_before/{uuid0},{uuid0}/eae56c08-0feb-4f6f-a1ac-90008f893336",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_move_unknown_second",
+  "method": "POST",
+  "path": "/api/firewall/filter/move_rule_before/{uuid0},00000000-0000-4000-8000-000000000000/eae56c08-0feb-4f6f-a1ac-90008f893336",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_move_empty",
+  "method": "POST",
+  "path": "/api/firewall/filter/move_rule_before/,/eae56c08-0feb-4f6f-a1ac-90008f893336",
   "client": "root"
  },
  {
@@ -7224,11 +7366,13 @@
  },
  {
   "name": "firewall_migration_configd_rules",
-  "configd": "filter list legacy_rules"
+  "configd": "filter list legacy_rules",
+  "php": true
  },
  {
   "name": "firewall_migration_configd_outbound",
-  "configd": "filter list legacy_outbound_nat"
+  "configd": "filter list legacy_outbound_nat",
+  "php": true
  },
  {
   "name": "firewall_migration_count_rules",
@@ -7289,7 +7433,8 @@
  },
  {
   "name": "firewall_migration_configd_rules_after",
-  "configd": "filter list legacy_rules"
+  "configd": "filter list legacy_rules",
+  "php": true
  },
  {
   "name": "firewall_migration_count_rules_after",
@@ -7318,7 +7463,8 @@
  },
  {
   "name": "firewall_migration_configd_outbound_after",
-  "configd": "filter list legacy_outbound_nat"
+  "configd": "filter list legacy_outbound_nat",
+  "php": true
  },
  {
   "name": "firewall_migration_count_outbound_after",

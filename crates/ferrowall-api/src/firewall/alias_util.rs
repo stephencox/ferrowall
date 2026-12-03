@@ -2,9 +2,10 @@
 //! loaded, for Firewall: Diagnostics: Aliases.
 //!
 //! Every table name and address reaches configd as a parameter of its own. Adding to or
-//! deleting from a host or network alias changes its stored content too, as PHP does (an
-//! address already first in the list is added again, and an IPv6 address starting with `:`
-//! is given `/32`: upstream-php-bugs #30 and #31).
+//! deleting from a host or network alias changes its stored content too, as PHP does;
+//! 26.7.10 fixed our #30 and #31 (an address already listed isn't added again, an IPv6
+//! address starting with `:` gets `/128`) and refuses a read-only user the flush, add and
+//! delete.
 
 use std::sync::LazyLock;
 
@@ -104,6 +105,13 @@ async fn list(call: Call) -> Reply {
 
 /// `flushAction($alias)`: every entry deleted.
 async fn flush(call: Call) -> Reply {
+    if call.method == Method::POST {
+        if let Some(refused) =
+            crate::base::api_mutable_model_controller_base::read_only_refusal(&call)
+        {
+            return refused;
+        }
+    }
     ModelController::run(call, |state, call| {
         if call.method != Method::POST {
             return Ok(json!({ "status": "failed" }));
@@ -150,10 +158,10 @@ fn stored(edit: &Edit, key: &str) -> (String, Vec<String>) {
     (kind, items)
 }
 
-/// The address with the mask PHP adds: `/128` when it has a `:` past its first character
-/// (`strpos()` being 0 counts as none), else `/32`.
+/// The address with the mask PHP adds: `/128` when it holds a `:` (26.7.10, our #31), else
+/// `/32`.
 fn with_mask(address: &str) -> String {
-    let v6 = address.find(':').is_some_and(|at| at > 0);
+    let v6 = address.contains(':');
     format!("{address}/{}", if v6 { "128" } else { "32" })
 }
 
@@ -180,6 +188,10 @@ async fn delete(call: Call) -> Reply {
     let Some(address) = posted(&call, "address") else {
         return Reply::Json(hyper::StatusCode::OK, json!({ "status": "failed" }));
     };
+    if let Some(refused) = crate::base::api_mutable_model_controller_base::read_only_refusal(&call)
+    {
+        return refused;
+    }
     let name = alias_name(&call);
     ALIAS
         .edit(call, move |edit| {
@@ -219,6 +231,10 @@ async fn add(call: Call) -> Reply {
     let Some(mut address) = posted(&call, "address") else {
         return Reply::Json(hyper::StatusCode::OK, json!({ "status": "failed" }));
     };
+    if let Some(refused) = crate::base::api_mutable_model_controller_base::read_only_refusal(&call)
+    {
+        return refused;
+    }
     if not_an_address(&address) {
         return Reply::Json(hyper::StatusCode::OK, json!({ "status": "not_an_address" }));
     }
@@ -236,8 +252,8 @@ async fn add(call: Call) -> Reply {
                 if !address.contains('/') && kind == "network" {
                     address = with_mask(&address);
                 }
-                // `!array_search()`: not found, or found first (upstream-php-bugs #30).
-                if items.iter().position(|item| *item == address).unwrap_or(0) == 0 {
+                // `array_search(...) === false` (26.7.10, our #30): only when not there.
+                if !items.contains(&address) {
                     items.push(address.clone());
                     store(edit, &key, &items)?;
                 }

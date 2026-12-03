@@ -71,7 +71,7 @@ fn counters(text: &str) -> String {
 #[tokio::test]
 async fn the_filter_controller_answers_like_php_in_sequence() {
     let lab = rules_lab();
-    assert_eq!(replay_masked(&lab, cases, counters).await, 47);
+    assert_eq!(replay_masked(&lab, cases, counters).await, 63);
 }
 
 fn document(lab: &Lab) -> ferrowall_model::Document {
@@ -113,7 +113,7 @@ async fn each_interface_tab_lists_the_rules_php_lists() {
                 && !name.ends_with("_moved")
                 && !name.ends_with("_uploaded"))
     };
-    assert_eq!(replay_masked(&lab, tabs, counters).await, 14);
+    assert_eq!(replay_masked(&lab, tabs, counters).await, 15);
 }
 
 #[tokio::test]
@@ -125,16 +125,23 @@ async fn moving_a_rule_stays_in_its_priority_group() {
                 .iter()
                 .any(|step| name.contains(step))
     };
-    assert_eq!(replay_masked(&lab, upto, counters).await, 37);
-    // As PHP's search after the moves lists it: halfway between the LAN rules at 11 and
-    // 311, the move to before the floating rule refused (another priority group), and the
-    // move onto itself refused.
+    assert_eq!(replay_masked(&lab, upto, counters).await, 53);
+    // As PHP's search after the moves lists it (26.7.10): the new rule into the gap after
+    // the LAN rule at 11 (12), the move to before the floating rule refused (another
+    // priority group), the move onto itself refused; then lab_shaped and lab_off, picked in
+    // that order, right after it (13, 14), lab_pass left where it was.
     let found = rules(&lab);
-    let moved = found
-        .iter()
-        .find(|(description, ..)| description == "rec_rule edited")
-        .unwrap();
-    assert_eq!(moved.1, "161");
+    let sequence = |wanted: &str| {
+        found
+            .iter()
+            .find(|(description, ..)| description == wanted)
+            .map(|found| found.1.clone())
+            .unwrap()
+    };
+    assert_eq!(sequence("rec_rule edited"), "12");
+    assert_eq!(sequence("lab_shaped"), "13");
+    assert_eq!(sequence("lab_off"), "14");
+    assert_eq!(sequence("lab_pass"), "311");
 }
 
 #[tokio::test]
@@ -169,7 +176,7 @@ async fn a_rules_csv_round_trip_matches_php() {
     let lab = rules_lab();
     assert_eq!(
         replay_masked(&lab, |name| cases(name) && !name.contains("_del"), counters).await,
-        46
+        62
     );
     // As PHP's search after the upload lists it: the new rule updated by its @uuid, its
     // overload alias given by name (lab_table) and its categories by name, the unknown one
@@ -240,6 +247,69 @@ async fn a_rules_search_without_configd_answers_as_php_does() {
         .iter()
         .filter_map(|row| row["description"].as_str())
         .collect();
-    assert!(!wanted.is_empty());
+    // 26.7.10 searches before it adds the alias details, so the address, which only an
+    // alias' summary held, finds no rule at all (PHP's own answer is empty too).
+    assert!(wanted.is_empty(), "{wanted:?}");
     assert_eq!(found, wanted);
+}
+
+/// 26.7.10's `/ui/diagnostics/firewall/rule_lookup` (in place of firewall_rule_lookup.php):
+/// each recorded lookup answers PHP's status and `Location`: an MVC rule to the rules page
+/// searching for it, a legacy rule with a `ref` to its page, anything else a 404 (a POST
+/// without its token is refused first).
+#[tokio::test]
+async fn the_rule_lookup_redirects_as_php_does() {
+    let lab = rules_lab();
+    // configd's `filter list non_mvc_rules` as recorded on the box.
+    crate::lab::replay(&lab, |name| name == "firewall_filter_configd_non_mvc").await;
+    let (session, token) =
+        crate::lab::sign_in(&lab.router, "root", crate::lab::ROOT_PASSWORD).await;
+    let mut checked = 0;
+    for name in [
+        "mvc",
+        "antilockout",
+        "default_deny",
+        "dhcp",
+        "unknown",
+        "empty",
+        "none",
+        "array",
+        "post",
+    ] {
+        let name = format!("firewall_filter_lookup_{name}");
+        let cases: Value = serde_json::from_str(
+            &std::fs::read_to_string(crate::lab::testdata("http/cases.json")).unwrap(),
+        )
+        .unwrap();
+        let case = cases
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["name"] == name.as_str())
+            .unwrap()
+            .clone();
+        let php = crate::lab::recording(&name);
+        let method = case["method"].as_str().unwrap();
+        let mut headers = vec![("cookie", format!("ferrowall_session={session}"))];
+        if method == "POST" {
+            headers.push(("content-type", "application/json".into()));
+            headers.push(("x-csrftoken", token.clone()));
+        }
+        let answer = crate::lab::send(
+            &lab.router,
+            method,
+            case["path"].as_str().unwrap(),
+            &headers,
+            case["body"].as_str().unwrap_or(""),
+        )
+        .await;
+        assert_eq!(serde_json::json!(answer.status), php["status"], "{name}");
+        assert_eq!(
+            answer.location.as_deref(),
+            php["location"].as_str(),
+            "{name}"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 9);
 }

@@ -27,6 +27,7 @@ import { useState, type ReactNode } from "react";
 import { decodeEntities } from "../../../html";
 import { useTranslations } from "../../../i18n";
 import type { Controller, Info, Package, UpdateList } from "./controller";
+import { releaseOf } from "./version";
 
 /** A value as jQuery's text() shows it: a list joined with commas. */
 function text(value: unknown): string {
@@ -573,7 +574,7 @@ export function ChangelogTab({
 }) {
   const t = useTranslations();
   if (!info) return null;
-  const installed = info.product_version.replace(/[p_-].*/, "");
+  const installed = releaseOf(info.product_version);
   const max = full ? 9999 : CHANGELOG_MAX;
   return (
     <Table size="small">

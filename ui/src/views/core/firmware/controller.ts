@@ -3,6 +3,7 @@
 // detail dialogs, and the wait for a reboot (rebootWait). It keeps the page's state and
 // hands every change to `update`.
 import { call } from "../../../api";
+import { releaseOf } from "./version";
 
 export const TABS = [
   "status",
@@ -273,7 +274,7 @@ export class Controller {
           const target = listed.find(
             (row) => row.name === found.product_target && row.new !== "N/A",
           );
-          if (target) this.changelog(target.new.replace(/[p_-].*/, ""));
+          if (target) this.changelog(releaseOf(target.new));
           this.packagesInfo(false);
         } else if (found.status === "upgrade") {
           this.statusReboot = found.status_reboot;

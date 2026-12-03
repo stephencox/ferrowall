@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\",\"validations\":{\"vlan.vlanif\":\"This VLAN cannot be deleted because it is used in QinQ interfaces.\"}}"
+ "body": "{\"result\":\"saved\"}"
 }

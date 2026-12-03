@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"saved\"}"
+ "body": "{\"result\":\"failed\",\"validations\":{\"interface.descr\":\"Description should be a string between 1 and 255 characters.\"}}"
 }

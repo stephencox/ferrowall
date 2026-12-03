@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"saved\",\"uuid\":\"<uuid>\"}"
+ "body": "{\"result\":\"saved\",\"uuid\":\"opt2\"}"
 }

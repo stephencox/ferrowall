@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"saved\"}"
+ "body": "{\"result\":\"failed\",\"validations\":{\"vip.vhid\":\"VHID 2 is already in use on interface lan. Pick a unique number on this interface.\"}}"
 }

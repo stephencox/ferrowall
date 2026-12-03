@@ -1,4 +1,4 @@
 {
  "configd": "interface list stats 'vtnet0'",
- "body": "{\n    \"device\": \"vtnet0\",\n    \"driver\": \"vtnet0\",\n    \"index\": \"1\",\n    \"flags\": \"8843\",\n    \"promiscuous listeners\": \"0\",\n    \"send queue length\": \"0\",\n    \"send queue max length\": \"50\",\n    \"send queue drops\": \"0\",\n    \"type\": \"Ethernet\",\n    \"address length\": \"6\",\n    \"header length\": \"18\",\n    \"link state\": \"2\",\n    \"vhid\": \"0\",\n    \"datalen\": \"152\",\n    \"mtu\": \"1500\",\n    \"metric\": \"0\",\n    \"line rate\": \"10000000000 bit/s\",\n    \"packets received\": \"855\",\n    \"input errors\": \"0\",\n    \"packets transmitted\": \"851\",\n    \"output errors\": \"0\",\n    \"collisions\": \"0\",\n    \"bytes received\": \"144316\",\n    \"bytes transmitted\": \"532974\",\n    \"multicasts received\": \"0\",\n    \"multicasts transmitted\": \"0\",\n    \"input queue drops\": \"0\",\n    \"packets for unknown protocol\": \"0\",\n    \"HW offload capabilities\": \"0x0\",\n    \"uptime at attach or stat reset\": \"1\"\n}\n\n\n\n"
+ "body": "[]\n"
 }

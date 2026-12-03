@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\",\"validations\":{\"vlan.vlanif\":\"Interface is assigned and you cannot change the device name while assigned.\"}}"
+ "body": "{\"result\":\"saved\"}"
 }

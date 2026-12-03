@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\",\"validations\":{\"vip.password\":\"You must specify a CARP password that is shared between the two VHID members.\",\"vip.vhid\":\"VHID 1 is already in use on interface lan. Pick a unique number on this interface.\",\"vip.network\":[\"You cannot use the network address.\"]}}"
+ "body": "{\"result\":\"failed\",\"validations\":{\"vip.password\":\"You must specify a CARP password that is shared between the two VHID members.\",\"vip.network\":[\"You cannot use the network address.\"]}}"
 }

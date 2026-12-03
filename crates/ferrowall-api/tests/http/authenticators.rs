@@ -190,6 +190,39 @@ async fn radius_pap_and_mschapv2_users_sign_in() {
     }
 }
 
+/// 26.7.10's `WebGui::checkConstraints()`: `installer` signs in to the web GUI only while
+/// its scope isn't `system`; a refusal is audited as a failed constraint.
+#[tokio::test]
+async fn the_system_installer_never_signs_in_to_the_web_gui() {
+    let dir = tempfile::tempdir().unwrap();
+    let (log, lines) = log_socket(dir.path());
+    let hash = password::hash("opnsense", false);
+    let doc = |scope: &str| {
+        Arc::new(
+            Document::parse(&format!(
+                "<opnsense><system><webgui><authmode/></webgui>\
+                 <user><name>installer</name><uid>1000</uid><scope>{scope}</scope>\
+                 <password>{hash}</password></user></system></opnsense>"
+            ))
+            .unwrap(),
+        )
+    };
+    let factory = AuthenticationFactory::new().with_log(&log);
+    assert_eq!(
+        sign_in(&factory, &doc("system"), "installer", "opnsense").await,
+        None
+    );
+    let refused = next_line(&lines);
+    assert!(refused.starts_with("<36>1 "), "{refused}");
+    assert!(refused.ends_with(" - - user installer could not authenticate for WebGui, failed constraints on OPNsense\\Auth\\Services\\WebGui authenticated via OPNsense\\Auth\\Local at -"), "{refused}");
+    assert_eq!(
+        sign_in(&factory, &doc("user"), "installer", "opnsense")
+            .await
+            .as_deref(),
+        Some("installer")
+    );
+}
+
 #[tokio::test]
 async fn a_wrong_password_is_refused_with_phps_audit_line() {
     let dir = tempfile::tempdir().unwrap();

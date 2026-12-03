@@ -8,7 +8,7 @@ use std::time::Instant;
 use tokio::sync::Semaphore;
 
 use ferrowall_model::syslog::{self, Facility, Severity};
-use ferrowall_model::Document;
+use ferrowall_model::{Document, Element};
 
 use super::group_sync;
 use super::ldap::Ldap;
@@ -37,6 +37,28 @@ impl Service {
     fn class(self) -> &'static str {
         match self {
             Service::WebGui => r"OPNsense\Auth\Services\WebGui",
+        }
+    }
+
+    /// `checkConstraints()` (26.7.10): the web GUI refuses `installer` while its scope is
+    /// `system`.
+    fn constraints_hold(self, doc: &Document, user: &str) -> bool {
+        match self {
+            Service::WebGui => {
+                user != "installer"
+                    || !doc
+                        .root
+                        .child("system")
+                        .into_iter()
+                        .flat_map(Element::elements)
+                        .find(|node| {
+                            node.name == "user"
+                                && node.child("name").map(Element::text).as_deref() == Some(user)
+                        })
+                        .is_some_and(|node| {
+                            node.child("scope").map(Element::text).as_deref() == Some("system")
+                        })
+            }
         }
     }
 
@@ -496,6 +518,17 @@ impl AuthenticationFactory {
             };
             let outcome = self.attempt(attempt).await;
             if let Some(signed) = outcome {
+                if !service.constraints_hold(&doc, user) {
+                    self.audit(
+                        Severity::Warning,
+                        &format!(
+                            "user {user} could not authenticate for {}, failed constraints on {} authenticated via {class} at {at}",
+                            service.name(),
+                            service.class()
+                        ),
+                    );
+                    return None;
+                }
                 self.audit(
                     Severity::Notice,
                     &format!(

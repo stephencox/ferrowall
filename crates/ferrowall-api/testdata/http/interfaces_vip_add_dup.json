@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"saved\",\"uuid\":\"<uuid>\"}"
+ "body": "{\"result\":\"failed\",\"validations\":{\"vip.network\":[\"Address already assigned.\"]}}"
 }

@@ -201,3 +201,38 @@ async fn a_vip_with_a_non_ascii_subnet_is_deleted() {
     let todo = lab.dir.path().join(format!("tmp/delete_vip_{uuid}.todo"));
     assert_eq!(std::fs::read_to_string(todo).unwrap(), "fé80::1\n");
 }
+
+/// 26.7.10: a moved VIP leaves its old address for the apply only once the save passed
+/// validation; a refused move leaves nothing.
+#[tokio::test]
+async fn a_refused_move_leaves_no_todo() {
+    let lab = vip_lab();
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let headers = [
+        ("cookie", format!("ferrowall_session={session}")),
+        ("x-csrftoken", token),
+        ("content-type", "application/json".to_string()),
+    ];
+    let set = |network: &'static str| {
+        let headers = headers.clone();
+        let lab = &lab;
+        async move {
+            send(
+                &lab.router,
+                "POST",
+                &format!("/api/interfaces/vip_settings/set_item/{ALIAS}"),
+                &headers,
+                &serde_json::json!({"vip": {"network": network, "interface": "lan", "mode": "ipalias"}})
+                    .to_string(),
+            )
+            .await
+        }
+    };
+    let todo = lab.dir.path().join(format!("tmp/delete_vip_{ALIAS}.todo"));
+    let refused = set("10.0.2.250/33").await;
+    assert!(refused.body.contains("\"failed\""), "{}", refused.body);
+    assert!(!todo.exists(), "a refused move leaves no todo");
+    let saved = set("10.0.2.250/24").await;
+    assert!(saved.body.contains("\"saved\""), "{}", saved.body);
+    assert_eq!(std::fs::read_to_string(&todo).unwrap(), "10.0.2.240\n");
+}

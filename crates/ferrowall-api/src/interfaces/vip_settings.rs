@@ -57,11 +57,14 @@ pub(super) fn routes(api: &mut Endpoints) {
     });
 }
 
-/// `getVipOverlay()`: the posted `network` as `subnet` and `subnet_bits`.
+/// `getVipOverlay()`: the posted `network` as `subnet` and `subnet_bits`; without one, both
+/// cleared unless both were posted themselves (26.7.10).
 fn overlay(call: &Call) -> Option<Value> {
     let network = crate::php::string(&call.post["vip"]["network"]);
     if crate::php::empty_text(&network) {
-        return None;
+        let posted = |name: &str| !crate::php::empty(call.post["vip"].get(name));
+        return (!posted("subnet") || !posted("subnet_bits"))
+            .then(|| json!({ "subnet": "", "subnet_bits": "" }));
     }
     let (subnet, bits) = network.split_once('/').unwrap_or((&network, ""));
     Some(json!({ "subnet": subnet, "subnet_bits": bits }))
@@ -229,19 +232,25 @@ fn set_item(call: Call) -> Action {
                     }));
                 }
             }
-            if subnet != value(stored, "subnet") || interface != value(stored, "interface") {
-                leave_for_apply(edit, &uuid, &todo_address(stored))?;
-            }
         }
         let overlay = overlay(edit.call);
-        let answer = edit.set_base(
+        let answer = network_messages(edit.set_base(
             "vip",
             "vip",
             Some(&uuid),
             &Saving::default(),
             overlay.as_ref(),
-        )?;
-        Ok(network_messages(answer))
+        )?);
+        // 26.7.10: the old address is left for the apply only once the save validated.
+        if !crate::php::empty(answer.get("validations")) {
+            return Ok(answer);
+        }
+        if let Some(stored) = &stored {
+            if subnet != value(stored, "subnet") || interface != value(stored, "interface") {
+                leave_for_apply(edit, &uuid, &todo_address(stored))?;
+            }
+        }
+        Ok(answer)
     }))
 }
 

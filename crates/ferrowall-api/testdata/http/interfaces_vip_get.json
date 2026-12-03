@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"vip\":{\"interface\":{\"lan\":{\"value\":\"LAN\",\"selected\":1},\"lo0\":{\"value\":\"Loopback\",\"selected\":0}},\"mode\":{\"ipalias\":{\"value\":\"IP Alias\",\"selected\":0},\"carp\":{\"value\":\"CARP\",\"selected\":1},\"proxyarp\":{\"value\":\"Proxy ARP\",\"selected\":0}},\"gateway\":\"\",\"noexpand\":\"0\",\"nobind\":\"0\",\"password\":\"labcarp\",\"vhid\":\"2\",\"advbase\":\"1\",\"advskew\":\"0\",\"peer\":\"\",\"peer6\":\"\",\"nosync\":\"0\",\"address\":\"10.0.2.243\\/24\",\"vhid_txt\":\"2 (freq. 1\\/0)\",\"descr\":\"Second CARP\",\"network\":\"10.0.2.243\\/24\"}}"
+ "body": "{\"vip\":{\"interface\":{\"lan\":{\"value\":\"LAN\",\"selected\":1},\"lo0\":{\"value\":\"Loopback\",\"selected\":0}},\"mode\":{\"ipalias\":{\"value\":\"IP Alias\",\"selected\":1},\"carp\":{\"value\":\"CARP\",\"selected\":0},\"proxyarp\":{\"value\":\"Proxy ARP\",\"selected\":0}},\"gateway\":\"\",\"noexpand\":\"0\",\"nobind\":\"0\",\"password\":\"\",\"vhid\":\"1\",\"advbase\":\"1\",\"advskew\":\"0\",\"peer\":\"\",\"peer6\":\"\",\"nosync\":\"0\",\"address\":\"10.0.2.242\\/32\",\"vhid_txt\":\"1\",\"descr\":\"Alias on VHID 1, renamed\",\"network\":\"10.0.2.242\\/32\"}}"
 }

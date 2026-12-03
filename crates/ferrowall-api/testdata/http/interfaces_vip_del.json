@@ -1,7 +1,9 @@
 {
- "status": 500,
- "content_type": "application/json;charset=utf-8",
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
  "location": null,
- "cookies": [],
- "body": "{\"errorMessage\":\"Address 10.0.2.240 referenced by outbound nat rule \\\"Out through the alias\\\"\",\"errorTitle\":\"Item in use by\",\"errorLevel\":\"error\"}"
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"deleted\"}"
 }

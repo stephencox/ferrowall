@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"The action was successfully applied, but could not be loaded into Unbound because another update process is already active. Please re-apply the Unbound blocklists settings manually.\",\"errorTitle\":\"Blocklist error\",\"errorLevel\":\"error\"}"
+}

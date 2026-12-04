@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"dot\":{\"enabled\":\"1\",\"type\":{\"dot\":{\"value\":\"DNS over TLS\",\"selected\":1},\"forward\":{\"value\":\"Forward\",\"selected\":0}},\"domain\":\"\",\"server\":\"198.51.100.53\",\"port\":\"853\",\"verify\":\"dot.lab.internal\",\"forward_tcp_upstream\":\"0\",\"forward_first\":\"0\",\"description\":\"lab dot\"}}"
+}

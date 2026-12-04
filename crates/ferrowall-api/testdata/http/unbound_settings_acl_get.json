@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"acl\":{\"enabled\":\"1\",\"name\":\"lab_allow\",\"action\":{\"allow\":{\"value\":\"Allow\",\"selected\":1},\"deny\":{\"value\":\"Deny\",\"selected\":0},\"refuse\":{\"value\":\"Refuse\",\"selected\":0},\"allow_snoop\":{\"value\":\"Allow Snoop\",\"selected\":0},\"deny_non_local\":{\"value\":\"Deny Non-local\",\"selected\":0},\"refuse_non_local\":{\"value\":\"Refuse Non-local\",\"selected\":0}},\"networks\":{\"198.51.100.0\\/24\":{\"value\":\"198.51.100.0\\/24\",\"selected\":1}},\"description\":\"lab allow\"}}"
+}

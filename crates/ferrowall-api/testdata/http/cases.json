@@ -11061,5 +11061,655 @@
   "path": "/api/trafficshaper/settings/set",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "unbound_settings_model_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_host_search",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_host_override",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_host_search_phrase",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_host_override",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"lab-a\"}"
+ },
+ {
+  "name": "unbound_settings_host_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_host_override/f310495d-e419-4b7d-b71c-e68adf50e6ea",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_host_get_new",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_host_override",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_host_add",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_host_override",
+  "client": "root",
+  "body": "{\"host\": {\"enabled\": \"1\", \"hostname\": \"http-host\", \"domain\": \"lab.internal\", \"rr\": \"A\", \"mxprio\": \"\", \"mx\": \"\", \"ttl\": \"\", \"server\": \"192.0.2.40\", \"txtdata\": \"\", \"addptr\": \"1\", \"aliases\": \"http-alias.lab.internal,http-other.other.internal\", \"description\": \"http\"}}"
+ },
+ {
+  "name": "unbound_settings_host_add_bad",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_host_override",
+  "client": "root",
+  "body": "{\"host\": {\"enabled\": \"1\", \"hostname\": \"lab.\", \"domain\": \"lab.internal\", \"rr\": \"A\", \"mxprio\": \"\", \"mx\": \"\", \"ttl\": \"\", \"server\": \"\", \"txtdata\": \"\", \"addptr\": \"1\", \"aliases\": \"bad host!\", \"description\": \"\"}}"
+ },
+ {
+  "name": "unbound_settings_host_add_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/add_host_override",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_host_search_added",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_host_override",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_host_set",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_host_override/{uuid0}",
+  "client": "root",
+  "body": "{\"host\": {\"enabled\": \"1\", \"hostname\": \"http-host\", \"domain\": \"lab.internal\", \"rr\": \"A\", \"mxprio\": \"\", \"mx\": \"\", \"ttl\": \"\", \"server\": \"192.0.2.41\", \"txtdata\": \"\", \"addptr\": \"1\", \"aliases\": \"http-alias.lab.internal,third.lab.internal\", \"description\": \"http set\"}}"
+ },
+ {
+  "name": "unbound_settings_alias_search",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_host_alias",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_alias_search_host",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_host_alias?host={uuid0}",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_alias_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_host_alias/b2bdf467-0bb1-4b65-9ed3-b46d8291b5ad",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_alias_get_new_for_host",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_host_alias?host=f310495d-e419-4b7d-b71c-e68adf50e6ea",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_alias_get_new",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_host_alias",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_alias_add",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_host_alias",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"host\": \"f9c8954a-5475-4489-b5a6-95ae0edbdf62\", \"hostname\": \"http-mx-alias\", \"domain\": \"\", \"description\": \"added\"}}"
+ },
+ {
+  "name": "unbound_settings_alias_add_bad",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_host_alias",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"host\": \"\", \"hostname\": \"\", \"domain\": \"\", \"description\": \"\"}}"
+ },
+ {
+  "name": "unbound_settings_alias_set",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_host_alias/{uuid1}",
+  "client": "root",
+  "body": "{\"alias\": {\"enabled\": \"1\", \"host\": \"f9c8954a-5475-4489-b5a6-95ae0edbdf62\", \"hostname\": \"http-mx-alias2\", \"domain\": \"else.internal\", \"description\": \"set\"}}"
+ },
+ {
+  "name": "unbound_settings_alias_toggle",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_host_alias/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_host_get_mx",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_host_override/f9c8954a-5475-4489-b5a6-95ae0edbdf62",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_alias_del",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_host_alias/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_host_toggle",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_host_override/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_host_toggle_on",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_host_override/{uuid0}/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_host_del",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_host_override/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_host_del_again",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_host_override/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_alias_search_after",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_host_alias",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_host_download",
+  "method": "GET",
+  "path": "/api/unbound/settings/download_host_overrides",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_host_upload_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/upload_host_overrides",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_host_upload",
+  "method": "POST",
+  "path": "/api/unbound/settings/upload_host_overrides",
+  "client": "root",
+  "body": "{\"payload\": \"@uuid,enabled,hostname,domain,rr,server,aliases,description\\n,1,csv-host,lab.internal,A,192.0.2.50,csv-alias.lab.internal,from csv\\n,1,bad host!,lab.internal,A,,,bad\\nb3b265d4-939f-4d87-a663-a78882fe8924,0,lab-off,lab.internal,A,192.0.2.11,,lab disabled via csv\\n\"}"
+ },
+ {
+  "name": "unbound_settings_host_search_uploaded",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_host_override",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_alias_search_uploaded",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_host_alias",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_forward_search",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_forward",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_dot_search",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_dot",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_forward_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_forward/fc4e7680-bd3c-433e-8a7d-27d9b57ac460",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_dot_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_dot/c6523928-2c56-4af7-a3b7-60b4152c73d1",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_dot_get_forward",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_dot/fc4e7680-bd3c-433e-8a7d-27d9b57ac460",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_dot_get_new",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_dot",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_forward_add",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_forward",
+  "client": "root",
+  "body": "{\"dot\": {\"enabled\": \"1\", \"type\": \"dot\", \"domain\": \"http.forward\", \"server\": \"192.0.2.55\", \"port\": \"\", \"verify\": \"\", \"forward_tcp_upstream\": \"0\", \"forward_first\": \"0\", \"description\": \"http forward\"}}"
+ },
+ {
+  "name": "unbound_settings_dot_add",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_dot",
+  "client": "root",
+  "body": "{\"dot\": {\"enabled\": \"1\", \"type\": \"forward\", \"domain\": \"\", \"server\": \"198.51.100.54\", \"port\": \"853\", \"verify\": \"dot2.lab.internal\", \"forward_tcp_upstream\": \"0\", \"forward_first\": \"0\", \"description\": \"http dot\"}}"
+ },
+ {
+  "name": "unbound_settings_dot_add_bad",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_dot",
+  "client": "root",
+  "body": "{\"dot\": {\"enabled\": \"1\", \"domain\": \"\", \"server\": \"\", \"port\": \"99999\", \"verify\": \"\", \"description\": \"\"}}"
+ },
+ {
+  "name": "unbound_settings_dot_set",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_dot/{uuid3}",
+  "client": "root",
+  "body": "{\"dot\": {\"enabled\": \"1\", \"type\": \"forward\", \"domain\": \"\", \"server\": \"198.51.100.55\", \"port\": \"853\", \"verify\": \"\", \"description\": \"http dot set\"}}"
+ },
+ {
+  "name": "unbound_settings_forward_set_dot",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_forward/{uuid3}",
+  "client": "root",
+  "body": "{\"dot\": {\"description\": \"now a forward\"}}"
+ },
+ {
+  "name": "unbound_settings_forward_toggle_dot",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_forward/{uuid3}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_dot_search_added",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_dot",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_forward_search_added",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_forward",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_dot_del",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_dot/{uuid3}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_forward_del",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_forward/{uuid2}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_dot_unknown",
+  "method": "GET",
+  "path": "/api/unbound/settings/search_unknown_dot",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_unknown",
+  "method": "GET",
+  "path": "/api/unbound/settings/no_such_thing",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_dot_upper",
+  "method": "GET",
+  "path": "/api/unbound/settings/searchDot",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_acl_search",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_acl",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_acl_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_acl/2a1847e3-63b6-4f5c-999b-8fe8ad4720d7",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_acl_add_bad",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_acl",
+  "client": "root",
+  "body": "{\"acl\": {\"enabled\": \"1\", \"name\": \"bad name!\", \"action\": \"nope\", \"networks\": \"300.0.0.0/8\", \"description\": \"\"}}"
+ },
+ {
+  "name": "unbound_settings_acl_add",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_acl",
+  "client": "root",
+  "body": "{\"acl\": {\"enabled\": \"1\", \"name\": \"http_acl\", \"action\": \"refuse\", \"networks\": \"192.0.2.0/24,2001:db8::/48\", \"description\": \"http acl\"}}"
+ },
+ {
+  "name": "unbound_settings_acl_set",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_acl/{uuid4}",
+  "client": "root",
+  "body": "{\"acl\": {\"enabled\": \"1\", \"name\": \"http_acl\", \"action\": \"allow_snoop\", \"networks\": \"192.0.2.0/25\", \"description\": \"http acl set\"}}"
+ },
+ {
+  "name": "unbound_settings_acl_toggle",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_acl/{uuid4}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_acl_del",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_acl/{uuid4}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_dnsbl_search",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_dnsbl",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_dnsbl_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_dnsbl/015ac884-9e9f-44fa-9499-5ef07064bf70",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_dnsbl_get_new",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_dnsbl",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_dnsbl_add_mixed",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_dnsbl",
+  "client": "root",
+  "body": "{\"blocklist\": {\"enabled\": \"1\", \"type\": \"\", \"lists\": \"\", \"allowlists\": \"\", \"blocklists\": \"x.lab.internal\", \"wildcards\": \"\", \"source_nets\": \"192.0.2.0/24,2001:db8::/48,198.51.100.0/25\", \"address\": \"\", \"nxdomain\": \"0\", \"cache_ttl\": \"72000\", \"description\": \"mixed\"}}"
+ },
+ {
+  "name": "unbound_settings_dnsbl_add",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_dnsbl",
+  "client": "root",
+  "body": "{\"blocklist\": {\"enabled\": \"0\", \"type\": \"\", \"lists\": \"\", \"allowlists\": \"\", \"blocklists\": \"y.lab.internal\", \"wildcards\": \"wild.lab.internal\", \"source_nets\": \"198.51.100.0/24\", \"address\": \"192.0.2.1\", \"nxdomain\": \"1\", \"cache_ttl\": \"3600\", \"description\": \"http policy\"}}"
+ },
+ {
+  "name": "unbound_settings_dnsbl_set",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_dnsbl/{uuid5}",
+  "client": "root",
+  "body": "{\"blocklist\": {\"enabled\": \"0\", \"blocklists\": \"y.lab.internal,z.lab.internal\", \"description\": \"http policy set\"}}"
+ },
+ {
+  "name": "unbound_settings_dnsbl_toggle",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_dnsbl/{uuid5}/0",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_dnsbl_search_added",
+  "method": "POST",
+  "path": "/api/unbound/settings/search_dnsbl",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_settings_dnsbl_del",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_dnsbl/{uuid5}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_blocklist_unknown",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root",
+  "body": "{\"uuid\": \"00000000-0000-4000-8000-000000000000\", \"domain\": \"x.lab.internal\", \"type\": \"blocklists\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_listed",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root",
+  "body": "{\"uuid\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"domain\": \"blocked.lab.internal\", \"type\": \"blocklists\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_block",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root",
+  "body": "{\"uuid\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"domain\": \"quick.lab.internal.\", \"type\": \"blocklists\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_move_to_block",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root",
+  "body": "{\"uuid\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"domain\": \"ok.lab.internal\", \"type\": \"blocklists\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_allow",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root",
+  "body": "{\"uuid\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"domain\": \"blocked.lab.internal\", \"type\": \"allowlists\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_other_type",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root",
+  "body": "{\"uuid\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"domain\": \"described.lab.internal\", \"type\": \"description\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_missing",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root",
+  "body": "{\"uuid\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"domain\": \"x.lab.internal\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_get",
+  "method": "GET",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_blocklist_readonly",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "readonly",
+  "body": "{\"uuid\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"domain\": \"ro.lab.internal\", \"type\": \"blocklists\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_after",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_dnsbl/015ac884-9e9f-44fa-9499-5ef07064bf70",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_blocklist_lock",
+  "guest": "daemon -f -p /tmp/ferrowall-dnsbl-lock.pid /usr/local/bin/python3 -c 'import fcntl, time; f = open(\"/tmp/unbound-download_blocklists.tmp\", \"w+\"); fcntl.flock(f, fcntl.LOCK_EX); time.sleep(600)'; sleep 1"
+ },
+ {
+  "name": "unbound_settings_blocklist_locked_answer",
+  "configd": "unbound dnsblquick '015ac884-9e9f-44fa-9499-5ef07064bf70' 'locked.lab.internal' 'block'",
+  "php": true
+ },
+ {
+  "name": "unbound_settings_blocklist_locked",
+  "method": "POST",
+  "path": "/api/unbound/settings/update_blocklist",
+  "client": "root",
+  "body": "{\"uuid\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"domain\": \"locked.lab.internal\", \"type\": \"blocklists\"}"
+ },
+ {
+  "name": "unbound_settings_blocklist_unlock",
+  "guest": "kill `cat /tmp/ferrowall-dnsbl-lock.pid`; rm -f /tmp/ferrowall-dnsbl-lock.pid; sleep 1"
+ },
+ {
+  "name": "unbound_settings_blocklist_after_locked",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_dnsbl/015ac884-9e9f-44fa-9499-5ef07064bf70",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_nameservers_answer",
+  "configd": "system list nameservers"
+ },
+ {
+  "name": "unbound_settings_nameservers",
+  "method": "GET",
+  "path": "/api/unbound/settings/get_nameservers",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_nameservers_post",
+  "method": "POST",
+  "path": "/api/unbound/settings/get_nameservers",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_model_set_bad",
+  "method": "POST",
+  "path": "/api/unbound/settings/set",
+  "client": "root",
+  "body": "{\"unbound\": {\"general\": {\"port\": \"99999\", \"dns64prefix\": \"nope\"}, \"acls\": {\"default_action\": \"allow\"}}}"
+ },
+ {
+  "name": "unbound_settings_model_set",
+  "method": "POST",
+  "path": "/api/unbound/settings/set",
+  "client": "root",
+  "body": "{\"unbound\": {\"general\": {\"txtsupport\": \"1\"}, \"advanced\": {\"hideversion\": \"1\"}}}"
+ },
+ {
+  "name": "unbound_settings_model_get_after",
+  "method": "GET",
+  "path": "/api/unbound/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "unbound_settings_readonly_add",
+  "method": "POST",
+  "path": "/api/unbound/settings/add_acl",
+  "client": "readonly",
+  "body": "{\"acl\": {\"enabled\": \"1\", \"name\": \"ro\", \"action\": \"allow\", \"networks\": \"192.0.2.0/24\", \"description\": \"\"}}"
+ },
+ {
+  "name": "unbound_service_status_answer",
+  "configd": "'unbound' status",
+  "run": "unbound status"
+ },
+ {
+  "name": "unbound_service_status",
+  "method": "GET",
+  "path": "/api/unbound/service/status",
+  "client": "root"
+ },
+ {
+  "name": "unbound_service_dnsbl_get",
+  "method": "GET",
+  "path": "/api/unbound/service/dnsbl",
+  "client": "root"
+ },
+ {
+  "name": "unbound_service_reconfigure_general_get",
+  "method": "GET",
+  "path": "/api/unbound/service/reconfigure_general",
+  "client": "root"
+ },
+ {
+  "name": "unbound_service_dnsbl_answer",
+  "configd": "unbound dnsbl",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "unbound_service_dnsbl",
+  "method": "POST",
+  "path": "/api/unbound/service/dnsbl",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_service_reconfigure_general",
+  "method": "POST",
+  "path": "/api/unbound/service/reconfigure_general",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_service_reconfigure",
+  "method": "POST",
+  "path": "/api/unbound/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_service_restart",
+  "method": "POST",
+  "path": "/api/unbound/service/restart",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_service_status_after",
+  "method": "GET",
+  "path": "/api/unbound/service/status",
+  "client": "root"
+ },
+ {
+  "name": "unbound_service_readonly_dnsbl",
+  "method": "POST",
+  "path": "/api/unbound/service/dnsbl",
+  "client": "readonly",
+  "body": "{}"
  }
 ]

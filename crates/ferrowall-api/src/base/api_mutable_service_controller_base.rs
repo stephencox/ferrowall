@@ -70,7 +70,7 @@ impl MutableServiceController {
         })
     }
 
-    fn reconfigure_now(&self, state: &AppState, call: &Call) -> Outcome {
+    pub(crate) fn reconfigure_now(&self, state: &AppState, call: &Call) -> Outcome {
         if call.method != Method::POST {
             return Ok(json!({"status": "failed"}));
         }

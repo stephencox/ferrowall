@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"alias\":{\"enabled\":\"1\",\"host\":{\"<uuid>\":{\"value\":\"*.wild.internal\",\"selected\":0},\"<uuid>\":{\"value\":\"http-host.lab.internal\",\"selected\":0},\"<uuid>\":{\"value\":\"lab-a.lab.internal\",\"selected\":0},\"<uuid>\":{\"value\":\"lab-mx.lab.internal\",\"selected\":0},\"<uuid>\":{\"value\":\"lab-off.lab.internal\",\"selected\":0}},\"hostname\":\"\",\"domain\":\"\",\"description\":\"\"}}"
+}

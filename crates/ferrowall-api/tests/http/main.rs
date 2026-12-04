@@ -81,6 +81,8 @@ mod trust_cert;
 mod trust_crl;
 mod trust_settings;
 mod tunables;
+mod unbound_service;
+mod unbound_settings;
 mod wireguard_builder;
 mod wireguard_client;
 mod wireguard_general;

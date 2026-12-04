@@ -18,7 +18,8 @@
 # replay's fake configd answers so from there on); a path or body naming {uuidN} gets the Nth
 # uuid an earlier case of the run made; "wait" sleeps that many seconds first, for
 # configd's cached answers to expire; "guest" runs a command on the guest there instead.
-# A "configd" case with "php" asks it through PHP's Backend, as the GUI does.
+# A "configd" case with "php" asks it through PHP's Backend, as the GUI does; with "exact" too,
+# the replay answers with it whole (configctl adds or drops line ends PHP sees).
 # A "configd" case with "keep_uuids" keeps the uuids in its answer (the lab's own instances,
 # which the replay's fake configd must name); with "run", that command is what runs on the
 # guest instead (the event's own quotes are undone as configd undoes them).

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"host\":{\"enabled\":\"1\",\"hostname\":\"\",\"domain\":\"\",\"rr\":{\"A\":{\"value\":\"A (IPv4 address)\",\"selected\":1},\"AAAA\":{\"value\":\"AAAA (IPv6 address)\",\"selected\":0},\"MX\":{\"value\":\"MX (mail server)\",\"selected\":0},\"TXT\":{\"value\":\"TXT (text)\",\"selected\":0}},\"mxprio\":\"\",\"mx\":\"\",\"ttl\":\"\",\"server\":\"\",\"txtdata\":\"\",\"addptr\":\"1\",\"aliases\":{\"\":{\"value\":\"\",\"selected\":1}},\"description\":\"\"}}"
+}

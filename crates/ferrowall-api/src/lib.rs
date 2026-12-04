@@ -31,6 +31,7 @@ mod static_files;
 pub mod syslog;
 pub mod trafficshaper;
 pub mod trust;
+pub mod unbound;
 pub mod wireguard;
 pub mod www;
 
@@ -266,6 +267,7 @@ pub fn endpoints() -> Endpoints {
     firewall::routes(&mut api);
     ipsec::routes(&mut api);
     wireguard::routes(&mut api);
+    unbound::routes(&mut api);
     openvpn::routes(&mut api);
     trafficshaper::routes(&mut api);
     hostdiscovery::routes(&mut api);

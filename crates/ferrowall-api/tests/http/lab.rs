@@ -636,8 +636,16 @@ pub async fn replay_guided(
             for (index, uuid) in made.iter().enumerate() {
                 action = action.replace(&format!("{{uuid{index}}}"), uuid);
             }
-            lab.configd
-                .answer(&action, php["body"].as_str().unwrap().trim_end());
+            lab.configd.answer(&action, {
+                let body = php["body"].as_str().unwrap();
+                // `exact`: PHP's own answer, asked through its Backend (`php`), kept
+                // whole; configctl's printing adds or drops line ends.
+                if case["exact"] == true {
+                    body
+                } else {
+                    body.trim_end()
+                }
+            });
             continue;
         }
         let (session, token) = &sessions[case["client"].as_str().unwrap_or("root")];
@@ -906,6 +914,37 @@ pub fn table_counters(text: &str) -> String {
 /// The stand-in `with_wireguard_lab()` puts where the lab's private keys and PSKs are
 /// masked: canonical base64 (Base64Field accepts it, as PHP accepted the real keys), and not
 /// a listed key, so `wireguard_secrets()` masks it in ferrowall's answers as `masked-key`.
+/// The lab's config with the model crate's `unbound_lab.xml` sections, as `unbound_seed.sh
+/// lab` puts them on the VM before the Unbound recordings: OPNsense's `<unboundplus>` in its
+/// place and the legacy `<opendns>` (its password masked as the recordings mask it).
+pub fn with_unbound_lab(lab: &Lab) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    let sections = ferrowall_model::Document::parse(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/xml/unbound_lab.xml"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for section in sections.root.elements() {
+        let parent = if section.name == "unboundplus" {
+            config.document.find_or_create("OPNsense")
+        } else {
+            &mut config.document.root
+        };
+        let node = ferrowall_model::Node::Element(section.clone());
+        match parent.children.iter_mut().find(
+            |existing| matches!(existing, ferrowall_model::Node::Element(e) if e.name == section.name),
+        ) {
+            Some(slot) => *slot = node,
+            None => parent.children.push(node),
+        }
+    }
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+}
+
 pub const WIREGUARD_STAND_IN: &str = "ZmVycm93YWxsIGxhYiBzdGFuZC1pbiBzZWNyZXQhISE=";
 
 /// The lab's config with the model crate's `wireguard_lab.xml` sections, as

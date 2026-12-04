@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "@uuid;enabled;hostname;domain;rr;mxprio;mx;ttl;server;txtdata;addptr;aliases;description\n<uuid>;1;lab-a;lab.internal;A;;;;192.0.2.10;;1;alias-a.lab.internal,alias-b.other.internal;\"lab host\"\n<uuid>;1;lab-mx;lab.internal;MX;10;lab-a.lab.internal;;;;1;;\"lab mail\"\n<uuid>;0;lab-off;lab.internal;A;;;;192.0.2.11;;1;;\"lab disabled\"\n<uuid>;1;*;wild.internal;A;;;;192.0.2.12;;1;;\"lab wildcard\"\n"
+}

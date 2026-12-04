@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"acl.name\":\"Text may not contain spaces or tabs.\",\"acl.action\":\"Option [] not in list.\",\"acl.networks\":\"Please specify a one or more valid network segment in CIDR notation (Ipv4\\/IPv6).\"}}"
+}

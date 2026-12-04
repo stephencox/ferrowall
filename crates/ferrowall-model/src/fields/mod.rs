@@ -46,6 +46,7 @@ mod routing;
 mod strict_text_field;
 mod text_field;
 mod trust;
+mod unbound;
 mod unique_id_field;
 mod update_only_text_field;
 mod url_field;
@@ -237,6 +238,12 @@ pub trait FieldType: Debug + Send + Sync {
     /// port aliases), taken once the field is configured; clones keep it.
     fn bind(&mut self, _ctx: &Context) {}
 
+    /// The values the class remembered when loading ended (AliasReflector's
+    /// `$postLoadValue`), for a class whose `setValue()` compares against them.
+    fn post_load_value(&self) -> Option<&[String]> {
+        None
+    }
+
     /// `setValue()`.
     fn set_value(&self, state: &mut FieldState, value: &str) {
         state.store(value);
@@ -416,6 +423,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::openvpn::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::unbound::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::core::field_type(class) {

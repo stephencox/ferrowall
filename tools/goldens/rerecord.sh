@@ -65,6 +65,10 @@ case $STATE in
     sh "$GOLDENS/wireguard_seed.sh" lab
     sh "$GOLDENS/wireguard_seed.sh" start
     ;;
+  unbound)
+    sh "$GOLDENS/unbound_seed.sh" lab
+    sh "$GOLDENS/unbound_seed.sh" start
+    ;;
   *) echo "unknown state $STATE" >&2; exit 2 ;;
 esac
 echo 'cp /conf/config.xml /tmp/rerecord-state.xml' | guest

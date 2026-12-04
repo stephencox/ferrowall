@@ -1,0 +1,227 @@
+<!-- The Unbound lab unbound_seed.sh made through the stock GUI on the throwaway VM
+     (26.7.10), the OpenDNS password masked: OPNsense's <unboundplus> and the legacy
+     <opendns>; recorders and tests put each into lab.in.xml in its place. -->
+<lab>
+    <unboundplus version="1.0.15" persisted_at="1796417214.72" description="Unbound configuration">
+      <general>
+        <enabled>1</enabled>
+        <port>53</port>
+        <stats>1</stats>
+        <active_interface/>
+        <dnssec>0</dnssec>
+        <dns64>0</dns64>
+        <dns64prefix/>
+        <noarecords>0</noarecords>
+        <regdhcp>0</regdhcp>
+        <regdhcpdomain/>
+        <regdhcpstatic>0</regdhcpstatic>
+        <noreglladdr6>0</noreglladdr6>
+        <noregrecords>0</noregrecords>
+        <txtsupport>0</txtsupport>
+        <cacheflush>0</cacheflush>
+        <safesearch>0</safesearch>
+        <local_zone_type>transparent</local_zone_type>
+        <outgoing_interface/>
+        <enable_wpad>0</enable_wpad>
+      </general>
+      <advanced>
+        <hideidentity>0</hideidentity>
+        <hideversion>0</hideversion>
+        <prefetch>0</prefetch>
+        <prefetchkey>0</prefetchkey>
+        <dnssecstripped>0</dnssecstripped>
+        <belownxdomain>1</belownxdomain>
+        <aggressivensec>1</aggressivensec>
+        <serveexpired>0</serveexpired>
+        <serveexpiredreplyttl/>
+        <serveexpiredttl/>
+        <serveexpiredttlreset>0</serveexpiredttlreset>
+        <serveexpiredclienttimeout/>
+        <qnameminstrict>0</qnameminstrict>
+        <extendedstatistics>0</extendedstatistics>
+        <logqueries>0</logqueries>
+        <logreplies>0</logreplies>
+        <logtagqueryreply>0</logtagqueryreply>
+        <logservfail>0</logservfail>
+        <loglocalactions>0</loglocalactions>
+        <logverbosity>1</logverbosity>
+        <valloglevel>0</valloglevel>
+        <privatedomain/>
+        <privateaddress>0.0.0.0/8,10.0.0.0/8,100.64.0.0/10,169.254.0.0/16,172.16.0.0/12,192.0.2.0/24,192.168.0.0/16,198.18.0.0/15,198.51.100.0/24,203.0.113.0/24,233.252.0.0/24,::1/128,2001:db8::/32,fc00::/8,fd00::/8,fe80::/10</privateaddress>
+        <insecuredomain/>
+        <msgcachesize/>
+        <rrsetcachesize/>
+        <outgoingnumtcp/>
+        <incomingnumtcp/>
+        <numqueriesperthread/>
+        <outgoingrange/>
+        <jostletimeout/>
+        <discardtimeout/>
+        <cachemaxttl/>
+        <cachemaxnegativettl/>
+        <cacheminttl/>
+        <infrahostttl/>
+        <infrakeepprobing>0</infrakeepprobing>
+        <infracachenumhosts/>
+        <unwantedreplythreshold/>
+      </advanced>
+      <acls>
+        <default_action>allow</default_action>
+        <acl uuid="2a1847e3-63b6-4f5c-999b-8fe8ad4720d7">
+          <enabled>1</enabled>
+          <name>lab_allow</name>
+          <action>allow</action>
+          <networks>198.51.100.0/24</networks>
+          <description>lab allow</description>
+        </acl>
+        <acl uuid="73859cc7-6afe-4748-921b-3b93ad80badc">
+          <enabled>1</enabled>
+          <name>lab_deny</name>
+          <action>deny</action>
+          <networks>203.0.113.0/24</networks>
+          <description>lab deny</description>
+        </acl>
+      </acls>
+      <dnsbl>
+        <blocklist uuid="015ac884-9e9f-44fa-9499-5ef07064bf70">
+          <enabled>1</enabled>
+          <type/>
+          <lists/>
+          <allowlists>ok.lab.internal</allowlists>
+          <blocklists>blocked.lab.internal,ads.lab.internal</blocklists>
+          <wildcards/>
+          <source_nets/>
+          <address/>
+          <nxdomain>0</nxdomain>
+          <cache_ttl>72000</cache_ttl>
+          <description>lab_policy</description>
+        </blocklist>
+        <blocklist uuid="d6571eb4-f485-43e6-8b3f-9b1d5458caaa">
+          <enabled>0</enabled>
+          <type/>
+          <lists/>
+          <allowlists/>
+          <blocklists>nets.lab.internal</blocklists>
+          <wildcards/>
+          <source_nets>192.0.2.0/24</source_nets>
+          <address/>
+          <nxdomain>0</nxdomain>
+          <cache_ttl>72000</cache_ttl>
+          <description>lab_nets</description>
+        </blocklist>
+      </dnsbl>
+      <forwarding>
+        <enabled>0</enabled>
+      </forwarding>
+      <dots>
+        <dot uuid="fc4e7680-bd3c-433e-8a7d-27d9b57ac460">
+          <enabled>1</enabled>
+          <type>forward</type>
+          <domain>lab.forward</domain>
+          <server>192.0.2.53</server>
+          <port/>
+          <verify/>
+          <forward_tcp_upstream>0</forward_tcp_upstream>
+          <forward_first>0</forward_first>
+          <description>lab forward</description>
+        </dot>
+        <dot uuid="094d607d-8d41-40ba-a8a2-de1aaaa3748f">
+          <enabled>0</enabled>
+          <type>forward</type>
+          <domain>off.forward</domain>
+          <server>192.0.2.54</server>
+          <port/>
+          <verify/>
+          <forward_tcp_upstream>0</forward_tcp_upstream>
+          <forward_first>0</forward_first>
+          <description>lab forward off</description>
+        </dot>
+        <dot uuid="c6523928-2c56-4af7-a3b7-60b4152c73d1">
+          <enabled>1</enabled>
+          <type>dot</type>
+          <domain/>
+          <server>198.51.100.53</server>
+          <port>853</port>
+          <verify>dot.lab.internal</verify>
+          <forward_tcp_upstream>0</forward_tcp_upstream>
+          <forward_first>0</forward_first>
+          <description>lab dot</description>
+        </dot>
+      </dots>
+      <hosts>
+        <host uuid="f310495d-e419-4b7d-b71c-e68adf50e6ea">
+          <enabled>1</enabled>
+          <hostname>lab-a</hostname>
+          <domain>lab.internal</domain>
+          <rr>A</rr>
+          <mxprio/>
+          <mx/>
+          <ttl/>
+          <server>192.0.2.10</server>
+          <txtdata/>
+          <addptr>1</addptr>
+          <description>lab host</description>
+        </host>
+        <host uuid="f9c8954a-5475-4489-b5a6-95ae0edbdf62">
+          <enabled>1</enabled>
+          <hostname>lab-mx</hostname>
+          <domain>lab.internal</domain>
+          <rr>MX</rr>
+          <mxprio>10</mxprio>
+          <mx>lab-a.lab.internal</mx>
+          <ttl/>
+          <server/>
+          <txtdata/>
+          <addptr>1</addptr>
+          <description>lab mail</description>
+        </host>
+        <host uuid="b3b265d4-939f-4d87-a663-a78882fe8924">
+          <enabled>0</enabled>
+          <hostname>lab-off</hostname>
+          <domain>lab.internal</domain>
+          <rr>A</rr>
+          <mxprio/>
+          <mx/>
+          <ttl/>
+          <server>192.0.2.11</server>
+          <txtdata/>
+          <addptr>1</addptr>
+          <description>lab disabled</description>
+        </host>
+        <host uuid="9414a0e0-510a-41b2-8b11-44c45d338dc8">
+          <enabled>1</enabled>
+          <hostname>*</hostname>
+          <domain>wild.internal</domain>
+          <rr>A</rr>
+          <mxprio/>
+          <mx/>
+          <ttl/>
+          <server>192.0.2.12</server>
+          <txtdata/>
+          <addptr>1</addptr>
+          <description>lab wildcard</description>
+        </host>
+      </hosts>
+      <aliases>
+        <alias uuid="b2bdf467-0bb1-4b65-9ed3-b46d8291b5ad">
+          <enabled>1</enabled>
+          <host>f310495d-e419-4b7d-b71c-e68adf50e6ea</host>
+          <hostname>alias-a</hostname>
+          <domain/>
+          <description/>
+        </alias>
+        <alias uuid="6927009c-6358-46da-9733-794a43ad06b0">
+          <enabled>1</enabled>
+          <host>f310495d-e419-4b7d-b71c-e68adf50e6ea</host>
+          <hostname>alias-b</hostname>
+          <domain>other.internal</domain>
+          <description/>
+        </alias>
+      </aliases>
+    </unboundplus>
+  <opendns>
+    <username>lab-opendns</username>
+    <password>masked-password</password>
+    <host>lab-net</host>
+  </opendns>
+</lab>

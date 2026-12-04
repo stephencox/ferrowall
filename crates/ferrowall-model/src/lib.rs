@@ -36,6 +36,7 @@ pub mod routing;
 pub mod syslog;
 pub mod trafficshaper;
 pub mod trust;
+pub mod unbound;
 pub mod validation;
 pub mod wireguard;
 mod xml;

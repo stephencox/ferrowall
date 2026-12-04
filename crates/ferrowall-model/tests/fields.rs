@@ -247,6 +247,7 @@ field_matches_php! {
     field_matches_php_for_connnection_field => "ConnnectionField",
     field_matches_php_for_spd_field => "SPDField",
     field_matches_php_for_vti_field => "VTIField",
+    field_matches_php_for_unbound_interface_field => "UnboundInterfaceField",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }

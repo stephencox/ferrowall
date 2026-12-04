@@ -161,10 +161,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"OPNsense\Radvd\Radvd",
         r"class OPNsense\Radvd\FieldTypes\VipLinkLocalField missing",
     ),
-    (
-        r"OPNsense\Unbound\Unbound",
-        r"class OPNsense\Unbound\FieldTypes\UnboundInterfaceField missing",
-    ),
 ];
 
 #[test]

@@ -95,12 +95,24 @@ impl FieldType for HostnameField {
     }
 
     fn validators(&self, state: &FieldState, _ctx: &Context) -> Vec<Validator> {
+        self.validators_with(state, self.default_message())
+    }
+}
+
+impl HostnameField {
+    /// The field's separator (`FieldSeparator`), `,` unless set.
+    pub(super) fn separator(&self) -> &str {
+        &self.set.separator
+    }
+
+    /// `getValidators()` with a subclass's `defaultValidationMessage()`.
+    pub(super) fn validators_with(&self, state: &FieldState, default: &str) -> Vec<Validator> {
         if state.value.is_empty() {
             return Vec::new();
         }
         let messages = self
             .first_invalid(&state.value)
-            .map(|item| fill(state, self.default_message(), item))
+            .map(|item| fill(state, default, item))
             .into_iter()
             .collect();
         vec![Validator::Callback { messages }]

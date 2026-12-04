@@ -1013,5 +1013,18 @@
   "set": {
    "audit": "x"
   }
+ },
+ {
+  "name": "UnboundInterfaceField",
+  "items": "<m type=\"OPNsense\\Unbound\\FieldTypes\\UnboundInterfaceField\"><Multiple>Y</Multiple></m><o type=\"OPNsense\\Unbound\\FieldTypes\\UnboundInterfaceField\"/>",
+  "config": "<m>lan,ovpns3</m><o>opt1</o>",
+  "document": [
+   "<interfaces><lan><if>vtnet0</if><descr>LAN</descr></lan><wan><if>vtnet1</if></wan><opt1><if>vtnet2</if><descr>zeta</descr></opt1><opt2><if>lo1</if><descr>Virtual</descr><virtual>1</virtual></opt2><opt3><if>lo2</if><descr>alpha</descr><virtual/></opt3><openvpn><internal_dynamic>1</internal_dynamic><if>openvpn</if><descr>OpenVPN</descr><type>group</type><virtual>1</virtual></openvpn></interfaces>",
+   "<openvpn><openvpn-server><vpnid>3</vpnid><description>legacy server</description></openvpn-server><openvpn-server><vpnid>10</vpnid></openvpn-server><openvpn-client><vpnid>4</vpnid><description>Beta client</description></openvpn-client><openvpn-csc><common_name>x</common_name><description>csc</description></openvpn-csc><openvpn-client/></openvpn>"
+  ],
+  "set": {
+   "m": "lan,ovpnc4,opt2,nope",
+   "o": "ovpns10"
+  }
  }
 ]

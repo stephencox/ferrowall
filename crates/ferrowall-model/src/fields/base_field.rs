@@ -281,6 +281,12 @@ impl Field {
         }
     }
 
+    /// What the field's class remembered when loading ended (AliasReflector's
+    /// `$postLoadValue`).
+    pub fn post_load_value(&self) -> Option<&[String]> {
+        self.kind.post_load_value()
+    }
+
     /// `setChanged()`.
     pub fn set_changed(&mut self) {
         self.state.initial = Initial::Changed;

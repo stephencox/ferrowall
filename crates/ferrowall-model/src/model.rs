@@ -389,9 +389,19 @@ impl Model {
         self.root.find_mut(reference)
     }
 
-    /// `setNodes()`.
+    /// `setNodes()`, then what the fields' own `setValue()` does to the rest of the model.
     pub fn set_nodes(&mut self, data: &Value) -> Result<(), Error> {
-        self.root.set_nodes(data)
+        let result = self.root.set_nodes(data);
+        self.reflect();
+        result
+    }
+
+    /// What the fields' own `setValue()` does to the rest of the model (an Unbound host
+    /// override's aliases, which live in the model's own list), for values set on one of
+    /// its nodes (`get_node_by_reference_mut()`). Running it again for the same values
+    /// changes nothing.
+    pub fn reflect(&mut self) {
+        crate::model_rules::reflect(&self.class, &mut self.root);
     }
 
     /// `performValidation()`: the changed fields, or every field with `full`. Options that

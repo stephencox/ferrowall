@@ -20,9 +20,9 @@ same. The differences are bugs in the reference: the firmware Updates tab starts
 its own check, and three API answers differ in type. This branch fixes them, and matches every
 page and call, before it replaces `main`.
 
-So far the model layer (`crates/ferrowall-model`) loads, validates and saves 53 of the 59 core
-models, each matching what its own PHP class does. The other 6 wait on their area's field
-types: Dnsmasq, IDS, Kea (KeaDhcpv4, KeaDhcpv6), Radvd and Unbound.
+So far the model layer (`crates/ferrowall-model`) loads, validates and saves 54 of the 59 core
+models, each matching what its own PHP class does. The other 5 wait on their area's field
+types: Dnsmasq, IDS, Kea (KeaDhcpv4, KeaDhcpv6) and Radvd.
 
 The server (`crates/ferrowall-api`) answers routing, signing in (sessions, CSRF, API keys), the
 ACL and the menu as the stock GUI does, with the model controller and save path the areas build

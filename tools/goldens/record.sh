@@ -29,7 +29,7 @@ from_guest() {
 # WIREGUARD_PUBLIC doesn't list (the WireGuard lab's public keys and the all-zero test key),
 # or any secret listed in a lab's secrets file (one per line) is deleted and recording stops.
 # LAB_SECRETS names those files, space-separated (the tests point both elsewhere).
-LAB_SECRETS=${LAB_SECRETS:-$HOME/vm/opn-26.7/ipsec_lab.secrets $HOME/vm/opn-26.7/wireguard_lab.secrets}
+LAB_SECRETS=${LAB_SECRETS:-$HOME/vm/opn-26.7/ipsec_lab.secrets $HOME/vm/opn-26.7/wireguard_lab.secrets $HOME/vm/opn-26.7/unbound_lab.secrets}
 WIREGUARD_PUBLIC=${WIREGUARD_PUBLIC:-$ROOT/tools/goldens/wireguard_lab.public}
 no_keys() {
   if grep -qE 'PRIVATE KEY|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVk|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBPUEVOU1NIIFBSSVZBVEUgS0VZ|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVk|[0-9a-f]{32}(\\r)?\\n[0-9a-f]{32}' "$1" \
@@ -487,6 +487,32 @@ EOF
 }
 
 
+# What the Unbound model does over the Unbound lab (unbound_rules.php): getNodes(),
+# getNodeContent() and `service list`, and each case, one process per case.
+record_unbound() {
+  to_guest "$ROOT/tools/goldens/unbound_rules.php" /tmp/golden-unbound-rules.php
+  to_guest "$TESTDATA/goldens/unbound_rules.cases.json" /tmp/golden-unbound-cases.json
+  combined=$(mktemp)
+  sh "$ROOT/tools/goldens/unbound_seed.sh" combine "$combined"
+  to_guest "$combined" /tmp/golden-lab.xml
+  rm -f "$combined"
+  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/unbound_rules.cases.json")
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp
+php golden-unbound-rules.php facts > golden-out.json
+rm -f golden-lines.json
+n=0
+while [ \$n -lt $count ]; do php golden-unbound-rules.php validate golden-unbound-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+{ echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-validate.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/unbound_rules.json"
+  from_guest /tmp/golden-validate.json "$TESTDATA/goldens/unbound_rules.validate.json"
+  no_keys "$TESTDATA/goldens/unbound_rules.json"
+  no_keys "$TESTDATA/goldens/unbound_rules.validate.json"
+  echo "goldens/unbound_rules.json goldens/unbound_rules.validate.json"
+}
+
 # What `Util::cidrRangeIterator()` yields (cidr_range.php), for ferrowall-api's
 # wireguard::client cidr_range test.
 record_cidr_range() {
@@ -523,6 +549,7 @@ case "${1:-}" in
   php) record_php ;;
   rules) record_rules ;;
   openvpn) record_openvpn ;;
+  unbound) record_unbound ;;
   ipsec) record_ipsec ;;
   wireguard) record_wireguard ;;
   cidr_range) record_cidr_range ;;
@@ -537,5 +564,5 @@ case "${1:-}" in
   menu) record_menu ;;
   forms) record_forms ;;
   gettext) record_gettext ;;
-  *) echo "usage: $0 xml|fields|php|rules|openvpn|ipsec|openvpn_trust|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
+  *) echo "usage: $0 xml|fields|php|rules|openvpn|unbound|ipsec|openvpn_trust|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

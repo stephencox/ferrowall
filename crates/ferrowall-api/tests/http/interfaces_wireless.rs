@@ -43,5 +43,5 @@ async fn the_wireless_controller_answers_like_php_in_sequence() {
         |name| guest(&lab, name),
     )
     .await;
-    assert_eq!(checked, 19);
+    assert_eq!(checked, 21);
 }

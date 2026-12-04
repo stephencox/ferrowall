@@ -13,6 +13,13 @@ use crate::base::csv;
 use crate::mvc::router::{Call, Endpoints, Reply};
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("trafficshaper", "settings", "get", |call| {
+        Box::pin(SHAPER.get(call))
+    });
+    api.route("trafficshaper", "settings", "set", |call| {
+        Box::pin(SHAPER.set(call))
+    });
     let route = |api: &mut Endpoints, action: &str, handler: crate::mvc::router::Handler| {
         api.route("trafficshaper", "settings", action, handler);
     };

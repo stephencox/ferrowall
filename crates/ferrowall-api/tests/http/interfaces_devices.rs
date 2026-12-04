@@ -51,7 +51,7 @@ async fn each_device_controller_answers_like_php_in_sequence() {
         ("gif", 17),
         ("gre", 17),
         ("loopback", 12),
-        ("tap", 11),
+        ("tap", 13),
         ("vxlan", 14),
     ] {
         let lab = device_lab();

@@ -16,6 +16,13 @@ fn uuid(call: &Call) -> Option<String> {
 }
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("diagnostics", "lvtemplate", "get", |call| {
+        Box::pin(TEMPLATE.get(call))
+    });
+    api.route("diagnostics", "lvtemplate", "set", |call| {
+        Box::pin(TEMPLATE.set(call))
+    });
     api.route("diagnostics", "lvtemplate", "search_item", |call| {
         Box::pin(TEMPLATE.search_base(call, ITEMS, Some(&["name", "filters", "or"]), Some("name")))
     });

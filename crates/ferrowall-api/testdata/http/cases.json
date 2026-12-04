@@ -11009,5 +11009,57 @@
   "method": "GET",
   "path": "/api/openvpn/export/providers",
   "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_lvtemplate_model_get",
+  "method": "GET",
+  "path": "/api/diagnostics/lvtemplate/get",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_firewall_lvtemplate_model_set_empty",
+  "method": "POST",
+  "path": "/api/diagnostics/lvtemplate/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_tap_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/tap_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_tap_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/tap_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_wireless_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/wireless_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_wireless_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/wireless_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "trafficshaper_model_get",
+  "method": "GET",
+  "path": "/api/trafficshaper/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "trafficshaper_model_set_empty",
+  "method": "POST",
+  "path": "/api/trafficshaper/settings/set",
+  "client": "root",
+  "body": "{}"
  }
 ]

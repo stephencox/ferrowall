@@ -104,3 +104,10 @@ async fn saves_carry_the_audit_description() {
     let key = lab.root_key.split(':').next().unwrap();
     assert!(saved.contains(&format!("<username>root@127.0.0.1</username>\n    <user_apitoken>{key}</user_apitoken>\n    <description>")), "{saved}");
 }
+
+#[tokio::test]
+async fn with_no_server_the_providers_are_an_empty_list() {
+    // json_encode([]) on a box with no OpenVPN server.
+    let lab = lab();
+    assert_eq!(replay(&lab, |name| name.starts_with("vpn_none_")).await, 1);
+}

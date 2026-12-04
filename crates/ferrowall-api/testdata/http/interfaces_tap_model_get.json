@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"tap\":{\"tap\":{\"<uuid>\":{\"deviceId\":\"2\",\"deviceName\":\"tap02\",\"description\":\"Second tap\"}}}}"
+}

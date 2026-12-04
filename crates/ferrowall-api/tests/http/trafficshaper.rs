@@ -79,7 +79,7 @@ async fn the_shaper_answers_like_php_in_sequence() {
         },
     )
     .await;
-    assert_eq!(checked, 43);
+    assert_eq!(checked, 45);
 }
 
 #[tokio::test]

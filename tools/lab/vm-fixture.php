@@ -34,6 +34,8 @@ $add(['refid' => 'labradius', 'type' => 'radius', 'name' => 'Lab RADIUS', 'host'
     'sync_create_local_users' => '1']);
 $add(['refid' => 'labtotp', 'type' => 'totp', 'name' => 'Lab TOTP']);
 $user = $config->system->addChild('user');
+// a uuid of its own, as the User model gives one: without it each read makes one up
+$user->addAttribute('uuid', '6b100000-0000-4000-8000-00000000e551');
 $user->addChild('name', 'tess');
 $user->addChild('uid', '2100');
 $user->addChild('scope', 'user');

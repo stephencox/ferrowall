@@ -71,7 +71,7 @@ async fn the_states_and_sessions_answer_like_php() {
             && !name.starts_with("diagnostics_firewall_log_")
             && !name.starts_with("diagnostics_firewall_info_")
     };
-    assert_eq!(replay_masked(&lab, states, live).await, 17);
+    assert_eq!(replay_masked(&lab, states, live).await, 19);
 }
 
 #[tokio::test]

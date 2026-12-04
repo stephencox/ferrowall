@@ -135,13 +135,6 @@ fn recorded_files() -> Vec<Value> {
 }
 
 #[tokio::test]
-async fn with_no_server_the_providers_are_an_empty_list() {
-    // json_encode([]) on a box with no OpenVPN server.
-    let lab = lab_with(&[]);
-    assert_eq!(replay(&lab, |name| name.starts_with("vpn_none_")).await, 1);
-}
-
-#[tokio::test]
 async fn the_export_controller_answers_like_php_in_sequence() {
     let (lab, inputs) = export_lab(recorded_files());
     let export = |name: &str| name.starts_with("openvpn_export_");

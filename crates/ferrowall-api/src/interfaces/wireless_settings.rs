@@ -23,6 +23,13 @@ const MODEL: ModelController = ModelController {
 };
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "wireless_settings", "get", |call| {
+        Box::pin(MODEL.get(call))
+    });
+    api.route("interfaces", "wireless_settings", "set", |call| {
+        Box::pin(MODEL.set(call))
+    });
     api.route("interfaces", "wireless_settings", "search_item", |call| {
         Box::pin(MODEL.search_base(call, "clone", None, None))
     });

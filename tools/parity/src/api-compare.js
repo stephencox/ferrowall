@@ -180,16 +180,27 @@ function walk(php, rust, path, mask, out) {
 }
 
 /**
- * A live list's entry against the stock list's entries: it must look like one of them (the
- * firewall log's TCP and UDP entries differ in their fields), else it is reported against
- * the first.
+ * A live list's entry against the stock list's entries. With a `kind` mask (the firewall
+ * log's `protoname`: a TCP entry has fields a UDP one lacks) it must look like one of the
+ * stock entries of its own kind, or like any of them when stock listed none of that kind
+ * this time; without one, like the first stock entry.
  */
 function likeAnEntry(php, item, path, mask, out) {
   if (php.length === 0) return;
-  for (const entry of php) {
-    const found = [];
-    walk(entry, item, path, mask, found);
-    if (found.length === 0) return;
+  const kindOf = (entry) =>
+    isObject(entry)
+      ? entry.object.find(([key]) => key === mask.kind)?.[1]
+      : undefined;
+  if (mask.kind) {
+    const own = php.filter((entry) => kindOf(entry) === kindOf(item));
+    const candidates = own.length ? own : php;
+    for (const entry of candidates) {
+      const found = [];
+      walk(entry, item, path, mask, found);
+      if (found.length === 0) return;
+    }
+    walk(candidates[0], item, path, mask, out);
+    return;
   }
   walk(php[0], item, path, mask, out);
 }
@@ -197,10 +208,11 @@ function likeAnEntry(php, item, path, mask, out) {
 /**
  * @param {string} phpText the stock GUI's answer
  * @param {string} rustText ferrowall's answer
- * @param {{ values?: string[], keys?: string[], lists?: string[], shape?: boolean }} mask
+ * @param {{ values?: string[], keys?: string[], lists?: string[], shape?: boolean, kind?: string }} mask
  *   paths whose values may differ, field names whose values may differ wherever they are,
- *   names of live lists compared by their entries' shape, or `shape` for answers that are
- *   live (counters, process lists) and differ on every read
+ *   names of live lists compared by their entries' shape, `shape` for answers that are
+ *   live (counters, process lists) and differ on every read, and `kind`, the field a live
+ *   list's entries are matched by
  * @returns {string[]} the differences; empty when the answers are the same
  */
 export function apiCompare(phpText, rustText, mask = {}) {
@@ -236,6 +248,7 @@ export function apiCompare(phpText, rustText, mask = {}) {
       keys: mask.keys ?? [],
       lists: mask.lists ?? [],
       shape: mask.shape ?? false,
+      kind: mask.kind,
     },
     out,
   );

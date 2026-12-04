@@ -69,7 +69,9 @@ export const TEXT_FURNITURE = [/^showing # to # of # entries$/];
 /**
  * API answers that differ between two reads of the stock API itself. `values` lists paths
  * whose values are generated afresh on every read; `shape` marks live answers (counters,
- * process and state lists) that are compared by their keys and nesting only.
+ * process and state lists) that are compared by their keys and nesting only; `kind` names
+ * the field a live list's entries differ in shape by (each entry is held to the stock
+ * entries of its own kind).
  */
 /** The alias table counters AliasField fills in from `filter diag table_size`. */
 const ALIAS_COUNTERS = [
@@ -102,7 +104,7 @@ export const API_LIVE = {
   "/api/diagnostics/firewall/pf_statistics/interfaces": { shape: true },
   "/api/diagnostics/firewall/pf_statistics/rules": { shape: true },
   // The firewall log grows with the comparison's own connections.
-  "/api/diagnostics/firewall/log": { shape: true },
+  "/api/diagnostics/firewall/log": { shape: true, kind: "protoname" },
   "/api/diagnostics/firewall/stats": { shape: true },
   "/api/diagnostics/log/core/firewall": { shape: true },
   "/api/diagnostics/log/core/filter": { shape: true },

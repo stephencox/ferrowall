@@ -41,4 +41,7 @@ expect yes '{"body":"PublicKey = x\nuMq+8r\/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM
 # a key ends in exactly one "=".
 expect yes '{"crt":"-----BEGIN CERTIFICATE-----\nAiAU\nn9lAeBuL5telaSqMx4zl3EB5joVJToAWoFnSp3NCEg==\n-----END CERTIFICATE-----"}' "a certificate line ending =="
 expect no '{"key":"x\nyAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=\n"}' "an unlisted key before an escaped newline"
+# A key one character after another (the separator isn't consumed by the first match).
+expect no '{"body":"PublicKey = uMq+8r\/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=\nyAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk="}' "an unlisted key one escaped newline after a listed one"
+expect no 'uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM= yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=' "an unlisted key one space after a listed one"
 [ "$fails" -eq 0 ]

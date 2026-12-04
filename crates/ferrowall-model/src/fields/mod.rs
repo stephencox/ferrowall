@@ -233,6 +233,10 @@ pub trait FieldType: Debug + Send + Sync {
         Ok(false)
     }
 
+    /// What the class's `setValue()` reads from the config besides the value (PortField's
+    /// port aliases), taken once the field is configured; clones keep it.
+    fn bind(&mut self, _ctx: &Context) {}
+
     /// `setValue()`.
     fn set_value(&self, state: &mut FieldState, value: &str) {
         state.store(value);

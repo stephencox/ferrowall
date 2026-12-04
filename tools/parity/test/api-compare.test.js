@@ -72,16 +72,23 @@ test("a live answer is compared by shape", () => {
   );
 });
 
-test("a live list's entry may look like any of the stock entries", () => {
+test("a live list's entry is held to the stock entries of its kind", () => {
   // The firewall log: a TCP entry has tcpflags, a UDP one does not; the entries read a
   // moment apart need not be the same ones.
-  const live = { shape: true };
-  const php = '[{"proto":"tcp","tcpflags":"S"},{"proto":"udp"}]';
+  const log = { shape: true, kind: "proto" };
+  const php =
+    '[{"proto":"tcp","tcpflags":"S"},{"proto":"udp"},{"proto":"udp","x":1}]';
   assert.deepEqual(
-    apiCompare(php, '[{"proto":"udp"},{"proto":"tcp","tcpflags":"A"}]', live),
+    apiCompare(php, '[{"proto":"udp"},{"proto":"tcp","tcpflags":"A"}]', log),
     [],
   );
-  assert.equal(apiCompare(php, '[{"proto":"udp","extra":1}]', live).length, 1);
+  // a TCP entry without its flags doesn't pass for a UDP one
+  assert.equal(apiCompare(php, '[{"proto":"tcp"}]', log).length, 1);
+  assert.equal(apiCompare(php, '[{"proto":"udp","extra":1}]', log).length, 1);
+  // a kind stock didn't list this time is held to any stock entry
+  assert.deepEqual(apiCompare(php, '[{"proto":"icmp"}]', log), []);
+  // without a kind, every entry is held to the first stock entry
+  assert.equal(apiCompare(php, '[{"proto":"udp"}]', { shape: true }).length, 1);
 });
 
 test("null answers compare like any value", () => {

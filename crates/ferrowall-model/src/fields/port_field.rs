@@ -74,6 +74,8 @@ pub(super) struct PortField {
     well_known: bool,
     ranges: bool,
     aliases: bool,
+    /// The aliases `Util::isPortAlias()` accepts: type `port`, with content.
+    port_aliases: Vec<String>,
 }
 
 impl PortField {
@@ -149,7 +151,30 @@ impl FieldType for PortField {
         Ok(true)
     }
 
+    /// Read for every port field built (two per rule): the alias section's own path, not a
+    /// search of the whole document.
+    fn bind(&mut self, ctx: &Context) {
+        self.port_aliases = ctx
+            .document
+            .find("OPNsense/Firewall/Alias/aliases/alias")
+            .into_iter()
+            .filter(|alias| alias.child("type").map(Element::text).as_deref() == Some("port"))
+            .filter(|alias| {
+                alias
+                    .child("content")
+                    .is_some_and(|content| !content.text().is_empty())
+            })
+            .filter_map(|alias| alias.child("name").map(Element::text))
+            .collect();
+    }
+
+    /// 26.7.10: a port alias's name is kept as it is (`Util::isPortAlias()` first), so an
+    /// alias named like a service in another case isn't lowered to the service.
     fn set_value(&self, state: &mut FieldState, value: &str) {
+        if self.port_aliases.iter().any(|alias| alias == value) {
+            state.store(value);
+            return;
+        }
         let lowered = value.trim().to_ascii_lowercase();
         if self.well_known && selectable_services().any(|service| service == lowered) {
             state.store(&lowered);
@@ -244,5 +269,45 @@ mod tests {
         assert_eq!(aliases, ["web"]);
         assert!(field.is_option("web", &aliases));
         assert!(!field.is_option("lan", &aliases));
+    }
+
+    #[test]
+    fn a_port_alias_named_like_a_service_keeps_its_case() {
+        // 26.7.10 setValue(): `Util::isPortAlias($value)` first; AliasNameField refuses only
+        // the exact (lower case) service names, so "HTTPS" can be a port alias.
+        let document = Document::parse(
+            "<opnsense><OPNsense><Firewall><Alias><aliases>\
+             <alias uuid='1'><name>HTTPS</name><type>port</type><content>443\n8443</content></alias>\
+             <alias uuid='2'><name>Ssh</name><type>port</type><content></content></alias>\
+             </aliases></Alias></Firewall></OPNsense></opnsense>",
+        )
+        .unwrap();
+        let system = SystemFiles::default();
+        let ctx = Context {
+            document: &document,
+            system: &system,
+            backend: &NoConfigd,
+            models: &crate::InstalledModels::new("/nonexistent"),
+            catalog: crate::gettext::Catalog::english(),
+        };
+        let mut field = PortField {
+            well_known: true,
+            aliases: true,
+            ..PortField::default()
+        };
+        field.bind(&ctx);
+        let set = |value: &str| {
+            let mut state =
+                crate::fields::Field::new(r"OPNsense\Base\FieldTypes\PortField", "port", "port")
+                    .unwrap()
+                    .state;
+            field.set_value(&mut state, value);
+            state.value
+        };
+        assert_eq!(set("HTTPS"), "HTTPS");
+        // an empty port alias isn't one (isPortAlias wants content); nor is another case
+        assert_eq!(set("Ssh"), "ssh");
+        assert_eq!(set("Https"), "https");
+        assert_eq!(set("https"), "https");
     }
 }

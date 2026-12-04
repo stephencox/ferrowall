@@ -604,6 +604,7 @@ fn field_object(
     let mut field = Field::new(&definition.class, reference, &definition.name)?;
     field.state.is_volatile = definition.volatile;
     field.configure(&definition.setters(), ctx.catalog)?;
+    field.kind.bind(ctx);
     Ok(field)
 }
 

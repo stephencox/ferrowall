@@ -8,6 +8,10 @@ system it runs on.
 
 ## Status
 
+This branch targets OPNsense 26.7.10: its recordings, form and model copies and parity runs are
+from that release (`docs/releases/26.7.10.md` lists what it changed and where ferrowall carried
+it; `tools/release/README.md` is the procedure for the next one).
+
 The code is being rebuilt, one OPNsense area at a time, into a history that can be reviewed
 commit by commit. The earlier, complete tree is on the `reference` branch (tag
 `reference-2026-11-16`). There, 230 of the 231 navigable pages of the OPNsense 26.7 GUI match the

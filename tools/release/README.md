@@ -35,6 +35,39 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
 
 6. **Compare.** Deploy ferrowall to the throwaway and run every parity set
    (`tools/parity/README.md`): the pages, the API sets with `--verify-config`, and the menus.
+   As run for 26.7.10, after `scratch.sh reset` and `scratch.sh start`:
+   - the lab state: `tools/goldens/interfaces_seed.sh lab`; `tools/goldens/http_setup.php`
+     run on the box (the users `limited`, `readonly` and `deutsch`, and the API keys);
+     `tools/lab/lab.sh start` and `tools/lab/vm-fixture.php` (the LDAP, RADIUS and TOTP
+     servers); and the golden's `<trigger_initial_wizard/>` removed, as finishing the wizard
+     does (with it, the stock `index.php` starts the wizard);
+   - `~/vm/opn-26.7/deploy-ferrowall.sh`: ferrowall on the box's port 443, the stock GUI
+     tunnelled to 10540 and ferrowall to 10544. Every parity command below takes
+     `--php http://127.0.0.1:10540 --rust http://127.0.0.1:10544` (their defaults are the
+     reference VM's tunnels);
+   - the pages: `bin/parity.mjs` over all of `pages.json`. The pages of areas ferrowall does not
+     serve yet (no route in `ui/src/pages.ts`: the dashboard, Reporting, Unbound, Dnsmasq, Kea,
+     IDS, Monit, NTP, captive portal…) differ by design; every page it serves must match;
+   - the menus: `bin/menu.mjs` as root, `limited` and `deutsch`;
+   - the API sets: each with `--ssh-port 10122` (the default is the reference VM),
+     `--api-key-file` (root's key) and `--verify-config` from a copy of `/conf/config.xml`
+     taken just before it; `trust-ca-seed` with `--side php` before the trust sets, as it
+     adds the CAs they read, and so changes the config on purpose. Every state gets
+     `port/test/configure.sh` (the helpers: without them the Trust, OpenVPN and IPsec
+     answers fall back), and the sets run in three of them, each from a reset:
+     - golden (as above): every set but `firewall`, `firewall-saves`, `nat-validation` and
+       `vpn`;
+     - rules (`firewall_seed.sh rules-lab`, then `configctl filter reload`): `firewall`,
+       `firewall-saves`, `nat-validation`. The lab's sections were recorded on an older
+       release, so the first save migrates them (26.7.10: `created`/`updated` into `audit`,
+       new fields) and `firewall-saves` reports the config changed; check it instead by
+       running it with `--side rust` and with `--side php` from the same copy and diffing
+       the two results;
+     - vpn (`ipsec_seed.sh seed` and `lab`, `openvpn_seed.sh lab`, `wireguard_seed.sh lab`,
+       the helpers, then each seed's `start` and `ipsec_seed.sh status`): `vpn`, and the VPN
+       pages again.
+     The calls of the areas ferrowall does not serve yet answer 404 and are the expected
+     differences.
 
 7. **Close the checklist.** Every row of `docs/releases/<version>.md` names the commit that
    carried it or why it changes nothing ferrowall answers.

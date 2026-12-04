@@ -103,6 +103,19 @@ function walk(php, rust, path, mask, out) {
     return;
   }
   if (isObject(php)) {
+    // A map keyed by live data (Unbound's top domains): its keys move between two reads, so
+    // only its values are held to the stock values' shape, as a live list's entries are.
+    const mapKey = path.slice(path.lastIndexOf(".") + 1);
+    if (mask.maps.includes(mapKey)) {
+      walk(
+        php.object.map(([, value]) => value),
+        rust.object.map(([, value]) => value),
+        path,
+        { ...mask, shape: true },
+        out,
+      );
+      return;
+    }
     const phpKeys = php.object.map(([key]) => key);
     const rustKeys = rust.object.map(([key]) => key);
     const phpOnly = phpKeys.filter((key) => !rustKeys.includes(key));
@@ -208,9 +221,10 @@ function likeAnEntry(php, item, path, mask, out) {
 /**
  * @param {string} phpText the stock GUI's answer
  * @param {string} rustText ferrowall's answer
- * @param {{ values?: string[], keys?: string[], lists?: string[], shape?: boolean, kind?: string }} mask
+ * @param {{ values?: string[], keys?: string[], lists?: string[], maps?: string[], shape?: boolean, kind?: string }} mask
  *   paths whose values may differ, field names whose values may differ wherever they are,
- *   names of live lists compared by their entries' shape, `shape` for answers that are
+ *   names of live lists compared by their entries' shape, names of maps keyed by live data
+ *   compared by their values' shape, `shape` for answers that are
  *   live (counters, process lists) and differ on every read, and `kind`, the field a live
  *   list's entries are matched by
  * @returns {string[]} the differences; empty when the answers are the same
@@ -247,6 +261,7 @@ export function apiCompare(phpText, rustText, mask = {}) {
       values: mask.values ?? [],
       keys: mask.keys ?? [],
       lists: mask.lists ?? [],
+      maps: mask.maps ?? [],
       shape: mask.shape ?? false,
       kind: mask.kind,
     },

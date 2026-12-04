@@ -188,3 +188,26 @@ test("a list mask compares that live list by its entries' shape only", () => {
     1,
   );
 });
+
+test("a map mask compares a map keyed by live data by its values' shape only", () => {
+  // Unbound's top domains: the domains and their order move with the box's own queries.
+  const php =
+    '{"total":9,"top":{"a.":{"total":5,"pcnt":"55.6"},"b.":{"total":4,"pcnt":"44.4"}}}';
+  const rust =
+    '{"total":9,"top":{"c.":{"total":6,"pcnt":"60.0"},"a.":{"total":4,"pcnt":"40.0"}}}';
+  assert.deepEqual(apiCompare(php, rust, { maps: ["top"], shape: true }), []);
+  // Each value must still look like the stock ones.
+  assert.equal(
+    apiCompare(php, rust.replace('"pcnt":"60.0"', '"share":"60.0"'), {
+      maps: ["top"],
+      shape: true,
+    }).length,
+    1,
+  );
+  // A map empty on one side only is a difference.
+  assert.equal(
+    apiCompare(php, '{"total":9,"top":[]}', { maps: ["top"], shape: true })
+      .length,
+    1,
+  );
+});

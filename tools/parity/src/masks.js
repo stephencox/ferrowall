@@ -109,6 +109,20 @@ export const API_LIVE = {
   "/api/diagnostics/log/core/firewall": { shape: true },
   "/api/diagnostics/log/core/filter": { shape: true },
   "/api/unbound/diagnostics/stats": { shape: true },
+  // Unbound's cache and infrastructure entries count their TTLs down; the statistics
+  // database gains the box's own queries.
+  "/api/unbound/diagnostics/dumpcache": { shape: true },
+  "/api/unbound/diagnostics/dumpinfra": { shape: true },
+  "/api/unbound/overview/rolling/24": { shape: true },
+  "/api/unbound/overview/rolling/1": { shape: true },
+  "/api/unbound/overview/rolling/12/1": { shape: true },
+  // The top domains are keyed by domain, in order of their counts.
+  "/api/unbound/overview/totals/10": {
+    shape: true,
+    maps: ["top", "top_blocked"],
+  },
+  // A blocked query names its policy's uuid, a passed one none.
+  "/api/unbound/overview/search_queries": { shape: true, kind: "action" },
   "/api/syslog/service/stats/": { shape: true },
   "/api/diagnostics/system/system_time": { shape: true },
   "/api/diagnostics/system/system_disk": { shape: true },

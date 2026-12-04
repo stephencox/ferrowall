@@ -115,7 +115,8 @@ the two.
 - a grid's paging line, which each GUI's grid draws its own way;
 - the API answers that differ between two reads of the stock API itself, such as counters,
   process lists and fresh DUIDs. A live list is still compared by the shape of its entries, and
-an empty list never matches a full one.
+an empty list never matches a full one. A map keyed by live data (`maps`: Unbound's top
+domains) is compared by its values' shape, its keys free.
 
 A new mask is only for a value that changes between two loads of the same stock page, or for
 page furniture that is compared another way. A difference that is not one of those is a bug to

@@ -90,6 +90,15 @@ the Peer generator (the next free address, the client config and its QR code, St
 generate next), Status and the log. Across the whole VPN area, all 25 pages, the API set (195
 calls, `config.xml` unchanged afterwards) and the menus for three users match the stock GUI.
 
+Services, part 1: Unbound DNS matches the stock GUI on 26.7.10, with the same API answers and
+the same writes to `config.xml`: General, Overrides (host overrides with their aliases as child
+rows, set through the host as Unbound's own model reflects them, and their CSV), Advanced, Access
+Lists, Blocklists (with the tester), Query Forwarding, DNS over TLS, Statistics, the log, and
+Reporting: Unbound DNS (the query charts, top domains, the query log and its quick block and
+allow); and the legacy Services: OpenDNS page (its Test/Update through the port's OpenDNS
+helper). All 12 pages, the API set (60 calls, `config.xml` unchanged) and the menus for three
+users match.
+
 ## Building
 
 ```

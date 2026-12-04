@@ -1,0 +1,294 @@
+[
+  ["GET", "/api/unbound/settings/get"],
+  [
+    "POST",
+    "/api/unbound/settings/search_host_override",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/search_host_override",
+    {
+      "current": 1,
+      "rowCount": 2,
+      "sort": {
+        "hostname": "desc"
+      },
+      "searchPhrase": "lab"
+    }
+  ],
+  [
+    "GET",
+    "/api/unbound/settings/get_host_override/f310495d-e419-4b7d-b71c-e68adf50e6ea"
+  ],
+  ["GET", "/api/unbound/settings/get_host_override"],
+  [
+    "POST",
+    "/api/unbound/settings/search_host_alias",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/search_host_alias?host=f310495d-e419-4b7d-b71c-e68adf50e6ea",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "GET",
+    "/api/unbound/settings/get_host_alias/b2bdf467-0bb1-4b65-9ed3-b46d8291b5ad"
+  ],
+  [
+    "GET",
+    "/api/unbound/settings/get_host_alias?host=f310495d-e419-4b7d-b71c-e68adf50e6ea"
+  ],
+  ["GET", "/api/unbound/settings/download_host_overrides"],
+  [
+    "POST",
+    "/api/unbound/settings/search_forward",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/search_dot",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/searchDot",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "GET",
+    "/api/unbound/settings/get_forward/fc4e7680-bd3c-433e-8a7d-27d9b57ac460"
+  ],
+  ["GET", "/api/unbound/settings/get_dot/c6523928-2c56-4af7-a3b7-60b4152c73d1"],
+  ["GET", "/api/unbound/settings/get_dot"],
+  ["GET", "/api/unbound/settings/search_unknown_dot"],
+  ["GET", "/api/unbound/settings/no_such_thing"],
+  [
+    "POST",
+    "/api/unbound/settings/search_acl",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  ["GET", "/api/unbound/settings/get_acl/2a1847e3-63b6-4f5c-999b-8fe8ad4720d7"],
+  [
+    "POST",
+    "/api/unbound/settings/search_dnsbl",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/search_dnsbl",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "lab_policy"
+    }
+  ],
+  [
+    "GET",
+    "/api/unbound/settings/get_dnsbl/015ac884-9e9f-44fa-9499-5ef07064bf70"
+  ],
+  ["GET", "/api/unbound/settings/get_dnsbl"],
+  ["GET", "/api/unbound/settings/get_nameservers"],
+  ["POST", "/api/unbound/settings/get_nameservers", {}],
+  ["GET", "/api/unbound/settings/update_blocklist"],
+  [
+    "POST",
+    "/api/unbound/settings/update_blocklist",
+    {
+      "uuid": "00000000-0000-4000-8000-000000000000",
+      "domain": "x.lab.internal",
+      "type": "blocklists"
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/update_blocklist",
+    {
+      "uuid": "015ac884-9e9f-44fa-9499-5ef07064bf70",
+      "domain": "blocked.lab.internal",
+      "type": "blocklists"
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/add_acl",
+    {
+      "acl": {
+        "enabled": "1",
+        "name": "bad name!",
+        "action": "nope",
+        "networks": "300.0.0.0/8",
+        "description": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/add_dot",
+    {
+      "dot": {
+        "enabled": "1",
+        "domain": "",
+        "server": "",
+        "port": "99999",
+        "verify": "",
+        "description": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/add_dnsbl",
+    {
+      "blocklist": {
+        "enabled": "1",
+        "blocklists": "x.lab.internal",
+        "source_nets": "192.0.2.0/24,2001:db8::/48",
+        "cache_ttl": "72000",
+        "description": "mixed"
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/add_host_override",
+    {
+      "host": {
+        "enabled": "1",
+        "hostname": "lab.",
+        "domain": "lab.internal",
+        "rr": "A",
+        "server": "",
+        "aliases": "bad host!"
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/add_host_alias",
+    {
+      "alias": {
+        "enabled": "1",
+        "host": "",
+        "hostname": "",
+        "domain": "",
+        "description": ""
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/settings/set",
+    {
+      "unbound": {
+        "general": {
+          "port": "99999"
+        }
+      }
+    }
+  ],
+  ["GET", "/api/unbound/settings/add_host_override"],
+  ["GET", "/api/unbound/service/status"],
+  ["GET", "/api/unbound/service/dnsbl"],
+  ["GET", "/api/unbound/service/reconfigure_general"],
+  ["GET", "/api/unbound/diagnostics/stats"],
+  ["GET", "/api/unbound/diagnostics/dumpcache"],
+  ["GET", "/api/unbound/diagnostics/dumpinfra"],
+  ["GET", "/api/unbound/diagnostics/listlocaldata"],
+  ["GET", "/api/unbound/diagnostics/listlocalzones"],
+  ["GET", "/api/unbound/diagnostics/listinsecure"],
+  [
+    "POST",
+    "/api/unbound/diagnostics/test_blocklist",
+    {
+      "domain": "blocked.lab.internal"
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/diagnostics/test_blocklist",
+    {
+      "domain": "lab-a.lab.internal",
+      "src": "192.0.2.5"
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/diagnostics/test_blocklist",
+    {
+      "src": "127.0.0.1"
+    }
+  ],
+  ["GET", "/api/unbound/overview/is_enabled"],
+  ["GET", "/api/unbound/overview/is_block_list_enabled"],
+  ["GET", "/api/unbound/overview/get_policies"],
+  ["GET", "/api/unbound/overview/rolling/24"],
+  ["GET", "/api/unbound/overview/rolling/1"],
+  ["GET", "/api/unbound/overview/rolling/12/1"],
+  ["GET", "/api/unbound/overview/rolling"],
+  ["GET", "/api/unbound/overview/totals/10"],
+  ["GET", "/api/unbound/overview/totals"],
+  [
+    "POST",
+    "/api/unbound/overview/search_queries",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/unbound/overview/search_queries",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "lab-a"
+    }
+  ],
+  ["GET", "/api/unbound/overview/reset"]
+]

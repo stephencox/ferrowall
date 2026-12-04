@@ -11,7 +11,7 @@ import { OpenVpnExport } from "./export";
 
 const API = "/api/openvpn/export/";
 
-function serve() {
+function serve(providers?: string) {
   return stubFetch(({ url, method }) => {
     const ok = (name: string) =>
       new Response(recording(`openvpn_export_${name}`).body, { status: 200 });
@@ -21,7 +21,10 @@ function serve() {
         JSON.stringify(recordedForm("OPNsense/OpenVPN/export_options")),
         { status: 200 },
       );
-    if (path === `${API}providers`) return ok("providers");
+    if (path === `${API}providers`)
+      return providers === undefined
+        ? ok("providers")
+        : new Response(providers, { status: 200 });
     if (path === `${API}templates`) return ok("templates");
     if (path === `${API}accounts/<uuid>`) return ok("accounts");
     if (path.startsWith(`${API}download/`) && method === "POST")
@@ -75,6 +78,16 @@ test("the export page offers the accounts of the chosen server", async () => {
     screen.getByLabelText("Windows Certificate System Store"),
   );
   expect(screen.queryByLabelText("P12 Password/confirm")).toBeNull();
+});
+
+test("with no server the server select reads Nothing selected", async () => {
+  const sent = serve("[]");
+  render(<OpenVpnExport />);
+  await screen.findByLabelText("Remote Access Server");
+  expect(screen.getByText("Nothing selected")).toBeVisible();
+  expect(sent.some((request) => request.url.includes("/accounts/"))).toBe(
+    false,
+  );
 });
 
 test("the accounts search filters the rows", async () => {

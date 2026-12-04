@@ -7,7 +7,11 @@ import { WireguardGeneral } from "./general";
 const API = "/api/wireguard/";
 
 /** The stock answers, the builder's add answered by `add` (its recording's name). */
-function serve(add = "builder_add", search = (body: string) => body) {
+function serve(
+  add = "builder_add",
+  search = (body: string) => body,
+  builder = (body: string) => body,
+) {
   return stubFetch(({ url, method }) => {
     const ok = (name: string) =>
       new Response(recording(`wireguard_${name}`).body, { status: 200 });
@@ -31,7 +35,10 @@ function serve(add = "builder_add", search = (body: string) => body) {
         status: 200,
       });
     if (path === `${API}client/list_servers`) return ok("client_list_servers");
-    if (path === `${API}client/get_client_builder`) return ok("builder_get");
+    if (path === `${API}client/get_client_builder`)
+      return new Response(builder(recording("wireguard_builder_get").body), {
+        status: 200,
+      });
     if (path.startsWith(`${API}client/get_server_info/`))
       return ok("builder_info_a_set");
     if (path === `${API}server/key_pair`) return ok("server_keypair");
@@ -77,6 +84,26 @@ test("the generator builds the config and its QR code", async () => {
       ].join("\n"),
     ),
   );
+});
+
+test("with no instance the generator asks for `null`'s details and labels the QR code", async () => {
+  // general.volt: `$("#configbuilder\\.servers").val()` is null with no instance, sent as
+  // "null"; the QR code row's label is drawn with nothing to show.
+  const sent = serve("builder_add", undefined, (body) => {
+    const answer = JSON.parse(body) as {
+      configbuilder: { servers: Record<string, unknown> };
+    };
+    answer.configbuilder.servers = {};
+    return JSON.stringify(answer);
+  });
+  render(<WireguardGeneral tab="configbuilder" />);
+  await screen.findByLabelText("Config");
+  await waitFor(() =>
+    expect(sent.map((request) => request.url)).toContain(
+      `${API}client/get_server_info/null`,
+    ),
+  );
+  expect(screen.getByText("QR code")).toBeVisible();
 });
 
 test("store remaps the address error", async () => {

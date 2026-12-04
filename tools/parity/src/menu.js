@@ -20,6 +20,9 @@ export async function readMenu(page, side) {
       const entries = [];
       const walk = (container, path) => {
         for (const a of container.querySelectorAll(":scope > a")) {
+          // An entry a script hid (`.hide()`: the Favorites header with no favourites) is
+          // not drawn, nor is its submenu; a collapsed submenu still is.
+          if (a.style.display === "none") continue;
           if (a.dataset.toggle === "collapse") {
             entries.push({ path: [...path, name(a)], url: "" });
             const children = a.nextElementSibling;

@@ -480,7 +480,8 @@ export const pages: Pages = new Map([
   ),
 ]);
 
-/** The page for `pathname`, one trailing `/` ignored. */
+/** The page for `pathname`, one trailing `/` ignored; a `/*` page also answers without its
+ * parameter, as an action's optional argument does (`/ui/cron/item/open/`). */
 export function pageFor(
   pathname: string,
   registry: Pages = pages,
@@ -492,7 +493,11 @@ export function pageFor(
   const exact = registry.get(path);
   if (exact) return exact;
   for (const [key, found] of registry) {
-    if (key.endsWith("/*") && path.startsWith(key.slice(0, -1))) return found;
+    if (
+      key.endsWith("/*") &&
+      (path.startsWith(key.slice(0, -1)) || path === key.slice(0, -2))
+    )
+      return found;
   }
   return undefined;
 }

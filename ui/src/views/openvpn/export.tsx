@@ -148,9 +148,10 @@ export function OpenVpnExport() {
         const first = Object.values(found)[0];
         setServers(found);
         setTemplates(types);
-        // A select starts on its first option, the presets of the server then applied.
+        // A select starts on its first option, the presets of the server then applied; with
+        // no server nothing is selected.
         const start: Record<string, FieldValue> = {
-          [`${FIELD}servers`]: [textOf(first?.vpnid)],
+          [`${FIELD}servers`]: first ? [textOf(first.vpnid)] : [],
           [`${FIELD}template`]: [Object.keys(types)[0] ?? ""],
         };
         setModel({

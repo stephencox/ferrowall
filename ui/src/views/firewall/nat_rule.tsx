@@ -16,6 +16,7 @@ import NotificationsOffIcon from "@mui/icons-material/NotificationsOff";
 import AutoFixIcon from "@mui/icons-material/AutoFixHigh";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -25,6 +26,8 @@ import IconButton from "@mui/material/IconButton";
 import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
 import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormHelperText from "@mui/material/FormHelperText";
 import InputLabel from "@mui/material/InputLabel";
 import NativeSelect from "@mui/material/NativeSelect";
 import OutlinedInput from "@mui/material/OutlinedInput";
@@ -109,6 +112,7 @@ export function NatRules({ entrypoint }: { entrypoint: Entry }) {
   const modeForm = useForm("OPNsense", "Firewall", "dialogSNatMode");
   const { networks, ports } = useSelectOptions(api);
   const snat = useSnatMode(entrypoint === "source_nat");
+  const [modeHelpShown, setModeHelpShown] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [filter, setFilter] = useState<string[]>([]);
   const storageKey = `${entrypoint}_tree`;
@@ -330,33 +334,53 @@ export function NatRules({ entrypoint }: { entrypoint: Entry }) {
         toggle: `${api}toggle_rule/`,
       };
 
-  const modeLabel =
+  const modeDefinition =
     modeForm && !(modeForm instanceof Error)
-      ? (modeForm.sections[0]?.children.find((field) =>
+      ? modeForm.sections[0]?.children.find((field) =>
           field.id.endsWith("snat_mode"),
-        )?.label ?? t("Mode"))
-      : t("Mode");
+        )
+      : undefined;
+  const modeLabel = modeDefinition?.label ?? t("Mode");
+  const modeHelp =
+    typeof modeDefinition?.help === "string" ? modeDefinition.help : "";
   const modeField =
     entrypoint === "source_nat" && snat.options.length > 0 ? (
-      <FormControl size="small" sx={{ maxWidth: 420 }}>
-        <InputLabel shrink htmlFor="snat_mode">
-          {modeLabel}
-        </InputLabel>
-        <NativeSelect
-          value={snat.mode}
-          onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-            snat.setMode(event.target.value)
-          }
-          input={<OutlinedInput label={modeLabel} notched />}
-          inputProps={{ id: "snat_mode" }}
-        >
-          {snat.options.map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </NativeSelect>
-      </FormControl>
+      <Stack spacing={1}>
+        {modeHelp && (
+          // 26.7.10's base_form: "full help" over a form whose fields have help.
+          <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
+            <FormControlLabel
+              label={t("full help")}
+              control={
+                <Checkbox
+                  checked={modeHelpShown}
+                  onChange={(event) => setModeHelpShown(event.target.checked)}
+                />
+              }
+            />
+          </Stack>
+        )}
+        <FormControl size="small" sx={{ maxWidth: 420 }}>
+          <InputLabel shrink htmlFor="snat_mode">
+            {modeLabel}
+          </InputLabel>
+          <NativeSelect
+            value={snat.mode}
+            onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+              snat.setMode(event.target.value)
+            }
+            input={<OutlinedInput label={modeLabel} notched />}
+            inputProps={{ id: "snat_mode" }}
+          >
+            {snat.options.map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </NativeSelect>
+          {modeHelpShown && <FormHelperText>{modeHelp}</FormHelperText>}
+        </FormControl>
+      </Stack>
     ) : null;
 
   const categoryFilter = (

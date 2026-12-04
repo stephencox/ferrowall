@@ -67,7 +67,11 @@ export async function signature({ key, mark }) {
         node !== element &&
         (breaks.has(node.tagName) ||
           node.classList.contains("bootstrap-select") ||
-          node.classList.contains("btn-group"));
+          node.classList.contains("btn-group") ||
+          // a floated piece reads apart from what precedes it (26.7.10's form header puts
+          // "full help" in a pull-right span beside "advanced mode")
+          node.classList.contains("pull-right") ||
+          node.classList.contains("pull-left"));
       if (separate) out.push("");
       if (
         node.tagName === "INPUT" &&

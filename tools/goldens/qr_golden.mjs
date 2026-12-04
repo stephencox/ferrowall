@@ -2,6 +2,7 @@
 // www/js/qrcode.js with qrcode_UTF8.js, as the Users and WireGuard pages load them, and
 // jquery.qrcode.js's level M), module for module, for each text below.
 //   node tools/goldens/qr_golden.mjs <extracted /usr/local/opnsense/www/js> > ui/src/test/qr-golden.json
+//   (cd ui && npx prettier --write src/test/qr-golden.json)   # as `npm run lint` checks it
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import vm from "node:vm";

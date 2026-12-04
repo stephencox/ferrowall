@@ -16,6 +16,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import {
   createContext,
   useCallback,
@@ -122,10 +123,18 @@ const output: FieldRenderer = function Output({ field, value, onChange }) {
   );
 };
 
-/** `configbuilder.qrcode`: the config's QR code (the output's value, passed in). */
-const qrcode: FieldRenderer = function QrRow({ value }) {
+/** `configbuilder.qrcode`: the config's QR code (the output's value, passed in), under the
+ * row's label, which base_form draws whether there is a code or not. */
+const qrcode: FieldRenderer = function QrRow({ field, value }) {
   const t = useTranslations();
-  return <QrCode text={text(value)} label={t("QR code")} />;
+  return (
+    <Box>
+      <Typography variant="caption" component="div" color="text.secondary">
+        {field.label}
+      </Typography>
+      <QrCode text={text(value)} label={t("QR code")} />
+    </Box>
+  );
 };
 
 /** `configbuilder.actions` (type buttons, with cancel): Save and Cancel. */
@@ -244,7 +253,8 @@ function Generator({
             ...loaded.values,
             [`${F}store_privkey`]: false,
           }));
-          const server = text(loaded.values[`${F}servers`]);
+          // `$("#configbuilder\\.servers").val()`: null with no instance, sent as "null".
+          const server = text(loaded.values[`${F}servers`]) || "null";
           choose(server).catch((thrown: unknown) =>
             setFailure(describe(thrown)),
           );

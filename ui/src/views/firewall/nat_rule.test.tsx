@@ -212,6 +212,18 @@ test("the Source NAT mode changes what is listed", async () => {
   expect(await screen.findByText("lab_snat")).toBeInTheDocument();
 });
 
+test("the Source NAT mode's full help shows its help", async () => {
+  // 26.7.10's base_form draws "full help" over frm_dialogSNatMode (its field has help).
+  window.history.replaceState({}, "", "/ui/firewall/source_nat");
+  serve("source_nat");
+  render(<NatRules entrypoint="source_nat" />);
+  await row("lab_snat");
+  const help = /Choose how source NAT rules are handled/;
+  expect(screen.queryByText(help)).toBeNull();
+  await userEvent.click(screen.getByRole("checkbox", { name: "full help" }));
+  expect(screen.getByText(help)).toBeVisible();
+});
+
 test("a NAT page's #search= is searched for from the first search", async () => {
   window.history.replaceState(
     {},

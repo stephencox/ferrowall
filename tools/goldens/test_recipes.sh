@@ -8,7 +8,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 python3 -I - "$ROOT" <<'PY'
 import glob, json, os, re, sys
 root = sys.argv[1]
-STATES = {"golden", "wireless", "firewall", "rules", "openvpn", "ipsec", "wireguard", "unbound"}
+STATES = {"golden", "wireless", "firewall", "rules", "openvpn", "ipsec", "wireguard", "unbound", "unbound_stopped"}
 recipes = {}
 for number, line in enumerate(open(os.path.join(root, "tools/goldens/recipes.txt")), 1):
     words = line.split("#", 1)[0].split()
@@ -34,7 +34,7 @@ for path in sorted(glob.glob(os.path.join(root, "crates/ferrowall-api/tests/http
     if path.endswith("/lab.rs"):
         continue
     text = open(path).read()
-    labs = set(re.findall(r"with_(wireless|firewall|rules|openvpn|ipsec|wireguard|unbound)_lab\(", text))
+    labs = set(re.findall(r"with_(wireless|firewall|rules|openvpn|ipsec|wireguard|unbound|unbound_stopped)_lab\(", text))
     if len(labs) > 1:
         failures.append(f"{os.path.basename(path)}: more than one lab {sorted(labs)}")
         continue

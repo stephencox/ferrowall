@@ -1,0 +1,4 @@
+{
+ "configd": "unbound qstats query '127.0.0.1' '0' '1'",
+ "body": "[{\"uuid\":null,\"time\":1796421844,\"client\":\"localhost\",\"family\":\"ip4\",\"type\":\"A\",\"domain\":\"lab-a.lab.internal.\",\"action\":\"Pass\",\"source\":\"Local-data\",\"blocklist\":\"\",\"rcode\":\"NOERROR\",\"resolve_time_ms\":0,\"dnssec_status\":\"Unchecked\",\"ttl\":0}]\n\n\n"
+}

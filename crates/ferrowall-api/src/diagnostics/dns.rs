@@ -7,10 +7,11 @@ use ferrowall_model::firewall::util::is_ip_address;
 use hyper::Method;
 use serde_json::{Map, Value};
 
-use super::firewall::{assoc, or_nothing};
+use super::firewall::or_nothing;
 use crate::base::api_mutable_model_controller_base::ModelController;
 use crate::mvc::request::parse_str;
 use crate::mvc::router::{Call, Endpoints};
+use crate::php::assoc;
 
 pub(super) fn routes(api: &mut Endpoints) {
     api.route("diagnostics", "dns", "reverse_lookup", |call| {

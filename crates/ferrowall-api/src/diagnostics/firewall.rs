@@ -19,6 +19,7 @@ use crate::backend::configdp;
 use crate::base::api_mutable_model_controller_base::ModelController;
 use crate::base::search_recordset_base::{posted_int, search_recordset_clauses};
 use crate::mvc::router::{Call, Endpoints, Reply};
+use crate::php::assoc;
 
 pub(super) fn routes(api: &mut Endpoints) {
     api.route("diagnostics", "firewall", "query_states", |call| {
@@ -66,30 +67,6 @@ pub(super) fn routes(api: &mut Endpoints) {
 pub(crate) fn or_nothing(reply: Reply) -> Reply {
     match reply {
         Reply::Json(hyper::StatusCode::OK, Value::Null) => Reply::from_php(None),
-        other => other,
-    }
-}
-
-/// What `json_encode(json_decode($text, true))` writes: an object without keys, or with the
-/// keys 0, 1, ... in order, is a PHP list and comes back as one.
-pub(super) fn assoc(value: Value) -> Value {
-    match value {
-        Value::Object(map) => {
-            let listed = map
-                .keys()
-                .enumerate()
-                .all(|(at, key)| *key == at.to_string());
-            if listed {
-                Value::Array(map.into_iter().map(|(_, item)| assoc(item)).collect())
-            } else {
-                Value::Object(
-                    map.into_iter()
-                        .map(|(key, item)| (key, assoc(item)))
-                        .collect(),
-                )
-            }
-        }
-        Value::Array(list) => Value::Array(list.into_iter().map(assoc).collect()),
         other => other,
     }
 }

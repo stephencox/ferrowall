@@ -945,6 +945,19 @@ pub fn with_unbound_lab(lab: &Lab) {
     std::fs::write(&path, config.document.to_xml()).unwrap();
 }
 
+/// The golden lab as `rerecord.sh unbound_stopped` leaves the VM: the config as it is, and
+/// Unbound stopped, which only configd's answers show (the recordings carry them).
+pub fn with_unbound_stopped_lab(_lab: &Lab) {}
+
+/// Every run of digits as `0`: counters, times and TTLs that moved between configd's
+/// recorded answer and PHP's own call a moment later.
+pub fn live_numbers(text: &str) -> String {
+    regex::Regex::new("[0-9]+")
+        .unwrap()
+        .replace_all(text, "0")
+        .into_owned()
+}
+
 pub const WIREGUARD_STAND_IN: &str = "ZmVycm93YWxsIGxhYiBzdGFuZC1pbiBzZWNyZXQhISE=";
 
 /// The lab's config with the model crate's `wireguard_lab.xml` sections, as

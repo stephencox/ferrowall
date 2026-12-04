@@ -11711,5 +11711,470 @@
   "path": "/api/unbound/service/dnsbl",
   "client": "readonly",
   "body": "{}"
+ },
+ {
+  "name": "unbound_diag_stats_answer",
+  "configd": "unbound stats",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_stats",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/stats",
+  "client": "root"
+ },
+ {
+  "name": "unbound_diag_dumpcache_answer",
+  "configd": "unbound dumpcache",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_dumpcache",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/dumpcache",
+  "client": "root"
+ },
+ {
+  "name": "unbound_diag_dumpinfra_answer",
+  "configd": "unbound dumpinfra",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_dumpinfra",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/dumpinfra",
+  "client": "root"
+ },
+ {
+  "name": "unbound_diag_listlocaldata_answer",
+  "configd": "unbound listlocaldata",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_listlocaldata",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/listlocaldata",
+  "client": "root"
+ },
+ {
+  "name": "unbound_diag_listlocalzones_answer",
+  "configd": "unbound listlocalzones",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_listlocalzones",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/listlocalzones",
+  "client": "root"
+ },
+ {
+  "name": "unbound_diag_listinsecure_answer",
+  "configd": "unbound listinsecure",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_listinsecure",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/listinsecure",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_stats_answer",
+  "configd": "unbound stats",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_stats",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/stats",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_dumpcache_answer",
+  "configd": "unbound dumpcache",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_dumpcache",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/dumpcache",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_dumpinfra_answer",
+  "configd": "unbound dumpinfra",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_dumpinfra",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/dumpinfra",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_listlocaldata_answer",
+  "configd": "unbound listlocaldata",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_listlocaldata",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/listlocaldata",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_listlocalzones_answer",
+  "configd": "unbound listlocalzones",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_listlocalzones",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/listlocalzones",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_listinsecure_answer",
+  "configd": "unbound listinsecure",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_listinsecure",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/listinsecure",
+  "client": "root"
+ },
+ {
+  "name": "unbound_diag_test_blocked_answer",
+  "configd": "unbound domain test 'blocked.lab.internal' '127.0.0.1'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_test_blocked",
+  "method": "POST",
+  "path": "/api/unbound/diagnostics/test_blocklist",
+  "client": "root",
+  "body": "{\"domain\": \"blocked.lab.internal\"}"
+ },
+ {
+  "name": "unbound_diag_test_src_answer",
+  "configd": "unbound domain test 'blocked.lab.internal' '192.0.2.5'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_test_src",
+  "method": "POST",
+  "path": "/api/unbound/diagnostics/test_blocklist",
+  "client": "root",
+  "body": "{\"domain\": \"blocked.lab.internal\", \"src\": \"192.0.2.5\"}"
+ },
+ {
+  "name": "unbound_diag_test_passed_answer",
+  "configd": "unbound domain test 'lab-a.lab.internal' '127.0.0.1'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_test_passed",
+  "method": "POST",
+  "path": "/api/unbound/diagnostics/test_blocklist",
+  "client": "root",
+  "body": "{\"domain\": \"lab-a.lab.internal\"}"
+ },
+ {
+  "name": "unbound_diag_test_allowed_answer",
+  "configd": "unbound domain test 'ok.lab.internal' '127.0.0.1'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_test_allowed",
+  "method": "POST",
+  "path": "/api/unbound/diagnostics/test_blocklist",
+  "client": "root",
+  "body": "{\"domain\": \"ok.lab.internal\"}"
+ },
+ {
+  "name": "unbound_diag_test_no_domain",
+  "method": "POST",
+  "path": "/api/unbound/diagnostics/test_blocklist",
+  "client": "root",
+  "body": "{\"src\": \"127.0.0.1\"}"
+ },
+ {
+  "name": "unbound_diag_test_get",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/test_blocklist?domain=blocked.lab.internal",
+  "client": "root"
+ },
+ {
+  "name": "unbound_diag_test_camel",
+  "method": "GET",
+  "path": "/api/unbound/diagnostics/testBlocklist",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_is_enabled",
+  "method": "GET",
+  "path": "/api/unbound/overview/is_enabled",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_is_block_list_enabled",
+  "method": "GET",
+  "path": "/api/unbound/overview/is_block_list_enabled",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_policies",
+  "method": "GET",
+  "path": "/api/unbound/overview/get_policies",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_rolling_answer",
+  "configd": "unbound qstats rolling '600' '24'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_overview_rolling",
+  "method": "GET",
+  "path": "/api/unbound/overview/rolling/24",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_totals_answer",
+  "configd": "unbound qstats totals '10'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_overview_totals",
+  "method": "GET",
+  "path": "/api/unbound/overview/totals/10",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_details_answer",
+  "configd": "unbound qstats details '1000'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_overview_queries",
+  "method": "POST",
+  "path": "/api/unbound/overview/search_queries",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_none_overview_is_enabled",
+  "method": "GET",
+  "path": "/api/unbound/overview/is_enabled",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_overview_is_block_list_enabled",
+  "method": "GET",
+  "path": "/api/unbound/overview/is_block_list_enabled",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_overview_policies",
+  "method": "GET",
+  "path": "/api/unbound/overview/get_policies",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_overview_rolling_answer",
+  "configd": "unbound qstats rolling '600' '24'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_overview_rolling",
+  "method": "GET",
+  "path": "/api/unbound/overview/rolling/24",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_overview_totals_answer",
+  "configd": "unbound qstats totals '10'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_overview_totals",
+  "method": "GET",
+  "path": "/api/unbound/overview/totals/10",
+  "client": "root"
+ },
+ {
+  "name": "unbound_none_overview_details_answer",
+  "configd": "unbound qstats details '1000'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_none_overview_queries",
+  "method": "POST",
+  "path": "/api/unbound/overview/search_queries",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_overview_rolling_hour_answer",
+  "configd": "unbound qstats rolling '60' '1'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_overview_rolling_hour",
+  "method": "GET",
+  "path": "/api/unbound/overview/rolling/1",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_clients_answer",
+  "configd": "unbound qstats clients '600' '12'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_overview_clients",
+  "method": "GET",
+  "path": "/api/unbound/overview/rolling/12/1",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_rolling_clients_zero",
+  "method": "GET",
+  "path": "/api/unbound/overview/rolling/24/0",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_rolling_missing",
+  "method": "GET",
+  "path": "/api/unbound/overview/rolling",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_totals_missing",
+  "method": "GET",
+  "path": "/api/unbound/overview/totals",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_totals_25_answer",
+  "configd": "unbound qstats totals '25'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_overview_totals_25",
+  "method": "GET",
+  "path": "/api/unbound/overview/totals/25",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_queries_phrase",
+  "method": "POST",
+  "path": "/api/unbound/overview/search_queries",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"blocked\"}"
+ },
+ {
+  "name": "unbound_overview_queries_page",
+  "method": "POST",
+  "path": "/api/unbound/overview/search_queries",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 2, \"sort\": {\"domain\": \"asc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "unbound_overview_query_answer",
+  "configd": "unbound qstats query '127.0.0.1' '0' '1'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_overview_queries_client_ints",
+  "method": "POST",
+  "path": "/api/unbound/overview/search_queries",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"client\": \"127.0.0.1\", \"timeStart\": 0, \"timeEnd\": 1}"
+ },
+ {
+  "name": "unbound_overview_queries_client_strings",
+  "method": "POST",
+  "path": "/api/unbound/overview/search_queries",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"client\": \"127.0.0.1\", \"timeStart\": \"0\", \"timeEnd\": \"1\"}"
+ },
+ {
+  "name": "unbound_overview_reset_get",
+  "method": "GET",
+  "path": "/api/unbound/overview/reset",
+  "client": "root"
+ },
+ {
+  "name": "unbound_overview_reset",
+  "method": "POST",
+  "path": "/api/unbound/overview/reset",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_overview_totals_after_reset_answer",
+  "configd": "unbound qstats totals '10'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_overview_totals_after_reset",
+  "method": "GET",
+  "path": "/api/unbound/overview/totals/10",
+  "client": "root"
  }
 ]

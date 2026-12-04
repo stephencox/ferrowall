@@ -10,7 +10,8 @@
 #     (MX lab-a.lab.internal, priority 10), lab-off.lab.internal (disabled, A 192.0.2.11),
 #     and *.wild.internal (A 192.0.2.12);
 #   - `start`'s queries: lab-a, alias-a, alias-b, blocked.lab.internal (once the blocklist is
-#     loaded) and x.wild.internal, each answered by Unbound itself;
+#     loaded) and x.wild.internal, each answered by Unbound itself, then lab-a again 11
+#     seconds later so the statistics logger stores them;
 #   - a forward lab.forward -> 192.0.2.53, a disabled forward off.forward -> 192.0.2.54, a
 #     DoT server 198.51.100.53 port 853 verifying dot.lab.internal;
 #   - ACLs lab_allow (allow 198.51.100.0/24) and lab_deny (deny 203.0.113.0/24);
@@ -166,8 +167,10 @@ auth=$(echo "$keys" | php -r '$k = json_decode(stream_get_contents(STDIN), true)
 call() { curl -s -u "$auth" -X POST -H 'Content-Type: application/json' -d '{}' "http://127.0.0.1:8441/api/$1"; echo; }
 call unbound/service/reconfigure
 call unbound/service/dnsbl
-# The blocklist module reads dnsbl.json when Unbound starts.
+# The blocklist module reads dnsbl.json when Unbound starts; its statistics pipe opens some
+# 20 seconds later, and a query before that is not counted.
 configctl unbound restart
+sleep 25
 n=0
 until drill -Q @127.0.0.1 lab-a.lab.internal >/dev/null 2>&1; do
   n=$((n + 1))
@@ -177,6 +180,13 @@ done
 for name in lab-a.lab.internal alias-a.lab.internal alias-b.other.internal blocked.lab.internal x.wild.internal; do
   printf '%s %s\n' "$name" "$(drill -Q @127.0.0.1 "$name" | tr '\n' ' ')"
 done
+# The statistics logger writes what it read to its database once 10 seconds have passed,
+# when the next query arrives: one more, so the overview has the queries above.
+sleep 11
+drill -Q @127.0.0.1 lab-a.lab.internal >/dev/null
+sleep 2
+configctl unbound qstats totals 10 | head -c 120
+echo
 GUEST
     ;;
   combine)

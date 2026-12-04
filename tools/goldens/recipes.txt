@@ -13,6 +13,7 @@
 #   ipsec      ipsec_seed.sh seed, lab, port/test/configure.sh, ipsec_seed.sh start
 #   wireguard  wireguard_seed.sh lab, wireguard_seed.sh start
 #   unbound    unbound_seed.sh lab, unbound_seed.sh start
+#   unbound_stopped  the golden box with Unbound stopped (`configctl unbound stop`)
 
 golden action_ api_ controller_ deutsch_ empty_ index_ initial_ legacy_ login_ logout menu_favorite_ namespace_ query_ ui_ unknown_
 golden auth_group_ auth_priv_ auth_user_ cron_ firmware_ hasync_ history_ hostdiscovery_ log_ syslog_ syslog_validation_ tunables_
@@ -31,4 +32,5 @@ ipsec ipsec_connections_ ipsec_keypairs_ ipsec_manualspd_ ipsec_pools_ ipsec_psk
 wireguard wireguard_any_ wireguard_builder_ wireguard_client_ wireguard_dup_ wireguard_general_ wireguard_hostile_ wireguard_info_ wireguard_loose_
 wireguard wireguard_server_ wireguard_service_ wireguard_show_ wireguard_showlab_
 
-unbound unbound_settings_ unbound_service_
+unbound unbound_settings_ unbound_service_ unbound_diag_ unbound_overview_
+unbound_stopped unbound_none_

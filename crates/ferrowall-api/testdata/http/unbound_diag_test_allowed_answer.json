@@ -1,0 +1,4 @@
+{
+ "configd": "unbound domain test 'ok.lab.internal' '127.0.0.1'",
+ "body": "{\"status\": \"OK\", \"action\": \"Pass\"}\n\n\n"
+}

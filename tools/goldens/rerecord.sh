@@ -69,6 +69,7 @@ case $STATE in
     sh "$GOLDENS/unbound_seed.sh" lab
     sh "$GOLDENS/unbound_seed.sh" start
     ;;
+  unbound_stopped) echo 'configctl unbound stop' | guest ;;
   *) echo "unknown state $STATE" >&2; exit 2 ;;
 esac
 echo 'cp /conf/config.xml /tmp/rerecord-state.xml' | guest

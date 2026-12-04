@@ -343,6 +343,7 @@ const SYSTEM_LOGS = [
   "lighttpd",
   "openvpn",
   "pkg",
+  "resolver",
   "routing",
   "system",
   "wireguard",
@@ -365,6 +366,12 @@ const unboundDnsbl = page(() =>
 );
 const unboundForward = page(() =>
   import("./views/unbound/dot").then((view) => view.UnboundForward),
+);
+const unboundOverview = page(() =>
+  import("./views/unbound/overview").then((view) => view.UnboundOverview),
+);
+const unboundStats = page(() =>
+  import("./views/unbound/stats").then((view) => view.UnboundStats),
 );
 const unboundDot = page(() =>
   import("./views/unbound/dot").then((view) => view.UnboundDnsOverTls),
@@ -430,6 +437,8 @@ export const pages: Pages = new Map([
   ["/ui/unbound/dnsbl/index", unboundDnsbl],
   ["/ui/unbound/forward", unboundForward],
   ["/ui/unbound/dot", unboundDot],
+  ["/ui/unbound/stats", unboundStats],
+  ["/ui/unbound/overview", unboundOverview],
   ["/ui/wireguard/diagnostics", wireguardDiagnostics],
   ["/ui/ipsec/pre_shared_keys", ipsecPreSharedKeys],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],

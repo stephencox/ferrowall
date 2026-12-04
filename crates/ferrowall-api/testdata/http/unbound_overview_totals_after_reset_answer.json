@@ -1,0 +1,4 @@
+{
+ "configd": "unbound qstats totals '10'",
+ "body": "{\"total\":0,\"blocklist_size\":2,\"passed\":0,\"resolved\":{\"total\":0,\"pcnt\":0},\"blocked\":{\"total\":0,\"pcnt\":0},\"local\":{\"total\":0,\"pcnt\":0},\"start_time\":1796421878,\"top\":{},\"top_blocked\":{}}\n\n\n"
+}

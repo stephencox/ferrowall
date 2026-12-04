@@ -1,6 +1,8 @@
 //! `controllers/OPNsense/Unbound/Api`: Unbound's settings (host overrides and their
 //! aliases, forwards and DNS over TLS, access lists, blocklist policies) and its service.
 
+mod diagnostics;
+mod overview;
 mod service;
 pub(crate) mod settings;
 
@@ -16,6 +18,8 @@ pub(crate) const UNBOUND: ModelController = ModelController {
 pub fn routes(api: &mut Endpoints) {
     settings::routes(api);
     service::routes(api);
+    diagnostics::routes(api);
+    overview::routes(api);
 }
 
 /// The route's parameter at `at`.

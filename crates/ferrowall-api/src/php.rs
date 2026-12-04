@@ -32,6 +32,30 @@ pub fn array(entries: Map<String, Value>) -> Value {
     }
 }
 
+/// What `json_encode(json_decode($text, true))` writes: an object without keys, or with the
+/// keys 0, 1, ... in order, is a PHP list and comes back as one.
+pub fn assoc(value: Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let listed = map
+                .keys()
+                .enumerate()
+                .all(|(at, key)| *key == at.to_string());
+            if listed {
+                Value::Array(map.into_iter().map(|(_, item)| assoc(item)).collect())
+            } else {
+                Value::Object(
+                    map.into_iter()
+                        .map(|(key, item)| (key, assoc(item)))
+                        .collect(),
+                )
+            }
+        }
+        Value::Array(list) => Value::Array(list.into_iter().map(assoc).collect()),
+        other => other,
+    }
+}
+
 /// `(string)$value`.
 pub fn string(value: &Value) -> String {
     match value {

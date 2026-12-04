@@ -287,6 +287,16 @@ impl Field {
         self.kind.post_load_value()
     }
 
+    /// `getNodeData()` of a leaf field: its options with their selection, or its value.
+    pub fn node_data(&self, ctx: &Context) -> Value {
+        self.kind.node_data(&self.state, ctx)
+    }
+
+    /// `getTemplateNode()`: the array's template item, the one a new item copies.
+    pub fn template_item(&self) -> Option<&Field> {
+        self.template.as_deref()
+    }
+
     /// `setChanged()`.
     pub fn set_changed(&mut self) {
         self.state.initial = Initial::Changed;

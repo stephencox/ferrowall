@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"status\":\"OK\",\"action\":\"Block\",\"policy\":{\"source_nets\":[],\"address\":\"0.0.0.0\",\"rcode\":0,\"description\":\"lab_policy\",\"id\":\"<uuid>\",\"passlist\":\".*localhost$|ok.lab.internal\",\"prio\":3.402823669209385e+38,\"hidx\":0,\"bl\":\"Custom\"}}"
+}

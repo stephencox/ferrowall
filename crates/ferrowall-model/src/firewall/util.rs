@@ -8,7 +8,7 @@ use crate::fields::SystemFiles;
 use crate::php;
 
 /// `Util::isPort()`: one port or a `from:to` range, each a number from 1 to 65535 or a
-/// service name from `/etc/services`.
+/// service name from `/etc/services`; 26.7.10: a range only with `from < to` (PHP's `<`).
 pub(crate) fn is_port(text: &str, system: &SystemFiles) -> bool {
     let ports: Vec<&str> = text.split(':').collect();
     let all_valid = ports.iter().all(|port| {
@@ -19,7 +19,12 @@ pub(crate) fn is_port(text: &str, system: &SystemFiles) -> bool {
                 .is_ok_and(|port| (1..=65535).contains(&port));
         number || is_service_name(port, system)
     });
-    all_valid && ports.len() <= 2
+    all_valid
+        && match ports[..] {
+            [_] => true,
+            [from, to] => php::compare_keys(from, to) == std::cmp::Ordering::Less,
+            _ => false,
+        }
 }
 
 /// `Util::getservbyname()`: every name and alias in `/etc/services`, as its `preg_split`
@@ -172,4 +177,31 @@ pub fn alias_summaries(alias_content: &serde_json::Value) -> Vec<(String, String
 /// `Util::isIpv4Address()`.
 pub fn is_ipv4_address(address: &str) -> bool {
     php::filter_ip(address, true, false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_port;
+    use crate::fields::SystemFiles;
+
+    #[test]
+    fn a_port_range_runs_upwards() {
+        // 26.7.10 isPort(): a range is valid only when `$tmp[0] < $tmp[1]`, PHP's `<` (numeric
+        // for two numbers, else the strings compared).
+        let system = SystemFiles::at(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/system"),
+        );
+        assert!(is_port("80", &system));
+        assert!(is_port("80:443", &system));
+        assert!(!is_port("443:80", &system));
+        assert!(!is_port("80:80", &system));
+        assert!(is_port("9:10", &system), "numbers, not strings");
+        assert!(is_port("http:https", &system));
+        assert!(!is_port("https:http", &system));
+        assert!(
+            is_port("80:http", &system),
+            "a number and a name compare as strings"
+        );
+        assert!(!is_port("1:2:3", &system));
+    }
 }

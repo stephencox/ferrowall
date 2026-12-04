@@ -128,16 +128,15 @@ function walk(php, rust, path, mask, out) {
     // only, as a whole answer is with `shape`.
     const listKey = path.slice(path.lastIndexOf(".") + 1);
     if (!mask.shape && mask.lists.includes(listKey)) {
-      if (php.length)
-        rust.forEach((item, index) =>
-          walk(
-            php[0],
-            item,
-            `${path}[${index}]`,
-            { ...mask, shape: true, entry: true },
-            out,
-          ),
-        );
+      rust.forEach((item, index) =>
+        likeAnEntry(
+          php,
+          item,
+          `${path}[${index}]`,
+          { ...mask, shape: true, entry: true },
+          out,
+        ),
+      );
       return;
     }
     if (mask.shape) {
@@ -150,16 +149,15 @@ function walk(php, rust, path, mask, out) {
           `${path}: list empty in ${php.length ? "ferrowall" : "PHP"} only`,
         );
       }
-      if (php.length)
-        rust.forEach((item, index) =>
-          walk(
-            php[0],
-            item,
-            `${path}[${index}]`,
-            { ...mask, entry: true },
-            out,
-          ),
-        );
+      rust.forEach((item, index) =>
+        likeAnEntry(
+          php,
+          item,
+          `${path}[${index}]`,
+          { ...mask, entry: true },
+          out,
+        ),
+      );
       return;
     }
     if (php.length !== rust.length)
@@ -179,6 +177,21 @@ function walk(php, rust, path, mask, out) {
   if (!mask.shape && php !== rust && String(php) !== String(rust)) {
     out.push(`${path}: PHP ${show(php)} ferrowall ${show(rust)}`);
   }
+}
+
+/**
+ * A live list's entry against the stock list's entries: it must look like one of them (the
+ * firewall log's TCP and UDP entries differ in their fields), else it is reported against
+ * the first.
+ */
+function likeAnEntry(php, item, path, mask, out) {
+  if (php.length === 0) return;
+  for (const entry of php) {
+    const found = [];
+    walk(entry, item, path, mask, found);
+    if (found.length === 0) return;
+  }
+  walk(php[0], item, path, mask, out);
 }
 
 /**

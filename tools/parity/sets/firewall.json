@@ -388,7 +388,7 @@
     "/api/firewall/group/add_item",
     {
       "group": {
-        "ifname": "system",
+        "ifname": "lan",
         "members": "lan",
         "nogroup": "0",
         "sequence": "0",

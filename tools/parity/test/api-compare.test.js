@@ -72,6 +72,18 @@ test("a live answer is compared by shape", () => {
   );
 });
 
+test("a live list's entry may look like any of the stock entries", () => {
+  // The firewall log: a TCP entry has tcpflags, a UDP one does not; the entries read a
+  // moment apart need not be the same ones.
+  const live = { shape: true };
+  const php = '[{"proto":"tcp","tcpflags":"S"},{"proto":"udp"}]';
+  assert.deepEqual(
+    apiCompare(php, '[{"proto":"udp"},{"proto":"tcp","tcpflags":"A"}]', live),
+    [],
+  );
+  assert.equal(apiCompare(php, '[{"proto":"udp","extra":1}]', live).length, 1);
+});
+
 test("null answers compare like any value", () => {
   assert.deepEqual(apiCompare("null", "null"), []);
   assert.equal(apiCompare("null", '{"a":1}').length, 1);

@@ -313,6 +313,9 @@ const admin = page(() =>
     (view) => view.SystemAdvancedAdmin,
   ),
 );
+const opendns = page(() =>
+  import("./www/services_opendns").then((view) => view.ServicesOpendns),
+);
 const misc = page(() =>
   import("./www/system_advanced_misc").then((view) => view.SystemAdvancedMisc),
 );
@@ -500,6 +503,7 @@ export const pages: Pages = new Map([
   ["/system_general.php", general],
   ["/system_advanced_admin.php", admin],
   ["/system_advanced_misc.php", misc],
+  ["/services_opendns.php", opendns],
   ["/system_advanced_firewall.php", advancedFirewall],
   ["/system_authservers.php", authservers],
   ["/diag_authentication.php", tester],

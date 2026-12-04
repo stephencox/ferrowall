@@ -220,6 +220,29 @@ PHP's message.
 configd actions to parse a key and to make a key pair, taking the key from a file. Whether and
 when to ask is Stephen's call.
 
+## `ferrowall-opendns.php`
+
+Installed as `/usr/local/ferrowall/libexec/ferrowall-opendns.php`, with the configd action
+`ferrowall opendns register <path>`. Services: OpenDNS's Test/Update button calls
+`opendns_register()` (plugins.inc.d/opendns.inc), which sends the posted username and
+password to `updates.opendns.com` with curl and returns its answer; nothing in configd does
+that. The input (username, password, network) is a JSON file written 0600 in a 0700
+directory and removed on every path, so the password is never a configd argument or a log
+line; the action is `allowed_groups:wheel`.
+
+| Step | Calls | Needed by |
+|------|-------|-----------|
+| `register` | `opendns_register()` with the input's `username`, `password` and `host`: `result`, its answer (or `false`) | `services_opendns.php`'s Test/Update |
+
+`port/test/configure.sh` only lints it and checks that configd refuses an unknown step:
+`register` would reach OpenDNS with the lab's account, so it never runs on the throwaway. The
+page's tests run it against a fake configd.
+
+### What would retire it
+
+A configd action for OpenDNS's update taking its credentials from a file, or the stock page's
+Test reading the saved account. Whether and when to ask is Stephen's call.
+
 ## What ferrowall reads directly
 
 System: Settings: Miscellaneous offers the crypto and thermal modules this system has,

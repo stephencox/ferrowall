@@ -1,0 +1,37 @@
+{
+ "page": "services_opendns.php",
+ "user": "root",
+ "lab": "opendns",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "password",
+   "masked-password"
+  ],
+  [
+   "host",
+   "lab-net"
+  ],
+  [
+   "username",
+   ""
+  ],
+  [
+   "submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The username cannot be empty."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

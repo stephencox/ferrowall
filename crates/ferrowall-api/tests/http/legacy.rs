@@ -56,6 +56,20 @@ pub fn with_interfaces_lab(mut config: String) -> String {
     config
 }
 
+/// The config with the OpenDNS lab account in `<opendns>`, as legacy.sh's `with_lab()` puts
+/// it for a case with `"lab": "opendns"` (its password masked as the recordings mask it).
+pub fn with_opendns_lab(config: String) -> String {
+    let section = "\n  <opendns>\n    <username>lab-opendns</username>\n    <password>masked-password</password>\n    <host>lab-net</host>\n  </opendns>";
+    let pattern = regex::Regex::new(r"(?s)\n  <opendns\b[^>]*?(?:/>|>.*?\n  </opendns>)").unwrap();
+    if pattern.is_match(&config) {
+        pattern
+            .replace(&config, regex::NoExpand(section))
+            .into_owned()
+    } else {
+        config.replacen("\n</opnsense>", &format!("{section}\n</opnsense>"), 1)
+    }
+}
+
 pub fn lab(case: &Value) -> Lab {
     let lab = lab_with(&[]);
     if case["lab"] == "rules" {
@@ -65,6 +79,9 @@ pub fn lab(case: &Value) -> Lab {
     let mut config = std::fs::read_to_string(&path).unwrap();
     if case["lab"] == "interfaces" {
         config = with_interfaces_lab(config);
+    }
+    if case["lab"] == "opendns" {
+        config = with_opendns_lab(config);
     }
     let replaced = case["replace"].as_array().map_or(&[][..], Vec::as_slice);
     for pair in replaced {

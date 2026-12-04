@@ -14,11 +14,15 @@
 # starting point; "method": "GET" asks the path with a GET instead. A case with "lab": "interfaces" first puts the sections of
 # crates/ferrowall-api/testdata/legacy/interfaces_lab.xml (<interfaces>, <ppps>, <wireless>)
 # in the config, as the tests' lab does; with "lab": "rules", rules_lab.xml's sections, as
-# firewall_seed.sh rules-lab installs them. A case with "fetch" asks a stock endpoint as a
+# firewall_seed.sh rules-lab installs them; with "lab": "opendns", the OpenDNS lab account
+# (its password, from ~/vm/opn-26.7/unbound_lab.secrets, is recorded as `masked-password`;
+# the Test button is never pressed: it reaches OpenDNS). A case with "fetch" asks a stock endpoint as a
 # page's script does (its "body" posted as a form) and records the answer. A case's "configd" actions are asked on the guest
 # before the post, and their answers recorded with it, for the tests' configd. A page case's
 # "before" steps post other page forms first (each a "page" and its "set"); with "only" a
-# case or step posts just its "set" fields (a page's own small form, such as Apply). The
+# case or step posts just its "set" fields (a page's own small form, such as Apply). A case's
+# "settle" command runs on the guest after its config is put back, and the stock GUI is
+# waited for. The
 # case's "files" are removed before it and after it, and recorded (mode, then content) as
 # the post left them.
 #
@@ -39,11 +43,19 @@ SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o Preferr
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 
-sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
-trap 'pkill -f "127.0.0.1:$LOCAL:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
+# The tunnel to the stock GUI, stopped by its own PIDs (sshpass and its ssh) when done.
+sshpass -e ssh $SSH_OPTS -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1 &
+TUNNEL=$!
+trap 'kill $(pgrep -P "$TUNNEL") "$TUNNEL" 2>/dev/null || true; rm -rf "$WORK"' EXIT
+n=0
+until python3 -c "import socket, sys; socket.create_connection(('127.0.0.1', int(sys.argv[1])), 1)" "$LOCAL" 2>/dev/null; do
+  n=$((n + 1))
+  [ $n -lt 100 ] || { echo "no tunnel on $LOCAL" >&2; exit 1; }
+  sleep 0.2
+done
 
 python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" "${LEGACY_KEEP:-}" "$LAB" "$RULES_LAB" <<'PY'
-import html, html.parser, json, re, subprocess, sys, time, urllib.parse
+import html, html.parser, json, os, re, subprocess, sys, time, urllib.parse
 import xml.etree.ElementTree as ET
 
 cases_file, out, base, work, port, only, keep, lab_file, rules_lab_file = sys.argv[1:10]
@@ -179,8 +191,13 @@ class Form(html.parser.HTMLParser):
 
 def sign_in(user):
     jar = f"{work}/jar-{user}"
+    # A fresh session each case: a still valid one would be sent on past the sign-in form.
+    if os.path.exists(jar):
+        os.remove(jar)
     _, _, page = curl([base + "/"], jar)
     field = re.search(r'<input type="hidden" name="([^"]*)" value="([^"]*)"', page)
+    if field is None:
+        sys.exit(f"no sign-in form at {base}/: {page[:400]!r}")
     curl(["--data-urlencode", f"usernamefld={user}", "--data-urlencode", f"passwordfld={PASSWORDS[user]}",
           "--data-urlencode", "login=1", "--data-urlencode", f"{field.group(1)}={field.group(2)}",
           base + "/"], jar)
@@ -227,9 +244,24 @@ def changes(before, after):
             result[tag] = changed
     return result
 
+# The OpenDNS lab's account (unbound_seed.sh's): its password is the lab secret in
+# ~/vm/opn-26.7/unbound_lab.secrets, written to the guest only and masked in every recording.
+OPENDNS_SECRETS = os.path.expanduser("~/vm/opn-26.7/unbound_lab.secrets")
+
+def opendns_password():
+    return open(OPENDNS_SECRETS).read().split()[0]
+
 def with_lab(config, kind):
     """The config with the lab's sections in place of its own (or added): interfaces_lab.xml's
-    for "interfaces", rules_lab.xml's for "rules" (as firewall_seed.sh rules-lab installs them)."""
+    for "interfaces", rules_lab.xml's for "rules" (as firewall_seed.sh rules-lab installs them),
+    the OpenDNS lab account's <opendns> for "opendns"."""
+    if kind == "opendns":
+        section = ("\n  <opendns>\n    <username>lab-opendns</username>\n    <password>"
+                   + opendns_password() + "</password>\n    <host>lab-net</host>\n  </opendns>")
+        pattern = re.compile(r"\n  <opendns\b[^>]*?(?:/>|>.*?\n  </opendns>)", re.S)
+        if pattern.search(config):
+            return pattern.sub(lambda _: section, config, count=1)
+        return config.replace("\n</opnsense>", f"{section}\n</opnsense>", 1)
     if kind == "rules":
         lab = open(rules_lab_file).read()
         tags = [("interfaces", "  "), ("nat", "  "), ("filter", "  "), ("ifgroups", "  "),
@@ -252,7 +284,7 @@ saved = guest("cat /conf/config.xml")
 for case in json.load(open(cases_file)):
     if not case["name"].startswith(only):
         continue
-    config = with_lab(saved, case["lab"]) if case.get("lab") in ("interfaces", "rules") else saved
+    config = with_lab(saved, case["lab"]) if case.get("lab") in ("interfaces", "rules", "opendns") else saved
     for old, new in case.get("replace", []):
         if old not in config:
             sys.exit(f"{case['name']}: {old!r} is not in the config")
@@ -361,6 +393,12 @@ for case in json.load(open(cases_file)):
                   "files": {path: guest(f"[ -e {path} ] && {{ stat -f %Lp {path}; cat {path}; }} || true")
                             for path in case.get("files", [])}}
         text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
+        if case.get("lab") == "opendns":
+            # The lab account's password as `masked-password` (a password the case itself
+            # posts is in the cases file already).
+            text = text.replace(json.dumps(opendns_password())[1:-1], "masked-password")
+            if opendns_password() in text:
+                sys.exit(f"{case['name']} held the OpenDNS lab password; not written")
         if re.search(r"PRIVATE KEY|\$6\$\$|\$2y\$", text):
             sys.exit(f"{case['name']} held a key or a hash; not written")
         open(f"{out}/{case['name']}.json", "w").write(text)
@@ -376,5 +414,10 @@ for case in json.load(open(cases_file)):
         if case.get("restarts"):
             # Put the services the save changed back as the saved config has them.
             guest("configctl openssh restart >/dev/null; configctl webgui restart >/dev/null")
+            wait_for_gui()
+        if case.get("settle"):
+            # What the save reloaded (OpenDNS's `dns reload`), run again on the config put
+            # back, and the stock GUI waited for.
+            guest(f"{case['settle']} >/dev/null")
             wait_for_gui()
 PY

@@ -17,6 +17,7 @@ pub mod interfaces_ppps;
 pub mod interfaces_ppps_edit;
 pub mod legacy;
 pub mod legacy_util;
+pub mod services_opendns;
 pub mod status_wireless;
 pub mod system_advanced_admin;
 pub mod system_advanced_firewall;

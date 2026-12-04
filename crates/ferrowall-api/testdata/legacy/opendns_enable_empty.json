@@ -1,0 +1,44 @@
+{
+ "page": "services_opendns.php",
+ "user": "root",
+ "lab": "opendns",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "enable",
+   "yes"
+  ],
+  [
+   "username",
+   ""
+  ],
+  [
+   "password",
+   ""
+  ],
+  [
+   "host",
+   ""
+  ],
+  [
+   "submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The field Network is required.",
+  "The field Username is required.",
+  "The field Password is required.",
+  "The username cannot be empty."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

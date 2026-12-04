@@ -1,0 +1,60 @@
+{
+ "page": "services_opendns.php",
+ "user": "root",
+ "lab": "opendns",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "username",
+   "lab-opendns"
+  ],
+  [
+   "password",
+   "masked-password"
+  ],
+  [
+   "host",
+   "lab-net"
+  ],
+  [
+   "enable",
+   "yes"
+  ],
+  [
+   "standalone",
+   "yes"
+  ],
+  [
+   "submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": "The changes have been applied successfully.",
+ "input_errors": [],
+ "changes": {
+  "opendns": {
+   "enable": [
+    {
+     "attrs": {},
+     "text": "1",
+     "children": []
+    }
+   ],
+   "standalone": [
+    {
+     "attrs": {},
+     "text": "1",
+     "children": []
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

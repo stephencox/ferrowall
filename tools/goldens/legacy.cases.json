@@ -4850,5 +4850,95 @@
     "        <descr>Lab scrub</descr>\n      </rule>\n      <rule>\n        <interface>lan,lab_group</interface>\n        <proto>any</proto>\n        <src>lab_hosts</src>\n        <dst>lanip</dst>\n        <descr>&lt;b&gt;\"q\"&amp;'s&lt;/b&gt;</descr>\n        <disabled>1</disabled>\n        <direction>out</direction>\n        <created>\n          <username>root@192.0.2.1</username>\n          <time>1700000000.1</time>\n          <description>seeded</description>\n        </created>\n      </rule>\n      <rule>\n        <interface>lo0</interface>\n        <proto>udp</proto>\n        <srcnot>yes</srcnot>\n        <src>192.0.2.0</src>\n        <srcmask>24</srcmask>\n        <srcport>53</srcport>\n        <dst>any</dst>\n        <dstport>1000:2000</dstport>\n        <set-tos>lowdelay</set-tos>\n        <min-ttl>10</min-ttl>\n        <noscrub>1</noscrub>\n        <descr>lab_scrub2</descr>\n        <direction>in</direction>\n      </rule>\n    </scrub>"
    ]
   ]
+ },
+ {
+  "page": "services_opendns.php",
+  "lab": "opendns",
+  "submit": "submit",
+  "name": "opendns_unchanged",
+  "settle": "configctl dns reload; configctl dhcpd restart"
+ },
+ {
+  "page": "services_opendns.php",
+  "lab": "opendns",
+  "submit": "submit",
+  "name": "opendns_enable_empty",
+  "set": {
+   "enable": "yes",
+   "username": "",
+   "password": "",
+   "host": ""
+  },
+  "settle": "configctl dns reload; configctl dhcpd restart"
+ },
+ {
+  "page": "services_opendns.php",
+  "lab": "opendns",
+  "submit": "submit",
+  "name": "opendns_no_username",
+  "set": {
+   "username": ""
+  },
+  "settle": "configctl dns reload; configctl dhcpd restart"
+ },
+ {
+  "page": "services_opendns.php",
+  "lab": "opendns",
+  "submit": "submit",
+  "name": "opendns_bad_host",
+  "set": {
+   "host": "bad host!"
+  },
+  "settle": "configctl dns reload; configctl dhcpd restart"
+ },
+ {
+  "page": "services_opendns.php",
+  "lab": "opendns",
+  "submit": "submit",
+  "name": "opendns_enable",
+  "set": {
+   "enable": "yes"
+  },
+  "settle": "configctl dns reload; configctl dhcpd restart"
+ },
+ {
+  "page": "services_opendns.php",
+  "lab": "opendns",
+  "submit": "submit",
+  "name": "opendns_standalone",
+  "set": {
+   "enable": "yes",
+   "standalone": "yes"
+  },
+  "settle": "configctl dns reload; configctl dhcpd restart"
+ },
+ {
+  "page": "services_opendns.php",
+  "lab": "opendns",
+  "submit": "submit",
+  "name": "opendns_disable",
+  "before": [
+   {
+    "page": "services_opendns.php",
+    "set": {
+     "enable": "yes"
+    },
+    "submit": "submit"
+   }
+  ],
+  "unset": [
+   "enable"
+  ],
+  "settle": "configctl dns reload; configctl dhcpd restart"
+ },
+ {
+  "page": "services_opendns.php",
+  "lab": "opendns",
+  "submit": "submit",
+  "name": "opendns_new_password",
+  "set": {
+   "password": "new-opendns-lab-pass"
+  },
+  "settle": "configctl dns reload; configctl dhcpd restart"
  }
 ]

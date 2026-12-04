@@ -1,0 +1,37 @@
+{
+ "page": "services_opendns.php",
+ "user": "root",
+ "lab": "opendns",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "username",
+   "lab-opendns"
+  ],
+  [
+   "password",
+   "masked-password"
+  ],
+  [
+   "host",
+   "bad host!"
+  ],
+  [
+   "submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "The host name contains invalid characters."
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

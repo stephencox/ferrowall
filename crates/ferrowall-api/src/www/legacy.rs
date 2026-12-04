@@ -198,6 +198,7 @@ pub fn pages() -> &'static [Page] {
         super::system_advanced_misc::PAGE,
         super::crash_reporter::PAGE,
         super::system_authservers::PAGE,
+        super::services_opendns::PAGE,
         super::system_authservers::PICKER,
         super::diag_authentication::PAGE,
         super::diag_backup::PAGE,

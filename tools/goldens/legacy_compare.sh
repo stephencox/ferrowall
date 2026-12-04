@@ -12,8 +12,16 @@ PORT=10122
 SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
-sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:10642:127.0.0.1:8441" -L "127.0.0.1:10643:127.0.0.1:443" -p $PORT root@127.0.0.1
-trap 'pkill -f "127.0.0.1:10642:127.0.0.1:8441" || true; rm -rf "$WORK"' EXIT
+# The tunnels to both GUIs, stopped by their own PIDs (sshpass and its ssh) when done.
+sshpass -e ssh $SSH_OPTS -N -o ExitOnForwardFailure=yes -L "127.0.0.1:10642:127.0.0.1:8441" -L "127.0.0.1:10643:127.0.0.1:443" -p $PORT root@127.0.0.1 &
+TUNNEL=$!
+trap 'kill $(pgrep -P "$TUNNEL") "$TUNNEL" 2>/dev/null || true; rm -rf "$WORK"' EXIT
+n=0
+until python3 -c "import socket; socket.create_connection(('127.0.0.1', 10642), 1)" 2>/dev/null; do
+  n=$((n + 1))
+  [ $n -lt 100 ] || { echo "no tunnel on 10642" >&2; exit 1; }
+  sleep 0.2
+done
 python3 -I - "$ROOT/tools/goldens/legacy.cases.json" "$WORK" "$PORT" "${1:-}" <<'PY'
 import json, re, subprocess, sys, time, urllib.parse
 cases_file, work, port, only = sys.argv[1:5]

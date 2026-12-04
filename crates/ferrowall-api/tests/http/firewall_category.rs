@@ -38,7 +38,7 @@ async fn the_category_controller_answers_like_php_in_sequence() {
     let lab = firewall_lab();
     assert_eq!(
         replay(&lab, |name| name.starts_with("firewall_category_")).await,
-        21
+        23
     );
 }
 
@@ -47,7 +47,7 @@ async fn the_group_controller_answers_like_php_in_sequence() {
     let lab = firewall_lab();
     assert_eq!(
         replay(&lab, |name| name.starts_with("firewall_group_")).await,
-        15
+        17
     );
     // The rename's registration ran, as PHP runs it after the save.
     assert!(lab

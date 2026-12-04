@@ -10,5 +10,5 @@ async fn the_pre_shared_keys_controller_answers_like_php_in_sequence() {
     let lab = lab_with(&[]);
     with_ipsec_lab(&lab);
     let keys = |name: &str| name.starts_with("ipsec_psk_");
-    assert_eq!(replay_masked(&lab, keys, ipsec_secrets).await, 10);
+    assert_eq!(replay_masked(&lab, keys, ipsec_secrets).await, 12);
 }

@@ -29,6 +29,13 @@ const VIP: ModelController = ModelController {
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "vip_settings", "get", |call| {
+        Box::pin(VIP.get(call))
+    });
+    api.route("interfaces", "vip_settings", "set", |call| {
+        Box::pin(VIP.set(call))
+    });
     api.route("interfaces", "vip_settings", "search_item", search_item);
     api.route("interfaces", "vip_settings", "get_item", get_item);
     api.route("interfaces", "vip_settings", "add_item", |call| {

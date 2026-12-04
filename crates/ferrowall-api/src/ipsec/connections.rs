@@ -69,6 +69,13 @@ fn owner(item: &ferrowall_model::Field) -> String {
 }
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("ipsec", "connections", "get", |call| {
+        Box::pin(SWANCTL.get(call))
+    });
+    api.route("ipsec", "connections", "set", |call| {
+        Box::pin(SWANCTL.set(call))
+    });
     connections(api);
     parts!(
         api,

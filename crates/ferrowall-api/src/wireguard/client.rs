@@ -21,6 +21,13 @@ use ferrowall_model::{Backend, Context, Document, Error};
 const CLIENTS: &str = "clients.client";
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("wireguard", "client", "get", |call| {
+        Box::pin(super::CLIENT.get(call))
+    });
+    api.route("wireguard", "client", "set", |call| {
+        Box::pin(super::CLIENT.set(call))
+    });
     api.route("wireguard", "client", "psk", |call| Box::pin(psk(call)));
     api.route("wireguard", "client", "list_servers", |call| {
         Box::pin(list_servers(call))

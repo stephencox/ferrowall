@@ -46,7 +46,7 @@ async fn the_vip_controller_answers_like_php_in_sequence() {
     let lab = vip_lab();
     assert_eq!(
         sequence(&lab, |name| name.starts_with("interfaces_vip_")).await,
-        22
+        24
     );
 }
 
@@ -97,7 +97,12 @@ async fn the_first_unused_vhid_is_offered() {
 #[tokio::test]
 async fn a_carp_vip_with_aliases_is_not_deleted() {
     let lab = vip_lab();
-    let refused = |name: &str| name.starts_with("interfaces_vip_") && !name.ends_with("_vip_del");
+    // The model get/set cases come after the deletes.
+    let refused = |name: &str| {
+        name.starts_with("interfaces_vip_")
+            && !name.ends_with("_vip_del")
+            && !name.contains("_model_")
+    };
     sequence(&lab, refused).await;
     let left = vips(&lab);
     assert!(left.iter().any(|(uuid, _)| uuid == CARP));

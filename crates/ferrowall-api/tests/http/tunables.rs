@@ -3,7 +3,7 @@
 
 use serde_json::{json, Value};
 
-use crate::lab::{lab_with, replay, send, sign_in, Lab, ROOT_PASSWORD};
+use crate::lab::{lab_with, replay_masked, send, sign_in, Lab, ROOT_PASSWORD};
 
 fn lab() -> Lab {
     let lab = lab_with(&[]);
@@ -46,8 +46,18 @@ fn stored(lab: &Lab) -> String {
 #[tokio::test]
 async fn the_tunables_controller_answers_like_php_in_sequence() {
     let lab = lab();
-    let checked = replay(&lab, |name| name.starts_with("tunables_")).await;
-    assert_eq!(checked, 16);
+    // kern.randompid is drawn again at every boot of the box.
+    let pid = regex::Regex::new(r#""tunable":"kern\.randompid","value":"[0-9]+""#).unwrap();
+    let checked = replay_masked(
+        &lab,
+        |name| name.starts_with("tunables_"),
+        |text| {
+            pid.replace_all(text, r#""tunable":"kern.randompid","value":"N""#)
+                .into_owned()
+        },
+    )
+    .await;
+    assert_eq!(checked, 18);
 }
 
 #[tokio::test]

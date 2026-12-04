@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"interface.interface.lan.track6-interface\":\"Option [] not in list.\",\"interface.interface.opt9.if\":\"Option [] not in list.\"}}"
+}

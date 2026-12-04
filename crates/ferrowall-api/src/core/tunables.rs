@@ -22,6 +22,13 @@ const TUNABLES: ModelController = ModelController {
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 
 pub fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("core", "tunables", "get", |call| {
+        Box::pin(TUNABLES.get(call))
+    });
+    api.route("core", "tunables", "set", |call| {
+        Box::pin(TUNABLES.set(call))
+    });
     api.route("core", "tunables", "search_item", |call| {
         Box::pin(TUNABLES.search_base(call, "item", None, Some("sysctl")))
     });

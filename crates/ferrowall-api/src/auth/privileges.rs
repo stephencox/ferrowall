@@ -21,6 +21,9 @@ const PRIV: ModelController = ModelController {
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 
 pub fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("auth", "priv", "get", |call| Box::pin(PRIV.get(call)));
+    api.route("auth", "priv", "set", |call| Box::pin(PRIV.set(call)));
     api.route("auth", "priv", "search", |call| Box::pin(search(call)));
     api.route("auth", "priv", "get_item", |call| Box::pin(get_item(call)));
     api.route("auth", "priv", "set_item", set_item);

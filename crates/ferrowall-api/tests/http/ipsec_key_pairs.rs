@@ -17,7 +17,7 @@ fn ipsec_lab() -> Lab {
 async fn the_key_pairs_controller_answers_like_php_in_sequence() {
     let lab = ipsec_lab();
     let pairs = |name: &str| name.starts_with("ipsec_keypairs_");
-    assert_eq!(replay_masked(&lab, pairs, ipsec_secrets).await, 22);
+    assert_eq!(replay_masked(&lab, pairs, ipsec_secrets).await, 24);
 }
 
 async fn post(lab: &Lab, path: &str, body: &str) -> serde_json::Value {

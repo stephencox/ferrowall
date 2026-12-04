@@ -52,7 +52,7 @@ fn removed(lab: &Lab) -> String {
 #[tokio::test]
 async fn the_vlan_controller_answers_like_php_in_sequence() {
     let lab = vlan_lab();
-    assert_eq!(replay(&lab, unassigned).await, 18);
+    assert_eq!(replay(&lab, unassigned).await, 20);
     assign(&lab, "opt1", "vlan01", "LABVLAN");
     let assigned = |name: &str| name.starts_with("interfaces_vlan_assigned_");
     assert_eq!(replay(&lab, assigned).await, 6);

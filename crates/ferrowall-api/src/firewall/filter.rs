@@ -36,6 +36,13 @@ const META: &[&str] = &[
 ];
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("firewall", "filter", "get", |call| {
+        Box::pin(RULES.controller.get(call))
+    });
+    api.route("firewall", "filter", "set", |call| {
+        Box::pin(RULES.controller.set(call))
+    });
     api.route("firewall", "filter", "search_rule", |call| {
         Box::pin(search(call))
     });

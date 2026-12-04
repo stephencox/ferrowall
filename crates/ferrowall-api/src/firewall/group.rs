@@ -21,6 +21,9 @@ const GROUP: ModelController = ModelController {
 const ITEMS: &str = "ifgroupentry";
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("firewall", "group", "get", |call| Box::pin(GROUP.get(call)));
+    api.route("firewall", "group", "set", |call| Box::pin(GROUP.set(call)));
     api.route("firewall", "group", "search_item", |call| {
         Box::pin(GROUP.search_base(call, ITEMS, None, Some("ifname")))
     });

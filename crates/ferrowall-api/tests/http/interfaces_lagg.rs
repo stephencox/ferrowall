@@ -52,7 +52,7 @@ fn laggs(lab: &Lab) -> Vec<String> {
 #[tokio::test]
 async fn the_lagg_controller_answers_like_php_in_sequence() {
     let lab = lab_with(&[]);
-    assert_eq!(replay(&lab, before_in_use).await, 11);
+    assert_eq!(replay(&lab, before_in_use).await, 13);
     vlan_on_lagg0(&lab);
     assert_eq!(
         replay(&lab, |name| name == "interfaces_lagg_in_use_del").await,

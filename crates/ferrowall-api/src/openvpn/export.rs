@@ -302,7 +302,7 @@ async fn providers(call: Call) -> Reply {
                 }
                 result.insert(vpnid, Value::Object(server));
             }
-            Ok(Value::Object(result))
+            Ok(crate::php::array(result))
         })
     })
     .await

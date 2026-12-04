@@ -31,7 +31,7 @@ fn wireguard_lab() -> Lab {
 async fn the_client_controller_answers_like_php_in_sequence() {
     let lab = wireguard_lab();
     let cases = |name: &str| name.starts_with("wireguard_client_");
-    assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 37);
+    assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 39);
 }
 
 /// `wireguard_dup_guest`'s edit on the VM: lab_wg_a's peers list lab_peer_b twice and a

@@ -71,7 +71,7 @@ fn counters(text: &str) -> String {
 #[tokio::test]
 async fn the_filter_controller_answers_like_php_in_sequence() {
     let lab = rules_lab();
-    assert_eq!(replay_masked(&lab, cases, counters).await, 63);
+    assert_eq!(replay_masked(&lab, cases, counters).await, 65);
 }
 
 fn document(lab: &Lab) -> ferrowall_model::Document {
@@ -175,7 +175,13 @@ async fn hostile_rule_requests_answer_as_php_does() {
 async fn a_rules_csv_round_trip_matches_php() {
     let lab = rules_lab();
     assert_eq!(
-        replay_masked(&lab, |name| cases(name) && !name.contains("_del"), counters).await,
+        replay_masked(
+            &lab,
+            // the model get/set cases come after the deletes
+            |name| cases(name) && !name.contains("_del") && !name.contains("_model_"),
+            counters
+        )
+        .await,
         62
     );
     // As PHP's search after the upload lists it: the new rule updated by its @uuid, its

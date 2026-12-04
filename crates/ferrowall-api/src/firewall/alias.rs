@@ -663,7 +663,7 @@ async fn export(call: Call) -> Reply {
                     .filter(|(key, _)| ids.iter().any(|id| id == key))
                     .map(|(key, item)| (key.to_string(), raw_nodes(item)))
                     .collect();
-                json!({ "aliases": { "alias": picked } })
+                json!({ "aliases": { "alias": crate::php::array(picked) } })
             })
         })
     })

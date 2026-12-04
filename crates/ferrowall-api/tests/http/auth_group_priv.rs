@@ -93,7 +93,7 @@ async fn the_group_controller_answers_like_php_in_sequence() {
 async fn the_priv_search_lists_each_privilege_with_its_users_and_groups() {
     let lab = lab_with(&[]);
     let checked = replay_masked(&lab, |name| name.starts_with("auth_priv_"), str::to_string).await;
-    assert_eq!(checked, 5);
+    assert_eq!(checked, 7);
 }
 
 #[tokio::test]

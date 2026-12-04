@@ -11,6 +11,13 @@ use ferrowall_model::Backend;
 const SERVERS: &str = "servers.server";
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("wireguard", "server", "get", |call| {
+        Box::pin(super::SERVER.get(call))
+    });
+    api.route("wireguard", "server", "set", |call| {
+        Box::pin(super::SERVER.set(call))
+    });
     api.route("wireguard", "server", "key_pair", |call| {
         Box::pin(key_pair(call))
     });

@@ -55,5 +55,5 @@ async fn a_generated_duid_is_asked_for_the_clients_address() {
 async fn the_neighbor_controller_answers_like_php_in_sequence() {
     let lab = settings_lab();
     let checked = replay(&lab, |name| name.starts_with("interfaces_neighbor_")).await;
-    assert_eq!(checked, 10);
+    assert_eq!(checked, 12);
 }

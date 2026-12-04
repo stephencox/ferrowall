@@ -26,6 +26,13 @@ const VLAN: ModelController = ModelController {
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "vlan_settings", "get", |call| {
+        Box::pin(VLAN.get(call))
+    });
+    api.route("interfaces", "vlan_settings", "set", |call| {
+        Box::pin(VLAN.set(call))
+    });
     api.route("interfaces", "vlan_settings", "search_item", |call| {
         Box::pin(search(call))
     });

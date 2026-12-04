@@ -10,5 +10,5 @@ async fn the_server_controller_answers_like_php_in_sequence() {
     let lab = lab_with(&[]);
     with_wireguard_lab(&lab);
     let cases = |name: &str| name.starts_with("wireguard_server_");
-    assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 16);
+    assert_eq!(replay_masked(&lab, cases, wireguard_secrets).await, 18);
 }

@@ -23,6 +23,13 @@ const ASSIGNMENT: ModelController = ModelController {
 };
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "assignment", "get", |call| {
+        Box::pin(ASSIGNMENT.get(call))
+    });
+    api.route("interfaces", "assignment", "set", |call| {
+        Box::pin(ASSIGNMENT.set(call))
+    });
     api.route("interfaces", "assignment", "search_item", |call| {
         Box::pin(ASSIGNMENT.search_base(call, "interface", None, None))
     });

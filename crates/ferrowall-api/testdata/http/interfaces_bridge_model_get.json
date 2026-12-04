@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"bridge\":{\"bridged\":{\"<uuid>\":{\"bridgeif\":\"bridge1\",\"members\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":1},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"linklocal\":\"0\",\"enablestp\":\"1\",\"proto\":{\"rstp\":{\"value\":\"RSTP\",\"selected\":1},\"stp\":{\"value\":\"STP\",\"selected\":0}},\"stp\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":1},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"maxage\":\"\",\"fwdelay\":\"\",\"holdcnt\":\"\",\"maxaddr\":\"\",\"timeout\":\"\",\"span\":{\"\":{\"value\":\"None\",\"selected\":1},\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":0},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"edge\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":0},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"autoedge\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":0},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"ptp\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":0},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"autoptp\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":0},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"static\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":0},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"private\":{\"lan\":{\"value\":\"LAN\",\"selected\":0},\"opt1\":{\"value\":\"LABOPT\",\"selected\":0},\"opt2\":{\"value\":\"LABBRIDGE\",\"selected\":0}},\"descr\":\"Second bridge, STP\"}}}}"
+}

@@ -16,6 +16,13 @@ const NEIGHBOR: ModelController = ModelController {
 };
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "neighbor_settings", "get", |call| {
+        Box::pin(NEIGHBOR.get(call))
+    });
+    api.route("interfaces", "neighbor_settings", "set", |call| {
+        Box::pin(NEIGHBOR.set(call))
+    });
     api.route("interfaces", "neighbor_settings", "search_item", |call| {
         Box::pin(NEIGHBOR.search_base(call, "neighbor", None, Some("vxlanid")))
     });

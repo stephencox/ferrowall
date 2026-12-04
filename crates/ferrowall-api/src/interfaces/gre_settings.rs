@@ -18,6 +18,13 @@ const GRE: Tunnel = Tunnel {
 };
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "gre_settings", "get", |call| {
+        Box::pin(GRE.model.get(call))
+    });
+    api.route("interfaces", "gre_settings", "set", |call| {
+        Box::pin(GRE.model.set(call))
+    });
     api.route("interfaces", "gre_settings", "search_item", |call| {
         GRE.search(call)
     });

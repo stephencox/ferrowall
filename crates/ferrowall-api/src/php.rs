@@ -1,6 +1,6 @@
 //! PHP behaviour the diagnostics controllers rely on, for values decoded from configd's JSON.
 
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 /// A PHP float as `json_encode()` writes it without `JSON_PRESERVE_ZERO_FRACTION`: a whole
 /// number as an integer.
@@ -20,6 +20,15 @@ pub fn whole(value: f64) -> String {
         "0".into()
     } else {
         text
+    }
+}
+
+/// An associative array as `json_encode()` writes it: `[]` when it has no entries.
+pub fn array(entries: Map<String, Value>) -> Value {
+    if entries.is_empty() {
+        Value::Array(Vec::new())
+    } else {
+        Value::Object(entries)
     }
 }
 
@@ -387,7 +396,17 @@ fn merge_entries(first: Vec<(Key, Value)>, second: Vec<(Key, Value)>) -> Vec<(Ke
 
 #[cfg(test)]
 mod tests {
-    use super::base64_decode;
+    use super::{array, base64_decode};
+    use serde_json::{json, Map};
+
+    #[test]
+    fn an_empty_array_is_encoded_as_a_list() {
+        // json_encode([]) is "[]"; with keys it is an object.
+        assert_eq!(array(Map::new()), json!([]));
+        let mut keyed = Map::new();
+        keyed.insert("1".into(), json!("a"));
+        assert_eq!(array(keyed), json!({"1": "a"}));
+    }
 
     #[test]
     fn base64_decode_skips_what_is_not_base64_as_php_does() {

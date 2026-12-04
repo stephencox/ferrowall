@@ -44,6 +44,9 @@ const EXPORT_EXTRA: &[&str] = &[
 ];
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("firewall", "d_nat", "get", |call| Box::pin(DNAT.get(call)));
+    api.route("firewall", "d_nat", "set", |call| Box::pin(DNAT.set(call)));
     api.route("firewall", "d_nat", "search_rule", |call| {
         Box::pin(search(call))
     });

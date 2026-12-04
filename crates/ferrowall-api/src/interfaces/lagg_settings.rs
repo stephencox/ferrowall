@@ -25,6 +25,13 @@ const LAGG: ModelController = ModelController {
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "lagg_settings", "get", |call| {
+        Box::pin(LAGG.get(call))
+    });
+    api.route("interfaces", "lagg_settings", "set", |call| {
+        Box::pin(LAGG.set(call))
+    });
     api.route("interfaces", "lagg_settings", "search_item", |call| {
         Box::pin(LAGG.search_base(call, "lagg", None, Some("descr")))
     });

@@ -21,6 +21,13 @@ const CATEGORY: ModelController = ModelController {
 const ITEMS: &str = "categories.category";
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("firewall", "category", "get", |call| {
+        Box::pin(CATEGORY.get(call))
+    });
+    api.route("firewall", "category", "set", |call| {
+        Box::pin(CATEGORY.set(call))
+    });
     api.route("firewall", "category", "search_item", |call| {
         Box::pin(search(call))
     });

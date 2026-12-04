@@ -7,6 +7,13 @@ use crate::mvc::router::Endpoints;
 const KEYS: &str = "preSharedKeys.preSharedKey";
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("ipsec", "pre_shared_keys", "get", |call| {
+        Box::pin(super::IPSEC.get(call))
+    });
+    api.route("ipsec", "pre_shared_keys", "set", |call| {
+        Box::pin(super::IPSEC.set(call))
+    });
     api.route("ipsec", "pre_shared_keys", "search_item", |call| {
         Box::pin(IPSEC.search_base(call, KEYS, None, None))
     });

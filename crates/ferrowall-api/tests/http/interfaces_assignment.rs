@@ -72,7 +72,7 @@ async fn the_assignment_controller_answers_like_php_in_sequence() {
         |name| guest(&lab, name),
     )
     .await;
-    assert_eq!(checked, 24);
+    assert_eq!(checked, 26);
 }
 
 /// New interfaces are the first free `optN`, from 1, and the add answers it as the uuid.

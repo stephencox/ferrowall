@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"gre\":{\"gre\":{\"<uuid>\":{\"local-addr\":\"lan\",\"%local-addr\":\"LAN\",\"if\":\"lan\",\"ipaddr\":\"\",\"greif\":\"gre0\",\"remote-addr\":\"192.0.2.20\",\"tunnel-local-addr\":\"10.99.20.1\",\"tunnel-remote-addr\":\"10.99.20.2\",\"tunnel-remote-net\":\"32\",\"descr\":\"Lab GRE\"}}}}"
+}

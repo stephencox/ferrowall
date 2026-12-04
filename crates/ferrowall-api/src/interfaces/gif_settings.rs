@@ -45,6 +45,13 @@ const GIF: Tunnel = Tunnel {
 };
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "gif_settings", "get", |call| {
+        Box::pin(GIF.model.get(call))
+    });
+    api.route("interfaces", "gif_settings", "set", |call| {
+        Box::pin(GIF.model.set(call))
+    });
     api.route("interfaces", "gif_settings", "search_item", |call| {
         GIF.search(call)
     });

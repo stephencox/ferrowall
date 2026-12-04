@@ -47,12 +47,12 @@ async fn sequence(lab: &Lab, kind: &str) -> usize {
 #[tokio::test]
 async fn each_device_controller_answers_like_php_in_sequence() {
     for (kind, cases) in [
-        ("bridge", 12),
-        ("gif", 15),
-        ("gre", 15),
-        ("loopback", 10),
+        ("bridge", 14),
+        ("gif", 17),
+        ("gre", 17),
+        ("loopback", 12),
         ("tap", 11),
-        ("vxlan", 12),
+        ("vxlan", 14),
     ] {
         let lab = device_lab();
         assert_eq!(sequence(&lab, kind).await, cases, "{kind}");

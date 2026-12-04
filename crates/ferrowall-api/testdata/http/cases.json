@@ -4856,6 +4856,12 @@
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  },
  {
+  "name": "firewall_alias_io_export_unknown_ids",
+  "method": "GET",
+  "path": "/api/firewall/alias/export?ids=00000000-0000-4000-8000-000000000000",
+  "client": "root"
+ },
+ {
   "name": "firewall_category_search",
   "method": "POST",
   "path": "/api/firewall/category/search_item",
@@ -10697,6 +10703,311 @@
   "name": "menu_favorite_tree",
   "method": "GET",
   "path": "/api/core/menu/tree",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_model_get",
+  "method": "GET",
+  "path": "/api/firewall/filter/get",
+  "client": "root"
+ },
+ {
+  "name": "firewall_filter_model_set_empty",
+  "method": "POST",
+  "path": "/api/firewall/filter/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_nat_npt_model_get",
+  "method": "GET",
+  "path": "/api/firewall/npt/get",
+  "client": "root"
+ },
+ {
+  "name": "firewall_nat_npt_model_set_empty",
+  "method": "POST",
+  "path": "/api/firewall/npt/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_nat_one_to_one_model_get",
+  "method": "GET",
+  "path": "/api/firewall/one_to_one/get",
+  "client": "root"
+ },
+ {
+  "name": "firewall_nat_one_to_one_model_set_empty",
+  "method": "POST",
+  "path": "/api/firewall/one_to_one/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_dnat_model_get",
+  "method": "GET",
+  "path": "/api/firewall/d_nat/get",
+  "client": "root"
+ },
+ {
+  "name": "firewall_dnat_model_set_empty",
+  "method": "POST",
+  "path": "/api/firewall/d_nat/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_category_model_get",
+  "method": "GET",
+  "path": "/api/firewall/category/get",
+  "client": "root"
+ },
+ {
+  "name": "firewall_category_model_set_empty",
+  "method": "POST",
+  "path": "/api/firewall/category/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "firewall_group_model_get",
+  "method": "GET",
+  "path": "/api/firewall/group/get",
+  "client": "root"
+ },
+ {
+  "name": "firewall_group_model_set_empty",
+  "method": "POST",
+  "path": "/api/firewall/group/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "auth_priv_model_get",
+  "method": "GET",
+  "path": "/api/auth/priv/get",
+  "client": "root"
+ },
+ {
+  "name": "auth_priv_model_set_empty",
+  "method": "POST",
+  "path": "/api/auth/priv/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "tunables_model_get",
+  "method": "GET",
+  "path": "/api/core/tunables/get",
+  "client": "root"
+ },
+ {
+  "name": "tunables_model_set_empty",
+  "method": "POST",
+  "path": "/api/core/tunables/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_connections_model_get",
+  "method": "GET",
+  "path": "/api/ipsec/connections/get",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_connections_model_set_empty",
+  "method": "POST",
+  "path": "/api/ipsec/connections/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_keypairs_model_get",
+  "method": "GET",
+  "path": "/api/ipsec/key_pairs/get",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_keypairs_model_set_empty",
+  "method": "POST",
+  "path": "/api/ipsec/key_pairs/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ipsec_psk_model_get",
+  "method": "GET",
+  "path": "/api/ipsec/pre_shared_keys/get",
+  "client": "root"
+ },
+ {
+  "name": "ipsec_psk_model_set_empty",
+  "method": "POST",
+  "path": "/api/ipsec/pre_shared_keys/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_assignment_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/assignment/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_assignment_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/assignment/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_bridge_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/bridge_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_bridge_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gif_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/gif_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gif_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/gif_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_gre_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/gre_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_gre_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/gre_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_lagg_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/lagg_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_lagg_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/lagg_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_loopback_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/loopback_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_loopback_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/loopback_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_neighbor_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/neighbor_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_neighbor_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/neighbor_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vip_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/vip_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vip_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/vip_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vlan_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/vlan_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vlan_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/vlan_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "interfaces_vxlan_model_get",
+  "method": "GET",
+  "path": "/api/interfaces/vxlan_settings/get",
+  "client": "root"
+ },
+ {
+  "name": "interfaces_vxlan_model_set_empty",
+  "method": "POST",
+  "path": "/api/interfaces/vxlan_settings/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "wireguard_client_model_get",
+  "method": "GET",
+  "path": "/api/wireguard/client/get",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_client_model_set_empty",
+  "method": "POST",
+  "path": "/api/wireguard/client/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "wireguard_server_model_get",
+  "method": "GET",
+  "path": "/api/wireguard/server/get",
+  "client": "root"
+ },
+ {
+  "name": "wireguard_server_model_set_empty",
+  "method": "POST",
+  "path": "/api/wireguard/server/set",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "vpn_none_providers",
+  "method": "GET",
+  "path": "/api/openvpn/export/providers",
   "client": "root"
  }
 ]

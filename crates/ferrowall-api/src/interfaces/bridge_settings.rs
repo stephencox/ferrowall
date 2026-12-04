@@ -20,6 +20,13 @@ const BRIDGE: ModelController = ModelController {
 };
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("interfaces", "bridge_settings", "get", |call| {
+        Box::pin(BRIDGE.get(call))
+    });
+    api.route("interfaces", "bridge_settings", "set", |call| {
+        Box::pin(BRIDGE.set(call))
+    });
     api.route("interfaces", "bridge_settings", "search_item", |call| {
         Box::pin(BRIDGE.search_base(call, "bridged", None, Some("descr")))
     });

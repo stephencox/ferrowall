@@ -23,6 +23,13 @@ fn mark_dirty_on(tmp: &std::path::Path, reply: Reply, outcome: &str) -> Reply {
 }
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("ipsec", "key_pairs", "get", |call| {
+        Box::pin(super::IPSEC.get(call))
+    });
+    api.route("ipsec", "key_pairs", "set", |call| {
+        Box::pin(super::IPSEC.set(call))
+    });
     api.route("ipsec", "key_pairs", "search_item", |call| {
         Box::pin(IPSEC.search_base(call, PAIRS, None, None))
     });

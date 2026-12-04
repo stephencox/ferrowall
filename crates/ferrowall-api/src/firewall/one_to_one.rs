@@ -16,6 +16,13 @@ const RULES: RuleSet = RuleSet {
 const META: &[&str] = &["source_net", "destination_net"];
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // ApiMutableModelControllerBase's getAction() and setAction().
+    api.route("firewall", "one_to_one", "get", |call| {
+        Box::pin(RULES.controller.get(call))
+    });
+    api.route("firewall", "one_to_one", "set", |call| {
+        Box::pin(RULES.controller.set(call))
+    });
     api.route("firewall", "one_to_one", "search_rule", |call| {
         Box::pin(RULES.search(call, META))
     });

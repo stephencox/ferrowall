@@ -43,7 +43,7 @@ async fn one_to_one_and_npt_answer_like_php_in_sequence() {
     let lab = rules_lab();
     assert_eq!(
         replay(&lab, |name| name.starts_with("firewall_nat_")).await,
-        83
+        87
     );
     assert!(lab
         .configd
@@ -104,10 +104,12 @@ async fn hostile_nat_requests_answer_as_php_does() {
 #[tokio::test]
 async fn a_nat_csv_round_trip_matches_php() {
     let lab = rules_lab();
-    // Every case but the deletes, so the uploads' results stay in the config.
+    // Every case but the deletes, so the uploads' results stay in the config (and the model
+    // get/set cases, recorded after them).
     assert_eq!(
         replay(&lab, |name| name.starts_with("firewall_nat_")
-            && !name.contains("_del"))
+            && !name.contains("_del")
+            && !name.contains("_model_"))
         .await,
         75
     );
@@ -198,7 +200,7 @@ async fn destination_nat_answers_like_php_in_sequence() {
     assert_eq!(
         crate::lab::replay_masked(&lab, |name| name.starts_with("firewall_dnat_"), stamp_times)
             .await,
-        27
+        29
     );
 }
 

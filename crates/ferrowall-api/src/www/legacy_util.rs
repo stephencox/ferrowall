@@ -210,7 +210,7 @@ pub fn make_config_revision_entry(visit: &super::legacy::Visit) -> Value {
 }
 
 /// `is_subsystem_dirty($subsystem)`: a change saved but not yet applied
-/// (`/tmp/<subsystem>.dirty`).
+/// (`<subsystem>.dirty` in `tmp`, the GUI's /var/lib/php/tmp since 26.7.10).
 pub fn is_subsystem_dirty(tmp: &std::path::Path, subsystem: &str) -> bool {
     tmp.join(format!("{subsystem}.dirty")).exists()
 }

@@ -310,7 +310,7 @@ test("an apply whose backend step fails says so and keeps the banner", async () 
         JSON.stringify({
           result: "saved",
           location: "/interfaces.php?if=opt1",
-          failed_steps: ["ferrowall interfaces apply"],
+          failed_steps: ["interface legacy apply"],
         }),
       );
     return new Response("", { status: 404 });
@@ -319,6 +319,6 @@ test("an apply whose backend step fails says so and keeps the banner", async () 
   await userEvent.click(
     await screen.findByRole("button", { name: "Apply changes" }),
   );
-  expect(await screen.findByText(/ferrowall interfaces apply/)).toBeVisible();
+  expect(await screen.findByText(/interface legacy apply/)).toBeVisible();
   expect(screen.getByRole("button", { name: "Apply changes" })).toBeVisible();
 });

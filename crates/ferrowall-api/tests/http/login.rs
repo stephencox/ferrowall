@@ -284,3 +284,53 @@ async fn an_error_page_is_in_the_system_language() {
         .body
         .contains("<title>Fehler | labgate.internal</title>"));
 }
+
+/// A `/ui/` POST may carry its token in a multipart form, as PHP's `$_POST` reads that too
+/// (`ControllerBase::beforeExecuteRoute()` checks `$this->security->checkToken()`).
+#[tokio::test]
+async fn a_ui_post_reads_its_token_from_a_multipart_form() {
+    let lab = lab_with(&[]);
+    let (field, token, session) = login_form(&lab.router).await;
+    let signed_in = send(
+        &lab.router,
+        "POST",
+        "/",
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("content-type", "application/x-www-form-urlencoded".into()),
+        ],
+        &format!("usernamefld=root&passwordfld={ROOT_PASSWORD}&login=1&{field}={token}"),
+    )
+    .await;
+    let session = signed_in
+        .session_cookie()
+        .expect("a new session id at login");
+    let post = |value: &str| {
+        format!(
+            "--XyZ\r\nContent-Disposition: form-data; name=\"other\"\r\n\r\nx\r\n\
+             --XyZ\r\nContent-Disposition: form-data; name=\"{field}\"\r\n\r\n{value}\r\n--XyZ--\r\n"
+        )
+    };
+    let headers = [
+        ("cookie", format!("ferrowall_session={session}")),
+        ("content-type", "multipart/form-data; boundary=XyZ".into()),
+    ];
+    let page = send(
+        &lab.router,
+        "POST",
+        "/ui/core/firmware",
+        &headers,
+        &post(&token),
+    )
+    .await;
+    assert_eq!(page.status, 200, "{page:?}");
+    let refused = send(
+        &lab.router,
+        "POST",
+        "/ui/core/firmware",
+        &headers,
+        &post("wrong"),
+    )
+    .await;
+    assert_eq!(refused.status, 403);
+}

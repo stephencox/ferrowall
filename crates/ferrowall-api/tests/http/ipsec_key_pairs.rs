@@ -73,7 +73,8 @@ async fn a_key_pair_keeps_its_private_key_out_of_configd_and_logs() {
     }
 }
 
-/// `touch('/tmp/ipsec.dirty')` after a saved add, set or delete, and not after a refused one.
+/// `touch('/var/lib/php/tmp/ipsec.dirty')` after a saved add, set or delete, and not after a
+/// refused one.
 #[tokio::test]
 async fn the_dirty_marker_is_touched_only_on_a_saved_key_pair() {
     let lab = ipsec_lab();

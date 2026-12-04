@@ -167,6 +167,58 @@ pub fn parse_input(body: &str) -> Value {
     parse(body, MAX_INPUT_VARS)
 }
 
+/// A `multipart/form-data` body as PHP fills `$_POST` from it: each part without a
+/// `filename` (a file goes to `$_FILES`) by its `name`, read with the same rules as a
+/// urlencoded body. `content_type` is the request's header, holding the boundary.
+pub fn parse_multipart(body: &[u8], content_type: &str) -> Value {
+    let boundary = content_type.split(';').find_map(|param| {
+        let (key, value) = param.trim().split_once('=')?;
+        key.eq_ignore_ascii_case("boundary")
+            .then(|| value.trim_matches('"').to_string())
+    });
+    let Some(boundary) = boundary.filter(|boundary| !boundary.is_empty()) else {
+        return Value::Array(Vec::new());
+    };
+    let body = String::from_utf8_lossy(body);
+    let delimiter = format!("--{boundary}");
+    let mut fields = Vec::new();
+    for part in body.split(delimiter.as_str()).skip(1) {
+        if part.starts_with("--") {
+            break;
+        }
+        let part = part.strip_prefix("\r\n").unwrap_or(part);
+        let Some((headers, value)) = part.split_once("\r\n\r\n") else {
+            continue;
+        };
+        let disposition = headers
+            .split("\r\n")
+            .find_map(|line| {
+                let (name, value) = line.split_once(':')?;
+                name.trim()
+                    .eq_ignore_ascii_case("content-disposition")
+                    .then_some(value)
+            })
+            .unwrap_or_default();
+        let param = |wanted: &str| {
+            disposition.split(';').find_map(|param| {
+                let (key, value) = param.trim().split_once('=')?;
+                key.eq_ignore_ascii_case(wanted)
+                    .then(|| value.trim_matches('"').to_string())
+            })
+        };
+        let (Some(name), None) = (param("name"), param("filename")) else {
+            continue;
+        };
+        let value = value.strip_suffix("\r\n").unwrap_or(value);
+        fields.push(format!(
+            "{}={}",
+            crate::php::urlencode(&name),
+            crate::php::urlencode(value)
+        ));
+    }
+    parse_input(&fields.join("&"))
+}
+
 fn parse(body: &str, max_vars: usize) -> Value {
     let mut result = Array::default();
     for pair in body
@@ -242,5 +294,27 @@ fn register(result: &mut Array, name: &str, value: String) {
     match last {
         Some(key) => table.set(key.clone(), Node::Str(value)),
         None => table.append(Node::Str(value)),
+    }
+}
+
+#[cfg(test)]
+mod multipart_tests {
+    use super::parse_multipart;
+    use serde_json::json;
+
+    #[test]
+    fn a_multipart_form_fills_post_with_its_fields_but_not_its_files() {
+        let body = "--b1\r\nContent-Disposition: form-data; name=\"a[]\"\r\n\r\none\r\n\
+                    --b1\r\nContent-Disposition: form-data; name=\"up\"; filename=\"x.xml\"\r\n\
+                    Content-Type: text/xml\r\n\r\n<x/>\r\n\
+                    --b1\r\nContent-Disposition: form-data; name=\"a[]\"\r\n\r\ntwo\r\nlines\r\n--b1--\r\n";
+        assert_eq!(
+            parse_multipart(body.as_bytes(), "multipart/form-data; boundary=\"b1\""),
+            json!({"a": ["one", "two\r\nlines"]})
+        );
+        assert_eq!(
+            parse_multipart(body.as_bytes(), "multipart/form-data"),
+            json!([])
+        );
     }
 }

@@ -2,8 +2,9 @@
 //! settings, the scrub rules (`$config['filter']['scrub']['rule']`) with their interfaces,
 //! sources and destinations described, the saved message (`?savemsg=`) and the apply box while
 //! the filter is dirty. The POST is the page's `act`: `edit` (the general settings), `del`,
-//! `del_x`, `move` and `toggle`, each marking the filter dirty (`/tmp/filter.dirty`, which the
-//! stock pages read too), or `apply`, which reloads the filter and clears the marker.
+//! `del_x`, `move` and `toggle`, each marking the filter dirty
+//! (`/var/lib/php/tmp/filter.dirty`, which the stock pages read too), or `apply`, which
+//! reloads the filter and clears the marker.
 
 use ferrowall_model::filter_inc::{
     alias_description, is_alias, move_config_list_items, specialnets,

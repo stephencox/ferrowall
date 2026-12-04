@@ -549,12 +549,16 @@ impl Router {
             return static_files::not_found();
         };
         if incoming.method == hyper::Method::POST {
-            let urlencoded = incoming.header("content-type").is_some_and(|kind| {
-                kind.to_ascii_lowercase()
-                    .starts_with("application/x-www-form-urlencoded")
-            });
-            let post = if urlencoded {
+            // `$_POST`: a urlencoded or multipart form; any other body leaves it empty.
+            let kind = incoming
+                .header("content-type")
+                .unwrap_or_default()
+                .to_ascii_lowercase();
+            let post = if kind.starts_with("application/x-www-form-urlencoded") {
                 mvc::request::parse_input(&String::from_utf8_lossy(&incoming.body))
+            } else if kind.starts_with("multipart/form-data") {
+                let header = incoming.header("content-type").unwrap_or_default();
+                mvc::request::parse_multipart(&incoming.body, header)
             } else {
                 serde_json::Value::Array(Vec::new())
             };

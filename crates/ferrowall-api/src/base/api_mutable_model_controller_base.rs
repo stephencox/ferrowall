@@ -262,7 +262,7 @@ impl Edit<'_> {
         let reference = item.state.reference.clone();
         let uuid = item.attribute("uuid").unwrap_or_default().to_string();
         // What the fields' own setValue() does elsewhere in the model (Unbound's aliases).
-        self.model.reflect();
+        self.model.reflect(&reference);
         match self.validated_save(&reference, post_field, saving, false)? {
             Some(failed) => Ok(failed),
             None => Ok(json!({ "result": "saved", "uuid": uuid })),
@@ -306,7 +306,7 @@ impl Edit<'_> {
         if let Some(overlay) = overlay {
             item.set_nodes(overlay)?;
         }
-        self.model.reflect();
+        self.model.reflect(&reference);
         match self.validated_save(&reference, post_field, saving, true)? {
             Some(failed) => Ok(failed),
             None => Ok(json!({ "result": "saved" })),
@@ -573,7 +573,7 @@ impl Edit<'_> {
                     }
                 }
             }
-            self.model.reflect();
+            self.model.reflect(&format!("{path}.{uuid}"));
         }
         let mut result = Map::new();
         result.insert("validations".into(), Value::Array(validations));

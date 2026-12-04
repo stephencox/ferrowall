@@ -22,5 +22,6 @@
   {"name": "networks of two sizes", "blocklist": "new", "set": {"description": "sizes", "source_nets": "192.0.2.0/24,198.51.100.0/25"}},
   {"name": "networks of two families", "blocklist": "new", "set": {"description": "families", "source_nets": "192.0.2.0/24,2001:db8::/24"}},
   {"name": "a network without a size", "blocklist": "new", "set": {"description": "bare", "source_nets": "192.0.2.1,192.0.2.0/24"}},
-  {"name": "equal networks", "blocklist": "new", "set": {"description": "equal", "source_nets": "192.0.2.0/24,198.51.100.0/24"}}
+  {"name": "equal networks", "blocklist": "new", "set": {"description": "equal", "source_nets": "192.0.2.0/24,198.51.100.0/24"}},
+  {"name": "the domain changed with the aliases", "host": "lab-a", "set": {"domain": "new.internal", "aliases": "alias-a.new.internal,alias-b.other.internal"}}
 ]

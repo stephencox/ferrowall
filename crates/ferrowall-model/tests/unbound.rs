@@ -131,7 +131,7 @@ fn run_case(case: &Value, model: &mut Model, ctx: &Context) -> Value {
             .unwrap()
             .set_nodes(&case["set"])
             .unwrap();
-        model.reflect();
+        model.reflect(&reference);
         node_ref = Some(reference);
     }
     let full = case["full"].as_bool().unwrap_or(false);
@@ -211,7 +211,7 @@ fn aliases_are_reflected_as_php_does() {
         assert_eq!(actual, *expected, "{}", case["name"]);
         checked += 1;
     }
-    assert_eq!(checked, 24);
+    assert_eq!(checked, 25);
 }
 
 /// Faked `service list` answers, which the lab can't give: a faulty `dns_ports` is skipped,

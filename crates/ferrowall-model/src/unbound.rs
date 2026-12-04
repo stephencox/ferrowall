@@ -84,17 +84,21 @@ fn names<'a>(items: impl IntoIterator<Item = &'a str>) -> Vec<String> {
         .collect()
 }
 
-/// `AliasReflector::setValue()` for every host override, after values were set on the
-/// model: where a host's `aliases` differs from what loading found, the aliases it no longer
-/// names are deleted and those it newly names are added (enabled, pointing at the host, the
-/// domain left empty when it is the host's own). An alias the host already has is not
-/// added again, so running this twice for one set changes nothing more.
-pub fn reflect_aliases(root: &mut Field) {
+/// `AliasReflector::setValue()` for the host override at `only` (its uuid), or for every
+/// host after values were set on the whole model: where a host's `aliases` differs from what
+/// loading found, the aliases it no longer names are deleted and those it newly names are
+/// added (enabled, pointing at the host, the domain left empty when it is the host's own),
+/// each as PHP adds it, even where the host already has the same one. Run once per set, as
+/// PHP's `setValue()` runs once.
+pub fn reflect_aliases(root: &mut Field, only: Option<&str>) {
     let Some(hosts) = root.find("hosts.host") else {
         return;
     };
     let mut plans: Vec<(String, String, Vec<String>, Vec<String>)> = Vec::new();
     for (uuid, host) in hosts.items() {
+        if only.is_some_and(|wanted| wanted != uuid) {
+            continue;
+        }
         let Some(field) = host.child("aliases") else {
             continue;
         };
@@ -159,15 +163,8 @@ pub fn reflect_aliases(root: &mut Field) {
                 }
             }
         }
-        let existing = of_host(aliases);
         for name in &to_add {
             let (host, alias_domain) = own(name);
-            if existing
-                .iter()
-                .any(|(_, hostname, stored)| *hostname == host && *stored == alias_domain)
-            {
-                continue;
-            }
             if let Ok(item) = aliases.add(None) {
                 // A host override's own fields are plain; set_nodes() can't fail on them.
                 let _ = item.set_nodes(&json!({

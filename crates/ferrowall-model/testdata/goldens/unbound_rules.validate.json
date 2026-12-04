@@ -22,5 +22,6 @@
 {"name":"networks of two sizes","messages":[["dnsbl.blocklist.{new}.source_nets","All offered networks should be equally sized to avoid overlaps."]],"aliases":[["lab-a","alias-a","","1",""],["lab-a","alias-b","other.internal","1",""]]},
 {"name":"networks of two families","messages":[["dnsbl.blocklist.{new}.source_nets","Please specify a valid network segment or address (IPv4/IPv6). If a mask is provided, please omit the host bits."],["dnsbl.blocklist.{new}.source_nets","All offered networks should use the same IP protocol."]],"aliases":[["lab-a","alias-a","","1",""],["lab-a","alias-b","other.internal","1",""]]},
 {"name":"a network without a size","messages":[["dnsbl.blocklist.{new}.source_nets","All offered networks should be equally sized to avoid overlaps."]],"aliases":[["lab-a","alias-a","","1",""],["lab-a","alias-b","other.internal","1",""]]},
-{"name":"equal networks","messages":[],"aliases":[["lab-a","alias-a","","1",""],["lab-a","alias-b","other.internal","1",""]]}
+{"name":"equal networks","messages":[],"aliases":[["lab-a","alias-a","","1",""],["lab-a","alias-b","other.internal","1",""]]},
+{"name":"the domain changed with the aliases","messages":[],"aliases":[["lab-a","alias-a","","1",""],["lab-a","alias-b","other.internal","1",""],["lab-a","alias-a","","1",""]],"host_aliases":"alias-a.new.internal,alias-b.other.internal"}
 ]

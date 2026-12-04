@@ -44,10 +44,19 @@ pub(crate) fn derive(class: &str, root: &mut Field, ctx: &Context, full: bool) {
 }
 
 /// What setting values does to the rest of `class`'s model besides those fields (an
-/// Unbound host override's aliases, kept in the model's own list).
-pub(crate) fn reflect(class: &str, root: &mut Field) {
-    if class == crate::unbound::UNBOUND {
-        crate::unbound::reflect_aliases(root);
+/// Unbound host override's aliases, kept in the model's own list): for the item at
+/// `reference`, or for the whole model without one.
+pub(crate) fn reflect(class: &str, root: &mut Field, reference: Option<&str>) {
+    if class != crate::unbound::UNBOUND {
+        return;
+    }
+    match reference {
+        None => crate::unbound::reflect_aliases(root, None),
+        Some(reference) => {
+            if let Some(uuid) = reference.strip_prefix("hosts.host.") {
+                crate::unbound::reflect_aliases(root, Some(uuid));
+            }
+        }
     }
 }
 

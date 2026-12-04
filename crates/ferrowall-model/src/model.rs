@@ -392,16 +392,16 @@ impl Model {
     /// `setNodes()`, then what the fields' own `setValue()` does to the rest of the model.
     pub fn set_nodes(&mut self, data: &Value) -> Result<(), Error> {
         let result = self.root.set_nodes(data);
-        self.reflect();
+        crate::model_rules::reflect(&self.class, &mut self.root, None);
         result
     }
 
     /// What the fields' own `setValue()` does to the rest of the model (an Unbound host
-    /// override's aliases, which live in the model's own list), for values set on one of
-    /// its nodes (`get_node_by_reference_mut()`). Running it again for the same values
-    /// changes nothing.
-    pub fn reflect(&mut self) {
-        crate::model_rules::reflect(&self.class, &mut self.root);
+    /// override's aliases, which live in the model's own list), for values just set on the
+    /// item at `reference` (`get_node_by_reference_mut()`). Call it once per set, as PHP's
+    /// `setValue()` runs once: each call adds the aliases the host newly names.
+    pub fn reflect(&mut self, reference: &str) {
+        crate::model_rules::reflect(&self.class, &mut self.root, Some(reference));
     }
 
     /// `performValidation()`: the changed fields, or every field with `full`. Options that

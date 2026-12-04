@@ -9,6 +9,7 @@ import {
   type Sent,
 } from "../test/recorded";
 import { ModelGrid } from "./ModelGrid";
+import type { Row } from "./search";
 
 const dialog = recordedForm("OPNsense/Cron/dialogEdit") as FormDefinition;
 const grid = recordedForm("OPNsense/Cron/dialogEdit", "grid") as FormGrid;
@@ -405,5 +406,84 @@ describe("the grid", () => {
         `${endpoints.del}00000000-0000-4000-8000-000000000002`,
       ]),
     );
+  });
+});
+
+describe("child rows", () => {
+  const hostDialog = recordedForm(
+    "OPNsense/Unbound/dialogHostOverride",
+  ) as FormDefinition;
+  const hostGrid = recordedForm(
+    "OPNsense/Unbound/dialogHostOverride",
+    "grid",
+  ) as FormGrid;
+  const aliasDialog = recordedForm(
+    "OPNsense/Unbound/dialogHostAlias",
+  ) as FormDefinition;
+  const hosts = {
+    search: "/api/unbound/settings/search_host_override",
+    get: "/api/unbound/settings/get_host_override/",
+    toggle: "/api/unbound/settings/toggle_host_override/",
+  };
+  const aliases = {
+    search: "/api/unbound/settings/search_host_alias",
+    get: "/api/unbound/settings/get_host_alias/",
+    toggle: "/api/unbound/settings/toggle_host_alias/",
+  };
+
+  function showHosts(withChildren: boolean) {
+    render(
+      <ModelGrid
+        grid={hostGrid}
+        dialog={hostDialog}
+        endpoints={hosts}
+        select={false}
+        children={
+          withChildren
+            ? (row) => (row._children as Row[] | undefined) ?? []
+            : undefined
+        }
+        override={(row) =>
+          row.isAlias
+            ? { endpoints: aliases, dialog: aliasDialog, title: "Edit alias" }
+            : undefined
+        }
+      />,
+    );
+  }
+
+  test("a row without children draws nothing extra", async () => {
+    serve({ [hosts.search]: () => recorded("unbound_settings_host_search") });
+    showHosts(true);
+    await screen.findByText("lab-mx");
+    // lab-a has two aliases; lab-mx, lab-off and the wildcard none.
+    expect(screen.getAllByRole("button", { name: "Expand" })).toHaveLength(1);
+    expect(screen.queryByText("alias-a")).toBeNull();
+  });
+
+  test("without `children` a grid draws no expand control", async () => {
+    serve({ [hosts.search]: () => recorded("unbound_settings_host_search") });
+    showHosts(false);
+    await screen.findByText("lab-mx");
+    expect(screen.queryByRole("button", { name: "Expand" })).toBeNull();
+  });
+
+  test("an open row shows its children, which toggle through their own endpoint", async () => {
+    const sent = serve({
+      [hosts.search]: () => recorded("unbound_settings_host_search"),
+      [aliases.toggle]: () => new Response('{"result":"Disabled"}'),
+    });
+    showHosts(true);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Expand" }),
+    );
+    const alias = (await screen.findByText("alias-a")).closest("tr");
+    if (!alias) throw new Error("no alias row");
+    await userEvent.click(within(alias).getByRole("checkbox"));
+    await waitFor(() =>
+      expect(sent.some(({ url }) => url.startsWith(aliases.toggle))).toBe(true),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Collapse" }));
+    expect(screen.queryByText("alias-a")).toBeNull();
   });
 });

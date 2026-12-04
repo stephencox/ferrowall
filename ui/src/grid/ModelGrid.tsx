@@ -7,6 +7,8 @@ import EditIcon from "@mui/icons-material/Edit";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import CloseFullscreenIcon from "@mui/icons-material/CloseFullscreen";
+import AddBoxOutlinedIcon from "@mui/icons-material/AddBoxOutlined";
+import IndeterminateCheckBoxOutlinedIcon from "@mui/icons-material/IndeterminateCheckBoxOutlined";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import Alert from "@mui/material/Alert";
@@ -88,8 +90,16 @@ interface Props {
   /** The row field that names a row in the endpoints' URLs (UIBootgrid's `datakey`), when
    * it isn't the grid's identifier column. */
   datakey?: string;
-  /** A page's own commands for a row (UIBootgrid's `commands`), before the usual ones. */
-  rowCommands?: (row: Row) => ReactNode;
+  /** A page's own commands for a row (UIBootgrid's `commands`), before the usual ones;
+   * `add` opens a new item of another kind (a command override's `command_add`). */
+  rowCommands?: (row: Row, add: (override: Override) => void) => ReactNode;
+  /** A row's child rows (Tabulator's `dataTree`, from `_children`): a row with any gets an
+   * expand control in the `tree` column, and they are drawn under it while it is open.
+   * Rows start closed; a row whose children grew in a save is opened (`expandDataTree()`). */
+  children?: (row: Row) => Row[];
+  /** The other kind of item a row stands for (UIBootgrid's command overrides, a host's
+   * alias): its endpoints and dialog, used by that row's edit, copy, delete and toggle. */
+  override?: (row: Row) => Override | undefined;
   /** The commands a row offers, when the page's `commands` formatter narrows them. */
   commands?: (row: Row) => Command[];
   /** The page's own `rowtoggle`, drawn as the stock play button ("Enable" or "Disable"):
@@ -103,7 +113,7 @@ interface Props {
   select?: boolean;
   /** The page's `requestHandler`: what it adds to each search request. */
   requestHandler?: (request: SearchRequest) => Record<string, unknown>;
-  /** The page's own `rowCount` choices, which leave out "All". */
+  /** The page's own `rowCount` choices; -1 is "All". */
   rowCounts?: number[];
   /** Told the search phrase each time it is searched for. */
   onPhrase?: (phrase: string) => void;
@@ -141,6 +151,15 @@ interface Props {
 
 export type Command = "edit" | "copy" | "delete";
 
+/** Another kind of item a grid's row or command works on: its endpoints, edit dialog and
+ * title, and the query its get carries (the page's `requestHandler` for it). */
+export interface Override {
+  endpoints: Endpoints;
+  dialog: FormDefinition;
+  title: string;
+  getQuery?: string;
+}
+
 /** `url` with `query` added to its query string, when there is one. */
 function withQuery(url: string, query?: string) {
   if (!query) return url;
@@ -162,10 +181,11 @@ export function byteFormat(
   return `${(value / base ** index).toFixed(index === 0 ? 0 : decimals)} ${units[index] ?? ""}`;
 }
 
-type Editing =
+type Editing = (
   | { kind: "add" }
   | { kind: "edit"; uuid: string }
-  | { kind: "copy"; uuid: string };
+  | { kind: "copy"; uuid: string }
+) & { override?: Override };
 
 export function ModelGrid({
   grid,
@@ -194,6 +214,8 @@ export function ModelGrid({
   jump,
   source,
   rowCommands,
+  children,
+  override,
   onSaved,
   onSelect,
   rows: reshape,
@@ -224,7 +246,11 @@ export function ModelGrid({
   const [editing, setEditing] = useState<Editing | undefined>(
     open ? { kind: "edit", uuid: open } : undefined,
   );
-  const [removing, setRemoving] = useState<string[]>();
+  const [removing, setRemoving] = useState<{ uuids: string[]; del?: string }>();
+  // The rows whose children show, and before a save each row's child count, so the rows
+  // whose children grew open once its search answers.
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [counted, setCounted] = useState<Map<string, number>>();
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
   const [warning, setWarning] = useState<string>();
@@ -309,11 +335,11 @@ export function ModelGrid({
     call<unknown>("POST", url, {}).then(reload, (error: unknown) =>
       setFailure(describe(error)),
     );
-  const remove = async (uuids: string[]) => {
+  const remove = async (uuids: string[], del = endpoints.del) => {
     setRemoving(undefined);
-    if (!endpoints.del) return;
+    if (!del) return;
     // command_delete_selected(): one call per item, as without batchDelete.
-    for (const uuid of uuids) await act(`${endpoints.del}${uuid}`);
+    for (const uuid of uuids) await act(`${del}${uuid}`);
   };
   const reconfigure = async () => {
     if (!apply) return;
@@ -332,6 +358,29 @@ export function ModelGrid({
   const answered = result?.rows ?? [];
   const rows = reshape ? reshape(answered) : answered;
   const uuidOf = (row: Row) => shownValue(row, key);
+  const childrenOf = (row: Row) => children?.(row) ?? [];
+  // A save's search: the rows whose children grew open (`expandDataTree()`).
+  const [seen, setSeen] = useState(result);
+  if (result !== seen) {
+    setSeen(result);
+    if (counted && result) {
+      const before = counted;
+      setCounted(undefined);
+      const grown = rows
+        .filter(
+          (row) => childrenOf(row).length > (before.get(uuidOf(row)) ?? 0),
+        )
+        .map(uuidOf);
+      if (grown.length > 0) setExpanded(new Set([...expanded, ...grown]));
+    }
+  }
+  // Each drawn row, children under their open parent.
+  const drawn: { row: Row; child: boolean }[] = rows.flatMap((row) => [
+    { row, child: false },
+    ...(expanded.has(uuidOf(row))
+      ? childrenOf(row).map((kid) => ({ row: kid, child: true }))
+      : []),
+  ]);
   const canSelect = (row: Row) =>
     !groupRow?.(row) && (selectable ? selectable(row) : true);
   const selectableRows = rows.filter(canSelect);
@@ -357,10 +406,35 @@ export function ModelGrid({
       </TableSortLabel>
     );
   };
-  const cell = (row: Row, column: GridColumn) => {
+  const cell = (row: Row, column: GridColumn, child: boolean) => {
     const id = column["column-id"];
-    if (column.formatter === "rowtoggle" && endpoints.toggle) {
-      const url = `${endpoints.toggle}${uuidOf(row)}`;
+    const ends = override?.(row)?.endpoints ?? endpoints;
+    if (children && id.endsWith("tree")) {
+      if (child || childrenOf(row).length === 0) return "";
+      const uuid = uuidOf(row);
+      const open = expanded.has(uuid);
+      const flip = () => {
+        const next = new Set(expanded);
+        if (!next.delete(uuid)) next.add(uuid);
+        setExpanded(next);
+      };
+      return (
+        <IconButton
+          size="small"
+          aria-label={open ? t("Collapse") : t("Expand")}
+          aria-expanded={open}
+          onClick={flip}
+        >
+          {open ? (
+            <IndeterminateCheckBoxOutlinedIcon fontSize="small" />
+          ) : (
+            <AddBoxOutlinedIcon fontSize="small" />
+          )}
+        </IconButton>
+      );
+    }
+    if (column.formatter === "rowtoggle" && ends.toggle) {
+      const url = `${ends.toggle}${uuidOf(row)}`;
       const own = toggled?.(row);
       if (own) {
         const label = own.on ? t("Disable") : t("Enable");
@@ -426,31 +500,39 @@ export function ModelGrid({
     );
   // A grid has its commands column with a dialog, or when the page gives it commands.
   const commanded = Boolean(dialog || commands || rowCommands);
-  const edit = editing && dialog && (
+  const editEnds = editing?.override?.endpoints ?? endpoints;
+  const editForm = editing?.override?.dialog ?? dialog;
+  const edit = editing && editForm && (
     <EditDialog
-      title={title ?? ""}
-      shown={shown}
-      opened={opened}
-      renderers={renderers}
-      defaults={editing.kind === "add" ? addDefaults : undefined}
-      form={dialog}
+      title={editing.override?.title ?? title ?? ""}
+      shown={editing.override ? undefined : shown}
+      opened={editing.override ? undefined : opened}
+      renderers={editing.override ? undefined : renderers}
+      defaults={
+        editing.kind === "add" && !editing.override ? addDefaults : undefined
+      }
+      form={editForm}
       get={withQuery(
         editing.kind === "add"
-          ? endpoints.get
+          ? editEnds.get
           : editing.kind === "copy"
-            ? `${endpoints.get}${editing.uuid}?fetchmode=copy`
-            : `${endpoints.get}${editing.uuid}`,
-        getQuery,
+            ? `${editEnds.get}${editing.uuid}?fetchmode=copy`
+            : `${editEnds.get}${editing.uuid}`,
+        editing.override ? editing.override.getQuery : getQuery,
       )}
       save={
         editing.kind === "edit"
-          ? `${endpoints.set ?? ""}${editing.uuid}`
-          : (endpoints.add ?? "")
+          ? `${editEnds.set ?? ""}${editing.uuid}`
+          : (editEnds.add ?? "")
       }
       onClose={() => setEditing(undefined)}
       onSaved={(answer) => {
         onSaved?.(answer);
         setEditing(undefined);
+        if (children)
+          setCounted(
+            new Map(rows.map((row) => [uuidOf(row), childrenOf(row).length])),
+          );
         reload();
       }}
     />
@@ -495,7 +577,7 @@ export function ModelGrid({
           <Button
             color="error"
             disabled={selected.size === 0}
-            onClick={() => setRemoving([...selected])}
+            onClick={() => setRemoving({ uuids: [...selected] })}
           >
             {t("Delete selected")}
           </Button>
@@ -554,8 +636,9 @@ export function ModelGrid({
                 </TableCell>
               </TableRow>
             )}
-            {rows.map((row) => {
+            {drawn.map(({ row, child }) => {
               const uuid = uuidOf(row);
+              const own = override?.(row);
               const group = groupRow?.(row);
               if (group)
                 return (
@@ -589,18 +672,25 @@ export function ModelGrid({
                     </TableCell>
                   )}
                   {columns.map((column) => (
-                    <TableCell key={column["column-id"]}>
-                      {cell(row, column)}
+                    <TableCell
+                      key={column["column-id"]}
+                      sx={child ? { pl: 4, borderBottom: 0 } : undefined}
+                    >
+                      {cell(row, column, child)}
                     </TableCell>
                   ))}
                   {commanded && (
                     <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      {rowCommands?.(row)}
+                      {rowCommands?.(row, (other) =>
+                        setEditing({ kind: "add", override: other }),
+                      )}
                       {offered(row).includes("edit") && (
                         <IconButton
                           size="small"
-                          aria-label={t("Edit")}
-                          onClick={() => setEditing({ kind: "edit", uuid })}
+                          aria-label={own ? own.title : t("Edit")}
+                          onClick={() =>
+                            setEditing({ kind: "edit", uuid, override: own })
+                          }
                         >
                           <EditIcon fontSize="small" />
                         </IconButton>
@@ -609,7 +699,9 @@ export function ModelGrid({
                         <IconButton
                           size="small"
                           aria-label={t("Clone")}
-                          onClick={() => setEditing({ kind: "copy", uuid })}
+                          onClick={() =>
+                            setEditing({ kind: "copy", uuid, override: own })
+                          }
                         >
                           <ContentCopyIcon fontSize="small" />
                         </IconButton>
@@ -618,7 +710,12 @@ export function ModelGrid({
                         <IconButton
                           size="small"
                           aria-label={t("Delete")}
-                          onClick={() => setRemoving([uuid])}
+                          onClick={() =>
+                            setRemoving({
+                              uuids: [uuid],
+                              del: own?.endpoints.del,
+                            })
+                          }
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>
@@ -635,9 +732,9 @@ export function ModelGrid({
           count={result?.total ?? 0}
           page={Math.max(0, current - 1)}
           rowsPerPage={rowCount}
-          rowsPerPageOptions={
-            rowCounts ?? [...ROW_COUNTS, { label: t("All"), value: -1 }]
-          }
+          rowsPerPageOptions={(rowCounts ?? [...ROW_COUNTS, -1]).map((count) =>
+            count === -1 ? { label: t("All"), value: -1 } : count,
+          )}
           onPageChange={(_, page) => setCurrent(page + 1)}
           onRowsPerPageChange={(event) => {
             setRowCount(Number(event.target.value));
@@ -665,7 +762,12 @@ export function ModelGrid({
         <DialogContent>{t("Remove selected item(s)?")}</DialogContent>
         <DialogActions>
           <Button onClick={() => setRemoving(undefined)}>{t("Cancel")}</Button>
-          <Button color="error" onClick={() => void remove(removing ?? [])}>
+          <Button
+            color="error"
+            onClick={() =>
+              void remove(removing?.uuids ?? [], removing?.del ?? endpoints.del)
+            }
+          >
             {t("Delete")}
           </Button>
         </DialogActions>

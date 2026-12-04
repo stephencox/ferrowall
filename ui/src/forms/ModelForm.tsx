@@ -22,7 +22,7 @@ import {
   type View,
 } from "./FormBody";
 import { fromModel, toModel, type ModelData } from "./model";
-import type { FormDefinition } from "./types";
+import type { FieldValue, FormDefinition } from "./types";
 
 /** What `set` and `add` answer: `saved`, or `failed` with messages by field. */
 export interface Saved {
@@ -42,6 +42,8 @@ interface Props {
   shown?: Shown;
   /** The page's own markup for some of the fields, by field id. */
   renderers?: Record<string, FieldRenderer>;
+  /** Told after Apply reconfigured (the stock button's `data_service_widget` refresh). */
+  onApplied?: () => void;
 }
 
 /** The form's body and its save, for a page whose own Apply saves it first. */
@@ -54,6 +56,10 @@ export interface ModelFormState {
   busy: boolean;
   /** The tab shown: the form's tabs first, then the page's `extraTabs`. */
   tab: number;
+  /** How many times the user changed a field, for a page that saves on each change. */
+  changes: number;
+  /** The fields' values as they stand, by field id. */
+  values?: Record<string, FieldValue>;
 }
 
 export function useModelForm(
@@ -73,6 +79,7 @@ export function useModelForm(
   });
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
+  const [changes, setChanges] = useState(0);
   useEffect(() => {
     call<unknown>("GET", get).then(
       (data) => setModel(fromModel(data, form)),
@@ -123,21 +130,38 @@ export function useModelForm(
         shown={shown}
         renderers={renderers}
         extraTabs={extraTabs}
-        onChange={(id, value) =>
+        onChange={(id, value) => {
+          setChanges((count) => count + 1);
           setModel((current) =>
             current
               ? { ...current, values: { ...current.values, [id]: value } }
               : current,
-          )
-        }
+          );
+        }}
       />
       {failure && <Alert severity="error">{failure}</Alert>}
     </>
   );
-  return { body, save, submit, busy, tab: view.tab };
+  return {
+    body,
+    save,
+    submit,
+    busy,
+    tab: view.tab,
+    changes,
+    values: model?.values,
+  };
 }
 
-export function ModelForm({ form, get, set, apply, shown, renderers }: Props) {
+export function ModelForm({
+  form,
+  get,
+  set,
+  apply,
+  shown,
+  renderers,
+  onApplied,
+}: Props) {
   const t = useTranslations();
   const { body, save, busy } = useModelForm(form, get, set, shown, renderers);
   const [applying, setApplying] = useState(false);
@@ -148,8 +172,10 @@ export function ModelForm({ form, get, set, apply, shown, renderers }: Props) {
     setWarning(undefined);
     setApplying(true);
     try {
-      if ((await save()) && apply)
+      if ((await save()) && apply) {
         setWarning(refused(await call<unknown>("POST", apply, {})));
+        onApplied?.();
+      }
     } catch (error: unknown) {
       setFailure(describe(error));
     } finally {

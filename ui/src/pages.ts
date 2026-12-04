@@ -348,6 +348,27 @@ const SYSTEM_LOGS = [
   "wireguard",
 ];
 
+const unboundGeneral = page(() =>
+  import("./views/unbound/general").then((view) => view.UnboundGeneral),
+);
+const unboundOverrides = page(() =>
+  import("./views/unbound/overrides").then((view) => view.UnboundOverrides),
+);
+const unboundAdvanced = page(() =>
+  import("./views/unbound/advanced").then((view) => view.UnboundAdvanced),
+);
+const unboundAcl = page(() =>
+  import("./views/unbound/acl").then((view) => view.UnboundAcl),
+);
+const unboundDnsbl = page(() =>
+  import("./views/unbound/dnsbl").then((view) => view.UnboundDnsbl),
+);
+const unboundForward = page(() =>
+  import("./views/unbound/dot").then((view) => view.UnboundForward),
+);
+const unboundDot = page(() =>
+  import("./views/unbound/dot").then((view) => view.UnboundDnsOverTls),
+);
 const firmware = page(() =>
   import("./views/core/firmware").then((view) => view.CoreFirmware),
 );
@@ -401,6 +422,14 @@ export const pages: Pages = new Map([
   ["/ui/ipsec/tunnels", ipsecTunnels],
   ["/ui/ipsec/vti", ipsecVti],
   ["/ui/wireguard/general", wireguardGeneral],
+  ["/ui/unbound/general", unboundGeneral],
+  ["/ui/unbound/overrides", unboundOverrides],
+  ["/ui/unbound/advanced", unboundAdvanced],
+  ["/ui/unbound/acl", unboundAcl],
+  ["/ui/unbound/dnsbl", unboundDnsbl],
+  ["/ui/unbound/dnsbl/index", unboundDnsbl],
+  ["/ui/unbound/forward", unboundForward],
+  ["/ui/unbound/dot", unboundDot],
   ["/ui/wireguard/diagnostics", wireguardDiagnostics],
   ["/ui/ipsec/pre_shared_keys", ipsecPreSharedKeys],
   ["/ui/openvpn/client_overwrites", openvpnClientOverwrites],

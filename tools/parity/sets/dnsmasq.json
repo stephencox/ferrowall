@@ -1,0 +1,266 @@
+[
+  [
+    "GET",
+    "/api/dnsmasq/settings/get"
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_host",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_host",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "tags": [
+        "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de"
+      ]
+    }
+  ],
+  [
+    "GET",
+    "/api/dnsmasq/settings/get_host/d59f4d93-feba-4d3f-9e34-26b203798596"
+  ],
+  [
+    "GET",
+    "/api/dnsmasq/settings/get_host"
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/add_host",
+    {
+      "host": {
+        "host": "lonely",
+        "domain": "lab.internal"
+      }
+    }
+  ],
+  [
+    "GET",
+    "/api/dnsmasq/settings/upload_hosts"
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_host",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_domain",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/add_domain",
+    {
+      "domainoverride": {
+        "domain": "*",
+        "ip": "192.0.2.53#53",
+        "ipset": "00000000-0000-4000-8000-000000000000"
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_tag",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_tag",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "tags": [
+        "00000000-0000-4000-8000-000000000000"
+      ]
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_range",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_range",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "tags": [
+        "opt1"
+      ]
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_range",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "tags": [
+        "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de"
+      ]
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_range",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "tags": "opt1"
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/add_range",
+    {
+      "range": {
+        "interface": "opt2",
+        "start_addr": "198.51.100.100",
+        "end_addr": "2001:db8::1"
+      }
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_option",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/add_option",
+    {}
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/search_boot",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "GET",
+    "/api/dnsmasq/settings/get_tag_list"
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/settings/set",
+    {
+      "dnsmasq": {
+        "enable": "1",
+        "port": "53"
+      }
+    }
+  ],
+  [
+    "GET",
+    "/api/dnsmasq/service/status"
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/leases/search",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": ""
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/leases/search",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "selected_protocol": "ipv6"
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/leases/search",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "selected_protocol": "ipv4"
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/leases/search",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {
+        "hostname": "desc"
+      },
+      "searchPhrase": "",
+      "selected_interfaces": [
+        "opt1"
+      ]
+    }
+  ],
+  [
+    "POST",
+    "/api/dnsmasq/leases/search",
+    {
+      "current": 1,
+      "rowCount": -1,
+      "sort": {},
+      "searchPhrase": "",
+      "selected_interfaces": [
+        "lan"
+      ]
+    }
+  ]
+]

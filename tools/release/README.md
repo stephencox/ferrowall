@@ -46,15 +46,15 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      `--php http://127.0.0.1:10540 --rust http://127.0.0.1:10544` (their defaults are the
      reference VM's tunnels);
    - the pages: `bin/parity.mjs` over all of `pages.json`. The pages of areas ferrowall does not
-     serve yet (no route in `ui/src/pages.ts`: the dashboard, Reporting but Unbound's, Dnsmasq, Kea,
-     IDS, Monit, NTP, captive portal…) differ by design; every page it serves must match;
+     serve yet (no route in `ui/src/pages.ts`: the dashboard, Reporting but Unbound's, IDS,
+     Monit, NTP, captive portal…) differ by design; every page it serves must match;
    - the menus: `bin/menu.mjs` as root, `limited` and `deutsch`;
    - the API sets: each with `--ssh-port 10122` (the default is the reference VM),
      `--api-key-file` (root's key) and `--verify-config` from a copy of `/conf/config.xml`
      taken just before it; `trust-ca-seed` with `--side php` before the trust sets, as it
      adds the CAs they read, and so changes the config on purpose. Every state gets
      `port/test/configure.sh` (the helpers: without them the Trust, OpenVPN and IPsec
-     answers fall back), and the sets run in four of them, each from a reset:
+     answers fall back), and the sets run in six of them, each from a reset:
      - golden (as above): every set but `firewall`, `firewall-saves`, `nat-validation`,
        `vpn` and `services`;
      - rules (`firewall_seed.sh rules-lab`, then `configctl filter reload`): `firewall`,
@@ -68,6 +68,10 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
        pages again;
      - unbound (`unbound_seed.sh lab` and `start`, the helpers): `services`, and the
        Services pages again.
+     - dhcp (`interfaces_seed.sh lab`, `dhcp_seed.sh lab`, `start` and `leases`, the
+       helpers): `dhcp`, and the Kea, DHCP relay and Router Advertisements pages again;
+     - dnsmasq (`interfaces_seed.sh lab`, `dhcp_seed.sh lab-dnsmasq`, `start-dnsmasq` and
+       `leases-dnsmasq`, the helpers): `dnsmasq`, and the Dnsmasq pages again.
      The calls of the areas ferrowall does not serve yet answer 404 and are the expected
      differences.
 

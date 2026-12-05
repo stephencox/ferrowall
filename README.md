@@ -99,6 +99,14 @@ allow); and the legacy Services: OpenDNS page (its Test/Update through the port'
 helper). All 12 pages, the API set (60 calls, `config.xml` unchanged) and the menus for three
 users match.
 
+Services, part 2: DHCP matches the stock GUI on 26.7.10: Kea DHCP (the Control Agent, DDNS,
+DHCPv4 and DHCPv6 with their subnets, reservations and their CSV, options, HA peers and PD
+pools, both lease pages, the log), Dnsmasq DNS & DHCP (General, Domains, Hosts and their CSV,
+the DHCP ranges, options, boot entries and tags with the Tags & Interfaces filter, the leases,
+the log), the DHCP relay (relays with their status, destinations, the log) and Router
+Advertisements. All 24 pages, the API sets (94 calls over the DHCP and Dnsmasq labs,
+`config.xml` unchanged) and the menus for three users match.
+
 ## Building
 
 ```

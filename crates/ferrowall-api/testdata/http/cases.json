@@ -12132,7 +12132,7 @@
  },
  {
   "name": "unbound_overview_query_answer",
-  "configd": "unbound qstats query '127.0.0.1' '0' '1'",
+  "configd": "unbound qstats query '127.0.0.1' '1' '2'",
   "php": true,
   "exact": true,
   "keep_uuids": true
@@ -12142,14 +12142,14 @@
   "method": "POST",
   "path": "/api/unbound/overview/search_queries",
   "client": "root",
-  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"client\": \"127.0.0.1\", \"timeStart\": 0, \"timeEnd\": 1}"
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"client\": \"127.0.0.1\", \"timeStart\": 1, \"timeEnd\": 2}"
  },
  {
   "name": "unbound_overview_queries_client_strings",
   "method": "POST",
   "path": "/api/unbound/overview/search_queries",
   "client": "root",
-  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"client\": \"127.0.0.1\", \"timeStart\": \"0\", \"timeEnd\": \"1\"}"
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"client\": \"127.0.0.1\", \"timeStart\": \"1\", \"timeEnd\": \"2\"}"
  },
  {
   "name": "unbound_overview_reset_get",

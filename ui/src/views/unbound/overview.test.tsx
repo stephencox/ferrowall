@@ -33,7 +33,8 @@ test("the query log's quick action blocks a passed domain with type=blocklists",
   const sent = serve();
   render(<UnboundOverview />);
   await userEvent.click(await screen.findByRole("tab", { name: "Details" }));
-  const row = (await screen.findByText("lab-a.lab.internal.")).closest("tr");
+  const [first] = await screen.findAllByText("lab-a.lab.internal.");
+  const row = first?.closest("tr");
   if (!row) throw new Error("no query row");
   await userEvent.click(
     within(row).getByRole("button", { name: "Quick action" }),

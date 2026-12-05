@@ -1,4 +1,4 @@
 {
  "configd": "unbound qstats totals '10'",
- "body": "{\"total\":1,\"blocklist_size\":2,\"passed\":1,\"resolved\":{\"total\":0,\"pcnt\":0},\"blocked\":{\"total\":0,\"pcnt\":0},\"local\":{\"total\":1,\"pcnt\":\"100.00\"},\"start_time\":1796421844,\"top\":{\"lab-a.lab.internal.\":{\"total\":1,\"pcnt\":\"100.00\"}},\"top_blocked\":{}}\n\n\n"
+ "body": "{\"total\":3,\"blocklist_size\":2,\"passed\":3,\"resolved\":{\"total\":0,\"pcnt\":0},\"blocked\":{\"total\":0,\"pcnt\":0},\"local\":{\"total\":3,\"pcnt\":\"100.00\"},\"start_time\":1796430008,\"top\":{\"lab-a.lab.internal.\":{\"total\":2,\"pcnt\":\"66.67\"},\"alias-a.lab.internal.\":{\"total\":1,\"pcnt\":\"33.33\"}},\"top_blocked\":{}}\n\n\n"
 }

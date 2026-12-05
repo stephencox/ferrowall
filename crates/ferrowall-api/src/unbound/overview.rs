@@ -8,11 +8,14 @@ use serde_json::{json, Map, Value};
 
 use super::{param, UNBOUND};
 use crate::backend::configdp;
-use crate::base::api_mutable_model_controller_base::{with_context, ModelController, Outcome};
+use crate::base::api_mutable_model_controller_base::{
+    parameter, with_context, ModelController, Outcome,
+};
 use crate::base::search_recordset_base::search_recordset_base;
 use crate::mvc::router::{Call, Endpoints, Reply};
 use crate::php;
 use crate::AppState;
+use ferrowall_model::firewall::util::is_ip_address;
 use ferrowall_model::{Backend, Config, Context, Model};
 
 pub(super) fn routes(api: &mut Endpoints) {
@@ -190,17 +193,31 @@ async fn totals(call: Call) -> Reply {
     .await
 }
 
-/// `searchQueriesAction()`: the last 1000 queries (`qstats details`), each named and given
-/// the front end's colour status (0 passed, 1 local or cached, 2 an rcode other than
-/// NOERROR, 3 blocked, 4 dropped), searched as a record set. PHP checks the client's
-/// `timeStart` and `timeEnd` with `is_int()`, which a request's strings never pass, so the
-/// per-client `qstats query` is never asked (upstream-php-bugs.md).
+/// `searchQueriesAction()`: the queries of one client in a time slot (`qstats query`) when
+/// the request names a client by IP address and its `timeStart` and `timeEnd` are ints (the
+/// JSON numbers overview.volt's drill-down posts; text never is), else the last 1000
+/// (`qstats details`); each named and given the front end's colour status (0 passed, 1
+/// local or cached, 2 an rcode other than NOERROR, 3 blocked, 4 dropped), searched as a
+/// record set.
 async fn search_queries(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
-        let answer = state
-            .configd
-            .configd_run(&configdp("unbound qstats details", &["1000"]))
-            .unwrap_or_default();
+        let client = parameter(call, "client")
+            .map(|value| php::string(&value))
+            .filter(|client| is_ip_address(client));
+        // `is_int()`: a JSON number without a fraction; a query string's text never is.
+        let int = |name: &str| match parameter(call, name) {
+            Some(Value::Number(number)) if number.is_i64() || number.is_u64() => {
+                Some(number.to_string())
+            }
+            _ => None,
+        };
+        let action = match (client, int("timeStart"), int("timeEnd")) {
+            (Some(client), Some(start), Some(end)) => {
+                configdp("unbound qstats query", &[&client, &start, &end])
+            }
+            _ => configdp("unbound qstats details", &["1000"]),
+        };
+        let answer = state.configd.configd_run(&action).unwrap_or_default();
         let mut parsed = decoded_or_empty(&answer);
         let (types, policies) = with_model(state, call, types_and_policies)?;
         let entries: Vec<&mut Map<String, Value>> = match &mut parsed {

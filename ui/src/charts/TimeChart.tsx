@@ -199,7 +199,7 @@ export function TimeChart({
   readout?: boolean;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const dragFrom = useRef<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const drawn = stack && !logarithmic ? stacked(series) : series;
   const times = drawn.flatMap((one) => one.points.map((point) => point.x));
@@ -254,8 +254,8 @@ export function TimeChart({
   };
   const endDrag = (event: MouseEvent) => {
     const to = timeAt(event);
-    const from = dragFrom;
-    setDragFrom(null);
+    const from = dragFrom.current;
+    dragFrom.current = null;
     if (!zoom || from === null || to === null) return;
     // A click (under 5 px of movement) isn't a drag.
     if ((Math.abs(to - from) / (last - first || 1)) * plotWidth < 5) return;
@@ -304,7 +304,7 @@ export function TimeChart({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         sx={{ width: "100%", height: HEIGHT, userSelect: "none" }}
         onMouseDown={(event: MouseEvent) => {
-          if (zoom) setDragFrom(timeAt(event));
+          if (zoom) dragFrom.current = timeAt(event);
         }}
         onMouseUp={endDrag}
         onMouseMove={(event: MouseEvent) => {
@@ -312,7 +312,7 @@ export function TimeChart({
         }}
         onMouseLeave={() => {
           setHovered(null);
-          setDragFrom(null);
+          dragFrom.current = null;
         }}
       >
         <line

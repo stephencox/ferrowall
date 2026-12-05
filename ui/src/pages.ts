@@ -474,6 +474,9 @@ const activity = page(() =>
 const memory = page(() =>
   import("./views/diagnostics/treeview").then((view) => view.DiagnosticsMemory),
 );
+const traffic = page(() =>
+  import("./views/diagnostics/traffic").then((view) => view.DiagnosticsTraffic),
+);
 const routes = page(() =>
   import("./views/diagnostics/routes").then((view) => view.DiagnosticsRoutes),
 );
@@ -595,6 +598,7 @@ export const pages: Pages = new Map([
   ["/ui/core/snapshots", snapshots],
   ["/ui/core/tunables", tunables],
   ["/ui/diagnostics/activity", activity],
+  ["/ui/diagnostics/traffic", traffic],
   ["/ui/diagnostics/interface/routes", routes],
   ["/ui/diagnostics/system/memory", memory],
   ["/ui/syslog", syslog],

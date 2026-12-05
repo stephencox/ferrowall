@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"zone\":{\"enabled\":\"1\",\"zoneid\":\"0\",\"interfaces\":{\"lan\":{\"value\":\"LAN\",\"selected\":1}},\"disableRules\":\"0\",\"authservers\":{\"Local Database\":{\"value\":\"Local Database\",\"selected\":0}},\"roaming\":\"1\",\"alwaysSendAccountingReqs\":\"0\",\"authEnforceGroup\":{\"\":{\"value\":\"None\",\"selected\":1},\"1999\":{\"value\":\"admins\",\"selected\":0}},\"idletimeout\":\"0\",\"hardtimeout\":\"0\",\"concurrentlogins\":\"1\",\"certificate\":{\"\":{\"value\":\"None\",\"selected\":1},\"6af95fb98f26c\":{\"value\":\"Web GUI TLS certificate\",\"selected\":0}},\"servername\":\"\",\"corsPolicy\":{\"same_origin\":{\"value\":\"Same origin only\",\"selected\":0},\"listed\":{\"value\":\"Specific origins\",\"selected\":0},\"any\":{\"value\":\"Any origin\",\"selected\":1}},\"corsOrigins\":{\"\":{\"value\":\"\",\"selected\":1}},\"allowedAddresses\":{\"\":{\"value\":\"\",\"selected\":1}},\"allowedMACAddresses\":{\"\":{\"value\":\"\",\"selected\":1}},\"extendedPreAuthData\":\"0\",\"template\":{\"\":{\"value\":\"None\",\"selected\":1}},\"description\":\"\"}}"
+}

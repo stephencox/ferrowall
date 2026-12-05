@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!-- The Captive Portal lab (tools/goldens/portal_seed.sh): the sections the stock API wrote,
+     recorded from the throwaway VM by `portal_seed.sh record`. -->
+<opnsense>
+  <interfaces>
+    <opt1>
+      <if>vtnet1</if>
+      <descr>LABPORTAL</descr>
+      <enable>1</enable>
+      <ipaddr>192.0.2.1</ipaddr>
+      <subnet>24</subnet>
+    </opt1>
+  </interfaces>
+  <system>
+    <authserver>
+      <refid>6b5e1a0000001</refid>
+      <type>voucher</type>
+      <name>labvouchers</name>
+      <simplePasswords>0</simplePasswords>
+      <usernameLength>8</usernameLength>
+      <passwordLength>10</passwordLength>
+    </authserver>
+  </system>
+  <OPNsense>
+    <captiveportal version="1.0.6" persisted_at="1796456415.48" description="Captive portal application model">
+      <zones>
+        <zone uuid="6d017455-4f04-448d-b0af-7b54d00917a9">
+          <enabled>1</enabled>
+          <zoneid>0</zoneid>
+          <interfaces>opt1</interfaces>
+          <disableRules>0</disableRules>
+          <authservers>labvouchers</authservers>
+          <roaming>1</roaming>
+          <alwaysSendAccountingReqs>0</alwaysSendAccountingReqs>
+          <authEnforceGroup/>
+          <idletimeout>0</idletimeout>
+          <hardtimeout>120</hardtimeout>
+          <concurrentlogins>1</concurrentlogins>
+          <certificate/>
+          <servername/>
+          <corsPolicy>listed</corsPolicy>
+          <corsOrigins>https://portal.example.invalid,http://192.0.2.80:8080</corsOrigins>
+          <allowedAddresses>192.0.2.60</allowedAddresses>
+          <allowedMACAddresses>02:00:00:00:00:60</allowedMACAddresses>
+          <extendedPreAuthData>0</extendedPreAuthData>
+          <template>0df451f3-94e5-44c1-9999-b747ca02ab4b</template>
+          <description>lab zone</description>
+        </zone>
+      </zones>
+      <templates>
+        <template uuid="0df451f3-94e5-44c1-9999-b747ca02ab4b">
+          <fileid>6b13bfdf61d04</fileid>
+          <name>labtemplate</name>
+          <content>UEsDBBQAAAAIAAc9hV2zjdUnbQAAAJcAAAAKAAAAaW5kZXguaHRtbD2NwQ3DIBAE/1RBaIAGzleBm8DhEiMBh2BRlO4Ty5afMxrt0iPqE98mdkfJbAgJWXgNm23aETL50xh6aS+2CHaNi2s64JhSbRO2hiKLm0P6rY7JfxXG+GiP7kpuZtomoJVXfdtUyV9I/nhh8wNQSwMEFAAAAAgABz2FXedmoBgkAAAAIgAAAAsAAABjc3MvbGFiLmNzc0vKT6lUqFZIy88r0U1LzM3MqbRSKE7MK9YtTi3KTLNWqOUCAFBLAQIUAxQAAAAIAAc9hV2zjdUnbQAAAJcAAAAKAAAAAAAAAAAAAACAAQAAAABpbmRleC5odG1sUEsBAhQDFAAAAAgABz2FXedmoBgkAAAAIgAAAAsAAAAAAAAAAAAAAIABlQAAAGNzcy9sYWIuY3NzUEsFBgAAAAACAAIAcQAAAOIAAAAAAA==</content>
+        </template>
+      </templates>
+    </captiveportal>
+  </OPNsense>
+</opnsense>

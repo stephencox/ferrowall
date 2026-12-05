@@ -1149,5 +1149,22 @@
   "name": "DomainIPFieldLegacy",
   "items": "<servers type=\"ArrayField\"><srcip type=\"NetworkField\"/><port type=\"IntegerField\"/><ip type=\"OPNsense\\Dnsmasq\\FieldTypes\\DomainIPField\"><NetMaskAllowed>N</NetMaskAllowed></ip></servers>",
   "config": "<servers uuid=\"6b300000-0000-4000-8000-000000000001\"><ip>192.0.2.53#5353@192.0.2.1</ip></servers><servers uuid=\"6b300000-0000-4000-8000-000000000002\"><ip>192.0.2.54#5354</ip></servers><servers uuid=\"6b300000-0000-4000-8000-000000000003\"><ip>192.0.2.55@192.0.2.2</ip></servers><servers uuid=\"6b300000-0000-4000-8000-000000000004\"><ip>1#53</ip></servers><servers uuid=\"6b300000-0000-4000-8000-000000000005\"><srcip>192.0.2.9</srcip><port>99</port><ip>!</ip></servers>"
+ },
+ {
+  "name": "OriginField",
+  "items": "<a type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><b type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><c type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><d type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><e type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><f type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><g type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><h type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><i type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><j type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/><k type=\"OPNsense\\CaptivePortal\\FieldTypes\\OriginField\"/>",
+  "set": {
+   "a": "HTTPS://Portal.Example.invalid:443",
+   "b": "http://lab.example:80,https://lab.example:8443",
+   "c": "https://lab.example/path",
+   "d": "null",
+   "e": "http://[2001:DB8::1]:8080",
+   "f": "",
+   "g": "ftp://lab.example",
+   "h": "https://lab.example?",
+   "i": "https://user@lab.example",
+   "j": "https://lab.example:0,https://lab.example:65536",
+   "k": "http://a.example,,http://b.example"
+  }
  }
 ]

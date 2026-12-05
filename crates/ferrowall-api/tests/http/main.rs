@@ -6,6 +6,7 @@ mod auth_group_priv;
 mod auth_user;
 mod authenticators;
 mod backup;
+mod captiveportal;
 mod controller;
 mod crash_reporter;
 mod cron;

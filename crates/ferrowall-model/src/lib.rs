@@ -13,6 +13,7 @@ pub mod acl;
 pub mod api_key;
 pub mod autoconf;
 mod backend;
+pub mod captiveportal;
 mod config;
 pub mod config_maintenance;
 mod constraints;

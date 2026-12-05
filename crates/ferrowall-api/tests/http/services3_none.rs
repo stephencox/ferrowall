@@ -28,3 +28,15 @@ async fn ids_with_nothing_installed_answers_like_php() {
     .await;
     assert_eq!(checked, 3);
 }
+
+#[tokio::test]
+async fn the_portal_with_nothing_configured_answers_like_php() {
+    let lab = lab_with(&[]);
+    let checked = replay_masked(
+        &lab,
+        |name| name.starts_with("portal_none_"),
+        |text| text.replace(ROOT_PASSWORD, "<secret>"),
+    )
+    .await;
+    assert_eq!(checked, 3);
+}

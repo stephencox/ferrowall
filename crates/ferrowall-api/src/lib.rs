@@ -11,6 +11,7 @@ pub mod auth;
 pub mod backend;
 pub mod backup;
 pub mod base;
+pub mod captiveportal;
 pub mod core;
 pub mod cron;
 pub mod dhcrelay;
@@ -278,6 +279,7 @@ pub fn endpoints() -> Endpoints {
     radvd::routes(&mut api);
     dhcrelay::routes(&mut api);
     kea::routes(&mut api);
+    captiveportal::routes(&mut api);
     dnsmasq::routes(&mut api);
     ids::routes(&mut api);
     monit::routes(&mut api);

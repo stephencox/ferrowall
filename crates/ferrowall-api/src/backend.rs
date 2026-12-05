@@ -78,6 +78,21 @@ impl Configd {
         self
     }
 
+    /// `configdRun($event)` as PHP returns it: the answer, `Execute error…` as configd said
+    /// it, nothing for any other failure (a timeout, configd not there).
+    pub fn php_answer(&self, event: &str) -> String {
+        use ferrowall_model::Backend;
+        match self.configd_run(event) {
+            Ok(answer) => answer,
+            Err(Error::Model(message)) => message
+                .strip_prefix(&format!("configd: {event}: "))
+                .filter(|text| text.starts_with("Execute error"))
+                .map(String::from)
+                .unwrap_or_default(),
+            Err(_) => String::new(),
+        }
+    }
+
     /// `configdRun($action, true)`: starts the action and returns its job id line.
     pub fn run_detached(&self, action: &str) -> Result<String, Error> {
         self.run(action, true)

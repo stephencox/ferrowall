@@ -20,6 +20,7 @@
 # configd's cached answers to expire; "guest" runs a command on the guest there instead.
 # A "configd" case with "php" asks it through PHP's Backend, as the GUI does; with "exact" too,
 # the replay answers with it whole (configctl adds or drops line ends PHP sees).
+# A case with "zip" records a zip answer as its members' names.
 # A "configd" case with "keep_uuids" keeps the uuids in its answer (the lab's own instances,
 # which the replay's fake configd must name); with "run", that command is what runs on the
 # guest instead (the event's own quotes are undone as configd undoes them).
@@ -274,7 +275,15 @@ for case in json.load(open(cases)):
         found = [h.split(":", 1)[1].strip() for h in headers if h.lower().startswith(name.lower() + ":")]
         return found[-1] if found else None
     cookies = sorted({h.split(":", 1)[1].split("=", 1)[0].strip() for h in headers if h.lower().startswith("set-cookie:")})
-    body = open(f"{work}/body", "rb").read().decode("utf-8", "replace")
+    raw = open(f"{work}/body", "rb").read()
+    body = raw.decode("utf-8", "replace")
+    if case.get("zip"):
+        # A zip download: its members' names (sorted), or "not a zip".
+        import io, zipfile
+        try:
+            body = json.dumps(sorted(zipfile.ZipFile(io.BytesIO(raw)).namelist()))
+        except zipfile.BadZipFile:
+            body = "not a zip"
     # As they are, and JSON-escaped (a `/` written `\/`).
     body = services3_secret(body)
     for secret in secrets:

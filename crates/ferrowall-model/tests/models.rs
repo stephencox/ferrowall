@@ -136,10 +136,7 @@ const UNPORTED_RULES: &[(&str, &str)] = &[];
 /// Models whose fields aren't all ported: they fail to load with PHP's own error for the
 /// first missing class, until their area plan ports it. A model that relates to one of
 /// these fails the same way.
-const UNPORTED: &[(&str, &str)] = &[(
-    r"OPNsense\CaptivePortal\CaptivePortal",
-    r"class OPNsense\CaptivePortal\FieldTypes\OriginField missing",
-)];
+const UNPORTED: &[(&str, &str)] = &[];
 
 #[test]
 fn models_with_unported_fields_name_the_class() {

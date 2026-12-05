@@ -6,7 +6,7 @@
 
 use std::net::Ipv6Addr;
 
-pub(super) fn validate(value: &str) -> bool {
+pub(crate) fn validate(value: &str) -> bool {
     if !value.bytes().all(sanitize_keeps) {
         return false;
     }

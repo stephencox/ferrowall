@@ -13,6 +13,7 @@ mod base_field;
 mod base_list_field;
 mod base_set_field;
 mod boolean_field;
+mod captiveportal;
 mod certificate_field;
 mod configd_actions_field;
 mod container_field;
@@ -411,7 +412,7 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         url_field::UrlField, virtual_ip_field::VirtualIPField,
     };
     // Each area's own field types first.
-    let areas: [AreaFieldTypes; 15] = [
+    let areas: [AreaFieldTypes; 16] = [
         self::auth::field_type,
         self::ipsec::field_type,
         self::wireguard::field_type,
@@ -423,6 +424,7 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         self::openvpn::field_type,
         self::unbound::field_type,
         self::dnsmasq::field_type,
+        self::captiveportal::field_type,
         self::ids::field_type,
         self::kea::field_type,
         self::radvd::field_type,

@@ -7,7 +7,7 @@ mod min_max_validator;
 mod numericality;
 mod presence_of;
 mod regex;
-mod url;
+pub(crate) mod url;
 
 use crate::constraints::{Constraint, Run};
 use crate::php::Pattern;

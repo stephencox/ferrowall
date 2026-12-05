@@ -21,7 +21,7 @@ its own check, and three API answers differ in type. This branch fixes them, and
 page and call, before it replaces `main`.
 
 So far the model layer (`crates/ferrowall-model`) loads, validates and saves all 59 core
-models, each matching what its own PHP class does.
+models and the Captive Portal's, each matching what its own PHP class does.
 
 The server (`crates/ferrowall-api`) answers routing, signing in (sessions, CSRF, API keys), the
 ACL and the menu as the stock GUI does, with the model controller and save path the areas build

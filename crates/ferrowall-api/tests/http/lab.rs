@@ -414,6 +414,8 @@ pub struct Answer {
     pub location: Option<String>,
     pub cookies: Vec<String>,
     pub body: String,
+    /// The body's bytes (a download).
+    pub raw: Vec<u8>,
 }
 
 impl Answer {
@@ -490,6 +492,7 @@ pub async fn answer(router: &Router, request: Request<Full<Bytes>>, remote: Sock
         location,
         cookies,
         body: String::from_utf8_lossy(&body).into_owned(),
+        raw: body.to_vec(),
     }
 }
 
@@ -690,6 +693,16 @@ pub async fn replay_guided(
             php["content_type"].as_str(),
             "{name}: content type"
         );
+        if case["zip"] == true {
+            // A zip download, as http.sh records it: its members' names.
+            assert_eq!(
+                serde_json::json!(zip_names(&ours.raw)),
+                php["body"],
+                "{name}: zip members"
+            );
+            checked += 1;
+            continue;
+        }
         assert_eq!(
             audit_masked(&extra(&mask(&ours.body))),
             audit_masked(&extra(php["body"].as_str().unwrap())),
@@ -982,6 +995,52 @@ fn with_dhcp_sections(lab: &Lab, file: &str) {
 
 /// The lab as `rerecord.sh dnsmasq` leaves the VM: `dnsmasq_lab.xml`'s interfaces and the
 /// root `<dnsmasq>` (`dhcp_seed.sh lab-dnsmasq`).
+/// The lab as `rerecord.sh portal` leaves the VM: `portal_lab.xml`'s `<interfaces><opt1>`,
+/// the voucher server and `<OPNsense><captiveportal>` (`portal_seed.sh lab`).
+pub fn with_portal_lab(lab: &Lab) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    let file = ferrowall_model::Document::parse(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/xml/portal_lab.xml"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for (parent, tag) in [("interfaces", "opt1"), ("OPNsense", "captiveportal")] {
+        let section = file
+            .root
+            .child(parent)
+            .and_then(|found| found.child(tag))
+            .unwrap()
+            .clone();
+        let target = config.document.find_or_create(parent);
+        let node = ferrowall_model::Node::Element(section);
+        match target
+            .children
+            .iter_mut()
+            .find(|existing| matches!(existing, ferrowall_model::Node::Element(e) if e.name == tag))
+        {
+            Some(slot) => *slot = node,
+            None => target.children.push(node),
+        }
+    }
+    // The voucher server: one more <authserver> in <system>.
+    let server = file
+        .root
+        .child("system")
+        .and_then(|system| system.child("authserver"))
+        .unwrap()
+        .clone();
+    config
+        .document
+        .find_or_create("system")
+        .children
+        .push(ferrowall_model::Node::Element(server));
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+}
+
 /// The lab as `rerecord.sh ids` leaves the VM: `ids_lab.xml`'s `<interfaces><opt1>` and
 /// `<OPNsense><IDS>` in place of the lab's own (`ids_seed.sh lab`).
 pub fn with_ids_lab(lab: &Lab) {
@@ -1179,4 +1238,55 @@ pub fn wireguard_secrets(text: &str) -> String {
     }
     masked.push_str(&text[last..]);
     masked
+}
+
+/// A zip's members' names, sorted, as http.sh records a `"zip"` case (JSON), or "not a
+/// zip": read from its central directory.
+pub fn zip_names(raw: &[u8]) -> String {
+    let u16_at = |at: usize| {
+        raw.get(at..at + 2)
+            .map(|b| u16::from_le_bytes([b[0], b[1]]) as usize)
+    };
+    let u32_at = |at: usize| {
+        raw.get(at..at + 4)
+            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize)
+    };
+    let Some(end) = (0..raw.len().saturating_sub(21))
+        .rev()
+        .find(|&at| raw[at..].starts_with(b"PK\x05\x06"))
+    else {
+        return "not a zip".into();
+    };
+    let (Some(count), Some(mut at)) = (u16_at(end + 10), u32_at(end + 16)) else {
+        return "not a zip".into();
+    };
+    let mut names = Vec::new();
+    for _ in 0..count {
+        if !raw
+            .get(at..)
+            .is_some_and(|rest| rest.starts_with(b"PK\x01\x02"))
+        {
+            return "not a zip".into();
+        }
+        let (Some(name), Some(extra), Some(comment)) =
+            (u16_at(at + 28), u16_at(at + 30), u16_at(at + 32))
+        else {
+            return "not a zip".into();
+        };
+        let Some(bytes) = raw.get(at + 46..at + 46 + name) else {
+            return "not a zip".into();
+        };
+        names.push(String::from_utf8_lossy(bytes).into_owned());
+        at += 46 + name + extra + comment;
+    }
+    names.sort();
+    // json.dumps()'s list: `", "` between items.
+    format!(
+        "[{}]",
+        names
+            .iter()
+            .map(|name| serde_json::to_string(name).unwrap())
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
 }

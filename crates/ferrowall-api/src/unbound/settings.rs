@@ -13,7 +13,7 @@ use crate::base::api_mutable_model_controller_base::{
     Saving,
 };
 use crate::base::csv;
-use crate::mvc::router::{Call, Endpoints, Reply};
+use crate::mvc::router::{required, Call, Endpoints, Reply};
 use crate::php;
 use ferrowall_model::fields::Field;
 use ferrowall_model::{Backend, Config};
@@ -90,15 +90,21 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(UNBOUND.add_base(call, "acl", ACLS))
     });
     api.route("unbound", "settings", "del_acl", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         Box::pin(UNBOUND.del_base(call, ACLS, uuid))
     });
     api.route("unbound", "settings", "set_acl", |call| {
-        let uuid = param(&call, 0);
-        Box::pin(UNBOUND.set_base(call, "acl", ACLS, uuid))
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
+        Box::pin(UNBOUND.set_base(call, "acl", ACLS, Some(uuid)))
     });
     api.route("unbound", "settings", "toggle_acl", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         let enabled = param(&call, 1);
         Box::pin(UNBOUND.toggle_base(call, ACLS, uuid, enabled))
     });
@@ -118,15 +124,21 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(UNBOUND.add_base(call, "blocklist", BLOCKLISTS))
     });
     api.route("unbound", "settings", "del_dnsbl", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         Box::pin(UNBOUND.del_base(call, BLOCKLISTS, uuid))
     });
     api.route("unbound", "settings", "set_dnsbl", |call| {
-        let uuid = param(&call, 0);
-        Box::pin(UNBOUND.set_base(call, "blocklist", BLOCKLISTS, uuid))
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
+        Box::pin(UNBOUND.set_base(call, "blocklist", BLOCKLISTS, Some(uuid)))
     });
     api.route("unbound", "settings", "toggle_dnsbl", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         let enabled = param(&call, 1);
         Box::pin(UNBOUND.toggle_base(call, BLOCKLISTS, uuid, enabled))
     });
@@ -150,14 +162,21 @@ fn host_routes(api: &mut Endpoints) {
         Box::pin(UNBOUND.add_base(call, "host", HOSTS))
     });
     api.route("unbound", "settings", "del_host_override", |call| {
+        if required(&call).is_none() {
+            return Box::pin(async { Reply::not_found() });
+        }
         Box::pin(del_host_override(call))
     });
     api.route("unbound", "settings", "set_host_override", |call| {
-        let uuid = param(&call, 0);
-        Box::pin(UNBOUND.set_base(call, "host", HOSTS, uuid))
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
+        Box::pin(UNBOUND.set_base(call, "host", HOSTS, Some(uuid)))
     });
     api.route("unbound", "settings", "toggle_host_override", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         let enabled = param(&call, 1);
         Box::pin(UNBOUND.toggle_base(call, HOSTS, uuid, enabled))
     });
@@ -177,15 +196,21 @@ fn host_routes(api: &mut Endpoints) {
         Box::pin(UNBOUND.add_base(call, "alias", ALIASES))
     });
     api.route("unbound", "settings", "del_host_alias", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         Box::pin(UNBOUND.del_base(call, ALIASES, uuid))
     });
     api.route("unbound", "settings", "set_host_alias", |call| {
-        let uuid = param(&call, 0);
-        Box::pin(UNBOUND.set_base(call, "alias", ALIASES, uuid))
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
+        Box::pin(UNBOUND.set_base(call, "alias", ALIASES, Some(uuid)))
     });
     api.route("unbound", "settings", "toggle_host_alias", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         let enabled = param(&call, 1);
         Box::pin(UNBOUND.toggle_base(call, ALIASES, uuid, enabled))
     });
@@ -210,6 +235,18 @@ async fn dispatch(call: Call) -> Reply {
 
 /// One of the forward actions, over `type`.
 async fn forward(call: Call, action: &str, kind: ForwardType) -> Reply {
+    // del, set and toggle take a required `$uuid`: without one the router finds no action
+    // (404), and `__call()`'s call_user_func_array() with no arguments throws (500).
+    if matches!(
+        action,
+        "delForwardAction" | "setForwardAction" | "toggleForwardAction"
+    ) && required(&call).is_none()
+    {
+        return match kind {
+            ForwardType::Forward => Reply::not_found(),
+            ForwardType::Dot => Reply::unexpected(),
+        };
+    }
     let uuid = param(&call, 0);
     let overlay = json!({"type": kind.name()});
     match action {

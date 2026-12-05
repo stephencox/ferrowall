@@ -173,6 +173,15 @@ impl Reply {
             serde_json::json!({ "errorMessage": "Endpoint not found" }),
         )
     }
+
+    /// PHP's answer to an Error the action threw (an ArgumentCountError from `__call()`
+    /// passing no argument on, a TypeError).
+    pub fn unexpected() -> Reply {
+        Reply::Error(
+            hyper::StatusCode::INTERNAL_SERVER_ERROR,
+            serde_json::json!({ "errorMessage": "Unexpected error, check log for details" }),
+        )
+    }
 }
 
 /// A required route argument (`$uuid`): the first parameter, when given and not empty.

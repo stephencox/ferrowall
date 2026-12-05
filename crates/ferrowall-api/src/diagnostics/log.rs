@@ -56,10 +56,7 @@ fn severities(call: &Call) -> Option<String> {
 }
 
 fn unexpected() -> Reply {
-    Reply::Error(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        json!({ "errorMessage": "Unexpected error, check log for details" }),
-    )
+    Reply::unexpected()
 }
 
 /// `__call($name, $arguments)` for `<module>Action`.

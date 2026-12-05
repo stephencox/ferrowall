@@ -106,6 +106,15 @@ the log), the DHCP relay (relays with their status, destinations, the log) and R
 Advertisements. All 24 pages, the API sets (94 calls over the DHCP and Dnsmasq labs,
 `config.xml` unchanged) and the menus for three users match.
 
+Services, part 3: Network Time (General, GPS and PPS as the legacy pages, Status, the log),
+Monit (Settings with its alerts, services and tests, Status, the log), Intrusion Detection
+(Administration with its rulesets, rules, user rules and alerts, Policy with its rule
+adjustments, the log) and the Captive Portal (zones, templates uploaded and downloaded as zips,
+sessions, vouchers through the port's vouchers helper, the log) match the stock GUI on
+26.7.10. All 16 pages, the API sets (116 calls over the NTP, Monit, IDS and Captive Portal labs,
+`config.xml` unchanged) and the menus for three users match; with parts 1 and 2, every Services
+page matches in its own lab.
+
 ## Building
 
 ```

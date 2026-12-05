@@ -46,8 +46,8 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      `--php http://127.0.0.1:10540 --rust http://127.0.0.1:10544` (their defaults are the
      reference VM's tunnels);
    - the pages: `bin/parity.mjs` over all of `pages.json`. The pages of areas ferrowall does not
-     serve yet (no route in `ui/src/pages.ts`: the dashboard, Reporting but Unbound's, IDS,
-     Monit, NTP, captive portal…) differ by design; every page it serves must match;
+     serve yet (no route in `ui/src/pages.ts`: the dashboard, Reporting but Unbound's…) differ
+     by design; every page it serves must match;
    - the menus: `bin/menu.mjs` as root, `limited` and `deutsch`;
    - the API sets: each with `--ssh-port 10122` (the default is the reference VM),
      `--api-key-file` (root's key) and `--verify-config` from a copy of `/conf/config.xml`
@@ -72,6 +72,17 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
        helpers): `dhcp`, and the Kea, DHCP relay and Router Advertisements pages again;
      - dnsmasq (`interfaces_seed.sh lab`, `dhcp_seed.sh lab-dnsmasq`, `start-dnsmasq` and
        `leases-dnsmasq`, the helpers): `dnsmasq`, and the Dnsmasq pages again.
+     - ntp (`interfaces_seed.sh lab`, `ntp_seed.sh lab` and `start`, the helpers): `ntp`, and
+       the NTP pages again (General, GPS, PPS, Status, the log);
+     - monit (`interfaces_seed.sh lab`, `monit_seed.sh lab` and `start`, the helpers):
+       `monit`, and the Monit pages again;
+     - ids (`interfaces_seed.sh lab`, `ids_seed.sh lab` and `start`, the helpers): `ids`, and
+       the Intrusion Detection pages again;
+     - portal (`interfaces_seed.sh lab`, `portal_seed.sh lab` and `start`, the helpers):
+       `portal`, and the Captive Portal pages again (the vouchers through the port's vouchers
+       helper).
+     Each of these four wants `tools/goldens/http_setup.php` run on the box before its seed
+     (root's API key, which the seeds use, and the `limited` user), as `http.sh` does.
      The calls of the areas ferrowall does not serve yet answer 404 and are the expected
      differences.
 

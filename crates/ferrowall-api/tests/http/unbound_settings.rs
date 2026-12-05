@@ -26,7 +26,7 @@ async fn the_settings_controller_answers_like_php_in_sequence() {
     let lab = unbound_lab();
     // The lock steps are configd's: its `99` answer is recorded as a configd case.
     let checked = replay_with_guests(&lab, replay_prefix("unbound_settings_"), |_| {}).await;
-    assert_eq!(checked, 84);
+    assert_eq!(checked, 102);
 }
 
 /// Review Focus 2: a DoT search lists only `type` dot and a forward search only

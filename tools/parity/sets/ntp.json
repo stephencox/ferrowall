@@ -1,0 +1,9 @@
+[
+  ["GET", "/api/ntpd/service/meta"],
+  ["POST", "/api/ntpd/service/status", {"current": 1, "rowCount": -1, "sort": {}, "searchPhrase": ""}],
+  ["GET", "/api/ntpd/service/status"],
+  ["POST", "/api/ntpd/service/status", {"current": 1, "rowCount": -1, "sort": {}, "searchPhrase": "198.51"}],
+  ["POST", "/api/ntpd/service/status", {"current": 1, "rowCount": 2, "sort": {"server": "desc"}, "searchPhrase": ""}],
+  ["GET", "/api/ntpd/service/gps"],
+  ["POST", "/api/ntpd/service/meta", {}]
+]

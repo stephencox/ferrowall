@@ -11643,6 +11643,132 @@
   "body": "{\"acl\": {\"enabled\": \"1\", \"name\": \"ro\", \"action\": \"allow\", \"networks\": \"192.0.2.0/24\", \"description\": \"\"}}"
  },
  {
+  "name": "unbound_settings_no_uuid_set_forward",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_forward",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_del_forward",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_forward",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_toggle_forward",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_forward",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_set_dot",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_dot",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_del_dot",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_dot",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_toggle_dot",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_dot",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_set_host_override",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_host_override",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_del_host_override",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_host_override",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_toggle_host_override",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_host_override",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_set_host_alias",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_host_alias",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_del_host_alias",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_host_alias",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_toggle_host_alias",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_host_alias",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_set_acl",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_acl",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_del_acl",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_acl",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_toggle_acl",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_acl",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_set_dnsbl",
+  "method": "POST",
+  "path": "/api/unbound/settings/set_dnsbl",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_del_dnsbl",
+  "method": "POST",
+  "path": "/api/unbound/settings/del_dnsbl",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "unbound_settings_no_uuid_toggle_dnsbl",
+  "method": "POST",
+  "path": "/api/unbound/settings/toggle_dnsbl",
+  "client": "root",
+  "body": "{}"
+ },
+ {
   "name": "unbound_service_status_answer",
   "configd": "'unbound' status",
   "run": "unbound status"

@@ -31,7 +31,7 @@ async fn the_kea_controllers_answer_like_php_in_sequence() {
         let lab = kea_lab();
         checked.push(replay(&lab, |name| name.starts_with(prefix)).await);
     }
-    assert_eq!(checked, [6, 4, 40, 27, 4]);
+    assert_eq!(checked, [6, 4, 43, 27, 4]);
 }
 
 #[tokio::test]

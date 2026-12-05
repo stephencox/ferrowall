@@ -1,6 +1,6 @@
 {
-    "service_list": "[\n    {\n        \"description\": \"Configd\",\n        \"pidfile\": \"/var/run/configd.pid\",\n        \"mwexec\": {\n            \"restart\": [\n                \"/usr/local/etc/rc.d/configd restart\"\n            ],\n            \"start\": [\n                \"/usr/local/etc/rc.d/configd start\"\n            ],\n            \"stop\": [\n                \"/usr/local/etc/rc.d/configd stop\"\n            ]\n        },\n        \"name\": \"configd\",\n        \"locked\": true,\n        \"status\": \"configd is running as pid 451.\"\n    },\n    {\n        \"description\": \"Cron\",\n        \"php\": {\n            \"start\": [\n                \"system_cron_configure\"\n            ],\n            \"restart\": [\n                \"system_cron_configure\"\n            ]\n        },\n        \"pidfile\": \"/var/run/cron.pid\",\n        \"name\": \"cron\",\n        \"status\": \"cron is running as pid 60917.\"\n    },\n    {\n        \"name\": \"dhcrelay\",\n        \"description\": \"DHCPv4 Relay (opt2)\",\n        \"php\": {\n            \"restart\": [\n                \"dhcrelay_configure_id\"\n            ],\n            \"start\": [\n                \"dhcrelay_configure_id\"\n            ],\n            \"args\": [\n                \"verbose\",\n                \"id\"\n            ]\n        },\n        \"pidfile\": \"/var/run/dhcrelay-178f70ba-2fc6-45db-979f-c8f79b72a13c.pid\",\n        \"id\": \"178f70ba-2fc6-45db-979f-c8f79b72a13c\",\n        \"verbose\": false,\n        \"status\": \"dhcrelay[178f70ba-2fc6-45db-979f-c8f79b72a13c] is not running.\"\n    },\n    {\n        \"name\": \"dnsmasq\",\n        \"dns_ports\": [\n            \"53053\"\n        ],\n        \"description\": \"Dnsmasq DNS/DHCP\",\n        \"php\": {\n            \"restart\": [\n                \"dnsmasq_configure_do\"\n            ],\n            \"start\": [\n                \"dnsmasq_configure_do\"\n            ]\n        },\n        \"configd\": {\n            \"stop\": [\n                \"dnsmasq stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/dnsmasq.pid\",\n        \"status\": \"dnsmasq is running as pid 25450.\"\n    },\n    {\n        \"description\": \"Hostwatch\",\n        \"configd\": {\n            \"restart\": [\n                \"hostwatch restart\"\n            ],\n            \"start\": [\n                \"hostwatch start\"\n            ],\n            \"stop\": [\n                \"hostwatch stop\"\n            ]\n        },\n        \"name\": \"hostwatch\",\n        \"status\": \"hostwatch is running as pid 19467.\"\n    },\n    {\n        \"broker\": {\n            \"name\": \"Kea DHCP\"\n        },\n        \"configd\": {\n            \"restart\": [\n                \"kea restart\"\n            ],\n            \"start\": [\n                \"kea start\"\n            ],\n            \"stop\": [\n                \"kea stop\"\n            ]\n        },\n        \"name\": \"kea-dhcp\",\n        \"description\": \"KEA DHCPv4 server\",\n        \"pidfile\": \"/var/run/kea/kea-dhcp4.kea-dhcp4.pid\",\n        \"id\": \"v4\",\n        \"status\": \"kea-dhcp[v4] is not running.\"\n    },\n    {\n        \"broker\": {\n            \"name\": \"Kea DHCP\"\n        },\n        \"configd\": {\n            \"restart\": [\n                \"kea restart\"\n            ],\n            \"start\": [\n                \"kea start\"\n            ],\n            \"stop\": [\n                \"kea stop\"\n            ]\n        },\n        \"name\": \"kea-dhcp\",\n        \"description\": \"KEA DHCPv6 server\",\n        \"pidfile\": \"/var/run/kea/kea-dhcp6.kea-dhcp6.pid\",\n        \"id\": \"v6\",\n        \"status\": \"kea-dhcp[v6] is not running.\"\n    },\n    {\n        \"broker\": {\n            \"name\": \"Kea DHCP\"\n        },\n        \"configd\": {\n            \"restart\": [\n                \"kea restart\"\n            ],\n            \"start\": [\n                \"kea start\"\n            ],\n            \"stop\": [\n                \"kea stop\"\n            ]\n        },\n        \"name\": \"kea-dhcp\",\n        \"pidfile\": \"/var/run/kea/kea-ctrl-agent.kea-ctrl-agent.pid\",\n        \"description\": \"KEA control agent\",\n        \"id\": \"ca\",\n        \"status\": \"kea-dhcp[ca] is not running.\"\n    },\n    {\n        \"description\": \"Users and Groups\",\n        \"php\": {\n            \"restart\": [\n                \"system_login_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"login\",\n        \"status\": \"login is running.\"\n    },\n    {\n        \"name\": \"ntpd\",\n        \"description\": \"Ntpd\",\n        \"php\": {\n            \"restart\": [\n                \"ntpd_configure_do\"\n            ],\n            \"start\": [\n                \"ntpd_configure_do\"\n            ]\n        },\n        \"status\": \"ntpd is running as pid 59517.\"\n    },\n    {\n        \"description\": \"Secure Shell\",\n        \"configd\": {\n            \"restart\": [\n                \"openssh restart\"\n            ],\n            \"start\": [\n                \"openssh start\"\n            ],\n            \"stop\": [\n                \"openssh stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/sshd.pid\",\n        \"name\": \"openssh\",\n        \"status\": \"openssh is running as pid 25039.\"\n    },\n    {\n        \"description\": \"Packet Filter\",\n        \"configd\": {\n            \"restart\": [\n                \"filter reload\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"pf\",\n        \"status\": \"pf is running.\"\n    },\n    {\n        \"name\": \"radvd\",\n        \"description\": \"Radvd\",\n        \"php\": {\n            \"restart\": [\n                \"radvd_configure_do\"\n            ],\n            \"start\": [\n                \"radvd_configure_do\"\n            ]\n        },\n        \"pidfile\": \"/var/run/radvd.pid\",\n        \"status\": \"radvd is running as pid 1089.\"\n    },\n    {\n        \"description\": \"System routing\",\n        \"php\": {\n            \"restart\": [\n                \"system_routing_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"routing\",\n        \"status\": \"routing is running.\"\n    },\n    {\n        \"description\": \"System tunables\",\n        \"php\": {\n            \"restart\": [\n                \"system_sysctl_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"sysctl\",\n        \"status\": \"sysctl is running.\"\n    },\n    {\n        \"description\": \"Syslog-ng\",\n        \"php\": {\n            \"start\": [\n                \"system_syslog_start\"\n            ],\n            \"restart\": [\n                \"system_syslog_start\"\n            ]\n        },\n        \"configd\": {\n            \"stop\": [\n                \"syslog stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/syslog-ng.pid\",\n        \"name\": \"syslog-ng\",\n        \"status\": \"syslog-ng is running as pid 34700.\"\n    },\n    {\n        \"name\": \"unbound\",\n        \"dns_ports\": [\n            \"53\"\n        ],\n        \"description\": \"Unbound\",\n        \"php\": {\n            \"restart\": [\n                \"unbound_configure_do\"\n            ],\n            \"start\": [\n                \"unbound_configure_do\"\n            ],\n            \"stop\": [\n                \"unbound_service_stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/unbound.pid\",\n        \"status\": \"unbound is running as pid 75778.\"\n    },\n    {\n        \"pidfile\": \"/var/run/lighty-webConfigurator.pid\",\n        \"description\": \"Web GUI\",\n        \"php\": {\n            \"restart\": [\n                \"webgui_configure_defer\"\n            ]\n        },\n        \"name\": \"webgui\",\n        \"locked\": true,\n        \"status\": \"webgui is running as pid 67954.\"\n    }\n]\n\n\n",
-    "interface_list_ifconfig": "{\n    \"vtnet0\": {\n        \"flags\": [\n            \"up\",\n            \"broadcast\",\n            \"running\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:56\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"10.0.2.15\",\n                \"subnetbits\": 24,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet0\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:56\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"vtnet1\": {\n        \"flags\": [\n            \"up\",\n            \"broadcast\",\n            \"running\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:57\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"192.0.2.1\",\n                \"subnetbits\": 24,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"2001:db8:1::1\",\n                \"link-local\": false,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 64\n            },\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"fe80::5054:ff:fe12:3457\",\n                \"link-local\": true,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 64\n            }\n        ],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet1\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:57\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"auto_linklocal\",\n                \"no_dad\"\n            ]\n        }\n    },\n    \"vtnet2\": {\n        \"flags\": [\n            \"up\",\n            \"broadcast\",\n            \"running\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:58\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"198.51.100.1\",\n                \"subnetbits\": 24,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet2\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:58\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"lo0\": {\n        \"flags\": [\n            \"up\",\n            \"loopback\",\n            \"running\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"rxcsum\",\n            \"txcsum\",\n            \"linkstate\",\n            \"rxcsum_ipv6\",\n            \"txcsum_ipv6\"\n        ],\n        \"options\": [\n            \"rxcsum\",\n            \"txcsum\",\n            \"linkstate\",\n            \"rxcsum_ipv6\",\n            \"txcsum_ipv6\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"127.0.0.1\",\n                \"subnetbits\": 8,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"::1\",\n                \"link-local\": false,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 128\n            },\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"fe80::1\",\n                \"link-local\": true,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 64\n            }\n        ],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"lo0\",\n        \"mtu\": \"16384\",\n        \"groups\": [\n            \"lo\"\n        ],\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"enc0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"enc0\",\n        \"mtu\": \"1536\",\n        \"groups\": [\n            \"enc\"\n        ],\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"pfsync0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"pfsync0\",\n        \"mtu\": \"1500\",\n        \"pfsync\": {\n            \"syncok\": \"1\"\n        },\n        \"groups\": [\n            \"pfsync\"\n        ]\n    },\n    \"pflog0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"pflog0\",\n        \"mtu\": \"33152\",\n        \"groups\": [\n            \"pflog\"\n        ]\n    }\n}\n\n\n",
+    "service_list": "[\n    {\n        \"description\": \"Configd\",\n        \"pidfile\": \"/var/run/configd.pid\",\n        \"mwexec\": {\n            \"restart\": [\n                \"/usr/local/etc/rc.d/configd restart\"\n            ],\n            \"start\": [\n                \"/usr/local/etc/rc.d/configd start\"\n            ],\n            \"stop\": [\n                \"/usr/local/etc/rc.d/configd stop\"\n            ]\n        },\n        \"name\": \"configd\",\n        \"locked\": true,\n        \"status\": \"configd is running as pid 451.\"\n    },\n    {\n        \"description\": \"Cron\",\n        \"php\": {\n            \"start\": [\n                \"system_cron_configure\"\n            ],\n            \"restart\": [\n                \"system_cron_configure\"\n            ]\n        },\n        \"pidfile\": \"/var/run/cron.pid\",\n        \"name\": \"cron\",\n        \"status\": \"cron is running as pid 28835.\"\n    },\n    {\n        \"name\": \"dhcrelay\",\n        \"description\": \"DHCPv4 Relay (opt2)\",\n        \"php\": {\n            \"restart\": [\n                \"dhcrelay_configure_id\"\n            ],\n            \"start\": [\n                \"dhcrelay_configure_id\"\n            ],\n            \"args\": [\n                \"verbose\",\n                \"id\"\n            ]\n        },\n        \"pidfile\": \"/var/run/dhcrelay-178f70ba-2fc6-45db-979f-c8f79b72a13c.pid\",\n        \"id\": \"178f70ba-2fc6-45db-979f-c8f79b72a13c\",\n        \"verbose\": false,\n        \"status\": \"dhcrelay[178f70ba-2fc6-45db-979f-c8f79b72a13c] is running as pid 73517.\"\n    },\n    {\n        \"name\": \"dnsmasq\",\n        \"dns_ports\": [\n            \"53053\"\n        ],\n        \"description\": \"Dnsmasq DNS/DHCP\",\n        \"php\": {\n            \"restart\": [\n                \"dnsmasq_configure_do\"\n            ],\n            \"start\": [\n                \"dnsmasq_configure_do\"\n            ]\n        },\n        \"configd\": {\n            \"stop\": [\n                \"dnsmasq stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/dnsmasq.pid\",\n        \"status\": \"dnsmasq is not running.\"\n    },\n    {\n        \"description\": \"Hostwatch\",\n        \"configd\": {\n            \"restart\": [\n                \"hostwatch restart\"\n            ],\n            \"start\": [\n                \"hostwatch start\"\n            ],\n            \"stop\": [\n                \"hostwatch stop\"\n            ]\n        },\n        \"name\": \"hostwatch\",\n        \"status\": \"hostwatch is running as pid 67915.\"\n    },\n    {\n        \"broker\": {\n            \"name\": \"Kea DHCP\"\n        },\n        \"configd\": {\n            \"restart\": [\n                \"kea restart\"\n            ],\n            \"start\": [\n                \"kea start\"\n            ],\n            \"stop\": [\n                \"kea stop\"\n            ]\n        },\n        \"name\": \"kea-dhcp\",\n        \"description\": \"KEA DHCPv4 server\",\n        \"pidfile\": \"/var/run/kea/kea-dhcp4.kea-dhcp4.pid\",\n        \"id\": \"v4\",\n        \"status\": \"kea-dhcp[v4] is running as pid 69353.\"\n    },\n    {\n        \"broker\": {\n            \"name\": \"Kea DHCP\"\n        },\n        \"configd\": {\n            \"restart\": [\n                \"kea restart\"\n            ],\n            \"start\": [\n                \"kea start\"\n            ],\n            \"stop\": [\n                \"kea stop\"\n            ]\n        },\n        \"name\": \"kea-dhcp\",\n        \"description\": \"KEA DHCPv6 server\",\n        \"pidfile\": \"/var/run/kea/kea-dhcp6.kea-dhcp6.pid\",\n        \"id\": \"v6\",\n        \"status\": \"kea-dhcp[v6] is running as pid 70445.\"\n    },\n    {\n        \"broker\": {\n            \"name\": \"Kea DHCP\"\n        },\n        \"configd\": {\n            \"restart\": [\n                \"kea restart\"\n            ],\n            \"start\": [\n                \"kea start\"\n            ],\n            \"stop\": [\n                \"kea stop\"\n            ]\n        },\n        \"name\": \"kea-dhcp\",\n        \"pidfile\": \"/var/run/kea/kea-ctrl-agent.kea-ctrl-agent.pid\",\n        \"description\": \"KEA control agent\",\n        \"id\": \"ca\",\n        \"status\": \"kea-dhcp[ca] is running as pid 72171.\"\n    },\n    {\n        \"description\": \"Users and Groups\",\n        \"php\": {\n            \"restart\": [\n                \"system_login_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"login\",\n        \"status\": \"login is running.\"\n    },\n    {\n        \"name\": \"ntpd\",\n        \"description\": \"Ntpd\",\n        \"php\": {\n            \"restart\": [\n                \"ntpd_configure_do\"\n            ],\n            \"start\": [\n                \"ntpd_configure_do\"\n            ]\n        },\n        \"status\": \"ntpd is running as pid 6678.\"\n    },\n    {\n        \"description\": \"Secure Shell\",\n        \"configd\": {\n            \"restart\": [\n                \"openssh restart\"\n            ],\n            \"start\": [\n                \"openssh start\"\n            ],\n            \"stop\": [\n                \"openssh stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/sshd.pid\",\n        \"name\": \"openssh\",\n        \"status\": \"openssh is running as pid 4910.\"\n    },\n    {\n        \"description\": \"Packet Filter\",\n        \"configd\": {\n            \"restart\": [\n                \"filter reload\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"pf\",\n        \"status\": \"pf is running.\"\n    },\n    {\n        \"name\": \"radvd\",\n        \"description\": \"Radvd\",\n        \"php\": {\n            \"restart\": [\n                \"radvd_configure_do\"\n            ],\n            \"start\": [\n                \"radvd_configure_do\"\n            ]\n        },\n        \"pidfile\": \"/var/run/radvd.pid\",\n        \"status\": \"radvd is running as pid 92192.\"\n    },\n    {\n        \"description\": \"System routing\",\n        \"php\": {\n            \"restart\": [\n                \"system_routing_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"routing\",\n        \"status\": \"routing is running.\"\n    },\n    {\n        \"description\": \"System tunables\",\n        \"php\": {\n            \"restart\": [\n                \"system_sysctl_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"sysctl\",\n        \"status\": \"sysctl is running.\"\n    },\n    {\n        \"description\": \"Syslog-ng\",\n        \"php\": {\n            \"start\": [\n                \"system_syslog_start\"\n            ],\n            \"restart\": [\n                \"system_syslog_start\"\n            ]\n        },\n        \"configd\": {\n            \"stop\": [\n                \"syslog stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/syslog-ng.pid\",\n        \"name\": \"syslog-ng\",\n        \"status\": \"syslog-ng is running as pid 55820.\"\n    },\n    {\n        \"name\": \"unbound\",\n        \"dns_ports\": [\n            \"53\"\n        ],\n        \"description\": \"Unbound\",\n        \"php\": {\n            \"restart\": [\n                \"unbound_configure_do\"\n            ],\n            \"start\": [\n                \"unbound_configure_do\"\n            ],\n            \"stop\": [\n                \"unbound_service_stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/unbound.pid\",\n        \"status\": \"unbound is running as pid 31805.\"\n    },\n    {\n        \"pidfile\": \"/var/run/lighty-webConfigurator.pid\",\n        \"description\": \"Web GUI\",\n        \"php\": {\n            \"restart\": [\n                \"webgui_configure_defer\"\n            ]\n        },\n        \"name\": \"webgui\",\n        \"locked\": true,\n        \"status\": \"webgui is running as pid 74893.\"\n    }\n]\n\n\n",
+    "interface_list_ifconfig": "{\n    \"vtnet0\": {\n        \"flags\": [\n            \"up\",\n            \"broadcast\",\n            \"running\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:56\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"10.0.2.15\",\n                \"subnetbits\": 24,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet0\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:56\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"vtnet1\": {\n        \"flags\": [\n            \"up\",\n            \"broadcast\",\n            \"running\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:57\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"192.0.2.1\",\n                \"subnetbits\": 24,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"2001:db8:1::1\",\n                \"link-local\": false,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 64\n            },\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"fe80::5054:ff:fe12:3457\",\n                \"link-local\": true,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 64\n            }\n        ],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet1\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:57\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"auto_linklocal\",\n                \"no_dad\"\n            ]\n        }\n    },\n    \"vtnet2\": {\n        \"flags\": [\n            \"up\",\n            \"broadcast\",\n            \"running\",\n            \"simplex\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"vlan_hwfilter\",\n            \"linkstate\",\n            \"netmap\",\n            \"hwstats\"\n        ],\n        \"options\": [\n            \"vlan_mtu\",\n            \"jumbo_mtu\",\n            \"linkstate\",\n            \"hwstats\"\n        ],\n        \"macaddr\": \"52:54:00:12:34:58\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"198.51.100.1\",\n                \"subnetbits\": 24,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [],\n        \"supported_media\": [\n            \"autoselect\"\n        ],\n        \"is_physical\": true,\n        \"device\": \"vtnet2\",\n        \"mtu\": \"1500\",\n        \"macaddr_hw\": \"52:54:00:12:34:58\",\n        \"media\": \"10Gbase-T <full-duplex>\",\n        \"media_raw\": \"Ethernet autoselect (10Gbase-T <full-duplex>)\",\n        \"status\": \"active\",\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"lo0\": {\n        \"flags\": [\n            \"up\",\n            \"loopback\",\n            \"running\",\n            \"multicast\",\n            \"lower_up\"\n        ],\n        \"capabilities\": [\n            \"rxcsum\",\n            \"txcsum\",\n            \"linkstate\",\n            \"rxcsum_ipv6\",\n            \"txcsum_ipv6\"\n        ],\n        \"options\": [\n            \"rxcsum\",\n            \"txcsum\",\n            \"linkstate\",\n            \"rxcsum_ipv6\",\n            \"txcsum_ipv6\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [\n            {\n                \"ipaddr\": \"127.0.0.1\",\n                \"subnetbits\": 8,\n                \"tunnel\": false\n            }\n        ],\n        \"ipv6\": [\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"::1\",\n                \"link-local\": false,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 128\n            },\n            {\n                \"autoconf\": false,\n                \"deprecated\": false,\n                \"detached\": false,\n                \"ipaddr\": \"fe80::1\",\n                \"link-local\": true,\n                \"pltime\": \"0\",\n                \"tentative\": false,\n                \"tunnel\": false,\n                \"vltime\": \"0\",\n                \"subnetbits\": 64\n            }\n        ],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"lo0\",\n        \"mtu\": \"16384\",\n        \"groups\": [\n            \"lo\"\n        ],\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"enc0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"enc0\",\n        \"mtu\": \"1536\",\n        \"groups\": [\n            \"enc\"\n        ],\n        \"nd6\": {\n            \"flags\": [\n                \"performnud\",\n                \"ifdisabled\",\n                \"auto_linklocal\"\n            ]\n        }\n    },\n    \"pflog0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"pflog0\",\n        \"mtu\": \"33152\",\n        \"groups\": [\n            \"pflog\"\n        ]\n    },\n    \"pfsync0\": {\n        \"flags\": [],\n        \"capabilities\": [\n            \"capabilities=\"\n        ],\n        \"options\": [\n            \"options=\"\n        ],\n        \"macaddr\": \"00:00:00:00:00:00\",\n        \"ipv4\": [],\n        \"ipv6\": [],\n        \"supported_media\": [],\n        \"is_physical\": false,\n        \"device\": \"pfsync0\",\n        \"mtu\": \"1500\",\n        \"pfsync\": {\n            \"syncok\": \"1\"\n        },\n        \"groups\": [\n            \"pfsync\"\n        ]\n    }\n}\n\n\n",
     "autocollect": {
         "general": {
             "enabled": "1",
@@ -11471,12 +11471,72 @@
                             "value": "None",
                             "selected": 0
                         },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
                             "selected": 1
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
+                            "selected": 0
                         }
                     },
                     "descr": "lab dhcp host",
+                    "comments": "",
+                    "aliases": {
+                        "": {
+                            "value": "",
+                            "selected": 1
+                        }
+                    }
+                },
+                "6b400000-0000-4000-8000-000000000011": {
+                    "host": "lab-cid",
+                    "domain": "lab.internal",
+                    "local": "0",
+                    "ip": {
+                        "192.0.2.165": {
+                            "value": "192.0.2.165",
+                            "selected": 1
+                        }
+                    },
+                    "cnames": {
+                        "": {
+                            "value": "",
+                            "selected": 1
+                        }
+                    },
+                    "client_id": "01:02:00:00:00:03:30",
+                    "hwaddr": {
+                        "": {
+                            "value": "",
+                            "selected": 1
+                        }
+                    },
+                    "lease_time": "",
+                    "ignore": "0",
+                    "set_tag": {
+                        "": {
+                            "value": "None",
+                            "selected": 0
+                        },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 1
+                        },
+                        "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
+                            "value": "labtag",
+                            "selected": 0
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
+                            "selected": 0
+                        }
+                    },
+                    "descr": "lab client id host",
                     "comments": "",
                     "aliases": {
                         "": {
@@ -11515,8 +11575,16 @@
                             "value": "None",
                             "selected": 1
                         },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
+                            "selected": 0
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
                             "selected": 0
                         }
                     },
@@ -11549,6 +11617,12 @@
             "dhcp_tags": {
                 "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                     "tag": "labtag"
+                },
+                "6b400000-0000-4000-8000-000000000001": {
+                    "tag": "Alpha"
+                },
+                "6b400000-0000-4000-8000-000000000002": {
+                    "tag": "zeta"
                 }
             },
             "dhcp_ranges": {
@@ -11576,8 +11650,16 @@
                             "value": "None",
                             "selected": 1
                         },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
+                            "selected": 0
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
                             "selected": 0
                         }
                     },
@@ -11691,8 +11773,16 @@
                             "value": "None",
                             "selected": 1
                         },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
+                            "selected": 0
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
                             "selected": 0
                         }
                     },
@@ -11806,9 +11896,17 @@
                             "value": "None",
                             "selected": 0
                         },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
                             "selected": 1
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
+                            "selected": 0
                         }
                     },
                     "start_addr": "192.0.2.150",
@@ -11921,8 +12019,16 @@
                             "value": "None",
                             "selected": 1
                         },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
+                            "selected": 0
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
                             "selected": 0
                         }
                     },
@@ -14076,8 +14182,16 @@
                         }
                     },
                     "tag": {
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 1
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
+                            "selected": 1
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
                             "selected": 0
                         }
                     },
@@ -14086,8 +14200,16 @@
                             "value": "None",
                             "selected": 1
                         },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
+                            "selected": 0
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
                             "selected": 0
                         }
                     },
@@ -16157,8 +16279,16 @@
                         }
                     },
                     "tag": {
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
+                            "selected": 0
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
                             "selected": 0
                         }
                     },
@@ -16167,9 +16297,17 @@
                             "value": "None",
                             "selected": 0
                         },
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
                             "selected": 1
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
+                            "selected": 0
                         }
                     },
                     "value": "PXEClient",
@@ -16198,9 +16336,17 @@
                         }
                     },
                     "tag": {
+                        "6b400000-0000-4000-8000-000000000001": {
+                            "value": "Alpha",
+                            "selected": 0
+                        },
                         "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                             "value": "labtag",
                             "selected": 1
+                        },
+                        "6b400000-0000-4000-8000-000000000002": {
+                            "value": "zeta",
+                            "selected": 0
                         }
                     },
                     "filename": "pxelinux.0",
@@ -16268,6 +16414,22 @@
                     "comments": "",
                     "aliases": ""
                 },
+                "6b400000-0000-4000-8000-000000000011": {
+                    "host": "lab-cid",
+                    "domain": "lab.internal",
+                    "local": "0",
+                    "ip": "192.0.2.165",
+                    "cnames": "",
+                    "client_id": "01:02:00:00:00:03:30",
+                    "hwaddr": "",
+                    "lease_time": "",
+                    "ignore": "0",
+                    "set_tag": "6b400000-0000-4000-8000-000000000001",
+                    "%set_tag": "Alpha",
+                    "descr": "lab client id host",
+                    "comments": "",
+                    "aliases": ""
+                },
                 "d59f4d93-feba-4d3f-9e34-26b203798596": {
                     "host": "lab-ovr",
                     "domain": "lab.internal",
@@ -16298,6 +16460,12 @@
             "dhcp_tags": {
                 "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de": {
                     "tag": "labtag"
+                },
+                "6b400000-0000-4000-8000-000000000001": {
+                    "tag": "Alpha"
+                },
+                "6b400000-0000-4000-8000-000000000002": {
+                    "tag": "zeta"
                 }
             },
             "dhcp_ranges": {
@@ -16402,7 +16570,8 @@
                     "option6": "",
                     "interface": "opt1",
                     "%interface": "LABDHCP",
-                    "tag": "",
+                    "tag": "6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de,6b400000-0000-4000-8000-000000000001",
+                    "%tag": "labtag, Alpha",
                     "set_tag": "",
                     "value": "192.0.2.1",
                     "force": "0",

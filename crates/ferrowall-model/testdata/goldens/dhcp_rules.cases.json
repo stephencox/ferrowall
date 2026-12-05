@@ -77,5 +77,6 @@
   {"name": "dnsmasq option 6 not ipv4", "model": "OPNsense\\Dnsmasq\\Dnsmasq", "add": "dhcp_options", "set": {"type": "set", "option": "6", "value": "192.0.2.1, nope ,192.0.2.2"}},
   {"name": "dnsmasq option6 without brackets", "model": "OPNsense\\Dnsmasq\\Dnsmasq", "add": "dhcp_options", "set": {"type": "set", "option6": "23", "value": "[2001:db8::1],2001:db8::2"}},
   {"name": "dnsmasq option6 not ipv6", "model": "OPNsense\\Dnsmasq\\Dnsmasq", "add": "dhcp_options", "set": {"type": "set", "option6": "23", "value": "[nope]"}},
-  {"name": "dnsmasq override loses its ip", "model": "OPNsense\\Dnsmasq\\Dnsmasq", "item": "hosts", "match": "host", "value": "lab-ovr", "set": {"ip": ""}}
+  {"name": "dnsmasq override loses its ip", "model": "OPNsense\\Dnsmasq\\Dnsmasq", "item": "hosts", "match": "host", "value": "lab-ovr", "set": {"ip": ""}},
+  {"name": "radvd default lifetime zero", "model": "OPNsense\\Radvd\\Radvd", "item": "entries", "match": "interface", "value": "opt1", "set": {"AdvDefaultLifetime": "0"}}
 ]

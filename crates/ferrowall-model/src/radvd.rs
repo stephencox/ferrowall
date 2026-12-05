@@ -76,7 +76,8 @@ pub fn validation(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
             );
         }
         let lifetime = value(entry, "AdvDefaultLifetime");
-        if !lifetime.is_empty() {
+        // isEmpty(): PHP's empty(), so "0" (not a default router) skips the range.
+        if !php::empty(&lifetime) {
             let lifetime = php::intval(&lifetime);
             if lifetime < ra_max || lifetime > 9000 {
                 push(

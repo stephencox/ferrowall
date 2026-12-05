@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"type\":\"set\",\"%type\":\"Set\",\"option\":\"6\",\"%option\":\"dns-server [6]\",\"option6\":\"\",\"interface\":\"opt1\",\"%interface\":\"LABDHCP\",\"tag\":\"<uuid>,<uuid>\",\"%tag\":\"labtag, Alpha\",\"set_tag\":\"\",\"value\":\"192.0.2.1\",\"force\":\"0\",\"description\":\"lab dns\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+}

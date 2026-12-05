@@ -193,7 +193,8 @@ function SettingsTabs({
   );
   const [adding] = useState(hostDefaults);
   const [phrase] = useState(() => hashParam("search"));
-  const [tagGroups, setTagGroups] = useState<TagGroup[]>([]);
+  const [tagList, setTagList] = useState<Record<string, TagGroup>>({});
+  const tagGroups = Object.values(tagList);
   const [selected, setSelected] = useState<string[]>([]);
   const [reload, setReload] = useState(0);
   const [importing, setImporting] = useState(false);
@@ -214,7 +215,7 @@ function SettingsTabs({
   );
   useEffect(() => {
     void call<Record<string, TagGroup>>("GET", `${API}get_tag_list`).then(
-      (answer) => setTagGroups(Object.values(answer)),
+      (answer) => setTagList(answer),
       () => undefined,
     );
   }, []);
@@ -282,18 +283,40 @@ function SettingsTabs({
     );
   };
   // A new item's interface and tag fields take the filter's choice.
+  // A new item's interface and tag fields take the filter's choice, as stock's
+  // `selectpicker('val', selectedTags)` does: each select keeps only its own options (the
+  // interfaces, or the tags), and a single select the last of them in its order.
   const filled = (kind: Kind): Record<string, FieldValue> | undefined => {
     if (kind === "host" && adding) return adding;
     if (selected.length === 0) return undefined;
-    const fields: Partial<Record<Kind, string[]>> = {
-      host: ["set_tag"],
-      range: ["interface", "set_tag"],
-      option: ["interface", "tag"],
-      boot: ["interface", "tag"],
+    const fields: Partial<
+      Record<Kind, [string, "interfaces" | "tags", boolean][]>
+    > = {
+      host: [["set_tag", "tags", false]],
+      range: [
+        ["interface", "interfaces", false],
+        ["set_tag", "tags", false],
+      ],
+      option: [
+        ["interface", "interfaces", false],
+        ["tag", "tags", true],
+      ],
+      boot: [
+        ["interface", "interfaces", false],
+        ["tag", "tags", true],
+      ],
     };
-    return Object.fromEntries(
-      (fields[kind] ?? []).map((field) => [`${kind}.${field}`, selected]),
-    );
+    const presets: Record<string, FieldValue> = {};
+    for (const [field, group, multiple] of fields[kind] ?? []) {
+      const own = (tagList[group]?.items ?? [])
+        .map((item) => item.value)
+        .filter((value) => selected.includes(value));
+      if (own.length === 0) continue;
+      presets[`${kind}.${field}`] = multiple
+        ? own
+        : (own[own.length - 1] ?? "");
+    }
+    return presets;
   };
   const filterBox = (
     <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>

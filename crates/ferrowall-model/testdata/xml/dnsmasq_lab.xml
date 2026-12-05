@@ -1,6 +1,8 @@
 <!-- The DHCP lab dhcp_seed.sh made through the stock GUI on the throwaway VM
      (26.7.10), as its config.xml has it: opt1 and opt2 of <interfaces>, and
-     the root <dnsmasq>; recorders and tests put each in its place. -->
+     the root <dnsmasq>; recorders and tests put each in its place. The tags Alpha and zeta,
+     the host lab-cid and the lab dns option's tags were added by hand (the part 2 review's
+     coverage: the tag list's sort, a client-id reservation, a comma list of tags). -->
 <lab>
     <opt1>
       <if>vtnet1</if>
@@ -72,6 +74,21 @@
       <comments/>
       <aliases/>
     </hosts>
+    <hosts uuid="6b400000-0000-4000-8000-000000000011">
+      <host>lab-cid</host>
+      <domain>lab.internal</domain>
+      <local>0</local>
+      <ip>192.0.2.165</ip>
+      <cnames/>
+      <client_id>01:02:00:00:00:03:30</client_id>
+      <hwaddr/>
+      <lease_time/>
+      <ignore>0</ignore>
+      <set_tag>6b400000-0000-4000-8000-000000000001</set_tag>
+      <descr>lab client id host</descr>
+      <comments/>
+      <aliases/>
+    </hosts>
     <hosts uuid="d59f4d93-feba-4d3f-9e34-26b203798596">
       <host>lab-ovr</host>
       <domain>lab.internal</domain>
@@ -98,6 +115,12 @@
     </domainoverrides>
     <dhcp_tags uuid="6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de">
       <tag>labtag</tag>
+    </dhcp_tags>
+    <dhcp_tags uuid="6b400000-0000-4000-8000-000000000001">
+      <tag>Alpha</tag>
+    </dhcp_tags>
+    <dhcp_tags uuid="6b400000-0000-4000-8000-000000000002">
+      <tag>zeta</tag>
     </dhcp_tags>
     <dhcp_ranges uuid="478ef564-e47a-4510-be77-bf076a6bc1ec">
       <interface>lan</interface>
@@ -184,7 +207,7 @@
       <option>6</option>
       <option6/>
       <interface>opt1</interface>
-      <tag/>
+      <tag>6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de,6b400000-0000-4000-8000-000000000001</tag>
       <set_tag/>
       <value>192.0.2.1</value>
       <force>0</force>

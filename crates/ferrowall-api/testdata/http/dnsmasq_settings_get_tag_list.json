@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"tags\":{\"label\":\"Tags\",\"icon\":\"fa fa-tag text-primary\",\"items\":[{\"value\":\"<uuid>\",\"label\":\"labtag\"}]},\"interfaces\":{\"label\":\"Interfaces\",\"icon\":\"fa fa-ethernet text-info\",\"items\":[{\"value\":\"opt1\",\"label\":\"LABDHCP\"},{\"value\":\"opt2\",\"label\":\"LABRELAY\"},{\"value\":\"lan\",\"label\":\"LAN\"},{\"value\":\"lo0\",\"label\":\"Loopback\"}]}}"
+ "body": "{\"tags\":{\"label\":\"Tags\",\"icon\":\"fa fa-tag text-primary\",\"items\":[{\"value\":\"<uuid>\",\"label\":\"Alpha\"},{\"value\":\"<uuid>\",\"label\":\"labtag\"},{\"value\":\"<uuid>\",\"label\":\"zeta\"}]},\"interfaces\":{\"label\":\"Interfaces\",\"icon\":\"fa fa-ethernet text-info\",\"items\":[{\"value\":\"opt1\",\"label\":\"LABDHCP\"},{\"value\":\"opt2\",\"label\":\"LABRELAY\"},{\"value\":\"lan\",\"label\":\"LAN\"},{\"value\":\"lo0\",\"label\":\"Loopback\"}]}}"
 }

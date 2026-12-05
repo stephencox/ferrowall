@@ -22,7 +22,7 @@ async fn the_dnsmasq_settings_answer_like_php_in_sequence() {
         let lab = dnsmasq_lab();
         checked.push(replay(&lab, |name| name.starts_with(prefix)).await);
     }
-    assert_eq!(checked, [51, 3]);
+    assert_eq!(checked, [56, 3]);
 }
 
 #[tokio::test]

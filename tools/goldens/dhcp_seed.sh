@@ -260,13 +260,14 @@ GUEST
   leases-dnsmasq)
     # get_dnsmasq_leases.py reads the file; dnsmasq only rewrites it on lease activity, and
     # the lab's networks have no clients. A DHCPv4 lease, one for the lab's DHCP host's MAC
-    # (so reserved), a DHCPv6 one (DUID-LL, whose MAC the script takes), and the DUID line
+    # and one for its client-id host (so reserved each way), a DHCPv6 one (DUID-LL, whose MAC the script takes), and the DUID line
     # the script skips.
     guest <<'GUEST'
 set -eu
 cat > /var/db/dnsmasq.leases <<'LEASES'
 1999999999 02:00:00:00:03:10 192.0.2.170 lab-lease4 01:02:00:00:00:03:10
 1999999999 02:00:00:00:03:01 192.0.2.160 lab-dhcp *
+1999999999 02:00:00:00:03:31 192.0.2.165 lab-cid 01:02:00:00:00:03:30
 1999999999 4660 2001:db8:1::1500 lab-lease6 00:03:00:01:02:00:00:00:03:20
 duid 00:01:00:01:aa:bb:cc:dd:52:54:00:12:34:56
 LEASES

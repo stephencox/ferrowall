@@ -12865,6 +12865,27 @@
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  },
  {
+  "name": "kea_v4_add_subnet_inner",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/add_subnet",
+  "client": "root",
+  "body": "{\"subnet4\": {\"subnet\": \"192.0.2.128/25\", \"description\": \"http inner subnet\"}}"
+ },
+ {
+  "name": "kea_v4_upload_reservations_overlap",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/upload_reservations",
+  "client": "root",
+  "body": "{\"payload\": \"hw_address,ip_address,hostname\\n02:00:00:00:05:01,192.0.2.200,overlap-res\\n\"}"
+ },
+ {
+  "name": "kea_v4_search_reservation_overlap",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/search_reservation",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
   "name": "kea_v6_get",
   "method": "GET",
   "path": "/api/kea/dhcpv6/get",
@@ -13562,6 +13583,41 @@
   "path": "/api/dnsmasq/settings/set_host",
   "client": "root",
   "body": "{\"host\": {\"host\": \"x\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_search_domain_tags",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_domain",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": [\"opt1\"]}"
+ },
+ {
+  "name": "dnsmasq_settings_search_domain_tags_text",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_domain",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": \"opt1\"}"
+ },
+ {
+  "name": "dnsmasq_settings_search_option_tag",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_option",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": [\"6b400000-0000-4000-8000-000000000001\"]}"
+ },
+ {
+  "name": "dnsmasq_settings_search_boot_tag",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_boot",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": [\"6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de\"]}"
+ },
+ {
+  "name": "dnsmasq_settings_search_tag_match",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_tag",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": [\"6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de\"]}"
  },
  {
   "name": "dnsmasq_service_status_answer",

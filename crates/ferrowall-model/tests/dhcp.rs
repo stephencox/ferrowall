@@ -217,7 +217,7 @@ fn validation_matches_php(classes: &[&str]) -> usize {
 fn radvd_and_dhcrelay_validation_matches_php() {
     assert_eq!(
         validation_matches_php(&[r"OPNsense\Radvd\Radvd", r"OPNsense\DHCRelay\DHCRelay"]),
-        17
+        18
     );
 }
 

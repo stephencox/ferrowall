@@ -1,7 +1,7 @@
 //! `Dnsmasq/Api/SettingsController.php`: `get` with the system domain as `dhcp.%domain`; the
 //! hosts (with their CSV, columns named as Kea's), domain overrides, tags, DHCP ranges,
 //! options (cleared by their type) and boot entries, deletes refused while in use; the
-//! `tags[]` filter over hosts, ranges, options and boot entries (an interface or tag named
+//! `tags[]` filter over hosts, ranges, options and boot entries (not domain overrides) (an interface or tag named
 //! in `interface`, `set_tag` or `tag`) and over the tags themselves (by uuid); and
 //! `get_tag_list`.
 
@@ -70,6 +70,8 @@ async fn item_action(
     let uuid = call.route.params.first().cloned();
     let required = required(&call);
     match verb {
+        // searchDomainAction() is the base's search: no tags filter.
+        "search" if name == "domain" => DNSMASQ.search_base(call, path, None, None).await,
         "search" => search(call, path, name == "tag").await,
         "get" => DNSMASQ.get_base(call, post_field, path, uuid).await,
         "add" if name == "option" => {

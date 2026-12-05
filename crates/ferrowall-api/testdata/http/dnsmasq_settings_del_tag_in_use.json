@@ -3,5 +3,5 @@
  "content_type": "application/json;charset=utf-8",
  "location": null,
  "cookies": [],
- "body": "{\"errorMessage\":\"dnsmasq - lab dhcp host {dnsmasq.hosts.<uuid>}\\ndnsmasq - lab range4 {dnsmasq.dhcp_ranges.<uuid>}\\ndnsmasq - lab pxe {dnsmasq.dhcp_options.<uuid>}\\ndnsmasq - lab boot {dnsmasq.dhcp_boot.<uuid>}\\n\",\"errorTitle\":\"Item dhcp_tags {<uuid>} in use by:\",\"errorLevel\":\"error\"}"
+ "body": "{\"errorMessage\":\"dnsmasq - lab dhcp host {dnsmasq.hosts.<uuid>}\\ndnsmasq - lab range4 {dnsmasq.dhcp_ranges.<uuid>}\\ndnsmasq - lab dns {dnsmasq.dhcp_options.<uuid>}\\ndnsmasq - lab pxe {dnsmasq.dhcp_options.<uuid>}\\ndnsmasq - lab boot {dnsmasq.dhcp_boot.<uuid>}\\n\",\"errorTitle\":\"Item dhcp_tags {<uuid>} in use by:\",\"errorLevel\":\"error\"}"
 }

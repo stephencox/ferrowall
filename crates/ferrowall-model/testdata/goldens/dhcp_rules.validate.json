@@ -56,7 +56,7 @@
 {"name":"dnsmasq dhcp host two ipv4","messages":[["hosts.{new}.ip","For IPv4 dhcp reservations, only a single address is allowed."]]},
 {"name":"dnsmasq dhcp host v4 and partial v6","messages":[]},
 {"name":"dnsmasq dhcp host without host or ip","messages":[["hosts.{new}.host","At least a hostname or IP address must be provided for DHCP reservations."],["hosts.{new}.ip","At least a hostname or IP address must be provided for DHCP reservations."]]},
-{"name":"dnsmasq dhcp host wildcard","messages":[["hosts.{new}.host","Wildcard entries are not allowed for DHCP reservations."]]},
+{"name":"dnsmasq dhcp host wildcard","messages":[["hosts.{new}.ip","'192.0.2.165' is already used in another DHCP host entry."],["hosts.{new}.host","Wildcard entries are not allowed for DHCP reservations."]]},
 {"name":"dnsmasq override without ip","messages":[["hosts.{new}.host","Both hostname and IP address are required for host overrides."],["hosts.{new}.ip","Both hostname and IP address are required for host overrides."]]},
 {"name":"dnsmasq cnames in use and overlapping","messages":[["hosts.{new}.cnames","CNAME 'alias1.lab.internal' is already in use by a host override."],["hosts.{new}.cnames","CNAME 'lab-ovr.lab.internal' overlaps with a host and domain combination in a host override."]]},
 {"name":"dnsmasq top level wildcard ipset","messages":[["domainoverrides.{new}.ipset","Option [] not in list."],["domainoverrides.{new}.domain","Top level wildcard entries are not allowed for Ipset."]]},
@@ -77,5 +77,6 @@
 {"name":"dnsmasq option 6 not ipv4","messages":[["dhcp_options.{new}.value","Only IPv4 addresses are allowed for the selected DHCP option."]]},
 {"name":"dnsmasq option6 without brackets","messages":[["dhcp_options.{new}.value","Each IPv6 address must be wrapped inside square brackets '[fe80::]'."]]},
 {"name":"dnsmasq option6 not ipv6","messages":[["dhcp_options.{new}.value","Only IPv6 addresses are allowed for the selected DHCPv6 option."]]},
-{"name":"dnsmasq override loses its ip","messages":[["hosts.d59f4d93-feba-4d3f-9e34-26b203798596.host","Both hostname and IP address are required for host overrides."],["hosts.d59f4d93-feba-4d3f-9e34-26b203798596.ip","Both hostname and IP address are required for host overrides."]]}
+{"name":"dnsmasq override loses its ip","messages":[["hosts.d59f4d93-feba-4d3f-9e34-26b203798596.host","Both hostname and IP address are required for host overrides."],["hosts.d59f4d93-feba-4d3f-9e34-26b203798596.ip","Both hostname and IP address are required for host overrides."]]},
+{"name":"radvd default lifetime zero","messages":[]}
 ]

@@ -14,6 +14,8 @@
 #   wireguard  wireguard_seed.sh lab, wireguard_seed.sh start
 #   unbound    unbound_seed.sh lab, unbound_seed.sh start
 #   unbound_stopped  the golden box with Unbound stopped (`configctl unbound stop`)
+#   dhcp       dhcp_seed.sh lab, start (Kea, the DHCP relay, radvd), leases
+#   dnsmasq    dhcp_seed.sh lab-dnsmasq, leases, start-dnsmasq (Dnsmasq with its DHCP, Kea off)
 
 golden action_ api_ controller_ deutsch_ empty_ index_ initial_ legacy_ login_ logout menu_favorite_ namespace_ query_ ui_ unknown_
 golden auth_group_ auth_priv_ auth_user_ cron_ firmware_ hasync_ history_ hostdiscovery_ log_ syslog_ syslog_validation_ tunables_

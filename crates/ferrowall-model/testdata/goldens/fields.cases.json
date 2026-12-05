@@ -1026,5 +1026,20 @@
    "m": "lan,ovpnc4,opt2,nope",
    "o": "ovpns10"
   }
+ },
+ {
+  "name": "VipLinkLocalField",
+  "items": "<interface type=\"TextField\"/><a type=\"OPNsense\\Radvd\\FieldTypes\\VipLinkLocalField\"/><b type=\"OPNsense\\Radvd\\FieldTypes\\VipLinkLocalField\"/><c type=\"OPNsense\\Radvd\\FieldTypes\\VipLinkLocalField\"/><d type=\"OPNsense\\Radvd\\FieldTypes\\VipLinkLocalField\"/><e type=\"OPNsense\\Radvd\\FieldTypes\\VipLinkLocalField\"/>",
+  "config": "<interface>opt1</interface>",
+  "document": [
+   "<virtualip><vip uuid=\"6b100000-0000-4000-8000-00000000f001\"><interface>opt1</interface><mode>ipalias</mode><subnet>fe80::1:2</subnet><subnet_bits>64</subnet_bits></vip><vip uuid=\"6b100000-0000-4000-8000-00000000f002\"><interface>opt2</interface><mode>ipalias</mode><subnet>fe80::2:2</subnet><subnet_bits>64</subnet_bits></vip></virtualip>"
+  ],
+  "set": {
+   "a": "fe80::1:2",
+   "b": "fe80::2:2",
+   "c": "2001:db8::1",
+   "d": "fe80::1:2%vtnet1",
+   "e": ""
+  }
  }
 ]

@@ -287,6 +287,11 @@ impl Field {
         self.kind.post_load_value()
     }
 
+    /// `getMinimumvalue()` and `getMaximumvalue()` of a numeric field.
+    pub fn bounds(&self) -> Option<(String, String)> {
+        self.kind.bounds()
+    }
+
     /// `getNodeData()` of a leaf field: its options with their selection, or its value.
     pub fn node_data(&self, ctx: &Context) -> Value {
         self.kind.node_data(&self.state, ctx)

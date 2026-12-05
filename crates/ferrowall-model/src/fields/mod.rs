@@ -42,6 +42,7 @@ mod openvpn;
 mod option_field;
 mod port_field;
 mod protocol_field;
+mod radvd;
 mod routing;
 mod strict_text_field;
 mod text_field;
@@ -238,6 +239,11 @@ pub trait FieldType: Debug + Send + Sync {
     /// port aliases), taken once the field is configured; clones keep it.
     fn bind(&mut self, _ctx: &Context) {}
 
+    /// `getMinimumvalue()` and `getMaximumvalue()` of a numeric field, as set.
+    fn bounds(&self) -> Option<(String, String)> {
+        None
+    }
+
     /// The values the class remembered when loading ended (AliasReflector's
     /// `$postLoadValue`), for a class whose `setValue()` compares against them.
     fn post_load_value(&self) -> Option<&[String]> {
@@ -426,6 +432,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::unbound::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::radvd::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::core::field_type(class) {

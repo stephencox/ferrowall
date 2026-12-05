@@ -70,6 +70,16 @@ case $STATE in
     sh "$GOLDENS/unbound_seed.sh" start
     ;;
   unbound_stopped) echo 'configctl unbound stop' | guest ;;
+  dhcp)
+    sh "$GOLDENS/dhcp_seed.sh" lab
+    sh "$GOLDENS/dhcp_seed.sh" start
+    sh "$GOLDENS/dhcp_seed.sh" leases
+    ;;
+  dnsmasq)
+    sh "$GOLDENS/dhcp_seed.sh" lab-dnsmasq
+    sh "$GOLDENS/dhcp_seed.sh" leases
+    sh "$GOLDENS/dhcp_seed.sh" start-dnsmasq
+    ;;
   *) echo "unknown state $STATE" >&2; exit 2 ;;
 esac
 echo 'cp /conf/config.xml /tmp/rerecord-state.xml' | guest

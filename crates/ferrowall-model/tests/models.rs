@@ -157,10 +157,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"OPNsense\Kea\KeaDhcpv6",
         r"class OPNsense\Kea\FieldTypes\KeaPoolsField missing",
     ),
-    (
-        r"OPNsense\Radvd\Radvd",
-        r"class OPNsense\Radvd\FieldTypes\VipLinkLocalField missing",
-    ),
 ];
 
 #[test]

@@ -60,6 +60,17 @@ cases, out, base, work, root_user, root_pass, limited_pass, only, port, ssh_opts
 # The WireGuard lab's public keys and the all-zero test key: the only WireGuard-form keys a
 # recording keeps.
 WIREGUARD_KEYS = set(open(wireguard_public).read().split())
+# The DHCP lab's TSIG secret (dhcp_seed.sh), recorded as base64 of `masked-tsig` so the field
+# still validates in the replays (crates/ferrowall-model/testdata/xml/dhcp_lab.xml).
+DHCP_SECRETS = os.path.expanduser("~/vm/opn-26.7/dhcp_lab.secrets")
+
+def dhcp_secret(body):
+    """The DHCP lab's TSIG secret as `bWFza2VkLXRzaWc=`, plain or JSON-escaped."""
+    if not os.path.exists(DHCP_SECRETS):
+        return body
+    for secret in open(DHCP_SECRETS).read().split():
+        body = body.replace(secret, "bWFza2VkLXRzaWc=").replace(secret.replace("/", "\\/"), "bWFza2VkLXRzaWc=")
+    return body
 
 def wireguard_keys(body):
     """WireGuard's keys: an instance's private key, a peer's PSK and a generated pair share
@@ -204,6 +215,7 @@ for case in json.load(open(cases)):
             body = openvpn_keys(answer) if case.get("keep_uuids") else UUID.sub("<uuid>", openvpn_keys(answer))
             if case["name"].startswith("wireguard_"):
                 body = wireguard_keys(body)
+            body = dhcp_secret(body)
             json.dump({"configd": case["configd"], "body": body}, f, indent=1, ensure_ascii=False)
             f.write("\n")
         with open(f"{work}/written", "a") as written:
@@ -286,6 +298,7 @@ for case in json.load(open(cases)):
         body = re.sub(r'((?:load potentially invalid|fetch details for|generate sanitized) (?:public|private) key(?: in PEM format)?: )[^"]*', r'\1<openssl error>', body)
     if case["name"].startswith("wireguard_"):
         body = wireguard_keys(body)
+    body = dhcp_secret(body)
     # A PKCS#12 export holds its key (under a passphrase the case names): never kept.
     body = re.sub(r'"payload_b64":"[^"]*"', '"payload_b64":"<pkcs12>"', body)
     body = re.sub(r'(?:LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tL|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVkt)[A-Za-z0-9+/=]*',

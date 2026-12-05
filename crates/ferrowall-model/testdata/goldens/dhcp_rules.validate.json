@@ -1,0 +1,19 @@
+[
+{"name":"radvd in full","messages":[]},
+{"name":"radvd constructor is the interface","messages":[["entries.{new}.interface","A configuration for this interface already exists."],["entries.{new}.Base6Interface","Constructor cannot be the same as interface."]]},
+{"name":"radvd nat64 /60","messages":[["entries.{new}.interface","A configuration for this interface already exists."],["entries.{new}.nat64prefix","Prefix size must be one of 32, 40, 48, 56, 64 or 96."]]},
+{"name":"radvd nat64 /64","messages":[["entries.{new}.interface","A configuration for this interface already exists."]]},
+{"name":"radvd min interval too big","messages":[["entries.aca705d4-b20e-43d0-a98c-971585aabf4b.MinRtrAdvInterval","Value cannot be greater than 450."]]},
+{"name":"radvd default lifetime too long","messages":[["entries.aca705d4-b20e-43d0-a98c-971585aabf4b.AdvDefaultLifetime","Value must be between 600 and 9000 seconds."]]},
+{"name":"radvd default lifetime under the max interval","messages":[["entries.aca705d4-b20e-43d0-a98c-971585aabf4b.AdvDefaultLifetime","Value must be between 600 and 9000 seconds."]]},
+{"name":"radvd max interval out of range skips the rest","messages":[["entries.aca705d4-b20e-43d0-a98c-971585aabf4b.MaxRtrAdvInterval","Maximum interval must be between 4 and 1800 seconds."]]},
+{"name":"radvd source not a VIP","messages":[["entries.aca705d4-b20e-43d0-a98c-971585aabf4b.AdvRASrcAddress","The specified address does not exist as a virtual IP on the selected interface."]]},
+{"name":"radvd source with a zone","messages":[["entries.aca705d4-b20e-43d0-a98c-971585aabf4b.AdvRASrcAddress","Please specify an IPv6 link-local address without a zone index or netmask."]]},
+{"name":"radvd source not link-local","messages":[["entries.aca705d4-b20e-43d0-a98c-971585aabf4b.AdvRASrcAddress","Please specify an IPv6 link-local address without a zone index or netmask."]]},
+{"name":"radvd source a VIP on the interface","messages":[]},
+{"name":"radvd source a VIP on another interface","messages":[["entries.051302a0-349e-4bf0-afcb-3814d6110cc9.AdvRASrcAddress","The specified address does not exist as a virtual IP on the selected interface."]]},
+{"name":"dhcrelay in full","messages":[]},
+{"name":"dhcrelay mixed families","messages":[["destinations.{new}.server","You cannot mix address families for destinations."]]},
+{"name":"dhcrelay second v4 relay on opt2","messages":[["relays.{new}.destination","A value is required."]]},
+{"name":"dhcrelay relay moved onto opt2","messages":[["relays.8c696b3e-b5bd-48ec-861e-3eaa4ba04883.destination","An IPv4 destination for this relay is already set."]]}
+]

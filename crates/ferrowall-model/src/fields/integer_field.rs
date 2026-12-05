@@ -46,6 +46,10 @@ impl FieldType for IntegerField {
         "Invalid integer value."
     }
 
+    fn bounds(&self) -> Option<(String, String)> {
+        Some((self.minimum.clone(), self.maximum.clone()))
+    }
+
     fn validators(&self, state: &FieldState, ctx: &Context) -> Vec<Validator> {
         if state.value.is_empty() {
             return Vec::new();

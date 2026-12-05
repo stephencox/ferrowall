@@ -1,0 +1,19 @@
+[
+  {"name": "radvd in full", "model": "OPNsense\\Radvd\\Radvd", "set_model": {}, "full": true},
+  {"name": "radvd constructor is the interface", "model": "OPNsense\\Radvd\\Radvd", "add": "entries", "set": {"interface": "opt1", "Base6Interface": "opt1"}},
+  {"name": "radvd nat64 /60", "model": "OPNsense\\Radvd\\Radvd", "add": "entries", "set": {"interface": "opt2", "nat64prefix": "64:ff9b::/60"}},
+  {"name": "radvd nat64 /64", "model": "OPNsense\\Radvd\\Radvd", "add": "entries", "set": {"interface": "opt2", "nat64prefix": "64:ff9b::/64"}},
+  {"name": "radvd min interval too big", "model": "OPNsense\\Radvd\\Radvd", "item": "entries", "match": "interface", "value": "opt1", "set": {"MaxRtrAdvInterval": "600", "MinRtrAdvInterval": "500"}},
+  {"name": "radvd default lifetime too long", "model": "OPNsense\\Radvd\\Radvd", "item": "entries", "match": "interface", "value": "opt1", "set": {"AdvDefaultLifetime": "9001"}},
+  {"name": "radvd default lifetime under the max interval", "model": "OPNsense\\Radvd\\Radvd", "item": "entries", "match": "interface", "value": "opt1", "set": {"AdvDefaultLifetime": "100"}},
+  {"name": "radvd max interval out of range skips the rest", "model": "OPNsense\\Radvd\\Radvd", "item": "entries", "match": "interface", "value": "opt1", "set": {"MaxRtrAdvInterval": "2000", "MinRtrAdvInterval": "1900", "AdvDefaultLifetime": "1"}},
+  {"name": "radvd source not a VIP", "model": "OPNsense\\Radvd\\Radvd", "item": "entries", "match": "interface", "value": "opt1", "set": {"AdvRASrcAddress": "fe80::1:3"}},
+  {"name": "radvd source with a zone", "model": "OPNsense\\Radvd\\Radvd", "item": "entries", "match": "interface", "value": "opt1", "set": {"AdvRASrcAddress": "fe80::1:2%vtnet1"}},
+  {"name": "radvd source not link-local", "model": "OPNsense\\Radvd\\Radvd", "item": "entries", "match": "interface", "value": "opt1", "set": {"AdvRASrcAddress": "2001:db8:1::1"}},
+  {"name": "radvd source a VIP on the interface", "model": "OPNsense\\Radvd\\Radvd", "virtualip": "<virtualip><vip uuid=\"6b100000-0000-4000-8000-00000000f001\"><interface>opt1</interface><mode>ipalias</mode><subnet>fe80::1:2</subnet><subnet_bits>64</subnet_bits><descr>lab ll</descr></vip></virtualip>", "item": "entries", "match": "interface", "value": "opt1", "set": {"AdvRASrcAddress": "fe80::1:2"}},
+  {"name": "radvd source a VIP on another interface", "model": "OPNsense\\Radvd\\Radvd", "virtualip": "<virtualip><vip uuid=\"6b100000-0000-4000-8000-00000000f001\"><interface>opt1</interface><mode>ipalias</mode><subnet>fe80::1:2</subnet><subnet_bits>64</subnet_bits><descr>lab ll</descr></vip></virtualip>", "item": "entries", "match": "interface", "value": "opt2", "set": {"AdvRASrcAddress": "fe80::1:2"}},
+  {"name": "dhcrelay in full", "model": "OPNsense\\DHCRelay\\DHCRelay", "set_model": {}, "full": true},
+  {"name": "dhcrelay mixed families", "model": "OPNsense\\DHCRelay\\DHCRelay", "add": "destinations", "set": {"name": "mixed", "server": "192.0.2.5,2001:db8::5"}},
+  {"name": "dhcrelay second v4 relay on opt2", "model": "OPNsense\\DHCRelay\\DHCRelay", "add": "relays", "set": {"enabled": "1", "interface": "opt2", "destination": "", "agent_info": "0"}},
+  {"name": "dhcrelay relay moved onto opt2", "model": "OPNsense\\DHCRelay\\DHCRelay", "item": "relays", "match": "interface", "value": "opt1", "set": {"interface": "opt2"}}
+]

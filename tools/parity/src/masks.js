@@ -106,6 +106,9 @@ export const API_LIVE = {
   // The firewall log grows with the comparison's own connections.
   "/api/diagnostics/firewall/log": { shape: true, kind: "protoname" },
   "/api/diagnostics/firewall/stats": { shape: true },
+  // The interfaces' counters move, and iftop sees whichever hosts talked in its 2 s.
+  "/api/diagnostics/traffic/interface": { shape: true },
+  "/api/diagnostics/traffic/top/lan": { shape: true },
   "/api/diagnostics/log/core/firewall": { shape: true },
   "/api/diagnostics/log/core/filter": { shape: true },
   "/api/unbound/diagnostics/stats": { shape: true },

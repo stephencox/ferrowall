@@ -122,6 +122,13 @@ the banners scoped to a page (an Unbound override's on Unbound's pages). The pag
 (10 calls, `config.xml` unchanged; reboot and halt are never sent to a box) and the menus for
 three users match.
 
+Reporting, part 1: Traffic (each interface's in and out rates, the top hosts as bubbles, and Top
+talkers) and Health (the RRD reports by category and subject, granularity, stacked or
+logarithmic, zoom and CSV export, with the settings, the collected reports and the reset) match
+the stock GUI on 26.7.10. Both pages, the API set (15 calls over the Health lab's fixed RRD
+file, `config.xml` unchanged) and the menus for three users match; with Services part 3's
+Unbound DNS, NetFlow and Insight (part 2) are the Reporting pages left.
+
 ## Building
 
 ```

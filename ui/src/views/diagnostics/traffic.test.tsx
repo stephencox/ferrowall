@@ -43,6 +43,9 @@ const recorded = (url: string) =>
     ? answer("diagnostics_traffic_interface")
     : answer("diagnostics_traffic_top_lan");
 
+const interfaces = () => screen.getByRole("listbox", { name: "Interfaces" });
+const lan = () => within(interfaces()).getByRole("option", { name: "LAN" });
+
 const count = (asked: string[], prefix: string) =>
   asked.filter((url) => url.startsWith(prefix)).length;
 
@@ -82,7 +85,7 @@ test("the graphs plot the selected interfaces", async () => {
   ])
     expect(await screen.findByRole("img", { name })).toBeInTheDocument();
   // No stored choice: lan (and wan, which this box hasn't) is shown.
-  expect(screen.getByRole("checkbox", { name: "LAN" })).toBeChecked();
+  expect(lan()).toHaveProperty("selected", true);
   const before = count(asked, INTERFACE);
   await act(() => vi.advanceTimersByTimeAsync(2_000));
   expect(count(asked, INTERFACE)).toBe(before + 1);
@@ -115,7 +118,7 @@ test("the graphs plot the selected interfaces", async () => {
       "option",
     )[0],
   ).toHaveTextContent("Auto out");
-  await user.click(screen.getByRole("checkbox", { name: "LAN" }));
+  await user.deselectOptions(interfaces(), "lan");
   expect(window.localStorage.getItem("api.diagnostics.traffic.interface")).toBe(
     "",
   );
@@ -150,7 +153,7 @@ test("a slow top answer is never asked twice at once", async () => {
   await act(() => vi.advanceTimersByTimeAsync(1_000));
   expect(count(asked, TOP)).toBe(3);
   // No interface selected: not asked any more.
-  await user.click(screen.getByRole("checkbox", { name: "LAN" }));
+  await user.deselectOptions(interfaces(), "lan");
   const now = count(asked, TOP);
   await act(() => vi.advanceTimersByTimeAsync(10_000));
   expect(count(asked, TOP)).toBe(now);
@@ -256,7 +259,7 @@ test("stored choices that don't fit fall back", async () => {
   let asked = serve(recorded);
   const { unmount } = render(<DiagnosticsTraffic />);
   await screen.findByRole("img", { name: "In (bps)" });
-  expect(screen.getByRole("checkbox", { name: "LAN" })).not.toBeChecked();
+  expect(lan()).toHaveProperty("selected", false);
   expect(screen.getByRole("combobox", { name: "Interval" })).toHaveValue(
     "2000",
   );
@@ -269,7 +272,7 @@ test("stored choices that don't fit fall back", async () => {
   asked = serve(recorded);
   render(<DiagnosticsTraffic />);
   await screen.findByRole("img", { name: "In (bps)" });
-  expect(screen.getByRole("checkbox", { name: "LAN" })).toBeChecked();
+  expect(lan()).toHaveProperty("selected", true);
   expect(screen.getByRole("combobox", { name: "Interval" })).toHaveValue(
     "2000",
   );

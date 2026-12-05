@@ -1,0 +1,17 @@
+[
+  ["GET", "/api/diagnostics/traffic/interface"],
+  ["GET", "/api/diagnostics/traffic/top/lan"],
+  ["GET", "/api/diagnostics/traffic/top/nosuch"],
+  ["GET", "/api/diagnostics/traffic/stream/abc"],
+  ["GET", "/api/diagnostics/systemhealth/get_rrd_list"],
+  ["GET", "/api/diagnostics/systemhealth/get_interfaces"],
+  ["GET", "/api/diagnostics/systemhealth/get"],
+  ["GET", "/api/diagnostics/systemhealth/get_system_health/lab-traffic/0"],
+  ["GET", "/api/diagnostics/systemhealth/get_system_health/lab-traffic/1"],
+  ["GET", "/api/diagnostics/systemhealth/get_system_health/lab-traffic"],
+  ["GET", "/api/diagnostics/systemhealth/get_system_health/nosuch-traffic/0"],
+  ["GET", "/api/diagnostics/systemhealth/export_as_csv/lab-traffic/0"],
+  ["GET", "/api/diagnostics/systemhealth/export_as_csv/nosuch-traffic/0"],
+  ["GET", "/api/diagnostics/systemhealth/reconfigure"],
+  ["GET", "/api/diagnostics/systemhealth/del_rrd"]
+]

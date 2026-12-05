@@ -5,12 +5,10 @@
 // keeps a row per host with its current, highest and total traffic, dropped after 120 s
 // unseen. The counters are asked every interval; the top hosts again as soon as they
 // answer (iftop takes two seconds), or after the interval when the call fails. The
-// interfaces, interval and axis tops are kept in localStorage under the stock page's keys.
+// interfaces (a multiple select, as stock's selectpicker), interval and axis tops are kept
+// in localStorage under the stock page's keys.
 import Box from "@mui/material/Box";
-import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import FormGroup from "@mui/material/FormGroup";
 import InputLabel from "@mui/material/InputLabel";
 import LinearProgress from "@mui/material/LinearProgress";
 import NativeSelect from "@mui/material/NativeSelect";
@@ -420,10 +418,7 @@ export function DiagnosticsTraffic() {
         color: color(name),
         points: points[name] ?? [],
       }));
-  const toggle = (name: string) => {
-    const next = selected.includes(name)
-      ? selected.filter((each) => each !== name)
-      : [...selected, name];
+  const choose = (next: string[]) => {
     setSelected(next);
     remember("interface", next.join(","));
     setRows((before) => before.filter((row) => next.includes(row.intf)));
@@ -490,25 +485,34 @@ export function DiagnosticsTraffic() {
           ["", t("Auto out")],
           ...TOPS,
         ])}
-        <FormGroup row aria-label={t("Interfaces")}>
-          {names.map((name) => (
-            <FormControlLabel
-              key={name}
-              control={
-                <Checkbox
-                  size="small"
-                  checked={selected.includes(name)}
-                  onChange={() => toggle(name)}
-                  sx={{
-                    color: color(name),
-                    "&.Mui-checked": { color: color(name) },
-                  }}
-                />
-              }
-              label={label(name)}
-            />
-          ))}
-        </FormGroup>
+        <FormControl size="small" sx={{ minWidth: 160 }}>
+          <InputLabel variant="standard" shrink htmlFor={`${id}-interfaces`}>
+            {t("Interfaces")}
+          </InputLabel>
+          <NativeSelect
+            id={`${id}-interfaces`}
+            value={selected}
+            onChange={(event) =>
+              choose(
+                Array.from(
+                  event.target.selectedOptions,
+                  (option) => option.value,
+                ),
+              )
+            }
+            inputProps={{ multiple: true, size: Math.min(names.length, 4) }}
+          >
+            {names.map((name) => (
+              <option
+                key={name}
+                value={name}
+                style={{ borderLeft: `6px solid ${color(name)}` }}
+              >
+                {label(name)}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormControl>
       </Stack>
       {tab === "graph" && (
         <Stack spacing={2}>

@@ -87,6 +87,9 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
        reload rewrites its `/tmp/rules.error`): `power`, and the Power pages and
        `/ui/unbound/general` (the override banner) again. No set, case or run ever POSTs
        `/api/core/system/reboot` or `/halt`.
+     - health (the helpers, the build deployed, then `health_seed.sh lab`: one RRD file with
+       fixed timestamps, which no cron run touches): `reporting`, and the Traffic and Health
+       pages again.
      The calls of the areas ferrowall does not serve yet answer 404 and are the expected
      differences.
 

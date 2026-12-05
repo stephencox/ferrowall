@@ -1,0 +1,4 @@
+{
+ "configd": "interface show traffic",
+ "body": "{\"interfaces\":{\"lan\":{\"device\":\"vtnet0\",\"driver\":\"vtnet0\",\"index\":\"1\",\"flags\":\"8843\",\"promiscuous listeners\":\"0\",\"send queue length\":\"0\",\"send queue max length\":\"50\",\"send queue drops\":\"0\",\"type\":\"Ethernet\",\"address length\":\"6\",\"header length\":\"18\",\"link state\":\"2\",\"vhid\":\"0\",\"datalen\":\"152\",\"mtu\":\"1500\",\"metric\":\"0\",\"line rate\":\"10000000000 bit\\/s\",\"packets received\":\"471\",\"input errors\":\"0\",\"packets transmitted\":\"460\",\"output errors\":\"0\",\"collisions\":\"0\",\"bytes received\":\"112838\",\"bytes transmitted\":\"134298\",\"multicasts received\":\"0\",\"multicasts transmitted\":\"0\",\"input queue drops\":\"0\",\"packets for unknown protocol\":\"0\",\"HW offload capabilities\":\"0x0\",\"uptime at attach or stat reset\":\"1\",\"name\":\"LAN\"}},\"time\":1796505958.161993}\n\n"
+}

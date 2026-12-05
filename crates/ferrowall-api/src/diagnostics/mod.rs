@@ -13,6 +13,7 @@ pub mod ping;
 pub mod portprobe;
 pub mod system;
 pub mod traceroute;
+pub mod traffic;
 
 use crate::mvc::router::Endpoints;
 
@@ -74,4 +75,5 @@ pub fn routes(api: &mut Endpoints) {
     traceroute::routes(api);
     ping::routes(api);
     packet_capture::routes(api);
+    traffic::routes(api);
 }

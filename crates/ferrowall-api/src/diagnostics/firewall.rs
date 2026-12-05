@@ -88,7 +88,7 @@ fn requested_or(call: &Call, name: &str, default: &str) -> String {
 }
 
 /// configd's JSON answer as `json_decode($answer, true)` leaves it, null when it isn't JSON.
-fn decoded(answer: &str) -> Value {
+pub(crate) fn decoded(answer: &str) -> Value {
     serde_json::from_str(answer)
         .map(assoc)
         .unwrap_or(Value::Null)

@@ -15611,5 +15611,65 @@
   "method": "GET",
   "path": "/api/core/system/status",
   "client": "root"
+ },
+ {
+  "name": "diagnostics_traffic_interface_answer",
+  "configd": "interface show traffic",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_traffic_interface",
+  "method": "GET",
+  "path": "/api/diagnostics/traffic/interface",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_traffic_top_answer",
+  "configd": "interface show top 'vtnet0'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_traffic_top_lan",
+  "method": "GET",
+  "path": "/api/diagnostics/traffic/top/lan",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_traffic_top_lan_lo_answer",
+  "configd": "interface show top 'vtnet0,lo0'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_traffic_top_lan_lo",
+  "method": "GET",
+  "path": "/api/diagnostics/traffic/top/lan,lo0",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_traffic_top_unknown",
+  "method": "GET",
+  "path": "/api/diagnostics/traffic/top/nosuch",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_traffic_top_absent",
+  "method": "GET",
+  "path": "/api/diagnostics/traffic/top/opt9",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_traffic_stream_word",
+  "method": "GET",
+  "path": "/api/diagnostics/traffic/stream/abc",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_traffic_limited_refused",
+  "method": "GET",
+  "path": "/api/diagnostics/traffic/interface",
+  "client": "limited"
  }
 ]

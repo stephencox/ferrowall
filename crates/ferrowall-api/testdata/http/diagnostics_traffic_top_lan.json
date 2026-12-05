@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"lan\":{\"records\":[{\"address\":\"199.7.91.13\",\"rate_bits_in\":224,\"rate_bits_out\":336,\"rate_bits\":560,\"cumulative_bytes_in\":56,\"cumulative_bytes_out\":84,\"cumulative_bytes\":140,\"tags\":[],\"details\":[{\"address\":\"10.0.2.15\",\"rate\":\"224b\",\"rate_bits\":224,\"cumulative\":\"56B\",\"cumulative_bytes\":56,\"tags\":[\"local\",\"private\"]}],\"rname\":\"\",\"rate_in\":\"224.0 b\",\"rate_out\":\"336.0 b\",\"rate\":\"560.0 b\",\"cumulative_in\":\"56.0 b\",\"cumulative_out\":\"84.0 b\",\"cumulative\":\"140.0 b\"}],\"status\":\"ok\"}}"
+}

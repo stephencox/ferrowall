@@ -1,0 +1,4 @@
+{
+ "configd": "interface show top 'vtnet0,lo0'",
+ "body": "{\"lo0\":{\"records\":[],\"status\":\"timeout\"},\"vtnet0\":{\"records\":[],\"status\":\"timeout\"}}\n\n\n"
+}

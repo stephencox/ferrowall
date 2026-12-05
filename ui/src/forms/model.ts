@@ -40,15 +40,20 @@ export function fieldsOf(form: FormDefinition): FieldDefinition[] {
   return [...own, ...tabbed];
 }
 
-/** `id`'s node in `data`, following its dotted parts. */
+/** `id`'s node in `data`, following its dotted parts as setFormData() does: a part the
+ * node lacks is skipped and the next one looked for in the same node (Monit's
+ * `monit.general.*` over `{"monit": {...}}`); only the last part must be found. */
 function lookup(data: unknown, id: string): unknown {
   let node = data;
-  for (const part of id.split(".")) {
-    if (typeof node !== "object" || node === null || !(part in node))
-      return undefined;
-    node = (node as Record<string, unknown>)[part];
+  const parts = id.split(".");
+  for (const [index, part] of parts.entries()) {
+    if (typeof node !== "object" || node === null) return undefined;
+    if (!(part in node)) continue;
+    const next = (node as Record<string, unknown>)[part];
+    if (index === parts.length - 1) return next;
+    node = next;
   }
-  return node;
+  return undefined;
 }
 
 /** A JSON scalar as text; anything else is no text. */

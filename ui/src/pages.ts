@@ -325,6 +325,12 @@ const ntpdGps = page(() =>
 const ntpdPps = page(() =>
   import("./www/services_ntpd_pps").then((view) => view.ServicesNtpdPps),
 );
+const monitSettings = page(() =>
+  import("./views/monit/settings").then((view) => view.MonitSettings),
+);
+const monitStatus = page(() =>
+  import("./views/monit/status").then((view) => view.MonitStatus),
+);
 const ntpdStatus = page(() =>
   import("./views/ntpd/status").then((view) => view.NtpdStatus),
 );
@@ -359,6 +365,7 @@ const SYSTEM_LOGS = [
   "ipsec",
   "kea",
   "lighttpd",
+  "monit",
   "ntpd",
   "openvpn",
   "pkg",
@@ -486,6 +493,8 @@ export const pages: Pages = new Map([
   ["/ui/dnsmasq/settings", dnsmasqSettings],
   ["/ui/dnsmasq/leases", dnsmasqLeases],
   ["/ui/ntpd/status", ntpdStatus],
+  ["/ui/monit", monitSettings],
+  ["/ui/monit/status", monitStatus],
   ["/ui/kea/dhcp/ctrl_agent", keaCtrlAgent],
   ["/ui/kea/dhcp/ddns", keaDdns],
   ["/ui/kea/dhcp/v4", keaDhcp4],

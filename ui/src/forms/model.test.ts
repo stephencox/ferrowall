@@ -70,3 +70,15 @@ test("an option list without keys is keyed by its positions", () => {
     model.options["settings.disablevlanhwfilter"]?.map((o) => o.value),
   ).toEqual(["0", "1", "2"]);
 });
+
+test("a field's path skips a part the data lacks, as setFormData() does", () => {
+  // Monit's general form (monit.general.*) over get_general's {"monit": {...}}.
+  const general = recordedForm("OPNsense/Monit/general") as FormDefinition;
+  const model = fromModel(
+    JSON.parse(recording("monit_settings_get_general").body) as unknown,
+    general,
+  );
+  expect(model.values["monit.general.mailserver"]).toEqual(["192.0.2.25"]);
+  expect(model.values["monit.general.enabled"]).toBe(true);
+  expect(model.values["monit.general.httpdUsername"]).toBe("lab");
+});

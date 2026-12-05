@@ -10,8 +10,13 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
 
-use crate::captiveportal_session::portal_lab;
-use crate::lab::{recording, replay, Lab};
+use crate::lab::{lab_with, recording, replay, with_portal_lab, Lab};
+
+fn portal_lab() -> Lab {
+    let lab = lab_with(&[]);
+    with_portal_lab(&lab);
+    lab
+}
 
 /// The helper's answers: for each step and input, stock's answers to those requests in the
 /// order the replay asks; an unknown provider is not a voucher server.

@@ -4,7 +4,7 @@
 
 use crate::lab::{lab_with, recording, replay, with_portal_lab, Lab};
 
-pub(crate) fn portal_lab() -> Lab {
+fn portal_lab() -> Lab {
     let lab = lab_with(&[]);
     with_portal_lab(&lab);
     lab

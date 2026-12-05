@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"description\":\"ET open\\/emerging-scan\",\"filename\":\"emerging-scan.rules\",\"documentation_url\":\"https:\\/\\/community.emergingthreats.net\\/t\\/frequently-asked-questions\\/56\",\"modified_local\":\"2026\\/12\\/01 9:30\",\"enabled\":\"1\"}"
+}

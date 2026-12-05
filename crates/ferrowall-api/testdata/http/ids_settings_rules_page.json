@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"sid\":9000003,\"rev\":1,\"gid\":null,\"msg\":\"LAB DNS oddity\",\"reference\":null,\"source\":\"lab.rules\",\"enabled\":\"0\",\"action\":\"alert\",\"status\":\"enabled\",\"enabled_default\":1,\"action_default\":\"alert\",\"matched_policy\":null,\"classtype\":\"misc-activity\",\"affected_product\":\"Any\",\"signature_severity\":\"Informational\",\"created_at\":\"2026_01_03\"},{\"sid\":9000004,\"rev\":1,\"gid\":null,\"msg\":\"LAB ICMP disabled\",\"reference\":null,\"source\":\"lab.rules\",\"enabled\":0,\"action\":\"alert\",\"status\":\"disabled\",\"enabled_default\":0,\"action_default\":\"alert\",\"matched_policy\":null,\"classtype\":\"misc-activity\",\"affected_product\":\"Any\",\"signature_severity\":\"Minor\",\"created_at\":\"2026_01_04\"}],\"rowCount\":2,\"total\":7,\"current\":2}"
+}

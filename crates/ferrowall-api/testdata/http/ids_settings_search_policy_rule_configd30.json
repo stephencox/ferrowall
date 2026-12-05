@@ -1,0 +1,4 @@
+{
+ "configd": "ids list rules",
+ "body": "{\"9000001\":{\"msg\":\"LAB SSH probe\",\"source\":\"lab.rules\"},\"9000002\":{\"msg\":\"LAB HTTP scan\",\"source\":\"lab.rules\"},\"9000003\":{\"msg\":\"LAB DNS oddity\",\"source\":\"lab.rules\"},\"9000004\":{\"msg\":\"LAB ICMP disabled\",\"source\":\"lab.rules\"},\"9000005\":{\"msg\":\"LAB Telnet drop\",\"source\":\"lab.rules\"},\"9000101\":{\"msg\":\"ET SCAN LAB mysql probe\",\"source\":\"emerging-scan.rules\"},\"9000102\":{\"msg\":\"ET SCAN LAB postgres probe\",\"source\":\"emerging-scan.rules\"}}\n\n\n"
+}

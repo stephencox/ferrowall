@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rule\":{\"enabled\":\"1\",\"source\":\"198.51.100.0\\/24\",\"destination\":\"\",\"fingerprint\":\"\",\"description\":\"lab user rule\",\"action\":{\"alert\":{\"value\":\"Alert\",\"selected\":0},\"drop\":{\"value\":\"Drop\",\"selected\":1},\"pass\":{\"value\":\"Pass\",\"selected\":0}},\"bypass\":\"0\"}}"
+}

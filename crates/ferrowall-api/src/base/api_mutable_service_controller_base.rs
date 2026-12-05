@@ -43,7 +43,7 @@ pub enum Enabled {
 }
 
 impl MutableServiceController {
-    fn command(&self, verb: &str) -> String {
+    pub(crate) fn command(&self, verb: &str) -> String {
         format!("{} {verb}", escapeshellarg(self.service))
     }
 
@@ -65,7 +65,7 @@ impl MutableServiceController {
     }
 
     /// `statusAction()`'s status.
-    fn status_of(&self, state: &AppState, call: &Call) -> Result<&'static str, Error> {
+    pub(crate) fn status_of(&self, state: &AppState, call: &Call) -> Result<&'static str, Error> {
         let response = state
             .configd
             .configd_run(&self.command("status"))

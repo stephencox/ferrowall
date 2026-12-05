@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"affected_product\":[\"Any\",\"Telnet_Server\",\"Web_Server\"],\"classtype\":[\"attempted-recon\",\"misc-activity\"],\"signature_severity\":[\"Informational\",\"Major\",\"Minor\"],\"matched_policy\":[\"__manual__\",\"lab drop alerts\",\"lab major content\"]}"
+}

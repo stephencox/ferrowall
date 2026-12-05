@@ -982,6 +982,40 @@ fn with_dhcp_sections(lab: &Lab, file: &str) {
 
 /// The lab as `rerecord.sh dnsmasq` leaves the VM: `dnsmasq_lab.xml`'s interfaces and the
 /// root `<dnsmasq>` (`dhcp_seed.sh lab-dnsmasq`).
+/// The lab as `rerecord.sh ids` leaves the VM: `ids_lab.xml`'s `<interfaces><opt1>` and
+/// `<OPNsense><IDS>` in place of the lab's own (`ids_seed.sh lab`).
+pub fn with_ids_lab(lab: &Lab) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    let file = ferrowall_model::Document::parse(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/xml/ids_lab.xml"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for (parent, tag) in [("interfaces", "opt1"), ("OPNsense", "IDS")] {
+        let section = file
+            .root
+            .child(parent)
+            .and_then(|found| found.child(tag))
+            .unwrap()
+            .clone();
+        let target = config.document.find_or_create(parent);
+        let node = ferrowall_model::Node::Element(section);
+        match target
+            .children
+            .iter_mut()
+            .find(|existing| matches!(existing, ferrowall_model::Node::Element(e) if e.name == tag))
+        {
+            Some(slot) => *slot = node,
+            None => target.children.push(node),
+        }
+    }
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+}
+
 /// The lab as `rerecord.sh monit` leaves the VM: `monit_lab.xml`'s `<monit>` in place of the
 /// lab's own (`monit_seed.sh lab`; its httpd password masked as the recordings mask it).
 pub fn with_monit_lab(lab: &Lab) {

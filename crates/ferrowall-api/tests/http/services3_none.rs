@@ -16,3 +16,15 @@ async fn monit_with_its_defaults_answers_like_php() {
     .await;
     assert_eq!(checked, 3);
 }
+
+#[tokio::test]
+async fn ids_with_nothing_installed_answers_like_php() {
+    let lab = lab_with(&[]);
+    let checked = replay_masked(
+        &lab,
+        |name| name.starts_with("ids_none_"),
+        |text| text.replace(ROOT_PASSWORD, "<secret>"),
+    )
+    .await;
+    assert_eq!(checked, 3);
+}

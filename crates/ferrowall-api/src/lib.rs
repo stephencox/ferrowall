@@ -19,6 +19,7 @@ pub mod dnsmasq;
 pub mod firewall;
 pub mod forms;
 pub mod hostdiscovery;
+pub mod ids;
 pub mod interfaces;
 pub mod ipsec;
 pub mod kea;
@@ -278,6 +279,7 @@ pub fn endpoints() -> Endpoints {
     dhcrelay::routes(&mut api);
     kea::routes(&mut api);
     dnsmasq::routes(&mut api);
+    ids::routes(&mut api);
     monit::routes(&mut api);
     ntpd::routes(&mut api);
     openvpn::routes(&mut api);

@@ -1,0 +1,4 @@
+{
+ "configd": "ids query rules '1' '0' 'sid/9000003'",
+ "body": "{\"rows\":[{\"sid\":9000003,\"rev\":1,\"gid\":null,\"msg\":\"LAB DNS oddity\",\"reference\":null,\"source\":\"lab.rules\",\"enabled\":1,\"action\":\"alert\",\"status\":\"enabled\",\"enabled_default\":1,\"action_default\":\"alert\",\"matched_policy\":null,\"classtype\":\"misc-activity\",\"affected_product\":\"Any\",\"signature_severity\":\"Informational\",\"created_at\":\"2026_01_03\"}],\"total_rows\":1}\n\n\n"
+}

@@ -1,0 +1,4 @@
+{
+ "configd": "ids query rules '1' '0' 'sid/9000005'",
+ "body": "{\"rows\":[{\"sid\":9000005,\"rev\":3,\"gid\":null,\"msg\":\"LAB Telnet drop\",\"reference\":null,\"source\":\"lab.rules\",\"enabled\":1,\"action\":\"drop\",\"status\":\"enabled\",\"enabled_default\":1,\"action_default\":\"drop\",\"matched_policy\":null,\"classtype\":\"misc-activity\",\"affected_product\":\"Telnet_Server\",\"signature_severity\":\"Major\",\"created_at\":\"2026_01_05\"}],\"total_rows\":1}\n\n\n"
+}

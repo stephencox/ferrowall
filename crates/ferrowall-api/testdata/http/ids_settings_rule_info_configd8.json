@@ -1,0 +1,4 @@
+{
+ "configd": "ids query rules '1' '0' 'sid/9000002'",
+ "body": "{\"rows\":[{\"sid\":9000002,\"rev\":1,\"gid\":null,\"msg\":\"LAB HTTP scan\",\"reference\":\"url,example.com\\/lab-http\",\"source\":\"lab.rules\",\"enabled\":1,\"action\":\"alert\",\"status\":\"enabled\",\"enabled_default\":1,\"action_default\":\"alert\",\"matched_policy\":null,\"classtype\":\"attempted-recon\",\"affected_product\":\"Web_Server\",\"signature_severity\":\"Major\",\"created_at\":\"2026_01_02\"}],\"total_rows\":1}\n\n\n"
+}

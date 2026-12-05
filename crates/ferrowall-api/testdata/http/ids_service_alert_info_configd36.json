@@ -1,0 +1,4 @@
+{
+ "configd": "ids query alerts '1' '0' 'filepos/0' ''",
+ "body": "{\"filters\":{\"filepos\":\"0\"},\"rows\":[],\"total_rows\":0,\"origin\":\"eve.json\"}\n\n\n"
+}

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"action\":{\"alert\":{\"value\":\"Alert\",\"selected\":1},\"drop\":{\"value\":\"Drop\",\"selected\":0}},\"action_default\":\"alert\",\"affected_product\":\"Web_Server\",\"classtype\":\"attempted-recon\",\"created_at\":\"2026_01_02\",\"enabled\":1,\"enabled_default\":1,\"gid\":null,\"matched_policy\":null,\"msg\":\"LAB HTTP scan\",\"reference\":\"url,example.com\\/lab-http\",\"reference_html\":\"&lt;small&gt;&lt;a href=\\\"https:\\/\\/example.com\\/labhttp\\\" target=\\\"_blank\\\"&gt;example.com\\/labhttp&lt;\\/a&gt;&lt;\\/small&gt;&lt;br\\/&gt;\",\"rev\":1,\"sid\":9000002,\"signature_severity\":\"Major\",\"source\":\"lab.rules\",\"status\":\"enabled\"}"
+}

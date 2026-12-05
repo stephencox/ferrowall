@@ -1,0 +1,4 @@
+{
+ "configd": "ids list rulemetadata",
+ "body": "{\"affected_product\":[\"Any\",\"Telnet_Server\",\"Web_Server\"],\"classtype\":[\"attempted-recon\",\"misc-activity\"],\"signature_severity\":[\"Informational\",\"Major\",\"Minor\"]}\n\n\n"
+}

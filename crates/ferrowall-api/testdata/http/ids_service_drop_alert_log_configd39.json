@@ -1,0 +1,4 @@
+{
+ "configd": "ids drop alertlog 'eve.json.1'",
+ "body": "removed /var/log/suricata/eve.json.1\n\n\n"
+}

@@ -12,7 +12,7 @@ use crate::backend::configdp;
 use crate::base::api_mutable_model_controller_base::{failed, Edit, Failure, ModelController};
 use crate::mvc::router::{Call, Endpoints, Reply};
 
-const CRON: ModelController = ModelController {
+pub(crate) const CRON: ModelController = ModelController {
     class: r"OPNsense\Cron\Cron",
     name: "job",
     save_requires_admin: false,

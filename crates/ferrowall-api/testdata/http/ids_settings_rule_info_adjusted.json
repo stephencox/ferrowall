@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"action\":{\"alert\":{\"value\":\"Alert\",\"selected\":0},\"drop\":{\"value\":\"Drop\",\"selected\":1}},\"action_default\":\"alert\",\"affected_product\":\"Any\",\"classtype\":\"attempted-recon\",\"created_at\":\"2026_01_01\",\"enabled\":\"1\",\"enabled_default\":1,\"gid\":null,\"matched_policy\":null,\"msg\":\"LAB SSH probe\",\"reference\":\"url,example.com\\/lab-ssh\",\"reference_html\":\"&lt;small&gt;&lt;a href=\\\"https:\\/\\/example.com\\/labssh\\\" target=\\\"_blank\\\"&gt;example.com\\/labssh&lt;\\/a&gt;&lt;\\/small&gt;&lt;br\\/&gt;\",\"rev\":2,\"sid\":9000001,\"signature_severity\":\"Minor\",\"source\":\"lab.rules\",\"status\":\"enabled\"}"
+}

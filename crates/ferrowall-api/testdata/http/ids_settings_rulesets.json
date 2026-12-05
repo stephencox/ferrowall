@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":67,\"rowCount\":7,\"current\":1,\"rows\":[{\"description\":\"abuse.ch\\/Feodo Tracker\",\"filename\":\"abuse.ch.feodotracker.rules\",\"documentation_url\":\"https:\\/\\/feodotracker.abuse.ch\\/blocklist\\/\",\"modified_local\":null,\"enabled\":\"0\"},{\"description\":\"abuse.ch\\/SSL Fingerprint Blacklist\",\"filename\":\"abuse.ch.sslblacklist.rules\",\"documentation_url\":\"https:\\/\\/sslbl.abuse.ch\\/blacklist\\/\",\"modified_local\":null,\"enabled\":\"0\"},{\"description\":\"abuse.ch\\/ThreatFox\",\"filename\":\"abuse.ch.threatfox.rules\",\"documentation_url\":\"https:\\/\\/threatfox.abuse.ch\\/\",\"modified_local\":null,\"enabled\":\"0\"},{\"description\":\"abuse.ch\\/URLhaus\",\"filename\":\"abuse.ch.urlhaus.rules\",\"documentation_url\":\"https:\\/\\/urlhaus.abuse.ch\\/\",\"modified_local\":null,\"enabled\":\"0\"},{\"description\":\"ET open\\/botcc\",\"filename\":\"botcc.rules\",\"documentation_url\":\"https:\\/\\/community.emergingthreats.net\\/t\\/frequently-asked-questions\\/56\",\"modified_local\":null,\"enabled\":\"0\"},{\"description\":\"ET open\\/botcc.portgrouped\",\"filename\":\"botcc.portgrouped.rules\",\"documentation_url\":\"https:\\/\\/community.emergingthreats.net\\/t\\/frequently-asked-questions\\/56\",\"modified_local\":null,\"enabled\":\"0\"},{\"description\":\"ET open\\/ciarmy\",\"filename\":\"ciarmy.rules\",\"documentation_url\":\"https:\\/\\/community.emergingthreats.net\\/t\\/frequently-asked-questions\\/56\",\"modified_local\":null,\"enabled\":\"0\"}]}"
+}

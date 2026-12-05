@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"prio\":\"1\",\"action\":\"alert\",\"%action\":\"Alert\",\"rulesets\":\"\",\"content\":\"\",\"new_action\":\"drop\",\"%new_action\":\"Drop\",\"description\":\"lab drop alerts\"},{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"prio\":\"2\",\"action\":\"\",\"rulesets\":\"\",\"content\":\"signature_severity.Major\",\"%content\":\"Major\",\"new_action\":\"alert\",\"%new_action\":\"Alert\",\"description\":\"lab major content\"}],\"rowCount\":2,\"total\":2,\"current\":1}"
+}

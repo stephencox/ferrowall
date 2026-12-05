@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"filters\":[],\"rows\":[{\"timestamp\":\"2026-12-01T10:15:00.456789+0000\",\"flow_id\":1000000009000003,\"in_iface\":\"vtnet1\",\"event_type\":\"alert\",\"src_ip\":\"198.51.100.13\",\"src_port\":40004,\"dest_ip\":\"192.0.2.1\",\"dest_port\":53,\"proto\":\"UDP\",\"alert\":\"LAB DNS oddity\",\"filepos\":1686,\"fileid\":\"\",\"alert_sid\":9000003,\"alert_action\":\"allowed\"},{\"timestamp\":\"2026-12-01T10:10:00.345678+0000\",\"flow_id\":1000000009000005,\"in_iface\":\"vtnet1\",\"event_type\":\"alert\",\"src_ip\":\"198.51.100.12\",\"src_port\":40003,\"dest_ip\":\"192.0.2.1\",\"dest_port\":23,\"proto\":\"TCP\",\"alert\":\"LAB Telnet drop\",\"filepos\":1295,\"fileid\":\"\",\"alert_sid\":9000005,\"alert_action\":\"blocked\"}],\"origin\":\"eve.json\",\"rowCount\":2,\"total\":3,\"current\":1}"
+}

@@ -115,6 +115,11 @@ pub struct Edit<'a> {
 }
 
 impl Edit<'_> {
+    /// The server, for a controller's own configd calls within the action.
+    pub fn state(&self) -> &AppState {
+        self.state
+    }
+
     /// `validate($node, $prefix)`, changed fields only, as the base's actions call it.
     pub fn validate(&self, node: Option<&str>, prefix: Option<&str>) -> Map<String, Value> {
         self.controller
@@ -971,68 +976,79 @@ impl ModelController {
         default_sort: Option<&str>,
         filter: Option<&(dyn Fn(&ferrowall_model::fields::Field) -> bool + Send + Sync)>,
     ) -> Outcome {
+        let doc = Config::open(&state.config_path)?.document;
+        with_context(state, &doc, &call.catalog, |ctx| {
+            let model = self.load(state, ctx)?;
+            Self::search_loaded(&model, ctx, call, path, fields, default_sort, filter)
+        })
+    }
+
+    /// `searchBase()` over a model already loaded (and changed: IDS's rule adjustments with
+    /// their rule info).
+    pub fn search_loaded(
+        model: &Model,
+        ctx: &Context,
+        call: &Call,
+        path: &str,
+        fields: Option<&[&str]>,
+        default_sort: Option<&str>,
+        filter: Option<&(dyn Fn(&ferrowall_model::fields::Field) -> bool + Send + Sync)>,
+    ) -> Outcome {
+        let array = model
+            .get_node_by_reference(path)
+            .ok_or_else(|| Error::Model(format!("no {path}")))?;
+        let mut fields: Vec<String> = match fields {
+            Some(fields) => fields.iter().map(|field| field.to_string()).collect(),
+            None if array.is_array() => array
+                .items()
+                .next()
+                .map(|(_, item)| item.items().map(|(key, _)| key.to_string()).collect())
+                .unwrap_or_default(),
+            None => Vec::new(),
+        };
+        let phrase = parameter(call, "searchPhrase")
+            .and_then(|value| value.as_str().map(htmlspecialchars_quotes))
+            .unwrap_or_default();
+        let tokens: Vec<String> = phrase
+            .split(' ')
+            .filter(|token| !token.is_empty() && *token != "0")
+            .map(str::to_string)
+            .collect();
+        if tokens.iter().any(|token| is_uuid(token)) && !fields.iter().any(|field| field == "uuid")
         {
-            let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, &call.catalog, |ctx| {
-                let model = self.load(state, ctx)?;
-                let array = model
-                    .get_node_by_reference(path)
-                    .ok_or_else(|| Error::Model(format!("no {path}")))?;
-                let mut fields: Vec<String> = match fields {
-                    Some(fields) => fields.iter().map(|field| field.to_string()).collect(),
-                    None if array.is_array() => array
-                        .items()
-                        .next()
-                        .map(|(_, item)| item.items().map(|(key, _)| key.to_string()).collect())
-                        .unwrap_or_default(),
-                    None => Vec::new(),
-                };
-                let phrase = parameter(call, "searchPhrase")
-                    .and_then(|value| value.as_str().map(htmlspecialchars_quotes))
-                    .unwrap_or_default();
-                let tokens: Vec<String> = phrase
-                    .split(' ')
-                    .filter(|token| !token.is_empty() && *token != "0")
-                    .map(str::to_string)
-                    .collect();
-                if tokens.iter().any(|token| is_uuid(token))
-                    && !fields.iter().any(|field| field == "uuid")
-                {
-                    fields.push("uuid".into());
-                }
-                let number = |name: &str, default: i64| {
-                    parameter(call, name)
-                        .and_then(|value| match value {
-                            Value::Number(number) => number.as_i64(),
-                            Value::String(text) => text.trim().parse().ok(),
-                            _ => None,
-                        })
-                        .unwrap_or(default)
-                };
-                let (sort_by, descending) = match call.post.get("sort") {
-                    Some(Value::Object(sort)) if !sort.is_empty() => (
-                        sort.keys().cloned().collect(),
-                        sort.values().next() == Some(&json!("desc")),
-                    ),
-                    _ => (
-                        default_sort
-                            .map(|field| vec![field.to_string()])
-                            .unwrap_or_default(),
-                        false,
-                    ),
-                };
-                let query = Query {
-                    fields,
-                    items_per_page: number("rowCount", -1),
-                    current: number("current", 1),
-                    sort_by,
-                    descending,
-                    tokens,
-                    filter,
-                };
-                Ok(fetch(array, ctx, &query))
-            })
+            fields.push("uuid".into());
         }
+        let number = |name: &str, default: i64| {
+            parameter(call, name)
+                .and_then(|value| match value {
+                    Value::Number(number) => number.as_i64(),
+                    Value::String(text) => text.trim().parse().ok(),
+                    _ => None,
+                })
+                .unwrap_or(default)
+        };
+        let (sort_by, descending) = match call.post.get("sort") {
+            Some(Value::Object(sort)) if !sort.is_empty() => (
+                sort.keys().cloned().collect(),
+                sort.values().next() == Some(&json!("desc")),
+            ),
+            _ => (
+                default_sort
+                    .map(|field| vec![field.to_string()])
+                    .unwrap_or_default(),
+                false,
+            ),
+        };
+        let query = Query {
+            fields,
+            items_per_page: number("rowCount", -1),
+            current: number("current", 1),
+            sort_by,
+            descending,
+            tokens,
+            filter,
+        };
+        Ok(fetch(array, ctx, &query))
     }
 
     /// `getBase()`: an item's nodes under `key`, or a new item's defaults without a uuid.

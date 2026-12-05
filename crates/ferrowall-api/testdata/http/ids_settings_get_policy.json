@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"policy\":{\"enabled\":\"1\",\"prio\":\"1\",\"action\":{\"disable\":{\"value\":\"Disabled\",\"selected\":0},\"alert\":{\"value\":\"Alert\",\"selected\":1},\"drop\":{\"value\":\"Drop\",\"selected\":0}},\"rulesets\":{\"<uuid>\":{\"value\":\"emerging-dns.rules\",\"selected\":0},\"<uuid>\":{\"value\":\"emerging-scan.rules\",\"selected\":0}},\"content\":{\"affected_product.Any\":{\"value\":\"Any\",\"selected\":0},\"affected_product.Telnet_Server\":{\"value\":\"Telnet_Server\",\"selected\":0},\"affected_product.Web_Server\":{\"value\":\"Web_Server\",\"selected\":0},\"classtype.attempted-recon\":{\"value\":\"attempted-recon\",\"selected\":0},\"classtype.misc-activity\":{\"value\":\"misc-activity\",\"selected\":0},\"signature_severity.Informational\":{\"value\":\"Informational\",\"selected\":0},\"signature_severity.Major\":{\"value\":\"Major\",\"selected\":0},\"signature_severity.Minor\":{\"value\":\"Minor\",\"selected\":0}},\"new_action\":{\"default\":{\"value\":\"Default\",\"selected\":0},\"alert\":{\"value\":\"Alert\",\"selected\":0},\"drop\":{\"value\":\"Drop\",\"selected\":1},\"disable\":{\"value\":\"Disable\",\"selected\":0}},\"description\":\"lab drop alerts\"}}"
+}

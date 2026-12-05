@@ -14179,5 +14179,692 @@
   "method": "GET",
   "path": "/api/monit/status/get/xml",
   "client": "root"
+ },
+ {
+  "name": "ids_settings_rules_plain_configd1",
+  "configd": "ids query rules '7' '0' '' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_plain",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_rules_classtype_configd2",
+  "configd": "ids query rules '-1' '0' ' classtype/\"misc-activity\" ' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_classtype",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"classtype\": \"misc-activity\"}"
+ },
+ {
+  "name": "ids_settings_rules_phrase_configd3",
+  "configd": "ids query rules '-1' '0' 'msg,source,sid/\"*SSH\"' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_phrase",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"SSH\"}"
+ },
+ {
+  "name": "ids_settings_rules_sort_desc_configd4",
+  "configd": "ids query rules '-1' '0' '' 'msg desc '",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_sort_desc",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"msg\": \"desc\"}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_rules_page_configd5",
+  "configd": "ids query rules '2' '2' '' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_page",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 2, \"rowCount\": 2, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_rules_two_values_configd6",
+  "configd": "ids query rules '-1' '0' ' signature_severity/\"Major,Minor\" ' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_two_values",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"signature_severity\": \"Major,Minor\"}"
+ },
+ {
+  "name": "ids_settings_rules_list_value_configd7",
+  "configd": "ids query rules '-1' '0' ' classtype/\"Array\" ' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_list_value",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"classtype\": [\"misc-activity\", \"x\"]}"
+ },
+ {
+  "name": "ids_settings_rules_nested",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"classtype\": [[\"x\"]]}"
+ },
+ {
+  "name": "ids_settings_rules_get",
+  "method": "GET",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_rule_info_configd8",
+  "configd": "ids query rules '1' '0' 'sid/9000002'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rule_info",
+  "method": "GET",
+  "path": "/api/ids/settings/get_rule_info/9000002",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_rule_info_adjusted_configd9",
+  "configd": "ids query rules '1' '0' 'sid/9000001'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rule_info_adjusted",
+  "method": "GET",
+  "path": "/api/ids/settings/get_rule_info/9000001",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_rule_info_unknown_configd10",
+  "configd": "ids query rules '1' '0' 'sid/1234567'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rule_info_unknown",
+  "method": "GET",
+  "path": "/api/ids/settings/get_rule_info/1234567",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_rule_metadata_configd11",
+  "configd": "ids list rulemetadata",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rule_metadata",
+  "method": "GET",
+  "path": "/api/ids/settings/list_rule_metadata",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_rulesets_configd12",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rulesets",
+  "method": "POST",
+  "path": "/api/ids/settings/list_rulesets",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_rulesets_phrase_configd13",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rulesets_phrase",
+  "method": "POST",
+  "path": "/api/ids/settings/list_rulesets",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"scan\"}"
+ },
+ {
+  "name": "ids_settings_ruleset_configd14",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_ruleset",
+  "method": "GET",
+  "path": "/api/ids/settings/get_ruleset/emerging-scan.rules",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_ruleset_unknown_configd15",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_ruleset_unknown",
+  "method": "GET",
+  "path": "/api/ids/settings/get_ruleset/lab-none.rules",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_set_ruleset_configd16",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_set_ruleset",
+  "method": "POST",
+  "path": "/api/ids/settings/set_ruleset/emerging-scan.rules",
+  "client": "root",
+  "body": "{\"enabled\": \"0\"}"
+ },
+ {
+  "name": "ids_settings_set_ruleset_unknown_configd17",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_set_ruleset_unknown",
+  "method": "POST",
+  "path": "/api/ids/settings/set_ruleset/lab-none.rules",
+  "client": "root",
+  "body": "{\"enabled\": \"1\"}"
+ },
+ {
+  "name": "ids_settings_toggle_ruleset_two_configd18",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_toggle_ruleset_two",
+  "method": "POST",
+  "path": "/api/ids/settings/toggle_ruleset/emerging-dns.rules,lab-none.rules",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_settings_toggle_ruleset_on_configd19",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_toggle_ruleset_on",
+  "method": "POST",
+  "path": "/api/ids/settings/toggle_ruleset/emerging-scan.rules/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_settings_ruleset_properties_configd20",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_ruleset_properties",
+  "method": "GET",
+  "path": "/api/ids/settings/get_rulesetproperties",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_set_ruleset_properties_configd21",
+  "configd": "ids list installablerulesets",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_set_ruleset_properties",
+  "method": "POST",
+  "path": "/api/ids/settings/set_rulesetproperties",
+  "client": "root",
+  "body": "{\"properties\": {\"abuse_ch.token\": \"lab-abuse-token2\", \"lab.none\": \"x\"}}"
+ },
+ {
+  "name": "ids_settings_toggle_rule_configd22",
+  "configd": "ids query rules '1' '0' 'sid/9000002'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_toggle_rule",
+  "method": "POST",
+  "path": "/api/ids/settings/toggle_rule/9000002",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_settings_toggle_rule_on_configd23",
+  "configd": "ids query rules '1' '0' 'sid/9000003'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_toggle_rule_on",
+  "method": "POST",
+  "path": "/api/ids/settings/toggle_rule/9000003/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_settings_toggle_rule_drop_configd24",
+  "configd": "ids query rules '1' '0' 'sid/9000004'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_toggle_rule_drop",
+  "method": "POST",
+  "path": "/api/ids/settings/toggle_rule/9000004/drop",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_settings_toggle_rule_alert_configd25",
+  "configd": "ids query rules '1' '0' 'sid/9000001'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_toggle_rule_alert",
+  "method": "POST",
+  "path": "/api/ids/settings/toggle_rule/9000001/alert",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_settings_toggle_rule_unknown_configd26",
+  "configd": "ids query rules '1' '0' 'sid/1234567'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_toggle_rule_unknown",
+  "method": "POST",
+  "path": "/api/ids/settings/toggle_rule/1234567",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_settings_set_rule_enabled_zero_configd27",
+  "configd": "ids query rules '1' '0' 'sid/9000005'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_set_rule_enabled_zero",
+  "method": "POST",
+  "path": "/api/ids/settings/set_rule/9000005",
+  "client": "root",
+  "body": "{\"enabled\": \"0\", \"action\": \"alert\"}"
+ },
+ {
+  "name": "ids_settings_set_rule_action_configd28",
+  "configd": "ids query rules '1' '0' 'sid/9000002'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_set_rule_action",
+  "method": "POST",
+  "path": "/api/ids/settings/set_rule/9000002",
+  "client": "root",
+  "body": "{\"action\": \"drop\"}"
+ },
+ {
+  "name": "ids_settings_rules_after_configd29",
+  "configd": "ids query rules '7' '0' '' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_after",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_set_rule_zero_disabled_configd",
+  "configd": "ids query rules '1' '0' 'sid/9000002'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_set_rule_zero_disabled",
+  "method": "POST",
+  "path": "/api/ids/settings/set_rule/9000002",
+  "client": "root",
+  "body": "{\"enabled\": \"0\", \"action\": \"drop\"}"
+ },
+ {
+  "name": "ids_settings_rules_after_zero_configd",
+  "configd": "ids query rules '7' '0' '' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_rules_after_zero",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_search_user_rule",
+  "method": "POST",
+  "path": "/api/ids/settings/search_user_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_get_user_rule",
+  "method": "GET",
+  "path": "/api/ids/settings/get_user_rule/eac7b65e-a3a7-4528-a68e-0994639bdb90",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_add_user_rule_bad",
+  "method": "POST",
+  "path": "/api/ids/settings/add_user_rule",
+  "client": "root",
+  "body": "{\"rule\": {\"description\": \"x\", \"fingerprint\": \"AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:A\"}}"
+ },
+ {
+  "name": "ids_settings_search_policy",
+  "method": "POST",
+  "path": "/api/ids/settings/search_policy",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_get_policy",
+  "method": "GET",
+  "path": "/api/ids/settings/get_policy/5f32d406-f81b-49b7-8f5f-126a35a9d976",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_add_policy_bad",
+  "method": "POST",
+  "path": "/api/ids/settings/add_policy",
+  "client": "root",
+  "body": "{\"policy\": {\"description\": \"x\", \"content\": \"classtype.nope\"}}"
+ },
+ {
+  "name": "ids_settings_search_policy_rule_configd30",
+  "configd": "ids list rules",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_settings_search_policy_rule",
+  "method": "POST",
+  "path": "/api/ids/settings/search_policy_rule",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_settings_get_policy_rule",
+  "method": "GET",
+  "path": "/api/ids/settings/get_policy_rule/e636ef27-e2e6-4fe2-bba5-645984f44bb6",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_toggle_policy_rule",
+  "method": "POST",
+  "path": "/api/ids/settings/toggle_policy_rule/e636ef27-e2e6-4fe2-bba5-645984f44bb6",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_settings_check_policy_rule",
+  "method": "GET",
+  "path": "/api/ids/settings/check_policy_rule",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_get",
+  "method": "GET",
+  "path": "/api/ids/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "ids_settings_set",
+  "method": "POST",
+  "path": "/api/ids/settings/set",
+  "client": "root",
+  "body": "{\"ids\": {\"general\": {\"promisc\": \"1\"}}}"
+ },
+ {
+  "name": "ids_service_status_answer",
+  "configd": "'ids' status",
+  "run": "ids status"
+ },
+ {
+  "name": "ids_service_status",
+  "method": "GET",
+  "path": "/api/ids/service/status",
+  "client": "root"
+ },
+ {
+  "name": "ids_service_reload_rules_configd31",
+  "configd": "ids reload",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_reload_rules",
+  "method": "POST",
+  "path": "/api/ids/service/reload_rules",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_service_alerts_configd32",
+  "configd": "ids query alerts '2' '0' '' ''",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_alerts",
+  "method": "POST",
+  "path": "/api/ids/service/query_alerts",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 2, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_service_alerts_phrase_configd33",
+  "configd": "ids query alerts '-1' '0' 'alert,alert_action,src_ip,dest_ip/\"*198.51.100.11*\"' ''",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_alerts_phrase",
+  "method": "POST",
+  "path": "/api/ids/service/query_alerts",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"198.51.100.11\"}"
+ },
+ {
+  "name": "ids_service_alerts_rotated_configd34",
+  "configd": "ids query alerts '-1' '0' '' '1'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_alerts_rotated",
+  "method": "POST",
+  "path": "/api/ids/service/query_alerts",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"fileid\": \"1\"}"
+ },
+ {
+  "name": "ids_service_alerts_all_configd35",
+  "configd": "ids query alerts '-1' '0' '' ''",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_alerts_all",
+  "method": "POST",
+  "path": "/api/ids/service/query_alerts",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_service_alert_info_configd36",
+  "configd": "ids query alerts '1' '0' 'filepos/0' ''",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_alert_info",
+  "method": "GET",
+  "path": "/api/ids/service/get_alert_info/0",
+  "client": "root"
+ },
+ {
+  "name": "ids_service_alert_info_prefix_configd37",
+  "configd": "ids query alerts '1' '0' 'filepos/3' ''",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_alert_info_prefix",
+  "method": "GET",
+  "path": "/api/ids/service/get_alert_info/3",
+  "client": "root"
+ },
+ {
+  "name": "ids_service_alert_logs_configd38",
+  "configd": "ids list alertlogs",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_alert_logs",
+  "method": "GET",
+  "path": "/api/ids/service/get_alert_logs",
+  "client": "root"
+ },
+ {
+  "name": "ids_service_drop_alert_log_get",
+  "method": "GET",
+  "path": "/api/ids/service/drop_alert_log",
+  "client": "root"
+ },
+ {
+  "name": "ids_service_drop_alert_log_configd39",
+  "configd": "ids drop alertlog 'eve.json.1'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_drop_alert_log",
+  "method": "POST",
+  "path": "/api/ids/service/drop_alert_log",
+  "client": "root",
+  "body": "{\"filename\": \"/var/log/suricata/eve.json.1\"}"
+ },
+ {
+  "name": "ids_service_alert_logs_after_configd40",
+  "configd": "ids list alertlogs",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_service_alert_logs_after",
+  "method": "GET",
+  "path": "/api/ids/service/get_alert_logs",
+  "client": "root"
+ },
+ {
+  "name": "ids_service_reconfigure",
+  "method": "POST",
+  "path": "/api/ids/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "ids_service_get_after",
+  "method": "GET",
+  "path": "/api/ids/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "ids_none_rule_metadata_configd41",
+  "configd": "ids list rulemetadata",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_none_rule_metadata",
+  "method": "GET",
+  "path": "/api/ids/settings/list_rule_metadata",
+  "client": "root"
+ },
+ {
+  "name": "ids_none_rules_configd42",
+  "configd": "ids query rules '-1' '0' '' 'sid'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_none_rules",
+  "method": "POST",
+  "path": "/api/ids/settings/search_installed_rules",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ids_none_alert_logs_configd43",
+  "configd": "ids list alertlogs",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ids_none_alert_logs",
+  "method": "GET",
+  "path": "/api/ids/service/get_alert_logs",
+  "client": "root"
  }
 ]

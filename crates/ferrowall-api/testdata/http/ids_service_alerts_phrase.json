@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"filters\":{\"alert,alert_action,src_ip,dest_ip\":\"*198.51.100.11*\"},\"rows\":[],\"origin\":\"eve.json\",\"rowCount\":0,\"total\":1,\"current\":1}"
+}

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rule\":{\"sid\":\"9000001\",\"enabled\":\"1\",\"action\":{\"alert\":{\"value\":\"Alert\",\"selected\":1},\"drop\":{\"value\":\"Drop\",\"selected\":0}},\"msg\":\"\",\"source\":\"\"}}"
+}

@@ -32,6 +32,7 @@ mod firmware;
 mod gateways;
 mod hasync;
 mod hostdiscovery;
+mod ids;
 mod initial_setup;
 mod interfaces;
 mod interfaces_assignment;

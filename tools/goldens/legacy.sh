@@ -7,14 +7,15 @@
 # message, and what changed in /conf/config.xml: per section, the children whose text or
 # attributes changed (never a whole section, which would carry the users' key hashes). The
 # config is put back after every case. A case's "upload" posts the form as multipart with a
-# file: the case's config with the upload's replacements, encrypted on the guest by
+# file: its "content", or the case's config with the upload's replacements, encrypted on the guest by
 # Local::encrypt() when it names a password ("encrypt"). A case with "api" posts its JSON
 # "body" to that API path instead and records the answer with the changes; its "before"
 # calls (each an "api" path and a "body") are posted first, their effect part of the case's
 # starting point; "method": "GET" asks the path with a GET instead. A case with "lab": "interfaces" first puts the sections of
 # crates/ferrowall-api/testdata/legacy/interfaces_lab.xml (<interfaces>, <ppps>, <wireless>)
 # in the config, as the tests' lab does; with "lab": "rules", rules_lab.xml's sections, as
-# firewall_seed.sh rules-lab installs them; with "lab": "opendns", the OpenDNS lab account
+# firewall_seed.sh rules-lab installs them; with "lab": "ntp", ntp_lab.xml's (ntp_seed.sh);
+# with "lab": "opendns", the OpenDNS lab account
 # (its password, from ~/vm/opn-26.7/unbound_lab.secrets, is recorded as `masked-password`;
 # the Test button is never pressed: it reaches OpenDNS). A case with "fetch" asks a stock endpoint as a
 # page's script does (its "body" posted as a form) and records the answer. A case's "configd" actions are asked on the guest
@@ -54,15 +55,22 @@ until python3 -c "import socket, sys; socket.create_connection(('127.0.0.1', int
   sleep 0.2
 done
 
-python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" "${LEGACY_KEEP:-}" "$LAB" "$RULES_LAB" <<'PY'
+python3 -I - "$CASES" "$OUT" "http://127.0.0.1:$LOCAL" "$WORK" "$PORT" "${1:-}" "${LEGACY_KEEP:-}" "$LAB" "$RULES_LAB" "$ROOT" <<'PY'
 import html, html.parser, json, os, re, subprocess, sys, time, urllib.parse
 import xml.etree.ElementTree as ET
 
-cases_file, out, base, work, port, only, keep, lab_file, rules_lab_file = sys.argv[1:10]
+cases_file, out, base, work, port, only, keep, lab_file, rules_lab_file, root = sys.argv[1:11]
+sys.path.insert(0, os.path.join(root, "tools/goldens"))
+sys.dont_write_bytecode = True  # no __pycache__ beside the recorders
+import ntp_lab
+ntp_lab_file = os.path.join(root, "crates/ferrowall-model/testdata/xml/ntp_lab.xml")
 ssh_opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
             "-o", "PreferredAuthentications=password", "-o", "PubkeyAuthentication=no",
             "-o", "LogLevel=ERROR"]
-PASSWORDS = {"root": "opnsense"}
+# `limited` (and `readonly`, `deutsch`) are http_setup.php's, added first when a chosen case
+# signs in as one of them, with the tests' lab's password and privilege; a case's "replace"
+# gives `limited` the privileges it needs.
+PASSWORDS = {"root": "opnsense", "limited": "limited-pw-1", "readonly": "limited-pw-1", "deutsch": "limited-pw-1"}
 
 def totp_now(seed="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"):
     """`{totp}` in a case: the RFC 6238 token for the lab seed now (the tests compute their own)."""
@@ -90,7 +98,8 @@ def upload_for(case, config):
     """A case's uploaded file: the case's config with the upload's replacements, encrypted by
     OPNsense's own Local::encrypt() on the guest when the upload names a password."""
     upload = case["upload"]
-    content = config
+    # "content": the file's own text (a leap-second table), not the config.
+    content = upload["content"] if "content" in upload else config
     for old, new in upload.get("replace", []):
         if old not in content:
             sys.exit(f"{case['name']}: upload: {old!r} is not in the config")
@@ -146,6 +155,9 @@ class Form(html.parser.HTMLParser):
         if not self.in_form:
             return
         name = a.get("name")
+        if "disabled" in a and tag in ("input", "select", "textarea"):
+            # A browser submits no disabled control (NTP's pool checkbox, sent as a hidden copy).
+            name = None
         if tag == "input" and name:
             kind = a.get("type", "text").lower()
             if kind == "hidden" and self.csrf is None and len(name) > 16:
@@ -262,6 +274,9 @@ def with_lab(config, kind):
         if pattern.search(config):
             return pattern.sub(lambda _: section, config, count=1)
         return config.replace("\n</opnsense>", f"{section}\n</opnsense>", 1)
+    if kind == "ntp":
+        # ntp_seed.sh's sections, as `ntp_seed.sh lab` puts them in.
+        return ntp_lab.into_config(config, open(ntp_lab_file).read())
     if kind == "rules":
         lab = open(rules_lab_file).read()
         tags = [("interfaces", "  "), ("nat", "  "), ("filter", "  "), ("ifgroups", "  "),
@@ -280,11 +295,16 @@ def with_lab(config, kind):
             config = config.replace("\n</opnsense>", f"{section}\n</opnsense>", 1)
     return config
 
+chosen = [case for case in json.load(open(cases_file)) if case["name"].startswith(only)]
+if any(case.get("user", "root") != "root" for case in chosen):
+    # http_setup.php's users, as http.sh adds them; the save restarts sshd.
+    to_guest(os.path.join(root, "tools/goldens/http_setup.php"), "/tmp/legacy-http-setup.php")
+    guest("php /tmp/legacy-http-setup.php limited-pw-1 page-diagnostics-backup-restore > /dev/null || true")
 saved = guest("cat /conf/config.xml")
 for case in json.load(open(cases_file)):
     if not case["name"].startswith(only):
         continue
-    config = with_lab(saved, case["lab"]) if case.get("lab") in ("interfaces", "rules", "opendns") else saved
+    config = with_lab(saved, case["lab"]) if case.get("lab") in ("interfaces", "rules", "opendns", "ntp") else saved
     for old, new in case.get("replace", []):
         if old not in config:
             sys.exit(f"{case['name']}: {old!r} is not in the config")

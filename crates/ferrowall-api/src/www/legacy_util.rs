@@ -230,6 +230,40 @@ pub fn clear_subsystem_dirty(tmp: &std::path::Path, subsystem: &str) {
     let _ = std::fs::remove_file(tmp.join(format!("{subsystem}.dirty")));
 }
 
+/// `glob("/dev/cua?[0-9]{,.[0-9]}", GLOB_BRACE)` with each `/dev/` cut: the serial ports,
+/// `cua?N` then `cua?N.N` (the brace's order, each sorted).
+pub fn serial_ports(dev_dir: &std::path::Path) -> Vec<String> {
+    let names: Vec<String> = std::fs::read_dir(dev_dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    let matches = |dotted: bool| {
+        let mut found: Vec<String> = names
+            .iter()
+            .filter(|name| {
+                let bytes = name.as_bytes();
+                let tail = bytes.get(5..).unwrap_or_default();
+                name.starts_with("cua")
+                    && bytes.len() >= 5
+                    && bytes[4].is_ascii_digit()
+                    && if dotted {
+                        tail.len() == 2 && tail[0] == b'.' && tail[1].is_ascii_digit()
+                    } else {
+                        tail.is_empty()
+                    }
+            })
+            .cloned()
+            .collect();
+        found.sort();
+        found
+    };
+    let mut ports = matches(false);
+    ports.extend(matches(true));
+    ports
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

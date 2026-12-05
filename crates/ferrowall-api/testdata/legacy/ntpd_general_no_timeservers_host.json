@@ -1,0 +1,107 @@
+{
+ "page": "services_ntpd.php",
+ "user": "root",
+ "lab": "ntp",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "timeservers_prefer[]",
+   "192.0.2.123"
+  ],
+  [
+   "timeservers_iburst[]",
+   "192.0.2.123"
+  ],
+  [
+   "timeservers_iburst[]",
+   "198.51.100.123"
+  ],
+  [
+   "timeservers_noselect[]",
+   "198.51.100.123"
+  ],
+  [
+   "timeservers_ispool[]",
+   "0.lab.pool.ntp.org"
+  ],
+  [
+   "interface[]",
+   "lan"
+  ],
+  [
+   "orphan",
+   "12"
+  ],
+  [
+   "maxclock",
+   "10"
+  ],
+  [
+   "statsgraph",
+   "on"
+  ],
+  [
+   "logpeer",
+   "on"
+  ],
+  [
+   "logsys",
+   "on"
+  ],
+  [
+   "clockstats",
+   "on"
+  ],
+  [
+   "loopstats",
+   "on"
+  ],
+  [
+   "peerstats",
+   "on"
+  ],
+  [
+   "kod",
+   "on"
+  ],
+  [
+   "noquery",
+   "on"
+  ],
+  [
+   "noserve",
+   "on"
+  ],
+  [
+   "nopeer",
+   "on"
+  ],
+  [
+   "notrap",
+   "on"
+  ],
+  [
+   "leapsec",
+   "#$\t3676924800\n#@\t3928521600\n2272060800\t10\t# 1 Jan 1972\n"
+  ],
+  [
+   "custom_options",
+   "tos minsane 1"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

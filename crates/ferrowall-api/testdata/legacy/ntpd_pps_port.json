@@ -1,0 +1,118 @@
+{
+ "page": "services_ntpd_pps.php",
+ "user": "root",
+ "lab": "ntp",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "fudge1",
+   "0.125"
+  ],
+  [
+   "stratum",
+   "2"
+  ],
+  [
+   "flag2",
+   "on"
+  ],
+  [
+   "refid",
+   "LPPS"
+  ],
+  [
+   "port",
+   "cuau0"
+  ],
+  [
+   "flag3",
+   "on"
+  ],
+  [
+   "flag4",
+   "on"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/services_ntpd_pps.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "ntpd": {
+   "pps": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "port",
+       {
+        "attrs": {},
+        "text": "cuau0",
+        "children": []
+       }
+      ],
+      [
+       "fudge1",
+       {
+        "attrs": {},
+        "text": "0.125",
+        "children": []
+       }
+      ],
+      [
+       "stratum",
+       {
+        "attrs": {},
+        "text": "2",
+        "children": []
+       }
+      ],
+      [
+       "flag2",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "flag3",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "flag4",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "LPPS",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

@@ -1,0 +1,45 @@
+{
+ "page": "services_ntpd_pps.php",
+ "user": "root",
+ "lab": "ntp",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "port",
+   ""
+  ],
+  [
+   "fudge1",
+   "0.125"
+  ],
+  [
+   "flag2",
+   "on"
+  ],
+  [
+   "refid",
+   "LPPS"
+  ],
+  [
+   "stratum",
+   "18"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Clock stratum must be a number in the range 0..16"
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

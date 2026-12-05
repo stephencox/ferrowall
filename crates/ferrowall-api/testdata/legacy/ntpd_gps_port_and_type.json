@@ -1,0 +1,178 @@
+{
+ "page": "services_ntpd_gps.php",
+ "user": "root",
+ "lab": "ntp",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "nmea",
+   "5"
+  ],
+  [
+   "fudge1",
+   ""
+  ],
+  [
+   "fudge2",
+   "0.400"
+  ],
+  [
+   "stratum",
+   "1"
+  ],
+  [
+   "prefer",
+   "on"
+  ],
+  [
+   "flag1",
+   "on"
+  ],
+  [
+   "flag3",
+   "on"
+  ],
+  [
+   "refid",
+   "LGPS"
+  ],
+  [
+   "initcmd",
+   "$PUBX,40,GGA,1,1,1,1,0,0*5A\n$PUBX,40,ZDA,1,1,1,1,0,0*44\n"
+  ],
+  [
+   "nmeastring",
+   ""
+  ],
+  [
+   "port",
+   "cuau0"
+  ],
+  [
+   "type",
+   "Garmin"
+  ],
+  [
+   "speed",
+   "16"
+  ],
+  [
+   "subsec",
+   "on"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/services_ntpd_gps.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "ntpd": {
+   "gps": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "port",
+       {
+        "attrs": {},
+        "text": "cuau0",
+        "children": []
+       }
+      ],
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "Garmin",
+        "children": []
+       }
+      ],
+      [
+       "speed",
+       {
+        "attrs": {},
+        "text": "16",
+        "children": []
+       }
+      ],
+      [
+       "nmea",
+       {
+        "attrs": {},
+        "text": "5",
+        "children": []
+       }
+      ],
+      [
+       "fudge2",
+       {
+        "attrs": {},
+        "text": "0.400",
+        "children": []
+       }
+      ],
+      [
+       "stratum",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "flag1",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "flag3",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "subsec",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "LGPS",
+        "children": []
+       }
+      ],
+      [
+       "initcmd",
+       {
+        "attrs": {},
+        "text": "JFBVQlgsNDAsR0dBLDEsMSwxLDEsMCwwKjVBCiRQVUJYLDQwLFpEQSwxLDEsMSwxLDAsMCo0NAo=",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

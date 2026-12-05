@@ -137,3 +137,38 @@ export function firmwareAnswer(name: string): unknown {
   if (!found) throw new Error(`no firmware answer for ${name}`);
   return found.answer;
 }
+
+/** A legacy page's recorded save (tools/goldens/legacy.sh): what the stock form posted. */
+export interface LegacyRecording {
+  posted: [string, string][];
+  input_errors: string[];
+}
+
+const legacyPrefix = "../../../crates/ferrowall-api/testdata/legacy/";
+const legacyRecordings = import.meta.glob<LegacyRecording>(
+  "../../../crates/ferrowall-api/testdata/legacy/*.json",
+  { eager: true, import: "default" },
+);
+
+export function legacyRecording(name: string): LegacyRecording {
+  const found = legacyRecordings[`${legacyPrefix}${name}.json`];
+  if (!found) throw new Error(`no legacy recording ${name}`);
+  return found;
+}
+
+/** A recorded form as PHP reads it into `$_POST`: `name[]` fields as lists. */
+export function postedForm(
+  pairs: [string, string][],
+): Record<string, string | string[]> {
+  const form: Record<string, string | string[]> = {};
+  for (const [name, value] of pairs) {
+    if (name.endsWith("[]")) {
+      const key = name.slice(0, -2);
+      const list = form[key];
+      form[key] = Array.isArray(list) ? [...list, value] : [value];
+    } else {
+      form[name] = value;
+    }
+  }
+  return form;
+}

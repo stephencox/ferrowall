@@ -66,6 +66,8 @@ export interface GridColumn {
   width?: string;
   /** The modes a column shows for (`grid_view/mode`), as the Virtual IPs grid reads it. */
   mode?: string;
+  /** Help shown over the heading (a view's `headerFormatters` tooltip). */
+  help?: string;
 }
 
 export interface FormGrid {

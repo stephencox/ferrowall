@@ -4940,5 +4940,320 @@
    "password": "new-opendns-lab-pass"
   },
   "settle": "configctl dns reload; configctl dhcpd restart"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_unchanged_save_writes_nothing_new",
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_orphan_16",
+  "set": {
+   "orphan": "16"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_maxclock_1",
+  "set": {
+   "maxclock": "1"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_orphan_and_maxclock_text",
+  "set": {
+   "orphan": "x",
+   "maxclock": "y"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_limited_custom_options",
+  "user": "limited",
+  "replace": [
+   [
+    "<priv>page-diagnostics-backup-restore</priv>",
+    "<priv>page-services-ntpd</priv>"
+   ]
+  ],
+  "set": {
+   "custom_options": "tos minsane 2"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_limited_unchanged",
+  "user": "limited",
+  "replace": [
+   [
+    "<priv>page-diagnostics-backup-restore</priv>",
+    "<priv>page-services-ntpd</priv>"
+   ]
+  ],
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_untick_kod",
+  "unset": [
+   "kod"
+  ],
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_tick_limited_nomodify",
+  "set": {
+   "limited": "on",
+   "nomodify": "on"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_query_on",
+  "unset": [
+   "noquery"
+  ],
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_blank_row",
+  "set": {
+   "timeservers_host[]": [
+    "192.0.2.123",
+    "",
+    "198.51.100.123"
+   ]
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_no_servers",
+  "set": {
+   "timeservers_host[]": [
+    ""
+   ],
+   "timeservers_prefer[]": [],
+   "timeservers_ispool[]": [],
+   "timeservers_iburst[]": [],
+   "timeservers_noselect[]": []
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_pool_name_forced",
+  "set": {
+   "timeservers_host[]": [
+    "192.0.2.123",
+    "1.lab.pool.ntp.org"
+   ],
+   "timeservers_ispool[]": []
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_all_interfaces",
+  "set": {
+   "interface[]": []
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_clear_leapsec_and_options",
+  "set": {
+   "leapsec": "",
+   "custom_options": "",
+   "orphan": "",
+   "maxclock": ""
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_custom_options_crlf",
+  "set": {
+   "custom_options": "tos minsane 1\r\ntos orphanwait 5"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_leapfile",
+  "upload": {
+   "field": "leapfile",
+   "content": "#$\t3676924800\n#@\t4291747200\n2272060800\t10\t# 1 Jan 1972\n"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_general_no_timeservers_host",
+  "unset": [
+   "timeservers_host[]"
+  ],
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_gps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_gps_unchanged",
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_gps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_gps_stratum_18",
+  "set": {
+   "stratum": "18"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_gps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_gps_stratum_17",
+  "set": {
+   "stratum": "17"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_gps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_gps_stratum_text",
+  "set": {
+   "stratum": "x"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_gps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_gps_prefer_unticked",
+  "unset": [
+   "prefer"
+  ],
+  "set": {
+   "noselect": "on"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_gps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_gps_port_and_type",
+  "set": {
+   "port": "cuau0",
+   "type": "Garmin",
+   "speed": "16",
+   "subsec": "on"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_gps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_gps_empty_initcmd",
+  "set": {
+   "initcmd": ""
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_pps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_pps_unchanged",
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_pps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_pps_stratum_18",
+  "set": {
+   "stratum": "18"
+  },
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_pps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_pps_cleared",
+  "set": {
+   "fudge1": "",
+   "stratum": "",
+   "refid": ""
+  },
+  "unset": [
+   "flag2"
+  ],
+  "settle": "configctl service restart ntpd"
+ },
+ {
+  "page": "services_ntpd_pps.php",
+  "lab": "ntp",
+  "submit": "Submit",
+  "name": "ntpd_pps_port",
+  "set": {
+   "port": "cuau0",
+   "flag3": "on",
+   "flag4": "on"
+  },
+  "settle": "configctl service restart ntpd"
  }
 ]

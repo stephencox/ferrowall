@@ -1,0 +1,4 @@
+{
+ "configd": "ntpd status",
+ "body": "{\"ntpq_servers\":[],\"gps\":[]}\n\n"
+}

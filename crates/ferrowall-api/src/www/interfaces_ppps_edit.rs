@@ -157,33 +157,8 @@ fn serial_devices(visit: &Visit) -> Vec<Value> {
             }
         }
     }
-    let names: Vec<String> = std::fs::read_dir(&visit.state.dev_dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .collect();
-    let matches = |dotted: bool| {
-        let mut found: Vec<&String> = names
-            .iter()
-            .filter(|name| {
-                let bytes = name.as_bytes();
-                let tail = bytes.get(5..).unwrap_or_default();
-                name.starts_with("cua")
-                    && bytes.len() >= 5
-                    && bytes[4].is_ascii_digit()
-                    && if dotted {
-                        tail.len() == 2 && tail[0] == b'.' && tail[1].is_ascii_digit()
-                    } else {
-                        tail.is_empty()
-                    }
-            })
-            .collect();
-        found.sort();
-        found
-    };
     let mut ports = Vec::new();
-    for name in matches(false).into_iter().chain(matches(true)) {
+    for name in super::legacy_util::serial_ports(&visit.state.dev_dir) {
         let device = format!("/dev/{name}");
         let tty = name
             .split_once("cua")

@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!-- The Network Time lab (tools/goldens/ntp_seed.sh): the sections the stock pages wrote,
+     recorded from the throwaway VM by `ntp_seed.sh record`. -->
+<opnsense>
+  <system>
+    <timeservers>192.0.2.123 198.51.100.123 0.lab.pool.ntp.org</timeservers>
+  </system>
+  <ntpd>
+    <prefer>192.0.2.123</prefer>
+    <ispool>0.lab.pool.ntp.org</ispool>
+    <clockstats>on</clockstats>
+    <interface>lan</interface>
+    <leapsec>IyQJMzY3NjkyNDgwMAojQAkzOTI4NTIxNjAwCjIyNzIwNjA4MDAJMTAJIyAxIEphbiAxOTcyCg==</leapsec>
+    <limited>1</limited>
+    <logpeer>on</logpeer>
+    <logsys>on</logsys>
+    <loopstats>on</loopstats>
+    <maxclock>10</maxclock>
+    <nomodify>1</nomodify>
+    <noserve>on</noserve>
+    <orphan>12</orphan>
+    <peerstats>on</peerstats>
+    <statsgraph>on</statsgraph>
+    <noselect>198.51.100.123</noselect>
+    <iburst>192.0.2.123 198.51.100.123</iburst>
+    <custom_options>tos minsane 1</custom_options>
+    <gps>
+      <type>U-Blox</type>
+      <nmea>5</nmea>
+      <fudge2>0.400</fudge2>
+      <stratum>1</stratum>
+      <flag1>on</flag1>
+      <flag3>on</flag3>
+      <refid>LGPS</refid>
+      <initcmd>JFBVQlgsNDAsR0dBLDEsMSwxLDEsMCwwKjVBCiRQVUJYLDQwLFpEQSwxLDEsMSwxLDAsMCo0NAo=</initcmd>
+    </gps>
+    <pps>
+      <fudge1>0.125</fudge1>
+      <stratum>2</stratum>
+      <flag2>on</flag2>
+      <refid>LPPS</refid>
+    </pps>
+  </ntpd>
+</opnsense>

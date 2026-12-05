@@ -574,7 +574,7 @@ pub fn audit_masked(text: &str) -> String {
 }
 
 /// Sends the recorded cases `wanted` picks, in recording order, each as its client (root,
-/// `readonly` or `deutsch`), with the uuids the adds answered put into later paths as
+/// `limited`, `readonly` or `deutsch`), with the uuids the adds answered put into later paths as
 /// http.sh does, and checks each answer against the stock GUI's. Returns how many ran.
 pub async fn replay(lab: &Lab, wanted: impl Fn(&str) -> bool) -> usize {
     replay_masked(lab, wanted, |text| text.to_string()).await
@@ -609,6 +609,7 @@ pub async fn replay_guided(
     let mut sessions = HashMap::new();
     for (client, user, password) in [
         ("root", "root", ROOT_PASSWORD),
+        ("limited", "limited", LIMITED_PASSWORD),
         ("readonly", "readonly", LIMITED_PASSWORD),
         ("deutsch", "deutsch", LIMITED_PASSWORD),
     ] {
@@ -981,6 +982,41 @@ fn with_dhcp_sections(lab: &Lab, file: &str) {
 
 /// The lab as `rerecord.sh dnsmasq` leaves the VM: `dnsmasq_lab.xml`'s interfaces and the
 /// root `<dnsmasq>` (`dhcp_seed.sh lab-dnsmasq`).
+/// The lab as `rerecord.sh ntp` leaves the VM: `ntp_lab.xml`'s `<system><timeservers>` and
+/// `<ntpd>` (`ntp_seed.sh lab`), in place of the lab's own.
+pub fn with_ntp_lab(lab: &Lab) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    let sections = ferrowall_model::Document::parse(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/xml/ntp_lab.xml"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let replace = |parent: &mut ferrowall_model::Element, section: &ferrowall_model::Element| {
+        let node = ferrowall_model::Node::Element(section.clone());
+        match parent.children.iter_mut().find(
+            |existing| matches!(existing, ferrowall_model::Node::Element(e) if e.name == section.name),
+        ) {
+            Some(slot) => *slot = node,
+            None => parent.children.push(node),
+        }
+    };
+    for section in sections.root.elements() {
+        if section.name == "system" {
+            let system = config.document.find_or_create("system");
+            for item in section.elements() {
+                replace(system, item);
+            }
+        } else {
+            replace(&mut config.document.root, section);
+        }
+    }
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+}
+
 pub fn with_dnsmasq_lab(lab: &Lab) {
     with_dhcp_sections(lab, "dnsmasq_lab.xml");
 }

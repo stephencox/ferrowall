@@ -1,0 +1,150 @@
+{
+ "page": "services_ntpd_gps.php",
+ "user": "root",
+ "lab": "ntp",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "type",
+   "U-Blox"
+  ],
+  [
+   "port",
+   ""
+  ],
+  [
+   "speed",
+   "0"
+  ],
+  [
+   "nmea",
+   "5"
+  ],
+  [
+   "fudge1",
+   ""
+  ],
+  [
+   "fudge2",
+   "0.400"
+  ],
+  [
+   "stratum",
+   "1"
+  ],
+  [
+   "prefer",
+   "on"
+  ],
+  [
+   "flag1",
+   "on"
+  ],
+  [
+   "flag3",
+   "on"
+  ],
+  [
+   "refid",
+   "LGPS"
+  ],
+  [
+   "nmeastring",
+   ""
+  ],
+  [
+   "initcmd",
+   ""
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/services_ntpd_gps.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "ntpd": {
+   "gps": [
+    {
+     "attrs": {},
+     "text": "",
+     "children": [
+      [
+       "type",
+       {
+        "attrs": {},
+        "text": "U-Blox",
+        "children": []
+       }
+      ],
+      [
+       "nmea",
+       {
+        "attrs": {},
+        "text": "5",
+        "children": []
+       }
+      ],
+      [
+       "fudge2",
+       {
+        "attrs": {},
+        "text": "0.400",
+        "children": []
+       }
+      ],
+      [
+       "stratum",
+       {
+        "attrs": {},
+        "text": "1",
+        "children": []
+       }
+      ],
+      [
+       "flag1",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "flag3",
+       {
+        "attrs": {},
+        "text": "on",
+        "children": []
+       }
+      ],
+      [
+       "refid",
+       {
+        "attrs": {},
+        "text": "LGPS",
+        "children": []
+       }
+      ],
+      [
+       "initcmd",
+       {
+        "attrs": {},
+        "text": "",
+        "children": []
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

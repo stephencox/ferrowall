@@ -316,6 +316,18 @@ const admin = page(() =>
 const opendns = page(() =>
   import("./www/services_opendns").then((view) => view.ServicesOpendns),
 );
+const ntpd = page(() =>
+  import("./www/services_ntpd").then((view) => view.ServicesNtpd),
+);
+const ntpdGps = page(() =>
+  import("./www/services_ntpd_gps").then((view) => view.ServicesNtpdGps),
+);
+const ntpdPps = page(() =>
+  import("./www/services_ntpd_pps").then((view) => view.ServicesNtpdPps),
+);
+const ntpdStatus = page(() =>
+  import("./views/ntpd/status").then((view) => view.NtpdStatus),
+);
 const misc = page(() =>
   import("./www/system_advanced_misc").then((view) => view.SystemAdvancedMisc),
 );
@@ -347,6 +359,7 @@ const SYSTEM_LOGS = [
   "ipsec",
   "kea",
   "lighttpd",
+  "ntpd",
   "openvpn",
   "pkg",
   "resolver",
@@ -472,6 +485,7 @@ export const pages: Pages = new Map([
   ["/ui/radvd/settings", radvdSettings],
   ["/ui/dnsmasq/settings", dnsmasqSettings],
   ["/ui/dnsmasq/leases", dnsmasqLeases],
+  ["/ui/ntpd/status", ntpdStatus],
   ["/ui/kea/dhcp/ctrl_agent", keaCtrlAgent],
   ["/ui/kea/dhcp/ddns", keaDdns],
   ["/ui/kea/dhcp/v4", keaDhcp4],
@@ -547,6 +561,9 @@ export const pages: Pages = new Map([
   ["/system_advanced_admin.php", admin],
   ["/system_advanced_misc.php", misc],
   ["/services_opendns.php", opendns],
+  ["/services_ntpd.php", ntpd],
+  ["/services_ntpd_gps.php", ntpdGps],
+  ["/services_ntpd_pps.php", ntpdPps],
   ["/system_advanced_firewall.php", advancedFirewall],
   ["/system_authservers.php", authservers],
   ["/diag_authentication.php", tester],

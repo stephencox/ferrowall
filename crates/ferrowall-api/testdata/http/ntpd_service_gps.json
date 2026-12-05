@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"ntpq_servers\":[{\"status\":\" \",\"server\":\"192.0.2.123\",\"refid\":\".INIT.\",\"stratum\":\"16\",\"type\":\"u\",\"when\":\"-\",\"poll\":\"64\",\"reach\":\"0\",\"delay\":\"0.000\",\"offset\":\"+0.000\",\"jitter\":\"0.000\"},{\"status\":\" \",\"server\":\"198.51.100.123\",\"refid\":\".INIT.\",\"stratum\":\"16\",\"type\":\"u\",\"when\":\"-\",\"poll\":\"64\",\"reach\":\"0\",\"delay\":\"0.000\",\"offset\":\"+0.000\",\"jitter\":\"0.000\"},{\"status\":\"__pool\",\"server\":\"0.lab.pool.ntp.org\",\"refid\":\".POOL.\",\"stratum\":\"16\",\"type\":\"p\",\"when\":\"-\",\"poll\":\"64\",\"reach\":\"0\",\"delay\":\"0.000\",\"offset\":\"+0.000\",\"jitter\":\"0.000\"}],\"gps\":[]}"
+}

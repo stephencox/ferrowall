@@ -82,6 +82,11 @@ case $STATE in
     sh "$GOLDENS/dhcp_seed.sh" start-dnsmasq
     sh "$GOLDENS/dhcp_seed.sh" leases-dnsmasq
     ;;
+  ntp)
+    sh "$GOLDENS/interfaces_seed.sh" lab
+    sh "$GOLDENS/ntp_seed.sh" lab
+    sh "$GOLDENS/ntp_seed.sh" start
+    ;;
   *) echo "unknown state $STATE" >&2; exit 2 ;;
 esac
 echo 'cp /conf/config.xml /tmp/rerecord-state.xml' | guest

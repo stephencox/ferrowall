@@ -75,6 +75,9 @@ pub fn lab(case: &Value) -> Lab {
     if case["lab"] == "rules" {
         crate::lab::with_rules_lab(&lab);
     }
+    if case["lab"] == "ntp" {
+        crate::lab::with_ntp_lab(&lab);
+    }
     let path = lab.dir.path().join("config.xml");
     let mut config = std::fs::read_to_string(&path).unwrap();
     if case["lab"] == "interfaces" {

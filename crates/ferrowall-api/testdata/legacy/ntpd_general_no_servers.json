@@ -1,0 +1,101 @@
+{
+ "page": "services_ntpd.php",
+ "user": "root",
+ "lab": "ntp",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "interface[]",
+   "lan"
+  ],
+  [
+   "orphan",
+   "12"
+  ],
+  [
+   "maxclock",
+   "10"
+  ],
+  [
+   "statsgraph",
+   "on"
+  ],
+  [
+   "logpeer",
+   "on"
+  ],
+  [
+   "logsys",
+   "on"
+  ],
+  [
+   "clockstats",
+   "on"
+  ],
+  [
+   "loopstats",
+   "on"
+  ],
+  [
+   "peerstats",
+   "on"
+  ],
+  [
+   "kod",
+   "on"
+  ],
+  [
+   "noquery",
+   "on"
+  ],
+  [
+   "noserve",
+   "on"
+  ],
+  [
+   "nopeer",
+   "on"
+  ],
+  [
+   "notrap",
+   "on"
+  ],
+  [
+   "leapsec",
+   "#$\t3676924800\n#@\t3928521600\n2272060800\t10\t# 1 Jan 1972\n"
+  ],
+  [
+   "custom_options",
+   "tos minsane 1"
+  ],
+  [
+   "timeservers_host[]",
+   ""
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/services_ntpd.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {
+  "ntpd": {
+   "iburst": [],
+   "ispool": [],
+   "noselect": [],
+   "prefer": []
+  },
+  "system": {
+   "timeservers": []
+  }
+ },
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

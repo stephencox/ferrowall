@@ -1,0 +1,77 @@
+{
+ "page": "services_ntpd_gps.php",
+ "user": "root",
+ "lab": "ntp",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "type",
+   "U-Blox"
+  ],
+  [
+   "port",
+   ""
+  ],
+  [
+   "speed",
+   "0"
+  ],
+  [
+   "nmea",
+   "5"
+  ],
+  [
+   "fudge1",
+   ""
+  ],
+  [
+   "fudge2",
+   "0.400"
+  ],
+  [
+   "prefer",
+   "on"
+  ],
+  [
+   "flag1",
+   "on"
+  ],
+  [
+   "flag3",
+   "on"
+  ],
+  [
+   "refid",
+   "LGPS"
+  ],
+  [
+   "initcmd",
+   "$PUBX,40,GGA,1,1,1,1,0,0*5A\n$PUBX,40,ZDA,1,1,1,1,0,0*44\n"
+  ],
+  [
+   "nmeastring",
+   ""
+  ],
+  [
+   "stratum",
+   "x"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 200,
+ "location": null,
+ "savemsg": null,
+ "input_errors": [
+  "Clock stratum must be a number in the range 0..16"
+ ],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

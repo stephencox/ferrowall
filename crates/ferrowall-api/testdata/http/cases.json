@@ -13711,5 +13711,114 @@
   "path": "/api/dnsmasq/leases/search",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "ntpd_service_meta",
+  "method": "GET",
+  "path": "/api/ntpd/service/meta",
+  "client": "root"
+ },
+ {
+  "name": "ntpd_service_status_answer",
+  "configd": "ntpd status",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ntpd_service_status",
+  "method": "POST",
+  "path": "/api/ntpd/service/status",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{},\"searchPhrase\":\"\"}",
+  "client": "root"
+ },
+ {
+  "name": "ntpd_service_status_get",
+  "method": "GET",
+  "path": "/api/ntpd/service/status",
+  "client": "root"
+ },
+ {
+  "name": "ntpd_service_status_search",
+  "method": "POST",
+  "path": "/api/ntpd/service/status",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{},\"searchPhrase\":\"198.51\"}",
+  "client": "root"
+ },
+ {
+  "name": "ntpd_service_status_sorted",
+  "method": "POST",
+  "path": "/api/ntpd/service/status",
+  "body": "{\"current\":1,\"rowCount\":2,\"sort\":{\"server\":\"desc\"},\"searchPhrase\":\"\"}",
+  "client": "root"
+ },
+ {
+  "name": "ntpd_service_gps",
+  "method": "GET",
+  "path": "/api/ntpd/service/gps",
+  "client": "root"
+ },
+ {
+  "name": "ntpd_service_meta_post",
+  "method": "POST",
+  "path": "/api/ntpd/service/meta",
+  "body": "{}",
+  "client": "root"
+ },
+ {
+  "name": "ntpd_status_other_user_status",
+  "method": "POST",
+  "path": "/api/ntpd/service/status",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{},\"searchPhrase\":\"\"}",
+  "client": "limited"
+ },
+ {
+  "name": "ntpd_status_user_swap",
+  "guest": "sed -i '' 's#<priv>page-diagnostics-backup-restore</priv>#<priv>page-status-ntp</priv>#' /conf/config.xml"
+ },
+ {
+  "name": "ntpd_status_user_meta",
+  "method": "GET",
+  "path": "/api/ntpd/service/meta",
+  "client": "limited"
+ },
+ {
+  "name": "ntpd_status_user_gps",
+  "method": "GET",
+  "path": "/api/ntpd/service/gps",
+  "client": "limited"
+ },
+ {
+  "name": "ntpd_status_user_status",
+  "method": "POST",
+  "path": "/api/ntpd/service/status",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{},\"searchPhrase\":\"\"}",
+  "client": "limited"
+ },
+ {
+  "name": "ntpd_status_user_back",
+  "guest": "sed -i '' 's#<priv>page-status-ntp</priv>#<priv>page-diagnostics-backup-restore</priv>#' /conf/config.xml"
+ },
+ {
+  "name": "ntpd_stopped_stop",
+  "guest": "configctl service stop ntpd > /dev/null"
+ },
+ {
+  "name": "ntpd_stopped_answer",
+  "configd": "ntpd status",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "ntpd_stopped_status",
+  "method": "POST",
+  "path": "/api/ntpd/service/status",
+  "body": "{\"current\":1,\"rowCount\":-1,\"sort\":{},\"searchPhrase\":\"\"}",
+  "client": "root"
+ },
+ {
+  "name": "ntpd_stopped_gps",
+  "method": "GET",
+  "path": "/api/ntpd/service/gps",
+  "client": "root"
  }
 ]

@@ -1,0 +1,43 @@
+{
+ "page": "services_ntpd_pps.php",
+ "user": "root",
+ "lab": "ntp",
+ "replace": [],
+ "upload": null,
+ "posted": [
+  [
+   "port",
+   ""
+  ],
+  [
+   "fudge1",
+   "0.125"
+  ],
+  [
+   "stratum",
+   "2"
+  ],
+  [
+   "flag2",
+   "on"
+  ],
+  [
+   "refid",
+   "LPPS"
+  ],
+  [
+   "Submit",
+   "Save"
+  ]
+ ],
+ "status": 302,
+ "location": "/services_ntpd_pps.php",
+ "savemsg": null,
+ "input_errors": [],
+ "changes": {},
+ "restart_url": null,
+ "configd": {},
+ "before": [],
+ "before_posted": [],
+ "files": {}
+}

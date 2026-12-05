@@ -30,6 +30,7 @@ import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
+import Tooltip from "@mui/material/Tooltip";
 import TextField from "@mui/material/TextField";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { call } from "../api";
@@ -396,6 +397,16 @@ export function ModelGrid({
     selectableRows.length > 0 &&
     selectableRows.every((row) => selected.has(uuidOf(row)));
   const header = (column: GridColumn) => {
+    const heading = headerLabel(column);
+    return column.help ? (
+      <Tooltip title={column.help}>
+        <span>{heading}</span>
+      </Tooltip>
+    ) : (
+      heading
+    );
+  };
+  const headerLabel = (column: GridColumn) => {
     const id = column["column-id"];
     if (column.sortable === "false") return column.label;
     return (

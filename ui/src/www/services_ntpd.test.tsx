@@ -139,6 +139,25 @@ test("a server row is cleared, removed or added as the stock rows are", async ()
   expect(form.timeservers_noselect).toBeUndefined();
 });
 
+test("an edited pool row posts its host as loaded under ispool, as stock's hidden input", async () => {
+  const page = "/ferrowall/www/services_ntpd.php";
+  const sent = serve(page, GENERAL);
+  render(<ServicesNtpd />);
+  const pool = await screen.findByDisplayValue("0.lab.pool.ntp.org");
+  await userEvent.clear(pool);
+  await userEvent.type(pool, "time.example.com");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(posted(sent, page)).toHaveLength(1));
+  const form = posted(sent, page)[0] ?? {};
+  expect(form.timeservers_host).toEqual([
+    "192.0.2.123",
+    "198.51.100.123",
+    "time.example.com",
+  ]);
+  // The disabled box posts nothing; the hidden input the host the row was drawn with.
+  expect(form.timeservers_ispool).toEqual(["0.lab.pool.ntp.org"]);
+});
+
 test("a leap-second file is posted as its text", async () => {
   const page = "/ferrowall/www/services_ntpd.php";
   const sent = serve(page, GENERAL);

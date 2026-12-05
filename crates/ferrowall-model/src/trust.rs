@@ -117,4 +117,34 @@ mod tests {
         );
         assert!(err.contains("trust create"), "{err}");
     }
+
+    /// configd refusing the step, with more after its first line (a helper's output).
+    #[derive(Debug)]
+    struct Refused;
+
+    impl Backend for Refused {
+        fn configd_run(&self, _action: &str) -> Result<String, Error> {
+            Ok(
+                "Execute error\n{\"provider\":true,\"result\":[{\"password\":\"pw-SECRET-1\"}]}"
+                    .into(),
+            )
+        }
+    }
+
+    /// configd's refusal is an error naming the helper and step, its first line only: what
+    /// follows may hold what the helper made (a voucher's password), and errors are logged.
+    #[test]
+    fn a_refusal_is_an_error_with_its_first_line_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let err = helper(
+            &Refused,
+            dir.path(),
+            "vouchers",
+            "generate",
+            &serde_json::json!({}),
+        )
+        .unwrap_err()
+        .to_string();
+        assert_eq!(err, "vouchers generate: Execute error");
+    }
 }

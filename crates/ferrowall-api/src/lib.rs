@@ -65,13 +65,20 @@ use mvc::router::{ui_page_exists, Call, Endpoints, Reply, Route};
 /// restore, a firmware file) will stream when their areas are ported.
 pub const MAX_BODY: usize = 4 * 1024 * 1024;
 
-/// A backup restore's body (System: Configuration: Backups posts the whole file): the stock
-/// page's `post_max_size` (200M), and room for the file's JSON escaping.
+/// An upload's body: a backup restore (System: Configuration: Backups posts the whole file)
+/// or a Captive Portal template (its zip as base64 in JSON): the stock GUI's `post_max_size`
+/// (200M), and room for the JSON escaping.
 pub const UPLOAD_BODY: usize = 256 * 1024 * 1024;
 
-/// The largest body read for a request: [`UPLOAD_BODY`] for the restore's POST only.
+/// The POSTs that carry an upload, read up to [`UPLOAD_BODY`].
+const UPLOADS: [&str; 2] = [
+    "/ferrowall/www/diag_backup.php",
+    "/api/captiveportal/template/save_template",
+];
+
+/// The largest body read for a request: [`UPLOAD_BODY`] for the uploads' POSTs only.
 pub fn body_limit(method: &hyper::Method, path: &str) -> usize {
-    if method == hyper::Method::POST && path == "/ferrowall/www/diag_backup.php" {
+    if method == hyper::Method::POST && UPLOADS.contains(&path) {
         UPLOAD_BODY
     } else {
         MAX_BODY

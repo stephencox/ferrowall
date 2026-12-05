@@ -128,7 +128,7 @@ impl Array {
 }
 
 /// `urldecode()`: `+` is a space and `%XX` a byte; a `%` not followed by two hex digits stays.
-fn urldecode(text: &str) -> String {
+pub fn urldecode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut at = 0;

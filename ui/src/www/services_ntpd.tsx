@@ -57,8 +57,10 @@ interface Server {
   ispool: boolean;
   iburst: boolean;
   noselect: boolean;
-  /** A loaded `*.pool.ntp.org` host: its pool box is ticked and fixed. */
-  staticPool: boolean;
+  /** The host the row was drawn with, when it is a `*.pool.ntp.org` one: its pool box is
+   * ticked and disabled, and the stock row's hidden `timeservers_ispool[]` input posts this
+   * host, whatever the host field says by then. */
+  pooled?: string;
 }
 
 /** The switches posted as "on" when ticked; five are stored inverted. */
@@ -107,7 +109,6 @@ const blank = (): Server => ({
   ispool: false,
   iburst: false,
   noselect: false,
-  staticPool: false,
 });
 
 function values(data: Data): Values {
@@ -134,7 +135,7 @@ function values(data: Data): Values {
       ispool: p.timeservers_ispool.includes(host),
       iburst: p.timeservers_iburst.includes(host),
       noselect: p.timeservers_noselect.includes(host),
-      staticPool: /\.pool\.ntp\.org$/.test(host),
+      ...(/\.pool\.ntp\.org$/.test(host) ? { pooled: host } : {}),
     })),
     switches,
     interfaces: p.interface,
@@ -158,8 +159,9 @@ export function form(current: Values): Record<string, unknown> {
   for (const server of current.servers) {
     lists.timeservers_host?.push(server.host);
     if (server.prefer) lists.timeservers_prefer?.push(server.host);
-    if (server.ispool || server.staticPool)
-      lists.timeservers_ispool?.push(server.host);
+    if (server.pooled !== undefined)
+      lists.timeservers_ispool?.push(server.pooled);
+    else if (server.ispool) lists.timeservers_ispool?.push(server.host);
     if (server.iburst) lists.timeservers_iburst?.push(server.host);
     if (server.noselect) lists.timeservers_noselect?.push(server.host);
   }
@@ -223,7 +225,7 @@ export function ServicesNtpd() {
   );
   const box = (at: number, name: keyof Server, label: string) => {
     const row = current.servers[at] ?? blank();
-    const fixed = name === "ispool" && row.staticPool;
+    const fixed = name === "ispool" && row.pooled !== undefined;
     return (
       <TableCell>
         <Checkbox

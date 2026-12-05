@@ -202,3 +202,36 @@ async fn a_failing_ipfw_reload_stops_the_reconfigure() {
     let sent = lab.configd.sent();
     assert_eq!(sent.last().map(String::as_str), Some("ipfw reload"));
 }
+
+/// A template's upload is read like the stock page's `post_max_size` allows (the zip as
+/// base64 in JSON; strip_template.py itself enforces 50 MB and 1000 files), not cut at the
+/// API's usual 4 MiB.
+#[tokio::test]
+async fn a_large_template_upload_reaches_strip_template() {
+    use crate::lab::{send, sign_in, ROOT_PASSWORD};
+    let lab = portal_lab();
+    lab.configd.handle(|event| {
+        event
+            .starts_with("captiveportal strip_template ")
+            .then(|| r#"{"error":"File too large"}"#.to_string())
+    });
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let content = "A".repeat(6 * 1024 * 1024);
+    let answer = send(
+        &lab.router,
+        "POST",
+        "/api/captiveportal/template/save_template",
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("x-csrftoken", token),
+            ("content-type", "application/json".into()),
+        ],
+        &json!({"name": "big", "content": content}).to_string(),
+    )
+    .await;
+    assert_eq!(answer.status, 200, "{}", answer.body);
+    assert_eq!(
+        serde_json::from_str::<Value>(&answer.body).unwrap(),
+        json!({"name": "big", "error": "File too large"})
+    );
+}

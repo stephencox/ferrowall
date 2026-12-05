@@ -236,7 +236,7 @@ async fn dispatch(call: Call) -> Reply {
 /// One of the forward actions, over `type`.
 async fn forward(call: Call, action: &str, kind: ForwardType) -> Reply {
     // del, set and toggle take a required `$uuid`: without one the router finds no action
-    // (404), and `__call()`'s call_user_func_array() with no arguments throws (500).
+    // (404), and `__call()`'s `$this->$fn(...$args)` with no arguments throws (500).
     if matches!(
         action,
         "delForwardAction" | "setForwardAction" | "toggleForwardAction"

@@ -9,6 +9,11 @@ use hyper::Method;
 use serde_json::{json, Value};
 
 use super::param;
+
+/// A path argument as the actions use it: `urldecode($provider)`, `urldecode($group)`.
+fn decoded(call: &Call, at: usize) -> String {
+    crate::mvc::request::urldecode(&param(call, at).unwrap_or_default())
+}
 use crate::base::api_mutable_model_controller_base::{Failure, ModelController};
 use crate::base::search_recordset_base::posted_int;
 use crate::mvc::router::{Call, Endpoints};
@@ -21,15 +26,15 @@ pub(super) fn routes(api: &mut Endpoints) {
         }))
     });
     api.route("captiveportal", "voucher", "list_voucher_groups", |call| {
-        let provider = param(&call, 0).unwrap_or_default();
+        let provider = decoded(&call, 0);
         Box::pin(ModelController::run(call, move |state, _| {
             Ok(helper(state, "groups", &json!({"provider": provider}))?
                 .unwrap_or_else(|| json!([])))
         }))
     });
     api.route("captiveportal", "voucher", "list_vouchers", |call| {
-        let provider = param(&call, 0).unwrap_or_default();
-        let group = param(&call, 1).unwrap_or_default();
+        let provider = decoded(&call, 0);
+        let group = decoded(&call, 1);
         Box::pin(ModelController::run(call, move |state, _| {
             Ok(helper(
                 state,
@@ -40,8 +45,8 @@ pub(super) fn routes(api: &mut Endpoints) {
         }))
     });
     api.route("captiveportal", "voucher", "drop_voucher_group", |call| {
-        let provider = param(&call, 0).unwrap_or_default();
-        let group = param(&call, 1).unwrap_or_default();
+        let provider = decoded(&call, 0);
+        let group = decoded(&call, 1);
         Box::pin(ModelController::run(call, move |state, call| {
             if call.method == Method::POST
                 && helper(
@@ -61,8 +66,8 @@ pub(super) fn routes(api: &mut Endpoints) {
         "voucher",
         "drop_expired_vouchers",
         |call| {
-            let provider = param(&call, 0).unwrap_or_default();
-            let group = param(&call, 1).unwrap_or_default();
+            let provider = decoded(&call, 0);
+            let group = decoded(&call, 1);
             Box::pin(ModelController::run(call, move |state, call| {
                 if call.method == Method::POST {
                     if let Some(count) = helper(
@@ -78,13 +83,13 @@ pub(super) fn routes(api: &mut Endpoints) {
         },
     );
     api.route("captiveportal", "voucher", "generate_vouchers", |call| {
-        let provider = param(&call, 0).unwrap_or_default();
+        let provider = decoded(&call, 0);
         Box::pin(ModelController::run(call, move |state, call| {
             generate(state, call, &provider)
         }))
     });
     api.route("captiveportal", "voucher", "expire_voucher", |call| {
-        let provider = param(&call, 0).unwrap_or_default();
+        let provider = decoded(&call, 0);
         Box::pin(ModelController::run(call, move |state, call| {
             let username = call
                 .post

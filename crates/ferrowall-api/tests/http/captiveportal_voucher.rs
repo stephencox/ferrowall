@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
 
-use crate::lab::{lab_with, recording, replay, with_portal_lab, Lab};
+use crate::lab::{lab_with, recording, replay, send, sign_in, with_portal_lab, Lab, ROOT_PASSWORD};
 
 fn portal_lab() -> Lab {
     let lab = lab_with(&[]);
@@ -95,10 +95,11 @@ async fn the_portal_vouchers_answer_like_php_in_sequence() {
     assert_eq!(checked, 16);
 }
 
-/// What goes to configd is the step and the input file's path; the input (which never holds
-/// a password: generated ones come back in the answer only) is removed after each call.
+/// What goes to configd is `ferrowall vouchers '<step>' '<input file>'`, nothing more; the
+/// input (which never holds a password: generated ones come back in the answer only) is
+/// removed after each call.
 #[tokio::test]
-async fn vouchers_never_reach_configd_or_logs() {
+async fn vouchers_never_reach_configd() {
     let lab = portal_lab();
     let inputs = voucher_helper(&lab);
     replay(&lab, |name| name.starts_with("portal_voucher_")).await;
@@ -108,15 +109,110 @@ async fn vouchers_never_reach_configd_or_logs() {
         .filter(|event| event.starts_with("ferrowall vouchers "))
         .collect();
     assert!(!calls.is_empty());
+    let steps = [
+        "providers",
+        "groups",
+        "vouchers",
+        "drop",
+        "expired",
+        "generate",
+        "expire",
+    ];
     for event in &calls {
         let parts: Vec<&str> = event.split(' ').collect();
         assert_eq!(parts.len(), 4, "{event}");
+        let step = parts[2].trim_matches('\'');
+        assert!(steps.contains(&step), "{event}");
+        let path = std::path::Path::new(parts[3].trim_matches('\''));
         assert!(
-            !std::path::Path::new(parts[3].trim_matches('\'')).exists(),
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with(&format!("vouchers-{step}-"))),
             "{event}"
         );
+        assert!(!path.exists(), "{event}");
     }
     for input in inputs.lock().unwrap().iter() {
         assert!(!input.contains("password"), "{input}");
     }
+}
+
+/// A generate whose helper answer is garbled, or refused with output after configd's first
+/// line, fails as PHP's catch-all (500) without the answer: not in the reply, and not in the
+/// error the API logs (`trust::helper`'s, tested in ferrowall-model for both shapes).
+#[tokio::test]
+async fn a_failed_generate_never_shows_its_passwords() {
+    for answer in [
+        r#"Deprecated: x {"provider":true,"result":[{"password":"pw-SECRET-1""#,
+        "Execute error\n{\"provider\":true,\"result\":[{\"password\":\"pw-SECRET-1\"}]}",
+    ] {
+        let lab = portal_lab();
+        lab.configd.handle(move |event| {
+            event
+                .starts_with("ferrowall vouchers 'generate' ")
+                .then(|| answer.to_string())
+        });
+        let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+        let reply = send(
+            &lab.router,
+            "POST",
+            "/api/captiveportal/voucher/generate_vouchers/labvouchers/",
+            &[
+                ("cookie", format!("ferrowall_session={session}")),
+                ("x-csrftoken", token),
+                ("content-type", "application/json".into()),
+            ],
+            r#"{"count":"1","validity":"600","vouchergroup":"g"}"#,
+        )
+        .await;
+        assert_eq!(reply.status, 500, "{}", reply.body);
+        assert!(!reply.body.contains("pw-SECRET-1"), "{}", reply.body);
+    }
+}
+
+/// The provider and group are `urldecode()`d, as every action does: a voucher server and a
+/// group with a space in their names (the page sends the group through encodeURIComponent(),
+/// the browser the provider's space as %20).
+#[tokio::test]
+async fn provider_and_group_reach_the_helper_url_decoded() {
+    let lab = portal_lab();
+    let inputs = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let seen = Arc::clone(&inputs);
+    lab.configd.handle(move |event| {
+        let path = event
+            .strip_prefix("ferrowall vouchers ")?
+            .split(' ')
+            .nth(1)?;
+        let text = std::fs::read_to_string(path.trim_matches('\'')).ok()?;
+        seen.lock().unwrap().push(serde_json::from_str(&text).ok()?);
+        Some(json!({"provider": true, "result": []}).to_string())
+    });
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let headers = [
+        ("cookie", format!("ferrowall_session={session}")),
+        ("x-csrftoken", token),
+        ("content-type", "application/json".into()),
+    ];
+    let answer = send(
+        &lab.router,
+        "GET",
+        "/api/captiveportal/voucher/list_vouchers/Guest%20Vouchers/Week%2049%2Bmore/",
+        &headers,
+        "",
+    )
+    .await;
+    assert_eq!(answer.body, "[]");
+    send(
+        &lab.router,
+        "POST",
+        "/api/captiveportal/voucher/drop_voucher_group/Guest+Vouchers/Week%2049/",
+        &headers,
+        "{}",
+    )
+    .await;
+    let inputs = inputs.lock().unwrap();
+    assert_eq!(inputs[0]["provider"], "Guest Vouchers");
+    assert_eq!(inputs[0]["group"], "Week 49+more");
+    assert_eq!(inputs[1]["provider"], "Guest Vouchers");
+    assert_eq!(inputs[1]["group"], "Week 49");
 }

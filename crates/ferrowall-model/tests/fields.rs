@@ -249,6 +249,10 @@ field_matches_php! {
     field_matches_php_for_vti_field => "VTIField",
     field_matches_php_for_unbound_interface_field => "UnboundInterfaceField",
     field_matches_php_for_vip_link_local_field => "VipLinkLocalField",
+    field_matches_php_for_kea_option_data_field => "KeaOptionDataField",
+    field_matches_php_for_kea_pools_field => "KeaPoolsField",
+    field_matches_php_for_kea_static_routes_field => "KeaStaticRoutesField",
+    field_matches_php_for_kea_classless_static_route_field => "KeaClasslessStaticRouteField",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }

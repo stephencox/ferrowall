@@ -16,19 +16,27 @@ use ferrowall_model::{
 };
 use serde_json::{json, Value};
 
-/// configd as the lab's box answered: `service list` as recorded with the facts.
+/// configd as the lab's box answered: `service list` and `interface list ifconfig` as
+/// recorded with the facts.
 #[derive(Debug)]
 struct LabConfigd {
     service_list: String,
+    ifconfig: String,
 }
 
 impl Backend for LabConfigd {
     fn configd_run(&self, action: &str) -> Result<String, Error> {
-        if action == "service list" {
-            return Ok(self.service_list.clone());
+        match action {
+            "service list" => Ok(self.service_list.clone()),
+            "interface list ifconfig" => Ok(self.ifconfig.clone()),
+            _ => RecordedConfigd.configd_run(action),
         }
-        RecordedConfigd.configd_run(action)
     }
+}
+
+/// `interface list ifconfig` as the recorder's box answered, decoded as KeaDhcpv4 decodes it.
+fn ifconfig() -> Value {
+    serde_json::from_str(facts()["interface_list_ifconfig"].as_str().unwrap()).unwrap()
 }
 
 fn facts() -> Value {
@@ -38,6 +46,10 @@ fn facts() -> Value {
 fn with_model<T>(lab: &Document, class: &str, run: impl FnOnce(Model, &Context) -> T) -> T {
     let backend = LabConfigd {
         service_list: facts()["service_list"].as_str().unwrap().to_string(),
+        ifconfig: facts()["interface_list_ifconfig"]
+            .as_str()
+            .unwrap()
+            .to_string(),
     };
     let system = SystemFiles::at(&testdata("system"));
     let models = InstalledModels::new(testdata("models"));
@@ -85,67 +97,95 @@ fn the_relay_radvd_and_kea_agents_load_the_lab_as_php_does() {
     ]);
 }
 
-/// The case's `virtualip` in place of the lab's own.
-fn with_virtualip(lab: &mut Document, xml: &str) {
-    let section = Document::parse(xml).unwrap().root;
-    lab.root
-        .children
-        .retain(|node| !matches!(node, Node::Element(e) if e.name == "virtualip"));
-    lab.root.children.push(Node::Element(section));
+/// The case's `virtualip` and `sections` in place of the lab's own root sections.
+fn with_sections(lab: &mut Document, sections: &[&str]) {
+    for xml in sections {
+        let section = Document::parse(xml).unwrap().root;
+        lab.root
+            .children
+            .retain(|node| !matches!(node, Node::Element(e) if e.name == section.name));
+        lab.root.children.push(Node::Element(section));
+    }
+}
+
+/// One step of a case, as `apply_step()` runs it: the new item's uuid when it adds one.
+fn apply_step(model: &mut Model, class: &str, step: &Value) -> Option<String> {
+    if let Some(values) = step.get("set_model") {
+        // KeaDhcpv4::setNodes() autocollects first.
+        if class == ferrowall_model::kea::DHCPV4 {
+            ferrowall_model::kea::autocollect(model, &ifconfig());
+        }
+        model.set_nodes(values).unwrap();
+        return None;
+    }
+    let (reference, added) = if let Some(path) = step["add"].as_str() {
+        let item = model
+            .get_node_by_reference_mut(path)
+            .unwrap()
+            .add(None)
+            .unwrap();
+        let uuid = item.attribute("uuid").unwrap().to_string();
+        (format!("{path}.{uuid}"), Some(uuid))
+    } else {
+        let path = step["item"].as_str().unwrap();
+        let (field, wanted) = (step["match"].as_str().unwrap(), &step["value"]);
+        let uuid = model
+            .get_node_by_reference(path)
+            .unwrap()
+            .items()
+            .find(|(_, item)| {
+                item.child(field)
+                    .is_some_and(|f| json!(f.value()) == *wanted)
+            })
+            .map(|(uuid, _)| uuid.to_string())
+            .unwrap();
+        (format!("{path}.{uuid}"), None)
+    };
+    model
+        .get_node_by_reference_mut(&reference)
+        .unwrap()
+        .set_nodes(&step["set"])
+        .unwrap();
+    model.reflect(&reference);
+    added
 }
 
 /// One case of `dhcp_rules.cases.json`, as `validate_case()` runs it.
 fn run_case(case: &Value) -> Value {
     let mut lab = dhcp_lab();
-    if let Some(xml) = case["virtualip"].as_str() {
-        with_virtualip(&mut lab, xml);
-    }
+    let mut sections: Vec<&str> = case["virtualip"].as_str().into_iter().collect();
+    sections.extend(
+        case["sections"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str),
+    );
+    with_sections(&mut lab, &sections);
     let class = case["model"].as_str().unwrap();
     with_model(&lab, class, |mut model, ctx| {
-        let mut mask = None;
-        if let Some(values) = case.get("set_model") {
-            model.set_nodes(values).unwrap();
-        } else {
-            let reference = if let Some(path) = case["add"].as_str() {
-                let item = model
-                    .get_node_by_reference_mut(path)
-                    .unwrap()
-                    .add(None)
-                    .unwrap();
-                let uuid = item.attribute("uuid").unwrap().to_string();
-                mask = Some(uuid.clone());
-                format!("{path}.{uuid}")
-            } else {
-                let path = case["item"].as_str().unwrap();
-                let (field, wanted) = (case["match"].as_str().unwrap(), &case["value"]);
-                let uuid = model
-                    .get_node_by_reference(path)
-                    .unwrap()
-                    .items()
-                    .find(|(_, item)| {
-                        item.child(field)
-                            .is_some_and(|f| json!(f.value()) == *wanted)
-                    })
-                    .map(|(uuid, _)| uuid.to_string())
-                    .unwrap();
-                format!("{path}.{uuid}")
-            };
-            model
-                .get_node_by_reference_mut(&reference)
-                .unwrap()
-                .set_nodes(&case["set"])
-                .unwrap();
-            model.reflect(&reference);
+        let steps = match case.get("steps") {
+            Some(Value::Array(steps)) => steps.clone(),
+            _ => vec![case.clone()],
+        };
+        let mut masks: Vec<(String, String)> = Vec::new();
+        for step in &steps {
+            if let Some(uuid) = apply_step(&mut model, class, step) {
+                let mask = match masks.len() {
+                    0 => "{new}".to_string(),
+                    n => format!("{{new{n}}}"),
+                };
+                masks.push((uuid, mask));
+            }
         }
         let full = case["full"].as_bool().unwrap_or(false);
         let messages: Vec<Value> = model
             .perform_validation(ctx, full)
             .into_iter()
             .map(|message| {
-                let field = match &mask {
-                    Some(uuid) => message.field.replace(uuid, "{new}"),
-                    None => message.field,
-                };
+                let field = masks.iter().fold(message.field, |field, (uuid, mask)| {
+                    field.replace(uuid, mask)
+                });
                 json!([field, message.message])
             })
             .collect();
@@ -179,4 +219,29 @@ fn radvd_and_dhcrelay_validation_matches_php() {
         validation_matches_php(&[r"OPNsense\Radvd\Radvd", r"OPNsense\DHCRelay\DHCRelay"]),
         17
     );
+}
+
+#[test]
+fn kea_loads_the_lab_as_php_does() {
+    loads_as_php_does(&[ferrowall_model::kea::DHCPV4, ferrowall_model::kea::DHCPV6]);
+}
+
+#[test]
+fn kea_validation_matches_php() {
+    assert_eq!(
+        validation_matches_php(&[ferrowall_model::kea::DHCPV4, ferrowall_model::kea::DHCPV6]),
+        32
+    );
+}
+
+#[test]
+fn autocollect_fills_a_subnets_options_as_php_does() {
+    let lab = dhcp_lab();
+    with_model(&lab, ferrowall_model::kea::DHCPV4, |mut model, ctx| {
+        ferrowall_model::kea::autocollect(&mut model, &ifconfig());
+        model.set_nodes(&json!([])).unwrap();
+        let difference =
+            first_difference(&model.get_node_content(ctx), &facts()["autocollect"], "");
+        assert!(difference.is_none(), "{}", difference.unwrap_or_default());
+    });
 }

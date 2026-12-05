@@ -396,6 +396,14 @@ impl Field {
             .map(|(key, child)| (key.as_str(), child))
     }
 
+    /// `iterateItems()` for changing them: the same children as `items()`, in its order.
+    pub fn items_mut(&mut self) -> impl Iterator<Item = &mut Field> {
+        self.children
+            .iter_mut()
+            .filter(|(_, child)| !child.state.is_virtual || child.state.is_static)
+            .map(|(_, child)| child)
+    }
+
     /// `iterateRecursiveItems()` below this node: each leaf (a field without children) with
     /// its dotted name relative to here (`source.network`), every child walked.
     pub fn recursive_leaves(&self) -> Vec<(String, &Field)> {

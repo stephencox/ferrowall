@@ -149,14 +149,6 @@ const UNPORTED: &[(&str, &str)] = &[
         r"OPNsense\IDS\IDS",
         r"class OPNsense\IDS\FieldTypes\PolicyRulesField missing",
     ),
-    (
-        r"OPNsense\Kea\KeaDhcpv4",
-        r"class OPNsense\Kea\FieldTypes\KeaOptionDataField missing",
-    ),
-    (
-        r"OPNsense\Kea\KeaDhcpv6",
-        r"class OPNsense\Kea\FieldTypes\KeaPoolsField missing",
-    ),
 ];
 
 #[test]

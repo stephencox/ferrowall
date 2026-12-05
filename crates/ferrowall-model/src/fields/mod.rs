@@ -32,6 +32,7 @@ mod ipsec;
 mod json_audit_field;
 mod json_field;
 mod json_key_value_store_field;
+pub(crate) mod kea;
 mod legacy_link_field;
 mod mac_address_field;
 mod model_relation_field;
@@ -432,6 +433,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::unbound::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::kea::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::radvd::field_type(class) {

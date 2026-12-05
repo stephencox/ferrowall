@@ -525,6 +525,10 @@ record_dhcp() {
   count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/dhcp_rules.cases.json")
   guest <<EOF
 $LAB_CONFIG
+# opt1's address, for KeaDhcpv4's autocollect over \`interface list ifconfig\`.
+configctl interface reconfigure opt1 >/dev/null
+n=0
+until ifconfig vtnet1 | grep -q 'inet 192.0.2.1 ' || [ \$n -ge 30 ]; do sleep 1; n=\$((n + 1)); done
 cd /tmp
 php golden-dhcp-rules.php facts > golden-out.json
 rm -f golden-lines.json

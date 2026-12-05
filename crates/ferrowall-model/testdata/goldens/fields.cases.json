@@ -1041,5 +1041,56 @@
    "d": "fe80::1:2%vtnet1",
    "e": ""
   }
+ },
+ {
+  "name": "KeaPoolsField",
+  "items": "<f0 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f1 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f2 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f3 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f4 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f5 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f6 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f7 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f8 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/><f9 type=\"OPNsense\\Kea\\FieldTypes\\KeaPoolsField\"/>",
+  "set": {
+   "f0": "192.0.2.10-192.0.2.20",
+   "f1": "192.0.2.0/25",
+   "f2": "nope",
+   "f3": "192.0.2.1-192.0.2.2-192.0.2.3",
+   "f4": "192.0.2.10-192.0.2.20\n\n192.0.2.128/26",
+   "f5": " 192.0.2.1 - 192.0.2.5 ",
+   "f6": "2001:db8::10-2001:db8::20",
+   "f7": "192.0.2.0/24 \n192.0.2.300-192.0.2.5",
+   "f8": "192.0.2.1-192.0.2.5\r\n192.0.2.0/28\r\n",
+   "f9": "0"
+  }
+ },
+ {
+  "name": "KeaStaticRoutesField",
+  "items": "<f0 type=\"OPNsense\\Kea\\FieldTypes\\KeaStaticRoutesField\"/><f1 type=\"OPNsense\\Kea\\FieldTypes\\KeaStaticRoutesField\"/><f2 type=\"OPNsense\\Kea\\FieldTypes\\KeaStaticRoutesField\"/><f3 type=\"OPNsense\\Kea\\FieldTypes\\KeaStaticRoutesField\"/><f4 type=\"OPNsense\\Kea\\FieldTypes\\KeaStaticRoutesField\"/><f5 type=\"OPNsense\\Kea\\FieldTypes\\KeaStaticRoutesField\"/><f6 type=\"OPNsense\\Kea\\FieldTypes\\KeaStaticRoutesField\"/><f7 type=\"OPNsense\\Kea\\FieldTypes\\KeaStaticRoutesField\"/>",
+  "set": {
+   "f0": "192.0.2.0,192.0.2.1",
+   "f1": "192.0.2.0",
+   "f2": "a,b,c,d",
+   "f3": " 192.0.2.0 , 192.0.2.1 ",
+   "f4": "2001:db8::,2001:db8::1",
+   "f5": ",",
+   "f6": "192.0.2.0,192.0.2.1,198.51.100.0",
+   "f7": "0"
+  }
+ },
+ {
+  "name": "KeaClasslessStaticRouteField",
+  "items": "<f0 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f1 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f2 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f3 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f4 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f5 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f6 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f7 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f8 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/><f9 type=\"OPNsense\\Kea\\FieldTypes\\KeaClasslessStaticRouteField\"/>",
+  "set": {
+   "f0": "10.0.0.0/8 - 192.0.2.1",
+   "f1": "10.0.0.1/8-192.0.2.1",
+   "f2": "10.0.0.0/8",
+   "f3": "2001:db8::/32-192.0.2.1",
+   "f4": "10.0.0.0/8-2001:db8::1",
+   "f5": "a-b-c",
+   "f6": "10.0.0.0/8-192.0.2.1,172.16.0.0/12-192.0.2.1",
+   "f7": "0.0.0.0/0-192.0.2.1",
+   "f8": "10.0.0.0/8-192.0.2.1,",
+   "f9": "0"
+  }
+ },
+ {
+  "name": "KeaOptionDataField",
+  "items": "<v4 type=\"ArrayField\"><code type=\"IntegerField\"/><encoding type=\"TextField\"/><data type=\"OPNsense\\Kea\\FieldTypes\\KeaOptionDataField\"><CodeSource>code</CodeSource><EncodingSource>encoding</EncodingSource><OptionSpace>dhcp4</OptionSpace></data></v4><v6 type=\"ArrayField\"><code type=\"IntegerField\"/><encoding type=\"TextField\"/><data type=\"OPNsense\\Kea\\FieldTypes\\KeaOptionDataField\"><CodeSource>code</CodeSource><EncodingSource>encoding</EncodingSource><OptionSpace>dhcp6</OptionSpace></data></v6><nospace type=\"ArrayField\"><code type=\"IntegerField\"/><encoding type=\"TextField\"/><data type=\"OPNsense\\Kea\\FieldTypes\\KeaOptionDataField\"><CodeSource>code</CodeSource><EncodingSource>encoding</EncodingSource></data></nospace><badspace type=\"ArrayField\"><code type=\"IntegerField\"/><encoding type=\"TextField\"/><data type=\"OPNsense\\Kea\\FieldTypes\\KeaOptionDataField\"><CodeSource>code</CodeSource><EncodingSource>encoding</EncodingSource><OptionSpace>dhcp9</OptionSpace></data></badspace><custom type=\"ArrayField\"><match_code type=\"IntegerField\"/><match_encoding type=\"TextField\"/><match_data type=\"OPNsense\\Kea\\FieldTypes\\KeaOptionDataField\"><CodeSource>match_code</CodeSource><EncodingSource>match_encoding</EncodingSource><OptionSpace>dhcp4</OptionSpace></match_data></custom>",
+  "config": "<v4 uuid=\"6b200001-0000-4000-8000-000000000000\"><code>252</code><encoding>hex</encoding><data>6869</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000001\"><code>252</code><encoding>hex</encoding><data>abc</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000002\"><code>252</code><encoding>string</encoding><data>x</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000003\"><code>6</code><encoding>ipv4-address</encoding><data>192.0.2.1, 192.0.2.2</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000004\"><code>6</code><encoding>ipv4-address</encoding><data>192.0.2.1,300.1.1.1,,</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000005\"><code>6</code><encoding>string</encoding><data>x</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000006\"><code>23</code><encoding>uint8</encoding><data>256</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000007\"><code>23</code><encoding>uint8</encoding><data>-1</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000008\"><code>13</code><encoding>uint16</encoding><data>65535</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000009\"><code>24</code><encoding>uint32</encoding><data>4294967296</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000010\"><code>24</code><encoding>uint32</encoding><data>99999999999999999999</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000011\"><code>2</code><encoding>int32</encoding><data>-2147483649</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000012\"><code>2</code><encoding>int32</encoding><data>abc</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000013\"><code>2</code><encoding>int32</encoding><data>-5</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000014\"><code>19</code><encoding>boolean</encoding><data>TRUE</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000015\"><code>19</code><encoding>boolean</encoding><data>yes</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000016\"><code>12</code><encoding>string</encoding><data>a'b</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000017\"><code>15</code><encoding>fqdn</encoding><data>lab.internal</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000018\"><code>15</code><encoding>fqdn</encoding><data>bad_name</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000019\"><code>6</code><encoding>bogus</encoding><data>x</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000020\"><code>6</code><encoding/><data>x</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000021\"><code/><encoding>ipv4-address</encoding><data>192.0.2.1</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000022\"><code>6</code><encoding>ipv4-address</encoding><data> </data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000023\"><code>6</code><encoding>HEX</encoding><data>AB</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000024\"><code>43</code><encoding>hex</encoding><data>0a0B</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000025\"><code>23</code><encoding>uint8</encoding><data>007</data></v4><v4 uuid=\"6b200001-0000-4000-8000-000000000026\"><code>252</code><encoding>hex</encoding><data/></v4><v6 uuid=\"6b200002-0000-4000-8000-000000000000\"><code>23</code><encoding>ipv6-address</encoding><data>2001:db8::1,2001:db8::2</data></v6><v6 uuid=\"6b200002-0000-4000-8000-000000000001\"><code>23</code><encoding>ipv6-address</encoding><data>192.0.2.1</data></v6><v6 uuid=\"6b200002-0000-4000-8000-000000000002\"><code>24</code><encoding>fqdn</encoding><data>lab.internal</data></v6><v6 uuid=\"6b200002-0000-4000-8000-000000000003\"><code>41</code><encoding>string</encoding><data>Pacific/Auckland</data></v6><v6 uuid=\"6b200002-0000-4000-8000-000000000004\"><code>23</code><encoding>string</encoding><data>x</data></v6><v6 uuid=\"6b200002-0000-4000-8000-000000000005\"><code>6</code><encoding>uint16</encoding><data>1</data></v6><v6 uuid=\"6b200002-0000-4000-8000-000000000006\"><code>252</code><encoding>string</encoding><data>x</data></v6><v6 uuid=\"6b200002-0000-4000-8000-000000000007\"><code>6</code><encoding>ipv4-address</encoding><data>192.0.2.1</data></v6><nospace uuid=\"6b200003-0000-4000-8000-000000000000\"><code>23</code><encoding>ipv6-address</encoding><data>2001:db8::1</data></nospace><nospace uuid=\"6b200003-0000-4000-8000-000000000001\"><code>6</code><encoding>ipv4-address</encoding><data>192.0.2.1</data></nospace><badspace uuid=\"6b200004-0000-4000-8000-000000000000\"><code>23</code><encoding>ipv6-address</encoding><data>2001:db8::1</data></badspace><custom uuid=\"6b200005-0000-4000-8000-000000000000\"><match_code>6</match_code><match_encoding>ipv4-address</match_encoding><match_data>192.0.2.1</match_data></custom><custom uuid=\"6b200005-0000-4000-8000-000000000001\"><match_code>6</match_code><match_encoding>string</match_encoding><match_data>x</match_data></custom><custom uuid=\"6b200005-0000-4000-8000-000000000002\"><match_code/><match_encoding/><match_data>AB</match_data></custom>"
  }
 ]

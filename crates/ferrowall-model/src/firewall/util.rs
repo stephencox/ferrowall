@@ -179,6 +179,44 @@ pub fn is_ipv4_address(address: &str) -> bool {
     php::filter_ip(address, true, false)
 }
 
+/// `Util::isIpv6Address()`.
+pub fn is_ipv6_address(address: &str) -> bool {
+    php::filter_ip(address, false, true)
+}
+
+/// `Util::isSubnetStrict()`.
+pub fn is_subnet_strict(network: &str) -> bool {
+    php::is_subnet_strict(network)
+}
+
+/// `Util::cidrToRange()`: the first and last address of a subnet (`isSubnet()`), as text;
+/// `None` (PHP's `false`) for anything else.
+pub fn cidr_to_range(cidr: &str) -> Option<(String, String)> {
+    if !php::is_subnet(cidr) {
+        return None;
+    }
+    let (address, bits) = cidr.split_once('/')?;
+    let bits = php::intval(bits);
+    match address.parse::<std::net::IpAddr>().ok()? {
+        std::net::IpAddr::V4(address) => {
+            let mask = u32::MAX.checked_shl(32 - bits as u32).unwrap_or(0);
+            let first = u32::from(address) & mask;
+            Some((
+                std::net::Ipv4Addr::from(first).to_string(),
+                std::net::Ipv4Addr::from(first | !mask).to_string(),
+            ))
+        }
+        std::net::IpAddr::V6(address) => {
+            let mask = u128::MAX.checked_shl(128 - bits as u32).unwrap_or(0);
+            let first = u128::from(address) & mask;
+            Some((
+                std::net::Ipv6Addr::from(first).to_string(),
+                std::net::Ipv6Addr::from(first | !mask).to_string(),
+            ))
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::is_port;

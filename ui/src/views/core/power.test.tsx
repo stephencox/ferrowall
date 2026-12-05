@@ -86,3 +86,31 @@ test("Power Off asks and posts once", async () => {
   expect(polls(sent)).toHaveLength(0);
   expect(sent).toHaveLength(1);
 });
+
+test("leaving Reboot stops the wait, even with a poll in flight", async () => {
+  let answer: ((response: Response) => void) | undefined;
+  const sent = stubFetch(({ url }) => {
+    if (url === "/api/core/system/reboot")
+      return new Response('{"status":"ok"}', { status: 200 });
+    return new Response("", { status: 502 });
+  });
+  // The poll for "/" stays open until the test answers it.
+  const fetch = vi.mocked(globalThis.fetch);
+  const answered = fetch.getMockImplementation();
+  fetch.mockImplementation((url, init) =>
+    url === "/"
+      ? new Promise<Response>((resolve) => {
+          answer = resolve;
+        })
+      : (answered?.(url, init) ?? Promise.reject(new Error("no stub"))),
+  );
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  const { unmount } = render(<CoreReboot />);
+  await user.click(screen.getByRole("button", { name: "Yes" }));
+  await act(() => vi.advanceTimersByTimeAsync(45_000));
+  expect(polls(sent).length + (answer ? 1 : 0)).toBeGreaterThan(0);
+  unmount();
+  answer?.(new Response("<html></html>", { status: 200 }));
+  await act(() => vi.advanceTimersByTimeAsync(10_000));
+  expect(assign).not.toHaveBeenCalled();
+});

@@ -177,3 +177,33 @@ test("the status never follows a redirect: an ACL refusal is refused, nothing le
   expect(inits).toHaveLength(1);
   expect(inits[0]?.redirect).toBe("error");
 });
+
+test("a page's banner goes as soon as the next page is shown", async () => {
+  let later: ((response: Response) => void) | undefined;
+  stubFetch(() => new Response("", { status: 404 }));
+  vi.mocked(globalThis.fetch).mockImplementation((url) => {
+    const href =
+      typeof url === "string" ? url : url instanceof URL ? url.href : url.url;
+    const path = new URL(href, "http://box").searchParams.get("path");
+    if (path === "/ui/unbound/general")
+      return Promise.resolve(answer("power_system_status_path_unbound"));
+    // The next page's status is slow to come.
+    return new Promise<Response>((resolve) => {
+      later = resolve;
+    });
+  });
+  const banner =
+    "The configuration contains manual overwrites, these may interfere with the settings configured here.";
+  const { rerender } = render(<Harness path="/ui/unbound/general" />);
+  expect(await screen.findByText(banner)).toBeVisible();
+  rerender(<Harness path="/ui/core/reboot" />);
+  expect(screen.queryByText(banner)).toBeNull();
+  later?.(answer("power_system_status_path_other"));
+  await waitFor(() =>
+    expect(screen.getByLabelText("Show system status")).toHaveAttribute(
+      "data-status",
+      "ERROR",
+    ),
+  );
+  expect(screen.queryByText(banner)).toBeNull();
+});

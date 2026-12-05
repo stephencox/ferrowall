@@ -37,22 +37,30 @@ export function PowerConfirm({
   const titleId = useId();
   const [started, setStarted] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(
-    () => () => {
+  // Cleared when the page goes: a poll still in flight then neither retries nor redirects.
+  const alive = useRef(true);
+  const inFlight = useRef<AbortController | undefined>(undefined);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
       if (timer.current !== undefined) clearTimeout(timer.current);
       timer.current = undefined;
-    },
-    [],
-  );
+      inFlight.current?.abort();
+    };
+  }, []);
   const poll = () => {
+    if (!alive.current) return;
     const abort = new AbortController();
+    inFlight.current = abort;
     const timeout = setTimeout(() => abort.abort(), RETRY);
     const retry = () => {
-      timer.current = setTimeout(poll, RETRY);
+      if (alive.current) timer.current = setTimeout(poll, RETRY);
     };
     fetch("/", { signal: abort.signal, credentials: "same-origin" }).then(
       (response) => {
         clearTimeout(timeout);
+        if (!alive.current) return;
         if (response.ok) window.location.assign("/");
         else retry();
       },

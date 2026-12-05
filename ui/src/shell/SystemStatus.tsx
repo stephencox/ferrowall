@@ -87,9 +87,13 @@ export function useSystemStatus(path: string): {
   refused: boolean;
   reload: () => void;
 } {
-  const [found, setFound] = useState<{ status?: Status; refused: boolean }>({
-    refused: false,
-  });
+  // The answer with the path it was asked for: another page's status (its banner above all)
+  // isn't shown while the new page's is on its way.
+  const [found, setFound] = useState<{
+    path: string;
+    status?: Status;
+    refused: boolean;
+  }>({ path, refused: false });
   const [asked, setAsked] = useState(0);
   useEffect(() => {
     let current = true;
@@ -117,12 +121,12 @@ export function useSystemStatus(path: string): {
           if (current)
             setFound(
               valid
-                ? { status: read(answer as Status), refused: false }
-                : { refused: true },
+                ? { path, status: read(answer as Status), refused: false }
+                : { path, refused: true },
             );
         },
         () => {
-          if (current) setFound({ refused: true });
+          if (current) setFound({ path, refused: true });
         },
       );
     return () => {
@@ -130,7 +134,8 @@ export function useSystemStatus(path: string): {
     };
   }, [path, asked]);
   const reload = useCallback(() => setAsked((count) => count + 1), []);
-  return { ...found, reload };
+  if (found.path !== path) return { refused: false, reload };
+  return { status: found.status, refused: found.refused, reload };
 }
 
 /** StatusIcon's colours: danger, warning, info, else muted. */

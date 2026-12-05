@@ -1,15 +1,29 @@
 // A chart over time as the stock pages draw theirs with Chart.js, in SVG without a chart
-// library: time on x (HH:mm ticks), a linear or logarithmic y from 0, and each series as a
-// line (with its legend) or as bubbles a click can pick (the Unbound overview's clients).
+// library: time on x (HH:mm ticks, HH:mm:ss over a short span), a linear or logarithmic y
+// from 0 with an optional second axis on the right, and each series as a line (with its
+// legend; stacked or stepped when asked) or as bubbles a click can pick (the Unbound
+// overview's clients, Traffic's top hosts). Reporting's pages add what Chart.js's realtime,
+// zoom and tooltip plugins gave them: a window over the latest points, a fixed top, a
+// dragged range, and a readout of every series at the hovered time.
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useRef, useState, type MouseEvent } from "react";
+import { byteFormat } from "../grid/ModelGrid";
 
 /** One series: its label and its points, x a time in milliseconds; a bubble's radius
  * (0 hides it) and its own data for the click. */
 export interface Series {
   label: string;
   points: TimePoint[];
+  /** The line's colour; the scheme's colour for its place otherwise. */
+  color?: string;
+  /** The axis it is drawn on: the left (`y`, the default) or the right (`y1`). */
+  axis?: "y" | "y1";
+  /** Its unit in the readout (`%` without a space). */
+  unit?: string;
+  /** Its values in the readout through `metric()`. */
+  format?: "metric";
 }
 
 export interface TimePoint {
@@ -52,6 +66,30 @@ export function scaleY(
   return (value) => HEIGHT - PAD.bottom - (value / (max || 1)) * span;
 }
 
+/** colorschemes' tableau.Classic10, the Traffic page's scheme. */
+export const CLASSIC_TEN = [
+  "#1f77b4",
+  "#ff7f0e",
+  "#2ca02c",
+  "#d62728",
+  "#9467bd",
+  "#8c564b",
+  "#e377c2",
+  "#7f7f7f",
+  "#bcbd22",
+  "#17becf",
+];
+
+/** `HealthGraph._formatMetricValue()`: from 1000 up `byteFormat(value, 0, true)` (K, M,
+ * B...), whole numbers from 1, three decimals below. Stock's `byteFormat()` takes the log
+ * of a negative value (NaN); here a negative one keeps its sign. */
+export function metric(value: number): string {
+  if (value <= -1000) return `-${metric(-value)}`;
+  if (Math.abs(value) >= 1000) return byteFormat(value, 0, true).trim();
+  if (Math.abs(value) >= 1) return Math.round(value).toString();
+  return Number(value.toFixed(3)).toString();
+}
+
 /** `HH:mm` of a time in milliseconds, in the browser's zone. */
 export function clock(time: number): string {
   const date = new Date(time);
@@ -74,12 +112,65 @@ export function linePath(
     .join(" ");
 }
 
+/** A stepped line through the points that have a value: each value held until the next. */
+export function steppedPath(
+  points: TimePoint[],
+  x: (time: number) => number,
+  y: (value: number) => number,
+): string {
+  const kept = points.filter((point) => point.y !== null);
+  return kept
+    .map((point, index) => {
+      const here = `${x(point.x).toFixed(1)} ${y(point.y ?? 0).toFixed(1)}`;
+      if (index === 0) return `M ${here}`;
+      const held = y(kept[index - 1]?.y ?? 0).toFixed(1);
+      return `L ${x(point.x).toFixed(1)} ${held} L ${here}`;
+    })
+    .join(" ");
+}
+
+/** `HH:mm:ss` of a time in milliseconds, for a short span. */
+function clockSeconds(time: number): string {
+  const seconds = String(new Date(time).getSeconds()).padStart(2, "0");
+  return `${clock(time)}:${seconds}`;
+}
+
+/** Each series's points summed onto those of the series before it on the same axis, at
+ * the same time; a point without a value stays without one. */
+function stacked(series: Series[]): Series[] {
+  const sums = new Map<string, number>();
+  return series.map((one) => ({
+    ...one,
+    points: one.points.map((point) => {
+      if (point.y === null) return point;
+      const key = `${one.axis ?? "y"} ${point.x}`;
+      const total = (sums.get(key) ?? 0) + point.y;
+      sums.set(key, total);
+      return { ...point, y: total };
+    }),
+  }));
+}
+
+/** A value as the readout shows it. */
+function readoutValue(one: Series, value: number): string {
+  const text = one.format === "metric" ? metric(value) : value.toLocaleString();
+  if (!one.unit) return text;
+  return one.unit === "%" ? `${text}%` : `${text} ${one.unit}`;
+}
+
 export function TimeChart({
   series,
   logarithmic,
   bubbles = false,
   title,
   onPoint,
+  axisLabels,
+  stacked: stack = false,
+  stepped = false,
+  max: top,
+  window: span,
+  zoom,
+  readout = false,
 }: {
   series: Series[];
   logarithmic: boolean;
@@ -88,26 +179,109 @@ export function TimeChart({
   title: string;
   /** A bubble clicked: its series and point. */
   onPoint?: (series: Series, point: TimePoint) => void;
+  /** The axes' titles. */
+  axisLabels?: { y?: string; y1?: string };
+  /** Series on one axis add up (not on a log scale). */
+  stacked?: boolean;
+  /** Lines hold each value until the next. */
+  stepped?: boolean;
+  /** The left axis's top: values above it are drawn at it. */
+  max?: number;
+  /** Only the last `window` milliseconds are shown. */
+  window?: number;
+  /** A range dragged across the chart; `range` shows only that part. */
+  zoom?: {
+    range: [number, number] | null;
+    minRange: number;
+    onRange: (range: [number, number] | null) => void;
+  };
+  /** Hovering lists every series's value at the nearest time. */
+  readout?: boolean;
 }) {
-  const all = series.flatMap((one) => one.points);
-  const times = all.map((point) => point.x);
-  const first = times.length ? Math.min(...times) : 0;
-  const last = times.length ? Math.max(...times) : 1;
-  const max = Math.max(0, ...all.map((point) => point.y ?? 0));
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const drawn = stack && !logarithmic ? stacked(series) : series;
+  const times = drawn.flatMap((one) => one.points.map((point) => point.x));
+  const dataFirst = times.length ? Math.min(...times) : 0;
+  const dataLast = times.length ? Math.max(...times) : 1;
+  let [first, last] = [dataFirst, dataLast];
+  if (span !== undefined) first = Math.max(first, last - span);
+  if (zoom?.range) [first, last] = zoom.range;
+  const visible = (point: TimePoint) => point.x >= first && point.x <= last;
+  const shown = drawn.map((one) => ({
+    ...one,
+    points: one.points.filter(visible),
+  }));
+  const axisMax = (axis: "y" | "y1") =>
+    Math.max(
+      0,
+      ...shown
+        .filter((one) => (one.axis ?? "y") === axis)
+        .flatMap((one) => one.points.map((point) => point.y ?? 0)),
+    );
+  const leftMax = top ?? axisMax("y");
+  const rightMax = axisMax("y1");
+  const hasRight = shown.some((one) => one.axis === "y1");
+  const plotWidth = WIDTH - PAD.left - PAD.right;
   const x = (time: number) =>
-    PAD.left +
-    ((time - first) / (last - first || 1)) * (WIDTH - PAD.left - PAD.right);
-  const y = scaleY(max, logarithmic);
+    PAD.left + ((time - first) / (last - first || 1)) * plotWidth;
+  const scales = {
+    y: scaleY(leftMax, logarithmic),
+    y1: scaleY(rightMax, logarithmic),
+  };
+  const yOf = (one: Series) => {
+    const scale = scales[one.axis ?? "y"];
+    const limit = (one.axis ?? "y") === "y" ? top : undefined;
+    return (value: number) =>
+      scale(limit === undefined ? value : Math.min(value, limit));
+  };
   const ticks = 6;
   const xTicks = Array.from(
     { length: ticks + 1 },
     (_, index) => first + ((last - first) * index) / ticks,
   );
+  const label = last - first < 600_000 ? clockSeconds : clock;
+  const colorOf = (one: Series, index: number) =>
+    one.color ?? DARK_TWO[index % DARK_TWO.length] ?? "#666666";
+
+  /** The time under a mouse event's x. */
+  const timeAt = (event: MouseEvent) => {
+    const box = svgRef.current?.getBoundingClientRect();
+    if (!box || box.width === 0) return null;
+    const chartX = ((event.clientX - box.left) / box.width) * WIDTH;
+    return first + ((chartX - PAD.left) / plotWidth) * (last - first || 1);
+  };
+  const endDrag = (event: MouseEvent) => {
+    const to = timeAt(event);
+    const from = dragFrom;
+    setDragFrom(null);
+    if (!zoom || from === null || to === null) return;
+    // A click (under 5 px of movement) isn't a drag.
+    if ((Math.abs(to - from) / (last - first || 1)) * plotWidth < 5) return;
+    let [low, high] = from < to ? [from, to] : [to, from];
+    if (high - low < zoom.minRange) {
+      const middle = (low + high) / 2;
+      [low, high] = [middle - zoom.minRange / 2, middle + zoom.minRange / 2];
+    }
+    zoom.onRange([Math.round(low), Math.round(high)]);
+  };
+  const nearest = (() => {
+    if (hovered === null) return null;
+    const candidates = shown.flatMap((one) =>
+      one.points.map((point) => point.x),
+    );
+    if (!candidates.length) return null;
+    return candidates.reduce((best, time) =>
+      Math.abs(time - hovered) < Math.abs(best - hovered) ? time : best,
+    );
+  })();
+
   return (
     <Stack spacing={1}>
       {!bubbles && (
         <Stack direction="row" spacing={2} sx={{ justifyContent: "center" }}>
-          {series.map((one, index) => (
+          {shown.map((one, index) => (
             <Stack
               key={one.label}
               direction="row"
@@ -115,11 +289,7 @@ export function TimeChart({
               sx={{ alignItems: "center" }}
             >
               <Box
-                sx={{
-                  width: 24,
-                  height: 4,
-                  bgcolor: DARK_TWO[index % DARK_TWO.length],
-                }}
+                sx={{ width: 24, height: 4, bgcolor: colorOf(one, index) }}
               />
               <Typography variant="body2">{one.label}</Typography>
             </Stack>
@@ -128,10 +298,22 @@ export function TimeChart({
       )}
       <Box
         component="svg"
+        ref={svgRef}
         role="img"
         aria-label={title}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        sx={{ width: "100%", height: HEIGHT }}
+        sx={{ width: "100%", height: HEIGHT, userSelect: "none" }}
+        onMouseDown={(event: MouseEvent) => {
+          if (zoom) setDragFrom(timeAt(event));
+        }}
+        onMouseUp={endDrag}
+        onMouseMove={(event: MouseEvent) => {
+          if (readout) setHovered(timeAt(event));
+        }}
+        onMouseLeave={() => {
+          setHovered(null);
+          setDragFrom(null);
+        }}
       >
         <line
           x1={PAD.left}
@@ -141,18 +323,14 @@ export function TimeChart({
           stroke="currentColor"
           strokeOpacity={0.3}
         />
-        <text
-          x={PAD.left - 8}
-          y={HEIGHT - PAD.bottom}
-          textAnchor="end"
-          fontSize={11}
-        >
-          0
-        </text>
-        {max > 0 && (
-          <text x={PAD.left - 8} y={y(max)} textAnchor="end" fontSize={11}>
-            {Math.round(max).toLocaleString()}
-          </text>
+        <Axis side="left" max={leftMax} y={scales.y} label={axisLabels?.y} />
+        {hasRight && (
+          <Axis
+            side="right"
+            max={rightMax}
+            y={scales.y1}
+            label={axisLabels?.y1}
+          />
         )}
         {times.length > 0 &&
           xTicks.map((time) => (
@@ -163,16 +341,26 @@ export function TimeChart({
               textAnchor="middle"
               fontSize={11}
             >
-              {clock(time)}
+              {label(time)}
             </text>
           ))}
-        {series.map((one, index) => {
-          const color = DARK_TWO[index % DARK_TWO.length] ?? "#666666";
+        {nearest !== null && (
+          <line
+            x1={x(nearest)}
+            x2={x(nearest)}
+            y1={PAD.top}
+            y2={HEIGHT - PAD.bottom}
+            stroke="gray"
+          />
+        )}
+        {shown.map((one, index) => {
+          const color = colorOf(one, index);
+          const y = yOf(one);
           if (!bubbles)
             return (
               <path
                 key={one.label}
-                d={linePath(one.points, x, y)}
+                d={(stepped ? steppedPath : linePath)(one.points, x, y)}
                 fill="none"
                 stroke={color}
                 strokeWidth={1.5}
@@ -184,7 +372,7 @@ export function TimeChart({
                 .filter((point) => point.y !== null && (point.r ?? 0) > 0)
                 .map((point) => (
                   <circle
-                    key={point.x}
+                    key={`${point.x} ${point.z ?? ""}`}
                     cx={x(point.x)}
                     cy={y(point.y ?? 0)}
                     r={point.r}
@@ -193,13 +381,73 @@ export function TimeChart({
                     style={{ cursor: onPoint ? "pointer" : undefined }}
                     onClick={() => onPoint?.(one, point)}
                   >
-                    <title>{`${clock(point.x)} ${one.label} (${(point.y ?? 0).toLocaleString()})`}</title>
+                    <title>{`${label(point.x)} ${one.label}${point.z ? `: ${point.z}` : ""} (${(point.y ?? 0).toLocaleString()})`}</title>
                   </circle>
                 ))}
             </g>
           );
         })}
       </Box>
+      {nearest !== null && (
+        <Stack spacing={0} sx={{ alignItems: "center" }}>
+          <Typography variant="caption">{label(nearest)}</Typography>
+          {shown.map((one) => {
+            const point = one.points.find((each) => each.x === nearest);
+            if (!point || point.y === null) return null;
+            // A stacked line's own value, not its place on the stack.
+            const own =
+              series
+                .find((each) => each.label === one.label)
+                ?.points.find((each) => each.x === nearest)?.y ?? point.y;
+            return (
+              <Typography key={one.label} variant="body2">
+                {`${one.label}: ${readoutValue(one, own)}`}
+              </Typography>
+            );
+          })}
+        </Stack>
+      )}
     </Stack>
+  );
+}
+
+/** A y axis's 0 and top ticks and its title, on the left or the right of the plot. */
+function Axis({
+  side,
+  max,
+  y,
+  label,
+}: {
+  side: "left" | "right";
+  max: number;
+  y: (value: number) => number;
+  label?: string;
+}) {
+  const left = side === "left";
+  const tickX = left ? PAD.left - 8 : WIDTH - PAD.right + 8;
+  const anchor = left ? "end" : "start";
+  const titleX = left ? 12 : WIDTH - 8;
+  return (
+    <>
+      <text x={tickX} y={HEIGHT - PAD.bottom} textAnchor={anchor} fontSize={11}>
+        0
+      </text>
+      {max > 0 && (
+        <text x={tickX} y={y(max)} textAnchor={anchor} fontSize={11}>
+          {Math.round(max).toLocaleString()}
+        </text>
+      )}
+      {label && (
+        <text
+          x={titleX}
+          y={HEIGHT / 2}
+          textAnchor="middle"
+          fontSize={11}
+          transform={`rotate(${left ? -90 : 90} ${titleX} ${HEIGHT / 2})`}
+        >
+          {label}
+        </text>
+      )}
+    </>
   );
 }

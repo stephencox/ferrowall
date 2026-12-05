@@ -24,16 +24,19 @@ use ferrowall_model::{Backend, Config, Document, Element, Model};
 const EXPORT: ModelController = ModelController {
     class: r"OPNsense\OpenVPN\Export",
     name: "openvpn_export",
+    save_requires_admin: false,
 };
 
 const OPENVPN: ModelController = ModelController {
     class: ferrowall_model::openvpn::CLASS,
     name: "instance",
+    save_requires_admin: false,
 };
 
 const CERTIFICATES: ModelController = ModelController {
     class: r"OPNsense\Trust\Cert",
     name: "cert",
+    save_requires_admin: false,
 };
 
 const SERVERS: &str = "servers.server";

@@ -20,6 +20,7 @@ use crate::mvc::router::{Endpoints, Reply};
 const MODEL: ModelController = ModelController {
     class: r"OPNsense\Interfaces\Wlan",
     name: "wireless",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

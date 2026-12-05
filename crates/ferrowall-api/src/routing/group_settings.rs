@@ -15,6 +15,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 pub(super) const GROUPS: ModelController = ModelController {
     class: r"OPNsense\Routing\GatewayGroups",
     name: "gateway_group",
+    save_requires_admin: false,
 };
 
 const TIERS: [&str; 5] = ["item", "item2", "item3", "item4", "item5"];

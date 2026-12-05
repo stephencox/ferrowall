@@ -33,6 +33,7 @@ pub mod kea;
 pub mod legacy_config;
 mod model;
 mod model_rules;
+pub mod monit;
 pub mod network_interface;
 pub mod openvpn;
 mod php;

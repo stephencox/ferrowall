@@ -20,11 +20,13 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 pub(crate) const CA: ModelController = ModelController {
     class: r"OPNsense\Trust\Ca",
     name: "ca",
+    save_requires_admin: false,
 };
 
 pub(super) const CERT: ModelController = ModelController {
     class: r"OPNsense\Trust\Cert",
     name: "cert",
+    save_requires_admin: false,
 };
 
 pub(super) type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

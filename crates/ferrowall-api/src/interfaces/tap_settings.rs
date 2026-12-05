@@ -12,6 +12,7 @@ use crate::mvc::router::Endpoints;
 const MODEL: ModelController = ModelController {
     class: r"OPNsense\Interfaces\Tap",
     name: "tap",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

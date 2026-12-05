@@ -15,6 +15,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const CRON: ModelController = ModelController {
     class: r"OPNsense\Cron\Cron",
     name: "job",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

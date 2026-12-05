@@ -7,6 +7,7 @@ use crate::mvc::router::{Call, Endpoints};
 const TEMPLATE: ModelController = ModelController {
     class: r"OPNsense\Diagnostics\Lvtemplate",
     name: "lvtemplate",
+    save_requires_admin: false,
 };
 
 const ITEMS: &str = "templates.template";

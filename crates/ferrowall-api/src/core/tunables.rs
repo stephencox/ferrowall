@@ -17,6 +17,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const TUNABLES: ModelController = ModelController {
     class: r"OPNsense\Core\Tunables",
     name: "sysctl",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

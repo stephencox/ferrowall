@@ -20,6 +20,7 @@ use ferrowall_model::{Config, Error};
 pub(super) const DNSMASQ: ModelController = ModelController {
     class: ferrowall_model::dnsmasq::CLASS,
     name: "dnsmasq",
+    save_requires_admin: false,
 };
 
 /// Each item kind: the action's name, its post field and array, and whether its search

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"enabled\":\"0\",\"recipient\":\"root@localhost.local\",\"noton\":\"0\",\"events\":\"\",\"format\":\"\",\"reminder\":\"\",\"description\":\"\"},{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"recipient\":\"lab@example.invalid\",\"noton\":\"0\",\"events\":\"\",\"format\":\"\",\"reminder\":\"\",\"description\":\"lab every event\"},{\"uuid\":\"<uuid>\",\"enabled\":\"1\",\"recipient\":\"ops@example.invalid\",\"noton\":\"1\",\"events\":\"instance,pid\",\"%events\":\"Monit instance changed, PID failed\",\"format\":\"\",\"reminder\":\"10\",\"description\":\"lab inverted\"}],\"rowCount\":3,\"total\":3,\"current\":1}"
+}

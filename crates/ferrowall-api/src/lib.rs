@@ -23,6 +23,7 @@ pub mod interfaces;
 pub mod ipsec;
 pub mod kea;
 pub mod menu;
+pub mod monit;
 pub mod mvc;
 pub mod ntpd;
 pub mod openvpn;
@@ -277,6 +278,7 @@ pub fn endpoints() -> Endpoints {
     dhcrelay::routes(&mut api);
     kea::routes(&mut api);
     dnsmasq::routes(&mut api);
+    monit::routes(&mut api);
     ntpd::routes(&mut api);
     openvpn::routes(&mut api);
     trafficshaper::routes(&mut api);

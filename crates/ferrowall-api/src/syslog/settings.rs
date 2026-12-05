@@ -10,6 +10,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 pub(super) const SYSLOG: ModelController = ModelController {
     class: r"OPNsense\Syslog\Syslog",
     name: "syslog",
+    save_requires_admin: false,
 };
 
 const PATH: &str = "destinations.destination";

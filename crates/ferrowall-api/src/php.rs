@@ -418,6 +418,80 @@ fn merge_entries(first: Vec<(Key, Value)>, second: Vec<(Key, Value)>) -> Vec<(Ke
     merged
 }
 
+/// `json_encode(simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NOCDATA))`: the root
+/// as an object, `false` (`simplexml_load_string()` failing) for what doesn't parse.
+pub fn simplexml_json(xml: &str) -> Value {
+    match ferrowall_model::Document::parse(xml) {
+        Ok(document) => simplexml_object(&document.root),
+        Err(_) => Value::Bool(false),
+    }
+}
+
+/// An element's own text: its text and CDATA children joined.
+fn simplexml_text(element: &ferrowall_model::Element) -> String {
+    element
+        .children
+        .iter()
+        .filter_map(|node| match node {
+            ferrowall_model::Node::Text(text) | ferrowall_model::Node::CData(text) => {
+                Some(text.as_str())
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// An element as SimpleXML's properties: `@attributes` first, then each child name once,
+/// a list when it repeats; a leaf child is its text (its attributes dropped), an empty leaf
+/// `{}`. An element with neither children nor attributes but text is `{"0": text}`.
+fn simplexml_object(element: &ferrowall_model::Element) -> Value {
+    let mut object = Map::new();
+    if !element.attributes.is_empty() {
+        let attributes: Map<String, Value> = element
+            .attributes
+            .iter()
+            .map(|(name, value)| (name.clone(), Value::String(value.clone())))
+            .collect();
+        object.insert("@attributes".into(), Value::Object(attributes));
+    }
+    let children: Vec<&ferrowall_model::Element> = element.elements().collect();
+    if children.is_empty() {
+        let text = simplexml_text(element);
+        if element.attributes.is_empty() && !text.trim().is_empty() {
+            object.insert("0".into(), Value::String(text));
+        }
+        return Value::Object(object);
+    }
+    for child in &children {
+        if object.contains_key(&child.name) {
+            continue;
+        }
+        let same: Vec<Value> = children
+            .iter()
+            .filter(|other| other.name == child.name)
+            .map(|other| simplexml_child(other))
+            .collect();
+        let value = if same.len() == 1 {
+            same.into_iter().next().unwrap_or(Value::Null)
+        } else {
+            Value::Array(same)
+        };
+        object.insert(child.name.clone(), value);
+    }
+    Value::Object(object)
+}
+
+/// A child element's value: a leaf with text is the text, anything else an object.
+fn simplexml_child(element: &ferrowall_model::Element) -> Value {
+    let leaf = element.elements().next().is_none();
+    let text = simplexml_text(element);
+    if leaf && !text.trim().is_empty() {
+        Value::String(text)
+    } else {
+        simplexml_object(element)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{array, base64_decode};

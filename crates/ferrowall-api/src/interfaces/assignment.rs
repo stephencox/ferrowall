@@ -20,6 +20,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const ASSIGNMENT: ModelController = ModelController {
     class: network_interface::CLASS,
     name: "interface",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

@@ -17,6 +17,7 @@ use crate::mvc::router::{Call, Reply};
 pub const FILTER: ModelController = ModelController {
     class: r"OPNsense\Firewall\Filter",
     name: "filter",
+    save_requires_admin: false,
 };
 
 /// One controller's rules: its model, the rules' path in it (`$node_reference`), and

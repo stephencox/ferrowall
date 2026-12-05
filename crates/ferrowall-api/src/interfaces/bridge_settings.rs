@@ -17,6 +17,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const BRIDGE: ModelController = ModelController {
     class: r"OPNsense\Interfaces\Bridge",
     name: "bridge",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

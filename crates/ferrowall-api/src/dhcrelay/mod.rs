@@ -11,6 +11,7 @@ use crate::mvc::router::{Call, Endpoints};
 const DHCRELAY: ModelController = ModelController {
     class: ferrowall_model::dhcrelay::CLASS,
     name: "dhcrelay",
+    save_requires_admin: false,
 };
 
 pub fn routes(api: &mut Endpoints) {

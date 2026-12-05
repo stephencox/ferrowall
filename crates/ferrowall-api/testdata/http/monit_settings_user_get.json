@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"monit\":{\"enabled\":\"1\",\"interval\":\"60\",\"startdelay\":\"0\",\"mailserver\":{\"192.0.2.25\":{\"value\":\"192.0.2.25\",\"selected\":1}},\"port\":\"25\",\"username\":\"\",\"password\":\"\",\"ssl\":\"0\",\"sslversion\":{\"auto\":{\"value\":\"AUTO\",\"selected\":1},\"tlsv1\":{\"value\":\"TLSV1\",\"selected\":0},\"tlsv11\":{\"value\":\"TLSV11\",\"selected\":0},\"tlsv12\":{\"value\":\"TLSV12\",\"selected\":0},\"tlsv13\":{\"value\":\"TLSV13\",\"selected\":0}},\"sslverify\":\"1\",\"logfile\":\"\",\"statefile\":\"\",\"eventqueuePath\":\"\",\"eventqueueSlots\":\"\",\"httpdEnabled\":\"1\",\"httpdUsername\":\"lab\",\"httpdPassword\":\"masked-password\",\"httpdPort\":\"2812\",\"httpdAllow\":{\"\":{\"value\":\"\",\"selected\":1}},\"mmonitUrl\":\"https:\\/\\/192.0.2.50:8443\\/collector\",\"mmonitTimeout\":\"5\",\"mmonitRegisterCredentials\":\"1\"},\"result\":\"ok\"}"
+}

@@ -18,6 +18,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const WIZARD: ModelController = ModelController {
     class: r"OPNsense\Core\InitialSetup",
     name: "wizard",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

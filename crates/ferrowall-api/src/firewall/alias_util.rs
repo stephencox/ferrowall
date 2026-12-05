@@ -25,6 +25,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const ALIAS: ModelController = ModelController {
     class: r"OPNsense\Firewall\Alias",
     name: "alias",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

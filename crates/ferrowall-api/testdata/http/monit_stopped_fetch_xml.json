@@ -1,0 +1,4 @@
+{
+ "configd": "monit fetch xml",
+ "body": "{\"response\":null,\"http_code\":0,\"error\":\"Failed to connect to 127.0.0.1:80 over unix:\\/\\/\\/var\\/run\\/monit.sock after 0 ms: Could not connect to server\"}\n\n\n"
+}

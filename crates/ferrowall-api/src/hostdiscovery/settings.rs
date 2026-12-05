@@ -7,6 +7,7 @@ use crate::mvc::router::Endpoints;
 pub(super) const HOSTWATCH: ModelController = ModelController {
     class: r"OPNsense\Hostdiscovery\Hostwatch",
     name: "hostdiscovery",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

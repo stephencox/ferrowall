@@ -1,0 +1,18 @@
+//! Services part 3's areas with nothing of the labs configured, against the stock answers
+//! recorded on the golden box (`monit_none_`): Monit off with the defaults the install
+//! migrated, and its status fetch failing.
+
+use crate::lab::{lab_with, replay_masked, ROOT_PASSWORD};
+
+#[tokio::test]
+async fn monit_with_its_defaults_answers_like_php() {
+    let lab = lab_with(&[]);
+    // The root password as http.sh masks it, inside the defaults' script paths too.
+    let checked = replay_masked(
+        &lab,
+        |name| name.starts_with("monit_none_"),
+        |text| text.replace(ROOT_PASSWORD, "<secret>"),
+    )
+    .await;
+    assert_eq!(checked, 3);
+}

@@ -20,6 +20,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const LAGG: ModelController = ModelController {
     class: r"OPNsense\Interfaces\Lagg",
     name: "lagg",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

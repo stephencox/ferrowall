@@ -17,6 +17,7 @@ use crate::php;
 const MODEL: ModelController = ModelController {
     class: r"OPNsense\Diagnostics\PacketCapture",
     name: "packetcapture",
+    save_requires_admin: false,
 };
 
 const JOBS: Jobs = Jobs {

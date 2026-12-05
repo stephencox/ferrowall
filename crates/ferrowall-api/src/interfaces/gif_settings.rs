@@ -36,6 +36,7 @@ const GIF: Tunnel = Tunnel {
     model: ModelController {
         class: r"OPNsense\Interfaces\Gif",
         name: "gif",
+        save_requires_admin: false,
     },
     kind: "gif",
     device: "gifif",

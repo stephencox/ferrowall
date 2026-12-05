@@ -7,6 +7,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const DDNS: ModelController = ModelController {
     class: r"OPNsense\Kea\KeaDdns",
     name: "ddns",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

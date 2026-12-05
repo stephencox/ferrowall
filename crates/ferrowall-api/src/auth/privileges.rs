@@ -16,6 +16,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const PRIV: ModelController = ModelController {
     class: r"OPNsense\Auth\Priv",
     name: "priv",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

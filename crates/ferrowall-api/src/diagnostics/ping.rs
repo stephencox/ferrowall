@@ -9,6 +9,7 @@ use super::jobs::Jobs;
 const MODEL: ModelController = ModelController {
     class: r"OPNsense\Diagnostics\Ping",
     name: "ping",
+    save_requires_admin: false,
 };
 
 const JOBS: Jobs = Jobs {

@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"User limited denied for write access due to the sensitive nature of this component (requires page-all priv)\",\"errorTitle\":\"General access\",\"errorLevel\":\"error\"}"
+}

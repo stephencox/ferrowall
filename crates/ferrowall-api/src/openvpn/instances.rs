@@ -13,6 +13,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const OPENVPN: ModelController = ModelController {
     class: ferrowall_model::openvpn::CLASS,
     name: "instance",
+    save_requires_admin: false,
 };
 
 const INSTANCES: &str = "Instances.Instance";

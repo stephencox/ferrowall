@@ -22,11 +22,13 @@ use crate::AppState;
 pub(crate) const USER: ModelController = ModelController {
     class: r"OPNsense\Auth\User",
     name: "user",
+    save_requires_admin: false,
 };
 
 const GROUP: ModelController = ModelController {
     class: r"OPNsense\Auth\Group",
     name: "group",
+    save_requires_admin: false,
 };
 
 /// `$export_ignore`: left out of the CSV, and out of an import.

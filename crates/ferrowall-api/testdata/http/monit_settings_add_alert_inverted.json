@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"alert.noton\":\"At least one event should be selected when using an inverted selection.\",\"alert.events\":\"At least one event should be selected when using an inverted selection.\"}}"
+}

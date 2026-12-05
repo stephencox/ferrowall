@@ -1,0 +1,323 @@
+<?xml version="1.0"?>
+<!-- The Monit lab (tools/goldens/monit_seed.sh): the section the stock API wrote, recorded
+     from the throwaway VM by `monit_seed.sh record`, the httpd password as masked-password. -->
+<opnsense>
+  <OPNsense>
+    <monit version="1.0.15" persisted_at="1796449508.72" description="Monit settings">
+      <general>
+        <enabled>1</enabled>
+        <interval>120</interval>
+        <startdelay>0</startdelay>
+        <mailserver>192.0.2.25</mailserver>
+        <port>25</port>
+        <username/>
+        <password/>
+        <ssl>0</ssl>
+        <sslversion>auto</sslversion>
+        <sslverify>1</sslverify>
+        <logfile/>
+        <statefile/>
+        <eventqueuePath/>
+        <eventqueueSlots/>
+        <httpdEnabled>1</httpdEnabled>
+        <httpdUsername>lab</httpdUsername>
+        <httpdPassword>masked-password</httpdPassword>
+        <httpdPort>2812</httpdPort>
+        <httpdAllow/>
+        <mmonitUrl>https://192.0.2.50:8443/collector</mmonitUrl>
+        <mmonitTimeout>5</mmonitTimeout>
+        <mmonitRegisterCredentials>1</mmonitRegisterCredentials>
+      </general>
+      <alert uuid="b72db86f-f751-489b-8c18-32958f4bc1ea">
+        <enabled>0</enabled>
+        <recipient>root@localhost.local</recipient>
+        <noton>0</noton>
+        <events/>
+        <format/>
+        <reminder/>
+        <description/>
+      </alert>
+      <alert uuid="e71b496b-94ee-4272-aa5e-b4566a56fbee">
+        <enabled>1</enabled>
+        <recipient>lab@example.invalid</recipient>
+        <noton>0</noton>
+        <events/>
+        <format/>
+        <reminder/>
+        <description>lab every event</description>
+      </alert>
+      <alert uuid="0de0e0e2-b401-4722-8695-b4c5e2ce0ee3">
+        <enabled>1</enabled>
+        <recipient>ops@example.invalid</recipient>
+        <noton>1</noton>
+        <events>instance,pid</events>
+        <format/>
+        <reminder>10</reminder>
+        <description>lab inverted</description>
+      </alert>
+      <service uuid="0bb420f1-b53b-4f1a-bc5e-2ea52538cf09">
+        <enabled>1</enabled>
+        <name>$HOST</name>
+        <description/>
+        <type>system</type>
+        <pidfile/>
+        <match/>
+        <path/>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address/>
+        <interface/>
+        <start/>
+        <stop/>
+        <tests>4ced7477-309f-4686-9be0-4fcdfccbd9cf,40ca82a2-f77b-4b47-b9e1-9f53046a8dea,a0931a20-6dbb-4d79-bca9-9896296d4b81,c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80</tests>
+        <depends/>
+        <polltime/>
+      </service>
+      <service uuid="fd712ddb-7b26-4a84-a042-6a632a1d308b">
+        <enabled>1</enabled>
+        <name>RootFs</name>
+        <description/>
+        <type>filesystem</type>
+        <pidfile/>
+        <match/>
+        <path>/</path>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address/>
+        <interface/>
+        <start/>
+        <stop/>
+        <tests>5812e4e7-19ef-46ef-978e-ca07ae471a38</tests>
+        <depends/>
+        <polltime/>
+      </service>
+      <service uuid="395a4f79-99c2-420c-8d17-e2479efd76d6">
+        <enabled>0</enabled>
+        <name>carp_status_change</name>
+        <description/>
+        <type>custom</type>
+        <pidfile/>
+        <match/>
+        <path>/usr/local/opnsense/scripts/monit/carp_status.php</path>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address/>
+        <interface/>
+        <start/>
+        <stop/>
+        <tests>3ebbc999-ff8b-40db-9aae-7d51aa71fbbb</tests>
+        <depends/>
+        <polltime/>
+      </service>
+      <service uuid="df949ae5-06e1-4674-9caa-4f57e5faf945">
+        <enabled>0</enabled>
+        <name>gateway_alert</name>
+        <description/>
+        <type>custom</type>
+        <pidfile/>
+        <match/>
+        <path>/usr/local/opnsense/scripts/monit/gateway_alert.php</path>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address/>
+        <interface/>
+        <start/>
+        <stop/>
+        <tests>70da611a-0592-42f0-a123-23da10009667</tests>
+        <depends/>
+        <polltime/>
+      </service>
+      <service uuid="adf616a1-740e-4f0d-bd8c-060ff7838783">
+        <enabled>1</enabled>
+        <name>LabNet</name>
+        <description>lab network</description>
+        <type>network</type>
+        <pidfile/>
+        <match/>
+        <path/>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address/>
+        <interface>lan</interface>
+        <start/>
+        <stop/>
+        <tests>e14e8a08-329b-45b6-95b3-e14888bf116c</tests>
+        <depends/>
+        <polltime/>
+      </service>
+      <service uuid="f2d032af-2306-42f4-9e06-e8cafe719fd2">
+        <enabled>1</enabled>
+        <name>LabHost</name>
+        <description>lab host</description>
+        <type>host</type>
+        <pidfile/>
+        <match/>
+        <path/>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address>198.51.100.1</address>
+        <interface/>
+        <start/>
+        <stop/>
+        <tests>9cae6db3-2da2-48d1-a720-b90f0ba5200d</tests>
+        <depends/>
+        <polltime/>
+      </service>
+      <service uuid="a4595526-ffc7-4f37-acae-92a09edad94e">
+        <enabled>1</enabled>
+        <name>LabProcess</name>
+        <description>lab process</description>
+        <type>process</type>
+        <pidfile/>
+        <match>syslog-ng</match>
+        <path/>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address/>
+        <interface/>
+        <start/>
+        <stop/>
+        <tests>fa4d4acd-f5b3-42ff-b061-6ff087b95d50</tests>
+        <depends/>
+        <polltime/>
+      </service>
+      <service uuid="f0e7fb12-ead5-4ee2-a592-b291df975dcc">
+        <enabled>0</enabled>
+        <name>LabFile</name>
+        <description>lab file</description>
+        <type>file</type>
+        <pidfile/>
+        <match/>
+        <path>/var/log/lab.log</path>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address/>
+        <interface/>
+        <start/>
+        <stop/>
+        <tests/>
+        <depends/>
+        <polltime/>
+      </service>
+      <test uuid="694f0ee8-3854-408b-aef9-072e73ae2e30">
+        <name>Ping</name>
+        <type>NetworkPing</type>
+        <condition>failed ping</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="ed65e93c-d907-4bba-81e4-bd14df0f358a">
+        <name>NetworkLink</name>
+        <type>NetworkInterface</type>
+        <condition>link down</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="c7488e5e-6e05-47e5-a498-cb31a424b281">
+        <name>NetworkSaturation</name>
+        <type>NetworkInterface</type>
+        <condition>saturation is greater than 75%</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="4ced7477-309f-4686-9be0-4fcdfccbd9cf">
+        <name>MemoryUsage</name>
+        <type>SystemResource</type>
+        <condition>memory usage is greater than 75%</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="40ca82a2-f77b-4b47-b9e1-9f53046a8dea">
+        <name>CPUUsage</name>
+        <type>SystemResource</type>
+        <condition>cpu usage is greater than 75%</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="a0931a20-6dbb-4d79-bca9-9896296d4b81">
+        <name>LoadAvg1</name>
+        <type>SystemResource</type>
+        <condition>loadavg (1min) is greater than 8</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80">
+        <name>LoadAvg5</name>
+        <type>SystemResource</type>
+        <condition>loadavg (5min) is greater than 6</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="a371866c-a85c-4b1e-aa21-2dba5bd2b373">
+        <name>LoadAvg15</name>
+        <type>SystemResource</type>
+        <condition>loadavg (15min) is greater than 4</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="5812e4e7-19ef-46ef-978e-ca07ae471a38">
+        <name>SpaceUsage</name>
+        <type>SpaceUsage</type>
+        <condition>space usage is greater than 75%</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="3ebbc999-ff8b-40db-9aae-7d51aa71fbbb">
+        <name>ChangedStatus</name>
+        <type>ProgramStatus</type>
+        <condition>changed status</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="70da611a-0592-42f0-a123-23da10009667">
+        <name>NonZeroStatus</name>
+        <type>ProgramStatus</type>
+        <condition>status != 0</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="e14e8a08-329b-45b6-95b3-e14888bf116c">
+        <name>LabLinkUp</name>
+        <type>NetworkInterface</type>
+        <condition>link up</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="f149be4f-123f-4135-afae-5a3be61ca5f5">
+        <name>LabLinkDown</name>
+        <type>NetworkInterface</type>
+        <condition>link down</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="9cae6db3-2da2-48d1-a720-b90f0ba5200d">
+        <name>LabPing</name>
+        <type>NetworkPing</type>
+        <condition>failed ping</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="ed98c2c2-8428-4d8a-8763-2f258c2b103c">
+        <name>LabMemory</name>
+        <type>SystemResource</type>
+        <condition>memory usage is greater than 75 percent</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="fa4d4acd-f5b3-42ff-b061-6ff087b95d50">
+        <name>LabProcessMemory</name>
+        <type>ProcessResource</type>
+        <condition>memory usage is greater than 200 MB</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+      <test uuid="7273dac3-aa0d-451f-a646-de1a83d34fec">
+        <name>LabCustom</name>
+        <type>Custom</type>
+        <condition>lab custom condition</condition>
+        <action>alert</action>
+        <path/>
+      </test>
+    </monit>
+  </OPNsense>
+</opnsense>

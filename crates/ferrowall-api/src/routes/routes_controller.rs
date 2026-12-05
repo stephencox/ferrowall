@@ -17,6 +17,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const ROUTES: ModelController = ModelController {
     class: r"OPNsense\Routes\Route",
     name: "route",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

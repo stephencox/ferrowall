@@ -16,6 +16,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const CATEGORY: ModelController = ModelController {
     class: r"OPNsense\Firewall\Category",
     name: "category",
+    save_requires_admin: false,
 };
 
 const ITEMS: &str = "categories.category";

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"test\":{\"name\":\"LabCustom\",\"type\":{\"Existence\":{\"value\":\"Existence\",\"selected\":0},\"SystemResource\":{\"value\":\"SystemResource\",\"selected\":0},\"ProcessResource\":{\"value\":\"ProcessResource\",\"selected\":0},\"ProcessDiskIO\":{\"value\":\"ProcessDiskIO\",\"selected\":0},\"FileChecksum\":{\"value\":\"FileChecksum\",\"selected\":0},\"Timestamp\":{\"value\":\"Timestamp\",\"selected\":0},\"FileSize\":{\"value\":\"FileSize\",\"selected\":0},\"FileContent\":{\"value\":\"FileContent\",\"selected\":0},\"FilesystemMountFlags\":{\"value\":\"FilesystemMountFlags\",\"selected\":0},\"SpaceUsage\":{\"value\":\"SpaceUsage\",\"selected\":0},\"InodeUsage\":{\"value\":\"InodeUsage\",\"selected\":0},\"DiskIO\":{\"value\":\"DiskIO\",\"selected\":0},\"Permisssion\":{\"value\":\"Permisssion\",\"selected\":0},\"UID\":{\"value\":\"UID\",\"selected\":0},\"GID\":{\"value\":\"GID\",\"selected\":0},\"PID\":{\"value\":\"PID\",\"selected\":1},\"PPID\":{\"value\":\"PPID\",\"selected\":0},\"Uptime\":{\"value\":\"Uptime\",\"selected\":0},\"ProgramStatus\":{\"value\":\"ProgramStatus\",\"selected\":0},\"NetworkInterface\":{\"value\":\"NetworkInterface\",\"selected\":0},\"NetworkPing\":{\"value\":\"NetworkPing\",\"selected\":0},\"Connection\":{\"value\":\"Connection\",\"selected\":0},\"Custom\":{\"value\":\"Custom\",\"selected\":0}},\"condition\":\"changed pid\",\"action\":{\"alert\":{\"value\":\"Alert\",\"selected\":1},\"restart\":{\"value\":\"Restart\",\"selected\":0},\"start\":{\"value\":\"Start\",\"selected\":0},\"stop\":{\"value\":\"Stop\",\"selected\":0},\"exec\":{\"value\":\"Execute\",\"selected\":0},\"unmonitor\":{\"value\":\"Unmonitor\",\"selected\":0}},\"path\":\"\"}}"
+}

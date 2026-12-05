@@ -16,6 +16,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const DNAT: ModelController = ModelController {
     class: r"OPNsense\Firewall\DNat",
     name: "DNat",
+    save_requires_admin: false,
 };
 
 const PATH: &str = "rule";

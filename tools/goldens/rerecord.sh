@@ -82,6 +82,11 @@ case $STATE in
     sh "$GOLDENS/dhcp_seed.sh" start-dnsmasq
     sh "$GOLDENS/dhcp_seed.sh" leases-dnsmasq
     ;;
+  monit)
+    sh "$GOLDENS/interfaces_seed.sh" lab
+    sh "$GOLDENS/monit_seed.sh" lab
+    sh "$GOLDENS/monit_seed.sh" start
+    ;;
   ntp)
     sh "$GOLDENS/interfaces_seed.sh" lab
     sh "$GOLDENS/ntp_seed.sh" lab

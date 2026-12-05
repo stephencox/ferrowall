@@ -21,6 +21,7 @@ use crate::www::legacy_util::ip_in_subnet;
 pub(super) const GATEWAYS: ModelController = ModelController {
     class: r"OPNsense\Routing\Gateways",
     name: "gateways",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

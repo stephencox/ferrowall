@@ -10,6 +10,7 @@ use crate::mvc::router::{Call, Endpoints};
 const SHAPER: ModelController = ModelController {
     class: r"OPNsense\TrafficShaper\TrafficShaper",
     name: "ts",
+    save_requires_admin: false,
 };
 
 /// The route's `at`th parameter.

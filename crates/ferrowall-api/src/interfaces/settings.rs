@@ -13,6 +13,7 @@ use crate::mvc::router::Endpoints;
 const SETTINGS: ModelController = ModelController {
     class: r"OPNsense\Interfaces\Settings",
     name: "settings",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

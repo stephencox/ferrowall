@@ -13820,5 +13820,364 @@
   "method": "GET",
   "path": "/api/ntpd/service/gps",
   "client": "root"
+ },
+ {
+  "name": "monit_settings_get",
+  "method": "GET",
+  "path": "/api/monit/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_get_general",
+  "method": "GET",
+  "path": "/api/monit/settings/get_general",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_get_general_post",
+  "method": "POST",
+  "path": "/api/monit/settings/get_general",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "monit_settings_search_alert",
+  "method": "POST",
+  "path": "/api/monit/settings/search_alert",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "monit_settings_search_service",
+  "method": "POST",
+  "path": "/api/monit/settings/search_service",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "monit_settings_search_test",
+  "method": "POST",
+  "path": "/api/monit/settings/search_test",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "monit_settings_search_test_phrase",
+  "method": "POST",
+  "path": "/api/monit/settings/search_test",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 7, \"sort\": {\"condition\": \"desc\"}, \"searchPhrase\": \"link\"}"
+ },
+ {
+  "name": "monit_settings_get_alert",
+  "method": "GET",
+  "path": "/api/monit/settings/get_alert/0de0e0e2-b401-4722-8695-b4c5e2ce0ee3",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_get_alert_new",
+  "method": "GET",
+  "path": "/api/monit/settings/get_alert",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_get_service",
+  "method": "GET",
+  "path": "/api/monit/settings/get_service/adf616a1-740e-4f0d-bd8c-060ff7838783",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_get_service_new",
+  "method": "GET",
+  "path": "/api/monit/settings/get_service",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_get_test",
+  "method": "GET",
+  "path": "/api/monit/settings/get_test/9cae6db3-2da2-48d1-a720-b90f0ba5200d",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_set_test_type_linked",
+  "method": "POST",
+  "path": "/api/monit/settings/set_test/9cae6db3-2da2-48d1-a720-b90f0ba5200d",
+  "client": "root",
+  "body": "{\"test\": {\"type\": \"Existence\"}}"
+ },
+ {
+  "name": "monit_settings_set_test_condition_linked",
+  "method": "POST",
+  "path": "/api/monit/settings/set_test/9cae6db3-2da2-48d1-a720-b90f0ba5200d",
+  "client": "root",
+  "body": "{\"test\": {\"condition\": \"cpu usage is greater than 50%\"}}"
+ },
+ {
+  "name": "monit_settings_set_service_link_both",
+  "method": "POST",
+  "path": "/api/monit/settings/set_service/adf616a1-740e-4f0d-bd8c-060ff7838783",
+  "client": "root",
+  "body": "{\"service\": {\"tests\": \"e14e8a08-329b-45b6-95b3-e14888bf116c,f149be4f-123f-4135-afae-5a3be61ca5f5\"}}"
+ },
+ {
+  "name": "monit_settings_add_alert_inverted",
+  "method": "POST",
+  "path": "/api/monit/settings/add_alert",
+  "client": "root",
+  "body": "{\"alert\": {\"recipient\": \"z@example.invalid\", \"noton\": \"1\", \"events\": \"\"}}"
+ },
+ {
+  "name": "monit_settings_add_service_process",
+  "method": "POST",
+  "path": "/api/monit/settings/add_service",
+  "client": "root",
+  "body": "{\"service\": {\"name\": \"LabProc2\", \"type\": \"process\"}}"
+ },
+ {
+  "name": "monit_settings_set_service_unrelated",
+  "method": "POST",
+  "path": "/api/monit/settings/set_service/a4595526-ffc7-4f37-acae-92a09edad94e",
+  "client": "root",
+  "body": "{\"service\": {\"description\": \"lab process changed\"}}"
+ },
+ {
+  "name": "monit_settings_search_test_after_set",
+  "method": "POST",
+  "path": "/api/monit/settings/search_test",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "monit_settings_set_test_condition_unlinked",
+  "method": "POST",
+  "path": "/api/monit/settings/set_test/7273dac3-aa0d-451f-a646-de1a83d34fec",
+  "client": "root",
+  "body": "{\"test\": {\"condition\": \"changed pid\"}}"
+ },
+ {
+  "name": "monit_settings_get_test_derived",
+  "method": "GET",
+  "path": "/api/monit/settings/get_test/7273dac3-aa0d-451f-a646-de1a83d34fec",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_add_test",
+  "method": "POST",
+  "path": "/api/monit/settings/add_test",
+  "client": "root",
+  "body": "{\"test\": {\"name\": \"LabSpace\", \"condition\": \"space usage is greater than 80%\", \"action\": \"alert\"}}"
+ },
+ {
+  "name": "monit_settings_get_test_added",
+  "method": "GET",
+  "path": "/api/monit/settings/get_test/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_del_test_in_use",
+  "method": "POST",
+  "path": "/api/monit/settings/del_test/9cae6db3-2da2-48d1-a720-b90f0ba5200d",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "monit_settings_toggle_service",
+  "method": "POST",
+  "path": "/api/monit/settings/toggle_service/f0e7fb12-ead5-4ee2-a592-b291df975dcc",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "monit_settings_toggle_alert",
+  "method": "POST",
+  "path": "/api/monit/settings/toggle_alert/0de0e0e2-b401-4722-8695-b4c5e2ce0ee3/0",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "monit_settings_set_general",
+  "method": "POST",
+  "path": "/api/monit/settings/set",
+  "client": "root",
+  "body": "{\"monit\": {\"general\": {\"interval\": \"60\"}}}"
+ },
+ {
+  "name": "monit_settings_set_no_uuid",
+  "method": "POST",
+  "path": "/api/monit/settings/set_test",
+  "client": "root",
+  "body": "{\"test\": {\"name\": \"x\"}}"
+ },
+ {
+  "name": "monit_settings_del_service",
+  "method": "POST",
+  "path": "/api/monit/settings/del_service/f0e7fb12-ead5-4ee2-a592-b291df975dcc",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "monit_settings_get_after",
+  "method": "GET",
+  "path": "/api/monit/settings/get_general",
+  "client": "root"
+ },
+ {
+  "name": "monit_settings_other_user_get",
+  "method": "GET",
+  "path": "/api/monit/settings/get_general",
+  "client": "limited"
+ },
+ {
+  "name": "monit_settings_user_swap",
+  "guest": "sed -i '' 's#<priv>page-diagnostics-backup-restore</priv>#<priv>page-services-monit</priv>#' /conf/config.xml"
+ },
+ {
+  "name": "monit_settings_user_get",
+  "method": "GET",
+  "path": "/api/monit/settings/get_general",
+  "client": "limited"
+ },
+ {
+  "name": "monit_settings_user_set_test",
+  "method": "POST",
+  "path": "/api/monit/settings/set_test/7273dac3-aa0d-451f-a646-de1a83d34fec",
+  "client": "limited",
+  "body": "{\"test\": {\"name\": \"LabCustomRenamed\"}}"
+ },
+ {
+  "name": "monit_settings_user_add_bad",
+  "method": "POST",
+  "path": "/api/monit/settings/add_test",
+  "client": "limited",
+  "body": "{\"test\": {\"name\": \"\"}}"
+ },
+ {
+  "name": "monit_settings_user_toggle",
+  "method": "POST",
+  "path": "/api/monit/settings/toggle_alert/0de0e0e2-b401-4722-8695-b4c5e2ce0ee3",
+  "client": "limited",
+  "body": "{}"
+ },
+ {
+  "name": "monit_service_status_answer",
+  "configd": "'monit' status",
+  "run": "monit status"
+ },
+ {
+  "name": "monit_service_status",
+  "method": "GET",
+  "path": "/api/monit/service/status",
+  "client": "root"
+ },
+ {
+  "name": "monit_service_reconfigure",
+  "method": "POST",
+  "path": "/api/monit/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "monit_status_fetch_xml",
+  "configd": "monit fetch xml",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "monit_status_get_xml",
+  "method": "GET",
+  "path": "/api/monit/status/get/xml",
+  "client": "root"
+ },
+ {
+  "name": "monit_status_fetch_text",
+  "configd": "monit fetch text",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "monit_status_get_html",
+  "method": "GET",
+  "path": "/api/monit/status/get/html",
+  "client": "root"
+ },
+ {
+  "name": "monit_status_get_json",
+  "method": "GET",
+  "path": "/api/monit/status/get/json",
+  "client": "root"
+ },
+ {
+  "name": "monit_status_get_default",
+  "method": "GET",
+  "path": "/api/monit/status/get",
+  "client": "root"
+ },
+ {
+  "name": "monit_status_wrong_password",
+  "guest": "sed -i '' 's#<httpdPassword>[^<]*</httpdPassword>#<httpdPassword>wrong-lab-password</httpdPassword>#' /conf/config.xml"
+ },
+ {
+  "name": "monit_status_fetch_xml_401",
+  "configd": "monit fetch xml",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "monit_status_get_xml_401",
+  "method": "GET",
+  "path": "/api/monit/status/get/xml",
+  "client": "root"
+ },
+ {
+  "name": "monit_stopped_stop",
+  "guest": "configctl monit stop > /dev/null"
+ },
+ {
+  "name": "monit_stopped_fetch_xml",
+  "configd": "monit fetch xml",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "monit_stopped_get_xml",
+  "method": "GET",
+  "path": "/api/monit/status/get/xml",
+  "client": "root"
+ },
+ {
+  "name": "monit_stopped_status_answer",
+  "configd": "'monit' status",
+  "run": "monit status"
+ },
+ {
+  "name": "monit_stopped_service_status",
+  "method": "GET",
+  "path": "/api/monit/service/status",
+  "client": "root"
+ },
+ {
+  "name": "monit_none_get_general",
+  "method": "GET",
+  "path": "/api/monit/settings/get_general",
+  "client": "root"
+ },
+ {
+  "name": "monit_none_search_service",
+  "method": "POST",
+  "path": "/api/monit/settings/search_service",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "monit_none_fetch_xml",
+  "configd": "monit fetch xml",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "monit_none_get_xml",
+  "method": "GET",
+  "path": "/api/monit/status/get/xml",
+  "client": "root"
  }
 ]

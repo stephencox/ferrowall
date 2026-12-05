@@ -22,6 +22,7 @@ use crate::AppState;
 pub(crate) const FIRMWARE: ModelController = ModelController {
     class: r"OPNsense\Core\Firmware",
     name: "firmware",
+    save_requires_admin: false,
 };
 
 pub fn routes(api: &mut Endpoints) {

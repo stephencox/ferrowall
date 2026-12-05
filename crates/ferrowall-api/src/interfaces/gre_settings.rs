@@ -9,6 +9,7 @@ const GRE: Tunnel = Tunnel {
     model: ModelController {
         class: r"OPNsense\Interfaces\Gre",
         name: "gre",
+        save_requires_admin: false,
     },
     kind: "gre",
     device: "greif",

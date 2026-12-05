@@ -1,0 +1,375 @@
+[
+ {
+  "name": "lab as loaded"
+ },
+ {
+  "name": "lab in full",
+  "full": true
+ },
+ {
+  "name": "alert inverted without events",
+  "add": "alert",
+  "set": {
+   "recipient": "x@example.invalid",
+   "noton": "1",
+   "events": ""
+  }
+ },
+ {
+  "name": "alert inverted events cleared",
+  "item": "alert",
+  "match": "description",
+  "value": "lab inverted",
+  "set": {
+   "events": ""
+  }
+ },
+ {
+  "name": "alert not inverted without events",
+  "add": "alert",
+  "set": {
+   "recipient": "y@example.invalid",
+   "noton": "0",
+   "events": ""
+  }
+ },
+ {
+  "name": "linked test type changed",
+  "item": "test",
+  "match": "name",
+  "value": "LabPing",
+  "set": {
+   "type": "Existence"
+  }
+ },
+ {
+  "name": "linked test type to custom",
+  "item": "test",
+  "match": "name",
+  "value": "LabPing",
+  "set": {
+   "type": "Custom"
+  }
+ },
+ {
+  "name": "linked test condition of another type",
+  "item": "test",
+  "match": "name",
+  "value": "LabPing",
+  "set": {
+   "condition": "cpu usage is greater than 50%"
+  }
+ },
+ {
+  "name": "linked test condition of its type",
+  "item": "test",
+  "match": "name",
+  "value": "LabPing",
+  "set": {
+   "condition": "failed ping4"
+  }
+ },
+ {
+  "name": "linked test condition custom",
+  "item": "test",
+  "match": "name",
+  "value": "LabPing",
+  "set": {
+   "condition": "lab other check"
+  }
+ },
+ {
+  "name": "unlinked test condition derives its type",
+  "item": "test",
+  "match": "name",
+  "value": "LabCustom",
+  "set": {
+   "condition": "space usage is greater than 80%"
+  }
+ },
+ {
+  "name": "unlinked test type and condition",
+  "item": "test",
+  "match": "name",
+  "value": "LabCustom",
+  "set": {
+   "type": "UID",
+   "condition": "changed pid"
+  }
+ },
+ {
+  "name": "link up and down on one network service",
+  "item": "service",
+  "match": "name",
+  "value": "LabNet",
+  "set": {
+   "tests": "e14e8a08-329b-45b6-95b3-e14888bf116c,f149be4f-123f-4135-afae-5a3be61ca5f5"
+  }
+ },
+ {
+  "name": "link down condition joins link up",
+  "steps": [
+   {
+    "item": "service",
+    "match": "name",
+    "value": "LabNet",
+    "set": {
+     "tests": "e14e8a08-329b-45b6-95b3-e14888bf116c,f149be4f-123f-4135-afae-5a3be61ca5f5"
+    }
+   },
+   {
+    "item": "test",
+    "match": "name",
+    "value": "LabLinkDown",
+    "set": {
+     "condition": "the link is down"
+    }
+   }
+  ]
+ },
+ {
+  "name": "link up condition on a non network service",
+  "steps": [
+   {
+    "item": "service",
+    "match": "name",
+    "value": "LabHost",
+    "set": {
+     "type": "system",
+     "tests": "e14e8a08-329b-45b6-95b3-e14888bf116c,f149be4f-123f-4135-afae-5a3be61ca5f5"
+    }
+   }
+  ]
+ },
+ {
+  "name": "test type not allowed for the service",
+  "item": "service",
+  "match": "name",
+  "value": "LabProcess",
+  "set": {
+   "tests": "ed98c2c2-8428-4d8a-8763-2f258c2b103c"
+  }
+ },
+ {
+  "name": "process service test allowed",
+  "item": "service",
+  "match": "name",
+  "value": "LabProcess",
+  "set": {
+   "tests": "fa4d4acd-f5b3-42ff-b061-6ff087b95d50"
+  }
+ },
+ {
+  "name": "process without pidfile or match",
+  "add": "service",
+  "set": {
+   "name": "P1",
+   "type": "process"
+  }
+ },
+ {
+  "name": "process with a pidfile",
+  "add": "service",
+  "set": {
+   "name": "P2",
+   "type": "process",
+   "pidfile": "/var/run/p2.pid"
+  }
+ },
+ {
+  "name": "host without address",
+  "add": "service",
+  "set": {
+   "name": "H1",
+   "type": "host"
+  }
+ },
+ {
+  "name": "network without address or interface",
+  "add": "service",
+  "set": {
+   "name": "N1",
+   "type": "network"
+  }
+ },
+ {
+  "name": "network with an address",
+  "add": "service",
+  "set": {
+   "name": "N2",
+   "type": "network",
+   "address": "192.0.2.9"
+  }
+ },
+ {
+  "name": "file fifo filesystem directory without path",
+  "steps": [
+   {
+    "add": "service",
+    "set": {
+     "name": "F1",
+     "type": "file"
+    }
+   },
+   {
+    "add": "service",
+    "set": {
+     "name": "F2",
+     "type": "fifo"
+    }
+   },
+   {
+    "add": "service",
+    "set": {
+     "name": "F3",
+     "type": "filesystem"
+    }
+   },
+   {
+    "add": "service",
+    "set": {
+     "name": "F4",
+     "type": "directory"
+    }
+   },
+   {
+    "add": "service",
+    "set": {
+     "name": "F5",
+     "type": "custom"
+    }
+   }
+  ]
+ },
+ {
+  "name": "condition types",
+  "steps": [
+   {
+    "add": "test",
+    "set": {
+     "name": "T1",
+     "condition": "memory usage is greater than 75 %"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T2",
+     "condition": "memory usage is greater than 75 MB"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T3",
+     "condition": "failed uid root"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T4",
+     "condition": "The Link is Up"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T5",
+     "condition": "failed the link"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T6",
+     "condition": "link was down"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T7",
+     "condition": "loadavg  (1min) > 2"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T8",
+     "condition": "total cpu > 50%"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T9",
+     "condition": "not exist"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T10",
+     "condition": "content = \"error\""
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T11",
+     "condition": "linkup"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T12",
+     "condition": "  link up"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T13",
+     "condition": "cpu usage is greater than 75 percent"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "T14",
+     "condition": "changed fsflags"
+    }
+   }
+  ]
+ },
+ {
+  "name": "gid conditions",
+  "steps": [
+   {
+    "add": "test",
+    "set": {
+     "name": "G1",
+     "condition": "failed gid wheel",
+     "action": "alert"
+    }
+   },
+   {
+    "add": "test",
+    "set": {
+     "name": "G2",
+     "condition": "failed uid root",
+     "action": "alert"
+    }
+   }
+  ]
+ },
+ {
+  "name": "httpd port zero",
+  "section": "general",
+  "set": {
+   "httpdPort": "0"
+  }
+ }
+]

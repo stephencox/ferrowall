@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"monit\":{\"enabled\":\"0\",\"interval\":\"120\",\"startdelay\":\"120\",\"mailserver\":{\"127.0.0.1\":{\"value\":\"127.0.0.1\",\"selected\":1}},\"port\":\"25\",\"username\":\"\",\"password\":\"\",\"ssl\":\"0\",\"sslversion\":{\"auto\":{\"value\":\"AUTO\",\"selected\":1},\"tlsv1\":{\"value\":\"TLSV1\",\"selected\":0},\"tlsv11\":{\"value\":\"TLSV11\",\"selected\":0},\"tlsv12\":{\"value\":\"TLSV12\",\"selected\":0},\"tlsv13\":{\"value\":\"TLSV13\",\"selected\":0}},\"sslverify\":\"1\",\"logfile\":\"\",\"statefile\":\"\",\"eventqueuePath\":\"\",\"eventqueueSlots\":\"\",\"httpdEnabled\":\"0\",\"httpdUsername\":\"root\",\"httpdPassword\":\"\",\"httpdPort\":\"2812\",\"httpdAllow\":{\"\":{\"value\":\"\",\"selected\":1}},\"mmonitUrl\":\"\",\"mmonitTimeout\":\"5\",\"mmonitRegisterCredentials\":\"1\"},\"result\":\"ok\"}"
+}

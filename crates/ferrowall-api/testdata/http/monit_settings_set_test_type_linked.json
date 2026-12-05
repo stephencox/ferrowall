@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"test.type\":\"Cannot change the test type to 'Existence'. Test 'LabPing' is linked to a service.\",\"test.condition\":\"Condition 'failed ping' would change the type of the test 'LabPing' but it is linked to a service.\"}}"
+}

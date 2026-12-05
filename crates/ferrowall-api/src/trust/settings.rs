@@ -13,6 +13,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const SETTINGS: ModelController = ModelController {
     class: r"OPNsense\Trust\General",
     name: "trust",
+    save_requires_admin: false,
 };
 
 pub fn routes(api: &mut Endpoints) {

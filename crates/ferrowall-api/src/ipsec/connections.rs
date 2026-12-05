@@ -15,6 +15,7 @@ use crate::mvc::router::{Call, Endpoints};
 pub(super) const SWANCTL: ModelController = ModelController {
     class: ferrowall_model::ipsec::SWANCTL,
     name: "swanctl",
+    save_requires_admin: false,
 };
 
 const CONNECTIONS: &str = "Connections.Connection";

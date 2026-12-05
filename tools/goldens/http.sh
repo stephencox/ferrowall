@@ -64,6 +64,17 @@ WIREGUARD_KEYS = set(open(wireguard_public).read().split())
 # still validates in the replays (crates/ferrowall-model/testdata/xml/dhcp_lab.xml).
 DHCP_SECRETS = os.path.expanduser("~/vm/opn-26.7/dhcp_lab.secrets")
 
+# The Services part-3 labs' passwords (monit_seed.sh's), recorded as `masked-password`, the
+# value the labs' recorded sections hold.
+SERVICES3_SECRETS = os.path.expanduser("~/vm/opn-26.7/services3_lab.secrets")
+
+def services3_secret(body):
+    if not os.path.exists(SERVICES3_SECRETS):
+        return body
+    for secret in open(SERVICES3_SECRETS).read().split():
+        body = body.replace(secret, "masked-password")
+    return body
+
 def dhcp_secret(body):
     """The DHCP lab's TSIG secret as `bWFza2VkLXRzaWc=`, plain or JSON-escaped."""
     if not os.path.exists(DHCP_SECRETS):
@@ -215,7 +226,7 @@ for case in json.load(open(cases)):
             body = openvpn_keys(answer) if case.get("keep_uuids") else UUID.sub("<uuid>", openvpn_keys(answer))
             if case["name"].startswith("wireguard_"):
                 body = wireguard_keys(body)
-            body = dhcp_secret(body)
+            body = services3_secret(dhcp_secret(body))
             json.dump({"configd": case["configd"], "body": body}, f, indent=1, ensure_ascii=False)
             f.write("\n")
         with open(f"{work}/written", "a") as written:
@@ -265,6 +276,7 @@ for case in json.load(open(cases)):
     cookies = sorted({h.split(":", 1)[1].split("=", 1)[0].strip() for h in headers if h.lower().startswith("set-cookie:")})
     body = open(f"{work}/body", "rb").read().decode("utf-8", "replace")
     # As they are, and JSON-escaped (a `/` written `\/`).
+    body = services3_secret(body)
     for secret in secrets:
         body = body.replace(secret, "<secret>").replace(secret.replace("/", "\\/"), "<secret>")
     for _, token in sessions.values():
@@ -315,7 +327,7 @@ PY2
 # Nor any of the IPsec or WireGuard labs' secrets (their seeds' files, one per line), as
 # they are or JSON-escaped, nor a WireGuard-form key wireguard_lab.public doesn't list:
 # record.sh's no_keys over every answer this run wrote deletes one and stops.
-for secrets in "$HOME/vm/opn-26.7/ipsec_lab.secrets" "$HOME/vm/opn-26.7/wireguard_lab.secrets"; do
+for secrets in "$HOME/vm/opn-26.7/ipsec_lab.secrets" "$HOME/vm/opn-26.7/wireguard_lab.secrets" "$HOME/vm/opn-26.7/services3_lab.secrets"; do
   if [ -s "$secrets" ] && { grep -lFf "$secrets" "$OUT"/*.json || sed 's|/|\\/|g' "$secrets" | grep -lFf - "$OUT"/*.json; }; then
     echo "a recording holds a lab secret ($secrets)" >&2
     exit 1

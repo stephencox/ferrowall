@@ -21,6 +21,7 @@ use crate::AppState;
 const ALIAS: ModelController = ModelController {
     class: r"OPNsense\Firewall\Alias",
     name: "alias",
+    save_requires_admin: false,
 };
 
 const ITEMS: &str = "aliases.alias";

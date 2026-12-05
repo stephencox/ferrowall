@@ -30,10 +30,12 @@ impl Family {
             Family::V4 => ModelController {
                 class: ferrowall_model::kea::DHCPV4,
                 name: "dhcpv4",
+                save_requires_admin: false,
             },
             Family::V6 => ModelController {
                 class: ferrowall_model::kea::DHCPV6,
                 name: "dhcpv6",
+                save_requires_admin: false,
             },
         }
     }

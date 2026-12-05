@@ -15,6 +15,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 pub(crate) const GROUP: ModelController = ModelController {
     class: r"OPNsense\Auth\Group",
     name: "group",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

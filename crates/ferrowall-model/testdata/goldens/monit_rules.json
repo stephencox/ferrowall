@@ -1,0 +1,4253 @@
+{
+    "nodes": {
+        "general": {
+            "enabled": "1",
+            "interval": "120",
+            "startdelay": "0",
+            "mailserver": {
+                "192.0.2.25": {
+                    "value": "192.0.2.25",
+                    "selected": 1
+                }
+            },
+            "port": "25",
+            "username": "",
+            "password": "",
+            "ssl": "0",
+            "sslversion": {
+                "auto": {
+                    "value": "AUTO",
+                    "selected": 1
+                },
+                "tlsv1": {
+                    "value": "TLSV1",
+                    "selected": 0
+                },
+                "tlsv11": {
+                    "value": "TLSV11",
+                    "selected": 0
+                },
+                "tlsv12": {
+                    "value": "TLSV12",
+                    "selected": 0
+                },
+                "tlsv13": {
+                    "value": "TLSV13",
+                    "selected": 0
+                }
+            },
+            "sslverify": "1",
+            "logfile": "",
+            "statefile": "",
+            "eventqueuePath": "",
+            "eventqueueSlots": "",
+            "httpdEnabled": "1",
+            "httpdUsername": "lab",
+            "httpdPassword": "masked-password",
+            "httpdPort": "2812",
+            "httpdAllow": {
+                "": {
+                    "value": "",
+                    "selected": 1
+                }
+            },
+            "mmonitUrl": "https://192.0.2.50:8443/collector",
+            "mmonitTimeout": "5",
+            "mmonitRegisterCredentials": "1"
+        },
+        "alert": {
+            "b72db86f-f751-489b-8c18-32958f4bc1ea": {
+                "enabled": "0",
+                "recipient": "root@localhost.local",
+                "noton": "0",
+                "events": {
+                    "action": {
+                        "value": "Action done",
+                        "selected": 0
+                    },
+                    "checksum": {
+                        "value": "Checksum failed",
+                        "selected": 0
+                    },
+                    "bytein": {
+                        "value": "Download bytes exceeded",
+                        "selected": 0
+                    },
+                    "byteout": {
+                        "value": "Upload bytes exceeded",
+                        "selected": 0
+                    },
+                    "connection": {
+                        "value": "Connection failed",
+                        "selected": 0
+                    },
+                    "content": {
+                        "value": "Content failed",
+                        "selected": 0
+                    },
+                    "data": {
+                        "value": "Data access error",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execution failed",
+                        "selected": 0
+                    },
+                    "fsflags": {
+                        "value": "Filesystem flags failed",
+                        "selected": 0
+                    },
+                    "gid": {
+                        "value": "GID failed",
+                        "selected": 0
+                    },
+                    "icmp": {
+                        "value": "Ping failed",
+                        "selected": 0
+                    },
+                    "instance": {
+                        "value": "Monit instance changed",
+                        "selected": 0
+                    },
+                    "invalid": {
+                        "value": "Invalid type",
+                        "selected": 0
+                    },
+                    "link": {
+                        "value": "Link down",
+                        "selected": 0
+                    },
+                    "nonexist": {
+                        "value": "Does not exist",
+                        "selected": 0
+                    },
+                    "packetin": {
+                        "value": "Download packets exceeded",
+                        "selected": 0
+                    },
+                    "packetout": {
+                        "value": "Upload packets exceeded",
+                        "selected": 0
+                    },
+                    "permission": {
+                        "value": "Permission failed",
+                        "selected": 0
+                    },
+                    "pid": {
+                        "value": "PID failed",
+                        "selected": 0
+                    },
+                    "ppid": {
+                        "value": "PPID failed",
+                        "selected": 0
+                    },
+                    "resource": {
+                        "value": "Resource limit matched",
+                        "selected": 0
+                    },
+                    "saturation": {
+                        "value": "Saturation exceeded",
+                        "selected": 0
+                    },
+                    "size": {
+                        "value": "Size failed",
+                        "selected": 0
+                    },
+                    "speed": {
+                        "value": "Speed failed",
+                        "selected": 0
+                    },
+                    "status": {
+                        "value": "Status failed",
+                        "selected": 0
+                    },
+                    "timeout": {
+                        "value": "Timeout",
+                        "selected": 0
+                    },
+                    "timestamp": {
+                        "value": "Timestamp failed",
+                        "selected": 0
+                    },
+                    "uid": {
+                        "value": "UID failed",
+                        "selected": 0
+                    },
+                    "uptime": {
+                        "value": "Uptime failed",
+                        "selected": 0
+                    }
+                },
+                "format": "",
+                "reminder": "",
+                "description": ""
+            },
+            "e71b496b-94ee-4272-aa5e-b4566a56fbee": {
+                "enabled": "1",
+                "recipient": "lab@example.invalid",
+                "noton": "0",
+                "events": {
+                    "action": {
+                        "value": "Action done",
+                        "selected": 0
+                    },
+                    "checksum": {
+                        "value": "Checksum failed",
+                        "selected": 0
+                    },
+                    "bytein": {
+                        "value": "Download bytes exceeded",
+                        "selected": 0
+                    },
+                    "byteout": {
+                        "value": "Upload bytes exceeded",
+                        "selected": 0
+                    },
+                    "connection": {
+                        "value": "Connection failed",
+                        "selected": 0
+                    },
+                    "content": {
+                        "value": "Content failed",
+                        "selected": 0
+                    },
+                    "data": {
+                        "value": "Data access error",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execution failed",
+                        "selected": 0
+                    },
+                    "fsflags": {
+                        "value": "Filesystem flags failed",
+                        "selected": 0
+                    },
+                    "gid": {
+                        "value": "GID failed",
+                        "selected": 0
+                    },
+                    "icmp": {
+                        "value": "Ping failed",
+                        "selected": 0
+                    },
+                    "instance": {
+                        "value": "Monit instance changed",
+                        "selected": 0
+                    },
+                    "invalid": {
+                        "value": "Invalid type",
+                        "selected": 0
+                    },
+                    "link": {
+                        "value": "Link down",
+                        "selected": 0
+                    },
+                    "nonexist": {
+                        "value": "Does not exist",
+                        "selected": 0
+                    },
+                    "packetin": {
+                        "value": "Download packets exceeded",
+                        "selected": 0
+                    },
+                    "packetout": {
+                        "value": "Upload packets exceeded",
+                        "selected": 0
+                    },
+                    "permission": {
+                        "value": "Permission failed",
+                        "selected": 0
+                    },
+                    "pid": {
+                        "value": "PID failed",
+                        "selected": 0
+                    },
+                    "ppid": {
+                        "value": "PPID failed",
+                        "selected": 0
+                    },
+                    "resource": {
+                        "value": "Resource limit matched",
+                        "selected": 0
+                    },
+                    "saturation": {
+                        "value": "Saturation exceeded",
+                        "selected": 0
+                    },
+                    "size": {
+                        "value": "Size failed",
+                        "selected": 0
+                    },
+                    "speed": {
+                        "value": "Speed failed",
+                        "selected": 0
+                    },
+                    "status": {
+                        "value": "Status failed",
+                        "selected": 0
+                    },
+                    "timeout": {
+                        "value": "Timeout",
+                        "selected": 0
+                    },
+                    "timestamp": {
+                        "value": "Timestamp failed",
+                        "selected": 0
+                    },
+                    "uid": {
+                        "value": "UID failed",
+                        "selected": 0
+                    },
+                    "uptime": {
+                        "value": "Uptime failed",
+                        "selected": 0
+                    }
+                },
+                "format": "",
+                "reminder": "",
+                "description": "lab every event"
+            },
+            "0de0e0e2-b401-4722-8695-b4c5e2ce0ee3": {
+                "enabled": "1",
+                "recipient": "ops@example.invalid",
+                "noton": "1",
+                "events": {
+                    "action": {
+                        "value": "Action done",
+                        "selected": 0
+                    },
+                    "checksum": {
+                        "value": "Checksum failed",
+                        "selected": 0
+                    },
+                    "bytein": {
+                        "value": "Download bytes exceeded",
+                        "selected": 0
+                    },
+                    "byteout": {
+                        "value": "Upload bytes exceeded",
+                        "selected": 0
+                    },
+                    "connection": {
+                        "value": "Connection failed",
+                        "selected": 0
+                    },
+                    "content": {
+                        "value": "Content failed",
+                        "selected": 0
+                    },
+                    "data": {
+                        "value": "Data access error",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execution failed",
+                        "selected": 0
+                    },
+                    "fsflags": {
+                        "value": "Filesystem flags failed",
+                        "selected": 0
+                    },
+                    "gid": {
+                        "value": "GID failed",
+                        "selected": 0
+                    },
+                    "icmp": {
+                        "value": "Ping failed",
+                        "selected": 0
+                    },
+                    "instance": {
+                        "value": "Monit instance changed",
+                        "selected": 1
+                    },
+                    "invalid": {
+                        "value": "Invalid type",
+                        "selected": 0
+                    },
+                    "link": {
+                        "value": "Link down",
+                        "selected": 0
+                    },
+                    "nonexist": {
+                        "value": "Does not exist",
+                        "selected": 0
+                    },
+                    "packetin": {
+                        "value": "Download packets exceeded",
+                        "selected": 0
+                    },
+                    "packetout": {
+                        "value": "Upload packets exceeded",
+                        "selected": 0
+                    },
+                    "permission": {
+                        "value": "Permission failed",
+                        "selected": 0
+                    },
+                    "pid": {
+                        "value": "PID failed",
+                        "selected": 1
+                    },
+                    "ppid": {
+                        "value": "PPID failed",
+                        "selected": 0
+                    },
+                    "resource": {
+                        "value": "Resource limit matched",
+                        "selected": 0
+                    },
+                    "saturation": {
+                        "value": "Saturation exceeded",
+                        "selected": 0
+                    },
+                    "size": {
+                        "value": "Size failed",
+                        "selected": 0
+                    },
+                    "speed": {
+                        "value": "Speed failed",
+                        "selected": 0
+                    },
+                    "status": {
+                        "value": "Status failed",
+                        "selected": 0
+                    },
+                    "timeout": {
+                        "value": "Timeout",
+                        "selected": 0
+                    },
+                    "timestamp": {
+                        "value": "Timestamp failed",
+                        "selected": 0
+                    },
+                    "uid": {
+                        "value": "UID failed",
+                        "selected": 0
+                    },
+                    "uptime": {
+                        "value": "Uptime failed",
+                        "selected": 0
+                    }
+                },
+                "format": "",
+                "reminder": "10",
+                "description": "lab inverted"
+            }
+        },
+        "service": {
+            "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                "enabled": "1",
+                "name": "$HOST",
+                "description": "",
+                "type": {
+                    "process": {
+                        "value": "Process",
+                        "selected": 0
+                    },
+                    "file": {
+                        "value": "File",
+                        "selected": 0
+                    },
+                    "fifo": {
+                        "value": "Fifo",
+                        "selected": 0
+                    },
+                    "filesystem": {
+                        "value": "Filesystem",
+                        "selected": 0
+                    },
+                    "directory": {
+                        "value": "Directory",
+                        "selected": 0
+                    },
+                    "host": {
+                        "value": "Remote Host",
+                        "selected": 0
+                    },
+                    "system": {
+                        "value": "System",
+                        "selected": 1
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    },
+                    "network": {
+                        "value": "Network",
+                        "selected": 0
+                    }
+                },
+                "pidfile": "",
+                "match": "",
+                "path": "",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": {
+                    "": {
+                        "value": "None",
+                        "selected": 1
+                    },
+                    "lan": {
+                        "value": "LAN",
+                        "selected": 0
+                    }
+                },
+                "start": "",
+                "stop": "",
+                "tests": {
+                    "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                        "value": "ChangedStatus",
+                        "selected": 0
+                    },
+                    "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                        "value": "CPUUsage",
+                        "selected": 1
+                    },
+                    "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                        "value": "LabCustom",
+                        "selected": 0
+                    },
+                    "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                        "value": "LabLinkDown",
+                        "selected": 0
+                    },
+                    "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                        "value": "LabLinkUp",
+                        "selected": 0
+                    },
+                    "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                        "value": "LabMemory",
+                        "selected": 0
+                    },
+                    "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                        "value": "LabPing",
+                        "selected": 0
+                    },
+                    "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                        "value": "LabProcessMemory",
+                        "selected": 0
+                    },
+                    "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                        "value": "LoadAvg1",
+                        "selected": 1
+                    },
+                    "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                        "value": "LoadAvg5",
+                        "selected": 1
+                    },
+                    "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                        "value": "LoadAvg15",
+                        "selected": 0
+                    },
+                    "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                        "value": "MemoryUsage",
+                        "selected": 1
+                    },
+                    "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                        "value": "NetworkLink",
+                        "selected": 0
+                    },
+                    "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                        "value": "NetworkSaturation",
+                        "selected": 0
+                    },
+                    "70da611a-0592-42f0-a123-23da10009667": {
+                        "value": "NonZeroStatus",
+                        "selected": 0
+                    },
+                    "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                        "value": "Ping",
+                        "selected": 0
+                    },
+                    "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    }
+                },
+                "depends": {
+                    "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                        "value": "$HOST",
+                        "selected": 0
+                    },
+                    "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                        "value": "carp_status_change",
+                        "selected": 0
+                    },
+                    "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                        "value": "gateway_alert",
+                        "selected": 0
+                    },
+                    "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                        "value": "LabFile",
+                        "selected": 0
+                    },
+                    "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                        "value": "LabHost",
+                        "selected": 0
+                    },
+                    "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                        "value": "LabNet",
+                        "selected": 0
+                    },
+                    "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                        "value": "LabProcess",
+                        "selected": 0
+                    },
+                    "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                        "value": "RootFs",
+                        "selected": 0
+                    }
+                },
+                "polltime": ""
+            },
+            "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                "enabled": "1",
+                "name": "RootFs",
+                "description": "",
+                "type": {
+                    "process": {
+                        "value": "Process",
+                        "selected": 0
+                    },
+                    "file": {
+                        "value": "File",
+                        "selected": 0
+                    },
+                    "fifo": {
+                        "value": "Fifo",
+                        "selected": 0
+                    },
+                    "filesystem": {
+                        "value": "Filesystem",
+                        "selected": 1
+                    },
+                    "directory": {
+                        "value": "Directory",
+                        "selected": 0
+                    },
+                    "host": {
+                        "value": "Remote Host",
+                        "selected": 0
+                    },
+                    "system": {
+                        "value": "System",
+                        "selected": 0
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    },
+                    "network": {
+                        "value": "Network",
+                        "selected": 0
+                    }
+                },
+                "pidfile": "",
+                "match": "",
+                "path": "/",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": {
+                    "": {
+                        "value": "None",
+                        "selected": 1
+                    },
+                    "lan": {
+                        "value": "LAN",
+                        "selected": 0
+                    }
+                },
+                "start": "",
+                "stop": "",
+                "tests": {
+                    "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                        "value": "ChangedStatus",
+                        "selected": 0
+                    },
+                    "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                        "value": "CPUUsage",
+                        "selected": 0
+                    },
+                    "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                        "value": "LabCustom",
+                        "selected": 0
+                    },
+                    "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                        "value": "LabLinkDown",
+                        "selected": 0
+                    },
+                    "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                        "value": "LabLinkUp",
+                        "selected": 0
+                    },
+                    "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                        "value": "LabMemory",
+                        "selected": 0
+                    },
+                    "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                        "value": "LabPing",
+                        "selected": 0
+                    },
+                    "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                        "value": "LabProcessMemory",
+                        "selected": 0
+                    },
+                    "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                        "value": "LoadAvg1",
+                        "selected": 0
+                    },
+                    "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                        "value": "LoadAvg5",
+                        "selected": 0
+                    },
+                    "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                        "value": "LoadAvg15",
+                        "selected": 0
+                    },
+                    "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                        "value": "MemoryUsage",
+                        "selected": 0
+                    },
+                    "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                        "value": "NetworkLink",
+                        "selected": 0
+                    },
+                    "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                        "value": "NetworkSaturation",
+                        "selected": 0
+                    },
+                    "70da611a-0592-42f0-a123-23da10009667": {
+                        "value": "NonZeroStatus",
+                        "selected": 0
+                    },
+                    "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                        "value": "Ping",
+                        "selected": 0
+                    },
+                    "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                        "value": "SpaceUsage",
+                        "selected": 1
+                    }
+                },
+                "depends": {
+                    "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                        "value": "$HOST",
+                        "selected": 0
+                    },
+                    "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                        "value": "carp_status_change",
+                        "selected": 0
+                    },
+                    "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                        "value": "gateway_alert",
+                        "selected": 0
+                    },
+                    "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                        "value": "LabFile",
+                        "selected": 0
+                    },
+                    "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                        "value": "LabHost",
+                        "selected": 0
+                    },
+                    "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                        "value": "LabNet",
+                        "selected": 0
+                    },
+                    "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                        "value": "LabProcess",
+                        "selected": 0
+                    },
+                    "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                        "value": "RootFs",
+                        "selected": 0
+                    }
+                },
+                "polltime": ""
+            },
+            "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                "enabled": "0",
+                "name": "carp_status_change",
+                "description": "",
+                "type": {
+                    "process": {
+                        "value": "Process",
+                        "selected": 0
+                    },
+                    "file": {
+                        "value": "File",
+                        "selected": 0
+                    },
+                    "fifo": {
+                        "value": "Fifo",
+                        "selected": 0
+                    },
+                    "filesystem": {
+                        "value": "Filesystem",
+                        "selected": 0
+                    },
+                    "directory": {
+                        "value": "Directory",
+                        "selected": 0
+                    },
+                    "host": {
+                        "value": "Remote Host",
+                        "selected": 0
+                    },
+                    "system": {
+                        "value": "System",
+                        "selected": 0
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 1
+                    },
+                    "network": {
+                        "value": "Network",
+                        "selected": 0
+                    }
+                },
+                "pidfile": "",
+                "match": "",
+                "path": "/usr/local/opnsense/scripts/monit/carp_status.php",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": {
+                    "": {
+                        "value": "None",
+                        "selected": 1
+                    },
+                    "lan": {
+                        "value": "LAN",
+                        "selected": 0
+                    }
+                },
+                "start": "",
+                "stop": "",
+                "tests": {
+                    "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                        "value": "ChangedStatus",
+                        "selected": 1
+                    },
+                    "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                        "value": "CPUUsage",
+                        "selected": 0
+                    },
+                    "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                        "value": "LabCustom",
+                        "selected": 0
+                    },
+                    "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                        "value": "LabLinkDown",
+                        "selected": 0
+                    },
+                    "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                        "value": "LabLinkUp",
+                        "selected": 0
+                    },
+                    "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                        "value": "LabMemory",
+                        "selected": 0
+                    },
+                    "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                        "value": "LabPing",
+                        "selected": 0
+                    },
+                    "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                        "value": "LabProcessMemory",
+                        "selected": 0
+                    },
+                    "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                        "value": "LoadAvg1",
+                        "selected": 0
+                    },
+                    "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                        "value": "LoadAvg5",
+                        "selected": 0
+                    },
+                    "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                        "value": "LoadAvg15",
+                        "selected": 0
+                    },
+                    "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                        "value": "MemoryUsage",
+                        "selected": 0
+                    },
+                    "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                        "value": "NetworkLink",
+                        "selected": 0
+                    },
+                    "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                        "value": "NetworkSaturation",
+                        "selected": 0
+                    },
+                    "70da611a-0592-42f0-a123-23da10009667": {
+                        "value": "NonZeroStatus",
+                        "selected": 0
+                    },
+                    "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                        "value": "Ping",
+                        "selected": 0
+                    },
+                    "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    }
+                },
+                "depends": {
+                    "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                        "value": "$HOST",
+                        "selected": 0
+                    },
+                    "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                        "value": "carp_status_change",
+                        "selected": 0
+                    },
+                    "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                        "value": "gateway_alert",
+                        "selected": 0
+                    },
+                    "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                        "value": "LabFile",
+                        "selected": 0
+                    },
+                    "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                        "value": "LabHost",
+                        "selected": 0
+                    },
+                    "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                        "value": "LabNet",
+                        "selected": 0
+                    },
+                    "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                        "value": "LabProcess",
+                        "selected": 0
+                    },
+                    "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                        "value": "RootFs",
+                        "selected": 0
+                    }
+                },
+                "polltime": ""
+            },
+            "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                "enabled": "0",
+                "name": "gateway_alert",
+                "description": "",
+                "type": {
+                    "process": {
+                        "value": "Process",
+                        "selected": 0
+                    },
+                    "file": {
+                        "value": "File",
+                        "selected": 0
+                    },
+                    "fifo": {
+                        "value": "Fifo",
+                        "selected": 0
+                    },
+                    "filesystem": {
+                        "value": "Filesystem",
+                        "selected": 0
+                    },
+                    "directory": {
+                        "value": "Directory",
+                        "selected": 0
+                    },
+                    "host": {
+                        "value": "Remote Host",
+                        "selected": 0
+                    },
+                    "system": {
+                        "value": "System",
+                        "selected": 0
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 1
+                    },
+                    "network": {
+                        "value": "Network",
+                        "selected": 0
+                    }
+                },
+                "pidfile": "",
+                "match": "",
+                "path": "/usr/local/opnsense/scripts/monit/gateway_alert.php",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": {
+                    "": {
+                        "value": "None",
+                        "selected": 1
+                    },
+                    "lan": {
+                        "value": "LAN",
+                        "selected": 0
+                    }
+                },
+                "start": "",
+                "stop": "",
+                "tests": {
+                    "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                        "value": "ChangedStatus",
+                        "selected": 0
+                    },
+                    "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                        "value": "CPUUsage",
+                        "selected": 0
+                    },
+                    "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                        "value": "LabCustom",
+                        "selected": 0
+                    },
+                    "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                        "value": "LabLinkDown",
+                        "selected": 0
+                    },
+                    "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                        "value": "LabLinkUp",
+                        "selected": 0
+                    },
+                    "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                        "value": "LabMemory",
+                        "selected": 0
+                    },
+                    "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                        "value": "LabPing",
+                        "selected": 0
+                    },
+                    "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                        "value": "LabProcessMemory",
+                        "selected": 0
+                    },
+                    "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                        "value": "LoadAvg1",
+                        "selected": 0
+                    },
+                    "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                        "value": "LoadAvg5",
+                        "selected": 0
+                    },
+                    "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                        "value": "LoadAvg15",
+                        "selected": 0
+                    },
+                    "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                        "value": "MemoryUsage",
+                        "selected": 0
+                    },
+                    "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                        "value": "NetworkLink",
+                        "selected": 0
+                    },
+                    "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                        "value": "NetworkSaturation",
+                        "selected": 0
+                    },
+                    "70da611a-0592-42f0-a123-23da10009667": {
+                        "value": "NonZeroStatus",
+                        "selected": 1
+                    },
+                    "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                        "value": "Ping",
+                        "selected": 0
+                    },
+                    "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    }
+                },
+                "depends": {
+                    "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                        "value": "$HOST",
+                        "selected": 0
+                    },
+                    "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                        "value": "carp_status_change",
+                        "selected": 0
+                    },
+                    "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                        "value": "gateway_alert",
+                        "selected": 0
+                    },
+                    "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                        "value": "LabFile",
+                        "selected": 0
+                    },
+                    "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                        "value": "LabHost",
+                        "selected": 0
+                    },
+                    "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                        "value": "LabNet",
+                        "selected": 0
+                    },
+                    "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                        "value": "LabProcess",
+                        "selected": 0
+                    },
+                    "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                        "value": "RootFs",
+                        "selected": 0
+                    }
+                },
+                "polltime": ""
+            },
+            "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                "enabled": "1",
+                "name": "LabNet",
+                "description": "lab network",
+                "type": {
+                    "process": {
+                        "value": "Process",
+                        "selected": 0
+                    },
+                    "file": {
+                        "value": "File",
+                        "selected": 0
+                    },
+                    "fifo": {
+                        "value": "Fifo",
+                        "selected": 0
+                    },
+                    "filesystem": {
+                        "value": "Filesystem",
+                        "selected": 0
+                    },
+                    "directory": {
+                        "value": "Directory",
+                        "selected": 0
+                    },
+                    "host": {
+                        "value": "Remote Host",
+                        "selected": 0
+                    },
+                    "system": {
+                        "value": "System",
+                        "selected": 0
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    },
+                    "network": {
+                        "value": "Network",
+                        "selected": 1
+                    }
+                },
+                "pidfile": "",
+                "match": "",
+                "path": "",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": {
+                    "": {
+                        "value": "None",
+                        "selected": 0
+                    },
+                    "lan": {
+                        "value": "LAN",
+                        "selected": 1
+                    }
+                },
+                "start": "",
+                "stop": "",
+                "tests": {
+                    "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                        "value": "ChangedStatus",
+                        "selected": 0
+                    },
+                    "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                        "value": "CPUUsage",
+                        "selected": 0
+                    },
+                    "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                        "value": "LabCustom",
+                        "selected": 0
+                    },
+                    "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                        "value": "LabLinkDown",
+                        "selected": 0
+                    },
+                    "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                        "value": "LabLinkUp",
+                        "selected": 1
+                    },
+                    "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                        "value": "LabMemory",
+                        "selected": 0
+                    },
+                    "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                        "value": "LabPing",
+                        "selected": 0
+                    },
+                    "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                        "value": "LabProcessMemory",
+                        "selected": 0
+                    },
+                    "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                        "value": "LoadAvg1",
+                        "selected": 0
+                    },
+                    "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                        "value": "LoadAvg5",
+                        "selected": 0
+                    },
+                    "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                        "value": "LoadAvg15",
+                        "selected": 0
+                    },
+                    "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                        "value": "MemoryUsage",
+                        "selected": 0
+                    },
+                    "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                        "value": "NetworkLink",
+                        "selected": 0
+                    },
+                    "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                        "value": "NetworkSaturation",
+                        "selected": 0
+                    },
+                    "70da611a-0592-42f0-a123-23da10009667": {
+                        "value": "NonZeroStatus",
+                        "selected": 0
+                    },
+                    "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                        "value": "Ping",
+                        "selected": 0
+                    },
+                    "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    }
+                },
+                "depends": {
+                    "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                        "value": "$HOST",
+                        "selected": 0
+                    },
+                    "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                        "value": "carp_status_change",
+                        "selected": 0
+                    },
+                    "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                        "value": "gateway_alert",
+                        "selected": 0
+                    },
+                    "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                        "value": "LabFile",
+                        "selected": 0
+                    },
+                    "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                        "value": "LabHost",
+                        "selected": 0
+                    },
+                    "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                        "value": "LabNet",
+                        "selected": 0
+                    },
+                    "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                        "value": "LabProcess",
+                        "selected": 0
+                    },
+                    "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                        "value": "RootFs",
+                        "selected": 0
+                    }
+                },
+                "polltime": ""
+            },
+            "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                "enabled": "1",
+                "name": "LabHost",
+                "description": "lab host",
+                "type": {
+                    "process": {
+                        "value": "Process",
+                        "selected": 0
+                    },
+                    "file": {
+                        "value": "File",
+                        "selected": 0
+                    },
+                    "fifo": {
+                        "value": "Fifo",
+                        "selected": 0
+                    },
+                    "filesystem": {
+                        "value": "Filesystem",
+                        "selected": 0
+                    },
+                    "directory": {
+                        "value": "Directory",
+                        "selected": 0
+                    },
+                    "host": {
+                        "value": "Remote Host",
+                        "selected": 1
+                    },
+                    "system": {
+                        "value": "System",
+                        "selected": 0
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    },
+                    "network": {
+                        "value": "Network",
+                        "selected": 0
+                    }
+                },
+                "pidfile": "",
+                "match": "",
+                "path": "",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "198.51.100.1",
+                "interface": {
+                    "": {
+                        "value": "None",
+                        "selected": 1
+                    },
+                    "lan": {
+                        "value": "LAN",
+                        "selected": 0
+                    }
+                },
+                "start": "",
+                "stop": "",
+                "tests": {
+                    "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                        "value": "ChangedStatus",
+                        "selected": 0
+                    },
+                    "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                        "value": "CPUUsage",
+                        "selected": 0
+                    },
+                    "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                        "value": "LabCustom",
+                        "selected": 0
+                    },
+                    "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                        "value": "LabLinkDown",
+                        "selected": 0
+                    },
+                    "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                        "value": "LabLinkUp",
+                        "selected": 0
+                    },
+                    "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                        "value": "LabMemory",
+                        "selected": 0
+                    },
+                    "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                        "value": "LabPing",
+                        "selected": 1
+                    },
+                    "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                        "value": "LabProcessMemory",
+                        "selected": 0
+                    },
+                    "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                        "value": "LoadAvg1",
+                        "selected": 0
+                    },
+                    "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                        "value": "LoadAvg5",
+                        "selected": 0
+                    },
+                    "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                        "value": "LoadAvg15",
+                        "selected": 0
+                    },
+                    "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                        "value": "MemoryUsage",
+                        "selected": 0
+                    },
+                    "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                        "value": "NetworkLink",
+                        "selected": 0
+                    },
+                    "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                        "value": "NetworkSaturation",
+                        "selected": 0
+                    },
+                    "70da611a-0592-42f0-a123-23da10009667": {
+                        "value": "NonZeroStatus",
+                        "selected": 0
+                    },
+                    "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                        "value": "Ping",
+                        "selected": 0
+                    },
+                    "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    }
+                },
+                "depends": {
+                    "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                        "value": "$HOST",
+                        "selected": 0
+                    },
+                    "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                        "value": "carp_status_change",
+                        "selected": 0
+                    },
+                    "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                        "value": "gateway_alert",
+                        "selected": 0
+                    },
+                    "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                        "value": "LabFile",
+                        "selected": 0
+                    },
+                    "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                        "value": "LabHost",
+                        "selected": 0
+                    },
+                    "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                        "value": "LabNet",
+                        "selected": 0
+                    },
+                    "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                        "value": "LabProcess",
+                        "selected": 0
+                    },
+                    "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                        "value": "RootFs",
+                        "selected": 0
+                    }
+                },
+                "polltime": ""
+            },
+            "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                "enabled": "1",
+                "name": "LabProcess",
+                "description": "lab process",
+                "type": {
+                    "process": {
+                        "value": "Process",
+                        "selected": 1
+                    },
+                    "file": {
+                        "value": "File",
+                        "selected": 0
+                    },
+                    "fifo": {
+                        "value": "Fifo",
+                        "selected": 0
+                    },
+                    "filesystem": {
+                        "value": "Filesystem",
+                        "selected": 0
+                    },
+                    "directory": {
+                        "value": "Directory",
+                        "selected": 0
+                    },
+                    "host": {
+                        "value": "Remote Host",
+                        "selected": 0
+                    },
+                    "system": {
+                        "value": "System",
+                        "selected": 0
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    },
+                    "network": {
+                        "value": "Network",
+                        "selected": 0
+                    }
+                },
+                "pidfile": "",
+                "match": "syslog-ng",
+                "path": "",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": {
+                    "": {
+                        "value": "None",
+                        "selected": 1
+                    },
+                    "lan": {
+                        "value": "LAN",
+                        "selected": 0
+                    }
+                },
+                "start": "",
+                "stop": "",
+                "tests": {
+                    "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                        "value": "ChangedStatus",
+                        "selected": 0
+                    },
+                    "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                        "value": "CPUUsage",
+                        "selected": 0
+                    },
+                    "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                        "value": "LabCustom",
+                        "selected": 0
+                    },
+                    "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                        "value": "LabLinkDown",
+                        "selected": 0
+                    },
+                    "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                        "value": "LabLinkUp",
+                        "selected": 0
+                    },
+                    "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                        "value": "LabMemory",
+                        "selected": 0
+                    },
+                    "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                        "value": "LabPing",
+                        "selected": 0
+                    },
+                    "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                        "value": "LabProcessMemory",
+                        "selected": 1
+                    },
+                    "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                        "value": "LoadAvg1",
+                        "selected": 0
+                    },
+                    "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                        "value": "LoadAvg5",
+                        "selected": 0
+                    },
+                    "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                        "value": "LoadAvg15",
+                        "selected": 0
+                    },
+                    "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                        "value": "MemoryUsage",
+                        "selected": 0
+                    },
+                    "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                        "value": "NetworkLink",
+                        "selected": 0
+                    },
+                    "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                        "value": "NetworkSaturation",
+                        "selected": 0
+                    },
+                    "70da611a-0592-42f0-a123-23da10009667": {
+                        "value": "NonZeroStatus",
+                        "selected": 0
+                    },
+                    "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                        "value": "Ping",
+                        "selected": 0
+                    },
+                    "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    }
+                },
+                "depends": {
+                    "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                        "value": "$HOST",
+                        "selected": 0
+                    },
+                    "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                        "value": "carp_status_change",
+                        "selected": 0
+                    },
+                    "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                        "value": "gateway_alert",
+                        "selected": 0
+                    },
+                    "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                        "value": "LabFile",
+                        "selected": 0
+                    },
+                    "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                        "value": "LabHost",
+                        "selected": 0
+                    },
+                    "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                        "value": "LabNet",
+                        "selected": 0
+                    },
+                    "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                        "value": "LabProcess",
+                        "selected": 0
+                    },
+                    "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                        "value": "RootFs",
+                        "selected": 0
+                    }
+                },
+                "polltime": ""
+            },
+            "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                "enabled": "0",
+                "name": "LabFile",
+                "description": "lab file",
+                "type": {
+                    "process": {
+                        "value": "Process",
+                        "selected": 0
+                    },
+                    "file": {
+                        "value": "File",
+                        "selected": 1
+                    },
+                    "fifo": {
+                        "value": "Fifo",
+                        "selected": 0
+                    },
+                    "filesystem": {
+                        "value": "Filesystem",
+                        "selected": 0
+                    },
+                    "directory": {
+                        "value": "Directory",
+                        "selected": 0
+                    },
+                    "host": {
+                        "value": "Remote Host",
+                        "selected": 0
+                    },
+                    "system": {
+                        "value": "System",
+                        "selected": 0
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    },
+                    "network": {
+                        "value": "Network",
+                        "selected": 0
+                    }
+                },
+                "pidfile": "",
+                "match": "",
+                "path": "/var/log/lab.log",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": {
+                    "": {
+                        "value": "None",
+                        "selected": 1
+                    },
+                    "lan": {
+                        "value": "LAN",
+                        "selected": 0
+                    }
+                },
+                "start": "",
+                "stop": "",
+                "tests": {
+                    "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                        "value": "ChangedStatus",
+                        "selected": 0
+                    },
+                    "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                        "value": "CPUUsage",
+                        "selected": 0
+                    },
+                    "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                        "value": "LabCustom",
+                        "selected": 0
+                    },
+                    "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                        "value": "LabLinkDown",
+                        "selected": 0
+                    },
+                    "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                        "value": "LabLinkUp",
+                        "selected": 0
+                    },
+                    "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                        "value": "LabMemory",
+                        "selected": 0
+                    },
+                    "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                        "value": "LabPing",
+                        "selected": 0
+                    },
+                    "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                        "value": "LabProcessMemory",
+                        "selected": 0
+                    },
+                    "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                        "value": "LoadAvg1",
+                        "selected": 0
+                    },
+                    "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                        "value": "LoadAvg5",
+                        "selected": 0
+                    },
+                    "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                        "value": "LoadAvg15",
+                        "selected": 0
+                    },
+                    "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                        "value": "MemoryUsage",
+                        "selected": 0
+                    },
+                    "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                        "value": "NetworkLink",
+                        "selected": 0
+                    },
+                    "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                        "value": "NetworkSaturation",
+                        "selected": 0
+                    },
+                    "70da611a-0592-42f0-a123-23da10009667": {
+                        "value": "NonZeroStatus",
+                        "selected": 0
+                    },
+                    "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                        "value": "Ping",
+                        "selected": 0
+                    },
+                    "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    }
+                },
+                "depends": {
+                    "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                        "value": "$HOST",
+                        "selected": 0
+                    },
+                    "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                        "value": "carp_status_change",
+                        "selected": 0
+                    },
+                    "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                        "value": "gateway_alert",
+                        "selected": 0
+                    },
+                    "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                        "value": "LabFile",
+                        "selected": 0
+                    },
+                    "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                        "value": "LabHost",
+                        "selected": 0
+                    },
+                    "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                        "value": "LabNet",
+                        "selected": 0
+                    },
+                    "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                        "value": "LabProcess",
+                        "selected": 0
+                    },
+                    "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                        "value": "RootFs",
+                        "selected": 0
+                    }
+                },
+                "polltime": ""
+            }
+        },
+        "test": {
+            "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                "name": "Ping",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 1
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "failed ping",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                "name": "NetworkLink",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 1
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "link down",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                "name": "NetworkSaturation",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 1
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "saturation is greater than 75%",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                "name": "MemoryUsage",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 1
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "memory usage is greater than 75%",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                "name": "CPUUsage",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 1
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "cpu usage is greater than 75%",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                "name": "LoadAvg1",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 1
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "loadavg (1min) is greater than 8",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                "name": "LoadAvg5",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 1
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "loadavg (5min) is greater than 6",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                "name": "LoadAvg15",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 1
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "loadavg (15min) is greater than 4",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                "name": "SpaceUsage",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 1
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "space usage is greater than 75%",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                "name": "ChangedStatus",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 1
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "changed status",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "70da611a-0592-42f0-a123-23da10009667": {
+                "name": "NonZeroStatus",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 1
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "status != 0",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                "name": "LabLinkUp",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 1
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "link up",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                "name": "LabLinkDown",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 1
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "link down",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                "name": "LabPing",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 1
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "failed ping",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                "name": "LabMemory",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 1
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "memory usage is greater than 75 percent",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                "name": "LabProcessMemory",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 1
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "condition": "memory usage is greater than 200 MB",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            },
+            "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                "name": "LabCustom",
+                "type": {
+                    "Existence": {
+                        "value": "Existence",
+                        "selected": 0
+                    },
+                    "SystemResource": {
+                        "value": "SystemResource",
+                        "selected": 0
+                    },
+                    "ProcessResource": {
+                        "value": "ProcessResource",
+                        "selected": 0
+                    },
+                    "ProcessDiskIO": {
+                        "value": "ProcessDiskIO",
+                        "selected": 0
+                    },
+                    "FileChecksum": {
+                        "value": "FileChecksum",
+                        "selected": 0
+                    },
+                    "Timestamp": {
+                        "value": "Timestamp",
+                        "selected": 0
+                    },
+                    "FileSize": {
+                        "value": "FileSize",
+                        "selected": 0
+                    },
+                    "FileContent": {
+                        "value": "FileContent",
+                        "selected": 0
+                    },
+                    "FilesystemMountFlags": {
+                        "value": "FilesystemMountFlags",
+                        "selected": 0
+                    },
+                    "SpaceUsage": {
+                        "value": "SpaceUsage",
+                        "selected": 0
+                    },
+                    "InodeUsage": {
+                        "value": "InodeUsage",
+                        "selected": 0
+                    },
+                    "DiskIO": {
+                        "value": "DiskIO",
+                        "selected": 0
+                    },
+                    "Permisssion": {
+                        "value": "Permisssion",
+                        "selected": 0
+                    },
+                    "UID": {
+                        "value": "UID",
+                        "selected": 0
+                    },
+                    "GID": {
+                        "value": "GID",
+                        "selected": 0
+                    },
+                    "PID": {
+                        "value": "PID",
+                        "selected": 0
+                    },
+                    "PPID": {
+                        "value": "PPID",
+                        "selected": 0
+                    },
+                    "Uptime": {
+                        "value": "Uptime",
+                        "selected": 0
+                    },
+                    "ProgramStatus": {
+                        "value": "ProgramStatus",
+                        "selected": 0
+                    },
+                    "NetworkInterface": {
+                        "value": "NetworkInterface",
+                        "selected": 0
+                    },
+                    "NetworkPing": {
+                        "value": "NetworkPing",
+                        "selected": 0
+                    },
+                    "Connection": {
+                        "value": "Connection",
+                        "selected": 0
+                    },
+                    "Custom": {
+                        "value": "Custom",
+                        "selected": 1
+                    }
+                },
+                "condition": "lab custom condition",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "restart": {
+                        "value": "Restart",
+                        "selected": 0
+                    },
+                    "start": {
+                        "value": "Start",
+                        "selected": 0
+                    },
+                    "stop": {
+                        "value": "Stop",
+                        "selected": 0
+                    },
+                    "exec": {
+                        "value": "Execute",
+                        "selected": 0
+                    },
+                    "unmonitor": {
+                        "value": "Unmonitor",
+                        "selected": 0
+                    }
+                },
+                "path": ""
+            }
+        }
+    },
+    "content": {
+        "general": {
+            "enabled": "1",
+            "interval": "120",
+            "startdelay": "0",
+            "mailserver": "192.0.2.25",
+            "port": "25",
+            "username": "",
+            "password": "",
+            "ssl": "0",
+            "sslversion": "auto",
+            "%sslversion": "AUTO",
+            "sslverify": "1",
+            "logfile": "",
+            "statefile": "",
+            "eventqueuePath": "",
+            "eventqueueSlots": "",
+            "httpdEnabled": "1",
+            "httpdUsername": "lab",
+            "httpdPassword": "masked-password",
+            "httpdPort": "2812",
+            "httpdAllow": "",
+            "mmonitUrl": "https://192.0.2.50:8443/collector",
+            "mmonitTimeout": "5",
+            "mmonitRegisterCredentials": "1"
+        },
+        "alert": {
+            "b72db86f-f751-489b-8c18-32958f4bc1ea": {
+                "enabled": "0",
+                "recipient": "root@localhost.local",
+                "noton": "0",
+                "events": "",
+                "format": "",
+                "reminder": "",
+                "description": ""
+            },
+            "e71b496b-94ee-4272-aa5e-b4566a56fbee": {
+                "enabled": "1",
+                "recipient": "lab@example.invalid",
+                "noton": "0",
+                "events": "",
+                "format": "",
+                "reminder": "",
+                "description": "lab every event"
+            },
+            "0de0e0e2-b401-4722-8695-b4c5e2ce0ee3": {
+                "enabled": "1",
+                "recipient": "ops@example.invalid",
+                "noton": "1",
+                "events": "instance,pid",
+                "%events": "Monit instance changed, PID failed",
+                "format": "",
+                "reminder": "10",
+                "description": "lab inverted"
+            }
+        },
+        "service": {
+            "0bb420f1-b53b-4f1a-bc5e-2ea52538cf09": {
+                "enabled": "1",
+                "name": "$HOST",
+                "description": "",
+                "type": "system",
+                "%type": "System",
+                "pidfile": "",
+                "match": "",
+                "path": "",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": "",
+                "start": "",
+                "stop": "",
+                "tests": "4ced7477-309f-4686-9be0-4fcdfccbd9cf,40ca82a2-f77b-4b47-b9e1-9f53046a8dea,a0931a20-6dbb-4d79-bca9-9896296d4b81,c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80",
+                "%tests": "MemoryUsage, CPUUsage, LoadAvg1, LoadAvg5",
+                "depends": "",
+                "polltime": ""
+            },
+            "fd712ddb-7b26-4a84-a042-6a632a1d308b": {
+                "enabled": "1",
+                "name": "RootFs",
+                "description": "",
+                "type": "filesystem",
+                "%type": "Filesystem",
+                "pidfile": "",
+                "match": "",
+                "path": "/",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": "",
+                "start": "",
+                "stop": "",
+                "tests": "5812e4e7-19ef-46ef-978e-ca07ae471a38",
+                "%tests": "SpaceUsage",
+                "depends": "",
+                "polltime": ""
+            },
+            "395a4f79-99c2-420c-8d17-e2479efd76d6": {
+                "enabled": "0",
+                "name": "carp_status_change",
+                "description": "",
+                "type": "custom",
+                "%type": "Custom",
+                "pidfile": "",
+                "match": "",
+                "path": "/usr/local/opnsense/scripts/monit/carp_status.php",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": "",
+                "start": "",
+                "stop": "",
+                "tests": "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb",
+                "%tests": "ChangedStatus",
+                "depends": "",
+                "polltime": ""
+            },
+            "df949ae5-06e1-4674-9caa-4f57e5faf945": {
+                "enabled": "0",
+                "name": "gateway_alert",
+                "description": "",
+                "type": "custom",
+                "%type": "Custom",
+                "pidfile": "",
+                "match": "",
+                "path": "/usr/local/opnsense/scripts/monit/gateway_alert.php",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": "",
+                "start": "",
+                "stop": "",
+                "tests": "70da611a-0592-42f0-a123-23da10009667",
+                "%tests": "NonZeroStatus",
+                "depends": "",
+                "polltime": ""
+            },
+            "adf616a1-740e-4f0d-bd8c-060ff7838783": {
+                "enabled": "1",
+                "name": "LabNet",
+                "description": "lab network",
+                "type": "network",
+                "%type": "Network",
+                "pidfile": "",
+                "match": "",
+                "path": "",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": "lan",
+                "%interface": "LAN",
+                "start": "",
+                "stop": "",
+                "tests": "e14e8a08-329b-45b6-95b3-e14888bf116c",
+                "%tests": "LabLinkUp",
+                "depends": "",
+                "polltime": ""
+            },
+            "f2d032af-2306-42f4-9e06-e8cafe719fd2": {
+                "enabled": "1",
+                "name": "LabHost",
+                "description": "lab host",
+                "type": "host",
+                "%type": "Remote Host",
+                "pidfile": "",
+                "match": "",
+                "path": "",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "198.51.100.1",
+                "interface": "",
+                "start": "",
+                "stop": "",
+                "tests": "9cae6db3-2da2-48d1-a720-b90f0ba5200d",
+                "%tests": "LabPing",
+                "depends": "",
+                "polltime": ""
+            },
+            "a4595526-ffc7-4f37-acae-92a09edad94e": {
+                "enabled": "1",
+                "name": "LabProcess",
+                "description": "lab process",
+                "type": "process",
+                "%type": "Process",
+                "pidfile": "",
+                "match": "syslog-ng",
+                "path": "",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": "",
+                "start": "",
+                "stop": "",
+                "tests": "fa4d4acd-f5b3-42ff-b061-6ff087b95d50",
+                "%tests": "LabProcessMemory",
+                "depends": "",
+                "polltime": ""
+            },
+            "f0e7fb12-ead5-4ee2-a592-b291df975dcc": {
+                "enabled": "0",
+                "name": "LabFile",
+                "description": "lab file",
+                "type": "file",
+                "%type": "File",
+                "pidfile": "",
+                "match": "",
+                "path": "/var/log/lab.log",
+                "timeout": "300",
+                "starttimeout": "30",
+                "address": "",
+                "interface": "",
+                "start": "",
+                "stop": "",
+                "tests": "",
+                "depends": "",
+                "polltime": ""
+            }
+        },
+        "test": {
+            "694f0ee8-3854-408b-aef9-072e73ae2e30": {
+                "name": "Ping",
+                "type": "NetworkPing",
+                "condition": "failed ping",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "ed65e93c-d907-4bba-81e4-bd14df0f358a": {
+                "name": "NetworkLink",
+                "type": "NetworkInterface",
+                "condition": "link down",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "c7488e5e-6e05-47e5-a498-cb31a424b281": {
+                "name": "NetworkSaturation",
+                "type": "NetworkInterface",
+                "condition": "saturation is greater than 75%",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "4ced7477-309f-4686-9be0-4fcdfccbd9cf": {
+                "name": "MemoryUsage",
+                "type": "SystemResource",
+                "condition": "memory usage is greater than 75%",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "40ca82a2-f77b-4b47-b9e1-9f53046a8dea": {
+                "name": "CPUUsage",
+                "type": "SystemResource",
+                "condition": "cpu usage is greater than 75%",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "a0931a20-6dbb-4d79-bca9-9896296d4b81": {
+                "name": "LoadAvg1",
+                "type": "SystemResource",
+                "condition": "loadavg (1min) is greater than 8",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "c4a8cbe8-b46d-41bb-b045-d2fabf0d2c80": {
+                "name": "LoadAvg5",
+                "type": "SystemResource",
+                "condition": "loadavg (5min) is greater than 6",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "a371866c-a85c-4b1e-aa21-2dba5bd2b373": {
+                "name": "LoadAvg15",
+                "type": "SystemResource",
+                "condition": "loadavg (15min) is greater than 4",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "5812e4e7-19ef-46ef-978e-ca07ae471a38": {
+                "name": "SpaceUsage",
+                "type": "SpaceUsage",
+                "condition": "space usage is greater than 75%",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "3ebbc999-ff8b-40db-9aae-7d51aa71fbbb": {
+                "name": "ChangedStatus",
+                "type": "ProgramStatus",
+                "condition": "changed status",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "70da611a-0592-42f0-a123-23da10009667": {
+                "name": "NonZeroStatus",
+                "type": "ProgramStatus",
+                "condition": "status != 0",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "e14e8a08-329b-45b6-95b3-e14888bf116c": {
+                "name": "LabLinkUp",
+                "type": "NetworkInterface",
+                "condition": "link up",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "f149be4f-123f-4135-afae-5a3be61ca5f5": {
+                "name": "LabLinkDown",
+                "type": "NetworkInterface",
+                "condition": "link down",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "9cae6db3-2da2-48d1-a720-b90f0ba5200d": {
+                "name": "LabPing",
+                "type": "NetworkPing",
+                "condition": "failed ping",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "ed98c2c2-8428-4d8a-8763-2f258c2b103c": {
+                "name": "LabMemory",
+                "type": "SystemResource",
+                "condition": "memory usage is greater than 75 percent",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "fa4d4acd-f5b3-42ff-b061-6ff087b95d50": {
+                "name": "LabProcessMemory",
+                "type": "ProcessResource",
+                "condition": "memory usage is greater than 200 MB",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            },
+            "7273dac3-aa0d-451f-a646-de1a83d34fec": {
+                "name": "LabCustom",
+                "type": "Custom",
+                "condition": "lab custom condition",
+                "action": "alert",
+                "%action": "Alert",
+                "path": ""
+            }
+        }
+    }
+}

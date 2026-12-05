@@ -8,6 +8,7 @@ use crate::mvc::router::Endpoints;
 const OPENVPN: ModelController = ModelController {
     class: ferrowall_model::openvpn::CLASS,
     name: "cso",
+    save_requires_admin: false,
 };
 
 const OVERWRITES: &str = "Overwrites.Overwrite";

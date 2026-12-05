@@ -24,6 +24,9 @@ use crate::AppState;
 pub struct ModelController {
     pub class: &'static str,
     pub name: &'static str,
+    /// `$internalSaveRequiresAdmin`: every save needs the page-all privilege
+    /// (`throwNotFullAdmin()`), after the read-only check.
+    pub save_requires_admin: bool,
 }
 
 /// Why an action stopped: a `UserException` (answered 500 with its message and title, as
@@ -334,6 +337,9 @@ impl Edit<'_> {
             result.insert("result".into(), json!("failed"));
             return Ok(Some(Value::Object(result)));
         }
+        // What the model's own validation stored as it ran (in full for a set: every Monit
+        // test's type from its condition), as PHP's pass leaves the model.
+        self.model.derive(self.ctx, full);
         // `setAuditMetadata($node)`, before the hook: "<user>@<REMOTE_ADDR>".
         let username = format!(
             "{}@{}",
@@ -814,6 +820,19 @@ impl ModelController {
             return Err(Failure::User {
                 message: format!("User {user} denied for write access (user-config-readonly set)"),
                 title: "General access".into(),
+            });
+        }
+        if self.save_requires_admin
+            && !state
+                .acl()
+                .has_privilege(&config.document, user, "page-all", Some(call.remote))
+        {
+            return Err(Failure::User {
+                message: ferrowall_model::sprintf(
+                    call.catalog.gettext("User %s denied for write access due to the sensitive nature of this component (requires page-all priv)"),
+                    &[user],
+                ),
+                title: call.catalog.gettext("General access").to_string(),
             });
         }
         if model.serialize_to_config(&mut config.document, ctx, false, disable_validation)? {

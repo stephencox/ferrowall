@@ -24,6 +24,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const VIP: ModelController = ModelController {
     class: r"OPNsense\Interfaces\Vip",
     name: "vip",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

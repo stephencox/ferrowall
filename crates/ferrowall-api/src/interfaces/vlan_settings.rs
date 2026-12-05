@@ -21,6 +21,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const VLAN: ModelController = ModelController {
     class: r"OPNsense\Interfaces\Vlan",
     name: "vlan",
+    save_requires_admin: false,
 };
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;

@@ -12,6 +12,7 @@ use crate::mvc::router::Endpoints;
 const MODEL: ModelController = ModelController {
     class: r"OPNsense\Diagnostics\Traceroute",
     name: "traceroute",
+    save_requires_admin: false,
 };
 
 /// The settings passed to configd, in the order PHP passes them.

@@ -32,6 +32,7 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         crate::radvd::CLASS => crate::radvd::validation(root, ctx, full),
         crate::dhcrelay::CLASS => crate::dhcrelay::validation(root, ctx, full),
         crate::dnsmasq::CLASS => crate::dnsmasq::validation(root, ctx, full),
+        crate::monit::CLASS => crate::monit::validation(root, ctx, full),
         crate::kea::DHCPV4 => crate::kea::validation_v4(root, ctx, full),
         crate::kea::DHCPV6 => crate::kea::validation_v6(root, ctx, full),
         r"OPNsense\TrafficShaper\TrafficShaper" => {
@@ -45,6 +46,9 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
 pub(crate) fn derive(class: &str, root: &mut Field, ctx: &Context, full: bool) {
     if class == crate::ipsec::IPSEC {
         crate::ipsec::ipsec_derive(root, ctx, full);
+    }
+    if class == crate::monit::CLASS {
+        crate::monit::derive(root, full);
     }
 }
 
@@ -67,7 +71,7 @@ pub(crate) fn reflect(class: &str, root: &mut Field, reference: Option<&str>) {
 
 /// Whether `class`'s own `performValidation()` stores anything (`derive()` does work).
 pub(crate) fn derives(class: &str) -> bool {
-    class == crate::ipsec::IPSEC
+    class == crate::ipsec::IPSEC || class == crate::monit::CLASS
 }
 
 /// `User::performValidation()`, for each changed user (every one with `full`): the scope

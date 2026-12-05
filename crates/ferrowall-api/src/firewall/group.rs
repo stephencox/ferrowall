@@ -16,6 +16,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const GROUP: ModelController = ModelController {
     class: r"OPNsense\Firewall\Group",
     name: "group",
+    save_requires_admin: false,
 };
 
 const ITEMS: &str = "ifgroupentry";

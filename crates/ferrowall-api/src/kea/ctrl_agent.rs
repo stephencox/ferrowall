@@ -7,6 +7,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const CTRL_AGENT: ModelController = ModelController {
     class: r"OPNsense\Kea\KeaCtrlAgent",
     name: "ctrlagent",
+    save_requires_admin: false,
 };
 
 pub(super) fn routes(api: &mut Endpoints) {

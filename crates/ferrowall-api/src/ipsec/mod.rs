@@ -25,6 +25,7 @@ use crate::mvc::router::{Call, Endpoints};
 const IPSEC: ModelController = ModelController {
     class: ferrowall_model::ipsec::IPSEC,
     name: "ipsec",
+    save_requires_admin: false,
 };
 
 pub fn routes(api: &mut Endpoints) {

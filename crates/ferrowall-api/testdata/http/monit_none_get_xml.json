@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"status\":\"Failed to connect to 127.0.0.1:80 over unix:\\/\\/\\/var\\/run\\/monit.sock after 0 ms: Could not connect to server\"}"
+}

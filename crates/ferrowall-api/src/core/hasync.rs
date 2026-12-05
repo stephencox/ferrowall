@@ -13,6 +13,7 @@ use crate::mvc::router::{Call, Endpoints, Reply};
 const HASYNC: ModelController = ModelController {
     class: r"OPNsense\Core\Hasync",
     name: "hasync",
+    save_requires_admin: false,
 };
 
 pub fn routes(api: &mut Endpoints) {

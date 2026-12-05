@@ -13,6 +13,7 @@ use crate::mvc::router::{Call, Endpoints};
 pub(crate) const UNBOUND: ModelController = ModelController {
     class: ferrowall_model::unbound::UNBOUND,
     name: "unbound",
+    save_requires_admin: false,
 };
 
 pub fn routes(api: &mut Endpoints) {

@@ -8,6 +8,7 @@ use crate::mvc::router::Endpoints;
 const API_KEY: ModelController = ModelController {
     class: ferrowall_model::api_key::CLASS,
     name: "apikey",
+    save_requires_admin: false,
 };
 
 pub fn routes(api: &mut Endpoints) {

@@ -100,10 +100,12 @@ export function rates(
 
 /** `updateTopTable()`: the rows after one answer at `now` (ms). A host is one row (on the
  * interface it was first seen on); its current rates are this answer's, its totals add
- * up, its maxima keep the highest rate (stock reads `rate_bits` + direction, without the
- * underscore, so its maxima never move: upstream-php-bugs.md); a row not in this answer
- * shows 0b, one unseen for 120 s goes, as do rows of interfaces no longer shown. Sorted by
- * current in + out, then by when last seen. */
+ * up, its maxima keep the highest rate; a row not in this answer shows 0b, one unseen for
+ * 120 s goes, as do rows of interfaces no longer shown. Sorted by current in + out, then by
+ * when last seen. Stock stores the current rate from `rate_bits` + direction (without the
+ * underscore: undefined, which jQuery's `.data()` ignores), so its rows only ever sort by
+ * when last seen (upstream-php-bugs.md row 122); here the sort reads `rate_bits_in`/`_out`
+ * as the code intends. */
 export function talkers(
   rows: Talker[],
   answer: TopAnswer,
@@ -216,6 +218,9 @@ function choice(key: string, options: string[], fallback: string): string {
   return stored !== null && options.includes(stored) ? stored : fallback;
 }
 
+/** How long traffic_top.py's iftop listens (`-s 2`), which paces stock's top hosts. */
+const IFTOP = 2_000;
+
 /** How long points are kept: the longest window, with room for a late answer. */
 const KEEP = 60_000;
 
@@ -298,9 +303,12 @@ export function DiagnosticsTraffic() {
       call<TrafficAnswer>("GET", `${API}interface`).then(
         (data) => {
           if (!alive.current || !data?.interfaces || !last.current) return;
+          // Both rates from this answer and the one before, worked out before any update:
+          // React runs the updaters later, when `last` already holds this answer.
+          const previous = last.current;
+          last.current = data;
           const now = Date.now();
-          const add = (field: Field) => (points: Points) => {
-            const found = rates(last.current as TrafficAnswer, data, field);
+          const add = (found: Map<string, number>) => (points: Points) => {
             const next: Points = {};
             for (const name of Object.keys(data.interfaces)) {
               const rate = found.get(name);
@@ -310,9 +318,8 @@ export function DiagnosticsTraffic() {
             }
             return next;
           };
-          setRx(add("bytes received"));
-          setTx(add("bytes transmitted"));
-          last.current = data;
+          setRx(add(rates(previous, data, "bytes received")));
+          setTx(add(rates(previous, data, "bytes transmitted")));
         },
         () => undefined,
       );
@@ -325,9 +332,9 @@ export function DiagnosticsTraffic() {
   }, [initial, interval]);
 
   // The top hosts: again as soon as they answer (stock asks at once; iftop's two seconds
-  // pace it, so an answer quicker than the interval waits out the rest of it), after the
-  // interval when the call fails; never two at once (a new round waits for the call on its
-  // way), and not while no interface is selected.
+  // pace it, so a quicker answer waits out the rest of those two seconds, or of a shorter
+  // interval), after the interval when the call fails; never two at once (a new round
+  // waits for the call on its way), and not while no interface is selected.
   const asking = selected.length > 0 && initial !== null;
   useEffect(() => {
     if (!asking) return;
@@ -366,7 +373,8 @@ export function DiagnosticsTraffic() {
         setRows((before) =>
           talkers(before, data ?? {}, now, selectedRef.current),
         );
-        const rest = Number(intervalRef.current) - (now - started);
+        const pace = Math.min(Number(intervalRef.current), IFTOP);
+        const rest = pace - (now - started);
         if (rest > 0) timer = setTimeout(poll, rest);
         else poll();
       };

@@ -321,12 +321,12 @@ fn error_set() -> Value {
 /// (`date('c')`) and each dataset's value at the same index (empty where one is shorter,
 /// as PHP reads an undefined key as null: upstream-php-bugs.md row 121).
 fn csv_records(data: &[Value], zone: &jiff::tz::TimeZone) -> Vec<Vec<(String, String)>> {
-    let values = |dataset: &Value| -> Vec<Value> {
+    fn values(dataset: &Value) -> &[Value] {
         match dataset.get("values") {
-            Some(Value::Array(values)) => values.clone(),
-            _ => Vec::new(),
+            Some(Value::Array(values)) => values,
+            _ => &[],
         }
-    };
+    }
     let Some(first) = data.first() else {
         return Vec::new();
     };
@@ -410,6 +410,23 @@ mod tests {
                 "iso_time=1970-01-01T00:03:00+00:00 in= out=",
             ]
         );
+    }
+
+    #[test]
+    fn a_day_archive_exports_in_linear_time() {
+        // The 24-hour archive's 2284 rows of nine datasets: each row reads its values in
+        // place (cloning every dataset's values per row was quadratic: seconds per export).
+        let values: Vec<serde_json::Value> = (0..2284)
+            .map(|row| json!([row * 86_400_000_i64, 1.5]))
+            .collect();
+        let data: Vec<serde_json::Value> = (0..9)
+            .map(|k| json!({"key": format!("ds{k}"), "values": values.clone()}))
+            .collect();
+        let started = std::time::Instant::now();
+        let rows = csv_records(&data, &jiff::tz::TimeZone::UTC);
+        assert_eq!(rows.len(), 2284);
+        assert_eq!(rows[0].len(), 10);
+        assert!(started.elapsed() < std::time::Duration::from_secs(2));
     }
 
     #[test]

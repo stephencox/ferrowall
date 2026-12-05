@@ -310,20 +310,25 @@ function Graph({ list }: { list: ReportList }) {
   const system = `${subject}-${category}`;
   const asked = `${system}/${detail}/${stacked}/${logarithmic}`;
   useEffect(() => {
+    // Only this choice's answer counts: one for an earlier choice may come last.
+    let current = true;
     call<HealthAnswer>(
       "GET",
       `${API}get_system_health/${system}/${detail}`,
     ).then(
       (found) => {
-        if (!alive.current) return;
+        if (!current || !alive.current) return;
         setAnswer(found);
         setRange(null);
         setAnswered(asked);
       },
       () => {
-        if (alive.current) setAnswered(asked);
+        if (current && alive.current) setAnswered(asked);
       },
     );
+    return () => {
+      current = false;
+    };
   }, [asked, system, detail]);
   const loading = answered !== asked;
   const choose = (next: string, nextCategory = category) => {

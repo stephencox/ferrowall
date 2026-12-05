@@ -295,3 +295,47 @@ test("leaving Health drops the answer still on its way", async () => {
   });
   expect(errors).not.toHaveBeenCalled();
 });
+
+test("a slower answer for an earlier choice is dropped", async () => {
+  const held = new Map<string, (response: Response) => void>();
+  serve({
+    [`${API}get_system_health/*`]: ({ url }) => {
+      if (url.endsWith("/0"))
+        return recording("diagnostics_systemhealth_lab_0").body;
+      return new Promise<Response>((resolve) => {
+        held.set(url.slice(-1), resolve);
+      }) as unknown as Response;
+    },
+  });
+  const user = userEvent.setup();
+  render(<DiagnosticsHealth />);
+  await screen.findByRole("img", {
+    name: "System Information - Traffic | Lab",
+  });
+  const granularity = screen.getByRole("combobox", { name: "Granularity" });
+  await user.selectOptions(granularity, "1");
+  await user.selectOptions(granularity, "2");
+  await waitFor(() => expect(held.size).toBe(2));
+  const titled = (title: string) =>
+    new Response(
+      JSON.stringify({
+        ...(JSON.parse(
+          recording("diagnostics_systemhealth_lab_0").body,
+        ) as object),
+        title,
+      }),
+      { status: 200 },
+    );
+  await act(async () => {
+    held.get("2")?.(titled("Two"));
+    await Promise.resolve();
+  });
+  expect(await screen.findByRole("img", { name: "Two" })).toBeInTheDocument();
+  await act(async () => {
+    held.get("1")?.(titled("One"));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+  expect(screen.getByRole("img", { name: "Two" })).toBeInTheDocument();
+  expect(screen.queryByRole("img", { name: "One" })).toBeNull();
+  expect(screen.queryByRole("progressbar")).toBeNull();
+});

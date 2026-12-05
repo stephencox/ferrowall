@@ -194,7 +194,7 @@ test("Top talkers keeps, sums and sorts rows as traffic.volt", () => {
     100_000,
     ["lan"],
   );
-  // The busiest (in + out) first.
+  // The busiest (in + out) first: stock sorts by last seen only (bug list row 122).
   expect(first.map((row) => row.address)).toEqual(["192.0.2.2", "192.0.2.1"]);
   const second = talkers(
     first,
@@ -213,7 +213,7 @@ test("Top talkers keeps, sums and sorts rows as traffic.volt", () => {
     ["lan"],
   );
   const one = second.find((row) => row.address === "192.0.2.1") as Talker;
-  // Totals add up; the max keeps the highest rate (the bug list's rate_bits_in fix).
+  // Totals add up; the max keeps the highest rate.
   expect(one.totalIn).toBe(1500);
   expect(one.totalOut).toBe(150);
   expect(one.rateIn).toBe("4.0 Kb");
@@ -300,4 +300,46 @@ test("leaving Traffic stops both pollers, even with a top call in flight", async
   });
   expect(asked.length).toBe(after);
   expect(errors).not.toHaveBeenCalled();
+});
+
+test("both rate charts plot a point for every answer after the first", async () => {
+  let poll = 0;
+  serve((url) => {
+    if (url !== INTERFACE) return answer("diagnostics_traffic_top_lan");
+    poll += 1;
+    const body: TrafficAnswer = {
+      interfaces: {
+        lan: {
+          name: "LAN",
+          "bytes received": String(1000 * poll),
+          "bytes transmitted": String(500 * poll),
+        },
+      },
+      time: 100 + 2 * poll,
+    };
+    return new Response(JSON.stringify(body), { status: 200 });
+  });
+  render(<DiagnosticsTraffic />);
+  const rx = await screen.findByRole("img", { name: "In (bps)" });
+  const tx = screen.getByRole("img", { name: "Out (bps)" });
+  await act(() => vi.advanceTimersByTimeAsync(6_000));
+  // Four answers after the first, two seconds apart each: 4000 and 2000 bps.
+  const points = (chart: HTMLElement) =>
+    (chart.querySelector("path")?.getAttribute("d") ?? "").split(/[ML]/)
+      .length - 1;
+  expect(points(rx)).toBeGreaterThanOrEqual(3);
+  expect(points(tx)).toBe(points(rx));
+});
+
+test("a quick top answer is asked again after 2 s whatever the interval", async () => {
+  window.localStorage.setItem("api.diagnostics.traffic.interval", "10000");
+  const asked = serve(recorded);
+  render(<DiagnosticsTraffic />);
+  await screen.findByRole("img", { name: "Top hosts in (bps)" });
+  await act(() => vi.advanceTimersByTimeAsync(100));
+  const first = count(asked, TOP);
+  // Stock asks again at once and iftop's two seconds pace it; an instant answer waits
+  // out those two seconds, not the 10 s interval.
+  await act(() => vi.advanceTimersByTimeAsync(10_000));
+  expect(count(asked, TOP) - first).toBe(5);
 });

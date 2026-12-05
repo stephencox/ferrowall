@@ -24,6 +24,7 @@ import { favoriteUrl, selectedTrail } from "./menu";
 import { MenuSearch } from "./MenuSearch";
 import { PageBoundary } from "./PageBoundary";
 import { PhpGuiPage } from "./PhpGuiPage";
+import { StatusBanner, StatusDot, useSystemStatus } from "./SystemStatus";
 import type { MenuEntry, ShellFacts } from "./types";
 
 const DRAWER = 280;
@@ -64,6 +65,8 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
   const trail = menu ? selectedTrail(menu, location) : [];
   const starred = favoriteUrl(trail, location);
   const page = pageFor(location.pathname, pages);
+  // opnsense_status.js asks once per page load, with the page's path.
+  const system = useSystemStatus(location.pathname);
   const here = location.tab
     ? `${location.path}#${location.tab}`
     : location.path;
@@ -89,6 +92,11 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
           </Typography>
           {facts && <MenuSearch shell={facts} pages={pages} />}
           <Typography noWrap>{facts?.user}</Typography>
+          <StatusDot
+            status={system.status}
+            refused={system.refused}
+            onDismissed={system.reload}
+          />
         </Toolbar>
       </AppBar>
       <Drawer
@@ -129,6 +137,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
                 />
               )}
             </Stack>
+            <StatusBanner status={system.status} />
             <PageBoundary key={location.path}>
               {page ? (
                 <PageView page={page} tab={location.tab} />

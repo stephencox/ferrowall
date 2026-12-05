@@ -275,6 +275,23 @@ describe("the shell", () => {
     );
   });
 
+  test("the shell asks the status with the page's path on each page change", async () => {
+    window.history.replaceState(null, "", "/ui/core/firmware#status");
+    const sent = serve();
+    render(<Shell pages={pages} />);
+    await screen.findByRole("navigation", { name: "Menu" });
+    const asked = () =>
+      sent
+        .map((request) => new URL(request.url, "http://box"))
+        .filter((url) => url.pathname === "/api/core/system/status")
+        .map((url) => url.searchParams.get("path"));
+    await waitFor(() => expect(asked()).toEqual(["/ui/core/firmware"]));
+    act(() => navigate("/ui/core/tunables"));
+    await waitFor(() =>
+      expect(asked()).toEqual(["/ui/core/firmware", "/ui/core/tunables"]),
+    );
+  });
+
   test("the header names the host and the user", async () => {
     await shown("/ui/core/firmware#status");
     const banner = screen.getByRole("banner");

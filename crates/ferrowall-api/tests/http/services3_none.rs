@@ -32,11 +32,17 @@ async fn ids_with_nothing_installed_answers_like_php() {
 #[tokio::test]
 async fn the_portal_with_nothing_configured_answers_like_php() {
     let lab = lab_with(&[]);
+    // The vouchers helper on a box without a voucher server.
+    lab.configd.handle(|event| {
+        event
+            .starts_with("ferrowall vouchers 'providers' ")
+            .then(|| r#"{"provider":true,"result":[]}"#.to_string())
+    });
     let checked = replay_masked(
         &lab,
         |name| name.starts_with("portal_none_"),
         |text| text.replace(ROOT_PASSWORD, "<secret>"),
     )
     .await;
-    assert_eq!(checked, 3);
+    assert_eq!(checked, 6);
 }

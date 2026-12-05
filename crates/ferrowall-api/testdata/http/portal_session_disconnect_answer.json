@@ -1,0 +1,4 @@
+{
+ "configd": "captiveportal disconnect 'nosuchsession' 'Admin-Reset'",
+ "body": "{\"terminateCause\":\"UNKNOWN\"}\n\n\n"
+}

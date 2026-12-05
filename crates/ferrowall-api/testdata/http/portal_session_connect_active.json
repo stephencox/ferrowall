@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"zoneid\":0,\"sessionId\":\"tTvNXRo4IS7OJIZGr8wcZw==\",\"authenticated_via\":\"manual\",\"userName\":\"labuser\",\"startTime\":1796458108.912222,\"ipAddress\":\"192.0.2.50\",\"macAddress\":null,\"packets_in\":0,\"packets_out\":0,\"bytes_in\":0,\"bytes_out\":0,\"last_accessed\":1796458108.912222,\"acc_session_timeout\":null,\"acc_idle_timeout\":null,\"ipAddresses\":[\"192.0.2.50\"]}"
+}

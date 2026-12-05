@@ -15058,6 +15058,215 @@
   "body": "{}"
  },
  {
+  "name": "portal_session_list_clients",
+  "configd": "captiveportal list_clients",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "portal_session_search",
+  "method": "POST",
+  "path": "/api/captiveportal/session/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "portal_session_search_zone",
+  "method": "POST",
+  "path": "/api/captiveportal/session/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"selected_zones\": [\"0\"]}"
+ },
+ {
+  "name": "portal_session_search_other_zone",
+  "method": "POST",
+  "path": "/api/captiveportal/session/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"selected_zones\": [\"3\"]}"
+ },
+ {
+  "name": "portal_session_search_scalar_zone",
+  "method": "POST",
+  "path": "/api/captiveportal/session/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"selected_zones\": \"0\"}"
+ },
+ {
+  "name": "portal_session_search_scalar_zone1",
+  "method": "POST",
+  "path": "/api/captiveportal/session/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"selected_zones\": \"1\"}"
+ },
+ {
+  "name": "portal_session_list_zone0",
+  "configd": "captiveportal list_clients '0'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "portal_session_list",
+  "method": "GET",
+  "path": "/api/captiveportal/session/list/0",
+  "client": "root"
+ },
+ {
+  "name": "portal_session_list_unknown",
+  "method": "GET",
+  "path": "/api/captiveportal/session/list/7",
+  "client": "root"
+ },
+ {
+  "name": "portal_session_zones",
+  "method": "GET",
+  "path": "/api/captiveportal/session/zones",
+  "client": "root"
+ },
+ {
+  "name": "portal_session_connect_active",
+  "method": "POST",
+  "path": "/api/captiveportal/session/connect/0",
+  "client": "root",
+  "body": "{\"user\": \"labuser\", \"ip\": \"192.0.2.50\"}"
+ },
+ {
+  "name": "portal_session_connect_new",
+  "method": "POST",
+  "path": "/api/captiveportal/session/connect/0",
+  "client": "root",
+  "body": "{\"user\": \"apiuser\", \"ip\": \"192.0.2.53\"}"
+ },
+ {
+  "name": "portal_session_connect_unknown_zone",
+  "method": "POST",
+  "path": "/api/captiveportal/session/connect/7",
+  "client": "root",
+  "body": "{\"user\": \"x\", \"ip\": \"192.0.2.52\"}"
+ },
+ {
+  "name": "portal_session_disconnect_answer",
+  "configd": "captiveportal disconnect 'nosuchsession' 'Admin-Reset'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "portal_session_disconnect_unknown",
+  "method": "POST",
+  "path": "/api/captiveportal/session/disconnect/0",
+  "client": "root",
+  "body": "{\"sessionId\": \"nosuchsession\"}"
+ },
+ {
+  "name": "portal_session_disconnect_get",
+  "method": "GET",
+  "path": "/api/captiveportal/session/disconnect/0",
+  "client": "root"
+ },
+ {
+  "name": "portal_voucher_providers",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/list_providers",
+  "client": "root"
+ },
+ {
+  "name": "portal_voucher_groups",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/list_voucher_groups/labvouchers",
+  "client": "root"
+ },
+ {
+  "name": "portal_voucher_groups_unknown",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/list_voucher_groups/nosuchprovider",
+  "client": "root"
+ },
+ {
+  "name": "portal_voucher_list",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/list_vouchers/labvouchers/labgroup",
+  "client": "root"
+ },
+ {
+  "name": "portal_voucher_generate_zero",
+  "method": "POST",
+  "path": "/api/captiveportal/voucher/generate_vouchers/labvouchers",
+  "client": "root",
+  "body": "{\"count\": \"0\", \"validity\": \"600\", \"vouchergroup\": \"x\"}"
+ },
+ {
+  "name": "portal_voucher_generate_too_many",
+  "method": "POST",
+  "path": "/api/captiveportal/voucher/generate_vouchers/labvouchers",
+  "client": "root",
+  "body": "{\"count\": \"10001\", \"validity\": \"600\", \"vouchergroup\": \"x\"}"
+ },
+ {
+  "name": "portal_voucher_generate_get",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/generate_vouchers/labvouchers",
+  "client": "root"
+ },
+ {
+  "name": "portal_voucher_generate",
+  "method": "POST",
+  "path": "/api/captiveportal/voucher/generate_vouchers/labvouchers",
+  "client": "root",
+  "body": "{\"count\": \"2\", \"validity\": \"600\", \"expirytime\": \"0\", \"vouchergroup\": \"lab&gen#2\"}"
+ },
+ {
+  "name": "portal_voucher_groups_after",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/list_voucher_groups/labvouchers",
+  "client": "root"
+ },
+ {
+  "name": "portal_voucher_expire_unknown",
+  "method": "POST",
+  "path": "/api/captiveportal/voucher/expire_voucher/labvouchers",
+  "client": "root",
+  "body": "{\"username\": \"nosuchvoucher\"}"
+ },
+ {
+  "name": "portal_voucher_expire_no_username",
+  "method": "POST",
+  "path": "/api/captiveportal/voucher/expire_voucher/labvouchers",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "portal_voucher_drop_expired",
+  "method": "POST",
+  "path": "/api/captiveportal/voucher/drop_expired_vouchers/labvouchers/labgroup",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "portal_voucher_drop_group",
+  "method": "POST",
+  "path": "/api/captiveportal/voucher/drop_voucher_group/labvouchers/labgen2",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "portal_voucher_drop_group_get",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/drop_voucher_group/labvouchers/labgen2",
+  "client": "root"
+ },
+ {
+  "name": "portal_voucher_drop_unknown_provider",
+  "method": "POST",
+  "path": "/api/captiveportal/voucher/drop_voucher_group/nosuchprovider/x",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "portal_voucher_groups_end",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/list_voucher_groups/labvouchers",
+  "client": "root"
+ },
+ {
   "name": "portal_none_search_zones",
   "method": "POST",
   "path": "/api/captiveportal/settings/search_zones",
@@ -15075,6 +15284,24 @@
   "name": "portal_none_get_zone_new",
   "method": "GET",
   "path": "/api/captiveportal/settings/get_zone",
+  "client": "root"
+ },
+ {
+  "name": "portal_none_voucher_providers",
+  "method": "GET",
+  "path": "/api/captiveportal/voucher/list_providers",
+  "client": "root"
+ },
+ {
+  "name": "portal_none_session_zones",
+  "method": "GET",
+  "path": "/api/captiveportal/session/zones",
+  "client": "root"
+ },
+ {
+  "name": "portal_none_session_list",
+  "method": "GET",
+  "path": "/api/captiveportal/session/list/0",
   "client": "root"
  }
 ]

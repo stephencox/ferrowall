@@ -23,6 +23,7 @@ sshpass -e scp $O -P 10122 files/ferrowall-interfaces.php root@127.0.0.1:/tmp/fe
 sshpass -e scp $O -P 10122 files/ferrowall-openvpn.php root@127.0.0.1:/tmp/ferrowall-openvpn.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-ipsec.php root@127.0.0.1:/tmp/ferrowall-ipsec.php >/dev/null
 sshpass -e scp $O -P 10122 files/ferrowall-opendns.php root@127.0.0.1:/tmp/ferrowall-opendns.php >/dev/null
+sshpass -e scp $O -P 10122 files/ferrowall-vouchers.php root@127.0.0.1:/tmp/ferrowall-vouchers.php >/dev/null
 sshpass -e scp $O -P 10122 test/openvpn-check.php root@127.0.0.1:/tmp/ferrowall-openvpn-check.php >/dev/null
 sshpass -e scp $O -P 10122 test/trust-check.php root@127.0.0.1:/tmp/ferrowall-trust-check.php >/dev/null
 sshpass -e scp $O -P 10122 files/actions_ferrowall.conf root@127.0.0.1:/tmp/actions_ferrowall.conf >/dev/null
@@ -37,6 +38,7 @@ install -m 0755 /tmp/ferrowall-interfaces.php /usr/local/ferrowall/libexec/ferro
 install -m 0755 /tmp/ferrowall-openvpn.php /usr/local/ferrowall/libexec/ferrowall-openvpn.php
 install -m 0755 /tmp/ferrowall-ipsec.php /usr/local/ferrowall/libexec/ferrowall-ipsec.php
 install -m 0755 /tmp/ferrowall-opendns.php /usr/local/ferrowall/libexec/ferrowall-opendns.php
+install -m 0755 /tmp/ferrowall-vouchers.php /usr/local/ferrowall/libexec/ferrowall-vouchers.php
 install -m 0644 /tmp/actions_ferrowall.conf /usr/local/opnsense/service/conf/actions.d/actions_ferrowall.conf
 service configd restart >/dev/null
 php -l /usr/local/ferrowall/libexec/ferrowall-configure.php
@@ -47,9 +49,18 @@ php -l /usr/local/ferrowall/libexec/ferrowall-interfaces.php
 php -l /usr/local/ferrowall/libexec/ferrowall-openvpn.php
 php -l /usr/local/ferrowall/libexec/ferrowall-ipsec.php
 php -l /usr/local/ferrowall/libexec/ferrowall-opendns.php
+php -l /usr/local/ferrowall/libexec/ferrowall-vouchers.php
 # The OpenDNS helper refuses anything but `register` (never run: it reaches OpenDNS).
 test "$(configctl ferrowall opendns nosuchstep /nonexistent | head -1)" = "Execute error"
 echo "opendns helper: ok (lint and usage only)"
+# The vouchers helper lists the voucher servers (none on a golden box) and refuses an
+# unknown operation.
+echo '{}' > /tmp/ferrowall-vouchers-check.json
+chmod 600 /tmp/ferrowall-vouchers-check.json
+configctl ferrowall vouchers providers /tmp/ferrowall-vouchers-check.json | grep -q '^{"provider":true,"result":\['
+test "$(configctl ferrowall vouchers nosuchop /tmp/ferrowall-vouchers-check.json | head -1)" = "Execute error"
+rm -f /tmp/ferrowall-vouchers-check.json
+echo "vouchers helper: ok"
 # configd answers a failed script with its own "Execute error" (the reason goes to its log).
 test "$(configctl ferrowall configure nosuchstep | head -1)" = "Execute error"
 # Every step the helper offers runs through configd.

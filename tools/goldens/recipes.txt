@@ -47,4 +47,4 @@ dhcp radvd_ dhcrelay_ kea_agent_ kea_ddns_ kea_v4_ kea_v6_ kea_service_ kea_leas
 ntp ntpd_service_ ntpd_status_ ntpd_stopped_
 monit monit_settings_ monit_service_ monit_status_ monit_stopped_
 ids ids_settings_ ids_service_
-portal portal_zone_ portal_template_ portal_service_
+portal portal_zone_ portal_template_ portal_service_ portal_session_ portal_voucher_

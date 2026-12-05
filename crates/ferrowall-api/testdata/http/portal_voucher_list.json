@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "[{\"username\":\":fqvLP#y\",\"validity\":3600,\"expirytime\":0,\"starttime\":1796457834,\"endtime\":1796461434,\"state\":\"unused\"},{\"username\":\"FE4Z0:iH\",\"validity\":3600,\"expirytime\":0,\"starttime\":1796457834,\"endtime\":1796461434,\"state\":\"unused\"},{\"username\":\"o@_@6qtP\",\"validity\":3600,\"expirytime\":0,\"starttime\":1796457834,\"endtime\":1796461434,\"state\":\"unused\"}]"
+}

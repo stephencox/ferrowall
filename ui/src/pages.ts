@@ -325,6 +325,19 @@ const ntpdGps = page(() =>
 const ntpdPps = page(() =>
   import("./www/services_ntpd_pps").then((view) => view.ServicesNtpdPps),
 );
+const captivePortal = page(() =>
+  import("./views/captiveportal/index").then((view) => view.CaptivePortal),
+);
+const captivePortalSessions = page(() =>
+  import("./views/captiveportal/sessions").then(
+    (view) => view.CaptivePortalSessions,
+  ),
+);
+const captivePortalVouchers = page(() =>
+  import("./views/captiveportal/vouchers").then(
+    (view) => view.CaptivePortalVouchers,
+  ),
+);
 const ids = page(() => import("./views/ids/index").then((view) => view.Ids));
 const idsPolicy = page(() =>
   import("./views/ids/policy").then((view) => view.IdsPolicy),
@@ -373,6 +386,7 @@ const SYSTEM_LOGS = [
   "ntpd",
   "openvpn",
   "pkg",
+  "portalauth",
   "resolver",
   "routing",
   "suricata",
@@ -499,6 +513,9 @@ export const pages: Pages = new Map([
   ["/ui/dnsmasq/leases", dnsmasqLeases],
   ["/ui/ntpd/status", ntpdStatus],
   ["/ui/monit", monitSettings],
+  ["/ui/captiveportal", captivePortal],
+  ["/ui/captiveportal/session", captivePortalSessions],
+  ["/ui/captiveportal/voucher", captivePortalVouchers],
   ["/ui/ids", ids],
   ["/ui/ids/policy", idsPolicy],
   ["/ui/monit/status", monitStatus],

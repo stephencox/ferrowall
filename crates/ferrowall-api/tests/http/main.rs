@@ -7,6 +7,8 @@ mod auth_user;
 mod authenticators;
 mod backup;
 mod captiveportal;
+mod captiveportal_session;
+mod captiveportal_voucher;
 mod controller;
 mod crash_reporter;
 mod cron;

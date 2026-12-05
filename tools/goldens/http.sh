@@ -296,7 +296,11 @@ for case in json.load(open(cases)):
             made.append(answer["uuid"])
     except ValueError:
         pass
+    if "/api/captiveportal/voucher/generate_vouchers" in case.get("path", ""):
+        # Generated voucher passwords never reach the files.
+        body = re.sub(r'"password":"(?:\\.|[^"\\])*"', '"password":"masked-voucher-password"', body)
     if "/api/openvpn/export/download" in case.get("path", ""):
+
         body = export_download(body)
     body = UUID.sub("<uuid>", body)
     body = openvpn_keys(body)

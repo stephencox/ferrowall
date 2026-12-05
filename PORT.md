@@ -243,6 +243,37 @@ page's tests run it against a fake configd.
 A configd action for OpenDNS's update taking its credentials from a file, or the stock page's
 Test reading the saved account. Whether and when to ask is Stephen's call.
 
+## `ferrowall-vouchers.php`
+
+Installed as `/usr/local/ferrowall/libexec/ferrowall-vouchers.php`, with the configd action
+`ferrowall vouchers <op> <path>`. Services: Captive Portal: Vouchers works on the voucher
+databases (`/conf/vouchers_<refid>.db`, SQLite, passwords stored as `$6$` hashes) through
+`AuthenticationFactory` and its Voucher provider; the portal itself reads those databases, so
+they stay PHP's, and no configd action reaches them. The input (provider, group, counts, a
+username) is a JSON file written 0600 in a 0700 directory and removed on every path. Generated
+passwords exist only in the `generate` answer, which ferrowall passes to the browser: never
+an argument, a log line or a file. The action is `allowed_groups:wheel`.
+
+| Step | Calls | Needed by |
+|------|-------|-----------|
+| `providers` | `listServers()`, the voucher servers' names | `voucher/list_providers` |
+| `groups` | `listVoucherGroups()` | `voucher/list_voucher_groups` |
+| `vouchers` | `listVouchers($group)` | `voucher/list_vouchers` |
+| `drop` | `dropVoucherGroup($group)` | `voucher/drop_voucher_group` |
+| `expired` | `dropExpired($group)`: how many | `voucher/drop_expired_vouchers` |
+| `generate` | `generateVouchers($group, $count, $validity, $expirytime)` | `voucher/generate_vouchers` |
+| `expire` | `expireVoucher($username)` | `voucher/expire_voucher` |
+
+Each answers `{"provider": true, "result": …}`, or `{"provider": false}` when the provider isn't
+a voucher server (the controller's `$auth == null || !method_exists()`). The controller's own checks (the POST, the counts, the
+group's `&` and `#`) stay in ferrowall. `port/test/configure.sh` lints it, lists the voucher
+servers and checks configd refuses an unknown step; the portal recordings exercise the rest.
+
+### What would retire it
+
+configd actions for the voucher database's operations, taking their input from a file.
+Whether and when to ask is Stephen's call.
+
 ## What ferrowall reads directly
 
 System: Settings: Miscellaneous offers the crypto and thermal modules this system has,

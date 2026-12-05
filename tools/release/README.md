@@ -83,6 +83,10 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
        helper).
      Each of these four wants `tools/goldens/http_setup.php` run on the box before its seed
      (root's API key, which the seeds use, and the `limited` user), as `http.sh` does.
+     - power (the helpers, the build deployed, then `power_seed.sh lab` last: a filter
+       reload rewrites its `/tmp/rules.error`): `power`, and the Power pages and
+       `/ui/unbound/general` (the override banner) again. No set, case or run ever POSTs
+       `/api/core/system/reboot` or `/halt`.
      The calls of the areas ferrowall does not serve yet answer 404 and are the expected
      differences.
 

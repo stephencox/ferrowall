@@ -115,6 +115,13 @@ sessions, vouchers through the port's vouchers helper, the log) match the stock 
 `config.xml` unchanged) and the menus for three users match; with parts 1 and 2, every Services
 page matches in its own lab.
 
+Power: Reboot and Power Off match the stock GUI on 26.7.10, and with them the system status
+every stock page's header shows: the status dot coloured by what is pending, its dialog (each
+entry with its age and a dismiss for what isn't persistent, only what the user may open) and
+the banners scoped to a page (an Unbound override's on Unbound's pages). The pages, the API set
+(10 calls, `config.xml` unchanged; reboot and halt are never sent to a box) and the menus for
+three users match.
+
 ## Building
 
 ```

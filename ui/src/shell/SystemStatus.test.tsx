@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { answer, stubFetch, type Sent } from "../test/recorded";
 import { StatusBanner, StatusDot, useSystemStatus } from "./SystemStatus";
 
@@ -159,4 +159,21 @@ test("a refused status leaves the dot inert", async () => {
   await userEvent.click(dot);
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(asked(sent)).toHaveLength(1);
+});
+
+test("the status never follows a redirect: an ACL refusal is refused, nothing left pending", async () => {
+  const inits: RequestInit[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((_url: string, init: RequestInit = {}) => {
+      inits.push(init);
+      // fetch() with redirect "error" rejects on the ACL's redirect to "/".
+      return Promise.reject(new TypeError("Failed to fetch"));
+    }),
+  );
+  render(<Harness path="/ui/core/reboot" />);
+  const dot = await screen.findByLabelText("Show system status");
+  await waitFor(() => expect(dot).toHaveAttribute("data-status", "refused"));
+  expect(inits).toHaveLength(1);
+  expect(inits[0]?.redirect).toBe("error");
 });

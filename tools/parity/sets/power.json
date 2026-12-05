@@ -1,0 +1,12 @@
+[
+  ["GET", "/api/core/system/status"],
+  ["GET", "/api/core/system/status?path=%2Fui%2Funbound%2Fgeneral"],
+  ["GET", "/api/core/system/status?path=%2Fui%2Fcore%2Freboot"],
+  ["POST", "/api/core/system/status", {"path": "/ui/unbound/general"}],
+  ["GET", "/api/core/system/halt"],
+  ["GET", "/api/core/system/reboot"],
+  ["GET", "/api/core/system/dismiss_status"],
+  ["POST", "/api/core/system/dismiss_status", {"subject": "nosuch"}],
+  ["POST", "/api/core/system/dismiss_status", {"subject": "unboundoverride"}],
+  ["POST", "/api/core/system/dismiss_status", {}]
+]

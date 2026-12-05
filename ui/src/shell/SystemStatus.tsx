@@ -20,7 +20,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useId, useState } from "react";
-import { call, form } from "../api";
+import { form } from "../api";
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
 
@@ -94,22 +94,37 @@ export function useSystemStatus(path: string): {
   useEffect(() => {
     let current = true;
     const query = new URLSearchParams({ path }).toString();
-    call<Status>("GET", `${STATUS}?${query}`).then(
-      (answer) => {
-        // An answer without the metadata (no status at all) is as good as a refusal.
-        const valid =
-          typeof answer === "object" && answer !== null && "metadata" in answer;
-        if (current)
-          setFound(
-            valid
-              ? { status: read(answer), refused: false }
-              : { refused: true },
-          );
-      },
-      () => {
-        if (current) setFound({ refused: true });
-      },
-    );
+    // Not through call(): the ACL answers a user without System: Status with a redirect,
+    // and a manual redirect leaves the browser's follow-up request to "/" pending. Here a
+    // redirect is an error, so a refusal (or a signed-out session) only leaves the dot inert.
+    fetch(`${STATUS}?${query}`, {
+      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+      redirect: "error",
+    })
+      .then((response) =>
+        response.ok
+          ? (response.json() as Promise<unknown>)
+          : Promise.reject(new Error()),
+      )
+      .then(
+        (answer) => {
+          // An answer without the metadata (no status at all) is as good as a refusal.
+          const valid =
+            typeof answer === "object" &&
+            answer !== null &&
+            "metadata" in answer;
+          if (current)
+            setFound(
+              valid
+                ? { status: read(answer as Status), refused: false }
+                : { refused: true },
+            );
+        },
+        () => {
+          if (current) setFound({ refused: true });
+        },
+      );
     return () => {
       current = false;
     };

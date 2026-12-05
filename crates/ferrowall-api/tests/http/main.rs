@@ -51,6 +51,8 @@ mod ipsec_settings;
 mod ipsec_status;
 mod ipsec_tunnel;
 mod ipsec_vti;
+mod kea_leases;
+mod kea_settings;
 mod lab;
 mod language;
 #[path = "../support/ldap_wire.rs"]

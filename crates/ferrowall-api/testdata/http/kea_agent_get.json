@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"ctrlagent\":{\"general\":{\"enabled\":\"1\",\"http_host\":\"127.0.0.1\",\"http_port\":\"8000\"}}}"
+}

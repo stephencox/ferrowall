@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"total\":0,\"rowCount\":0,\"current\":1,\"rows\":[],\"stats\":{\"active\":0,\"inactive\":0,\"total\":0},\"interfaces\":[]}"
+}

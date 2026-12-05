@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"subnet4.subnet\":\"Please specify a valid network segment or IP address.\",\"subnet4.option_data.static_routes\":\"Entry \\\"x,\\\" is not a valid dest-ip,router-ip pair.\",\"subnet4.pools\":\"Entry \\\"bad\\\" is not a valid range or subnet.\"}}"
+}

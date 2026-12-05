@@ -2,7 +2,7 @@
 //! base's actions over `entries` (its items posted as `entries` too).
 
 use super::{param, RADVD};
-use crate::mvc::router::Endpoints;
+use crate::mvc::router::{required, Endpoints, Reply};
 
 const ENTRIES: &str = "entries";
 
@@ -20,15 +20,21 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(RADVD.add_base(call, ENTRIES, ENTRIES))
     });
     api.route("radvd", "settings", "del_entry", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         Box::pin(RADVD.del_base(call, ENTRIES, uuid))
     });
     api.route("radvd", "settings", "set_entry", |call| {
-        let uuid = param(&call, 0);
-        Box::pin(RADVD.set_base(call, ENTRIES, ENTRIES, uuid))
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
+        Box::pin(RADVD.set_base(call, ENTRIES, ENTRIES, Some(uuid)))
     });
     api.route("radvd", "settings", "toggle_entry", |call| {
-        let uuid = param(&call, 0).unwrap_or_default();
+        let Some(uuid) = required(&call) else {
+            return Box::pin(async { Reply::not_found() });
+        };
         let enabled = param(&call, 1);
         Box::pin(RADVD.toggle_base(call, ENTRIES, uuid, enabled))
     });

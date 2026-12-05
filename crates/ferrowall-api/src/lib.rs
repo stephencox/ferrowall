@@ -20,6 +20,7 @@ pub mod forms;
 pub mod hostdiscovery;
 pub mod interfaces;
 pub mod ipsec;
+pub mod kea;
 pub mod menu;
 pub mod mvc;
 pub mod openvpn;
@@ -272,6 +273,7 @@ pub fn endpoints() -> Endpoints {
     unbound::routes(&mut api);
     radvd::routes(&mut api);
     dhcrelay::routes(&mut api);
+    kea::routes(&mut api);
     openvpn::routes(&mut api);
     trafficshaper::routes(&mut api);
     hostdiscovery::routes(&mut api);

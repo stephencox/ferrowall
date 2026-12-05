@@ -1,5 +1,5 @@
-//! The DHCP relay's search on the golden box, with no relay configured
-//! (`dhcp_none_relay_`).
+//! The DHCP relay's and Kea's searches on the golden box, with neither configured
+//! (`dhcp_none_relay_`, `dhcp_none_kea_`).
 
 use crate::lab::{lab_with, replay};
 
@@ -9,5 +9,14 @@ async fn a_relay_search_on_the_golden_box_answers_as_php_does() {
     assert_eq!(
         replay(&lab, |name| name.starts_with("dhcp_none_relay_")).await,
         1
+    );
+}
+
+#[tokio::test]
+async fn kea_on_the_golden_box_answers_as_php_does() {
+    let lab = lab_with(&[]);
+    assert_eq!(
+        replay(&lab, |name| name.starts_with("dhcp_none_kea_")).await,
+        6
     );
 }

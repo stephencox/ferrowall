@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"status\":\"disabled\",\"widget\":{\"caption_restart\":\"Restart\",\"caption_start\":\"Start\",\"caption_stop\":\"Stop\"}}"
+}

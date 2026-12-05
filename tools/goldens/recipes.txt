@@ -37,4 +37,4 @@ wireguard wireguard_server_ wireguard_service_ wireguard_show_ wireguard_showlab
 unbound unbound_settings_ unbound_service_ unbound_diag_ unbound_overview_
 unbound_stopped unbound_none_
 
-dhcp radvd_ dhcrelay_
+dhcp radvd_ dhcrelay_ kea_agent_ kea_ddns_ kea_v4_ kea_v6_ kea_service_ kea_leases_

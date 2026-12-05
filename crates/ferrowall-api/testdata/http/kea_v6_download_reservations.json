@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "ip_address;prefix;duid;hw_address;hostname;domain_search;option;description\n2001:db8:1::10;;00:01:00:01:aa:bb:cc:dd:02:00:00:00:00:20;;lab-res6;;;\"lab by duid\"\n2001:db8:7::10;;00:01:00:01:aa:bb:cc:dd:02:00:00:00:07:10;;http-res6;;;\n"
+}

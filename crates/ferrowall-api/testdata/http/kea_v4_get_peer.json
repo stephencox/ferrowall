@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"peer\":{\"name\":\"http-peer\",\"role\":{\"primary\":{\"value\":\"Primary\",\"selected\":1},\"standby\":{\"value\":\"Standby\",\"selected\":0}},\"url\":\"http:\\/\\/192.0.2.3:8001\\/\"}}"
+}

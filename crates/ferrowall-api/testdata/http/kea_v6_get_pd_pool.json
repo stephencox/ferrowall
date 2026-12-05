@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"pd_pool\":{\"subnet\":{\"<uuid>\":{\"value\":\"LABDHCP 2001:db8:1::\\/64\",\"selected\":0},\"<uuid>\":{\"value\":\"LABDHCP 2001:db8:7::\\/64\",\"selected\":1}},\"prefix\":\"2001:db8:300::\",\"prefix_len\":\"56\",\"delegated_len\":\"64\",\"description\":\"http pd\"}}"
+}

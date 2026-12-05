@@ -33,31 +33,57 @@ async fn reconfigure_sends_dhcrelay_configure_whatever_it_answers() {
     assert_eq!(sent, ["dhcrelay configure"]);
 }
 
-/// `service list` answering nothing PHP can iterate: a warning, which api.php makes a 500.
+/// `service list` answering nothing PHP can iterate: foreach warns (outside OPNsense's
+/// error_reporting, so no exception) and every row is grey.
 #[tokio::test]
 async fn a_relay_search_without_service_list_answers_as_php_does() {
     let lab = relay_lab();
     lab.configd.answer("service list 'dhcrelay'", "");
+    assert_eq!(relay_statuses(&lab).await, ["grey", "grey"]);
+}
+
+/// A service without a status is green (strpos(null) is false); one that is plain text is a
+/// TypeError in PHP (an offset read on a string): a 500.
+#[tokio::test]
+async fn odd_service_list_entries_answer_as_php_does() {
+    let lab = relay_lab();
+    lab.configd.answer(
+        "service list 'dhcrelay'",
+        r#"[{"id": "178f70ba-2fc6-45db-979f-c8f79b72a13c"}, 5, null]"#,
+    );
+    assert_eq!(relay_statuses(&lab).await, ["grey", "green"]);
+    lab.configd
+        .answer("service list 'dhcrelay'", r#"["dhcrelay"]"#);
+    let answer = search(&lab).await;
+    assert_eq!(answer.status, 500);
+}
+
+async fn search(lab: &Lab) -> crate::lab::Answer {
     let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
     let headers = [
         ("cookie", format!("ferrowall_session={session}")),
         ("x-csrftoken", token),
         ("content-type", "application/json".to_string()),
     ];
-    let answer = send(
+    send(
         &lab.router,
         "POST",
         "/api/dhcrelay/settings/search_relay",
         &headers,
         r#"{"current":1,"rowCount":-1,"sort":{},"searchPhrase":""}"#,
     )
-    .await;
-    // api.php turns PHP's warning for foreach over json_decode('') (null) into an
-    // ErrorException: a 500.
-    assert_eq!(answer.status, 500);
+    .await
+}
+
+/// Each row's status, in the search's order (opt1's relay, then opt2's).
+async fn relay_statuses(lab: &Lab) -> Vec<String> {
+    let answer = search(lab).await;
+    assert_eq!(answer.status, 200, "{}", answer.body);
     let body: serde_json::Value = serde_json::from_str(&answer.body).unwrap();
-    assert_eq!(
-        body,
-        serde_json::json!({"errorMessage": "Unexpected error, check log for details"})
-    );
+    body["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["status"].as_str().unwrap().to_string())
+        .collect()
 }

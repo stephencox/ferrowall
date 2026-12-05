@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"ctrlagent.general.http_host\":\"Please specify a valid network segment or IP address.\",\"ctrlagent.general.http_port\":\"Please specify a valid port number (1-65535).\"}}"
+}

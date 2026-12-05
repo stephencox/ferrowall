@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"reservation\":{\"subnet\":{\"<uuid>\":{\"value\":\"192.0.2.0\\/24\",\"selected\":0},\"<uuid>\":{\"value\":\"198.51.100.0\\/24\",\"selected\":1},\"<uuid>\":{\"value\":\"203.0.113.0\\/24\",\"selected\":0}},\"ip_address\":\"198.51.100.10\",\"hw_address\":\"02:00:00:00:02:10\",\"client_id\":\"\",\"hostname\":\"http-res\",\"description\":\"\",\"next_server\":\"\",\"option_data\":{\"domain_name_servers\":{\"\":{\"value\":\"\",\"selected\":1}},\"domain_search\":{\"\":{\"value\":\"\",\"selected\":1}},\"routers\":{\"\":{\"value\":\"\",\"selected\":1}},\"static_routes\":\"\",\"classless_static_route\":\"\",\"domain_name\":\"\",\"ntp_servers\":{\"\":{\"value\":\"\",\"selected\":1}},\"time_servers\":{\"\":{\"value\":\"\",\"selected\":1}},\"tftp_server_name\":\"\",\"boot_file_name\":\"\"},\"option\":{\"<uuid>\":{\"value\":\"lab root path\",\"selected\":0},\"<uuid>\":{\"value\":\"lab wpad\",\"selected\":0}}}}"
+}

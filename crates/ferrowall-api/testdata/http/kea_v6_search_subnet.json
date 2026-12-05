@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"rows\":[{\"uuid\":\"<uuid>\",\"subnet_id\":\"1\",\"subnet\":\"2001:db8:1::\\/64\",\"valid_lifetime\":\"\",\"allocator\":\"\",\"pd-allocator\":\"\",\"option_data_autocollect\":\"0\",\"option_data.dns_servers\":\"\",\"option_data.domain_search\":\"\",\"option_data.v6_dnr\":\"\",\"option\":\"\",\"pools\":\"2001:db8:1::100-2001:db8:1::1ff\",\"interface\":\"opt1\",\"%interface\":\"LABDHCP\",\"dynamic_prefix\":\"0\",\"ddns_forward_zone\":\"\",\"ddns_reverse_zone\":\"\",\"ddns_qualifying_suffix\":\"\",\"ddns_dns_server\":\"\",\"ddns_dns_port\":\"\",\"ddns_domain_key_name\":\"\",\"ddns_domain_key_secret\":\"\",\"ddns_domain_key_algorithm\":\"\",\"ddns_override_no_update\":\"0\",\"ddns_override_client_update\":\"0\",\"ddns_update_on_renew\":\"0\",\"ddns_conflict_resolution_mode\":\"\",\"description\":\"lab subnet6\"}],\"rowCount\":1,\"total\":1,\"current\":1}"
+}

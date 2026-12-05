@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"dhcpv6\":{\"general\":{\"enabled\":\"1\",\"manual_config\":\"0\",\"interfaces\":{\"opt1\":{\"value\":\"LABDHCP\",\"selected\":1},\"opt2\":{\"value\":\"LABRELAY\",\"selected\":0},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"service_sockets_max_retries\":\"\",\"service_sockets_retry_wait_time\":\"\",\"valid_lifetime\":\"4000\",\"decline_probation_period\":\"\",\"mac_sources\":{\"duid\":{\"value\":\"duid\",\"selected\":0},\"ipv6-link-local\":{\"value\":\"ipv6-link-local\",\"selected\":1},\"client-link-addr-option\":{\"value\":\"client-link-addr-option\",\"selected\":0},\"remote-id\":{\"value\":\"remote-id\",\"selected\":0},\"docsis-cmts\":{\"value\":\"docsis-cmts\",\"selected\":0},\"docsis-modem\":{\"value\":\"docsis-modem\",\"selected\":0}},\"fwrules\":\"1\"},\"lexpire\":{\"hold_reclaimed_time\":\"\",\"reclaim_timer_wait_time\":\"\",\"flush_reclaimed_timer_wait_time\":\"\",\"max_reclaim_time\":\"\",\"max_reclaim_leases\":\"\",\"unwarned_reclaim_cycles\":\"\"},\"ha\":{\"enabled\":\"0\",\"this_server_name\":\"\",\"max_unacked_clients\":\"2\",\"%this_server_name\":\"labgate\"}}}"
+}

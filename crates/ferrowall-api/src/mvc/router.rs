@@ -164,6 +164,26 @@ pub struct Endpoints {
     entries: Vec<Entry>,
 }
 
+impl Reply {
+    /// PHP's answer when there is no action to call: no method by that name, or one called
+    /// without a required argument (`setItemAction($uuid)` without a uuid).
+    pub fn not_found() -> Reply {
+        Reply::Error(
+            hyper::StatusCode::NOT_FOUND,
+            serde_json::json!({ "errorMessage": "Endpoint not found" }),
+        )
+    }
+}
+
+/// A required route argument (`$uuid`): the first parameter, when given and not empty.
+pub fn required(call: &Call) -> Option<String> {
+    call.route
+        .params
+        .first()
+        .cloned()
+        .filter(|uuid| !uuid.is_empty())
+}
+
 impl Endpoints {
     /// Adds `/api/<module>/<controller>/<action>`, for example
     /// `route("core", "menu", "search", core::menu::search)`.

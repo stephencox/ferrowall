@@ -1,0 +1,4 @@
+{
+ "configd": "kea list leases4",
+ "body": "{\"records\":[{\"address\":\"192.0.2.100\",\"prefix_len\":128,\"type\":\"\",\"hwaddr\":\"02:00:00:00:01:00\",\"duid\":\"\",\"client_id\":\"\",\"iaid\":\"\",\"valid_lifetime\":86400,\"expire\":1796522262,\"hostname\":\"lab-client-a\",\"state\":0,\"if\":\"vtnet1\",\"if_descr\":\"\",\"is_reserved\":[]},{\"address\":\"192.0.2.10\",\"prefix_len\":128,\"type\":\"\",\"hwaddr\":\"02:00:00:00:00:10\",\"duid\":\"\",\"client_id\":\"\",\"iaid\":\"\",\"valid_lifetime\":86400,\"expire\":1796522262,\"hostname\":\"lab-res\",\"state\":0,\"if\":\"vtnet1\",\"if_descr\":\"\",\"is_reserved\":[\"hwaddr\"]}]}\n\n\n"
+}

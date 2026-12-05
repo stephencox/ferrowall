@@ -12524,5 +12524,691 @@
   "path": "/api/dhcrelay/settings/search_relay",
   "client": "root",
   "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_agent_get",
+  "method": "GET",
+  "path": "/api/kea/ctrl_agent/get",
+  "client": "root"
+ },
+ {
+  "name": "kea_agent_get_post",
+  "method": "POST",
+  "path": "/api/kea/ctrl_agent/get",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_agent_set_bad",
+  "method": "POST",
+  "path": "/api/kea/ctrl_agent/set",
+  "client": "root",
+  "body": "{\"ctrlagent\": {\"general\": {\"enabled\": \"1\", \"http_host\": \"nope host\", \"http_port\": \"99999\"}}}"
+ },
+ {
+  "name": "kea_agent_set",
+  "method": "POST",
+  "path": "/api/kea/ctrl_agent/set",
+  "client": "root",
+  "body": "{\"ctrlagent\": {\"general\": {\"enabled\": \"1\", \"http_host\": \"127.0.0.1\", \"http_port\": \"8001\"}}}"
+ },
+ {
+  "name": "kea_agent_set_get",
+  "method": "GET",
+  "path": "/api/kea/ctrl_agent/set",
+  "client": "root"
+ },
+ {
+  "name": "kea_agent_get_after",
+  "method": "GET",
+  "path": "/api/kea/ctrl_agent/get",
+  "client": "root"
+ },
+ {
+  "name": "kea_ddns_get",
+  "method": "GET",
+  "path": "/api/kea/ddns/get",
+  "client": "root"
+ },
+ {
+  "name": "kea_ddns_set_bad",
+  "method": "POST",
+  "path": "/api/kea/ddns/set",
+  "client": "root",
+  "body": "{\"ddns\": {\"general\": {\"enabled\": \"0\", \"server_ip\": \"nope\", \"server_port\": \"70000\"}}}"
+ },
+ {
+  "name": "kea_ddns_set",
+  "method": "POST",
+  "path": "/api/kea/ddns/set",
+  "client": "root",
+  "body": "{\"ddns\": {\"general\": {\"enabled\": \"0\", \"server_ip\": \"127.0.0.1\", \"server_port\": \"53002\"}}}"
+ },
+ {
+  "name": "kea_ddns_get_after",
+  "method": "GET",
+  "path": "/api/kea/ddns/get",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_get",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_search_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/search_subnet",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v4_get_subnet",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_subnet/6ea33aac-23f4-41e3-9c8f-0f44bc8a3962",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_get_subnet_new",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_subnet",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_get_subnet_copy",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_subnet/6ea33aac-23f4-41e3-9c8f-0f44bc8a3962?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_get_subnet_copy_new",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_subnet?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_get_subnet_missing",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_subnet/00000000-0000-4000-8000-000000000000?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_add_subnet_bad",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/add_subnet",
+  "client": "root",
+  "body": "{\"subnet4\": {\"subnet\": \"nope\", \"pools\": \"bad\", \"option_data\": {\"static_routes\": \"x\"}}}"
+ },
+ {
+  "name": "kea_v4_add_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/add_subnet",
+  "client": "root",
+  "body": "{\"subnet4\": {\"subnet\": \"198.51.100.0/24\", \"pools\": \"198.51.100.10-198.51.100.20\", \"description\": \"http subnet\"}}"
+ },
+ {
+  "name": "kea_v4_set_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/set_subnet/{uuid0}",
+  "client": "root",
+  "body": "{\"subnet4\": {\"subnet\": \"198.51.100.0/24\", \"description\": \"http subnet set\", \"option_data\": {\"routers\": \"198.51.100.1\"}}}"
+ },
+ {
+  "name": "kea_v4_set_subnet_no_uuid",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/set_subnet",
+  "client": "root",
+  "body": "{\"subnet4\": {\"subnet\": \"198.51.100.0/24\"}}"
+ },
+ {
+  "name": "kea_v4_get_post",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/get",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v4_get_subnet_added",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_subnet/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_search_reservation",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/search_reservation",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v4_add_reservation_bad",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/add_reservation",
+  "client": "root",
+  "body": "{\"reservation\": {\"subnet\": \"{uuid0}\", \"ip_address\": \"192.0.2.99\", \"hw_address\": \"02:00:00:00:02:10\", \"client_id\": \"01:02\"}}"
+ },
+ {
+  "name": "kea_v4_add_reservation",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/add_reservation",
+  "client": "root",
+  "body": "{\"reservation\": {\"subnet\": \"{uuid0}\", \"ip_address\": \"198.51.100.10\", \"hw_address\": \"02:00:00:00:02:10\", \"hostname\": \"http-res\"}}"
+ },
+ {
+  "name": "kea_v4_del_subnet_in_use",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/del_subnet/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v4_get_reservation",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_reservation/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_set_reservation",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/set_reservation/{uuid1}",
+  "client": "root",
+  "body": "{\"reservation\": {\"subnet\": \"{uuid0}\", \"ip_address\": \"198.51.100.10\", \"hw_address\": \"02:00:00:00:02:10\", \"hostname\": \"http-res-set\"}}"
+ },
+ {
+  "name": "kea_v4_download_reservations",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/download_reservations",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_upload_reservations_get",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/upload_reservations",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_upload_reservations",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/upload_reservations",
+  "client": "root",
+  "body": "{\"payload\": \"hw_address,ip_address,hostname,description\\n02:00:00:00:02:10,198.51.100.10,csv-res,from csv\\n02:00:00:00:02:99,10.9.9.9,csv-bad,no subnet\\n\"}"
+ },
+ {
+  "name": "kea_v4_search_reservation_uploaded",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/search_reservation",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v4_del_reservation",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/del_reservation/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v4_search_option",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/search_option",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v4_add_option",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/add_option",
+  "client": "root",
+  "body": "{\"option\": {\"code\": \"6\", \"encoding\": \"ipv4-address\", \"data\": \"192.0.2.53\", \"description\": \"http option\"}}"
+ },
+ {
+  "name": "kea_v4_get_option",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_option/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_set_option",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/set_option/{uuid2}",
+  "client": "root",
+  "body": "{\"option\": {\"code\": \"6\", \"encoding\": \"string\", \"data\": \"x\", \"description\": \"http option\"}}"
+ },
+ {
+  "name": "kea_v4_del_option",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/del_option/{uuid2}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v4_search_peer",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/search_peer",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v4_add_peer",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/add_peer",
+  "client": "root",
+  "body": "{\"peer\": {\"name\": \"http-peer\", \"role\": \"primary\", \"url\": \"http://192.0.2.3:8001/\"}}"
+ },
+ {
+  "name": "kea_v4_get_peer",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get_peer/{uuid3}",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_set_peer",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/set_peer/{uuid3}",
+  "client": "root",
+  "body": "{\"peer\": {\"name\": \"http-peer\", \"role\": \"standby\", \"url\": \"nope\"}}"
+ },
+ {
+  "name": "kea_v4_del_peer",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/del_peer/{uuid3}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v4_del_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/del_subnet/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v4_del_subnet_again",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/del_subnet/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v4_ifconfig_answer",
+  "configd": "interface list ifconfig",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "kea_v4_set_bad",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/set",
+  "client": "root",
+  "body": "{\"dhcpv4\": {\"general\": {\"enabled\": \"1\", \"interfaces\": \"opt1\", \"valid_lifetime\": \"abc\"}}}"
+ },
+ {
+  "name": "kea_v4_set",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/set",
+  "client": "root",
+  "body": "{\"dhcpv4\": {\"general\": {\"enabled\": \"1\", \"interfaces\": \"opt1\", \"valid_lifetime\": \"4200\"}}}"
+ },
+ {
+  "name": "kea_v4_get_after",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get",
+  "client": "root"
+ },
+ {
+  "name": "kea_v4_search_subnet_after",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/search_subnet",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v6_get",
+  "method": "GET",
+  "path": "/api/kea/dhcpv6/get",
+  "client": "root"
+ },
+ {
+  "name": "kea_v6_search_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/search_subnet",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v6_get_subnet",
+  "method": "GET",
+  "path": "/api/kea/dhcpv6/get_subnet/07793a9f-779c-4f66-bbbf-5c6a860fcee1",
+  "client": "root"
+ },
+ {
+  "name": "kea_v6_get_subnet_copy",
+  "method": "GET",
+  "path": "/api/kea/dhcpv6/get_subnet/07793a9f-779c-4f66-bbbf-5c6a860fcee1?fetchmode=copy",
+  "client": "root"
+ },
+ {
+  "name": "kea_v6_add_subnet_bad",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/add_subnet",
+  "client": "root",
+  "body": "{\"subnet6\": {\"interface\": \"opt2\", \"subnet\": \"2001:db8:7::/64\", \"pools\": \"2001:db8:8::1-2001:db8:8::9\"}}"
+ },
+ {
+  "name": "kea_v6_add_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/add_subnet",
+  "client": "root",
+  "body": "{\"subnet6\": {\"interface\": \"opt1\", \"subnet\": \"2001:db8:7::/64\", \"pools\": \"2001:db8:7::10-2001:db8:7::20\", \"description\": \"http subnet6\"}}"
+ },
+ {
+  "name": "kea_v6_set_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/set_subnet/{uuid0}",
+  "client": "root",
+  "body": "{\"subnet6\": {\"interface\": \"opt1\", \"subnet\": \"2001:db8:7::/64\", \"description\": \"http subnet6 set\"}}"
+ },
+ {
+  "name": "kea_v6_search_reservation",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/search_reservation",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v6_add_reservation",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/add_reservation",
+  "client": "root",
+  "body": "{\"reservation\": {\"subnet\": \"{uuid0}\", \"ip_address\": \"2001:db8:7::10\", \"duid\": \"00:01:00:01:aa:bb:cc:dd:02:00:00:00:07:10\", \"hostname\": \"http-res6\"}}"
+ },
+ {
+  "name": "kea_v6_download_reservations",
+  "method": "GET",
+  "path": "/api/kea/dhcpv6/download_reservations",
+  "client": "root"
+ },
+ {
+  "name": "kea_v6_upload_reservations",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/upload_reservations",
+  "client": "root",
+  "body": "{\"payload\": \"duid,ip_address,hostname\\n00:01:00:01:aa:bb:cc:dd:02:00:00:00:07:10,2001:db8:7::10,csv-res6\\n00:01:00:01:aa:bb:cc:dd:02:00:00:00:07:99,2001:db8:99::1,csv-bad6\\n\"}"
+ },
+ {
+  "name": "kea_v6_search_reservation_uploaded",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/search_reservation",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v6_del_reservation",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/del_reservation/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v6_search_option",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/search_option",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v6_add_option",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/add_option",
+  "client": "root",
+  "body": "{\"option\": {\"code\": \"23\", \"encoding\": \"ipv6-address\", \"data\": \"2001:db8::53\", \"description\": \"http option6\"}}"
+ },
+ {
+  "name": "kea_v6_del_option",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/del_option/{uuid2}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v6_search_pd_pool",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/search_pd_pool",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v6_add_pd_pool_bad",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/add_pd_pool",
+  "client": "root",
+  "body": "{\"pd_pool\": {\"subnet\": \"{uuid0}\", \"prefix\": \"2001:db8:100::\", \"prefix_len\": \"60\", \"delegated_len\": \"56\"}}"
+ },
+ {
+  "name": "kea_v6_add_pd_pool",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/add_pd_pool",
+  "client": "root",
+  "body": "{\"pd_pool\": {\"subnet\": \"{uuid0}\", \"prefix\": \"2001:db8:300::\", \"prefix_len\": \"56\", \"delegated_len\": \"64\", \"description\": \"http pd\"}}"
+ },
+ {
+  "name": "kea_v6_get_pd_pool",
+  "method": "GET",
+  "path": "/api/kea/dhcpv6/get_pd_pool/{uuid3}",
+  "client": "root"
+ },
+ {
+  "name": "kea_v6_set_pd_pool",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/set_pd_pool/{uuid3}",
+  "client": "root",
+  "body": "{\"pd_pool\": {\"subnet\": \"{uuid0}\", \"prefix\": \"2001:db8:300::\", \"prefix_len\": \"56\", \"delegated_len\": \"60\", \"description\": \"http pd set\"}}"
+ },
+ {
+  "name": "kea_v6_del_subnet_in_use",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/del_subnet/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v6_del_pd_pool",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/del_pd_pool/{uuid3}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v6_search_peer",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/search_peer",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_v6_del_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/del_subnet/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_v6_set",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/set",
+  "client": "root",
+  "body": "{\"dhcpv6\": {\"general\": {\"enabled\": \"1\", \"interfaces\": \"opt1\"}}}"
+ },
+ {
+  "name": "kea_v6_readonly_set",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/set",
+  "client": "readonly",
+  "body": "{\"dhcpv6\": {\"general\": {\"enabled\": \"0\"}}}"
+ },
+ {
+  "name": "kea_service_status_answer",
+  "configd": "'kea' status",
+  "run": "kea status"
+ },
+ {
+  "name": "kea_service_status",
+  "method": "GET",
+  "path": "/api/kea/service/status",
+  "client": "root"
+ },
+ {
+  "name": "kea_service_reconfigure_get",
+  "method": "GET",
+  "path": "/api/kea/service/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "kea_service_reconfigure",
+  "method": "POST",
+  "path": "/api/kea/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_service_status_after_answer",
+  "configd": "'kea' status",
+  "run": "kea status"
+ },
+ {
+  "name": "kea_service_status_after",
+  "method": "GET",
+  "path": "/api/kea/service/status",
+  "client": "root"
+ },
+ {
+  "name": "kea_leases_v4_answer",
+  "configd": "kea list leases4",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "kea_leases_v4_search",
+  "method": "POST",
+  "path": "/api/kea/leases4/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_leases_v4_search_opt1",
+  "method": "POST",
+  "path": "/api/kea/leases4/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"selected_interfaces\": [\"opt1\"]}"
+ },
+ {
+  "name": "kea_leases_v4_search_lan",
+  "method": "POST",
+  "path": "/api/kea/leases4/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"hostname\": \"desc\"}, \"searchPhrase\": \"\", \"selected_interfaces\": [\"lan\"]}"
+ },
+ {
+  "name": "kea_leases_v4_search_phrase",
+  "method": "POST",
+  "path": "/api/kea/leases4/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": 1, \"sort\": {\"address\": \"desc\"}, \"searchPhrase\": \"lab-res\"}"
+ },
+ {
+  "name": "kea_leases_v6_answer",
+  "configd": "kea list leases6",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "kea_leases_v6_search",
+  "method": "POST",
+  "path": "/api/kea/leases6/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "kea_leases_v4_del_lease_get",
+  "method": "GET",
+  "path": "/api/kea/leases4/del_lease/192.0.2.100",
+  "client": "root"
+ },
+ {
+  "name": "kea_leases_v4_del_lease_missing",
+  "method": "POST",
+  "path": "/api/kea/leases4/del_lease",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "kea_leases_v4_del_lease",
+  "method": "POST",
+  "path": "/api/kea/leases4/del_lease/192.0.2.100",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dhcp_none_kea_v4_search_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv4/search_subnet",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dhcp_none_kea_v6_search_subnet",
+  "method": "POST",
+  "path": "/api/kea/dhcpv6/search_subnet",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dhcp_none_kea_v4_get",
+  "method": "GET",
+  "path": "/api/kea/dhcpv4/get",
+  "client": "root"
+ },
+ {
+  "name": "dhcp_none_kea_leases_v4_answer",
+  "configd": "kea list leases4",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "dhcp_none_kea_leases_v4_search",
+  "method": "POST",
+  "path": "/api/kea/leases4/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dhcp_none_kea_leases_v6_answer",
+  "configd": "kea list leases6",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "dhcp_none_kea_leases_v6_search",
+  "method": "POST",
+  "path": "/api/kea/leases6/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dhcp_none_kea_service_status_answer",
+  "configd": "'kea' status",
+  "run": "kea status"
+ },
+ {
+  "name": "dhcp_none_kea_service_status",
+  "method": "GET",
+  "path": "/api/kea/service/status",
+  "client": "root"
  }
 ]

@@ -1,0 +1,4 @@
+{
+ "configd": "kea list leases6",
+ "body": "{\"records\":[{\"address\":\"2001:db8:1::150\",\"prefix_len\":128,\"type\":\"IA_NA\",\"hwaddr\":\"\",\"duid\":\"00:01:00:01:aa:bb:cc:dd:02:00:00:00:01:50\",\"client_id\":\"\",\"iaid\":1,\"valid_lifetime\":86400,\"expire\":1796522262,\"hostname\":\"lab-client-6\",\"state\":0,\"if\":\"vtnet1\",\"if_descr\":\"\",\"is_reserved\":[]}]}\n\n\n"
+}

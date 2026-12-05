@@ -338,6 +338,12 @@ const captivePortalVouchers = page(() =>
     (view) => view.CaptivePortalVouchers,
   ),
 );
+const coreReboot = page(() =>
+  import("./views/core/reboot").then((view) => view.CoreReboot),
+);
+const coreHalt = page(() =>
+  import("./views/core/halt").then((view) => view.CoreHalt),
+);
 const ids = page(() => import("./views/ids/index").then((view) => view.Ids));
 const idsPolicy = page(() =>
   import("./views/ids/policy").then((view) => view.IdsPolicy),
@@ -516,6 +522,8 @@ export const pages: Pages = new Map([
   ["/ui/captiveportal", captivePortal],
   ["/ui/captiveportal/session", captivePortalSessions],
   ["/ui/captiveportal/voucher", captivePortalVouchers],
+  ["/ui/core/reboot", coreReboot],
+  ["/ui/core/halt", coreHalt],
   ["/ui/ids", ids],
   ["/ui/ids/policy", idsPolicy],
   ["/ui/monit/status", monitStatus],

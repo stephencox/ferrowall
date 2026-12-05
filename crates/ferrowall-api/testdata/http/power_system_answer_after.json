@@ -1,0 +1,4 @@
+{
+ "configd": "system status ''",
+ "body": "{\"crashreporter\":{\"title\":\"Crash Reporter\",\"statusCode\":0,\"message\":\"An issue was detected and can be reviewed using the firmware crash reporter.\",\"location\":\"\\/crash_reporter.php\",\"timestamp\":1793491200,\"persistent\":false,\"isBanner\":false,\"priority\":10,\"scope\":[]}}\n\n\n"
+}

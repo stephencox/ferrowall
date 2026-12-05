@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"metadata\":{\"system\":{\"status\":\"ERROR\",\"message\":\"No pending messages\",\"title\":\"System\"},\"translations\":{\"dialogTitle\":\"System Status\",\"dialogCloseButton\":\"Close\"},\"subsystems\":[]},\"subsystems\":{\"firewall\":{\"title\":\"Firewall\",\"statusCode\":-1,\"message\":\"There were error(s) loading the rules: \\/tmp\\/rules.debug:12: syntax error - The line in question reads [12]: lab rule &lt;one&gt; &amp; two\\n\",\"location\":\"\\/ui\\/diagnostics\\/log\\/core\\/firewall\",\"timestamp\":1767225600,\"persistent\":false,\"isBanner\":false,\"priority\":20,\"status\":\"ERROR\",\"age\":\"11 months ago\"},\"crashreporter\":{\"title\":\"Crash Reporter\",\"statusCode\":0,\"message\":\"An issue was detected and can be reviewed using the firmware crash reporter.\",\"location\":\"\\/crash_reporter.php\",\"timestamp\":1793491200,\"persistent\":false,\"isBanner\":false,\"priority\":10,\"status\":\"WARNING\",\"age\":\"1 month ago\"},\"unboundoverride\":{\"title\":\"Configuration override\",\"statusCode\":1,\"message\":\"The configuration contains manual overwrites, these may interfere with the settings configured here.\",\"location\":null,\"timestamp\":null,\"persistent\":true,\"isBanner\":true,\"priority\":2,\"status\":\"NOTICE\"}}}"
+}

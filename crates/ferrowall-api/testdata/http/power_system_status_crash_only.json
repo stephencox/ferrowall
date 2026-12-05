@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"metadata\":{\"system\":{\"status\":\"WARNING\",\"message\":\"No pending messages\",\"title\":\"System\"},\"translations\":{\"dialogTitle\":\"System Status\",\"dialogCloseButton\":\"Close\"},\"subsystems\":[]},\"subsystems\":{\"crashreporter\":{\"title\":\"Crash Reporter\",\"statusCode\":0,\"message\":\"An issue was detected and can be reviewed using the firmware crash reporter.\",\"location\":\"\\/crash_reporter.php\",\"timestamp\":1793491200,\"persistent\":false,\"isBanner\":false,\"priority\":10,\"status\":\"WARNING\",\"age\":\"1 month ago\"}}}"
+}

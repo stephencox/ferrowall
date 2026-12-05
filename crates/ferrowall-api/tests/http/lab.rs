@@ -664,7 +664,9 @@ pub async fn replay_guided(
         }
         let sends_body = case.get("body").is_some() || method == "POST";
         if sends_body {
-            headers.push(("content-type", "application/json".into()));
+            // The case's own content type, as http.sh sends it.
+            let content_type = case["content_type"].as_str().unwrap_or("application/json");
+            headers.push(("content-type", content_type.into()));
         }
         let mut path = case["path"].as_str().unwrap().to_string();
         for (index, uuid) in made.iter().enumerate() {

@@ -10,6 +10,8 @@ mod captiveportal;
 mod captiveportal_session;
 mod captiveportal_voucher;
 mod controller;
+mod core_system;
+mod core_system_none;
 mod crash_reporter;
 mod cron;
 mod dhcp_none;

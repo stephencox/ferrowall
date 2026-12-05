@@ -15429,5 +15429,187 @@
   "method": "GET",
   "path": "/api/captiveportal/session/list/0",
   "client": "root"
+ },
+ {
+  "name": "power_none_status",
+  "method": "GET",
+  "path": "/api/core/system/status",
+  "client": "root"
+ },
+ {
+  "name": "power_none_status_path",
+  "method": "GET",
+  "path": "/api/core/system/status?path=%2Fui%2Funbound%2Fgeneral",
+  "client": "root"
+ },
+ {
+  "name": "power_none_dismiss",
+  "method": "POST",
+  "path": "/api/core/system/dismiss_status",
+  "client": "root",
+  "body": "subject=firewall",
+  "content_type": "application/x-www-form-urlencoded"
+ },
+ {
+  "name": "power_system_answer_unscoped",
+  "configd": "system status ''",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "power_system_answer_unbound",
+  "configd": "system status '/ui/unbound/general'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "power_system_answer_reboot",
+  "configd": "system status '/ui/core/reboot'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "power_system_answer_all",
+  "configd": "system status",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "power_system_status",
+  "method": "GET",
+  "path": "/api/core/system/status",
+  "client": "root"
+ },
+ {
+  "name": "power_system_status_path_unbound",
+  "method": "GET",
+  "path": "/api/core/system/status?path=%2Fui%2Funbound%2Fgeneral",
+  "client": "root"
+ },
+ {
+  "name": "power_system_status_path_other",
+  "method": "GET",
+  "path": "/api/core/system/status?path=%2Fui%2Fcore%2Freboot",
+  "client": "root"
+ },
+ {
+  "name": "power_system_status_post",
+  "method": "POST",
+  "path": "/api/core/system/status",
+  "client": "root",
+  "body": "{\"path\": \"/ui/unbound/general\"}"
+ },
+ {
+  "name": "power_system_status_limited_refused",
+  "method": "GET",
+  "path": "/api/core/system/status",
+  "client": "limited"
+ },
+ {
+  "name": "power_system_user_swap",
+  "guest": "sed -i '' -e 's#<priv>page-diagnostics-backup-restore</priv>#<priv>page-system-status</priv>#' -e 's#<priv>page-diagnostics-backup-restore,page-system-cron</priv>#<priv>page-diagnostics-backup-restore,page-system-cron,page-system-status</priv>#' /conf/config.xml"
+ },
+ {
+  "name": "power_system_status_limited",
+  "method": "GET",
+  "path": "/api/core/system/status",
+  "client": "limited"
+ },
+ {
+  "name": "power_system_status_deutsch",
+  "method": "GET",
+  "path": "/api/core/system/status?path=%2Fui%2Funbound%2Fgeneral",
+  "client": "deutsch"
+ },
+ {
+  "name": "power_system_dismiss_limited",
+  "method": "POST",
+  "path": "/api/core/system/dismiss_status",
+  "client": "limited",
+  "body": "subject=firewall",
+  "content_type": "application/x-www-form-urlencoded"
+ },
+ {
+  "name": "power_system_user_crash",
+  "guest": "sed -i '' 's#<priv>page-system-status</priv>#<priv>page-system-status</priv><priv>page-diagnostics-crash-reporter</priv>#' /conf/config.xml"
+ },
+ {
+  "name": "power_system_status_crash_only",
+  "method": "GET",
+  "path": "/api/core/system/status",
+  "client": "limited"
+ },
+ {
+  "name": "power_system_user_back",
+  "guest": "sed -i '' -e 's#<priv>page-system-status</priv><priv>page-diagnostics-crash-reporter</priv>#<priv>page-diagnostics-backup-restore</priv>#' -e 's#<priv>page-diagnostics-backup-restore,page-system-cron,page-system-status</priv>#<priv>page-diagnostics-backup-restore,page-system-cron</priv>#' /conf/config.xml"
+ },
+ {
+  "name": "power_system_halt_get",
+  "method": "GET",
+  "path": "/api/core/system/halt",
+  "client": "root"
+ },
+ {
+  "name": "power_system_reboot_get",
+  "method": "GET",
+  "path": "/api/core/system/reboot",
+  "client": "root"
+ },
+ {
+  "name": "power_system_dismiss_get",
+  "method": "GET",
+  "path": "/api/core/system/dismiss_status",
+  "client": "root"
+ },
+ {
+  "name": "power_system_dismiss_unknown",
+  "method": "POST",
+  "path": "/api/core/system/dismiss_status",
+  "client": "root",
+  "body": "subject=nosuch",
+  "content_type": "application/x-www-form-urlencoded"
+ },
+ {
+  "name": "power_system_dismiss_banner",
+  "method": "POST",
+  "path": "/api/core/system/dismiss_status",
+  "client": "root",
+  "body": "subject=unboundoverride",
+  "content_type": "application/x-www-form-urlencoded"
+ },
+ {
+  "name": "power_system_dismiss_readonly",
+  "method": "POST",
+  "path": "/api/core/system/dismiss_status",
+  "client": "readonly",
+  "body": "subject=firewall",
+  "content_type": "application/x-www-form-urlencoded"
+ },
+ {
+  "name": "power_system_dismiss_json",
+  "method": "POST",
+  "path": "/api/core/system/dismiss_status",
+  "client": "root",
+  "body": "{\"subject\": \"nosuch\"}"
+ },
+ {
+  "name": "power_system_dismiss_firewall",
+  "method": "POST",
+  "path": "/api/core/system/dismiss_status",
+  "client": "root",
+  "body": "subject=firewall",
+  "content_type": "application/x-www-form-urlencoded"
+ },
+ {
+  "name": "power_system_answer_after",
+  "configd": "system status ''",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "power_system_status_after",
+  "method": "GET",
+  "path": "/api/core/system/status",
+  "client": "root"
  }
 ]

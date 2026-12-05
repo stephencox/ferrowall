@@ -68,6 +68,8 @@ $sources = array_merge(
     glob("$app/models/OPNsense/*/FieldTypes/*.php"),
     glob("$app/models/OPNsense/Firewall/DynamicAliases/*.php"),
     glob("$app/models/OPNsense/Base/Validators/*.php"),
+    /* the system status entries, which the status action translates */
+    glob("$app/library/OPNsense/System/Status/*.php"),
     /* the API controllers and legacy pages the port answers, and what they include */
     glob("$app/controllers/OPNsense/*/Api/*.php"),
     glob("$app/controllers/OPNsense/*/*.php"),

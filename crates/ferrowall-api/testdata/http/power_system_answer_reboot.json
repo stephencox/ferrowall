@@ -1,0 +1,4 @@
+{
+ "configd": "system status '/ui/core/reboot'",
+ "body": "{\"crashreporter\":{\"title\":\"Crash Reporter\",\"statusCode\":0,\"message\":\"An issue was detected and can be reviewed using the firmware crash reporter.\",\"location\":\"\\/crash_reporter.php\",\"timestamp\":1793491200,\"persistent\":false,\"isBanner\":false,\"priority\":10,\"scope\":[]},\"firewall\":{\"title\":\"Firewall\",\"statusCode\":-1,\"message\":\"There were error(s) loading the rules: \\/tmp\\/rules.debug:12: syntax error - The line in question reads [12]: lab rule <one> & two\\n\",\"location\":\"\\/ui\\/diagnostics\\/log\\/core\\/firewall\",\"timestamp\":1767225600,\"persistent\":false,\"isBanner\":false,\"priority\":20,\"scope\":[]}}\n\n\n"
+}

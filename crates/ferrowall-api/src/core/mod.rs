@@ -10,6 +10,7 @@ pub mod initial_setup;
 pub mod menu;
 pub mod service;
 pub mod snapshots;
+pub mod system;
 pub mod tunables;
 
 use crate::mvc::router::Endpoints;
@@ -26,5 +27,6 @@ pub fn routes(api: &mut Endpoints) {
     initial_setup::routes(api);
     service::routes(api);
     snapshots::routes(api);
+    system::routes(api);
     tunables::routes(api);
 }

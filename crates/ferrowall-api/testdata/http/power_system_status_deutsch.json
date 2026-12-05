@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"metadata\":{\"system\":{\"status\":\"OK\",\"message\":\"Keine ausstehenden Nachrichten.\",\"title\":\"System\"},\"translations\":{\"dialogTitle\":\"Systemstatus\",\"dialogCloseButton\":\"Schlie\\u00dfen\"},\"subsystems\":[]},\"subsystems\":{\"unboundoverride\":{\"title\":\"Konfigurations\\u00fcberschreibung\",\"statusCode\":1,\"message\":\"Die Konfiguration enth\\u00e4lt manuelle \\u00dcberschreibungen, die die hier vorgenommenen Einstellungen beeintr\\u00e4chtigen k\\u00f6nnen.\",\"location\":null,\"timestamp\":null,\"persistent\":true,\"isBanner\":true,\"priority\":2,\"status\":\"NOTICE\"}}}"
+}

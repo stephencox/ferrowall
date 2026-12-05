@@ -100,6 +100,7 @@ case $STATE in
   power)
     sh "$GOLDENS/power_seed.sh" lab
     ;;
+  health) sh "$GOLDENS/health_seed.sh" lab ;;
   ntp)
     sh "$GOLDENS/interfaces_seed.sh" lab
     sh "$GOLDENS/ntp_seed.sh" lab

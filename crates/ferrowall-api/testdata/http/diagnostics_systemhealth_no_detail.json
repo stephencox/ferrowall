@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"step\":60,\"lastupdate\":1767227340,\"set\":{\"count\":0,\"data\":[],\"step_size\":0},\"title\":\"System Information - Traffic  | Lab\",\"axis_formats\":{\"y\":\"metric\"},\"axis_labels\":[],\"field_axes\":[],\"field_scales\":[],\"field_units\":[],\"tooltip_formats\":{\"y\":\"metric\"},\"y-axis_label\":\"Bytes\\/Second\"}"
+}

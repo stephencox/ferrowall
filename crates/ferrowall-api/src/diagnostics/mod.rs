@@ -12,6 +12,7 @@ pub mod packet_capture;
 pub mod ping;
 pub mod portprobe;
 pub mod system;
+pub mod systemhealth;
 pub mod traceroute;
 pub mod traffic;
 
@@ -76,4 +77,5 @@ pub fn routes(api: &mut Endpoints) {
     ping::routes(api);
     packet_capture::routes(api);
     traffic::routes(api);
+    systemhealth::routes(api);
 }

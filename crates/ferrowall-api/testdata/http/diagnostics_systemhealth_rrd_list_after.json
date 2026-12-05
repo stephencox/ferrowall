@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"data\":{\"packets\":[\"ipsec\",\"lan\"],\"services\":[\"ntpd\"],\"system\":[\"mbuf\",\"memory\",\"processor\",\"states\"],\"traffic\":[\"ipsec\",\"lan\"]},\"files\":[{\"key\":\"ipsec-packets\",\"filename\":\"ipsec-packets.rrd\"},{\"key\":\"ipsec-traffic\",\"filename\":\"ipsec-traffic.rrd\"},{\"key\":\"lan-packets\",\"filename\":\"lan-packets.rrd\"},{\"key\":\"lan-traffic\",\"filename\":\"lan-traffic.rrd\"},{\"key\":\"ntpd\",\"filename\":\"ntpd.rrd\"},{\"key\":\"system-mbuf\",\"filename\":\"system-mbuf.rrd\"},{\"key\":\"system-memory\",\"filename\":\"system-memory.rrd\"},{\"key\":\"system-processor\",\"filename\":\"system-processor.rrd\"},{\"key\":\"system-states\",\"filename\":\"system-states.rrd\"}],\"interfaces\":{\"lan\":{\"descr\":\"lan\"},\"lo0\":{\"descr\":\"Loopback\"}},\"result\":\"ok\"}"
+}

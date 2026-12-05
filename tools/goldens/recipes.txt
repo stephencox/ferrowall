@@ -21,6 +21,7 @@
 #   portal     interfaces_seed.sh lab, portal_seed.sh lab, start (opt1, the zone and template, the service, two sessions)
 #   ids        interfaces_seed.sh lab, ids_seed.sh lab, start (opt1, the lab's rules installed, alert logs; suricata stopped)
 #   power      the golden box with power_seed.sh lab (a pf load error, a crash dump, an Unbound override: pending statuses)
+#   health     the golden box with health_seed.sh lab (a fixed RRD file, lab-traffic.rrd)
 
 golden action_ api_ controller_ deutsch_ empty_ index_ initial_ legacy_ login_ logout menu_favorite_ namespace_ query_ ui_ unknown_
 golden auth_group_ auth_priv_ auth_user_ cron_ firmware_ hasync_ history_ hostdiscovery_ log_ syslog_ syslog_validation_ tunables_
@@ -50,3 +51,4 @@ monit monit_settings_ monit_service_ monit_status_ monit_stopped_
 ids ids_settings_ ids_service_
 portal portal_zone_ portal_template_ portal_service_ portal_session_ portal_voucher_
 power power_system_
+health diagnostics_systemhealth_

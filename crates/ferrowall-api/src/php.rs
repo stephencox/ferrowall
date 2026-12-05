@@ -182,7 +182,8 @@ pub fn date(timestamp: i64, zone: &jiff::tz::TimeZone) -> String {
 }
 
 /// `date($format, $timestamp)` in `zone`, for the format letters the pages' translations
-/// use (`d j m n y Y H G i s`); any other character is kept, a backslash escaping the next.
+/// use (`d j m n y Y H G i s`) and ISO 8601's (`c`, `P`); any other character is kept, a
+/// backslash escaping the next.
 pub fn date_format(format: &str, timestamp: i64, zone: &jiff::tz::TimeZone) -> String {
     let Ok(at) = jiff::Timestamp::from_second(timestamp) else {
         return String::new();
@@ -202,6 +203,13 @@ pub fn date_format(format: &str, timestamp: i64, zone: &jiff::tz::TimeZone) -> S
             'G' => out.push_str(&at.hour().to_string()),
             'i' => out.push_str(&format!("{:02}", at.minute())),
             's' => out.push_str(&format!("{:02}", at.second())),
+            'P' => {
+                let seconds = at.offset().seconds();
+                let sign = if seconds < 0 { '-' } else { '+' };
+                let minutes = seconds.unsigned_abs() / 60;
+                out.push_str(&format!("{sign}{:02}:{:02}", minutes / 60, minutes % 60));
+            }
+            'c' => out.push_str(&date_format("Y-m-d\\TH:i:sP", timestamp, zone)),
             '\\' => out.extend(chars.next()),
             other => out.push(other),
         }
@@ -494,8 +502,27 @@ fn simplexml_child(element: &ferrowall_model::Element) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use super::{array, base64_decode};
+    use super::{array, base64_decode, date_format};
     use serde_json::{json, Map};
+
+    #[test]
+    fn date_c_reads_as_php() {
+        // date('c', 1767225660): ISO 8601 with the zone's offset.
+        let utc = jiff::tz::TimeZone::UTC;
+        assert_eq!(
+            date_format("c", 1767225660, &utc),
+            "2026-01-01T00:01:00+00:00"
+        );
+        let auckland = jiff::tz::TimeZone::get("Pacific/Auckland").unwrap();
+        assert_eq!(
+            date_format("c", 1767225660, &auckland),
+            "2026-01-01T13:01:00+13:00"
+        );
+        let new_york = jiff::tz::TimeZone::get("America/New_York").unwrap();
+        assert_eq!(date_format("P", 1767225660, &new_york), "-05:00");
+        let kolkata = jiff::tz::TimeZone::get("Asia/Kolkata").unwrap();
+        assert_eq!(date_format("\\c P", 1767225660, &kolkata), "c +05:30");
+    }
 
     #[test]
     fn an_empty_array_is_encoded_as_a_list() {

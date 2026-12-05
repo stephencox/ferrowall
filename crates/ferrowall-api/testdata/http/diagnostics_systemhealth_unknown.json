@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"set\":[],\"title\":\"error\",\"y-axis_label\":\"\",\"axis_formats\":[],\"axis_labels\":[],\"field_axes\":[],\"field_scales\":[],\"field_units\":[],\"tooltip_formats\":[]}"
+}

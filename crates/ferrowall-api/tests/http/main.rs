@@ -22,6 +22,7 @@ mod diagnostics;
 mod diagnostics_firewall;
 mod diagnostics_interface;
 mod diagnostics_jobs;
+mod diagnostics_systemhealth;
 mod diagnostics_tools;
 mod diagnostics_traffic;
 mod diagnostics_vip;

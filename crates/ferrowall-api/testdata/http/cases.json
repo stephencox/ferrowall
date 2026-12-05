@@ -15671,5 +15671,188 @@
   "method": "GET",
   "path": "/api/diagnostics/traffic/interface",
   "client": "limited"
+ },
+ {
+  "name": "diagnostics_systemhealth_list_answer",
+  "configd": "health list",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_systemhealth_rrd_list",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_rrd_list",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_interfaces",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_interfaces",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_get",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_fetch_answer",
+  "configd": "health fetch 'lab-traffic'",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_systemhealth_lab_0",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_system_health/lab-traffic/0",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_lab_1",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_system_health/lab-traffic/1",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_lab_9",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_system_health/lab-traffic/9",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_fetch_unknown_answer",
+  "configd": "health fetch ''",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_systemhealth_unknown",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_system_health/nosuch-traffic/0",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_no_detail",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_system_health/lab-traffic",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_export_lab",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/export_as_csv/lab-traffic/0",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_export_unknown",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/export_as_csv/nosuch-traffic/0",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_unreadable",
+  "guest": "chmod -x /usr/local/opnsense/scripts/health/listReports.py"
+ },
+ {
+  "name": "diagnostics_systemhealth_list_unreadable_answer",
+  "configd": "health list",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_systemhealth_rrd_list_unreadable",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_rrd_list",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_readable",
+  "guest": "chmod +x /usr/local/opnsense/scripts/health/listReports.py"
+ },
+ {
+  "name": "diagnostics_systemhealth_limited_refused",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_rrd_list",
+  "client": "limited"
+ },
+ {
+  "name": "diagnostics_systemhealth_set_readonly",
+  "method": "POST",
+  "path": "/api/diagnostics/systemhealth/set",
+  "client": "readonly",
+  "body": "{\"systemhealth\": {\"enabled\": \"0\"}}"
+ },
+ {
+  "name": "diagnostics_systemhealth_set_off",
+  "method": "POST",
+  "path": "/api/diagnostics/systemhealth/set",
+  "client": "root",
+  "body": "{\"systemhealth\": {\"enabled\": \"0\"}}"
+ },
+ {
+  "name": "diagnostics_systemhealth_get_after",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_set_on",
+  "method": "POST",
+  "path": "/api/diagnostics/systemhealth/set",
+  "client": "root",
+  "body": "{\"systemhealth\": {\"enabled\": \"1\"}}"
+ },
+ {
+  "name": "diagnostics_systemhealth_set_invalid",
+  "method": "POST",
+  "path": "/api/diagnostics/systemhealth/set",
+  "client": "root",
+  "body": "{\"systemhealth\": {\"enabled\": \"x\"}}"
+ },
+ {
+  "name": "diagnostics_systemhealth_reconfigure_get",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_reconfigure",
+  "method": "POST",
+  "path": "/api/diagnostics/systemhealth/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_systemhealth_del_get",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/del_rrd",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_del_lab",
+  "method": "POST",
+  "path": "/api/diagnostics/systemhealth/del_rrd/lab-traffic.rrd",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_systemhealth_list_after_answer",
+  "configd": "health list",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_systemhealth_rrd_list_after",
+  "method": "GET",
+  "path": "/api/diagnostics/systemhealth/get_rrd_list",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_systemhealth_del_all",
+  "method": "POST",
+  "path": "/api/diagnostics/systemhealth/del_rrd",
+  "client": "root",
+  "body": "{}"
  }
 ]

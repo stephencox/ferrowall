@@ -325,6 +325,10 @@ const ntpdGps = page(() =>
 const ntpdPps = page(() =>
   import("./www/services_ntpd_pps").then((view) => view.ServicesNtpdPps),
 );
+const ids = page(() => import("./views/ids/index").then((view) => view.Ids));
+const idsPolicy = page(() =>
+  import("./views/ids/policy").then((view) => view.IdsPolicy),
+);
 const monitSettings = page(() =>
   import("./views/monit/settings").then((view) => view.MonitSettings),
 );
@@ -371,6 +375,7 @@ const SYSTEM_LOGS = [
   "pkg",
   "resolver",
   "routing",
+  "suricata",
   "system",
   "wireguard",
 ];
@@ -494,6 +499,8 @@ export const pages: Pages = new Map([
   ["/ui/dnsmasq/leases", dnsmasqLeases],
   ["/ui/ntpd/status", ntpdStatus],
   ["/ui/monit", monitSettings],
+  ["/ui/ids", ids],
+  ["/ui/ids/policy", idsPolicy],
   ["/ui/monit/status", monitStatus],
   ["/ui/kea/dhcp/ctrl_agent", keaCtrlAgent],
   ["/ui/kea/dhcp/ddns", keaDdns],

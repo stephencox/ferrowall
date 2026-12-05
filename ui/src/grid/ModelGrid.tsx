@@ -89,6 +89,9 @@ interface Props {
   renderers?: Record<string, FieldRenderer>;
   /** The page's own column formatters (UIBootgrid's `options.formatters`), by name. */
   formatters?: Record<string, (row: Row, column: GridColumn) => ReactNode>;
+  /** The column whose cells carry the row's edit button (a page's own formatter drawing
+   * `command-edit` there, as IDS's rules grid does): no commands column then. */
+  editColumn?: string;
   /** The row field that names a row in the endpoints' URLs (UIBootgrid's `datakey`), when
    * it isn't the grid's identifier column. */
   datakey?: string;
@@ -203,6 +206,7 @@ export function ModelGrid({
   renderers,
   formatters,
   datakey,
+  editColumn,
   commands,
   toggled,
   getQuery,
@@ -531,7 +535,7 @@ export function ModelGrid({
         (command === "delete" && endpoints.del),
     );
   // A grid has its commands column with a dialog, or when the page gives it commands.
-  const commanded = Boolean(dialog || commands || rowCommands);
+  const commanded = Boolean(dialog || commands || rowCommands) && !editColumn;
   const editEnds = editing?.override?.endpoints ?? endpoints;
   const editForm = editing?.override?.dialog ?? dialog;
   const edit = editing && editForm && (
@@ -708,6 +712,15 @@ export function ModelGrid({
                       key={column["column-id"]}
                       sx={child ? { pl: 4, borderBottom: 0 } : undefined}
                     >
+                      {editColumn === column["column-id"] && dialog && (
+                        <IconButton
+                          size="small"
+                          aria-label={t("Edit")}
+                          onClick={() => setEditing({ kind: "edit", uuid })}
+                        >
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                      )}
                       {cell(row, column, child)}
                     </TableCell>
                   ))}

@@ -10,7 +10,8 @@ export const distinct = (body: string) =>
     () => `00000000-0000-4000-8000-${String(++count).padStart(12, "0")}`,
   );
 
-/** The recorded case named for each GET or POST path, a page's own answers first. */
+/** The recorded case named for each GET or POST path, a page's own answers first (a key
+ * ending in `/*` answering every path under it). */
 export function serveRecorded(
   recorded: Record<string, string>,
   own: Record<string, (sent: Sent) => string | Response> = {},
@@ -19,7 +20,11 @@ export function serveRecorded(
     const ok = (body: string) => new Response(body, { status: 200 });
     const path = sent.url.replace(/[?].*$/, "").replace(/\/$/, "");
     for (const [prefix, answer] of Object.entries(own)) {
-      if (path !== prefix) continue;
+      // `…/*`: any path under it (a served row's uuid, made distinct when served).
+      const matches = prefix.endsWith("/*")
+        ? path.startsWith(prefix.slice(0, -1))
+        : path === prefix;
+      if (!matches) continue;
       const given = answer(sent);
       return typeof given === "string" ? ok(given) : given;
     }

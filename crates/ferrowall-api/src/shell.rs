@@ -88,6 +88,16 @@ pub(crate) fn answer(
             &catalog,
         )
         .ok(),
+        // getFormGrid($form, $grid_id, $root): the column ids cut after `root`.
+        (true, ["forms", vendor, module, name, "grid", id, root]) => forms::form_grid(
+            &state.app_dir,
+            &format!("{vendor}/{module}"),
+            name,
+            Some(id),
+            Some(root),
+            &catalog,
+        )
+        .ok(),
         _ => None,
     };
     match found {

@@ -13,13 +13,16 @@ export const distinct = (body: string) =>
 /** The recorded case named for each GET or POST path, a page's own answers first. */
 export function serveRecorded(
   recorded: Record<string, string>,
-  own: Record<string, (sent: Sent) => string> = {},
+  own: Record<string, (sent: Sent) => string | Response> = {},
 ): Sent[] {
   return stubFetch((sent) => {
     const ok = (body: string) => new Response(body, { status: 200 });
     const path = sent.url.replace(/[?].*$/, "").replace(/\/$/, "");
-    for (const [prefix, answer] of Object.entries(own))
-      if (path === prefix) return ok(answer(sent));
+    for (const [prefix, answer] of Object.entries(own)) {
+      if (path !== prefix) continue;
+      const given = answer(sent);
+      return typeof given === "string" ? ok(given) : given;
+    }
     const grid = /^\/ferrowall\/forms\/(.+)\/grid\/.+$/.exec(path);
     if (grid?.[1]) return ok(JSON.stringify(recordedForm(grid[1], "grid")));
     const form = /^\/ferrowall\/forms\/(.+)$/.exec(path);

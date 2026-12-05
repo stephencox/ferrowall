@@ -144,6 +144,8 @@ interface Props {
   toggleOn?: (row: Row) => boolean | null;
   /** The values a new item's dialog starts with, over the server's defaults. */
   addDefaults?: Record<string, FieldValue>;
+  /** A new item's dialog opened straight away (a page's `.command-add` click on load). */
+  startAdding?: boolean;
   /** What the page's `requestHandler` adds to each get, as a query (`connection=<uuid>`). */
   getQuery?: string;
   /** Told after the page's Apply ran (the stock button's `data_service_widget` refresh). */
@@ -224,6 +226,7 @@ export function ModelGrid({
   selectable,
   toggleOn,
   addDefaults,
+  startAdding,
 }: Props) {
   const t = useTranslations();
   const [result, setResult] = useState<SearchResult>();
@@ -245,7 +248,11 @@ export function ModelGrid({
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => onSelect?.([...selected]), [selected, onSelect]);
   const [editing, setEditing] = useState<Editing | undefined>(
-    open ? { kind: "edit", uuid: open } : undefined,
+    open
+      ? { kind: "edit", uuid: open }
+      : startAdding
+        ? { kind: "add" }
+        : undefined,
   );
   const [removing, setRemoving] = useState<{ uuids: string[]; del?: string }>();
   // The rows whose children show, and before a save each row's child count, so the rows

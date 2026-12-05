@@ -344,6 +344,7 @@ const SYSTEM_LOGS = [
   "gateways",
   "hostwatch",
   "ipsec",
+  "kea",
   "lighttpd",
   "openvpn",
   "pkg",
@@ -361,6 +362,24 @@ const unboundOverrides = page(() =>
 );
 const unboundAdvanced = page(() =>
   import("./views/unbound/advanced").then((view) => view.UnboundAdvanced),
+);
+const keaCtrlAgent = page(() =>
+  import("./views/kea/ctrl_agent").then((view) => view.KeaCtrlAgent),
+);
+const keaDdns = page(() =>
+  import("./views/kea/ddns").then((view) => view.KeaDdns),
+);
+const keaDhcp4 = page(() =>
+  import("./views/kea/dhcp").then((view) => view.KeaDhcpV4),
+);
+const keaDhcp6 = page(() =>
+  import("./views/kea/dhcp").then((view) => view.KeaDhcpV6),
+);
+const keaLeases4 = page(() =>
+  import("./views/kea/leases").then((view) => view.KeaLeasesV4),
+);
+const keaLeases6 = page(() =>
+  import("./views/kea/leases").then((view) => view.KeaLeasesV6),
 );
 const radvdSettings = page(() =>
   import("./views/radvd/settings").then((view) => view.RadvdSettings),
@@ -444,6 +463,12 @@ export const pages: Pages = new Map([
   ["/ui/unbound/advanced", unboundAdvanced],
   ["/ui/unbound/acl", unboundAcl],
   ["/ui/radvd/settings", radvdSettings],
+  ["/ui/kea/dhcp/ctrl_agent", keaCtrlAgent],
+  ["/ui/kea/dhcp/ddns", keaDdns],
+  ["/ui/kea/dhcp/v4", keaDhcp4],
+  ["/ui/kea/dhcp/v6", keaDhcp6],
+  ["/ui/kea/dhcp/leases4", keaLeases4],
+  ["/ui/kea/dhcp/leases6", keaLeases6],
   ["/ui/dhcrelay/relay", dhcrelayRelay],
   ["/ui/unbound/dnsbl", unboundDnsbl],
   ["/ui/unbound/dnsbl/index", unboundDnsbl],

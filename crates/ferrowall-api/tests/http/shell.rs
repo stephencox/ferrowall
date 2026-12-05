@@ -310,3 +310,34 @@ async fn the_sidebar_is_in_the_users_language() {
     ]));
     assert!(visible(&["System", "Einstellungen"]));
 }
+
+/// `getFormGrid($form, $grid_id, $root)`: with a root, a column's id is its field's path
+/// after that part (Kea's subnets: `option_data.routers`, not `routers`).
+#[tokio::test]
+async fn a_form_grid_with_a_root_keeps_the_path_after_it() {
+    let lab = lab_with(&[]);
+    let app = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/app");
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let grid = get(
+        &lab,
+        &session,
+        "/ferrowall/forms/OPNsense/Kea/dialogSubnet4/grid/subnet/subnet4",
+    )
+    .await;
+    let expected = form_grid(
+        &app,
+        "OPNsense/Kea",
+        "dialogSubnet4",
+        Some("subnet"),
+        Some("subnet4"),
+        Catalog::english(),
+    )
+    .unwrap();
+    assert_eq!(body(&grid), expected);
+    assert_eq!(expected["table_id"], "subnet");
+    assert!(expected["fields"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|field| field["column-id"] == "option_data.routers"));
+}

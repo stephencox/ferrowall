@@ -13,14 +13,17 @@ export function useForm(
   );
 }
 
+/** `getFormGrid($name, $id, $root)`: with `root`, the column ids keep the path after it. */
 export function useFormGrid(
   vendor: string,
   module: string,
   name: string,
   id: string,
+  root?: string,
 ): FormGrid | Error | undefined {
+  const tail = root ? `/${root}` : "";
   return useDefinition<FormGrid>(
-    `/ferrowall/forms/${vendor}/${module}/${name}/grid/${id}`,
+    `/ferrowall/forms/${vendor}/${module}/${name}/grid/${id}${tail}`,
   );
 }
 

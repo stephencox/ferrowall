@@ -39,7 +39,7 @@ fn type_error(what: &str) -> Failure {
 }
 
 /// `$byteSortKey`: each byte as three decimal digits, joined by dots; nothing for `false`.
-fn byte_sort_key(bytes: Option<Vec<u8>>) -> String {
+pub(crate) fn byte_sort_key(bytes: Option<Vec<u8>>) -> String {
     bytes
         .map(|bytes| {
             bytes
@@ -52,7 +52,7 @@ fn byte_sort_key(bytes: Option<Vec<u8>>) -> String {
 }
 
 /// `@inet_pton()`.
-fn inet_pton(address: &str) -> Option<Vec<u8>> {
+pub(crate) fn inet_pton(address: &str) -> Option<Vec<u8>> {
     match address.parse::<std::net::IpAddr>().ok()? {
         std::net::IpAddr::V4(v4) => Some(v4.octets().to_vec()),
         std::net::IpAddr::V6(v6) => Some(v6.octets().to_vec()),
@@ -60,7 +60,7 @@ fn inet_pton(address: &str) -> Option<Vec<u8>> {
 }
 
 /// `@hex2bin()`: `false` for an odd length or a character that isn't hex.
-fn hex2bin(text: &str) -> Option<Vec<u8>> {
+pub(crate) fn hex2bin(text: &str) -> Option<Vec<u8>> {
     if !text.len().is_multiple_of(2) {
         return None;
     }
@@ -82,7 +82,7 @@ fn field(record: &Map<String, Value>, key: &str) -> Result<String, Failure> {
 
 /// `$ifmap`: each configured interface by its device, its description (else its name in
 /// capitals) and its name; a later interface on the same device wins.
-fn interface_map(state: &AppState) -> Result<HashMap<String, (String, String)>, Error> {
+pub(crate) fn interface_map(state: &AppState) -> Result<HashMap<String, (String, String)>, Error> {
     let doc = Config::open(&state.config_path)?.document;
     let mut ifmap = HashMap::new();
     if let Some(interfaces) = doc.root.child("interfaces") {

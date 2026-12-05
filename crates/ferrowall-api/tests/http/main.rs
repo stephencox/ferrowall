@@ -19,6 +19,8 @@ mod diagnostics_interface;
 mod diagnostics_jobs;
 mod diagnostics_tools;
 mod diagnostics_vip;
+mod dnsmasq_leases;
+mod dnsmasq_settings;
 mod firewall_alias;
 mod firewall_alias_util;
 mod firewall_category;

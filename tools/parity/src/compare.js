@@ -227,9 +227,18 @@ export function compare(php, rust, context) {
   if (!php || !rust)
     return { ok: false, reasons: ["NOT CAPTURED"], serverRendered: false };
   // A bootstrap-select button shows the selected option; ferrowall's native select does too.
+  // With several picked, the button joins them ("A , B"): the same picks shown by a ferrowall
+  // multiple select count as that text.
+  const joined = (select) =>
+    select.multiple && (select.selected ?? []).length > 1
+      ? [", ", " , "].map((separator) =>
+          normalise(select.selected.join(separator)),
+        )
+      : [];
   const shown = [
     normalise(rust.text),
     ...rust.selects.flatMap((select) => (select.selected ?? []).map(normalise)),
+    ...rust.selects.flatMap(joined),
   ].join(" | ");
   const api = apiDifferences(php, rust, context.url, context.previousRustApi);
   const reasons = [

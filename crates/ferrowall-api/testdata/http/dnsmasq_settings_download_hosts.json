@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "text/csv;charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "hostname;domain;local;ip_address;cnames;client_id;hw_address;lease_time;ignore;set_tag;description;aliases\nlab-dhcp;lab.internal;0;192.0.2.160;;;02:00:00:00:03:01;;0;<uuid>;\"lab dhcp host\";\nlab-ovr;lab.internal;0;192.0.2.161;alias1.lab.internal;;;;0;;\"lab override\";\nhttp-host;lab.internal;0;192.0.2.180;http-alias.lab.internal;;;;0;;\"http host set\";\n"
+}

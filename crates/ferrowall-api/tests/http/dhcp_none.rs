@@ -20,3 +20,17 @@ async fn kea_on_the_golden_box_answers_as_php_does() {
         6
     );
 }
+
+#[tokio::test]
+async fn dnsmasq_on_the_golden_box_answers_as_php_does() {
+    let lab = lab_with(&[]);
+    let macdb = crate::lab::recording("interfaces_overview_macdb")["body"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    lab.configd.answer("interface list macdb", &macdb);
+    assert_eq!(
+        replay(&lab, |name| name.starts_with("dhcp_none_dnsmasq_")).await,
+        3
+    );
+}

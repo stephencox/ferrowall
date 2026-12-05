@@ -13210,5 +13210,450 @@
   "method": "GET",
   "path": "/api/kea/service/status",
   "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_get",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_search_host",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_host",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dnsmasq_settings_search_host_tag",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_host",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": [\"6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de\"]}"
+ },
+ {
+  "name": "dnsmasq_settings_get_host",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_host/d59f4d93-feba-4d3f-9e34-26b203798596",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_get_host_new",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_host",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_add_host_bad",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_host",
+  "client": "root",
+  "body": "{\"host\": {\"host\": \"lonely\", \"domain\": \"lab.internal\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_add_host",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_host",
+  "client": "root",
+  "body": "{\"host\": {\"host\": \"http-host\", \"domain\": \"lab.internal\", \"ip\": \"192.0.2.180\", \"descr\": \"http host\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_set_host",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/set_host/{uuid0}",
+  "client": "root",
+  "body": "{\"host\": {\"host\": \"http-host\", \"domain\": \"lab.internal\", \"ip\": \"192.0.2.180\", \"cnames\": \"http-alias.lab.internal\", \"descr\": \"http host set\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_download_hosts",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/download_hosts",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_upload_hosts_get",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/upload_hosts",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_upload_hosts",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/upload_hosts",
+  "client": "root",
+  "body": "{\"payload\": \"hostname,domain,ip_address,hw_address,description\\nhttp-csv,lab.internal,192.0.2.181,02:00:00:00:04:01,from csv\\nbad host,lab.internal,192.0.2.182,,bad\\n\"}"
+ },
+ {
+  "name": "dnsmasq_settings_search_host_uploaded",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_host",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dnsmasq_settings_del_host",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/del_host/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_search_domain",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_domain",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dnsmasq_settings_add_domain_bad",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_domain",
+  "client": "root",
+  "body": "{\"domainoverride\": {\"domain\": \"*\", \"ip\": \"192.0.2.53#53\", \"ipset\": \"00000000-0000-4000-8000-000000000000\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_add_domain",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_domain",
+  "client": "root",
+  "body": "{\"domainoverride\": {\"domain\": \"http.internal\", \"ip\": \"192.0.2.54\", \"port\": \"5354\", \"descr\": \"http domain\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_get_domain",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_domain/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_set_domain",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/set_domain/{uuid1}",
+  "client": "root",
+  "body": "{\"domainoverride\": {\"domain\": \"http.internal\", \"ip\": \"!\", \"descr\": \"http domain set\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_get_domain_set",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_domain/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_del_domain",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/del_domain/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_search_tag",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_tag",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dnsmasq_settings_search_tag_filtered",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_tag",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": [\"00000000-0000-4000-8000-000000000000\"]}"
+ },
+ {
+  "name": "dnsmasq_settings_add_tag",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_tag",
+  "client": "root",
+  "body": "{\"tag\": {\"tag\": \"httptag\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_get_tag",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_tag/{uuid2}",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_del_tag_in_use",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/del_tag/6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_del_tag",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/del_tag/{uuid2}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_search_range",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_range",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dnsmasq_settings_search_range_interface",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_range",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": [\"opt1\"]}"
+ },
+ {
+  "name": "dnsmasq_settings_search_range_tag",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_range",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": [\"6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de\"]}"
+ },
+ {
+  "name": "dnsmasq_settings_search_range_tags_text",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_range",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"tags\": \"opt1\"}"
+ },
+ {
+  "name": "dnsmasq_settings_add_range_bad",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_range",
+  "client": "root",
+  "body": "{\"range\": {\"interface\": \"opt2\", \"start_addr\": \"198.51.100.100\", \"end_addr\": \"2001:db8::1\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_add_range",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_range",
+  "client": "root",
+  "body": "{\"range\": {\"interface\": \"opt2\", \"start_addr\": \"198.51.100.100\", \"end_addr\": \"198.51.100.150\", \"description\": \"http range\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_get_range",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_range/{uuid3}",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_set_range",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/set_range/{uuid3}",
+  "client": "root",
+  "body": "{\"range\": {\"interface\": \"opt2\", \"start_addr\": \"198.51.100.100\", \"end_addr\": \"198.51.100.160\", \"description\": \"http range set\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_del_range",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/del_range/{uuid3}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_search_option",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_option",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dnsmasq_settings_add_option_set",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_option",
+  "client": "root",
+  "body": "{\"option\": {\"type\": \"set\", \"option\": \"6\", \"value\": \"192.0.2.2\", \"interface\": \"opt1\", \"set_tag\": \"6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de\", \"description\": \"http set\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_get_option_set",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_option/{uuid4}",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_add_option_match",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_option",
+  "client": "root",
+  "body": "{\"option\": {\"type\": \"match\", \"option\": \"60\", \"value\": \"http\", \"set_tag\": \"6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de\", \"tag\": \"6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de\", \"interface\": \"opt1\", \"force\": \"1\", \"description\": \"http match\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_get_option_match",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_option/{uuid5}",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_set_option",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/set_option/{uuid5}",
+  "client": "root",
+  "body": "{\"option\": {\"type\": \"set\", \"option\": \"6\", \"value\": \"192.0.2.3\", \"set_tag\": \"6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de\", \"description\": \"http now set\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_add_option_none",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_option",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_del_option_set",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/del_option/{uuid4}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_del_option_match",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/del_option/{uuid5}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_search_boot",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_boot",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dnsmasq_settings_add_boot",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/add_boot",
+  "client": "root",
+  "body": "{\"boot\": {\"interface\": \"opt1\", \"filename\": \"http.efi\", \"servername\": \"http\", \"address\": \"192.0.2.1\", \"description\": \"http boot\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_del_boot",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/del_boot/{uuid6}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_settings_get_tag_list",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_tag_list",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_settings_service_list_answer",
+  "configd": "service list",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "dnsmasq_settings_set_bad",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/set",
+  "client": "root",
+  "body": "{\"dnsmasq\": {\"enable\": \"1\", \"port\": \"53\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_set",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/set",
+  "client": "root",
+  "body": "{\"dnsmasq\": {\"enable\": \"1\", \"port\": \"53053\", \"dns_forward_max\": \"200\"}}"
+ },
+ {
+  "name": "dnsmasq_settings_set_host_no_uuid",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/set_host",
+  "client": "root",
+  "body": "{\"host\": {\"host\": \"x\"}}"
+ },
+ {
+  "name": "dnsmasq_service_status_answer",
+  "configd": "'dnsmasq' status",
+  "run": "dnsmasq status"
+ },
+ {
+  "name": "dnsmasq_service_status",
+  "method": "GET",
+  "path": "/api/dnsmasq/service/status",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_service_reconfigure_get",
+  "method": "GET",
+  "path": "/api/dnsmasq/service/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "dnsmasq_service_reconfigure",
+  "method": "POST",
+  "path": "/api/dnsmasq/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dnsmasq_leases_answer",
+  "configd": "dnsmasq list leases",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "dnsmasq_leases_search",
+  "method": "POST",
+  "path": "/api/dnsmasq/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dnsmasq_leases_search_ipv6",
+  "method": "POST",
+  "path": "/api/dnsmasq/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"selected_protocol\": \"ipv6\"}"
+ },
+ {
+  "name": "dnsmasq_leases_search_ipv4",
+  "method": "POST",
+  "path": "/api/dnsmasq/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"selected_protocol\": \"ipv4\"}"
+ },
+ {
+  "name": "dnsmasq_leases_search_opt1",
+  "method": "POST",
+  "path": "/api/dnsmasq/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {\"hostname\": \"desc\"}, \"searchPhrase\": \"\", \"selected_interfaces\": [\"opt1\"]}"
+ },
+ {
+  "name": "dnsmasq_leases_search_lan",
+  "method": "POST",
+  "path": "/api/dnsmasq/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\", \"selected_interfaces\": [\"lan\"]}"
+ },
+ {
+  "name": "dhcp_none_dnsmasq_search_range",
+  "method": "POST",
+  "path": "/api/dnsmasq/settings/search_range",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dhcp_none_dnsmasq_get_tag_list",
+  "method": "GET",
+  "path": "/api/dnsmasq/settings/get_tag_list",
+  "client": "root"
+ },
+ {
+  "name": "dhcp_none_dnsmasq_leases_answer",
+  "configd": "dnsmasq list leases",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "dhcp_none_dnsmasq_leases_search",
+  "method": "POST",
+  "path": "/api/dnsmasq/leases/search",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

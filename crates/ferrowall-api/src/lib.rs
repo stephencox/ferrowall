@@ -15,6 +15,7 @@ pub mod core;
 pub mod cron;
 pub mod dhcrelay;
 pub mod diagnostics;
+pub mod dnsmasq;
 pub mod firewall;
 pub mod forms;
 pub mod hostdiscovery;
@@ -274,6 +275,7 @@ pub fn endpoints() -> Endpoints {
     radvd::routes(&mut api);
     dhcrelay::routes(&mut api);
     kea::routes(&mut api);
+    dnsmasq::routes(&mut api);
     openvpn::routes(&mut api);
     trafficshaper::routes(&mut api);
     hostdiscovery::routes(&mut api);

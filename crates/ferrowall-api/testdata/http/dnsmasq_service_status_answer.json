@@ -1,0 +1,4 @@
+{
+ "configd": "'dnsmasq' status",
+ "body": "dnsmasq is running as pid 28002.\n"
+}

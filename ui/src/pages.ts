@@ -339,6 +339,7 @@ const SYSTEM_LOGS = [
   "boot",
   "configd",
   "dhcrelay",
+  "dnsmasq",
   "filter",
   "firewall",
   "gateways",
@@ -380,6 +381,12 @@ const keaLeases4 = page(() =>
 );
 const keaLeases6 = page(() =>
   import("./views/kea/leases").then((view) => view.KeaLeasesV6),
+);
+const dnsmasqSettings = page(() =>
+  import("./views/dnsmasq/settings").then((view) => view.DnsmasqSettings),
+);
+const dnsmasqLeases = page(() =>
+  import("./views/dnsmasq/leases").then((view) => view.DnsmasqLeases),
 );
 const radvdSettings = page(() =>
   import("./views/radvd/settings").then((view) => view.RadvdSettings),
@@ -463,6 +470,8 @@ export const pages: Pages = new Map([
   ["/ui/unbound/advanced", unboundAdvanced],
   ["/ui/unbound/acl", unboundAcl],
   ["/ui/radvd/settings", radvdSettings],
+  ["/ui/dnsmasq/settings", dnsmasqSettings],
+  ["/ui/dnsmasq/leases", dnsmasqLeases],
   ["/ui/kea/dhcp/ctrl_agent", keaCtrlAgent],
   ["/ui/kea/dhcp/ddns", keaDdns],
   ["/ui/kea/dhcp/v4", keaDhcp4],

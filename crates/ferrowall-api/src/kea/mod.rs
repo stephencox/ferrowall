@@ -6,7 +6,7 @@ mod ctrl_agent;
 mod ddns;
 mod dhcpv4;
 mod dhcpv6;
-mod leases;
+pub(crate) mod leases;
 mod service;
 pub mod subnets;
 

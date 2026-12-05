@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"host\":{\"host\":\"lab-ovr\",\"domain\":\"lab.internal\",\"local\":\"0\",\"ip\":{\"192.0.2.161\":{\"value\":\"192.0.2.161\",\"selected\":1}},\"cnames\":{\"alias1.lab.internal\":{\"value\":\"alias1.lab.internal\",\"selected\":1}},\"client_id\":\"\",\"hwaddr\":{\"\":{\"value\":\"\",\"selected\":1}},\"lease_time\":\"\",\"ignore\":\"0\",\"set_tag\":{\"\":{\"value\":\"None\",\"selected\":1},\"<uuid>\":{\"value\":\"labtag\",\"selected\":0}},\"descr\":\"lab override\",\"comments\":\"\",\"aliases\":{\"\":{\"value\":\"\",\"selected\":1}}}}"
+}

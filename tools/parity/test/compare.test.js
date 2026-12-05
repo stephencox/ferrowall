@@ -126,3 +126,24 @@ test("a grid's paging line is not compared as text", () => {
     true,
   );
 });
+
+test("a multiple select's picks count as the stock button's joined text", () => {
+  const select = {
+    multiple: true,
+    options: ["LABDHCP", "LABRELAY", "LAN"],
+    selected: ["LABDHCP", "LAN"],
+  };
+  const php = page({
+    buttons: ["Apply", "LABDHCP , LAN"],
+    text: "Cron | Minutes | Command | Enabled | Description | Apply | LABDHCP , LAN",
+    selects: [select],
+  });
+  const rust = page({ selects: [select] });
+  assert.equal(compare(php, rust, context).ok, true);
+  const fewer = page({ selects: [{ ...select, selected: ["LAN"] }] });
+  assert.ok(
+    compare(php, fewer, context).reasons.some((reason) =>
+      reason.includes("labdhcp , lan"),
+    ),
+  );
+});

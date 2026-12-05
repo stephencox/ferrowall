@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"domainoverride.ipset\":\"Option [] not in list.\",\"domainoverride.ip\":\"Please specify a valid network segment or IP address.\",\"domainoverride.domain\":\"Top level wildcard entries are not allowed for Ipset.\"}}"
+}

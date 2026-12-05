@@ -946,8 +946,8 @@ pub fn with_unbound_lab(lab: &Lab) {
 }
 
 /// `dhcp_seed.sh`'s sections of `file` (under the model crate's `testdata/xml/`) in the lab's
-/// config: `opt1` and `opt2` in `<interfaces>`, the rest in `<OPNsense>`, each in place of
-/// one of its name. The TSIG secret is the masked one the recordings carry.
+/// config: `opt1` and `opt2` in `<interfaces>`, `<dnsmasq>` at the root, the rest in
+/// `<OPNsense>`, each in place of one of its name. The TSIG secret is the masked one the recordings carry.
 fn with_dhcp_sections(lab: &Lab, file: &str) {
     let path = lab.dir.path().join("config.xml");
     let mut config = ferrowall_model::Config::open(&path).unwrap();
@@ -963,6 +963,8 @@ fn with_dhcp_sections(lab: &Lab, file: &str) {
     for section in sections.root.elements() {
         let parent = if section.name.starts_with("opt") {
             config.document.find_or_create("interfaces")
+        } else if section.name == "dnsmasq" {
+            &mut config.document.root
         } else {
             config.document.find_or_create("OPNsense")
         };
@@ -975,6 +977,12 @@ fn with_dhcp_sections(lab: &Lab, file: &str) {
         }
     }
     std::fs::write(&path, config.document.to_xml()).unwrap();
+}
+
+/// The lab as `rerecord.sh dnsmasq` leaves the VM: `dnsmasq_lab.xml`'s interfaces and the
+/// root `<dnsmasq>` (`dhcp_seed.sh lab-dnsmasq`).
+pub fn with_dnsmasq_lab(lab: &Lab) {
+    with_dhcp_sections(lab, "dnsmasq_lab.xml");
 }
 
 /// The lab as `rerecord.sh dhcp` leaves the VM: `dhcp_lab.xml`'s interfaces, Kea, the DHCP

@@ -1,0 +1,4 @@
+{
+ "configd": "service list 'dhcrelay'",
+ "body": "[\n    {\n        \"name\": \"dhcrelay\",\n        \"description\": \"DHCPv4 Relay (opt2)\",\n        \"php\": {\n            \"restart\": [\n                \"dhcrelay_configure_id\"\n            ],\n            \"start\": [\n                \"dhcrelay_configure_id\"\n            ],\n            \"args\": [\n                \"verbose\",\n                \"id\"\n            ]\n        },\n        \"pidfile\": \"/var/run/dhcrelay-178f70ba-2fc6-45db-979f-c8f79b72a13c.pid\",\n        \"id\": \"178f70ba-2fc6-45db-979f-c8f79b72a13c\",\n        \"verbose\": false,\n        \"status\": \"dhcrelay[178f70ba-2fc6-45db-979f-c8f79b72a13c] is running as pid 84935.\"\n    }\n]\n\n\n"
+}

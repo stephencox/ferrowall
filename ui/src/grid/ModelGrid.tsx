@@ -11,6 +11,7 @@ import AddBoxOutlinedIcon from "@mui/icons-material/AddBoxOutlined";
 import IndeterminateCheckBoxOutlinedIcon from "@mui/icons-material/IndeterminateCheckBoxOutlined";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import SquareIcon from "@mui/icons-material/Square";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -475,6 +476,19 @@ export function ModelGrid({
       // byteFormat(value, 2) for a positive value, else nothing.
       const value = Number(row[id]);
       return value > 0 ? byteFormat(value, 2) : "";
+    }
+    if (column.formatter === "statusled") {
+      // A square: red danger, green success, anything else muted.
+      const raw = row[id];
+      const color =
+        raw === "red" ? "error" : raw === "green" ? "success" : "disabled";
+      return (
+        <SquareIcon
+          fontSize="small"
+          color={color}
+          data-value={raw === "red" || raw === "green" ? raw : "muted"}
+        />
+      );
     }
     if (column.formatter === "boolean") {
       // `parseInt(value, 2) === 1`: a check, else a cross.

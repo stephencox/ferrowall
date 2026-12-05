@@ -8,14 +8,14 @@ use serde_json::json;
 
 use super::UNBOUND;
 use crate::base::api_mutable_model_controller_base::ModelController;
-use crate::base::api_mutable_service_controller_base::MutableServiceController;
+use crate::base::api_mutable_service_controller_base::{Enabled, MutableServiceController};
 use crate::mvc::router::{Call, Endpoints, Reply};
 use ferrowall_model::Backend;
 
 const SERVICE: MutableServiceController = MutableServiceController {
     service: "unbound",
     model: UNBOUND,
-    enabled: "general.enabled",
+    enabled: Enabled::Field("general.enabled"),
     template: None,
     force_restart: true,
     interface_registration: false,

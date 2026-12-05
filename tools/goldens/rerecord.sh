@@ -71,11 +71,13 @@ case $STATE in
     ;;
   unbound_stopped) echo 'configctl unbound stop' | guest ;;
   dhcp)
+    sh "$GOLDENS/interfaces_seed.sh" lab
     sh "$GOLDENS/dhcp_seed.sh" lab
     sh "$GOLDENS/dhcp_seed.sh" start
     sh "$GOLDENS/dhcp_seed.sh" leases
     ;;
   dnsmasq)
+    sh "$GOLDENS/interfaces_seed.sh" lab
     sh "$GOLDENS/dhcp_seed.sh" lab-dnsmasq
     sh "$GOLDENS/dhcp_seed.sh" leases
     sh "$GOLDENS/dhcp_seed.sh" start-dnsmasq

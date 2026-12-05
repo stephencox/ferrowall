@@ -12,7 +12,7 @@ use crate::backend::escapeshellarg;
 use crate::base::api_mutable_model_controller_base::{
     parameter, with_context, Failure, ModelController,
 };
-use crate::base::api_mutable_service_controller_base::MutableServiceController;
+use crate::base::api_mutable_service_controller_base::{Enabled, MutableServiceController};
 use crate::base::search_recordset_base::search_recordset_base;
 use crate::mvc::router::{Call, Endpoints, Reply};
 use crate::php;
@@ -21,7 +21,7 @@ use ferrowall_model::{Backend, Config, Error};
 const SERVICE: MutableServiceController = MutableServiceController {
     service: "wireguard",
     model: GENERAL,
-    enabled: "enabled",
+    enabled: Enabled::Field("enabled"),
     template: Some("OPNsense/Wireguard"),
     force_restart: false,
     interface_registration: false,

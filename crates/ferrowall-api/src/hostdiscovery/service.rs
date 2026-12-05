@@ -7,14 +7,14 @@ use serde_json::{json, Value};
 
 use super::settings::HOSTWATCH;
 use crate::base::api_mutable_model_controller_base::ModelController;
-use crate::base::api_mutable_service_controller_base::MutableServiceController;
+use crate::base::api_mutable_service_controller_base::{Enabled, MutableServiceController};
 use crate::base::search_recordset_base::search_recordset_base;
 use crate::mvc::router::Endpoints;
 
 const SERVICE: MutableServiceController = MutableServiceController {
     service: "hostwatch",
     model: HOSTWATCH,
-    enabled: "general.enabled",
+    enabled: Enabled::Field("general.enabled"),
     template: Some("OPNsense/Hostdiscovery"),
     force_restart: true,
     interface_registration: false,

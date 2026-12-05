@@ -945,6 +945,44 @@ pub fn with_unbound_lab(lab: &Lab) {
     std::fs::write(&path, config.document.to_xml()).unwrap();
 }
 
+/// `dhcp_seed.sh`'s sections of `file` (under the model crate's `testdata/xml/`) in the lab's
+/// config: `opt1` and `opt2` in `<interfaces>`, the rest in `<OPNsense>`, each in place of
+/// one of its name. The TSIG secret is the masked one the recordings carry.
+fn with_dhcp_sections(lab: &Lab, file: &str) {
+    let path = lab.dir.path().join("config.xml");
+    let mut config = ferrowall_model::Config::open(&path).unwrap();
+    let sections = ferrowall_model::Document::parse(
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/xml")
+                .join(file),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for section in sections.root.elements() {
+        let parent = if section.name.starts_with("opt") {
+            config.document.find_or_create("interfaces")
+        } else {
+            config.document.find_or_create("OPNsense")
+        };
+        let node = ferrowall_model::Node::Element(section.clone());
+        match parent.children.iter_mut().find(
+            |existing| matches!(existing, ferrowall_model::Node::Element(e) if e.name == section.name),
+        ) {
+            Some(slot) => *slot = node,
+            None => parent.children.push(node),
+        }
+    }
+    std::fs::write(&path, config.document.to_xml()).unwrap();
+}
+
+/// The lab as `rerecord.sh dhcp` leaves the VM: `dhcp_lab.xml`'s interfaces, Kea, the DHCP
+/// relay and Router Advertisements (`dhcp_seed.sh lab`).
+pub fn with_dhcp_lab(lab: &Lab) {
+    with_dhcp_sections(lab, "dhcp_lab.xml");
+}
+
 /// The golden lab as `rerecord.sh unbound_stopped` leaves the VM: the config as it is, and
 /// Unbound stopped, which only configd's answers show (the recordings carry them).
 pub fn with_unbound_stopped_lab(_lab: &Lab) {}

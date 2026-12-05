@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"entries.AdvRASrcAddress\":\"Please specify an IPv6 link-local address without a zone index or netmask.\"}}"
+}

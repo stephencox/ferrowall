@@ -12,13 +12,13 @@ use serde_json::{json, Map, Value};
 
 use super::settings::SYSLOG;
 use crate::base::api_mutable_model_controller_base::{with_context, ModelController};
-use crate::base::api_mutable_service_controller_base::MutableServiceController;
+use crate::base::api_mutable_service_controller_base::{Enabled, MutableServiceController};
 use crate::mvc::router::{Call, Endpoints, Reply};
 
 const SERVICE: MutableServiceController = MutableServiceController {
     service: "syslog",
     model: SYSLOG,
-    enabled: "general.enabled",
+    enabled: Enabled::Field("general.enabled"),
     template: Some("OPNsense/Syslog"),
     force_restart: false,
     interface_registration: false,

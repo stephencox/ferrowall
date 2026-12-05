@@ -18,8 +18,9 @@ pub struct MutableServiceController {
     pub service: &'static str,
     /// `$internalServiceClass`.
     pub model: ModelController,
-    /// `$internalServiceEnabled`: the model field that is `1` when the service is enabled.
-    pub enabled: &'static str,
+    /// `serviceEnabled()`: by default `$internalServiceEnabled`, the model field that is `1`
+    /// when the service is enabled.
+    pub enabled: Enabled,
     /// `$internalServiceTemplate`.
     pub template: Option<&'static str>,
     /// `reconfigureForceRestart()`.
@@ -30,6 +31,17 @@ pub struct MutableServiceController {
     pub firewall_reload: bool,
 }
 
+/// How a service controller's `serviceEnabled()` answers.
+#[derive(Debug, Clone, Copy)]
+pub enum Enabled {
+    /// The base's own: this field of the stored model reads `1`.
+    Field(&'static str),
+    /// A controller that overrides it to `true` (Radvd's).
+    Always,
+    /// A controller's own check over the stored config (Kea's: DHCPv4 or DHCPv6 on).
+    Own(fn(&AppState, &Call) -> Result<bool, Error>),
+}
+
 impl MutableServiceController {
     fn command(&self, verb: &str) -> String {
         format!("{} {verb}", escapeshellarg(self.service))
@@ -38,11 +50,16 @@ impl MutableServiceController {
     /// `serviceEnabled()`: the enabled field of the stored model reads `1` as a string (its
     /// `__toString()`: a `LegacyLinkField` reads its source, IPsec's `<ipsec><enable>`).
     fn is_enabled(&self, state: &AppState, call: &Call) -> Result<bool, Error> {
+        let field = match self.enabled {
+            Enabled::Field(field) => field,
+            Enabled::Always => return Ok(true),
+            Enabled::Own(check) => return check(state, call),
+        };
         let doc = Config::open(&state.config_path)?.document;
         with_context(state, &doc, &call.catalog, |ctx| {
             let model = self.model.load(state, ctx)?;
             Ok(model
-                .get_node_by_reference(self.enabled)
+                .get_node_by_reference(field)
                 .is_some_and(|node| node.display() == "1"))
         })
     }

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"relay\":{\"enabled\":\"0\",\"interface\":{\"opt1\":{\"value\":\"LABDHCP\",\"selected\":1},\"opt2\":{\"value\":\"LABRELAY\",\"selected\":0},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"destination\":{\"<uuid>\":{\"value\":\"lab_dest\",\"selected\":1}},\"agent_info\":\"1\",\"circuit_id\":\"\",\"remote_id\":\"\",\"carp_depend_on\":{\"\":{\"value\":\"None\",\"selected\":1},\"<uuid>\":{\"value\":\"[10.0.2.241] Lab CARP on lan (vhid 1)\",\"selected\":0}}}}"
+}

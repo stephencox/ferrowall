@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"failed\",\"validations\":{\"entries.interface\":\"A configuration for this interface already exists.\",\"entries.Base6Interface\":\"Constructor cannot be the same as interface.\",\"entries.nat64prefix\":\"Prefix size must be one of 32, 40, 48, 56, 64 or 96.\"}}"
+}

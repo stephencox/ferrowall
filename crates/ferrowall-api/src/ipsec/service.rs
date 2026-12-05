@@ -3,13 +3,13 @@
 //! with interface registration and a firewall reload, no forced restart.
 
 use super::IPSEC;
-use crate::base::api_mutable_service_controller_base::MutableServiceController;
+use crate::base::api_mutable_service_controller_base::{Enabled, MutableServiceController};
 use crate::mvc::router::Endpoints;
 
 const SERVICE: MutableServiceController = MutableServiceController {
     service: "ipsec",
     model: IPSEC,
-    enabled: "general.enabled",
+    enabled: Enabled::Field("general.enabled"),
     template: Some("OPNsense/IPsec"),
     force_restart: false,
     interface_registration: true,

@@ -12176,5 +12176,353 @@
   "method": "GET",
   "path": "/api/unbound/overview/totals/10",
   "client": "root"
+ },
+ {
+  "name": "radvd_settings_get",
+  "method": "GET",
+  "path": "/api/radvd/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "radvd_settings_search",
+  "method": "POST",
+  "path": "/api/radvd/settings/search_entry",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "radvd_settings_get_entry",
+  "method": "GET",
+  "path": "/api/radvd/settings/get_entry/aca705d4-b20e-43d0-a98c-971585aabf4b",
+  "client": "root"
+ },
+ {
+  "name": "radvd_settings_get_entry_new",
+  "method": "GET",
+  "path": "/api/radvd/settings/get_entry",
+  "client": "root"
+ },
+ {
+  "name": "radvd_settings_add_dup",
+  "method": "POST",
+  "path": "/api/radvd/settings/add_entry",
+  "client": "root",
+  "body": "{\"entries\": {\"enabled\": \"1\", \"interface\": \"opt1\", \"Base6Interface\": \"opt1\", \"nat64prefix\": \"64:ff9b::/60\"}}"
+ },
+ {
+  "name": "radvd_settings_set_min_too_big",
+  "method": "POST",
+  "path": "/api/radvd/settings/set_entry/aca705d4-b20e-43d0-a98c-971585aabf4b",
+  "client": "root",
+  "body": "{\"entries\": {\"MaxRtrAdvInterval\": \"600\", \"MinRtrAdvInterval\": \"500\"}}"
+ },
+ {
+  "name": "radvd_settings_set_lifetime",
+  "method": "POST",
+  "path": "/api/radvd/settings/set_entry/aca705d4-b20e-43d0-a98c-971585aabf4b",
+  "client": "root",
+  "body": "{\"entries\": {\"AdvDefaultLifetime\": \"9001\"}}"
+ },
+ {
+  "name": "radvd_settings_set_max_out",
+  "method": "POST",
+  "path": "/api/radvd/settings/set_entry/aca705d4-b20e-43d0-a98c-971585aabf4b",
+  "client": "root",
+  "body": "{\"entries\": {\"MaxRtrAdvInterval\": \"2000\", \"MinRtrAdvInterval\": \"1900\", \"AdvDefaultLifetime\": \"1\"}}"
+ },
+ {
+  "name": "radvd_settings_set_src_not_vip",
+  "method": "POST",
+  "path": "/api/radvd/settings/set_entry/aca705d4-b20e-43d0-a98c-971585aabf4b",
+  "client": "root",
+  "body": "{\"entries\": {\"AdvRASrcAddress\": \"fe80::1:3\"}}"
+ },
+ {
+  "name": "radvd_settings_set_src_zone",
+  "method": "POST",
+  "path": "/api/radvd/settings/set_entry/aca705d4-b20e-43d0-a98c-971585aabf4b",
+  "client": "root",
+  "body": "{\"entries\": {\"AdvRASrcAddress\": \"fe80::1:2%vtnet1\"}}"
+ },
+ {
+  "name": "radvd_settings_add",
+  "method": "POST",
+  "path": "/api/radvd/settings/add_entry",
+  "client": "root",
+  "body": "{\"entries\": {\"enabled\": \"1\", \"interface\": \"lan\", \"description\": \"http entry\"}}"
+ },
+ {
+  "name": "radvd_settings_set",
+  "method": "POST",
+  "path": "/api/radvd/settings/set_entry/{uuid0}",
+  "client": "root",
+  "body": "{\"entries\": {\"MaxRtrAdvInterval\": \"1200\", \"description\": \"http entry set\"}}"
+ },
+ {
+  "name": "radvd_settings_get_entry_added",
+  "method": "GET",
+  "path": "/api/radvd/settings/get_entry/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "radvd_settings_search_after",
+  "method": "POST",
+  "path": "/api/radvd/settings/search_entry",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "radvd_settings_toggle",
+  "method": "POST",
+  "path": "/api/radvd/settings/toggle_entry/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "radvd_settings_toggle_on",
+  "method": "POST",
+  "path": "/api/radvd/settings/toggle_entry/{uuid0}/1",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "radvd_settings_del_get",
+  "method": "GET",
+  "path": "/api/radvd/settings/del_entry/{uuid0}",
+  "client": "root"
+ },
+ {
+  "name": "radvd_settings_del",
+  "method": "POST",
+  "path": "/api/radvd/settings/del_entry/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "radvd_settings_del_again",
+  "method": "POST",
+  "path": "/api/radvd/settings/del_entry/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "radvd_settings_set_model",
+  "method": "POST",
+  "path": "/api/radvd/settings/set",
+  "client": "root",
+  "body": "{\"radvd\": {}}"
+ },
+ {
+  "name": "radvd_settings_readonly_add",
+  "method": "POST",
+  "path": "/api/radvd/settings/add_entry",
+  "client": "readonly",
+  "body": "{\"entries\": {\"interface\": \"lan\"}}"
+ },
+ {
+  "name": "radvd_service_status_answer",
+  "configd": "'radvd' status",
+  "run": "radvd status"
+ },
+ {
+  "name": "radvd_service_status",
+  "method": "GET",
+  "path": "/api/radvd/service/status",
+  "client": "root"
+ },
+ {
+  "name": "radvd_service_reconfigure_get",
+  "method": "GET",
+  "path": "/api/radvd/service/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "radvd_service_reconfigure",
+  "method": "POST",
+  "path": "/api/radvd/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "radvd_service_restart",
+  "method": "POST",
+  "path": "/api/radvd/service/restart",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dhcrelay_settings_service_list_answer",
+  "configd": "service list 'dhcrelay'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "dhcrelay_settings_get",
+  "method": "GET",
+  "path": "/api/dhcrelay/settings/get",
+  "client": "root"
+ },
+ {
+  "name": "dhcrelay_settings_search_relay",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/search_relay",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dhcrelay_settings_search_dest",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/search_dest",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dhcrelay_settings_get_relay",
+  "method": "GET",
+  "path": "/api/dhcrelay/settings/get_relay/8c696b3e-b5bd-48ec-861e-3eaa4ba04883",
+  "client": "root"
+ },
+ {
+  "name": "dhcrelay_settings_get_relay_new",
+  "method": "GET",
+  "path": "/api/dhcrelay/settings/get_relay",
+  "client": "root"
+ },
+ {
+  "name": "dhcrelay_settings_get_dest",
+  "method": "GET",
+  "path": "/api/dhcrelay/settings/get_dest/01cc559c-694d-4737-ac75-0943382b5c51",
+  "client": "root"
+ },
+ {
+  "name": "dhcrelay_settings_add_dest_mixed",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/add_dest",
+  "client": "root",
+  "body": "{\"destination\": {\"name\": \"mixed\", \"server\": \"192.0.2.5,2001:db8::5\"}}"
+ },
+ {
+  "name": "dhcrelay_settings_add_dest",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/add_dest",
+  "client": "root",
+  "body": "{\"destination\": {\"name\": \"http_dest\", \"server\": \"192.0.2.68\"}}"
+ },
+ {
+  "name": "dhcrelay_settings_set_dest",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/set_dest/{uuid0}",
+  "client": "root",
+  "body": "{\"destination\": {\"name\": \"http_dest\", \"server\": \"192.0.2.68,192.0.2.69\"}}"
+ },
+ {
+  "name": "dhcrelay_settings_add_relay_dup",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/add_relay",
+  "client": "root",
+  "body": "{\"relay\": {\"enabled\": \"1\", \"interface\": \"opt2\", \"destination\": \"01cc559c-694d-4737-ac75-0943382b5c51\", \"agent_info\": \"0\"}}"
+ },
+ {
+  "name": "dhcrelay_settings_set_relay_moved",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/set_relay/8c696b3e-b5bd-48ec-861e-3eaa4ba04883",
+  "client": "root",
+  "body": "{\"relay\": {\"interface\": \"opt2\"}}"
+ },
+ {
+  "name": "dhcrelay_settings_add_relay",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/add_relay",
+  "client": "root",
+  "body": "{\"relay\": {\"enabled\": \"0\", \"interface\": \"lan\", \"destination\": \"{uuid0}\", \"agent_info\": \"1\"}}"
+ },
+ {
+  "name": "dhcrelay_settings_search_relay_after",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/search_relay",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
+ },
+ {
+  "name": "dhcrelay_settings_toggle_relay",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/toggle_relay/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dhcrelay_settings_del_dest_in_use",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/del_dest/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dhcrelay_settings_del_relay_get",
+  "method": "GET",
+  "path": "/api/dhcrelay/settings/del_relay/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "dhcrelay_settings_del_relay",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/del_relay/{uuid1}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dhcrelay_settings_del_dest",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/del_dest/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dhcrelay_settings_del_dest_again",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/del_dest/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dhcrelay_settings_set_model",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/set",
+  "client": "root",
+  "body": "{\"dhcrelay\": {}}"
+ },
+ {
+  "name": "dhcrelay_service_reconfigure_get",
+  "method": "GET",
+  "path": "/api/dhcrelay/service/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "dhcrelay_service_reconfigure",
+  "method": "POST",
+  "path": "/api/dhcrelay/service/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "dhcrelay_service_status",
+  "method": "GET",
+  "path": "/api/dhcrelay/service/status",
+  "client": "root"
+ },
+ {
+  "name": "dhcp_none_relay_service_list_answer",
+  "configd": "service list 'dhcrelay'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "dhcp_none_relay_search",
+  "method": "POST",
+  "path": "/api/dhcrelay/settings/search_relay",
+  "client": "root",
+  "body": "{\"current\": 1, \"rowCount\": -1, \"sort\": {}, \"searchPhrase\": \"\"}"
  }
 ]

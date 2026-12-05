@@ -338,6 +338,7 @@ const SYSTEM_LOGS = [
   "audit",
   "boot",
   "configd",
+  "dhcrelay",
   "filter",
   "firewall",
   "gateways",
@@ -360,6 +361,12 @@ const unboundOverrides = page(() =>
 );
 const unboundAdvanced = page(() =>
   import("./views/unbound/advanced").then((view) => view.UnboundAdvanced),
+);
+const radvdSettings = page(() =>
+  import("./views/radvd/settings").then((view) => view.RadvdSettings),
+);
+const dhcrelayRelay = page(() =>
+  import("./views/dhcrelay/relay").then((view) => view.DhcrelayRelay),
 );
 const unboundAcl = page(() =>
   import("./views/unbound/acl").then((view) => view.UnboundAcl),
@@ -436,6 +443,8 @@ export const pages: Pages = new Map([
   ["/ui/unbound/overrides", unboundOverrides],
   ["/ui/unbound/advanced", unboundAdvanced],
   ["/ui/unbound/acl", unboundAcl],
+  ["/ui/radvd/settings", radvdSettings],
+  ["/ui/dhcrelay/relay", dhcrelayRelay],
   ["/ui/unbound/dnsbl", unboundDnsbl],
   ["/ui/unbound/dnsbl/index", unboundDnsbl],
   ["/ui/unbound/forward", unboundForward],

@@ -17,14 +17,18 @@ fn replace_or_push(parent: &mut Element, section: &Element) {
     }
 }
 
-/// `lab.in.xml` with the sections of `file` (under `testdata/xml/`), as `dhcp_seed.sh
-/// combine` makes it: `opt1` and `opt2` in `<interfaces>`, the rest in `<OPNsense>`.
-fn lab_from(file: &str) -> Document {
-    let mut lab = lab_with(None);
+/// `lab` with the sections of `file` (under `testdata/xml/`), as `dhcp_seed.sh combine` puts
+/// them in: `opt1` and `opt2` in `<interfaces>`, `<dnsmasq>` at the root, the rest in
+/// `<OPNsense>`.
+fn add_sections(lab: &mut Document, file: &str) {
     let sections =
         Document::parse(&std::fs::read_to_string(testdata(&format!("xml/{file}"))).unwrap())
             .unwrap();
     for section in sections.root.elements() {
+        if section.name == "dnsmasq" {
+            replace_or_push(&mut lab.root, section);
+            continue;
+        }
         let parent = if section.name.starts_with("opt") {
             "interfaces"
         } else {
@@ -32,10 +36,13 @@ fn lab_from(file: &str) -> Document {
         };
         replace_or_push(lab.find_or_create(parent), section);
     }
-    lab
 }
 
-/// The `dhcp` state's lab: Kea, the DHCP relay and radvd on opt1 and opt2.
+/// The recorder's lab (`dhcp_seed.sh combine`): lab.in.xml with the DHCP lab's sections
+/// (Kea, the DHCP relay and radvd on opt1 and opt2) and the Dnsmasq lab's.
 pub fn dhcp_lab() -> Document {
-    lab_from("dhcp_lab.xml")
+    let mut lab = lab_with(None);
+    add_sections(&mut lab, "dhcp_lab.xml");
+    add_sections(&mut lab, "dnsmasq_lab.xml");
+    lab
 }

@@ -196,38 +196,27 @@ pub fn validation(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
     messages
 }
 
-/// The port another running service lists in its `dns_ports`, checked when Unbound is
-/// enabled and its port or switch changed.
-fn port_in_use(root: &Field, ctx: &Context, full: bool, messages: &mut Vec<Message>) {
-    let general = |tag: &str| root.find(&format!("general.{tag}"));
-    let changed = |tag: &str| general(tag).is_some_and(Field::is_changed);
-    let enabled = general("enabled")
-        .map(|field| field.state.value.clone())
-        .unwrap_or_default();
-    if (full || changed("enabled") || changed("port")) && !php::empty(&enabled) {
-        let port = general("port")
-            .map(|field| field.state.value.clone())
-            .unwrap_or_default();
-        let answer = ctx.backend.configd_run("service list").unwrap_or_default();
-        // PHP iterates json_decode()'s answer as it is; nothing to iterate is a warning
-        // there, and no message.
-        let services = match serde_json::from_str::<Value>(&answer) {
-            Ok(Value::Array(services)) => services,
-            Ok(Value::Object(services)) => services.into_iter().map(|(_, v)| v).collect(),
-            _ => Vec::new(),
-        };
-        for service in services {
-            let ports = &service["dns_ports"];
-            if json_empty(ports) {
-                continue;
-            }
-            let text = |key: &str| json_text(&service[key]);
-            let ports: Vec<&Value> = match ports {
-                Value::Array(items) => items.iter().collect(),
-                Value::Object(items) => items.values().collect(),
-                _ => Vec::new(),
-            };
-            if !service["dns_ports"].is_array() && !service["dns_ports"].is_object() {
+/// The description of the first service `service list` names, other than `own`, whose
+/// `dns_ports` hold `port` (compared loosely, as in_array() does). A service whose
+/// `dns_ports` isn't a list is logged and skipped; an answer PHP can't iterate (a warning
+/// there) names none. Unbound's and Dnsmasq's `performValidation()` share it.
+pub(crate) fn port_user(ctx: &Context, own: &str, port: &str) -> Option<String> {
+    let answer = ctx.backend.configd_run("service list").unwrap_or_default();
+    let services = match serde_json::from_str::<Value>(&answer) {
+        Ok(Value::Array(services)) => services,
+        Ok(Value::Object(services)) => services.into_iter().map(|(_, v)| v).collect(),
+        _ => Vec::new(),
+    };
+    for service in services {
+        let ports = &service["dns_ports"];
+        if json_empty(ports) {
+            continue;
+        }
+        let text = |key: &str| json_text(&service[key]);
+        let ports: Vec<&Value> = match ports {
+            Value::Array(items) => items.iter().collect(),
+            Value::Object(items) => items.values().collect(),
+            _ => {
                 crate::syslog::log(
                     crate::syslog::Facility::User,
                     crate::syslog::Severity::Error,
@@ -240,20 +229,38 @@ fn port_in_use(root: &Field, ctx: &Context, full: bool, messages: &mut Vec<Messa
                 );
                 continue;
             }
-            if text("name") != "unbound"
-                && ports
-                    .iter()
-                    .any(|item| php::loose_eq(json_text(item).as_bytes(), port.as_bytes()))
-            {
-                messages.push(Message {
-                    field: "general.port".into(),
-                    message: ctx
-                        .catalog
-                        .gettext("%s is currently using this port.")
-                        .replacen("%s", &text("description"), 1),
-                });
-                break;
-            }
+        };
+        if text("name") != own
+            && ports
+                .iter()
+                .any(|item| php::loose_eq(json_text(item).as_bytes(), port.as_bytes()))
+        {
+            return Some(text("description"));
+        }
+    }
+    None
+}
+
+/// The port another running service lists in its `dns_ports`, checked when Unbound is
+/// enabled and its port or switch changed.
+fn port_in_use(root: &Field, ctx: &Context, full: bool, messages: &mut Vec<Message>) {
+    let general = |tag: &str| root.find(&format!("general.{tag}"));
+    let changed = |tag: &str| general(tag).is_some_and(Field::is_changed);
+    let enabled = general("enabled")
+        .map(|field| field.state.value.clone())
+        .unwrap_or_default();
+    if (full || changed("enabled") || changed("port")) && !php::empty(&enabled) {
+        let port = general("port")
+            .map(|field| field.state.value.clone())
+            .unwrap_or_default();
+        if let Some(description) = port_user(ctx, "unbound", &port) {
+            messages.push(Message {
+                field: "general.port".into(),
+                message: ctx
+                    .catalog
+                    .gettext("%s is currently using this port.")
+                    .replacen("%s", &description, 1),
+            });
         }
     }
 }

@@ -2,7 +2,7 @@
 
 /*
  * Records what OPNsense's own DHCP models do over the DHCP lab (lab.in.xml with
- * dhcp_lab.xml's sections, installed as /conf/config.xml by record.sh):
+ * dhcp_lab.xml's and dnsmasq_lab.xml's sections, installed as /conf/config.xml by record.sh):
  *
  *     php dhcp_rules.php facts > out.json
  *         each model's getNodes() and getNodeContent() over the lab, by class; configd's
@@ -29,6 +29,7 @@ use OPNsense\Core\Config;
 const MODELS = [
     'OPNsense\Kea\KeaDhcpv4', 'OPNsense\Kea\KeaDhcpv6', 'OPNsense\Kea\KeaCtrlAgent',
     'OPNsense\Kea\KeaDdns', 'OPNsense\DHCRelay\DHCRelay', 'OPNsense\Radvd\Radvd',
+    'OPNsense\Dnsmasq\Dnsmasq',
 ];
 
 function facts()

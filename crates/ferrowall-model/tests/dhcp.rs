@@ -245,3 +245,59 @@ fn autocollect_fills_a_subnets_options_as_php_does() {
         assert!(difference.is_none(), "{}", difference.unwrap_or_default());
     });
 }
+
+#[test]
+fn dnsmasq_loads_the_lab_as_php_does() {
+    loads_as_php_does(&[ferrowall_model::dnsmasq::CLASS]);
+}
+
+#[test]
+fn dnsmasq_validation_matches_php() {
+    assert_eq!(
+        validation_matches_php(&[ferrowall_model::dnsmasq::CLASS]),
+        30
+    );
+}
+
+/// configd's `service list` with a service whose `dns_ports` isn't a list (logged and
+/// skipped, as PHP does) before one using the port.
+#[derive(Debug)]
+struct FaultyServices;
+
+impl Backend for FaultyServices {
+    fn configd_run(&self, action: &str) -> Result<String, Error> {
+        if action == "service list" {
+            return Ok(r#"[{"name":"odd","description":"Odd","dns_ports":"53053"},{"name":"dnsmasq","description":"Dnsmasq DNS/DHCP","dns_ports":["53053"]},{"name":"other","description":"Other DNS","dns_ports":["53053"]}]"#.into());
+        }
+        RecordedConfigd.configd_run(action)
+    }
+}
+
+#[test]
+fn a_faulty_dns_ports_entry_is_skipped() {
+    let lab = dhcp_lab();
+    let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
+    let ctx = Context {
+        document: &lab,
+        system: &system,
+        backend: &FaultyServices,
+        models: &models,
+        catalog: Catalog::english(),
+    };
+    let definition =
+        ModelDefinition::load(&testdata("models"), ferrowall_model::dnsmasq::CLASS).unwrap();
+    let model = Model::load(&definition, &ctx).unwrap();
+    let messages: Vec<(String, String)> = model
+        .perform_validation(&ctx, true)
+        .into_iter()
+        .map(|message| (message.field, message.message))
+        .collect();
+    assert_eq!(
+        messages,
+        [(
+            "port".to_string(),
+            "Other DNS is currently using this port.".to_string()
+        )]
+    );
+}

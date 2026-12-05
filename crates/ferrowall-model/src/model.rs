@@ -285,6 +285,10 @@ impl Model {
         if definition.class == crate::api_key::CLASS {
             crate::api_key::init(&mut root, ctx)?;
         }
+        // Dnsmasq's own `init()`: the volatile `dns_port`.
+        if definition.class == crate::dnsmasq::CLASS {
+            crate::dnsmasq::init(&mut root);
+        }
         // NetworkInterface's own `__construct()`.
         if definition.class == crate::network_interface::CLASS {
             crate::network_interface::init(&mut root, ctx)?;

@@ -1,0 +1,213 @@
+<!-- The DHCP lab dhcp_seed.sh made through the stock GUI on the throwaway VM
+     (26.7.10), as its config.xml has it: opt1 and opt2 of <interfaces>, and
+     the root <dnsmasq>; recorders and tests put each in its place. -->
+<lab>
+    <opt1>
+      <if>vtnet1</if>
+      <descr>LABDHCP</descr>
+      <enable>1</enable>
+      <ipaddr>192.0.2.1</ipaddr>
+      <subnet>24</subnet>
+      <ipaddrv6>2001:db8:1::1</ipaddrv6>
+      <subnetv6>64</subnetv6>
+    </opt1>
+    <opt2>
+      <if>vtnet2</if>
+      <descr>LABRELAY</descr>
+      <enable>1</enable>
+      <ipaddr>198.51.100.1</ipaddr>
+      <subnet>24</subnet>
+    </opt2>
+  <dnsmasq version="1.0.9" persisted_at="1796439572.14" description="Dnsmasq DNS and DHCP">
+    <enable>1</enable>
+    <regdhcp>0</regdhcp>
+    <regdhcpstatic>0</regdhcpstatic>
+    <dhcpfirst>0</dhcpfirst>
+    <strict_order>0</strict_order>
+    <domain_needed>0</domain_needed>
+    <no_private_reverse>0</no_private_reverse>
+    <no_resolv>0</no_resolv>
+    <log_queries>0</log_queries>
+    <no_hosts>0</no_hosts>
+    <expand_hosts>0</expand_hosts>
+    <strictbind>0</strictbind>
+    <dnssec>0</dnssec>
+    <regdhcpdomain/>
+    <interface>lan,opt1</interface>
+    <port>53053</port>
+    <dns_forward_max/>
+    <cache_size/>
+    <local_ttl/>
+    <add_mac/>
+    <add_subnet>0</add_subnet>
+    <strip_subnet>0</strip_subnet>
+    <dhcp>
+      <no_interface/>
+      <fqdn>1</fqdn>
+      <domain/>
+      <local>1</local>
+      <lease_max/>
+      <authoritative>0</authoritative>
+      <default_fw_rules>1</default_fw_rules>
+      <reply_delay/>
+      <enable_ra>1</enable_ra>
+      <host_ping>1</host_ping>
+      <nosync>0</nosync>
+      <log_dhcp>0</log_dhcp>
+      <log_quiet>0</log_quiet>
+    </dhcp>
+    <no_ident>1</no_ident>
+    <hosts uuid="22bd98f7-15b9-41d7-bbca-ce99137ecc56">
+      <host>lab-dhcp</host>
+      <domain>lab.internal</domain>
+      <local>0</local>
+      <ip>192.0.2.160</ip>
+      <cnames/>
+      <client_id/>
+      <hwaddr>02:00:00:00:03:01</hwaddr>
+      <lease_time/>
+      <ignore>0</ignore>
+      <set_tag>6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de</set_tag>
+      <descr>lab dhcp host</descr>
+      <comments/>
+      <aliases/>
+    </hosts>
+    <hosts uuid="d59f4d93-feba-4d3f-9e34-26b203798596">
+      <host>lab-ovr</host>
+      <domain>lab.internal</domain>
+      <local>0</local>
+      <ip>192.0.2.161</ip>
+      <cnames>alias1.lab.internal</cnames>
+      <client_id/>
+      <hwaddr/>
+      <lease_time/>
+      <ignore>0</ignore>
+      <set_tag/>
+      <descr>lab override</descr>
+      <comments/>
+      <aliases/>
+    </hosts>
+    <domainoverrides uuid="241d26be-7f1a-4777-a539-1de6dac674ac">
+      <sequence>1</sequence>
+      <domain>forward.internal</domain>
+      <ipset/>
+      <srcip/>
+      <port>5353</port>
+      <ip>192.0.2.53</ip>
+      <descr>lab forward</descr>
+    </domainoverrides>
+    <dhcp_tags uuid="6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de">
+      <tag>labtag</tag>
+    </dhcp_tags>
+    <dhcp_ranges uuid="478ef564-e47a-4510-be77-bf076a6bc1ec">
+      <interface>lan</interface>
+      <set_tag/>
+      <start_addr>192.168.1.100</start_addr>
+      <end_addr>192.168.1.199</end_addr>
+      <subnet_mask/>
+      <constructor/>
+      <mode/>
+      <prefix_len/>
+      <lease_time/>
+      <domain_type>range</domain_type>
+      <domain/>
+      <nosync>0</nosync>
+      <ra_mode/>
+      <ra_priority/>
+      <ra_mtu/>
+      <ra_interval/>
+      <ra_router_lifetime/>
+      <description/>
+    </dhcp_ranges>
+    <dhcp_ranges uuid="8e56459b-ac2e-431a-b0b5-85aae7fc3862">
+      <interface>lan</interface>
+      <set_tag/>
+      <start_addr>::1000</start_addr>
+      <end_addr>::2000</end_addr>
+      <subnet_mask/>
+      <constructor>lan</constructor>
+      <mode/>
+      <prefix_len/>
+      <lease_time/>
+      <domain_type>range</domain_type>
+      <domain/>
+      <nosync>0</nosync>
+      <ra_mode>slaac</ra_mode>
+      <ra_priority/>
+      <ra_mtu/>
+      <ra_interval/>
+      <ra_router_lifetime/>
+      <description/>
+    </dhcp_ranges>
+    <dhcp_ranges uuid="b1aed155-e347-4e7f-b71f-1d66ac4c2f92">
+      <interface>opt1</interface>
+      <set_tag>6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de</set_tag>
+      <start_addr>192.0.2.150</start_addr>
+      <end_addr>192.0.2.199</end_addr>
+      <subnet_mask/>
+      <constructor/>
+      <mode/>
+      <prefix_len/>
+      <lease_time/>
+      <domain_type>range</domain_type>
+      <domain>lab.internal</domain>
+      <nosync>0</nosync>
+      <ra_mode/>
+      <ra_priority/>
+      <ra_mtu/>
+      <ra_interval/>
+      <ra_router_lifetime/>
+      <description>lab range4</description>
+    </dhcp_ranges>
+    <dhcp_ranges uuid="42263231-84d0-44ed-9911-93cf611fcd47">
+      <interface>opt1</interface>
+      <set_tag/>
+      <start_addr>::1000</start_addr>
+      <end_addr>::2000</end_addr>
+      <subnet_mask/>
+      <constructor>opt1</constructor>
+      <mode/>
+      <prefix_len>64</prefix_len>
+      <lease_time/>
+      <domain_type>range</domain_type>
+      <domain/>
+      <nosync>0</nosync>
+      <ra_mode>slaac</ra_mode>
+      <ra_priority/>
+      <ra_mtu/>
+      <ra_interval/>
+      <ra_router_lifetime/>
+      <description>lab range6</description>
+    </dhcp_ranges>
+    <dhcp_options uuid="2f3fa083-9583-429e-abed-dbbca06f9527">
+      <type>set</type>
+      <option>6</option>
+      <option6/>
+      <interface>opt1</interface>
+      <tag/>
+      <set_tag/>
+      <value>192.0.2.1</value>
+      <force>0</force>
+      <description>lab dns</description>
+    </dhcp_options>
+    <dhcp_options uuid="09eaca88-6647-45f5-bf3d-febdbd02deac">
+      <type>match</type>
+      <option>60</option>
+      <option6/>
+      <interface/>
+      <tag/>
+      <set_tag>6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de</set_tag>
+      <value>PXEClient</value>
+      <force/>
+      <description>lab pxe</description>
+    </dhcp_options>
+    <dhcp_boot uuid="c47f8cb0-7b13-4f7a-878f-c74dd8cef57b">
+      <interface/>
+      <tag>6aa0fdc3-b371-4a9c-bb3e-9e5ba24ff4de</tag>
+      <filename>pxelinux.0</filename>
+      <servername>lab</servername>
+      <address>192.0.2.1</address>
+      <description>lab boot</description>
+    </dhcp_boot>
+  </dnsmasq>
+</lab>

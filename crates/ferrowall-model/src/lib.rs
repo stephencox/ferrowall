@@ -18,6 +18,7 @@ pub mod config_maintenance;
 mod constraints;
 mod definition;
 pub mod dhcrelay;
+pub mod dnsmasq;
 pub mod fields;
 pub mod filter_inc;
 pub mod firewall;

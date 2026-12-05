@@ -31,6 +31,7 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         crate::unbound::UNBOUND => crate::unbound::validation(root, ctx, full),
         crate::radvd::CLASS => crate::radvd::validation(root, ctx, full),
         crate::dhcrelay::CLASS => crate::dhcrelay::validation(root, ctx, full),
+        crate::dnsmasq::CLASS => crate::dnsmasq::validation(root, ctx, full),
         crate::kea::DHCPV4 => crate::kea::validation_v4(root, ctx, full),
         crate::kea::DHCPV6 => crate::kea::validation_v6(root, ctx, full),
         r"OPNsense\TrafficShaper\TrafficShaper" => {

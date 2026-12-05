@@ -21,6 +21,7 @@ mod country_field;
 mod csv_list_field;
 mod description_field;
 mod diagnostics;
+mod dnsmasq;
 mod email_field;
 pub(crate) mod firewall;
 mod hostname_field;
@@ -433,6 +434,9 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         return Some(kind);
     }
     if let Some(kind) = self::unbound::field_type(class) {
+        return Some(kind);
+    }
+    if let Some(kind) = self::dnsmasq::field_type(class) {
         return Some(kind);
     }
     if let Some(kind) = self::kea::field_type(class) {

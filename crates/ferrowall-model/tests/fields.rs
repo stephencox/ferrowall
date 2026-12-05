@@ -253,6 +253,11 @@ field_matches_php! {
     field_matches_php_for_kea_pools_field => "KeaPoolsField",
     field_matches_php_for_kea_static_routes_field => "KeaStaticRoutesField",
     field_matches_php_for_kea_classless_static_route_field => "KeaClasslessStaticRouteField",
+    field_matches_php_for_dnsmasq_hostname_field => "DnsmasqHostnameField",
+    field_matches_php_for_dnsmasq_hostname_field_legacy_xml => "DnsmasqHostnameFieldLegacy",
+    field_matches_php_for_range_address_field => "RangeAddressField",
+    field_matches_php_for_domain_ip_field => "DomainIPField",
+    field_matches_php_for_domain_ip_field_legacy => "DomainIPFieldLegacy",
     set_nodes_errors_match_php => "setNodes",
     unknown_setters_are_ignored_like_php => "unknown setters are ignored",
 }

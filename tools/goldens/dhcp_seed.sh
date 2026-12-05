@@ -25,6 +25,14 @@
 #   sh tools/goldens/dhcp_seed.sh leases    # the lab's leases, into the running Kea (after start)
 #   sh tools/goldens/dhcp_seed.sh start     # the interfaces up, Kea, the relay and radvd
 #   sh tools/goldens/dhcp_seed.sh combine <file>  # lab.in.xml with them, for recorders
+# The Dnsmasq lab is its own (Kea off): opt1 and opt2 again, and the root <dnsmasq> section,
+# enabled on lan and opt1 on port 53053 with a tag, a DHCPv4 range (domain lab.internal)
+# and a DHCPv6 range constructed from opt1, a DHCP host and a host override with a CNAME,
+# a domain override to 192.0.2.53#5353, two options and a boot entry; its leases a file.
+#   sh tools/goldens/dhcp_seed.sh seed-dnsmasq | record-dnsmasq | lab-dnsmasq
+#   sh tools/goldens/dhcp_seed.sh start-dnsmasq | leases-dnsmasq
+# `record-dnsmasq` writes crates/ferrowall-model/testdata/xml/dnsmasq_lab.xml (no secrets);
+# `combine` puts both labs' sections in.
 # The sections are opt1 and opt2 in <interfaces>, and OPNsense's <Kea>, <DHCRelay> and
 # <radvd>. `record` writes them twice: crates/ferrowall-model/testdata/xml/dhcp_lab.xml
 # (masked) and ~/vm/opn-26.7/dhcp_lab.private.xml (0600, unmasked), which `lab` puts back.
@@ -33,6 +41,7 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 LAB=$ROOT/crates/ferrowall-model/testdata/xml/lab.in.xml
 DHCP_LAB=$ROOT/crates/ferrowall-model/testdata/xml/dhcp_lab.xml
+DNSMASQ_LAB=$ROOT/crates/ferrowall-model/testdata/xml/dnsmasq_lab.xml
 PRIVATE=$HOME/vm/opn-26.7/dhcp_lab.private.xml
 SECRETS=$HOME/vm/opn-26.7/dhcp_lab.secrets
 MASK=bWFza2VkLXRzaWc=
@@ -47,18 +56,24 @@ store() { sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1
 # The DHCP sections of argv[1]'s config. With argv[2] = "write", they go to argv[3] unmasked
 # and argv[4] masked (argv[5]: the secret to mask); with "into", argv[3]'s sections replace
 # theirs in argv[1] (added where missing).
+# KIND=dnsmasq: the Dnsmasq lab's sections (opt1, opt2 and the root <dnsmasq>) instead.
 sections() {
-  python3 -I - "$@" <<'PY'
-import re, sys
+  KIND=${KIND:-dhcp} python3 -I - "$@" <<'PY'
+import os, re, sys
 MASK = "bWFza2VkLXRzaWc="
 PATTERNS = {
     "opt1": re.compile(r"\n    <opt1>.*?\n    </opt1>", re.S),
     "opt2": re.compile(r"\n    <opt2>.*?\n    </opt2>", re.S),
-    "Kea": re.compile(r"\n    <Kea>.*?\n    </Kea>", re.S),
-    "DHCRelay": re.compile(r"\n    <DHCRelay\b[^>]*?(?:/>|>.*?\n    </DHCRelay>)", re.S),
-    "radvd": re.compile(r"\n    <radvd\b[^>]*?(?:/>|>.*?\n    </radvd>)", re.S),
 }
-PARENT = {"opt1": "interfaces", "opt2": "interfaces", "Kea": "OPNsense", "DHCRelay": "OPNsense", "radvd": "OPNsense"}
+PARENT = {"opt1": "interfaces", "opt2": "interfaces"}
+if os.environ["KIND"] == "dnsmasq":
+    PATTERNS["dnsmasq"] = re.compile(r"\n  <dnsmasq\b[^>]*?(?:/>|>.*?\n  </dnsmasq>)", re.S)
+    PARENT["dnsmasq"] = "opnsense"
+else:
+    PATTERNS["Kea"] = re.compile(r"\n    <Kea>.*?\n    </Kea>", re.S)
+    PATTERNS["DHCRelay"] = re.compile(r"\n    <DHCRelay\b[^>]*?(?:/>|>.*?\n    </DHCRelay>)", re.S)
+    PATTERNS["radvd"] = re.compile(r"\n    <radvd\b[^>]*?(?:/>|>.*?\n    </radvd>)", re.S)
+    PARENT.update({"Kea": "OPNsense", "DHCRelay": "OPNsense", "radvd": "OPNsense"})
 
 def found(source):
     out = {}
@@ -72,15 +87,18 @@ source = open(sys.argv[1]).read()
 if sys.argv[2] == "write":
     parts = found(source)
     body = "".join(parts.values())
+    named = ("the root <dnsmasq>" if os.environ["KIND"] == "dnsmasq"
+             else "OPNsense's <Kea>, <DHCRelay> and <radvd>")
     header = ("<!-- The DHCP lab dhcp_seed.sh made through the stock GUI on the throwaway VM\n"
               "     (26.7.10), as its config.xml has it: opt1 and opt2 of <interfaces>, and\n"
-              "     OPNsense's <Kea>, <DHCRelay> and <radvd>; recorders and tests put each in its place. -->\n")
+              f"     {named}; recorders and tests put each in its place. -->\n")
     open(sys.argv[3], "w").write(header + "<lab>" + body + "\n</lab>\n")
     secret = sys.argv[5]
-    public = body.replace(f">{secret}<", f">{MASK}<")
-    assert secret not in public
-    open(sys.argv[4], "w").write(header.replace("as its config.xml has it", "the TSIG secret masked")
-                                 + "<lab>" + public + "\n</lab>\n")
+    public = body.replace(f">{secret}<", f">{MASK}<") if secret else body
+    assert not secret or secret not in public
+    if secret:
+        header = header.replace("as its config.xml has it", "the TSIG secret masked")
+    open(sys.argv[4], "w").write(header + "<lab>" + public + "\n</lab>\n")
 else:
     parts = found(open(sys.argv[3]).read())
     for name, section in parts.items():
@@ -88,7 +106,7 @@ else:
         if pattern.search(source):
             source = pattern.sub(lambda _: section, source, count=1)
         else:
-            closing = "\n  </" + PARENT[name] + ">"
+            closing = ("\n</" if PARENT[name] == "opnsense" else "\n  </") + PARENT[name] + ">"
             assert closing in source, PARENT[name]
             source = source.replace(closing, section + closing, 1)
     open(sys.argv[1], "w").write(source)
@@ -188,8 +206,71 @@ GUEST
   } | guest_api
 }
 
+seed_dnsmasq() {
+  interfaces
+  guest_api <<'GUEST'
+set -eu
+keys=$(php /tmp/http-setup.php limited-pw-1 page-diagnostics-backup-restore)
+auth=$(echo "$keys" | php -r '$k = json_decode(stream_get_contents(STDIN), true)["root"]; echo "{$k["key"]}:{$k["secret"]}";')
+post() {
+  answer=$(curl -s -u "$auth" -H 'Content-Type: application/json' -d "$2" "http://127.0.0.1:8441/api/$1")
+  case "$answer" in *'"result":"saved"'*) ;; *) echo "$1: $answer" >&2; exit 1 ;; esac
+  echo "$1: saved" >&2
+  echo "$answer" | php -r 'echo json_decode(stream_get_contents(STDIN), true)["uuid"] ?? "";'
+}
+post dnsmasq/settings/set '{"dnsmasq":{"enable":"1","interface":"lan,opt1","port":"53053"}}' >/dev/null
+tag=$(post dnsmasq/settings/add_tag '{"tag":{"tag":"labtag"}}')
+post dnsmasq/settings/add_range "{\"range\":{\"interface\":\"opt1\",\"start_addr\":\"192.0.2.150\",\"end_addr\":\"192.0.2.199\",\"domain_type\":\"range\",\"domain\":\"lab.internal\",\"set_tag\":\"$tag\",\"description\":\"lab range4\"}}" >/dev/null
+post dnsmasq/settings/add_range '{"range":{"interface":"opt1","start_addr":"::1000","end_addr":"::2000","constructor":"opt1","prefix_len":"64","ra_mode":"slaac","description":"lab range6"}}' >/dev/null
+post dnsmasq/settings/add_host "{\"host\":{\"host\":\"lab-dhcp\",\"domain\":\"lab.internal\",\"ip\":\"192.0.2.160\",\"hwaddr\":\"02:00:00:00:03:01\",\"set_tag\":\"$tag\",\"descr\":\"lab dhcp host\"}}" >/dev/null
+post dnsmasq/settings/add_host '{"host":{"host":"lab-ovr","domain":"lab.internal","ip":"192.0.2.161","cnames":"alias1.lab.internal","descr":"lab override"}}' >/dev/null
+post dnsmasq/settings/add_domain '{"domainoverride":{"domain":"forward.internal","ip":"192.0.2.53","port":"5353","descr":"lab forward"}}' >/dev/null
+post dnsmasq/settings/add_option '{"option":{"type":"set","option":"6","value":"192.0.2.1","interface":"opt1","description":"lab dns"}}' >/dev/null
+post dnsmasq/settings/add_option "{\"option\":{\"type\":\"match\",\"option\":\"60\",\"value\":\"PXEClient\",\"set_tag\":\"$tag\",\"description\":\"lab pxe\"}}" >/dev/null
+post dnsmasq/settings/add_boot "{\"boot\":{\"tag\":\"$tag\",\"filename\":\"pxelinux.0\",\"servername\":\"lab\",\"address\":\"192.0.2.1\",\"description\":\"lab boot\"}}" >/dev/null
+echo seeded
+GUEST
+}
+
 case "${1:-seed}" in
   seed) seed ;;
+  seed-dnsmasq) seed_dnsmasq ;;
+  record-dnsmasq)
+    fetch
+    KIND=dnsmasq sections "$WORK/config.xml" write "$WORK/private.xml" "$DNSMASQ_LAB" ""
+    echo "$DNSMASQ_LAB"
+    ;;
+  lab-dnsmasq)
+    fetch
+    KIND=dnsmasq sections "$WORK/config.xml" into "$DNSMASQ_LAB"
+    store
+    ;;
+  start-dnsmasq)
+    guest_api <<'GUEST'
+set -eu
+configctl interface reconfigure opt1 >/dev/null
+configctl interface reconfigure opt2 >/dev/null
+keys=$(php /tmp/http-setup.php limited-pw-1 page-diagnostics-backup-restore)
+auth=$(echo "$keys" | php -r '$k = json_decode(stream_get_contents(STDIN), true)["root"]; echo "{$k["key"]}:{$k["secret"]}";')
+printf 'dnsmasq/service/reconfigure '
+curl -s -u "$auth" -X POST -H 'Content-Type: application/json' -d '{}' "http://127.0.0.1:8441/api/dnsmasq/service/reconfigure"
+echo
+GUEST
+    ;;
+  leases-dnsmasq)
+    # get_dnsmasq_leases.py reads the file; dnsmasq only rewrites it on lease activity, and
+    # the lab's networks have no clients. A DHCPv4 lease, a DHCPv6 one (DUID-LL, whose MAC
+    # the script takes), and the DUID line the script skips.
+    guest <<'GUEST'
+set -eu
+cat > /var/db/dnsmasq.leases <<'LEASES'
+1999999999 02:00:00:00:03:10 192.0.2.170 lab-lease4 01:02:00:00:00:03:10
+1999999999 4660 2001:db8:1::1500 lab-lease6 00:03:00:01:02:00:00:00:03:20
+duid 00:01:00:01:aa:bb:cc:dd:52:54:00:12:34:56
+LEASES
+echo leases
+GUEST
+    ;;
   record)
     fetch
     sections "$WORK/config.xml" write "$WORK/private.xml" "$DHCP_LAB" "$(secret)"
@@ -226,6 +307,7 @@ GUEST
   combine)
     cp "$LAB" "$2"
     sections "$2" into "$DHCP_LAB"
+    [ ! -s "$DNSMASQ_LAB" ] || KIND=dnsmasq sections "$2" into "$DNSMASQ_LAB"
     ;;
-  *) echo "usage: $0 [seed|record|lab|leases|start|combine <file>]" >&2; exit 2 ;;
+  *) echo "usage: $0 [seed|record|lab|leases|start|combine <file>|seed-dnsmasq|record-dnsmasq|lab-dnsmasq|start-dnsmasq|leases-dnsmasq]" >&2; exit 2 ;;
 esac

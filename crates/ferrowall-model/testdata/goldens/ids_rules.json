@@ -1,0 +1,1027 @@
+{
+    "list_rulemetadata": "{\"affected_product\":[\"Any\",\"Telnet_Server\",\"Web_Server\"],\"classtype\":[\"attempted-recon\",\"misc-activity\"],\"signature_severity\":[\"Informational\",\"Major\",\"Minor\"]}\n\n\n",
+    "list_rules": "{\"9000001\":{\"msg\":\"LAB SSH probe\",\"source\":\"lab.rules\"},\"9000002\":{\"msg\":\"LAB HTTP scan\",\"source\":\"lab.rules\"},\"9000003\":{\"msg\":\"LAB DNS oddity\",\"source\":\"lab.rules\"},\"9000004\":{\"msg\":\"LAB ICMP disabled\",\"source\":\"lab.rules\"},\"9000005\":{\"msg\":\"LAB Telnet drop\",\"source\":\"lab.rules\"},\"9000101\":{\"msg\":\"ET SCAN LAB mysql probe\",\"source\":\"emerging-scan.rules\"},\"9000102\":{\"msg\":\"ET SCAN LAB postgres probe\",\"source\":\"emerging-scan.rules\"}}\n\n\n",
+    "nodes": {
+        "rules": {
+            "rule": {
+                "e636ef27-e2e6-4fe2-bba5-645984f44bb6": {
+                    "sid": "9000001",
+                    "enabled": "1",
+                    "action": {
+                        "alert": {
+                            "value": "Alert",
+                            "selected": 0
+                        },
+                        "drop": {
+                            "value": "Drop",
+                            "selected": 1
+                        }
+                    },
+                    "msg": "",
+                    "source": ""
+                },
+                "b59fd3be-3a32-425b-a12c-1c39d397945b": {
+                    "sid": "9000003",
+                    "enabled": "0",
+                    "action": {
+                        "alert": {
+                            "value": "Alert",
+                            "selected": 1
+                        },
+                        "drop": {
+                            "value": "Drop",
+                            "selected": 0
+                        }
+                    },
+                    "msg": "",
+                    "source": ""
+                }
+            }
+        },
+        "policies": {
+            "policy": {
+                "5f32d406-f81b-49b7-8f5f-126a35a9d976": {
+                    "enabled": "1",
+                    "prio": "1",
+                    "action": {
+                        "disable": {
+                            "value": "Disabled",
+                            "selected": 0
+                        },
+                        "alert": {
+                            "value": "Alert",
+                            "selected": 1
+                        },
+                        "drop": {
+                            "value": "Drop",
+                            "selected": 0
+                        }
+                    },
+                    "rulesets": {
+                        "fc95e8a2-c06c-4857-ade4-f3e1af3cf421": {
+                            "value": "emerging-scan.rules",
+                            "selected": 0
+                        }
+                    },
+                    "content": {
+                        "affected_product.Any": {
+                            "value": "Any",
+                            "selected": 0
+                        },
+                        "affected_product.Telnet_Server": {
+                            "value": "Telnet_Server",
+                            "selected": 0
+                        },
+                        "affected_product.Web_Server": {
+                            "value": "Web_Server",
+                            "selected": 0
+                        },
+                        "classtype.attempted-recon": {
+                            "value": "attempted-recon",
+                            "selected": 0
+                        },
+                        "classtype.misc-activity": {
+                            "value": "misc-activity",
+                            "selected": 0
+                        },
+                        "signature_severity.Informational": {
+                            "value": "Informational",
+                            "selected": 0
+                        },
+                        "signature_severity.Major": {
+                            "value": "Major",
+                            "selected": 0
+                        },
+                        "signature_severity.Minor": {
+                            "value": "Minor",
+                            "selected": 0
+                        }
+                    },
+                    "new_action": {
+                        "default": {
+                            "value": "Default",
+                            "selected": 0
+                        },
+                        "alert": {
+                            "value": "Alert",
+                            "selected": 0
+                        },
+                        "drop": {
+                            "value": "Drop",
+                            "selected": 1
+                        },
+                        "disable": {
+                            "value": "Disable",
+                            "selected": 0
+                        }
+                    },
+                    "description": "lab drop alerts"
+                },
+                "d5064445-cef6-4d8c-93c6-94442156c1e6": {
+                    "enabled": "1",
+                    "prio": "2",
+                    "action": {
+                        "disable": {
+                            "value": "Disabled",
+                            "selected": 0
+                        },
+                        "alert": {
+                            "value": "Alert",
+                            "selected": 0
+                        },
+                        "drop": {
+                            "value": "Drop",
+                            "selected": 0
+                        }
+                    },
+                    "rulesets": {
+                        "fc95e8a2-c06c-4857-ade4-f3e1af3cf421": {
+                            "value": "emerging-scan.rules",
+                            "selected": 0
+                        }
+                    },
+                    "content": {
+                        "affected_product.Any": {
+                            "value": "Any",
+                            "selected": 0
+                        },
+                        "affected_product.Telnet_Server": {
+                            "value": "Telnet_Server",
+                            "selected": 0
+                        },
+                        "affected_product.Web_Server": {
+                            "value": "Web_Server",
+                            "selected": 0
+                        },
+                        "classtype.attempted-recon": {
+                            "value": "attempted-recon",
+                            "selected": 0
+                        },
+                        "classtype.misc-activity": {
+                            "value": "misc-activity",
+                            "selected": 0
+                        },
+                        "signature_severity.Informational": {
+                            "value": "Informational",
+                            "selected": 0
+                        },
+                        "signature_severity.Major": {
+                            "value": "Major",
+                            "selected": 1
+                        },
+                        "signature_severity.Minor": {
+                            "value": "Minor",
+                            "selected": 0
+                        }
+                    },
+                    "new_action": {
+                        "default": {
+                            "value": "Default",
+                            "selected": 0
+                        },
+                        "alert": {
+                            "value": "Alert",
+                            "selected": 1
+                        },
+                        "drop": {
+                            "value": "Drop",
+                            "selected": 0
+                        },
+                        "disable": {
+                            "value": "Disable",
+                            "selected": 0
+                        }
+                    },
+                    "description": "lab major content"
+                }
+            }
+        },
+        "userDefinedRules": {
+            "rule": {
+                "eac7b65e-a3a7-4528-a68e-0994639bdb90": {
+                    "enabled": "1",
+                    "source": "198.51.100.0/24",
+                    "destination": "",
+                    "fingerprint": "",
+                    "description": "lab user rule",
+                    "action": {
+                        "alert": {
+                            "value": "Alert",
+                            "selected": 0
+                        },
+                        "drop": {
+                            "value": "Drop",
+                            "selected": 1
+                        },
+                        "pass": {
+                            "value": "Pass",
+                            "selected": 0
+                        }
+                    },
+                    "bypass": "0"
+                }
+            }
+        },
+        "files": {
+            "file": {
+                "fc95e8a2-c06c-4857-ade4-f3e1af3cf421": {
+                    "filename": "emerging-scan.rules",
+                    "enabled": "1"
+                }
+            }
+        },
+        "fileTags": {
+            "tag": {
+                "ef021158-c169-4756-9582-9f2a4b6319fc": {
+                    "property": "abuse_ch.token",
+                    "value": "lab-abuse-token"
+                }
+            }
+        },
+        "general": {
+            "enabled": "1",
+            "mode": {
+                "pcap": {
+                    "value": "PCAP live mode (IDS)",
+                    "selected": 1
+                },
+                "netmap": {
+                    "value": "Netmap (IPS)",
+                    "selected": 0
+                },
+                "divert": {
+                    "value": "Divert (IPS)",
+                    "selected": 0
+                }
+            },
+            "divert_listeners": "1",
+            "promisc": "0",
+            "interfaces": {
+                "opt1": {
+                    "value": "LABIDS",
+                    "selected": 1
+                },
+                "lan": {
+                    "value": "LAN",
+                    "selected": 0
+                }
+            },
+            "homenet": {
+                "192.0.2.0/24": {
+                    "value": "192.0.2.0/24",
+                    "selected": 1
+                },
+                "198.51.100.0/24": {
+                    "value": "198.51.100.0/24",
+                    "selected": 1
+                }
+            },
+            "defaultPacketSize": "",
+            "UpdateCron": {
+                "": {
+                    "value": "None",
+                    "selected": 1
+                }
+            },
+            "AlertLogrotate": {
+                "W0D23": {
+                    "value": "Weekly",
+                    "selected": 1
+                },
+                "D0": {
+                    "value": "Daily",
+                    "selected": 0
+                }
+            },
+            "AlertSaveLogs": "4",
+            "MPMAlgo": {
+                "": {
+                    "value": "Default",
+                    "selected": 1
+                },
+                "ac": {
+                    "value": "Aho-Corasick",
+                    "selected": 0
+                },
+                "ac-ks": {
+                    "value": "Aho-Corasick, \"Ken Steele\" variant",
+                    "selected": 0
+                },
+                "hs": {
+                    "value": "Vectorscan",
+                    "selected": 0
+                }
+            },
+            "detect": {
+                "Profile": {
+                    "": {
+                        "value": "Default",
+                        "selected": 1
+                    },
+                    "low": {
+                        "value": "Low",
+                        "selected": 0
+                    },
+                    "medium": {
+                        "value": "Medium",
+                        "selected": 0
+                    },
+                    "high": {
+                        "value": "High",
+                        "selected": 0
+                    },
+                    "custom": {
+                        "value": "Custom",
+                        "selected": 0
+                    }
+                },
+                "toclient_groups": "",
+                "toserver_groups": ""
+            },
+            "syslog": "0",
+            "syslog_eve": "0",
+            "LogPayload": "0",
+            "verbosity": {
+                "": {
+                    "value": "DEFAULT (0)",
+                    "selected": 1
+                },
+                "v": {
+                    "value": "INFO (1)",
+                    "selected": 0
+                },
+                "vv": {
+                    "value": "PERF (2)",
+                    "selected": 0
+                },
+                "vvv": {
+                    "value": "CONFIG (3)",
+                    "selected": 0
+                },
+                "vvvv": {
+                    "value": "DEBUG (4)",
+                    "selected": 0
+                }
+            },
+            "eveLog": {
+                "http": {
+                    "enable": "0",
+                    "extended": "0",
+                    "dumpAllHeaders": {
+                        "": {
+                            "value": "None",
+                            "selected": 1
+                        },
+                        "request": {
+                            "value": "Request",
+                            "selected": 0
+                        },
+                        "response": {
+                            "value": "Response",
+                            "selected": 0
+                        },
+                        "both": {
+                            "value": "Both",
+                            "selected": 0
+                        }
+                    }
+                },
+                "tls": {
+                    "enable": "0",
+                    "extended": "0",
+                    "sessionResumption": "0",
+                    "custom": {
+                        "subject": {
+                            "value": "subject",
+                            "selected": 0
+                        },
+                        "issuer": {
+                            "value": "issuer",
+                            "selected": 0
+                        },
+                        "session_resumed": {
+                            "value": "session_resumed",
+                            "selected": 0
+                        },
+                        "serial": {
+                            "value": "serial",
+                            "selected": 0
+                        },
+                        "fingerprint": {
+                            "value": "fingerprint",
+                            "selected": 0
+                        },
+                        "sni": {
+                            "value": "sni",
+                            "selected": 0
+                        },
+                        "version": {
+                            "value": "version",
+                            "selected": 0
+                        },
+                        "not_before": {
+                            "value": "not_before",
+                            "selected": 0
+                        },
+                        "not_after": {
+                            "value": "not_after",
+                            "selected": 0
+                        },
+                        "certificate": {
+                            "value": "certificate",
+                            "selected": 0
+                        },
+                        "chain": {
+                            "value": "chain",
+                            "selected": 0
+                        },
+                        "ja3": {
+                            "value": "ja3",
+                            "selected": 0
+                        },
+                        "ja3s": {
+                            "value": "ja3s",
+                            "selected": 0
+                        },
+                        "ja4": {
+                            "value": "ja4",
+                            "selected": 0
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "content": {
+        "rules": {
+            "rule": {
+                "e636ef27-e2e6-4fe2-bba5-645984f44bb6": {
+                    "sid": "9000001",
+                    "enabled": "1",
+                    "action": "drop",
+                    "%action": "Drop",
+                    "msg": "",
+                    "source": ""
+                },
+                "b59fd3be-3a32-425b-a12c-1c39d397945b": {
+                    "sid": "9000003",
+                    "enabled": "0",
+                    "action": "alert",
+                    "%action": "Alert",
+                    "msg": "",
+                    "source": ""
+                }
+            }
+        },
+        "policies": {
+            "policy": {
+                "5f32d406-f81b-49b7-8f5f-126a35a9d976": {
+                    "enabled": "1",
+                    "prio": "1",
+                    "action": "alert",
+                    "%action": "Alert",
+                    "rulesets": "",
+                    "content": "",
+                    "new_action": "drop",
+                    "%new_action": "Drop",
+                    "description": "lab drop alerts"
+                },
+                "d5064445-cef6-4d8c-93c6-94442156c1e6": {
+                    "enabled": "1",
+                    "prio": "2",
+                    "action": "",
+                    "rulesets": "",
+                    "content": "signature_severity.Major",
+                    "%content": "Major",
+                    "new_action": "alert",
+                    "%new_action": "Alert",
+                    "description": "lab major content"
+                }
+            }
+        },
+        "userDefinedRules": {
+            "rule": {
+                "eac7b65e-a3a7-4528-a68e-0994639bdb90": {
+                    "enabled": "1",
+                    "source": "198.51.100.0/24",
+                    "destination": "",
+                    "fingerprint": "",
+                    "description": "lab user rule",
+                    "action": "drop",
+                    "%action": "Drop",
+                    "bypass": "0"
+                }
+            }
+        },
+        "files": {
+            "file": {
+                "fc95e8a2-c06c-4857-ade4-f3e1af3cf421": {
+                    "filename": "emerging-scan.rules",
+                    "enabled": "1"
+                }
+            }
+        },
+        "fileTags": {
+            "tag": {
+                "ef021158-c169-4756-9582-9f2a4b6319fc": {
+                    "property": "abuse_ch.token",
+                    "value": "lab-abuse-token"
+                }
+            }
+        },
+        "general": {
+            "enabled": "1",
+            "mode": "pcap",
+            "%mode": "PCAP live mode (IDS)",
+            "divert_listeners": "1",
+            "promisc": "0",
+            "interfaces": "opt1",
+            "%interfaces": "LABIDS",
+            "homenet": "192.0.2.0/24,198.51.100.0/24",
+            "defaultPacketSize": "",
+            "UpdateCron": "",
+            "AlertLogrotate": "W0D23",
+            "%AlertLogrotate": "Weekly",
+            "AlertSaveLogs": "4",
+            "MPMAlgo": "",
+            "detect": {
+                "Profile": "",
+                "toclient_groups": "",
+                "toserver_groups": ""
+            },
+            "syslog": "0",
+            "syslog_eve": "0",
+            "LogPayload": "0",
+            "verbosity": "",
+            "eveLog": {
+                "http": {
+                    "enable": "0",
+                    "extended": "0",
+                    "dumpAllHeaders": ""
+                },
+                "tls": {
+                    "enable": "0",
+                    "extended": "0",
+                    "sessionResumption": "0",
+                    "custom": ""
+                }
+            }
+        }
+    },
+    "overrides": [
+        [
+            "status",
+            "9000001",
+            "1",
+            "1"
+        ],
+        [
+            "status",
+            "9000001",
+            "0",
+            "1"
+        ],
+        [
+            "status",
+            "9000001",
+            "x",
+            "1"
+        ],
+        [
+            "action",
+            "9000001",
+            "alert",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 1
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000001",
+            "alert",
+            "Drop"
+        ],
+        [
+            "action",
+            "9000001",
+            "drop",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 1
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000001",
+            "drop",
+            "Drop"
+        ],
+        [
+            "action",
+            "9000001",
+            "nope",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 1
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000001",
+            "nope",
+            "Drop"
+        ],
+        [
+            "status",
+            "9000003",
+            "1",
+            "0"
+        ],
+        [
+            "status",
+            "9000003",
+            "0",
+            "0"
+        ],
+        [
+            "status",
+            "9000003",
+            "x",
+            "0"
+        ],
+        [
+            "action",
+            "9000003",
+            "alert",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 1
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000003",
+            "alert",
+            "Alert"
+        ],
+        [
+            "action",
+            "9000003",
+            "drop",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 1
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000003",
+            "drop",
+            "Alert"
+        ],
+        [
+            "action",
+            "9000003",
+            "nope",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 1
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000003",
+            "nope",
+            "Alert"
+        ],
+        [
+            "status",
+            "9000002",
+            "1",
+            "1"
+        ],
+        [
+            "status",
+            "9000002",
+            "0",
+            "0"
+        ],
+        [
+            "status",
+            "9000002",
+            "x",
+            "x"
+        ],
+        [
+            "action",
+            "9000002",
+            "alert",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 1
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000002",
+            "alert",
+            "Alert"
+        ],
+        [
+            "action",
+            "9000002",
+            "drop",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 1
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000002",
+            "drop",
+            "Drop"
+        ],
+        [
+            "action",
+            "9000002",
+            "nope",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "9000002",
+            "nope",
+            "nope"
+        ],
+        [
+            "status",
+            "1234567",
+            "1",
+            "1"
+        ],
+        [
+            "status",
+            "1234567",
+            "0",
+            "0"
+        ],
+        [
+            "status",
+            "1234567",
+            "x",
+            "x"
+        ],
+        [
+            "action",
+            "1234567",
+            "alert",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 1
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "1234567",
+            "alert",
+            "Alert"
+        ],
+        [
+            "action",
+            "1234567",
+            "drop",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 1
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "1234567",
+            "drop",
+            "Drop"
+        ],
+        [
+            "action",
+            "1234567",
+            "nope",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "1234567",
+            "nope",
+            "nope"
+        ],
+        [
+            "status",
+            "",
+            "1",
+            "1"
+        ],
+        [
+            "status",
+            "",
+            "0",
+            "0"
+        ],
+        [
+            "status",
+            "",
+            "x",
+            "x"
+        ],
+        [
+            "action",
+            "",
+            "alert",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 1
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "",
+            "alert",
+            "Alert"
+        ],
+        [
+            "action",
+            "",
+            "drop",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 1
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "",
+            "drop",
+            "Drop"
+        ],
+        [
+            "action",
+            "",
+            "nope",
+            {
+                "alert": {
+                    "value": "Alert",
+                    "selected": 0
+                },
+                "drop": {
+                    "value": "Drop",
+                    "selected": 0
+                }
+            }
+        ],
+        [
+            "action_plain",
+            "",
+            "nope",
+            "nope"
+        ]
+    ],
+    "file_nodes": [
+        [
+            "emerging-scan.rules",
+            "1",
+            "fc95e8a2-c06c-4857-ade4-f3e1af3cf421"
+        ],
+        [
+            "lab-new.rules",
+            "0",
+            "{new}"
+        ]
+    ],
+    "files_after": 2,
+    "rules_with_info": {
+        "rule": {
+            "e636ef27-e2e6-4fe2-bba5-645984f44bb6": {
+                "sid": "9000001",
+                "enabled": "1",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 0
+                    },
+                    "drop": {
+                        "value": "Drop",
+                        "selected": 1
+                    }
+                },
+                "msg": "LAB SSH probe",
+                "source": "lab.rules"
+            },
+            "b59fd3be-3a32-425b-a12c-1c39d397945b": {
+                "sid": "9000003",
+                "enabled": "0",
+                "action": {
+                    "alert": {
+                        "value": "Alert",
+                        "selected": 1
+                    },
+                    "drop": {
+                        "value": "Drop",
+                        "selected": 0
+                    }
+                },
+                "msg": "LAB DNS oddity",
+                "source": "lab.rules"
+            }
+        }
+    }
+}

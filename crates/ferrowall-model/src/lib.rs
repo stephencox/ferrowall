@@ -24,6 +24,7 @@ pub mod filter_inc;
 pub mod firewall;
 pub mod gettext;
 pub mod idassoc;
+pub mod ids;
 pub mod initial_setup;
 pub mod interfaces;
 pub mod interfaces_inc;

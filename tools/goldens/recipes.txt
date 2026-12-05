@@ -18,6 +18,7 @@
 #   dnsmasq    interfaces_seed.sh lab, dhcp_seed.sh lab-dnsmasq, start-dnsmasq, leases-dnsmasq (Dnsmasq with its DHCP, Kea off)
 #   ntp        interfaces_seed.sh lab, ntp_seed.sh lab, start (ntpd on the lab's TEST-NET servers)
 #   monit      interfaces_seed.sh lab, monit_seed.sh lab, start (Monit and its httpd running)
+#   ids        interfaces_seed.sh lab, ids_seed.sh lab, start (opt1, the lab's rules installed, alert logs; suricata stopped)
 
 golden action_ api_ controller_ deutsch_ empty_ index_ initial_ legacy_ login_ logout menu_favorite_ namespace_ query_ ui_ unknown_
 golden auth_group_ auth_priv_ auth_user_ cron_ firmware_ hasync_ history_ hostdiscovery_ log_ syslog_ syslog_validation_ tunables_

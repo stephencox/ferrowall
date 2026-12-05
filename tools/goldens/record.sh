@@ -170,7 +170,9 @@ found = {"configd actions json", "system list shells", "syslog stats", "syslog s
          # Firewall's AliasField (each alias's table size and counters).
          "filter diag table_size",
          # IPsec's VTIField (the legacy VTIs, static items).
-         "ipsec list legacy_vti"}
+         "ipsec list legacy_vti",
+         # IDS's PolicyContentField (the installed rules' metadata).
+         "ids list rulemetadata"}
 for path in pathlib.Path(sys.argv[1]).rglob("*.xml"):
     found.update(a.strip() for a in re.findall(r"<ConfigdPopulateAct>([^<]+)<", path.read_text()))
 print("\n".join(sorted(found)))
@@ -513,6 +515,35 @@ EOF
   echo "goldens/unbound_rules.json goldens/unbound_rules.validate.json"
 }
 
+# What the IDS model does over the IDS lab (ids_rules.php): configd's rule lists, getNodes(),
+# getNodeContent(), the policy rules with their rule info, the rule overrides and file
+# nodes, and each case, one process per case. The guest must hold the lab's rule files
+# installed (`ids_seed.sh start`).
+record_ids() {
+  to_guest "$ROOT/tools/goldens/ids_rules.php" /tmp/golden-ids-rules.php
+  to_guest "$TESTDATA/goldens/ids_rules.cases.json" /tmp/golden-ids-cases.json
+  combined=$(mktemp)
+  cp "$TESTDATA/xml/lab.in.xml" "$combined"
+  python3 -I "$ROOT/tools/goldens/ids_lab.py" into "$combined" "$TESTDATA/xml/ids_lab.xml"
+  to_guest "$combined" /tmp/golden-lab.xml
+  rm -f "$combined"
+  count=$(python3 -c "import json, sys; print(len(json.load(open(sys.argv[1]))))" "$TESTDATA/goldens/ids_rules.cases.json")
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp
+php golden-ids-rules.php facts > golden-out.json
+rm -f golden-lines.json
+n=0
+while [ \$n -lt $count ]; do php golden-ids-rules.php validate golden-ids-cases.json \$n >> golden-lines.json; n=\$((n + 1)); done
+{ echo '['; sed '\$!s/\$/,/' golden-lines.json; echo ']'; } > golden-validate.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/ids_rules.json"
+  from_guest /tmp/golden-validate.json "$TESTDATA/goldens/ids_rules.validate.json"
+  no_keys "$TESTDATA/goldens/ids_rules.json"
+  no_keys "$TESTDATA/goldens/ids_rules.validate.json"
+  echo "goldens/ids_rules.json goldens/ids_rules.validate.json"
+}
+
 # What the Monit model does over the Monit lab (monit_rules.php): getNodes(),
 # getNodeContent(), and each case with the test types it leaves, one process per case.
 record_monit() {
@@ -609,6 +640,7 @@ case "${1:-}" in
   unbound) record_unbound ;;
   dhcp) record_dhcp ;;
   monit) record_monit ;;
+  ids) record_ids ;;
   ipsec) record_ipsec ;;
   wireguard) record_wireguard ;;
   cidr_range) record_cidr_range ;;
@@ -623,5 +655,5 @@ case "${1:-}" in
   menu) record_menu ;;
   forms) record_forms ;;
   gettext) record_gettext ;;
-  *) echo "usage: $0 xml|fields|php|rules|openvpn|unbound|dhcp|monit|ipsec|openvpn_trust|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
+  *) echo "usage: $0 xml|fields|php|rules|openvpn|unbound|dhcp|monit|ids|ipsec|openvpn_trust|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
 esac

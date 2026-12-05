@@ -25,6 +25,7 @@ mod dnsmasq;
 mod email_field;
 pub(crate) mod firewall;
 mod hostname_field;
+mod ids;
 mod integer_field;
 mod interface_field;
 pub mod interfaces;
@@ -386,6 +387,9 @@ pub trait FieldType: Debug + Send + Sync {
     }
 }
 
+/// An area's lookup of its own field types.
+type AreaFieldTypes = fn(&str) -> Option<Box<dyn FieldType>>;
+
 /// The field type for a PHP class, or `None` when it isn't ported.
 pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
     use self::{
@@ -406,46 +410,25 @@ pub fn field_type(class: &str) -> Option<Box<dyn FieldType>> {
         unique_id_field::UniqueIdField, update_only_text_field::UpdateOnlyTextField,
         url_field::UrlField, virtual_ip_field::VirtualIPField,
     };
-    if let Some(kind) = self::auth::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::ipsec::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::wireguard::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::trust::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::routing::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::interfaces::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::diagnostics::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::firewall::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::openvpn::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::unbound::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::dnsmasq::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::kea::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::radvd::field_type(class) {
-        return Some(kind);
-    }
-    if let Some(kind) = self::core::field_type(class) {
+    // Each area's own field types first.
+    let areas: [AreaFieldTypes; 15] = [
+        self::auth::field_type,
+        self::ipsec::field_type,
+        self::wireguard::field_type,
+        self::trust::field_type,
+        self::routing::field_type,
+        self::interfaces::field_type,
+        self::diagnostics::field_type,
+        self::firewall::field_type,
+        self::openvpn::field_type,
+        self::unbound::field_type,
+        self::dnsmasq::field_type,
+        self::ids::field_type,
+        self::kea::field_type,
+        self::radvd::field_type,
+        self::core::field_type,
+    ];
+    if let Some(kind) = areas.iter().find_map(|area| area(class)) {
         return Some(kind);
     }
     let short = class.strip_prefix(r"OPNsense\Base\FieldTypes\")?;

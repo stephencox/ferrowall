@@ -87,6 +87,11 @@ case $STATE in
     sh "$GOLDENS/monit_seed.sh" lab
     sh "$GOLDENS/monit_seed.sh" start
     ;;
+  ids)
+    sh "$GOLDENS/interfaces_seed.sh" lab
+    sh "$GOLDENS/ids_seed.sh" lab
+    sh "$GOLDENS/ids_seed.sh" start
+    ;;
   ntp)
     sh "$GOLDENS/interfaces_seed.sh" lab
     sh "$GOLDENS/ntp_seed.sh" lab

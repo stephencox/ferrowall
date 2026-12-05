@@ -1,0 +1,15 @@
+[
+{"name":"lab as loaded","messages":[],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"lab in full","messages":[],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"policy content listed","messages":[],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"policy content not listed","messages":[["policies.policy.{new}.content","Policy rule not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"policy content one of two not listed","messages":[["policies.policy.{new}.content","Policy rule not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"policy prio negative","messages":[["policies.policy.{new}.prio","Priority should be a number."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"policy ruleset not enabled","messages":[["policies.policy.{new}.rulesets","Related ruleset not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"user rule fingerprint 58","messages":[["userDefinedRules.rule.{new}.fingerprint","A SSL fingerprint should be a 59 character long hex value."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"user rule fingerprint 59","messages":[],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"user rule without description","messages":[["userDefinedRules.rule.{new}.description","A value is required."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"rule sid not a number","messages":[["rules.rule.{new}.sid","Sid should be a number."],["rules.rule.{new}.sid","Sid should be a number."]],"rules":[["9000001","1","drop"],["9000003","0","alert"],["abc","1","alert"]]},
+{"name":"overrides","messages":[["rules.rule.<uuid>.action","Option [] not in list."]],"rules":[["9000001","0","drop"],["9000003","0","drop"],["9000002","1","alert"],["9000005","1","reject"],["9000004","1","alert"]]},
+{"name":"overrides twice the same new sid","messages":[],"rules":[["9000001","1","drop"],["9000003","0","alert"],["9000101","0","drop"]]}
+]

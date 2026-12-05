@@ -120,6 +120,12 @@ fn reset(field: &mut Field) {
 }
 
 impl Field {
+    /// `getTemplateNode()`: a clone of the template item, which (as every clone) has no
+    /// values.
+    pub fn template_copy(&self) -> Option<Field> {
+        self.template.as_deref().map(fresh_copy)
+    }
+
     /// `ArrayField::add()`: a new item from the template, each field at its default and
     /// marked changed.
     pub fn add(&mut self, uuid: Option<&str>) -> Result<&mut Field, Error> {

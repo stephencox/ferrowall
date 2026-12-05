@@ -20,9 +20,8 @@ same. The differences are bugs in the reference: the firmware Updates tab starts
 its own check, and three API answers differ in type. This branch fixes them, and matches every
 page and call, before it replaces `main`.
 
-So far the model layer (`crates/ferrowall-model`) loads, validates and saves 58 of the 59 core
-models, each matching what its own PHP class does. The other one, IDS, waits on its area's
-field types.
+So far the model layer (`crates/ferrowall-model`) loads, validates and saves all 59 core
+models, each matching what its own PHP class does.
 
 The server (`crates/ferrowall-api`) answers routing, signing in (sessions, CSRF, API keys), the
 ACL and the menu as the stock GUI does, with the model controller and save path the areas build

@@ -1,0 +1,129 @@
+[
+ {
+  "name": "lab as loaded"
+ },
+ {
+  "name": "lab in full",
+  "full": true
+ },
+ {
+  "name": "policy content listed",
+  "add": "policies.policy",
+  "set": {
+   "description": "c1",
+   "content": "signature_severity.Major,affected_product.Any",
+   "new_action": "alert"
+  }
+ },
+ {
+  "name": "policy content not listed",
+  "add": "policies.policy",
+  "set": {
+   "description": "c2",
+   "content": "signature_severity.Nope",
+   "new_action": "alert"
+  }
+ },
+ {
+  "name": "policy content one of two not listed",
+  "add": "policies.policy",
+  "set": {
+   "description": "c3",
+   "content": "signature_severity.Major,classtype.nope",
+   "new_action": "alert"
+  }
+ },
+ {
+  "name": "policy prio negative",
+  "add": "policies.policy",
+  "set": {
+   "description": "c4",
+   "prio": "-1",
+   "new_action": "alert"
+  }
+ },
+ {
+  "name": "policy ruleset not enabled",
+  "add": "policies.policy",
+  "set": {
+   "description": "c5",
+   "rulesets": "00000000-0000-4000-8000-000000000001",
+   "new_action": "alert"
+  }
+ },
+ {
+  "name": "user rule fingerprint 58",
+  "add": "userDefinedRules.rule",
+  "set": {
+   "description": "u1",
+   "fingerprint": "AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:A",
+   "action": "alert"
+  }
+ },
+ {
+  "name": "user rule fingerprint 59",
+  "add": "userDefinedRules.rule",
+  "set": {
+   "description": "u2",
+   "fingerprint": "AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA",
+   "action": "alert"
+  }
+ },
+ {
+  "name": "user rule without description",
+  "add": "userDefinedRules.rule",
+  "set": {
+   "description": "",
+   "action": "pass"
+  }
+ },
+ {
+  "name": "rule sid not a number",
+  "add": "rules.rule",
+  "set": {
+   "sid": "abc",
+   "action": "alert"
+  }
+ },
+ {
+  "name": "overrides",
+  "overrides": [
+   [
+    "enable",
+    "9000002"
+   ],
+   [
+    "disable",
+    "9000001"
+   ],
+   [
+    "action",
+    "9000003",
+    "drop"
+   ],
+   [
+    "action",
+    "9000005",
+    "reject"
+   ],
+   [
+    "enable",
+    "9000004"
+   ]
+  ]
+ },
+ {
+  "name": "overrides twice the same new sid",
+  "overrides": [
+   [
+    "disable",
+    "9000101"
+   ],
+   [
+    "action",
+    "9000101",
+    "drop"
+   ]
+  ]
+ }
+]

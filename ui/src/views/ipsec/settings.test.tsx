@@ -87,7 +87,10 @@ test("the settings page saves and downloads swanctl.conf", async () => {
   );
   await waitFor(() => expect(downloaded).toHaveLength(1));
   expect(downloaded[0]).toMatch(/^swanctl\.conf_\d{8}-\d{6}\.txt$/);
-  // Acknowledged once: the next download asks no more.
+  // Acknowledged once: the next download asks no more. Until the warning has unmounted the
+  // page behind it is hidden, so the Download found is the closing dialog's, which can go
+  // between finding it and the click (a lost click under load).
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await userEvent.click(screen.getByRole("button", { name: "Download" }));
   await waitFor(() => expect(downloaded).toHaveLength(2));
 });

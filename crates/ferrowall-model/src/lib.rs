@@ -36,6 +36,7 @@ pub mod legacy_config;
 mod model;
 mod model_rules;
 pub mod monit;
+pub mod netflow;
 pub mod network_interface;
 pub mod openvpn;
 mod php;

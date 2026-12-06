@@ -101,6 +101,10 @@ case $STATE in
     sh "$GOLDENS/power_seed.sh" lab
     ;;
   health) sh "$GOLDENS/health_seed.sh" lab ;;
+  netflow)
+    sh "$GOLDENS/netflow_seed.sh" lab
+    sh "$GOLDENS/netflow_seed.sh" data
+    ;;
   ntp)
     sh "$GOLDENS/interfaces_seed.sh" lab
     sh "$GOLDENS/ntp_seed.sh" lab
@@ -124,6 +128,8 @@ for prefix in $prefixes; do
     wireguard_showlab_) sh "$GOLDENS/wireguard_seed.sh" status ;;
     # The reload above may rewrite /tmp/rules.error, the lab's Firewall status.
     power_system_) sh "$GOLDENS/power_seed.sh" lab ;;
+    # NetFlow's reconfigure starts the aggregator and its reset flushes the data: seed again.
+    diagnostics_networkinsight_) sh "$GOLDENS/netflow_seed.sh" data ;;
   esac
   exclude=$(recipes | awk -v prefix="$prefix" \
     'index($2, prefix) == 1 && $2 != prefix { print $2 }' | tr '\n' ' ')

@@ -15854,5 +15854,202 @@
   "path": "/api/diagnostics/systemhealth/del_rrd",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "netflow_none_is_enabled",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/is_enabled",
+  "client": "root"
+ },
+ {
+  "name": "netflow_none_getconfig",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/getconfig",
+  "client": "root"
+ },
+ {
+  "name": "netflow_none_status_answer",
+  "configd": "netflow status",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "netflow_none_status",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/status",
+  "client": "root"
+ },
+ {
+  "name": "netflow_none_cache_stats_answer",
+  "configd": "netflow cache stats json",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "netflow_none_cache_stats",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/cache_stats",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_is_enabled",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/is_enabled",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_getconfig",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/getconfig",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_getconfig_post",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/getconfig",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_netflow_status_answer",
+  "configd": "netflow status",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_netflow_status",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/status",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_cache_stats_answer",
+  "configd": "netflow cache stats json",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_netflow_cache_stats",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/cache_stats",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_set_readonly",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/setconfig",
+  "client": "readonly",
+  "body": "{\"netflow\": {\"capture\": {\"interfaces\": \"opt2\", \"egress_only\": \"\", \"version\": \"v9\", \"targets\": \"127.0.0.1:2056\"}, \"collect\": {\"enable\": \"1\"}, \"activeTimeout\": \"1800\", \"inactiveTimeout\": \"15\"}}"
+ },
+ {
+  "name": "diagnostics_netflow_set_egress_missing",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/setconfig",
+  "client": "root",
+  "body": "{\"netflow\": {\"capture\": {\"interfaces\": \"opt2\", \"egress_only\": \"lan\", \"version\": \"v9\", \"targets\": \"127.0.0.1:2056\"}, \"collect\": {\"enable\": \"1\"}, \"activeTimeout\": \"1800\", \"inactiveTimeout\": \"15\"}}"
+ },
+ {
+  "name": "diagnostics_netflow_set_timeout_low",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/setconfig",
+  "client": "root",
+  "body": "{\"netflow\": {\"capture\": {\"interfaces\": \"opt2\", \"egress_only\": \"\", \"version\": \"v9\", \"targets\": \"127.0.0.1:2056\"}, \"collect\": {\"enable\": \"1\"}, \"activeTimeout\": \"0\", \"inactiveTimeout\": \"15\"}}"
+ },
+ {
+  "name": "diagnostics_netflow_set_timeout_word",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/setconfig",
+  "client": "root",
+  "body": "{\"netflow\": {\"capture\": {\"interfaces\": \"opt2\", \"egress_only\": \"\", \"version\": \"v9\", \"targets\": \"127.0.0.1:2056\"}, \"collect\": {\"enable\": \"1\"}, \"activeTimeout\": \"1800\", \"inactiveTimeout\": \"x\"}}"
+ },
+ {
+  "name": "diagnostics_netflow_set_target_bad",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/setconfig",
+  "client": "root",
+  "body": "{\"netflow\": {\"capture\": {\"interfaces\": \"opt2\", \"egress_only\": \"\", \"version\": \"v9\", \"targets\": \"nohost\"}, \"collect\": {\"enable\": \"1\"}, \"activeTimeout\": \"1800\", \"inactiveTimeout\": \"15\"}}"
+ },
+ {
+  "name": "diagnostics_netflow_set_local_again",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/setconfig",
+  "client": "root",
+  "body": "{\"netflow\": {\"capture\": {\"interfaces\": \"opt2\", \"egress_only\": \"\", \"version\": \"v9\", \"targets\": \"127.0.0.1:2056\"}, \"collect\": {\"enable\": \"1\"}, \"activeTimeout\": \"1800\", \"inactiveTimeout\": \"15\"}}"
+ },
+ {
+  "name": "diagnostics_netflow_set_local_off",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/setconfig",
+  "client": "root",
+  "body": "{\"netflow\": {\"capture\": {\"interfaces\": \"opt2\", \"egress_only\": \"\", \"version\": \"v9\", \"targets\": \"127.0.0.1:2056\"}, \"collect\": {\"enable\": \"0\"}, \"activeTimeout\": \"1800\", \"inactiveTimeout\": \"15\"}}"
+ },
+ {
+  "name": "diagnostics_netflow_get_after",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/getconfig",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_set_lab",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/setconfig",
+  "client": "root",
+  "body": "{\"netflow\": {\"capture\": {\"interfaces\": \"opt2\", \"egress_only\": \"\", \"version\": \"v9\", \"targets\": \"127.0.0.1:2056\"}, \"collect\": {\"enable\": \"1\"}, \"activeTimeout\": \"1800\", \"inactiveTimeout\": \"15\"}}"
+ },
+ {
+  "name": "diagnostics_netflow_limited_refused",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/is_enabled",
+  "client": "limited"
+ },
+ {
+  "name": "diagnostics_netflow_reconfigure_get",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/reconfigure",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_reconfigure",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/reconfigure",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_netflow_status_running_answer",
+  "configd": "netflow status",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_netflow_status_running",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/status",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_cache_stats_running_answer",
+  "configd": "netflow cache stats json",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_netflow_cache_stats_running",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/cache_stats",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_reset_get",
+  "method": "GET",
+  "path": "/api/diagnostics/netflow/reset",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_netflow_reset",
+  "method": "POST",
+  "path": "/api/diagnostics/netflow/reset",
+  "client": "root",
+  "body": "{}"
  }
 ]

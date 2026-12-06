@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"netflow\":{\"capture\":{\"interfaces\":{\"opt2\":{\"value\":\"FLOWLAB\",\"selected\":1},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"egress_only\":{\"opt2\":{\"value\":\"FLOWLAB\",\"selected\":0},\"lan\":{\"value\":\"LAN\",\"selected\":0}},\"version\":{\"v5\":{\"value\":\"v5\",\"selected\":0},\"v9\":{\"value\":\"v9\",\"selected\":1}},\"targets\":{\"127.0.0.1:2056\":{\"value\":\"127.0.0.1:2056\",\"selected\":1}}},\"collect\":{\"enable\":\"0\"},\"activeTimeout\":\"1800\",\"inactiveTimeout\":\"15\"}}"
+}

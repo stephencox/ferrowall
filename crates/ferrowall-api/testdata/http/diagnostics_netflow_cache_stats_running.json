@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"ksocket_netflow_vtnet2\":{\"Pkts\":0,\"if\":\"netflow_vtnet2\",\"SrcIPaddresses\":0,\"DstIPaddresses\":0},\"netflow_vtnet2\":{\"Pkts\":0,\"if\":\"vtnet2\",\"SrcIPaddresses\":0,\"DstIPaddresses\":0}}"
+}

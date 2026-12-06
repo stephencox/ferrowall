@@ -1,0 +1,4 @@
+{
+ "configd": "netflow status",
+ "body": "netflow is not active\n\n\n"
+}

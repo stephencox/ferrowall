@@ -1,0 +1,28 @@
+<!-- The NetFlow lab as stock's Netflow model saved it on the throwaway VM (26.7.10):
+     vtnet2, a spare NIC, assigned as opt2, and OPNsense's <Netflow> capturing on it with
+     local collection (the local collector its only target); netflow_seed.sh lab and the
+     tests put each into lab.in.xml in its place. -->
+<lab>
+  <interfaces>
+    <opt2>
+      <if>vtnet2</if>
+      <descr>FLOWLAB</descr>
+      <enable>1</enable>
+    </opt2>
+  </interfaces>
+  <OPNsense>
+    <Netflow version="1.0.1" persisted_at="1796516028.68" description="NetFlow configuration">
+      <capture>
+        <interfaces>opt2</interfaces>
+        <egress_only/>
+        <version>v9</version>
+        <targets>127.0.0.1:2056</targets>
+      </capture>
+      <collect>
+        <enable>1</enable>
+      </collect>
+      <activeTimeout>1800</activeTimeout>
+      <inactiveTimeout>15</inactiveTimeout>
+    </Netflow>
+  </OPNsense>
+</lab>

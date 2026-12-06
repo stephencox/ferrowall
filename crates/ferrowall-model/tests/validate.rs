@@ -198,3 +198,47 @@ fn a_lower_case_constraint_type_is_not_resolved() {
         json!([["x", "proper"]])
     );
 }
+
+// The NetFlow model's own `performValidation()` (`models/OPNsense/Diagnostics/Netflow.php`):
+// a NAT (egress only) interface must also be a listening one.
+
+/// The messages after setting `capture` on the lab's (empty) NetFlow settings.
+fn netflow_messages(capture: serde_json::Value, full: bool) -> Vec<(String, String)> {
+    let lab = lab_with(None);
+    let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
+    let ctx = Context {
+        document: &lab,
+        system: &system,
+        backend: &RecordedConfigd,
+        models: &models,
+        catalog: Catalog::english(),
+    };
+    let definition =
+        ModelDefinition::load(&testdata("models"), ferrowall_model::netflow::CLASS).unwrap();
+    let mut model = Model::load(&definition, &ctx).unwrap();
+    model.set_nodes(&json!({ "capture": capture })).unwrap();
+    model
+        .perform_validation(&ctx, full)
+        .into_iter()
+        .filter(|message| message.field.starts_with("capture."))
+        .map(|message| (message.field, message.message))
+        .collect()
+}
+
+#[test]
+fn egress_interfaces_must_be_listening() {
+    assert_eq!(
+        netflow_messages(json!({"interfaces": "", "egress_only": "lan"}), false),
+        [(
+            "capture.interfaces".to_string(),
+            "WAN interfaces missing in listening interfaces: lan".to_string()
+        )]
+    );
+    assert_eq!(
+        netflow_messages(json!({"interfaces": "lan", "egress_only": "lan"}), false),
+        []
+    );
+    // Nothing changed and not a full validation: the lists aren't read.
+    assert_eq!(netflow_messages(json!({}), false), []);
+}

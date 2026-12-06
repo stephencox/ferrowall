@@ -29,6 +29,7 @@ pub(crate) fn validation(class: &str, root: &Field, ctx: &Context, full: bool) -
         crate::ipsec::SWANCTL => crate::ipsec::swanctl_validation(root, ctx, full),
         crate::ipsec::IPSEC => crate::ipsec::ipsec_validation(root, ctx, full),
         crate::unbound::UNBOUND => crate::unbound::validation(root, ctx, full),
+        crate::netflow::CLASS => crate::netflow::validation(root, ctx, full),
         crate::radvd::CLASS => crate::radvd::validation(root, ctx, full),
         crate::dhcrelay::CLASS => crate::dhcrelay::validation(root, ctx, full),
         crate::dnsmasq::CLASS => crate::dnsmasq::validation(root, ctx, full),

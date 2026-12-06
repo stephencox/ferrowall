@@ -80,7 +80,10 @@ $sources = array_merge(
     glob("$app/controllers/OPNsense/*/Api/*.php"),
     glob("$app/controllers/OPNsense/*/*.php"),
     ['/usr/local/www/authgui.inc', '/usr/local/www/guiconfig.inc', '/usr/local/www/system_general.php',
-     '/usr/local/www/system_advanced_admin.php', '/usr/local/www/system_advanced_misc.php']
+     '/usr/local/www/system_advanced_admin.php', '/usr/local/www/system_advanced_misc.php',
+     '/usr/local/www/system_usermanager_passwordmg.php',
+     /* the password policy's messages (Local::checkPolicy()) */
+     "$app/library/OPNsense/Auth/Local.php"]
 );
 foreach ($sources as $file) {
     preg_match_all('/gettext\(\s*([\'"])((?:(?!\1).|\\\\.)*)\1\s*\)/', file_get_contents($file), $found);
@@ -88,6 +91,10 @@ foreach ($sources as $file) {
         $msgids[] = stripcslashes($text);
     }
 }
+
+/* a msgid PHP builds from two literals, which the pattern above can't read */
+$msgids[] = 'Password should contain at least 3 of the 4 different character groups' .
+    ' (lowercase, uppercase, number, special)';
 
 $result = [];
 foreach (array_unique($msgids) as $msgid) {

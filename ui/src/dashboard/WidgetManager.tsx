@@ -422,14 +422,22 @@ export function WidgetManager({
     0,
   );
 
-  /** A change of the user's: the places as now drawn, with `edit` made to one. On the
-   * twelve-column grid the widgets' own places change; on a narrower one that grid's
-   * layout does, as gridstack keeps the full layout apart. */
+  /** The height a widget is saved with: as drawn, but a module ferrowall doesn't draw
+   * keeps the one it came with (stock caps a widget such as Interfaces at it). */
+  const savedHeight = (item: Placed) => {
+    const loaded = instances.find((own) => own.id === item.id)?.h;
+    return !typeOf(item) && loaded !== undefined ? loaded : item.h - GAP;
+  };
+
+  /** A change of the user's: the places as now drawn, with `edit` made to one, kept as
+   * this grid's layout (every widget's, so none keeps a place from before its height
+   * changed); on the twelve-column grid the widgets' own places too, as gridstack keeps
+   * the full layout apart from a narrower one's. */
   const change = (id: string, edit: (item: Placed) => Partial<Placed>) => {
     const moved = placed.map((item) =>
       item.id === id ? { ...item, ...edit(item) } : item,
     );
-    if (columns === 12) {
+    if (columns === 12)
       setInstances(
         instances.map((instance) => {
           const item = moved.find((found) => found.id === instance.id);
@@ -438,23 +446,21 @@ export function WidgetManager({
             : instance;
         }),
       );
-      setLayouts((current) => ({
-        ...current,
-        "12": Object.fromEntries(
-          Object.entries(current["12"] ?? {}).filter(([key]) => key !== id),
-        ),
-      }));
-    } else {
-      setLayouts((current) => ({
-        ...current,
-        [String(columns)]: Object.fromEntries(
-          moved.map((item) => [
-            item.id,
-            { id: item.id, x: item.x, y: item.y, w: item.w, h: item.h - GAP },
-          ]),
-        ),
-      }));
-    }
+    setLayouts((current) => ({
+      ...current,
+      [String(columns)]: Object.fromEntries(
+        moved.map((item) => [
+          item.id,
+          {
+            id: item.id,
+            x: item.x,
+            y: item.y,
+            w: item.w,
+            h: savedHeight(item),
+          },
+        ]),
+      ),
+    }));
     setDirty(true);
   };
   const overlapping = (item: Placed, other: Placed) =>
@@ -539,7 +545,7 @@ export function WidgetManager({
         x: item.x,
         y: item.y,
         w: item.w,
-        h: item.h - GAP,
+        h: savedHeight(item),
       };
     const widgets = instances.map((instance) => {
       const item = full.find((found) => found.id === instance.id);
@@ -547,7 +553,7 @@ export function WidgetManager({
         x: item?.x ?? 0,
         y: item?.y ?? 0,
         w: item?.w ?? 1,
-        h: (item?.h ?? UNMEASURED + GAP) - GAP,
+        h: item ? savedHeight(item) : (instance.h ?? UNMEASURED),
       };
       return {
         ...instance.extra,

@@ -61,10 +61,12 @@ fn parse_date(text: &str) -> Option<Date> {
     .ok()
 }
 
-/// `Local::checkPolicy()`: the password policy's messages for a new password, empty when it
-/// passes or no policy is set.
+/// `Local::checkPolicy()`: the password policy's messages for a new password in `catalog`'s
+/// language (each is gettext()'s, the length put in after), empty when it passes or no
+/// policy is set.
 pub fn check_policy(
     doc: &Document,
+    catalog: &ferrowall_model::gettext::Catalog,
     user: &str,
     old_password: &str,
     new_password: &str,
@@ -82,9 +84,10 @@ pub fn check_policy(
     }
     let length = webgui("password_policy_length");
     if !php_empty(&length) && new_password.len() < length.trim().parse::<usize>().unwrap_or(0) {
-        result.push(format!(
-            "Password must have at least {} characters",
-            length.trim().parse::<usize>().unwrap_or(0)
+        let length = length.trim().parse::<usize>().unwrap_or(0).to_string();
+        result.push(ferrowall_model::sprintf(
+            catalog.gettext("Password must have at least %d characters"),
+            &[&length],
         ));
     }
     if !php_empty(&webgui("password_policy_complexity")) {
@@ -96,15 +99,24 @@ pub fn check_policy(
             has(|c| "!@#$%^&*()-_=+{};:,<.>".contains(*c)),
         ];
         if old_password == new_password {
-            result.push("Current password equals new password".to_string());
+            result.push(
+                catalog
+                    .gettext("Current password equals new password")
+                    .to_string(),
+            );
         }
         if groups.iter().filter(|&&present| present).count() < 3 {
             result.push(
-                "Password should contain at least 3 of the 4 different character groups (lowercase, uppercase, number, special)"
+                catalog
+                    .gettext("Password should contain at least 3 of the 4 different character groups (lowercase, uppercase, number, special)")
                     .to_string(),
             );
         } else if new_password.contains(user) {
-            result.push("The username may not be a part of the password".to_string());
+            result.push(
+                catalog
+                    .gettext("The username may not be a part of the password")
+                    .to_string(),
+            );
         }
     }
     result
@@ -143,6 +155,14 @@ pub fn should_change_password(doc: &Document, user: &str, password: Option<&str>
         }
     }
     password.is_some_and(|password| {
-        !check_policy(doc, user, &format!("~{password}"), password).is_empty()
+        // Only whether it refuses counts here: the messages' language doesn't.
+        !check_policy(
+            doc,
+            &ferrowall_model::gettext::Catalog::default(),
+            user,
+            &format!("~{password}"),
+            password,
+        )
+        .is_empty()
     })
 }

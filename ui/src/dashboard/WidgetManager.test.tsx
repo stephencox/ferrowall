@@ -448,3 +448,88 @@ test("a duplicate's id falls back as stock's does without randomUUID", async () 
   const widgets = saved(sent)[0]?.widgets as Array<Record<string, unknown>>;
   expect(widgets[1]?.id).toMatch(/^healthgraph-[0-9a-z]+-[0-9a-z]+$/);
 });
+
+test("moving works over a saved twelve-column layout whose heights have changed", async () => {
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "notes", x: 0, y: 0, w: 2 },
+        { id: "memory", x: 0, y: 50, w: 2 },
+        { id: "disk", x: 0, y: 60, w: 2 },
+      ],
+      // As a save leaves them: places measured when the widgets were shorter.
+      layouts: {
+        "12": {
+          notes: { id: "notes", x: 0, y: 0, w: 2, h: 40 },
+          memory: { id: "memory", x: 0, y: 50, w: 2, h: 5 },
+          disk: { id: "disk", x: 0, y: 60, w: 2, h: 5 },
+        },
+      },
+    },
+  });
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Disk" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(screen.getByRole("button", { name: "↑: Disk" }));
+  expect(frames().map(({ title }) => title)).toEqual([
+    "Notes",
+    "Disk",
+    "Memory",
+  ]);
+  await userEvent.click(screen.getByRole("button", { name: "↓: Notes" }));
+  expect(frames().map(({ title }) => title)).toEqual([
+    "Disk",
+    "Notes",
+    "Memory",
+  ]);
+});
+
+test("a save keeps the saved height of a widget ferrowall doesn't draw", async () => {
+  // Measured, as in a browser: a wide grid, each widget its drawn (here 0 px) height.
+  class Observer {
+    constructor(private readonly report: ResizeObserverCallback) {}
+    observe(target: Element) {
+      this.report(
+        [
+          {
+            target,
+            contentRect: { width: 1200 },
+          } as unknown as ResizeObserverEntry,
+        ],
+        this,
+      );
+    }
+    disconnect() {}
+    unobserve() {}
+  }
+  vi.stubGlobal("ResizeObserver", Observer);
+  const sent = serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "interfaces", type: "interfaces", x: 0, y: 0, w: 4, h: 650 },
+        { id: "memory", x: 4, y: 0, w: 1 },
+      ],
+      layouts: {
+        "12": { interfaces: { id: "interfaces", x: 0, y: 0, w: 4, h: 650 } },
+      },
+    },
+  });
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Memory" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(screen.getByRole("button", { name: "→: Memory" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saved(sent)).toHaveLength(1));
+  const body = saved(sent)[0] as {
+    widgets: Array<Record<string, unknown>>;
+    layouts: Record<string, Record<string, Record<string, number>>>;
+  };
+  // Stock caps Interfaces at its saved height: ferrowall's "Failed to load widget" box
+  // mustn't become it.
+  expect(body.widgets[0]).toMatchObject({ id: "interfaces", h: 650 });
+  expect(body.layouts["12"]?.interfaces?.h).toBe(650);
+});

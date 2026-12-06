@@ -194,6 +194,7 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
         } else if errors.is_empty() {
             errors = crate::auth::local::check_policy(
                 visit.doc,
+                catalog,
                 &name,
                 &old.unwrap_or_default(),
                 &new_text,

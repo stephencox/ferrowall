@@ -311,3 +311,37 @@ async fn a_readonly_user_saves_nothing() {
     );
     assert_eq!(config(&lab), before);
 }
+
+/// `checkPolicy()`'s refusals are gettext()'s, so a German user reads them in German (the
+/// golden's own translations; the length's number put in after).
+#[tokio::test]
+async fn the_policy_refusals_are_in_the_users_language() {
+    let case = &recordings("passwordmg_policy")[0].1;
+    let mut german = case.clone();
+    // deutsch given the page as limited is in the recording.
+    german["replace"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!([
+            "<priv>page-diagnostics-backup-restore,page-system-cron</priv>",
+            "<priv>page-diagnostics-backup-restore,page-system-cron,page-system-usermanager-passwordmg</priv>"
+        ]));
+    let lab = lab(&german);
+    let golden: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../ferrowall-model/testdata/goldens/gettext.php.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let translated = |msgid: &str| golden[msgid].as_str().unwrap_or(msgid).to_string();
+    let body = json!({"passwordfld0": LIMITED_PASSWORD, "passwordfld1": "short-pw", "passwordfld2": "short-pw", "language": "de_DE", "save": "Save"});
+    let (_, answer) = post(&lab, PAGE, "deutsch", LIMITED_PASSWORD, &body, true).await;
+    let expected = translated("Password must have at least %d characters").replace("%d", "10");
+    assert_ne!(
+        expected, "Password must have at least 10 characters",
+        "the golden has it in German"
+    );
+    assert_eq!(answer["input_errors"], json!([expected]));
+}

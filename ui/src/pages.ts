@@ -344,6 +344,9 @@ const coreReboot = page(() =>
 const coreHalt = page(() =>
   import("./views/core/halt").then((view) => view.CoreHalt),
 );
+const coreDashboard = page(() =>
+  import("./views/core/dashboard").then((view) => view.CoreDashboard),
+);
 const coreLicense = page(() =>
   import("./views/core/license").then((view) => view.CoreLicense),
 );
@@ -547,6 +550,10 @@ export const pages: Pages = new Map([
   ["/ui/core/reboot", coreReboot],
   ["/ui/core/halt", coreHalt],
   ["/ui/core/license", coreLicense],
+  ["/ui/core/dashboard", coreDashboard],
+  // The signed-in landing page and its old address.
+  ["/", coreDashboard],
+  ["/index.php", coreDashboard],
   ["/ui/ids", ids],
   ["/ui/ids/policy", idsPolicy],
   ["/ui/monit/status", monitStatus],

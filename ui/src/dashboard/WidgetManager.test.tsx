@@ -1,0 +1,450 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, test, vi } from "vitest";
+import { pageFor } from "../pages";
+import { recording, stubFetch, type Sent } from "../test/recorded";
+import { useWidgetData, type WidgetProps, type WidgetType } from "./Widget";
+import { WidgetManager } from "./WidgetManager";
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const API = "/api/core/dashboard/";
+const DASHBOARD = JSON.parse(recording("core_dashboard_get").body) as {
+  modules: Array<{ id: string; translations: Record<string, string> }>;
+  dashboard: { options: unknown; widgets: Array<Record<string, unknown>> };
+};
+
+function Fake({ config, tick }: WidgetProps) {
+  return <span>{`drawn ${tick} ${JSON.stringify(config)}`}</span>;
+}
+
+function Broken(): never {
+  throw new Error("broken");
+}
+
+const registry: Record<string, WidgetType> = {
+  "SystemInformation.js": { component: Fake },
+  "Memory.js": { component: Fake, minW: 1 },
+  "Disk.js": { component: Fake, minW: 1 },
+  "Cpu.js": { component: Broken },
+  "HealthGraph.js": {
+    component: Fake,
+    options: () => ({
+      graph: { type: "text", title: "Graph", default: "cpu" },
+    }),
+  },
+  "Notes.js": {
+    component: Fake,
+    options: () => ({ note: { type: "textarea", default: "" } }),
+  },
+};
+
+function serve(
+  dashboard: unknown = DASHBOARD,
+  save: () => Response = () =>
+    new Response('{"result":"saved"}', { status: 200 }),
+) {
+  return stubFetch(({ url, method }) => {
+    if (url === `${API}get_dashboard`)
+      return new Response(JSON.stringify(dashboard), { status: 200 });
+    if (url === `${API}get_defaults`)
+      return new Response(recording("core_dashboard_defaults").body, {
+        status: 200,
+      });
+    if (url === `${API}save_widgets` && method === "POST") return save();
+    return new Response("{}", { status: 200 });
+  });
+}
+
+const saved = (sent: Sent[]) =>
+  sent
+    .filter(
+      ({ url, method }) => url === `${API}save_widgets` && method === "POST",
+    )
+    .map(({ body }) => JSON.parse(body ?? "{}") as Record<string, unknown>);
+
+const frames = () =>
+  screen.getAllByRole("region").map((frame) => ({
+    title: frame.getAttribute("aria-label"),
+    place: [
+      Number(frame.parentElement?.dataset.x),
+      Number(frame.parentElement?.dataset.w),
+    ],
+  }));
+
+test("the saved layout is drawn in its places", async () => {
+  serve();
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "System Information" });
+  // In stock's order (row, then column), titled from the metadata; Announcements kept.
+  expect(frames()).toEqual([
+    { title: "System Information", place: [0, 2] },
+    { title: "Memory", place: [2, 1] },
+    { title: "Disk", place: [3, 1] },
+    { title: "Interface Statistics", place: [4, 4] },
+    { title: "Firewall", place: [8, 4] },
+    { title: "CPU", place: [0, 2] },
+    { title: "Gateways", place: [2, 2] },
+    { title: "Interfaces", place: [4, 4] },
+    { title: "Traffic Graph", place: [8, 4] },
+    { title: "Announcements", place: [2, 2] },
+    { title: "Services", place: [4, 4] },
+  ]);
+  const memory = screen.getByRole("region", { name: "Memory" });
+  expect(within(memory).getByText("drawn 0 {}")).toBeVisible();
+  // A widget's page, linked when the metadata gives one.
+  expect(
+    within(screen.getByRole("region", { name: "Interfaces" })).getByRole(
+      "link",
+    ),
+  ).toHaveAttribute("href", "/ui/interfaces/overview");
+  expect(within(memory).queryByRole("link")).toBeNull();
+});
+
+test("a widget that fails shows stock's message", async () => {
+  serve();
+  render(<WidgetManager registry={registry} />);
+  // Cpu.js throws; Firewall.js isn't drawn by ferrowall yet.
+  for (const name of ["CPU", "Firewall"]) {
+    const frame = await screen.findByRole("region", { name });
+    expect(within(frame).getByText("Failed to load widget")).toBeVisible();
+  }
+});
+
+test("a stock layout draws as stock reads it", async () => {
+  const sent = serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        // Legacy, without a place: last.
+        { id: "notes" },
+        {
+          type: "healthgraph",
+          id: "healthgraph-2",
+          x: "0",
+          y: 0,
+          w: "4",
+          widget: { graph: "memory" },
+        },
+        // A module ferrowall doesn't draw yet: shown failed, kept on save.
+        { id: "firewall", x: 4, y: 0, w: 4, minW: 2 },
+      ],
+    },
+  });
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Health Graph" });
+  expect(frames()).toEqual([
+    { title: "Health Graph", place: [0, 4] },
+    { title: "Firewall", place: [4, 4] },
+    { title: "Notes", place: [0, 2] },
+  ]);
+  expect(screen.getByText('drawn 0 {"graph":"memory"}')).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(screen.getByRole("button", { name: "→: Notes" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saved(sent)).toHaveLength(1));
+  const widgets = saved(sent)[0]?.widgets as Array<Record<string, unknown>>;
+  expect(widgets.map(({ id, type, x, w }) => [id, type, x, w])).toEqual([
+    ["notes", "notes", 1, 2],
+    ["healthgraph-2", "healthgraph", 0, 4],
+    ["firewall", "firewall", 4, 4],
+  ]);
+  expect(widgets[1]?.widget).toEqual({ graph: "memory" });
+  expect(widgets[2]?.minW).toBe(2);
+});
+
+test("edit mode adds, removes, duplicates and saves", async () => {
+  const sent = serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "memory", x: 0, y: 0, w: 1 },
+        {
+          type: "healthgraph",
+          id: "healthgraph",
+          x: 1,
+          y: 0,
+          w: 4,
+          widget: { graph: "memory" },
+        },
+      ],
+    },
+  });
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Memory" });
+  expect(screen.queryByRole("button", { name: "Add Widget" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Remove: Memory" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  expect(screen.getByRole("button", { name: "Remove: Memory" })).toBeVisible();
+  // No link while editing, and only the multiple Health Graph duplicates.
+  expect(
+    screen.queryByRole("button", { name: "Duplicate widget: Memory" }),
+  ).toBeNull();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Duplicate widget: Health Graph" }),
+  );
+  expect(screen.getAllByRole("region", { name: "Health Graph" })).toHaveLength(
+    2,
+  );
+  // Add Widget lists what isn't shown, by title, and the multiple ones always.
+  await userEvent.click(screen.getByRole("button", { name: "Add Widget" }));
+  const dialog = screen.getByRole("dialog");
+  const listed = within(dialog)
+    .getAllByRole("checkbox")
+    .map((box) => box.closest("label")?.textContent);
+  expect(listed).toContain("Health Graph (2)");
+  expect(listed).toContain("Notes");
+  expect(listed).not.toContain("Memory");
+  await userEvent.click(within(dialog).getByLabelText("Notes"));
+  await userEvent.click(within(dialog).getByRole("button", { name: "Add" }));
+  expect(await screen.findByRole("region", { name: "Notes" })).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Remove: Memory" }));
+  expect(screen.queryByRole("region", { name: "Memory" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saved(sent)).toHaveLength(1));
+  const body = saved(sent)[0] as {
+    options: unknown;
+    widgets: Array<Record<string, unknown>>;
+    layouts: Record<string, Record<string, unknown>>;
+  };
+  expect(body.options).toEqual([]);
+  expect(body.widgets.map(({ type }) => type)).toEqual([
+    "healthgraph",
+    "healthgraph",
+    "notes",
+  ]);
+  expect(body.widgets[1]?.id).toMatch(/^healthgraph-/);
+  expect(body.widgets[1]?.widget).toEqual({ graph: "memory" });
+  for (const widget of body.widgets)
+    expect(Object.keys(widget).sort()).toEqual([
+      "h",
+      "id",
+      "type",
+      "w",
+      "widget",
+      "x",
+      "y",
+    ]);
+  expect(Object.keys(body.layouts["12"] ?? {})).toHaveLength(3);
+  // Saved: edit mode is left.
+  await waitFor(() =>
+    expect(screen.queryByRole("button", { name: "Add Widget" })).toBeNull(),
+  );
+});
+
+test("Restore asks, then shows the default layout to save", async () => {
+  const sent = serve({
+    modules: DASHBOARD.modules,
+    dashboard: { options: [], widgets: [{ id: "notes", x: 0, y: 0, w: 2 }] },
+  });
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Notes" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Restore default layout" }),
+  );
+  const dialog = screen.getByRole("dialog");
+  expect(
+    within(dialog).getByText(
+      "Are you sure you want to restore the default widget layout?",
+    ),
+  ).toBeVisible();
+  await userEvent.click(within(dialog).getByRole("button", { name: "OK" }));
+  expect(
+    await screen.findByRole("region", { name: "System Information" }),
+  ).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Notes" })).toBeNull();
+  // As stock: nothing is posted until Save.
+  expect(sent.filter(({ method }) => method === "POST")).toEqual([]);
+  expect(screen.getByRole("button", { name: "Save" })).toBeVisible();
+});
+
+test("moving and resizing in edit mode", async () => {
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "memory", x: 0, y: 0, w: 1 },
+        { id: "notes", x: 0, y: 1, w: 2 },
+      ],
+    },
+  });
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Memory" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  const place = (name: string) => {
+    const item = screen.getByRole("region", { name }).parentElement;
+    return [Number(item?.dataset.x), Number(item?.dataset.w)];
+  };
+  expect(place("Memory")).toEqual([0, 1]);
+  await userEvent.click(screen.getByRole("button", { name: "+: Memory" }));
+  expect(place("Memory")).toEqual([0, 2]);
+  await userEvent.click(screen.getByRole("button", { name: "→: Memory" }));
+  expect(place("Memory")).toEqual([1, 2]);
+  await userEvent.click(screen.getByRole("button", { name: "−: Memory" }));
+  expect(place("Memory")).toEqual([1, 1]);
+  // Notes may not be narrower than two columns; nor go past the left edge.
+  await userEvent.click(screen.getByRole("button", { name: "−: Notes" }));
+  await userEvent.click(screen.getByRole("button", { name: "←: Notes" }));
+  expect(place("Notes")).toEqual([0, 2]);
+  // Up swaps it with the widget above it.
+  await userEvent.click(screen.getByRole("button", { name: "↑: Notes" }));
+  expect(frames().map(({ title }) => title)).toEqual(["Notes", "Memory"]);
+  await userEvent.click(screen.getByRole("button", { name: "↓: Notes" }));
+  expect(frames().map(({ title }) => title)).toEqual(["Memory", "Notes"]);
+});
+
+test("a save refused keeps the layout", async () => {
+  serve(
+    DASHBOARD,
+    () =>
+      new Response(
+        JSON.stringify({
+          errorMessage: "Dashboard size limit reached",
+          errorTitle: "",
+          errorLevel: "error",
+        }),
+        { status: 500 },
+      ),
+  );
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Memory" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(screen.getByRole("button", { name: "Remove: Memory" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("Dashboard size limit reached")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Add Widget" })).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Memory" })).toBeNull();
+});
+
+function Ticking({ tick }: WidgetProps) {
+  const data = useWidgetData<{ n: number }>("/api/lab/tick", tick);
+  return <span>{`answer ${data?.n ?? "none"}`}</span>;
+}
+
+test("leaving the dashboard stops every widget", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  let asked = 0;
+  stubFetch(({ url }) => {
+    if (url === `${API}get_dashboard`)
+      return new Response(
+        JSON.stringify({
+          modules: DASHBOARD.modules,
+          dashboard: {
+            options: [],
+            widgets: [
+              { id: "memory", x: 0, y: 0, w: 1 },
+              { id: "disk", x: 1, y: 0, w: 1 },
+            ],
+          },
+        }),
+        { status: 200 },
+      );
+    if (url === "/api/lab/tick") {
+      asked += 1;
+      return new Response(JSON.stringify({ n: asked }), { status: 200 });
+    }
+    return new Response("{}", { status: 200 });
+  });
+  const ticking: Record<string, WidgetType> = {
+    "Memory.js": { component: Ticking, tickTimeout: 1, minW: 1 },
+    "Disk.js": { component: Ticking, tickTimeout: 1, minW: 1 },
+  };
+  const errors = vi.spyOn(console, "error");
+  const { unmount } = render(<WidgetManager registry={ticking} />);
+  await screen.findAllByText(/answer [0-9]/);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(2100);
+  });
+  expect(asked).toBeGreaterThanOrEqual(4);
+  unmount();
+  const before = asked;
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(5000);
+  });
+  expect(asked).toBe(before);
+  expect(errors).not.toHaveBeenCalled();
+});
+
+test("/ and /index.php show the dashboard", () => {
+  const dashboard = pageFor("/ui/core/dashboard");
+  expect(dashboard).toBeDefined();
+  expect(pageFor("/")).toBe(dashboard);
+  expect(pageFor("/index.php")).toBe(dashboard);
+});
+
+test("a change on a narrow grid is kept for that grid only", async () => {
+  // The grid measured 700 px wide: three columns.
+  class Observer {
+    constructor(private readonly report: ResizeObserverCallback) {}
+    observe(target: Element) {
+      this.report(
+        [
+          {
+            target,
+            contentRect: { width: 700 },
+          } as unknown as ResizeObserverEntry,
+        ],
+        this,
+      );
+    }
+    disconnect() {}
+    unobserve() {}
+  }
+  vi.stubGlobal("ResizeObserver", Observer);
+  const sent = serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "memory", x: 0, y: 0, w: 1 },
+        { id: "notes", x: 4, y: 0, w: 8 },
+      ],
+    },
+  });
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Memory" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(screen.getByRole("button", { name: "→: Memory" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saved(sent)).toHaveLength(1));
+  const body = saved(sent)[0] as {
+    widgets: Array<Record<string, unknown>>;
+    layouts: Record<string, Record<string, Record<string, number>>>;
+  };
+  // Three columns: memory moved from 0 to 1, notes at 1, two wide (8 × 3/12).
+  expect(body.layouts["3"]?.memory).toMatchObject({ x: 1, w: 1 });
+  expect(body.layouts["3"]?.notes).toMatchObject({ x: 1, w: 2 });
+  // The twelve-column places stay as saved.
+  expect(body.widgets.map(({ id, x, w }) => [id, x, w])).toEqual([
+    ["memory", 0, 1],
+    ["notes", 4, 8],
+  ]);
+});
+
+test("a duplicate's id falls back as stock's does without randomUUID", async () => {
+  vi.stubGlobal("crypto", {});
+  const sent = serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [{ type: "healthgraph", id: "healthgraph", x: 0, y: 0, w: 4 }],
+    },
+  });
+  render(<WidgetManager registry={registry} />);
+  await screen.findByRole("region", { name: "Health Graph" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Duplicate widget: Health Graph" }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saved(sent)).toHaveLength(1));
+  const widgets = saved(sent)[0]?.widgets as Array<Record<string, unknown>>;
+  expect(widgets[1]?.id).toMatch(/^healthgraph-[0-9a-z]+-[0-9a-z]+$/);
+});

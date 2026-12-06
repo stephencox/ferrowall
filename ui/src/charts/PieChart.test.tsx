@@ -91,3 +91,23 @@ test("one slice is a whole ring", () => {
   // Two half arcs outside and two inside: an arc from a point to itself draws nothing.
   expect(ring?.match(/ A /g)).toHaveLength(4);
 });
+
+test("slices of at least 5 % show their share on the ring", () => {
+  render(
+    <PieChart
+      title="Ports"
+      slices={[
+        { label: "https", value: 1 },
+        { label: "smtp", value: 3 },
+        { label: "tiny", value: 0.1 },
+      ]}
+      format={format}
+      empty="No data"
+    />,
+  );
+  const ring = [...document.querySelectorAll("svg text")].map(
+    (label) => label.textContent,
+  );
+  // nv.d3's labelType("percent") with labelThreshold(.05): whole percents.
+  expect(ring).toEqual(["24%", "73%"]);
+});

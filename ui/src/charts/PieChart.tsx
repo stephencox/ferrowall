@@ -1,6 +1,7 @@
 // A donut as Insight's nv.d3 pieChart draws its top ports and sources, in SVG without a
-// chart library: each slice its share of the ring from 12 o'clock clockwise, named on the
-// ring when it is at least 5 %, in its title and in the legend, and picked by a click.
+// chart library: each slice its share of the ring from 12 o'clock clockwise, its percentage
+// on the ring when it is at least 5 % (`labelType("percent")`, `labelThreshold(.05)`),
+// named with its value in its title and in the legend, and picked by a click.
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -125,7 +126,7 @@ export function PieChart({
                 fontSize={9}
                 pointerEvents="none"
               >
-                {slice.label}
+                {`${Math.round(((end - from) / (2 * Math.PI)) * 100)}%`}
               </text>
             );
           })}

@@ -477,6 +477,9 @@ const memory = page(() =>
 const health = page(() =>
   import("./views/diagnostics/health").then((view) => view.DiagnosticsHealth),
 );
+const netflow = page(() =>
+  import("./views/diagnostics/netflow").then((view) => view.DiagnosticsNetflow),
+);
 const traffic = page(() =>
   import("./views/diagnostics/traffic").then((view) => view.DiagnosticsTraffic),
 );
@@ -603,6 +606,7 @@ export const pages: Pages = new Map([
   ["/ui/diagnostics/activity", activity],
   ["/ui/diagnostics/traffic", traffic],
   ["/ui/diagnostics/systemhealth", health],
+  ["/ui/diagnostics/netflow", netflow],
   ["/ui/diagnostics/interface/routes", routes],
   ["/ui/diagnostics/system/memory", memory],
   ["/ui/syslog", syslog],

@@ -188,7 +188,7 @@ impl SystemFiles {
 
     /// `/etc/protocols`; a file that can't be read gives no options, as
     /// `file_get_contents()` returning false does.
-    pub(crate) fn protocols(&self) -> &str {
+    pub fn protocols(&self) -> &str {
         self.read[0].get_or_init(|| std::fs::read_to_string(&self.protocols).unwrap_or_default())
     }
 

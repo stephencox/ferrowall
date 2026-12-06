@@ -1,0 +1,4 @@
+{
+ "configd": "netflow aggregate top FlowInterfaceTotals 1767225600 1767232800 direction packets 'if=vtnet2' 25",
+ "body": "[{\"direction\":\"out\",\"total\":1600,\"last_seen\":1767226200},{\"direction\":\"in\",\"total\":1320,\"last_seen\":1767226200}]\n\n\n"
+}

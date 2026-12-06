@@ -1,0 +1,4 @@
+{
+ "configd": "netflow aggregate top FlowSourceAddrDetails 1767225600 1767232800 service_port,protocol,if,src_addr,dst_addr octets 'if=vtnet2,dst_addr=192.0.2.80' 100",
+ "body": "[{\"service_port\":\"443\",\"protocol\":\"6\",\"if\":\"vtnet2\",\"src_addr\":\"10.0.3.10\",\"dst_addr\":\"192.0.2.80\",\"total\":3600000,\"last_seen\":1767226200}]\n\n\n"
+}

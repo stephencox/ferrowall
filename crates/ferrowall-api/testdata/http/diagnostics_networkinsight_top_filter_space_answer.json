@@ -1,0 +1,4 @@
+{
+ "configd": "netflow aggregate top FlowSourceAddrDetails 1767225600 1767232800 service_port,protocol,if,src_addr,dst_addr octets 'dst_addr= 192.0.2.80' 100",
+ "body": "[]\n\n\n"
+}

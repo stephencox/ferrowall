@@ -9,6 +9,7 @@ pub mod jobs;
 pub mod log;
 pub mod lvtemplate;
 pub mod netflow;
+pub mod networkinsight;
 pub mod packet_capture;
 pub mod ping;
 pub mod portprobe;
@@ -80,4 +81,5 @@ pub fn routes(api: &mut Endpoints) {
     traffic::routes(api);
     systemhealth::routes(api);
     netflow::routes(api);
+    networkinsight::routes(api);
 }

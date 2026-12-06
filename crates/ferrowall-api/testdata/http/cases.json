@@ -16051,5 +16051,222 @@
   "path": "/api/diagnostics/netflow/reset",
   "client": "root",
   "body": "{}"
+ },
+ {
+  "name": "diagnostics_networkinsight_interfaces",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/get_interfaces",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_protocols",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/get_protocols",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_services",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/get_services",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_metadata_answer",
+  "configd": "netflow aggregate metadata json",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_metadata",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/get_metadata",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_bps_answer",
+  "configd": "netflow aggregate fetch FlowInterfaceTotals 1767225600 1767232800 86400 if,direction",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_bps",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/timeserie/FlowInterfaceTotals/bps/1767225600/1767232800/86400/if,direction",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_octets_answer",
+  "configd": "netflow aggregate fetch FlowInterfaceTotals 1767225600 1767232800 86400 if,direction",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_octets",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/timeserie/FlowInterfaceTotals/octets/1767225600/1767232800/86400/if,direction",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_packets_ps_answer",
+  "configd": "netflow aggregate fetch FlowInterfaceTotals 1767225600 1767232800 86400 if,direction",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_packets_ps",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/timeserie/FlowInterfaceTotals/packets_ps/1767225600/1767232800/86400/if,direction",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_unknown_measure_answer",
+  "configd": "netflow aggregate fetch FlowInterfaceTotals 1767225600 1767232800 86400 if,direction",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_unknown_measure",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/timeserie/FlowInterfaceTotals/nosuch/1767225600/1767232800/86400/if,direction",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_ports_answer",
+  "configd": "netflow aggregate fetch FlowDstPortTotals 1767225600 1767232800 86400 dst_port,protocol",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_ports",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/timeserie/FlowDstPortTotals/octets/1767225600/1767232800/86400/dst_port,protocol",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_timeserie_post",
+  "method": "POST",
+  "path": "/api/diagnostics/networkinsight/timeserie/FlowInterfaceTotals/bps/1767225600/1767232800/86400/if,direction",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "diagnostics_networkinsight_top_ports_answer",
+  "configd": "netflow aggregate top FlowDstPortTotals 1767225600 1767232800 dst_port,protocol octets 'if=vtnet2' 25",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_top_ports",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/top/FlowDstPortTotals/1767225600/1767232800/dst_port,protocol/octets/25/?filter_field=if&filter_value=vtnet2",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_top_sources_answer",
+  "configd": "netflow aggregate top FlowSourceAddrTotals 1767225600 1767232800 src_addr octets 'if=vtnet2' 25",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_top_sources",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/top/FlowSourceAddrTotals/1767225600/1767232800/src_addr/octets/25/?filter_field=if&filter_value=vtnet2",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_top_totals_answer",
+  "configd": "netflow aggregate top FlowInterfaceTotals 1767225600 1767232800 direction packets 'if=vtnet2' 25",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_top_totals",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/top/FlowInterfaceTotals/1767225600/1767232800/direction/packets/25/?filter_field=if&filter_value=vtnet2",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_top_details_answer",
+  "configd": "netflow aggregate top FlowSourceAddrDetails 1767225600 1767232800 service_port,protocol,if,src_addr,dst_addr octets '' 100",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_top_details",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/top/FlowSourceAddrDetails/1767225600/1767232800/service_port,protocol,if,src_addr,dst_addr/octets/100/",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_top_details_filtered_answer",
+  "configd": "netflow aggregate top FlowSourceAddrDetails 1767225600 1767232800 service_port,protocol,if,src_addr,dst_addr octets 'if=vtnet2,dst_addr=192.0.2.80' 100",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_top_details_filtered",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/top/FlowSourceAddrDetails/1767225600/1767232800/service_port,protocol,if,src_addr,dst_addr/octets/100/?filter_field=if,dst_addr&filter_value=vtnet2,192.0.2.80",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_top_filter_space_answer",
+  "configd": "netflow aggregate top FlowSourceAddrDetails 1767225600 1767232800 service_port,protocol,if,src_addr,dst_addr octets 'dst_addr= 192.0.2.80' 100",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_top_filter_space",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/top/FlowSourceAddrDetails/1767225600/1767232800/service_port,protocol,if,src_addr,dst_addr/octets/100/?filter_field=dst_addr&filter_value=%20192.0.2.80",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_top_filter_quote_answer",
+  "configd": "netflow aggregate top FlowSourceAddrDetails 1767225600 1767232800 service_port,protocol,if,src_addr,dst_addr octets 'dst_addr=19'2' 100",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_top_filter_quote",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/top/FlowSourceAddrDetails/1767225600/1767232800/service_port,protocol,if,src_addr,dst_addr/octets/100/?filter_field=dst_addr&filter_value=19%272",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_top_filter_comma_answer",
+  "configd": "netflow aggregate top FlowSourceAddrDetails 1767225600 1767232800 service_port,protocol,if,src_addr,dst_addr octets 'dst_addr=192.0.2.80' 100",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_top_filter_comma",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/top/FlowSourceAddrDetails/1767225600/1767232800/service_port,protocol,if,src_addr,dst_addr/octets/100/?filter_field=dst_addr&filter_value=192.0.2.80,198.51.100.53",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_export_answer",
+  "configd": "netflow aggregate export FlowInterfaceTotals 1767225600 1767232800 300",
+  "php": true,
+  "exact": true
+ },
+ {
+  "name": "diagnostics_networkinsight_export",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/export/FlowInterfaceTotals/1767225600/1767232800/300",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_export_no_resolution",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/export/FlowInterfaceTotals/1767225600/1767232800",
+  "client": "root"
+ },
+ {
+  "name": "diagnostics_networkinsight_limited_refused",
+  "method": "GET",
+  "path": "/api/diagnostics/networkinsight/get_interfaces",
+  "client": "limited"
  }
 ]

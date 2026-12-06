@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "[{\"src_addr\":\"10.0.3.10\",\"total\":3780000,\"last_seen\":1767226200},{\"src_addr\":\"10.0.3.11\",\"total\":60000,\"last_seen\":1767226200}]"
+}

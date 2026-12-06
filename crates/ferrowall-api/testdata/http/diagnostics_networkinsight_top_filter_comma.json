@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "[{\"service_port\":\"443\",\"protocol\":\"6\",\"if\":\"vtnet2\",\"src_addr\":\"10.0.3.10\",\"dst_addr\":\"192.0.2.80\",\"total\":3600000,\"last_seen\":1767226200,\"last_seen_str\":\"2026-01-01 00:10:00\",\"label\":\"https (tcp)\"}]"
+}

@@ -1,0 +1,4 @@
+{
+ "configd": "netflow aggregate top FlowDstPortTotals 1767225600 1767232800 dst_port,protocol octets 'if=vtnet2' 25",
+ "body": "[{\"dst_port\":\"443\",\"protocol\":\"6\",\"total\":3600000,\"last_seen\":1767226200},{\"dst_port\":\"25\",\"protocol\":\"6\",\"total\":180000,\"last_seen\":1767226200},{\"dst_port\":\"53\",\"protocol\":\"17\",\"total\":60000,\"last_seen\":1767226200}]\n\n\n"
+}

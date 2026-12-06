@@ -1,0 +1,4 @@
+{
+ "configd": "netflow aggregate top FlowSourceAddrTotals 1767225600 1767232800 src_addr octets 'if=vtnet2' 25",
+ "body": "[{\"src_addr\":\"10.0.3.10\",\"total\":3780000,\"last_seen\":1767226200},{\"src_addr\":\"10.0.3.11\",\"total\":60000,\"last_seen\":1767226200}]\n\n\n"
+}

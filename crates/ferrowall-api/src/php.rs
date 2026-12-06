@@ -115,6 +115,11 @@ pub fn empty_text(text: &str) -> bool {
     text.is_empty() || text == "0"
 }
 
+/// `SanitizeFilter`'s `alnum`: only the ASCII letters and digits kept.
+pub fn sanitize_alnum(text: &str) -> String {
+    text.chars().filter(char::is_ascii_alphanumeric).collect()
+}
+
 /// `(int)filter_var($text, FILTER_SANITIZE_NUMBER_INT)`: the digits, `+` and `-` kept, and
 /// the leading integer of those.
 pub fn sanitized_int(text: &str) -> i64 {

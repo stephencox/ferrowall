@@ -299,3 +299,49 @@ test("a slower answer for an earlier time range is dropped", async () => {
   expect(screen.queryByText("earlier")).toBeNull();
   expect(screen.getAllByText("later").length).toBeGreaterThan(0);
 });
+
+test("the choices stay across tabs, Totals is asked again and Details isn't", async () => {
+  const sent = serve();
+  const user = userEvent.setup();
+  render(<DiagnosticsInsight />);
+  await user.selectOptions(
+    await screen.findByRole("combobox", { name: "Time range" }),
+    "7d",
+  );
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Interface" }),
+    "lo0",
+  );
+  await user.click(screen.getByRole("checkbox", { name: "Reverse lookup" }));
+  // Details asked once (Refresh), then Totals and back.
+  await user.click(screen.getByRole("tab", { name: "Details" }));
+  await user.click(screen.getByRole("button", { name: "Refresh" }));
+  await waitFor(() =>
+    expect(urls(sent, "top/FlowSourceAddrDetails/")).toHaveLength(1),
+  );
+  await user.click(screen.getByRole("tab", { name: "Export" }));
+  await user.selectOptions(
+    await screen.findByRole("combobox", { name: "Collection" }),
+    "FlowDstPortTotals",
+  );
+  const before = urls(sent, "timeserie/").length;
+  await user.click(screen.getByRole("tab", { name: "Totals" }));
+  expect(screen.getByRole("combobox", { name: "Time range" })).toHaveValue(
+    "7d",
+  );
+  expect(screen.getByRole("combobox", { name: "Interface" })).toHaveValue(
+    "lo0",
+  );
+  expect(
+    screen.getByRole("checkbox", { name: "Reverse lookup" }),
+  ).toBeChecked();
+  // The volt re-asks Totals when its tab is shown again, for the chosen period.
+  await waitFor(() => expect(urls(sent, "timeserie/").length).toBe(before + 1));
+  expect(urls(sent, "timeserie/").at(-1)).toMatch(/\/3600\/if,direction$/);
+  await user.click(screen.getByRole("tab", { name: "Export" }));
+  expect(screen.getByRole("combobox", { name: "Collection" })).toHaveValue(
+    "FlowDstPortTotals",
+  );
+  await user.click(screen.getByRole("tab", { name: "Details" }));
+  expect(urls(sent, "top/FlowSourceAddrDetails/")).toHaveLength(1);
+});

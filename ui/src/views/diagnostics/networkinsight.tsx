@@ -9,12 +9,9 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
-import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import InputLabel from "@mui/material/InputLabel";
 import Link from "@mui/material/Link";
 import LinearProgress from "@mui/material/LinearProgress";
-import NativeSelect from "@mui/material/NativeSelect";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
@@ -27,10 +24,11 @@ import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { call } from "../../api";
 import { PieChart, type Slice } from "../../charts/PieChart";
 import { TimeChart, type Series } from "../../charts/TimeChart";
+import { Choice } from "../../forms/Choice";
 import { byteFormat } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
 
@@ -131,39 +129,6 @@ const filterQuery = (fields: string[], values: string[]) =>
     filter_value: values.join(","),
   });
 
-/** A labelled native select of `options` ([value, text]). */
-function Choice({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: Array<[string, string]>;
-  onChange: (value: string) => void;
-}) {
-  const id = useId();
-  return (
-    <FormControl size="small" sx={{ minWidth: 160 }}>
-      <InputLabel variant="standard" htmlFor={id}>
-        {label}
-      </InputLabel>
-      <NativeSelect
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {options.map(([option, text]) => (
-          <option key={option} value={option}>
-            {text}
-          </option>
-        ))}
-      </NativeSelect>
-    </FormControl>
-  );
-}
-
 /** What Details is asked with. */
 interface DetailFilter {
   from: string;
@@ -180,6 +145,8 @@ export function DiagnosticsInsight() {
   const t = useTranslations();
   const [local, setLocal] = useState<boolean>();
   const [tab, setTab] = useState<TabName>("totals");
+  // When Totals was last shown: the volt asks it again each time its tab is shown.
+  const [shown, setShown] = useState(() => Date.now());
   const [interfaces, setInterfaces] = useState<Array<[string, string]>>([]);
   const [aggregators, setAggregators] = useState<Record<string, number[]>>({});
   // The days as the page was opened (the volt builds its lists once, on startup).
@@ -254,7 +221,13 @@ export function DiagnosticsInsight() {
   };
   return (
     <Stack spacing={2}>
-      <Tabs value={tab} onChange={(_, next: TabName) => setTab(next)}>
+      <Tabs
+        value={tab}
+        onChange={(_, next: TabName) => {
+          setTab(next);
+          if (next === "totals") setShown(Date.now());
+        }}
+      >
         {!local && <Tab value="info" label={t("Info")} />}
         <Tab value="totals" label={t("Totals")} />
         <Tab value="details" label={t("Details")} />
@@ -271,21 +244,32 @@ export function DiagnosticsInsight() {
           </Link>
         </Alert>
       )}
-      {local && tab === "totals" && interfaces.length > 0 && (
-        <Totals interfaces={interfaces} onDetails={openDetails} />
+      {/* Each panel stays mounted (hidden when not shown), keeping its choices. */}
+      {local && interfaces.length > 0 && (
+        <Box hidden={tab !== "totals"}>
+          <Totals
+            interfaces={interfaces}
+            onDetails={openDetails}
+            shown={shown}
+          />
+        </Box>
       )}
-      {local && tab === "details" && (
-        <Details
-          days={days}
-          interfaces={interfaces}
-          filter={filter}
-          onFilter={setFilter}
-          query={query}
-          onAsk={() => setQuery({ ...filter })}
-        />
+      {local && (
+        <Box hidden={tab !== "details"}>
+          <Details
+            days={days}
+            interfaces={interfaces}
+            filter={filter}
+            onFilter={setFilter}
+            query={query}
+            onAsk={() => setQuery({ ...filter })}
+          />
+        </Box>
       )}
-      {local && tab === "export" && (
-        <Export days={days} aggregators={aggregators} />
+      {local && (
+        <Box hidden={tab !== "export"}>
+          <Export days={days} aggregators={aggregators} />
+        </Box>
       )}
     </Stack>
   );
@@ -295,9 +279,12 @@ export function DiagnosticsInsight() {
 function Totals({
   interfaces,
   onDetails,
+  shown,
 }: {
   interfaces: Array<[string, string]>;
   onDetails: (filter: Partial<DetailFilter>) => void;
+  /** When the tab was last shown (ms): everything is asked again up to then. */
+  shown: number;
 }) {
   const t = useTranslations();
   const [period, setPeriod] = useState("2h");
@@ -309,7 +296,8 @@ function Totals({
   const [names, setNames] = useState<Record<string, string>>({});
   const [totals, setTotals] = useState<Record<string, string[]>>({});
   // One clock read per choice, so every call of it asks the same period.
-  const [now, setNow] = useState(() => Date.now());
+  const [picked, setPicked] = useState(() => Date.now());
+  const now = Math.max(picked, shown);
   const range = timeRange(period, now);
   const times = `${range.from}/${range.to}`;
 
@@ -326,7 +314,7 @@ function Totals({
     return () => {
       current = false;
     };
-  }, [times, range.resolution]);
+  }, [times, range.resolution, shown]);
 
   useEffect(() => {
     let current = true;
@@ -378,7 +366,7 @@ function Totals({
     return () => {
       current = false;
     };
-  }, [times, intf]);
+  }, [times, intf, shown]);
 
   useEffect(() => {
     if (!lookup) return;
@@ -437,7 +425,7 @@ function Totals({
           options={PERIODS.map(([value, , , text]) => [value, t(text)])}
           onChange={(value) => {
             setPeriod(value);
-            setNow(Date.now());
+            setPicked(Date.now());
           }}
         />
       </Box>

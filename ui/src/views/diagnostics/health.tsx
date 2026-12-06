@@ -16,15 +16,12 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
-import InputLabel from "@mui/material/InputLabel";
 import LinearProgress from "@mui/material/LinearProgress";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
-import NativeSelect from "@mui/material/NativeSelect";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
@@ -35,6 +32,7 @@ import Typography from "@mui/material/Typography";
 import { useEffect, useId, useRef, useState } from "react";
 import { call } from "../../api";
 import { TimeChart, type Series } from "../../charts/TimeChart";
+import { Choice } from "../../forms/Choice";
 import { ModelForm } from "../../forms/ModelForm";
 import { useForm } from "../../forms/useForm";
 import { useTranslations } from "../../i18n";
@@ -287,7 +285,6 @@ function Reports({
 /** The Health tab over a non-empty report list. */
 function Graph({ list }: { list: ReportList }) {
   const t = useTranslations();
-  const id = useId();
   const data = Array.isArray(list.data) ? {} : list.data;
   const interfaces = Array.isArray(list.interfaces) ? {} : list.interfaces;
   const categories = Object.keys(data);
@@ -342,22 +339,7 @@ function Graph({ list }: { list: ReportList }) {
     onChange: (value: string) => void,
     options: Array<[string, string]>,
   ) => (
-    <FormControl size="small" sx={{ minWidth: 180 }}>
-      <InputLabel variant="standard" htmlFor={`${id}-${name}`}>
-        {name}
-      </InputLabel>
-      <NativeSelect
-        id={`${id}-${name}`}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {options.map(([option, text]) => (
-          <option key={option} value={option}>
-            {text}
-          </option>
-        ))}
-      </NativeSelect>
-    </FormControl>
+    <Choice label={name} value={value} options={options} onChange={onChange} />
   );
   const set = answer && !Array.isArray(answer.set) ? answer.set : undefined;
   const labels = answer ? map(answer.axis_labels) : {};

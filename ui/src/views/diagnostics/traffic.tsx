@@ -25,6 +25,7 @@ import Typography from "@mui/material/Typography";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { call } from "../../api";
 import { CLASSIC_TEN, TimeChart, type Series } from "../../charts/TimeChart";
+import { Choice } from "../../forms/Choice";
 import { byteFormat } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
 
@@ -438,25 +439,15 @@ export function DiagnosticsTraffic() {
     onChange: (value: string) => void,
     options: Array<[string, string]>,
   ) => (
-    <FormControl size="small" sx={{ minWidth: 160 }}>
-      <InputLabel variant="standard" htmlFor={`${id}-${key}`}>
-        {name}
-      </InputLabel>
-      <NativeSelect
-        id={`${id}-${key}`}
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value);
-          remember(key, event.target.value);
-        }}
-      >
-        {options.map(([option, text]) => (
-          <option key={option} value={option}>
-            {text}
-          </option>
-        ))}
-      </NativeSelect>
-    </FormControl>
+    <Choice
+      label={name}
+      value={value}
+      options={options}
+      onChange={(next) => {
+        onChange(next);
+        remember(key, next);
+      }}
+    />
   );
   const chartBox = (child: ReactNode) => (
     <Box sx={{ flex: "1 1 400px", minWidth: 0 }}>{child}</Box>

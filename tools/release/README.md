@@ -41,12 +41,19 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      `tools/lab/lab.sh start` and `tools/lab/vm-fixture.php` (the LDAP, RADIUS and TOTP
      servers); and the golden's `<trigger_initial_wizard/>` removed, as finishing the wizard
      does (with it, the stock `index.php` starts the wizard);
+   - before any browser signs in (parity.mjs, menu.mjs, a look by hand), `root` and `readonly`
+     are saved a dashboard layout without Announcements, through the User model on the box
+     (its `dashboard` JsonField, as `save_widgets` stores it): stock's sign-in lands on the
+     dashboard, and Announcements has configd fetch opnsense.org's news (`firmware feed`).
+     For 26.7.10, `root` got the seven widgets ferrowall draws (System Information, Memory,
+     Disk, Swap, Mbuf, Picture, Notes) and `readonly` the default layout less Announcements.
+     configd's log must then have no `Fetching product information feed` after a sign-in;
    - `~/vm/opn-26.7/deploy-ferrowall.sh`: ferrowall on the box's port 443, the stock GUI
      tunnelled to 10540 and ferrowall to 10544. Every parity command below takes
      `--php http://127.0.0.1:10540 --rust http://127.0.0.1:10544` (their defaults are the
      reference VM's tunnels);
    - the pages: `bin/parity.mjs` over all of `pages.json`. The pages of areas ferrowall does not
-     serve yet (no route in `ui/src/pages.ts`: the dashboard, Reporting but Unbound's…) differ
+     serve yet (no route in `ui/src/pages.ts`) differ
      by design; every page it serves must match;
    - the menus: `bin/menu.mjs` as root, `limited` and `deutsch`;
    - the API sets: each with `--ssh-port 10122` (the default is the reference VM),

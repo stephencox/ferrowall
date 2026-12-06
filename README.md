@@ -136,6 +136,16 @@ and the export) match the stock GUI on 26.7.10. Both pages, the API set (22 call
 NetFlow lab, which captures on a spare NIC with its flows aggregated at fixed times;
 `config.xml` unchanged) and the menus for three users match; every Reporting page now matches.
 
+Lobby, part 1: License (the product's name, website and copyright from the box's version
+file), Password (the old password, the new one twice under the password policy, the
+language, and a new OTP seed for the groups allowed one) and the Dashboard's frame: the
+widgets the user's privileges allow, their saved places packed as gridstack packs them, edit
+mode (add, remove, duplicate, options, move and width buttons, save, restore the default) and
+the first seven widgets (System Information, Memory, Disk, Swap, Mbuf, Picture, Notes). The
+rest show stock's "Failed to load widget" until parts 2 and 3. The three pages, the API set
+(7 calls, `config.xml` unchanged), the reads and the menus for three users match; nothing asks
+for the product feed, which reaches out.
+
 ## Building
 
 ```

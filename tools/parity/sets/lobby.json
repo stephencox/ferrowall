@@ -1,0 +1,9 @@
+[
+  ["GET", "/api/core/dashboard/get_dashboard"],
+  ["GET", "/api/core/dashboard/get_defaults"],
+  ["GET", "/api/core/dashboard/save_widgets"],
+  ["GET", "/api/core/dashboard/restore_defaults"],
+  ["GET", "/api/core/dashboard/picture"],
+  ["GET", "/api/diagnostics/cpu_usage/getcputype"],
+  ["GET", "/api/diagnostics/cpu_usage/get_c_p_u_type"]
+]

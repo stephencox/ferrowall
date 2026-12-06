@@ -17,7 +17,10 @@
 # firewall_seed.sh rules-lab installs them; with "lab": "ntp", ntp_lab.xml's (ntp_seed.sh);
 # with "lab": "opendns", the OpenDNS lab account
 # (its password, from ~/vm/opn-26.7/unbound_lab.secrets, is recorded as `masked-password`;
-# the Test button is never pressed: it reaches OpenDNS). A case with "fetch" asks a stock endpoint as a
+# the Test button is never pressed: it reaches OpenDNS). Every recorded change has its
+# password hashes, OTP seeds and password change times masked (`masked-hash`, `masked-seed`,
+# `masked-time`), and a page answering JSON (an OTP seed request) has its answer recorded
+# with the seed masked. A case with "fetch" asks a stock endpoint as a
 # page's script does (its "body" posted as a form) and records the answer. A case's "configd" actions are asked on the guest
 # before the post, and their answers recorded with it, for the tests' configd. A page case's
 # "before" steps post other page forms first (each a "page" and its "set"); with "only" a
@@ -256,6 +259,30 @@ def changes(before, after):
             result[tag] = changed
     return result
 
+HASH = re.compile(r"\$(2y|6|argon2id)\$")
+
+def masked(value, tag=None):
+    """The changes with every password hash as `masked-hash`, a non-empty OTP seed as
+    `masked-seed` and a password's change time as `masked-time` (each differs per run, and
+    none belongs in the repo)."""
+    if isinstance(value, dict) and "children" in value and "text" in value:
+        text = value["text"]
+        if text and HASH.search(text):
+            value["text"] = "masked-hash"
+        elif text and tag == "otp_seed":
+            value["text"] = "masked-seed"
+        elif text and tag == "pwd_changed_at":
+            value["text"] = "masked-time"
+        for child_tag, child in value["children"]:
+            masked(child, child_tag)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            masked(item, key)
+    elif isinstance(value, list):
+        for item in value:
+            masked(item, tag)
+    return value
+
 # The OpenDNS lab's account (unbound_seed.sh's): its password is the lab secret in
 # ~/vm/opn-26.7/unbound_lab.secrets, written to the guest only and masked in every recording.
 OPENDNS_SECRETS = os.path.expanduser("~/vm/opn-26.7/unbound_lab.secrets")
@@ -407,11 +434,19 @@ for case in json.load(open(cases_file)):
         record = {"page": case["page"], "user": case.get("user", "root"), "lab": case.get("lab"), "replace": case.get("replace", []),
                   "upload": case.get("upload"),
                   "posted": posted, "status": status, "location": location, "savemsg": message,
-                  "input_errors": errors(answer), "changes": changes(config, after),
+                  "input_errors": errors(answer), "changes": masked(changes(config, after)),
                   "restart_url": html.unescape(restart.group(1)) if restart else None,
                   "configd": answers, "before": case.get("before", []), "before_posted": before_posted,
                   "files": {path: guest(f"[ -e {path} ] && {{ stat -f %Lp {path}; cat {path}; }} || true")
                             for path in case.get("files", [])}}
+        try:
+            # A page that answers JSON itself (the Password page's OTP seed request).
+            reply = json.loads(answer)
+        except ValueError:
+            reply = None
+        if isinstance(reply, dict):
+            seed = reply.get("otp_seed")
+            record["answer"] = json.loads(json.dumps(reply).replace(seed, "masked-seed")) if seed else reply
         text = json.dumps(record, indent=1, ensure_ascii=False) + "\n"
         if case.get("lab") == "opendns":
             # The lab account's password as `masked-password` (a password the case itself
@@ -419,8 +454,9 @@ for case in json.load(open(cases_file)):
             text = text.replace(json.dumps(opendns_password())[1:-1], "masked-password")
             if opendns_password() in text:
                 sys.exit(f"{case['name']} held the OpenDNS lab password; not written")
-        if re.search(r"PRIVATE KEY|\$6\$\$|\$2y\$", text):
-            sys.exit(f"{case['name']} held a key or a hash; not written")
+        found = re.search(r"PRIVATE KEY|\$6\$\$|\$2y\$|\$argon2id\$", text)
+        if found:
+            sys.exit(f"{case['name']} held a key or a hash at {text[max(0, found.start() - 120):found.start()]!r}; not written")
         open(f"{out}/{case['name']}.json", "w").write(text)
         print(f"legacy/{case['name']}.json {status} {len(record['input_errors'])} errors")
     finally:

@@ -96,7 +96,7 @@ fn otp_uri(user: &str, hostname: &str, seed: &str) -> String {
 }
 
 /// `microtime(true)` as PHP turns the float into a string (14 significant digits).
-fn microtime() -> String {
+pub(crate) fn microtime() -> String {
     let now = jiff::Timestamp::now().as_microsecond() as f64 / 1_000_000.0;
     let whole = now.abs().log10().floor() as usize + 1;
     let decimals = 14usize.saturating_sub(whole);
@@ -657,7 +657,7 @@ async fn upload(call: Call) -> Reply {
 }
 
 /// RFC 4648 Base32, as `\Base32\Base32::encode()` writes it.
-fn base32(bytes: &[u8]) -> String {
+pub(crate) fn base32(bytes: &[u8]) -> String {
     const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     let mut out = String::new();
     for chunk in bytes.chunks(5) {

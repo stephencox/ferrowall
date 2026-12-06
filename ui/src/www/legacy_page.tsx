@@ -20,6 +20,8 @@ import { InputErrors } from "./InputErrors";
 
 export interface Answer {
   result: "saved" | "failed";
+  /** The page's message after a save. */
+  savemsg?: string;
   failed_steps?: string[];
   input_errors?: string[];
 }

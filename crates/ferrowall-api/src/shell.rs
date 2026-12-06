@@ -200,7 +200,8 @@ pub(crate) fn host_name(doc: &Document) -> String {
 
 /// The shell's facts: the user, `hostname.domain` as the stock page title shows it, the
 /// language, the PHP GUI's `system/webgui` protocol and port (the protocol's own when
-/// empty), and the core's version (`opnsense-version -v`), which some volts render from.
+/// empty), and the core's version and product details (`opnsense-version`), which some
+/// volts render from.
 fn shell(state: &crate::AppState, doc: &Document, user: &str, language: &str) -> Value {
     let system = doc.root.child("system");
     let text = |parent: Option<&Element>, name: &str| {
@@ -215,6 +216,7 @@ fn shell(state: &crate::AppState, doc: &Document, user: &str, language: &str) ->
         "http" => "http",
         _ => "https",
     };
+    let core = crate::core::firmware::core_version(state);
     let port = match text(webgui, "port") {
         port if port.is_empty() => if protocol == "http" { "80" } else { "443" }.to_string(),
         port => port,
@@ -224,9 +226,14 @@ fn shell(state: &crate::AppState, doc: &Document, user: &str, language: &str) ->
         "hostname": host,
         "language": language,
         "php_gui": {"protocol": protocol, "port": port},
-        "product_version": crate::php::string(
-            &crate::core::firmware::core_version(state)["product_version"]
-        ),
+        "product_version": crate::php::string(&core["product_version"]),
+        // What License shows (license.volt's product_* variables).
+        "product": {
+            "name": crate::php::string(&core["product_name"]),
+            "website": crate::php::string(&core["product_website"]),
+            "copyright_years": crate::php::string(&core["product_copyright_years"]),
+            "copyright_owner": crate::php::string(&core["product_copyright_owner"]),
+        },
         // The layout's `data-favorites`: the user's menu favourites as stored.
         "favorites": crate::menu::favorites(doc, user)
             .into_iter()

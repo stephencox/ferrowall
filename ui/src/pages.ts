@@ -344,6 +344,14 @@ const coreReboot = page(() =>
 const coreHalt = page(() =>
   import("./views/core/halt").then((view) => view.CoreHalt),
 );
+const coreLicense = page(() =>
+  import("./views/core/license").then((view) => view.CoreLicense),
+);
+const passwordmg = page(() =>
+  import("./www/system_usermanager_passwordmg").then(
+    (view) => view.SystemUsermanagerPasswordmg,
+  ),
+);
 const ids = page(() => import("./views/ids/index").then((view) => view.Ids));
 const idsPolicy = page(() =>
   import("./views/ids/policy").then((view) => view.IdsPolicy),
@@ -538,6 +546,7 @@ export const pages: Pages = new Map([
   ["/ui/captiveportal/voucher", captivePortalVouchers],
   ["/ui/core/reboot", coreReboot],
   ["/ui/core/halt", coreHalt],
+  ["/ui/core/license", coreLicense],
   ["/ui/ids", ids],
   ["/ui/ids/policy", idsPolicy],
   ["/ui/monit/status", monitStatus],
@@ -620,6 +629,7 @@ export const pages: Pages = new Map([
   ["/system_advanced_admin.php", admin],
   ["/system_advanced_misc.php", misc],
   ["/services_opendns.php", opendns],
+  ["/system_usermanager_passwordmg.php", passwordmg],
   ["/services_ntpd.php", ntpd],
   ["/services_ntpd_gps.php", ntpdGps],
   ["/services_ntpd_pps.php", ntpdPps],

@@ -341,3 +341,22 @@ async fn a_form_grid_with_a_root_keeps_the_path_after_it() {
         .iter()
         .any(|field| field["column-id"] == "option_data.routers"));
 }
+
+/// License's facts (`views/OPNsense/Core/license.volt` renders the product's name, website
+/// and copyright from `opnsense-version`), as the box's version file gives them.
+#[tokio::test]
+async fn the_shell_names_the_product_for_the_license() {
+    let lab = lab_with(&[]);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let answer = get(&lab, &session, "/ferrowall/shell").await;
+    let facts: serde_json::Value = serde_json::from_str(&answer.body).unwrap();
+    assert_eq!(
+        facts["product"],
+        serde_json::json!({
+            "name": "OPNsense",
+            "website": "https://opnsense.org/",
+            "copyright_years": "2014-2026",
+            "copyright_owner": "Deciso B.V.",
+        })
+    );
+}

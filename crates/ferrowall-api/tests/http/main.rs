@@ -75,6 +75,7 @@ mod legacy;
 mod legacy_firewall;
 mod legacy_ntpd;
 mod legacy_opendns;
+mod legacy_passwordmg;
 mod legacy_readonly;
 mod log;
 mod login;

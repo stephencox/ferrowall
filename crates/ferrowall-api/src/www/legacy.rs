@@ -33,6 +33,8 @@ pub struct Visit<'a> {
     pub query: Value,
     /// `$_SERVER['REMOTE_ADDR']`.
     pub remote: Option<std::net::IpAddr>,
+    /// The session's `user_shouldChangePassword`.
+    pub should_change_password: bool,
     /// configd's answers to the page's `prefetch`, asked before the config was locked.
     prefetched: HashMap<String, String>,
     /// The first configd failure: the request's error, so nothing is decided on an answer
@@ -214,6 +216,7 @@ pub fn pages() -> &'static [Page] {
         super::firewall_schedule::PAGE,
         super::firewall_schedule_edit::PAGE,
         super::system_advanced_firewall::PAGE,
+        super::system_usermanager_passwordmg::PAGE,
     ]
 }
 
@@ -230,6 +233,10 @@ pub struct Client<'a> {
     pub query: &'a str,
     /// `$_SERVER['REMOTE_ADDR']`.
     pub remote: Option<std::net::IpAddr>,
+    /// The signed-in user (`$_SESSION['Username']`).
+    pub user: &'a str,
+    /// The session's `user_shouldChangePassword`.
+    pub should_change_password: bool,
 }
 
 /// The page's GET, read from the current config.
@@ -247,9 +254,10 @@ pub fn get(
         host: client.host,
         user_agent: client.user_agent,
         revision: ferrowall_model::Revision::default(),
-        user: "",
+        user: client.user,
         query: crate::mvc::request::parse_input(client.query),
         remote: client.remote,
+        should_change_password: client.should_change_password,
         prefetched: HashMap::new(),
         failure: RefCell::new(None),
     };
@@ -291,6 +299,7 @@ pub fn post(
         user,
         query: crate::mvc::request::parse_input(client.query),
         remote: client.remote,
+        should_change_password: client.should_change_password,
         prefetched,
         failure: RefCell::new(None),
     };
@@ -410,6 +419,7 @@ fn read_post(
         user: "",
         query: crate::mvc::request::parse_input(client.query),
         remote: client.remote,
+        should_change_password: client.should_change_password,
         prefetched: HashMap::new(),
         failure: RefCell::new(None),
     };
@@ -613,6 +623,8 @@ pub(crate) fn answer(
         user_agent: request.user_agent,
         query: request.uri.split_once('?').map_or("", |(_, query)| query),
         remote: Some(request.remote),
+        user: &user,
+        should_change_password: session.flag("user_shouldChangePassword"),
     };
     let answered = if *request.method == hyper::Method::GET {
         get(state, page, &catalog, client)
@@ -630,7 +642,15 @@ pub(crate) fn answer(
             description: None,
             api_token: None,
         };
-        post(state, page, &user, &catalog, &posted, &revision, client)
+        let answer = post(state, page, &user, &catalog, &posted, &revision, client);
+        // The Password page's save of a new password ends the session's forced change.
+        if let Ok(saved) = &answer {
+            if saved["result"] == "saved" && saved["password_changed"] == true {
+                session.remove("user_shouldChangePassword");
+                let _ = state.sessions.save(session);
+            }
+        }
+        answer
     } else {
         return refuse(StatusCode::METHOD_NOT_ALLOWED, "Method not allowed");
     };

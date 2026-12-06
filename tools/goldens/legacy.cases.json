@@ -5255,5 +5255,145 @@
    "flag4": "on"
   },
   "settle": "configctl service restart ntpd"
+ },
+ {
+  "name": "passwordmg_unchanged",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save"
+ },
+ {
+  "name": "passwordmg_wrong_old",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "set": {
+   "passwordfld0": "not-the-password",
+   "passwordfld1": "lab-new-pw-2",
+   "passwordfld2": "lab-new-pw-2"
+  },
+  "user": "limited",
+  "replace": [
+   [
+    "<priv>page-diagnostics-backup-restore</priv>",
+    "<priv>page-diagnostics-backup-restore,page-system-usermanager-passwordmg</priv>"
+   ]
+  ]
+ },
+ {
+  "name": "passwordmg_mismatch",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "set": {
+   "passwordfld0": "limited-pw-1",
+   "passwordfld1": "lab-new-pw-2",
+   "passwordfld2": "lab-new-pw-3"
+  },
+  "user": "limited",
+  "replace": [
+   [
+    "<priv>page-diagnostics-backup-restore</priv>",
+    "<priv>page-diagnostics-backup-restore,page-system-usermanager-passwordmg</priv>"
+   ]
+  ]
+ },
+ {
+  "name": "passwordmg_policy",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<ssl-certref>6af95fb98f26c</ssl-certref>\n    </webgui>",
+    "<ssl-certref>6af95fb98f26c</ssl-certref>\n      <enable_password_policy_constraints>1</enable_password_policy_constraints>\n      <password_policy_length>10</password_policy_length>\n    </webgui>"
+   ],
+   [
+    "<priv>page-diagnostics-backup-restore</priv>",
+    "<priv>page-diagnostics-backup-restore,page-system-usermanager-passwordmg</priv>"
+   ]
+  ],
+  "set": {
+   "passwordfld0": "limited-pw-1",
+   "passwordfld1": "short-pw",
+   "passwordfld2": "short-pw"
+  },
+  "user": "limited"
+ },
+ {
+  "name": "passwordmg_save",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "set": {
+   "passwordfld0": "limited-pw-1",
+   "passwordfld1": "lab-new-pw-2",
+   "passwordfld2": "lab-new-pw-2"
+  },
+  "user": "limited",
+  "replace": [
+   [
+    "<priv>page-diagnostics-backup-restore</priv>",
+    "<priv>page-diagnostics-backup-restore,page-system-usermanager-passwordmg</priv>"
+   ]
+  ]
+ },
+ {
+  "name": "passwordmg_new_only",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "set": {
+   "passwordfld1": "lab-new-pw-2"
+  },
+  "user": "limited",
+  "replace": [
+   [
+    "<priv>page-diagnostics-backup-restore</priv>",
+    "<priv>page-diagnostics-backup-restore,page-system-usermanager-passwordmg</priv>"
+   ]
+  ]
+ },
+ {
+  "name": "passwordmg_language",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "set": {
+   "language": "de_DE"
+  },
+  "user": "limited",
+  "replace": [
+   [
+    "<priv>page-diagnostics-backup-restore</priv>",
+    "<priv>page-diagnostics-backup-restore,page-system-usermanager-passwordmg</priv>"
+   ]
+  ]
+ },
+ {
+  "name": "passwordmg_readonly",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "user": "readonly",
+  "set": {
+   "language": "de_DE"
+  }
+ },
+ {
+  "name": "passwordmg_otp_seed",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "replace": [
+   [
+    "<disablenatreflection>yes</disablenatreflection>",
+    "<user_allow_gen_token>admins</user_allow_gen_token>\n    <disablenatreflection>yes</disablenatreflection>"
+   ]
+  ],
+  "only": true,
+  "set": {
+   "request_otp_seed": "1"
+  }
+ },
+ {
+  "name": "passwordmg_otp_refused",
+  "page": "system_usermanager_passwordmg.php",
+  "submit": "save",
+  "only": true,
+  "set": {
+   "request_otp_seed": "1"
+  }
  }
 ]

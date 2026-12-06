@@ -6,6 +6,13 @@ export interface ShellFacts {
   php_gui: { protocol: "http" | "https"; port: string };
   /** The core's version (`opnsense-version -v`), for what a page renders from it. */
   product_version: string;
+  /** The product's name, website and copyright (License). */
+  product?: {
+    name: string;
+    website: string;
+    copyright_years: string;
+    copyright_owner: string;
+  };
   /** The user's menu favourites as stored (the layout's `data-favorites`). */
   favorites?: unknown[];
 }

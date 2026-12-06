@@ -1,0 +1,155 @@
+// A donut as Insight's nv.d3 pieChart draws its top ports and sources, in SVG without a
+// chart library: each slice its share of the ring from 12 o'clock clockwise, named on the
+// ring when it is at least 5 %, in its title and in the legend, and picked by a click.
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { DARK_TWO } from "./TimeChart";
+
+export interface Slice {
+  label: string;
+  value: number;
+  color?: string;
+}
+
+const RADIUS = 100;
+const INNER = 50;
+
+/** A coordinate as the paths write it: one decimal, never `-0.0`. */
+function at(value: number): string {
+  return (Math.abs(value) < 0.05 ? 0 : value).toFixed(1);
+}
+
+function point(angle: number, radius: number): string {
+  return `${at(radius * Math.sin(angle))} ${at(-radius * Math.cos(angle))}`;
+}
+
+/** The ring between `inner` and `radius` from `start` to `end` (radians, from 12 o'clock
+ * clockwise), around the origin. A whole ring is drawn as two halves: an arc from a
+ * point to itself draws nothing. */
+export function arcPath(
+  start: number,
+  end: number,
+  radius: number,
+  inner: number,
+): string {
+  if (end - start >= 2 * Math.PI - 1e-9) {
+    const middle = start + Math.PI;
+    return [
+      `M ${point(start, radius)}`,
+      `A ${radius} ${radius} 0 0 1 ${point(middle, radius)}`,
+      `A ${radius} ${radius} 0 0 1 ${point(start, radius)}`,
+      `L ${point(start, inner)}`,
+      `A ${inner} ${inner} 0 0 0 ${point(middle, inner)}`,
+      `A ${inner} ${inner} 0 0 0 ${point(start, inner)}`,
+      "Z",
+    ].join(" ");
+  }
+  const large = end - start > Math.PI ? 1 : 0;
+  return [
+    `M ${point(start, radius)}`,
+    `A ${radius} ${radius} 0 ${large} 1 ${point(end, radius)}`,
+    `L ${point(end, inner)}`,
+    `A ${inner} ${inner} 0 ${large} 0 ${point(start, inner)}`,
+    "Z",
+  ].join(" ");
+}
+
+export function PieChart({
+  title,
+  slices,
+  format,
+  onSlice,
+  empty,
+}: {
+  /** The chart's accessible name. */
+  title: string;
+  slices: Slice[];
+  format: (value: number) => string;
+  /** A slice clicked. */
+  onSlice?: (slice: Slice) => void;
+  /** What shows when there is nothing to draw. */
+  empty: string;
+}) {
+  const shown = slices.filter((slice) => slice.value > 0);
+  const total = shown.reduce((sum, slice) => sum + slice.value, 0);
+  if (total <= 0)
+    return <Typography color="text.secondary">{empty}</Typography>;
+  const colorOf = (slice: Slice, index: number) =>
+    slice.color ?? DARK_TWO[index % DARK_TWO.length] ?? "#666666";
+  // Each slice starts where the ones before it end.
+  const arcs = shown.map((slice, index) => {
+    const before = shown
+      .slice(0, index)
+      .reduce((sum, earlier) => sum + earlier.value, 0);
+    return {
+      slice,
+      index,
+      start: (before / total) * 2 * Math.PI,
+      end: ((before + slice.value) / total) * 2 * Math.PI,
+    };
+  });
+  return (
+    <Stack spacing={1} sx={{ alignItems: "center" }}>
+      <Box
+        component="svg"
+        role="img"
+        aria-label={title}
+        viewBox="-110 -110 220 220"
+        sx={{ width: "100%", maxWidth: 300, height: 300 }}
+      >
+        {arcs.map(({ slice, index, start: from, end }) => (
+          <path
+            key={`${slice.label} ${index}`}
+            d={arcPath(from, end, RADIUS, INNER)}
+            fill={colorOf(slice, index)}
+            stroke="#fff"
+            style={{ cursor: onSlice ? "pointer" : undefined }}
+            onClick={() => onSlice?.(slice)}
+          >
+            <title>{`${slice.label}: ${format(slice.value)}`}</title>
+          </path>
+        ))}
+        {arcs
+          .filter(({ start: from, end }) => end - from >= 0.05 * 2 * Math.PI)
+          .map(({ slice, index, start: from, end }) => {
+            const middle = (from + end) / 2;
+            const distance = (RADIUS + INNER) / 2;
+            return (
+              <text
+                key={`label ${slice.label} ${index}`}
+                x={at(distance * Math.sin(middle))}
+                y={at(-distance * Math.cos(middle))}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={9}
+                pointerEvents="none"
+              >
+                {slice.label}
+              </text>
+            );
+          })}
+      </Box>
+      <Stack
+        direction="row"
+        sx={{ flexWrap: "wrap", justifyContent: "center", columnGap: 2 }}
+      >
+        {arcs.map(({ slice, index }) => (
+          <Stack
+            key={`legend ${slice.label} ${index}`}
+            direction="row"
+            spacing={0.5}
+            sx={{ alignItems: "center" }}
+          >
+            <Box
+              sx={{ width: 12, height: 12, bgcolor: colorOf(slice, index) }}
+            />
+            <Typography variant="body2">
+              {`${slice.label} (${format(slice.value)})`}
+            </Typography>
+          </Stack>
+        ))}
+      </Stack>
+    </Stack>
+  );
+}

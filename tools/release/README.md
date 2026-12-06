@@ -90,6 +90,9 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      - health (the helpers, the build deployed, then `health_seed.sh lab`: one RRD file with
        fixed timestamps, which no cron run touches): `reporting`, and the Traffic and Health
        pages again.
+     - netflow (the helpers, the build deployed, then `netflow_seed.sh lab` and `data`:
+       capture on vtnet2 as opt2, the lab's flows at fixed times and in the last two
+       hours; nothing started): `netflow`, and the NetFlow and Insight pages again.
      The calls of the areas ferrowall does not serve yet answer 404 and are the expected
      differences.
 

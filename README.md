@@ -129,6 +129,13 @@ the stock GUI on 26.7.10. Both pages, the API set (15 calls over the Health lab'
 file, `config.xml` unchanged) and the menus for three users match; with Services part 3's
 Unbound DNS, NetFlow and Insight (part 2) are the Reporting pages left.
 
+Reporting, part 2: NetFlow (the capture settings with their validation, reconfigure, the cache
+and the reset) and Insight (the interface totals over ten periods, the top ports and sources
+as pies with reverse lookup, the packet and byte totals, the flow details with their filters,
+and the export) match the stock GUI on 26.7.10. Both pages, the API set (22 calls over the
+NetFlow lab, which captures on a spare NIC with its flows aggregated at fixed times;
+`config.xml` unchanged) and the menus for three users match; every Reporting page now matches.
+
 ## Building
 
 ```

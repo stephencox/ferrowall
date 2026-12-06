@@ -18,9 +18,11 @@ export const normalise = (text) =>
     .toLowerCase();
 
 /** An API path with record UUIDs, trailing slashes, underscores and case ironed out. */
+// A Unix time in a path (Insight asks up to "now") is each side's own second: TIME.
 const canonicalApi = (path) =>
   path
     .replace(/\/[0-9a-f-]{36}$/, "/UUID")
+    .replace(/\/1[0-9]{9}(?=[/?]|$)/g, "/TIME")
     .replace(/\/+$/, "")
     .replace(/_/g, "")
     .toLowerCase();

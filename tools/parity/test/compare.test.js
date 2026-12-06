@@ -147,3 +147,17 @@ test("a multiple select's picks count as the stock button's joined text", () => 
     ),
   );
 });
+
+test("a time in an API path counts as the same call on both sides", () => {
+  // Insight asks up to "now": each side's second differs; another number still counts.
+  const asked = (to) =>
+    page({
+      api: [
+        `/api/diagnostics/networkinsight/timeserie/FlowInterfaceTotals/bps/1796511600/${to}/30/if,direction`,
+      ],
+    });
+  assert.equal(compare(asked(1796520357), asked(1796520360), context).ok, true);
+  const other = page({ api: ["/api/diagnostics/networkinsight/top/a/30"] });
+  const changed = page({ api: ["/api/diagnostics/networkinsight/top/a/31"] });
+  assert.equal(compare(other, changed, context).ok, false);
+});

@@ -1,6 +1,7 @@
 //! Twins of `controllers/OPNsense/Diagnostics/Api/`.
 
 pub mod activity;
+pub mod cpu_usage;
 pub mod dns;
 pub mod dns_diagnostics;
 pub mod firewall;
@@ -21,6 +22,7 @@ pub mod traffic;
 use crate::mvc::router::Endpoints;
 
 pub fn routes(api: &mut Endpoints) {
+    cpu_usage::routes(api);
     dns::routes(api);
     firewall::routes(api);
     lvtemplate::routes(api);

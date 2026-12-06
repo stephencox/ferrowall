@@ -329,8 +329,9 @@ fn compare_left(a: &[u8], i: &mut usize, b: &[u8], j: &mut usize) -> std::cmp::O
 const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 /// `base64_decode($value, true)`: whitespace is skipped, any other byte outside the
-/// alphabet fails, and so does misplaced padding.
-pub(crate) fn base64_decode_strict(text: &str) -> Option<Vec<u8>> {
+/// alphabet fails, and so does misplaced padding (more than two `=`, or not completing a
+/// group).
+pub fn base64_decode_strict(text: &str) -> Option<Vec<u8>> {
     let mut sextets = Vec::with_capacity(text.len());
     let mut padding = 0usize;
     for byte in text.bytes() {
@@ -342,7 +343,9 @@ pub(crate) fn base64_decode_strict(text: &str) -> Option<Vec<u8>> {
         }
     }
     let incomplete = sextets.len() % 4;
-    if incomplete == 1 || (padding > 0 && !(sextets.len() + padding).is_multiple_of(4)) {
+    if incomplete == 1
+        || (padding > 0 && (padding > 2 || !(sextets.len() + padding).is_multiple_of(4)))
+    {
         return None;
     }
     Some(decode_sextets(&sextets))
@@ -946,6 +949,8 @@ mod tests {
         assert_eq!(base64_encode(b"hello"), "aGVsbG8=");
         assert_eq!(base64_decode_strict("aGVs\nbG8=").unwrap(), b"hello");
         assert_eq!(base64_decode_strict("!!!!"), None);
+        assert_eq!(base64_decode_strict("aGVs===="), None);
+        assert_eq!(base64_decode_strict("aGVsbA=="), Some(b"hell".to_vec()));
         assert_eq!(base64_decode("eyJhIjoxfQ=="), br#"{"a":1}"#);
     }
 

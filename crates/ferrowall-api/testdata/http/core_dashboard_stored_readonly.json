@@ -1,0 +1,4 @@
+{
+ "guest": "sed -n '/<name>readonly<\\/name>/,/<\\/user>/s:.*<dashboard>\\(.*\\)</dashboard>.*:\\1:p' /conf/config.xml | b64decode -r",
+ "body": "{\"options\":[],\"widgets\":[{\"id\":\"disk\",\"type\":\"disk\",\"x\":0,\"y\":0,\"w\":3}]}"
+}

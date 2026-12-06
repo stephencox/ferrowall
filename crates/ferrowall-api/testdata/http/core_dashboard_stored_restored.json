@@ -1,0 +1,4 @@
+{
+ "guest": "sed -n '/<name>root<\\/name>/,/<\\/user>/s:.*<dashboard>\\(.*\\)</dashboard>.*:\\1:p' /conf/config.xml | b64decode -r",
+ "body": ""
+}

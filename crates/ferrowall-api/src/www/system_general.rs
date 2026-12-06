@@ -261,45 +261,6 @@ fn apply_steps(stale: Vec<String>) -> Vec<Step> {
     steps
 }
 
-/// Whether `getimagesize()` reads `data` as a GIF, JPEG or PNG: its signature, and the
-/// header that gives its size (a JPEG's start-of-frame segment).
-fn is_gif_jpeg_or_png(data: &[u8]) -> bool {
-    if data.starts_with(b"GIF87a") || data.starts_with(b"GIF89a") {
-        return data.len() >= 10;
-    }
-    if data.starts_with(b"\x89PNG\r\n\x1a\n") {
-        return data.len() >= 24 && &data[12..16] == b"IHDR";
-    }
-    if !data.starts_with(&[0xff, 0xd8]) {
-        return false;
-    }
-    let mut at = 2;
-    loop {
-        // Each segment starts with 0xff (more of them pad it), then its marker.
-        if data.get(at) != Some(&0xff) {
-            return false;
-        }
-        while data.get(at) == Some(&0xff) {
-            at += 1;
-        }
-        let Some(&marker) = data.get(at) else {
-            return false;
-        };
-        match marker {
-            0xc0..=0xcf if ![0xc4, 0xc8, 0xcc].contains(&marker) => {
-                return data.len() >= at + 8;
-            }
-            0xd9 | 0xda => return false,
-            _ => {
-                let (Some(&high), Some(&low)) = (data.get(at + 1), data.get(at + 2)) else {
-                    return false;
-                };
-                at += 1 + usize::from(u16::from_be_bytes([high, low]));
-            }
-        }
-    }
-}
-
 /// The posted picture's checks (26.7.10): under 10 MB, and a GIF, JPEG or PNG.
 fn picture_errors(catalog: &Catalog, post: &Value) -> Option<String> {
     if empty(post.get("picture")) {
@@ -313,7 +274,7 @@ fn picture_errors(catalog: &Catalog, post: &Value) -> Option<String> {
                 .into(),
         );
     }
-    (!is_gif_jpeg_or_png(&data)).then(|| {
+    crate::php::image_type(&data).is_none().then(|| {
         catalog
             .gettext("Only GIF, JPEG, and PNG images are supported.")
             .into()
@@ -519,7 +480,11 @@ fn post(visit: &mut Visit, post: &Value) -> Saved {
 
 #[cfg(test)]
 mod picture_tests {
-    use super::is_gif_jpeg_or_png;
+    use crate::php::image_type;
+
+    fn is_gif_jpeg_or_png(data: &[u8]) -> bool {
+        image_type(data).is_some()
+    }
 
     /// A JPEG reads by its start-of-frame segment, after any others; one without is no image.
     #[test]
@@ -533,6 +498,8 @@ mod picture_tests {
         ended.extend_from_slice(&[0xff, 0xd9]);
         assert!(!is_gif_jpeg_or_png(&ended));
         assert!(!is_gif_jpeg_or_png(&[0xff, 0xd8, 0x00]));
-        assert!(is_gif_jpeg_or_png(b"GIF87a\x01\0\x01\0"));
+        // php_handle_gif() reads five bytes after the version: eleven in all.
+        assert!(is_gif_jpeg_or_png(b"GIF87a\x01\0\x01\0\0"));
+        assert!(!is_gif_jpeg_or_png(b"GIF87a\x01\0\x01\0"));
     }
 }

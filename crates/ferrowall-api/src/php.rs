@@ -505,9 +505,89 @@ fn simplexml_child(element: &ferrowall_model::Element) -> Value {
     }
 }
 
+/// The image types the dashboard and General settings take, as `getimagesize()` names them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImageType {
+    Gif,
+    Jpeg,
+    Png,
+}
+
+impl ImageType {
+    /// `image_type_to_mime_type()`.
+    pub fn mime(self) -> &'static str {
+        match self {
+            ImageType::Gif => "image/gif",
+            ImageType::Jpeg => "image/jpeg",
+            ImageType::Png => "image/png",
+        }
+    }
+}
+
+/// `getimagesizefromstring($data)[2]` when it is a GIF, JPEG or PNG: the signature (`GIF`,
+/// `\xff\xd8\xff`, the PNG one) and then what `php_handle_gif/jpeg/png()` read the size from,
+/// failing as they do on data that ends first. Other types are `None`, as is anything the
+/// dashboard and General settings refuse.
+pub fn image_type(data: &[u8]) -> Option<ImageType> {
+    if data.starts_with(b"GIF") {
+        // Three version bytes skipped, then five read.
+        return (data.len() >= 11).then_some(ImageType::Gif);
+    }
+    if data.starts_with(&[0xff, 0xd8, 0xff]) {
+        return jpeg_has_frame(&data[3..]).then_some(ImageType::Jpeg);
+    }
+    if data.starts_with(b"\x89PNG\r\n\x1a\n") {
+        // Eight bytes skipped (the IHDR chunk's length and type), then nine read.
+        return (data.len() >= 25).then_some(ImageType::Png);
+    }
+    None
+}
+
+/// `php_handle_jpeg()` without the extended info: whether a start-of-frame marker comes
+/// before start of scan, end of image, a segment shorter than its length field, or the end.
+/// `rest` follows the signature, whose last `0xff` starts the first marker.
+fn jpeg_has_frame(rest: &[u8]) -> bool {
+    let mut at = 0;
+    let mut first = true;
+    loop {
+        // php_next_marker(): bytes up to an 0xff skipped (but not before the first), the
+        // 0xff padding swallowed, then the marker.
+        if !first {
+            match rest[at..].iter().position(|&byte| byte == 0xff) {
+                Some(found) => at += found + 1,
+                None => return false,
+            }
+        }
+        first = false;
+        while rest.get(at) == Some(&0xff) {
+            at += 1;
+        }
+        let Some(&marker) = rest.get(at) else {
+            return false;
+        };
+        at += 1;
+        match marker {
+            0xc0..=0xcf if ![0xc4, 0xc8, 0xcc].contains(&marker) => return true,
+            0xd9 | 0xda => return false,
+            _ => {
+                // php_skip_variable(): the length (short reads as nothing), under 2 stops.
+                let length = match (rest.get(at), rest.get(at + 1)) {
+                    (Some(&high), Some(&low)) => usize::from(u16::from_be_bytes([high, low])),
+                    (Some(&high), None) => usize::from(high) << 8,
+                    _ => 0,
+                };
+                if length < 2 {
+                    return false;
+                }
+                at = (at + length).min(rest.len());
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{array, base64_decode, date_format};
+    use super::{array, base64_decode, date_format, image_type, ImageType};
     use serde_json::{json, Map};
 
     #[test]
@@ -552,5 +632,45 @@ mod tests {
         );
         // One character left over is not a byte: PHP's false.
         assert_eq!(base64_decode("aGVsb"), None);
+    }
+
+    #[test]
+    fn image_types_read_as_getimagesizefromstring_does() {
+        use base64::Engine;
+        let png = base64::engine::general_purpose::STANDARD
+            .decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+            .unwrap();
+        assert_eq!(image_type(&png), Some(ImageType::Png));
+        assert_eq!(ImageType::Png.mime(), "image/png");
+        // The signature and the 17 bytes the size is read from: 25 in all.
+        assert_eq!(image_type(&png[..25]), Some(ImageType::Png));
+        assert_eq!(image_type(&png[..24]), None);
+        assert_eq!(image_type(&png[..20]), None);
+        // "GIF" and the 8 bytes after it.
+        assert_eq!(
+            image_type(b"GIFxx\x01\x00\x01\x00\x00\x00"),
+            Some(ImageType::Gif)
+        );
+        assert_eq!(image_type(b"GIF89a\x01\x00"), None);
+        // A JPEG's start of frame, found past an APP0 segment and padding.
+        let jpeg = [
+            0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xff, 0xc0, 0x00, 0x11,
+        ];
+        assert_eq!(image_type(&jpeg), Some(ImageType::Jpeg));
+        // Stray bytes before a marker are skipped (PHP warns).
+        let stray = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x02, 0x12, 0x34, 0xff, 0xc2];
+        assert_eq!(image_type(&stray), Some(ImageType::Jpeg));
+        // Start of scan or end of image first: no size.
+        assert_eq!(image_type(&[0xff, 0xd8, 0xff, 0xda, 0x00]), None);
+        // A segment length under 2.
+        assert_eq!(
+            image_type(&[0xff, 0xd8, 0xff, 0xe1, 0x00, 0x01, 0xff, 0xc0]),
+            None
+        );
+        assert_eq!(
+            image_type(b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>"),
+            None
+        );
+        assert_eq!(image_type(b"GI"), None);
     }
 }

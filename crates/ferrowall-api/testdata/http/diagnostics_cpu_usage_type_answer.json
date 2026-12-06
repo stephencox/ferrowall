@@ -1,0 +1,4 @@
+{
+ "configd": "system sysctl values hw.model,kern.smp.cpus,kern.smp.cores",
+ "body": "{\"hw.model\":\"AMD Ryzen 7 7730U with Radeon Graphics\",\"kern.smp.cpus\":\"2\",\"kern.smp.cores\":\"2\"}\n\n\n"
+}

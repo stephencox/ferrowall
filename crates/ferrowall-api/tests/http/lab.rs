@@ -323,6 +323,8 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     let fake = fake_configd(&configd);
     let mut state = AppState::new(app, config, Some(ui), false, Configd::new(&configd));
     state.www_dir = www;
+    // The dashboard's widgets: 26.7.10's metadata and an empty file per module it names.
+    state.widgets_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/widgets");
     state.config_default = dir.path().join("factory.xml");
     // pluginctl, as a script logging each hook it is asked for, failing the one named in
     // `pluginctl.fail`; `-X` lists the throwaway VM's sync areas.

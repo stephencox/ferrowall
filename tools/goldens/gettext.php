@@ -8,7 +8,8 @@
  *  - form labels, help, hints and tab descriptions (ControllerBase::getForm());
  *  - the field types' and validators' own messages, and the models' ValidationMessage,
  *    BlankDesc and OptionValues texts (BaseField and its subclasses);
- *  - the login page's texts (authgui.inc).
+ *  - the login page's texts (authgui.inc);
+ *  - the dashboard widgets' translations (www/js/widgets/Metadata, DashboardController).
  * Run on the throwaway VM only:
  *
  *     php gettext.php de_DE > gettext.php.json
@@ -45,6 +46,11 @@ foreach (glob("$app/models/*/*/Menu/Menu.xml") as $file) {
         $msgids[] = $node->getName();
     }
     texts($xml, ['VisibleName'], $msgids);
+}
+foreach (glob('/usr/local/opnsense/www/js/widgets/Metadata/*.xml') as $file) {
+    foreach (simplexml_load_file($file)->xpath('/metadata/*/translations/*') as $node) {
+        $msgids[] = (string)$node;
+    }
 }
 foreach (glob("$app/controllers/*/*/forms/*.xml") as $file) {
     texts(simplexml_load_file($file), ['label', 'help', 'hint', 'description'], $msgids);

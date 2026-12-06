@@ -123,6 +123,8 @@ pub struct AppState {
     pub ui_dir: Option<PathBuf>,
     /// `/usr/local/www`, the legacy pages, which the Firewall menu looks for.
     pub www_dir: PathBuf,
+    /// `/usr/local/opnsense/www/js/widgets`, the dashboard's widgets and their `Metadata/`.
+    pub widgets_dir: PathBuf,
     /// Whether ferrowall serves TLS, which sets the session cookie's `Secure`.
     pub tls: bool,
     pub configd: backend::Configd,
@@ -178,6 +180,7 @@ impl AppState {
             },
             ui_dir,
             www_dir: PathBuf::from("/usr/local/www"),
+            widgets_dir: PathBuf::from("/usr/local/opnsense/www/js/widgets"),
             tls,
             configd,
             system: ferrowall_model::fields::SystemFiles::installed(),

@@ -1,11 +1,15 @@
 // The widgets ferrowall draws, by their module file in www/js/widgets (the metadata's
 // `filename`). A module not listed here shows "Failed to load widget" in its frame.
 import type { WidgetType } from "../Widget";
+import { Announcements } from "./Announcements";
 import { Disk } from "./Disk";
+import { Gateways } from "./Gateways";
+import { Interfaces } from "./Interfaces";
 import { Mbuf } from "./Mbuf";
 import { Memory } from "./Memory";
 import { Notes } from "./Notes";
 import { Picture } from "./Picture";
+import { Services } from "./Services";
 import { Swap } from "./Swap";
 import { SystemInformation } from "./SystemInformation";
 
@@ -17,4 +21,8 @@ export const widgets: Record<string, WidgetType> = {
   "Mbuf.js": Mbuf,
   "Picture.js": Picture,
   "Notes.js": Notes,
+  "Interfaces.js": Interfaces,
+  "Gateways.js": Gateways,
+  "Services.js": Services,
+  "Announcements.js": Announcements,
 };

@@ -40,6 +40,11 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    <state>` runs its parity: the pages, the menus (golden) and its API sets, each set from a
    fresh copy of `config.xml` (`--verify-config`), ending `compare <state>: ok` or `FAILED
    (<runs>)` with each run's log under `tools/parity/out/release-<state>/`. Reset after.
+   state.sh resets and starts the box itself: run it on a stopped or a booted box, never one
+   still booting (its reset asks for a shutdown over SSH, which a booting box can't answer,
+   and gives up after 300 s). Rehearsed on 26.7.10p1 (2026-12-09): `state.sh golden` takes
+   about 2 minutes and `compare.sh golden` about 50 (246 pages, three menus, 23 API sets);
+   `state.sh vpn` about 3 minutes and `compare.sh vpn` about 4 (22 pages, the `vpn` set).
    `RELEASE_DRY_RUN=1 sh tools/release/state.sh <state>` prints a state's steps without
    running them; `test_release.sh` (run by `tools/ci-local.sh`) checks both scripts without a
    VM. The throwaway's own scripts stay the lab's (`~/vm/opn-26.7/scratch.sh`,
@@ -60,7 +65,10 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      Firewall States, Thermal Sensors, Monit, Certificates, IPsec Leases and Tunnels,
      WireGuard, OpenVPN clients and servers, Dnsmasq and Kea leases, Live Log and Health
      Graph) and `readonly` the default layout less Announcements. The same layout serves the
-     vpn state, where the IPsec, WireGuard and OpenVPN widgets have live tunnels. Parity loads
+     vpn state, where the IPsec, WireGuard and OpenVPN widgets have live tunnels; every other
+     state leaves WireGuard out (`layouts.php <state>`): with WireGuard off stock still asks
+     `service/show` (`"0"` is true in JavaScript, bug row 139) and the port says it is off,
+     so no dashboard would match. Parity loads
      the dashboard and never clicks the widgets' buttons (Services' start and stop, IPsec's
      connect and disconnect, OpenVPN's kill).
      configd's log must then have no `Fetching product information feed` after a sign-in;
@@ -75,7 +83,8 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    - the API sets: each with `--ssh-port 10122` (the default is the reference VM),
      `--api-key-file` (root's key) and `--verify-config` from a copy of `/conf/config.xml`
      taken just before it; `trust-ca-seed` with `--side php` before the trust sets, as it
-     adds the CAs they read, and so changes the config on purpose. Every state gets
+     adds the CAs they read, and so changes the config on purpose: api.mjs exits 1 on it, and
+     compare.sh passes it when all its calls were sent. Every state gets
      `port/test/configure.sh` (the helpers: without them the Trust, OpenVPN and IPsec
      answers fall back), and the sets run in six of them, each from a reset:
      - golden (as above): every set but `firewall`, `firewall-saves`, `nat-validation`,
@@ -116,8 +125,18 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      - netflow (the helpers, the build deployed, then `netflow_seed.sh lab` and `data`:
        capture on vtnet2 as opt2, the lab's flows at fixed times and in the last two
        hours; nothing started): `netflow`, and the NetFlow and Insight pages again.
-     The calls of the areas ferrowall does not serve yet answer 404 and are the expected
-     differences.
+     The pages never include `/ui/core/firmware#checkupdate`: it runs a real firmware check,
+     and the box reaches OPNsense's mirror through the VM's network (on 2026-12-09 it did,
+     and upgraded `pkg` on the throwaway). The throwaway reaches out without it too (ntpd's
+     pool, Unbound's roots) as long as `scratch.sh`'s LAN is an unrestricted `-netdev user`.
+
+     The golden pages' known differences, as of 26.7.10p1 (each read against stock): stock
+     draws its not-found view (`Go back to previous page`) in the shell for `/ui/index`,
+     `/ui/trust/` and the four `interfaces_wireless*.php` pages 26.7 no longer has, where the
+     port answers a bare `Page not found` (or "This page opens in the PHP GUI" for a `.php`);
+     `index.php?wizard_done` is stock's "Congratulations" text and the port's dashboard; and
+     `/ui/diagnostics/log/core/` without a scope is a stock log page and the port's PHP-GUI
+     link. Any other difference is new.
 
 7. **Close the checklist.** Every row of `docs/releases/<version>.md` names the commit that
    carried it or why it changes nothing ferrowall answers.

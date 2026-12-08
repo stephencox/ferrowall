@@ -4,7 +4,9 @@
  * whose feed reaches opnsense.org. Through the User model's JsonField, as
  * DashboardController::saveWidgetsAction() stores a layout. Root gets every widget ferrowall
  * draws but Announcements (metadata ids as Core.xml spells them: `Wireguard`); readonly the
- * default layout less Announcements. */
+ * default layout less Announcements. WireGuard's widget only in the vpn state (the first
+ * argument), where WireGuard is on: off, stock still asks service/show ("0" is true in
+ * JavaScript, bug row 139) and the port says it is off, so no dashboard would match. */
 require_once '/usr/local/opnsense/mvc/script/load_phalcon.php';
 $u = new OPNsense\Auth\User();
 $default = [
@@ -51,6 +53,10 @@ $seven = [
     ['id' => 'livelog', 'type' => 'livelog', 'x' => 8, 'y' => 10, 'w' => 4, 'widget' => []],
     ['id' => 'healthgraph', 'type' => 'healthgraph', 'x' => 0, 'y' => 11, 'w' => 6, 'widget' => []],
 ];
+$state = $argv[1] ?? '';
+if ($state !== 'vpn') {
+    $seven = array_values(array_filter($seven, fn($widget) => $widget['id'] !== 'Wireguard'));
+}
 $u->getUserByName('root')->dashboard->serialize(['options' => [], 'widgets' => $seven]);
 $u->getUserByName('readonly')->dashboard->serialize(['options' => [], 'widgets' => $default]);
 $u->serializeToConfig(false, true);

@@ -29,6 +29,17 @@ done
 [ "$order_ok" = 1 ] && ok "state.sh golden asks the box in order" ||
 	fail "state.sh golden asks the box in order"
 
+# "the layouts are the state's": WireGuard's widget only where WireGuard is on (vpn); off,
+# the port says so where stock still asks service/show (bug row 139), which no page matches.
+RELEASE_DRY_RUN=1 sh "$ROOT/tools/release/state.sh" vpn > "$WORK/vpn.steps"
+if grep -q "php /tmp/layouts.php golden" "$WORK/golden.steps" &&
+	grep -q "php /tmp/layouts.php vpn" "$WORK/vpn.steps" &&
+	grep -q "\$state !== 'vpn'" "$ROOT/tools/release/layouts.php"; then
+	ok "the layouts are the state's"
+else
+	fail "the layouts are the state's"
+fi
+
 # "an unknown state is refused"
 if sh "$ROOT/tools/release/state.sh" nosuch > "$WORK/nosuch.out" 2>&1; then
 	fail "an unknown state is refused (it ran)"
@@ -54,6 +65,14 @@ count=\$(( \$(cat "$WORK/node.count" 2>/dev/null || echo 0) + 1 ))
 echo "\$count" > "$WORK/node.count"
 echo "user=\${PARITY_USER:-} \$*" >> "$WORK/node.log"
 [ "\$count" = "\${NODE_FAIL_AT:-0}" ] && exit 1
+# The CA seed as api.mjs answers it: sent to PHP alone, the config changed on purpose (exit 1).
+case "\$*" in
+*trust-ca-seed.json*--side\ php*)
+	echo "calls: 3 sent to php"
+	echo "config.xml DIFFERS FROM verified.xml"
+	exit 1
+	;;
+esac
 exit 0
 STUB
 cat > "$STUBS/sshpass" <<STUB
@@ -88,9 +107,15 @@ done
 for set in firewall vpn services dhcp power; do
 	grep -q "sets/$set.json" "$log" && { golden_ok=0; echo "  $set isn't golden's"; }
 done
+grep -q "sets/trust-ca-seed.json .*--verify-config.*--side php" "$log" || { golden_ok=0; echo "  trust-ca-seed not run with --verify-config"; }
 seed=$(grep -n "sets/trust-ca-seed.json .*--side php" "$log" | head -1 | cut -d: -f1)
 trust=$(grep -n "sets/trust.json" "$log" | head -1 | cut -d: -f1)
 [ -n "$seed" ] && [ -n "$trust" ] && [ "$seed" -lt "$trust" ] || { golden_ok=0; echo "  trust-ca-seed not first on the PHP side"; }
+# The firmware check reaches OPNsense's mirror (the box resolves through the VM's network):
+# never loaded, while every other page is.
+pages_line=$(grep "bin/parity.mjs" "$log" | head -1)
+case $pages_line in *checkupdate*) golden_ok=0 && echo "  the firmware check page is loaded" ;; esac
+case $pages_line in *"--only /ui/core/firmware#status"*) ;; *) golden_ok=0 && echo "  golden's pages aren't all the others" ;; esac
 grep -q "compare golden: ok" "$WORK/compare.out" || { golden_ok=0; echo "  no ok line"; }
 [ "$golden_ok" = 1 ] && ok "compare.sh golden runs every golden set" ||
 	fail "compare.sh golden runs every golden set"

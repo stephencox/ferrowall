@@ -20,6 +20,13 @@ use crate::mvc::router::{required, Call, Endpoints, Reply};
 const PATH: &str = "templates.template";
 
 pub(super) fn routes(api: &mut Endpoints) {
+    // The base's getAction() and setAction(), inherited.
+    api.route("captiveportal", "template", "get", |call| {
+        Box::pin(TEMPLATES.get(call))
+    });
+    api.route("captiveportal", "template", "set", |call| {
+        Box::pin(TEMPLATES.set(call))
+    });
     api.route("captiveportal", "template", "search_templates", |call| {
         Box::pin(TEMPLATES.search_base(call, PATH, Some(&["name", "fileid"]), Some("name")))
     });

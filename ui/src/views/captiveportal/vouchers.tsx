@@ -1,7 +1,7 @@
 // views/OPNsense/CaptivePortal/vouchers.volt: Services: Captive Portal: Vouchers. The voucher
-// servers (`voucher/list_providers`; without one, the volt's "setup a voucher server first"),
-// a server's groups and a group's vouchers (held by the page and searched there, as the
-// volt's `ajax: false` grid does). Each refresh of the groups chooses the first, as the volt's
+// servers (`voucher/list_providers`; without one, the volt's "setup a voucher server first"
+// over the page), a server's groups and a group's vouchers (held by the page and searched
+// there, as the volt's `ajax: false` grid does). Each refresh of the groups chooses the first, as the volt's
 // rebuilt select does. Removing a group, dropping its expired vouchers and expiring the
 // selected ones ask first; Create vouchers posts the dialog's choices and saves the answer
 // as `<group, lower case>.csv` (username, password, vouchergroup, expirytime, validity).
@@ -328,30 +328,35 @@ export function CaptivePortalVouchers() {
   const onSelect = useCallback((keys: string[]) => setSelected(keys), []);
   const path = `${provider}/${encodeURIComponent(group)}/`;
   if (providers === undefined) return null;
-  if (providers.length === 0)
-    return (
-      <Alert severity="info">
-        {t("Please setup a voucher server first (%sgoto auth servers%s)")
-          .split("%s")
-          .map((part, index) =>
-            index === 1 ? (
-              <Link key={part} href="/system_authservers.php">
-                {part}
-              </Link>
-            ) : (
-              part
-            ),
-          )}
-      </Alert>
-    );
+  // Without a server stock alerts over the page, which it still draws.
+  const unset = providers.length === 0 && (
+    <Alert severity="info">
+      {t("Please setup a voucher server first (%sgoto auth servers%s)")
+        .split("%s")
+        .map((part, index) =>
+          index === 1 ? (
+            <Link key={part} href="/system_authservers.php">
+              {part}
+            </Link>
+          ) : (
+            part
+          ),
+        )}
+    </Alert>
+  );
   return (
     <Stack spacing={2}>
+      {unset}
       <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
         <TextField
           select
           size="small"
           label={t("Voucher server")}
           value={provider}
+          // bootstrap-select's text for an empty select.
+          helperText={
+            providers.length === 0 ? t("Nothing selected") : undefined
+          }
           slotProps={{ select: { native: true } }}
           onChange={(event) => setProvider(event.target.value)}
         >
@@ -366,6 +371,7 @@ export function CaptivePortalVouchers() {
           size="small"
           label={t("Voucher group")}
           value={group}
+          helperText={groups.length === 0 ? t("Nothing selected") : undefined}
           slotProps={{ select: { native: true } }}
           onChange={(event) => setGroup(event.target.value)}
         >

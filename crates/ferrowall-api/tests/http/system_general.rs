@@ -485,3 +485,67 @@ async fn only_a_gif_jpeg_or_png_picture_is_kept() {
         }
     }
 }
+
+/// `?getpic=true` (any non-empty `getpic`): the saved picture inline, its type
+/// `getimagesizefromstring()`'s, as the page's preview shows it; without a picture PHP's
+/// `exit` (200, empty). Found by the release rehearsal, where the page's own preview got the
+/// shell's HTML.
+#[tokio::test]
+async fn the_picture_is_downloaded_as_php_sends_it() {
+    use base64::Engine;
+    let png: &[u8] = &[
+        0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, b'I', b'H', b'D', b'R', 0, 0,
+        0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0x1f, 0x15, 0xc4, 0x89, 0, 0, 0, 0, b'I', b'E', b'N',
+        b'D', 0xae, 0x42, 0x60, 0x82,
+    ];
+    let case = testdata("general_hostname.json");
+    let lab = lab(&case);
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let cookie = [("cookie", format!("ferrowall_session={session}"))];
+    let none = send(
+        &lab.router,
+        "GET",
+        "/system_general.php?getpic=true",
+        &cookie,
+        "",
+    )
+    .await;
+    assert_eq!((none.status, none.body.as_str()), (200, ""));
+    let mut body = form(&case["posted"]);
+    body["picture"] = json!(base64::engine::general_purpose::STANDARD.encode(png));
+    body["picture_filename"] = json!("logo.png");
+    let (_, answer) = post(&lab, PAGE, "root", ROOT_PASSWORD, &body, true).await;
+    assert_eq!(answer["result"], "saved", "{answer}");
+    let got = send(
+        &lab.router,
+        "GET",
+        "/system_general.php?getpic=true",
+        &cookie,
+        "",
+    )
+    .await;
+    assert_eq!(got.status, 200);
+    assert_eq!(got.content_type.as_deref(), Some("image/png"));
+    let header = |name: &str| {
+        got.headers
+            .iter()
+            .find(|(found, _)| found == name)
+            .map(|(_, value)| value.as_str())
+    };
+    assert_eq!(
+        header("content-disposition"),
+        Some("inline; filename=\"logo.png\"")
+    );
+    assert_eq!(got.raw, png);
+    // A user without the page's privilege gets no picture.
+    let (limited, _) = sign_in(&lab.router, "limited", LIMITED_PASSWORD).await;
+    let refused = send(
+        &lab.router,
+        "GET",
+        "/system_general.php?getpic=true",
+        &[("cookie", format!("ferrowall_session={limited}"))],
+        "",
+    )
+    .await;
+    assert_ne!(refused.raw, png);
+}

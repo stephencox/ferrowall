@@ -567,6 +567,13 @@ impl Router {
     /// its form (403; the header doesn't count) and HEAD, PUT, DELETE, PATCH and OPTIONS are
     /// refused (405), then the UI with the session's CSRF token.
     async fn ui(&self, incoming: &Incoming, remote: std::net::IpAddr) -> Response<Full<Bytes>> {
+        let exists = Route::parse("/ui/", &incoming.uri)
+            .is_some_and(|route| ui_page_exists(&self.state.app_dir, &route));
+        if !exists && incoming.uri == "/ui/user_portal" {
+            // index.php: the unroutable user portal is the legacy password page, before any
+            // controller's sign-in check (authgui sends a must-change-password user here).
+            return mvc::response::redirect("/system_usermanager_passwordmg.php");
+        }
         let Ok(doc) = self.state.document().await else {
             return response(StatusCode::INTERNAL_SERVER_ERROR, HTML, "");
         };
@@ -580,8 +587,6 @@ impl Router {
         ) {
             return *answer;
         }
-        let exists = Route::parse("/ui/", &incoming.uri)
-            .is_some_and(|route| ui_page_exists(&self.state.app_dir, &route));
         let Some(mut session) = session.filter(|_| exists) else {
             return static_files::not_found();
         };
@@ -687,6 +692,12 @@ impl Router {
                 www::authgui::Outcome::SignedIn => {
                     match www::authgui::page_access(&self.state, &doc, &session, &visit) {
                         Some(answer) => answer,
+                        None if incoming.path == "/system_general.php"
+                            && incoming.method == hyper::Method::GET
+                            && wants_picture(&incoming.query) =>
+                        {
+                            www::system_general::picture(&doc)
+                        }
                         None if incoming.path == "/getserviceproviders.php" => {
                             // `$_REQUEST`: the posted values over the query's.
                             let mut request = serde_json::Map::new();
@@ -724,5 +735,16 @@ impl Router {
             }
         }
         answer
+    }
+}
+
+/// `!empty($_GET['getpic'])`: the query names `getpic` with a value PHP's `empty()` takes for
+/// set (not `""` or `"0"`; an array when it holds anything).
+fn wants_picture(query: &str) -> bool {
+    match mvc::request::parse_input(query).get("getpic") {
+        Some(serde_json::Value::String(text)) => !php::empty_text(text),
+        Some(serde_json::Value::Array(items)) => !items.is_empty(),
+        Some(serde_json::Value::Object(items)) => !items.is_empty(),
+        _ => false,
     }
 }

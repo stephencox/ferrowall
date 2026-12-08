@@ -21,6 +21,39 @@ pub const PAGE: Page = Page {
     reads: false,
 };
 
+/// The page's `?getpic=…` (any non-empty value): `system/picture` strictly decoded and sent
+/// inline under `picture_filename`, with `image_type_to_mime_type()`'s type, when
+/// `getimagesizefromstring()` reads it as a GIF, JPEG or PNG; otherwise the script's bare
+/// `exit` (200, empty).
+pub fn picture(
+    doc: &ferrowall_model::Document,
+) -> hyper::Response<http_body_util::Full<bytes::Bytes>> {
+    use crate::mvc::response::{response, HTML};
+    let empty = || response(hyper::StatusCode::OK, HTML, "");
+    let Some(system) = doc.root.child("system") else {
+        return empty();
+    };
+    let field = |name: &str| system.child(name).map(Element::text).unwrap_or_default();
+    let picture = field("picture");
+    if crate::php::empty_text(&picture) {
+        return empty();
+    }
+    let Some(data) = ferrowall_model::base64_decode_strict(&picture) else {
+        return empty();
+    };
+    let Some(kind) = crate::php::image_type(&data) else {
+        return empty();
+    };
+    let mut answer = response(hyper::StatusCode::OK, kind.mime(), data);
+    let disposition = format!("inline; filename=\"{}\"", field("picture_filename"));
+    if let Ok(value) = hyper::header::HeaderValue::from_str(&disposition) {
+        answer
+            .headers_mut()
+            .insert(hyper::header::CONTENT_DISPOSITION, value);
+    }
+    answer
+}
+
 /// A gateway as the page lists it (`gatewaysIndexedByName()`): its family and address.
 struct Gateway {
     name: String,

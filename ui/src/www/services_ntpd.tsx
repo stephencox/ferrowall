@@ -348,6 +348,12 @@ export function ServicesNtpd() {
                 select
                 size="small"
                 value={current.interfaces}
+                // bootstrap-select shows its title while nothing is chosen.
+                helperText={
+                  current.interfaces.length === 0
+                    ? t("All (recommended)")
+                    : undefined
+                }
                 slotProps={{
                   select: { multiple: true, native: true },
                   htmlInput: {

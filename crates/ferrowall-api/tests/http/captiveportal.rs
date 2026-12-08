@@ -13,7 +13,10 @@ use std::collections::HashMap;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-use crate::lab::{lab_with, recording, replay_masked, testdata, with_portal_lab, Lab};
+use crate::lab::{
+    lab_with, recording, replay_masked, send, sign_in, testdata, with_portal_lab, Lab,
+    ROOT_PASSWORD,
+};
 
 /// CRC-32 (IEEE), as a zip stores it.
 fn crc32(data: &[u8]) -> u32 {
@@ -131,6 +134,66 @@ fn portal_lab() -> Lab {
     with_portal_lab(&lab);
     template_configd(&lab);
     lab
+}
+
+/// `path` as root: its status and its body read as JSON.
+async fn root_call(lab: &Lab, method: &str, path: &str, body: &str) -> (u16, Value) {
+    let (session, token) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let answer = send(
+        &lab.router,
+        method,
+        path,
+        &[
+            ("cookie", format!("ferrowall_session={session}")),
+            ("x-csrftoken", token),
+            ("content-type", "application/json".into()),
+        ],
+        body,
+    )
+    .await;
+    (answer.status, serde_json::from_str(&answer.body).unwrap())
+}
+
+/// The base's `getAction()` and `setAction()`, which both controllers inherit: the model under
+/// its name, and a POST without it validated and saved as it stands, as stock's does (found by
+/// the release rehearsal's model-gets set, where both answered 404).
+#[tokio::test]
+async fn the_portal_controllers_answer_the_base_get_and_set() {
+    let lab = portal_lab();
+    let (status, zones) = root_call(&lab, "GET", "/api/captiveportal/settings/get", "").await;
+    assert_eq!(status, 200);
+    let (_, searched) = root_call(
+        &lab,
+        "POST",
+        "/api/captiveportal/settings/search_zones",
+        r#"{"current":1,"rowCount":-1,"sort":{},"searchPhrase":""}"#,
+    )
+    .await;
+    let uuid = searched["rows"][0]["uuid"].as_str().unwrap().to_string();
+    assert!(
+        zones["zone"]["zones"]["zone"].get(&uuid).is_some(),
+        "{zones}"
+    );
+    let (status, templates) = root_call(&lab, "GET", "/api/captiveportal/template/get", "").await;
+    assert_eq!(status, 200);
+    assert!(
+        templates["template"]["templates"].is_object(),
+        "{templates}"
+    );
+    for path in ["settings", "template"] {
+        let (status, answer) = root_call(
+            &lab,
+            "POST",
+            &format!("/api/captiveportal/{path}/set"),
+            "{}",
+        )
+        .await;
+        assert_eq!(
+            (status, answer),
+            (200, json!({"result": "saved"})),
+            "{path}"
+        );
+    }
 }
 
 #[tokio::test]

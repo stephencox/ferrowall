@@ -73,14 +73,15 @@ run() {
 	fi
 }
 
-# The pages.
+# The pages, never the firmware check: it reaches OPNsense's mirror (the box resolves through
+# the VM's network), and nothing on the throwaway may.
 only=""
 for url in $(grep -o '"/[^"]*"' "$PARITY/pages.json" | tr -d '"'); do
+	case $url in *"#checkupdate") continue ;; esac
 	for prefix in $(pages_of "$STATE"); do
 		case $url in "$prefix"*) only="$only --only $url" && break ;; esac
 	done
 done
-[ "$STATE" = golden ] && only=""
 run pages env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/parity.mjs $SIDES --out "$OUT/pages" $only
 
 # The menus, with the users' own passwords.
@@ -104,7 +105,19 @@ api() {
 if [ "$STATE" = golden ]; then
 	owned=""
 	for other in $STATES; do owned="$owned $(own_sets "$other")"; done
-	api trust-ca-seed --side php
+	# The seed changes the config on purpose, so api.mjs exits 1 on it (its config check): it
+	# passed when its calls were all sent.
+	sshpass -e scp -q $SSH_OPTS -P "$PORT" root@127.0.0.1:/conf/config.xml "$WORK/verified.xml"
+	(cd "$PARITY" && env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/api.mjs $SIDES \
+		--set sets/trust-ca-seed.json --out "$OUT/api-trust-ca-seed" --ssh-port "$PORT" \
+		--api-key-file "$WORK/root.key" --verify-config "$WORK/verified.xml" --side php) \
+		> "$OUT/api-trust-ca-seed.log" 2>&1 || true
+	if grep -q "^calls: [0-9]* sent to php$" "$OUT/api-trust-ca-seed.log"; then
+		echo "api-trust-ca-seed: ok (sent to PHP; the config changed, as a seed does)"
+	else
+		echo "api-trust-ca-seed: FAILED (see $OUT/api-trust-ca-seed.log)"
+		failed="$failed api-trust-ca-seed"
+	fi
 	for file in "$PARITY"/sets/*.json; do
 		name=$(basename "$file" .json)
 		case " $owned trust-ca-seed " in *" $name "*) continue ;; esac

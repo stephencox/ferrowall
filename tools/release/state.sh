@@ -43,7 +43,7 @@ step put "$G/http_setup.php" /tmp/golden-http-setup.php
 step box "php /tmp/golden-http-setup.php $LIMITED_PASS page-diagnostics-backup-restore > /tmp/golden-http-keys.json"
 # Before any browser signs in: no layout with Announcements (its feed reaches out).
 step put "$ROOT/tools/release/layouts.php" /tmp/layouts.php
-step box 'php /tmp/layouts.php'
+step box "php /tmp/layouts.php $STATE"
 lab() { step sh "$G/interfaces_seed.sh" lab; }
 case $STATE in
 golden)

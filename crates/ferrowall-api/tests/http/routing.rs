@@ -152,6 +152,25 @@ async fn an_unknown_ui_route_is_not_found() {
     }
 }
 
+/// The MVC `index.php`: exactly `/ui/user_portal`, which no controller routes, is sent to the
+/// legacy password page before any controller's sign-in check, signed in or not. It is where
+/// a user who must change their password lands. Anything else unroutable is not found.
+#[tokio::test]
+async fn the_user_portal_is_the_password_page() {
+    let lab = lab();
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let cookie = vec![("cookie", format!("ferrowall_session={session}"))];
+    for headers in [cookie.clone(), Vec::new()] {
+        let answer = get(&lab, "GET", "/ui/user_portal", &headers).await;
+        assert_eq!(
+            (answer.status, answer.location.as_deref()),
+            (302, Some("/system_usermanager_passwordmg.php"))
+        );
+    }
+    let other = get(&lab, "GET", "/ui/user_portal?x=1", &cookie).await;
+    assert_eq!(other.status, 404);
+}
+
 #[tokio::test]
 async fn static_files_stay_inside_the_ui_directory() {
     let lab = lab();

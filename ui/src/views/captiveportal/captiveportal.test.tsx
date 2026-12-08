@@ -232,4 +232,8 @@ test("without a voucher server the page says to set one up", async () => {
   expect(
     await screen.findByText(/Please setup a voucher server first/),
   ).toBeVisible();
+  // Stock's alert is over the page, still drawn: its empty selects say "Nothing selected"
+  // (found by the release rehearsal's golden state, where the page was the alert alone).
+  expect(screen.getByRole("button", { name: "Create vouchers" })).toBeVisible();
+  expect(screen.getAllByText("Nothing selected")).toHaveLength(2);
 });

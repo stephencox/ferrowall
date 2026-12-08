@@ -220,3 +220,18 @@ test("an unchanged PPS save posts what the stock form posted", async () => {
   const stock = postedForm(legacyRecording("ntpd_pps_unchanged").posted);
   expect(sorted(posted(sent, page)[0] ?? {})).toEqual(sorted(stock));
 });
+
+test("without a chosen interface the select says All (recommended), as bootstrap-select's title", async () => {
+  const page = "/ferrowall/www/services_ntpd.php";
+  serve(page, { ...GENERAL, pconfig: { ...GENERAL.pconfig, interface: [] } });
+  render(<ServicesNtpd />);
+  expect(await screen.findByText("All (recommended)")).toBeVisible();
+});
+
+test("a chosen interface hides All (recommended)", async () => {
+  const page = "/ferrowall/www/services_ntpd.php";
+  serve(page, GENERAL);
+  render(<ServicesNtpd />);
+  expect(await screen.findByDisplayValue("198.51.100.123")).toBeVisible();
+  expect(screen.queryByText("All (recommended)")).toBeNull();
+});

@@ -111,3 +111,48 @@ test("slices of at least 5 % show their share on the ring", () => {
   // nv.d3's labelType("percent") with labelThreshold(.05): whole percents.
   expect(ring).toEqual(["24%", "73%"]);
 });
+
+test("the legend can be limited", () => {
+  render(
+    <PieChart
+      title="Rules"
+      slices={Array.from({ length: 12 }, (_, index) => ({
+        label: `rule ${index}`,
+        value: index + 1,
+      }))}
+      format={format}
+      empty="No data"
+      legendLimit={10}
+    />,
+  );
+  // The ten largest, in the slices' order: rules 2 to 11.
+  const named = screen
+    .getAllByText(/^rule \d+ \(/)
+    .map((label) => label.textContent);
+  expect(named).toEqual(
+    Array.from({ length: 10 }, (_, index) => {
+      const rule = index + 2;
+      return `rule ${rule} (${rule + 1} B)`;
+    }),
+  );
+  // Every slice is still drawn.
+  expect(
+    screen.getByRole("img", { name: "Rules" }).querySelectorAll("path"),
+  ).toHaveLength(12);
+});
+
+test("percentages can be left off", () => {
+  render(
+    <PieChart
+      title="Ports"
+      slices={[
+        { label: "https", value: 1 },
+        { label: "smtp", value: 3 },
+      ]}
+      format={format}
+      empty="No data"
+      percentages={false}
+    />,
+  );
+  expect(document.querySelectorAll("svg text")).toHaveLength(0);
+});

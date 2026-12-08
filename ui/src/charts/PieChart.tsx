@@ -62,6 +62,8 @@ export function PieChart({
   format,
   onSlice,
   empty,
+  legendLimit,
+  percentages = true,
 }: {
   /** The chart's accessible name. */
   title: string;
@@ -71,6 +73,11 @@ export function PieChart({
   onSlice?: (slice: Slice) => void;
   /** What shows when there is nothing to draw. */
   empty: string;
+  /** The legend names only this many slices, the largest (Chart.js's legend filters). */
+  legendLimit?: number;
+  /** Each slice of 5 % or more shows its share on the ring (nv.d3's labels; Chart.js's
+   * doughnuts draw none). */
+  percentages?: boolean;
 }) {
   const shown = slices.filter((slice) => slice.value > 0);
   const total = shown.reduce((sum, slice) => sum + slice.value, 0);
@@ -90,6 +97,13 @@ export function PieChart({
       end: ((before + slice.value) / total) * 2 * Math.PI,
     };
   });
+  const named =
+    legendLimit === undefined
+      ? arcs
+      : [...arcs]
+          .sort((a, b) => b.slice.value - a.slice.value || a.index - b.index)
+          .slice(0, legendLimit)
+          .sort((a, b) => a.index - b.index);
   return (
     <Stack spacing={1} sx={{ alignItems: "center" }}>
       <Box
@@ -112,7 +126,10 @@ export function PieChart({
           </path>
         ))}
         {arcs
-          .filter(({ start: from, end }) => end - from >= 0.05 * 2 * Math.PI)
+          .filter(
+            ({ start: from, end }) =>
+              percentages && end - from >= 0.05 * 2 * Math.PI,
+          )
           .map(({ slice, index, start: from, end }) => {
             const middle = (from + end) / 2;
             const distance = (RADIUS + INNER) / 2;
@@ -135,7 +152,7 @@ export function PieChart({
         direction="row"
         sx={{ flexWrap: "wrap", justifyContent: "center", columnGap: 2 }}
       >
-        {arcs.map(({ slice, index }) => (
+        {named.map(({ slice, index }) => (
           <Stack
             key={`legend ${slice.label} ${index}`}
             direction="row"

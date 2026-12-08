@@ -3,8 +3,10 @@
 import type { WidgetType } from "../Widget";
 import { Announcements } from "./Announcements";
 import { Disk } from "./Disk";
+import { Firewall } from "./Firewall";
 import { Gateways } from "./Gateways";
 import { Interfaces } from "./Interfaces";
+import { InterfaceStatistics } from "./InterfaceStatistics";
 import { Mbuf } from "./Mbuf";
 import { Memory } from "./Memory";
 import { Notes } from "./Notes";
@@ -25,4 +27,6 @@ export const widgets: Record<string, WidgetType> = {
   "Gateways.js": Gateways,
   "Services.js": Services,
   "Announcements.js": Announcements,
+  "InterfaceStatistics.js": InterfaceStatistics,
+  "Firewall.js": Firewall,
 };

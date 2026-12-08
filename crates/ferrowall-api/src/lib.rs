@@ -19,6 +19,7 @@ pub mod diagnostics;
 pub mod dnsmasq;
 pub mod firewall;
 pub mod forms;
+pub mod guard;
 pub mod hostdiscovery;
 pub mod ids;
 pub mod interfaces;

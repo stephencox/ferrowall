@@ -113,4 +113,11 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
 7. **Close the checklist.** Every row of `docs/releases/<version>.md` names the commit that
    carried it or why it changes nothing ferrowall answers.
 
+8. **Record the manifest.** On the new golden, freshly reset (nothing seeded or deployed):
+   `sh tools/guard/record.sh <version>`, with `<version>` the box's own `product_version`
+   (`26.7.10p1`). It writes `crates/ferrowall-api/guard/<version>.json`, the checksums of
+   every file the update guard tracks; add it to `EMBEDDED` in
+   `crates/ferrowall-api/src/guard/manifest.rs`. The release is then verified for that version
+   too: on a box whose files match it, no page is read-only.
+
 `test_gui_diff.sh` checks `gui_diff.sh` on archives of its own; `tools/ci-local.sh` runs it.

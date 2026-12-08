@@ -197,6 +197,12 @@ ferrowall --listen 0.0.0.0:8443 --ui /path/to/ui/dist
 > and the maintainer reads and answers for every line. Commits made with that help carry a
 > `Co-Authored-By` trailer.
 
+The design and its record are in `docs/`: the spec
+(`docs/superpowers/specs/2026-11-16-upstream-submission-design.md`), each area's plan and its
+ledger of the decisions taken while carrying it out (`docs/superpowers/plans/`), and each
+OPNsense release's checklist (`docs/releases/`). The bugs found in OPNsense along the way are
+kept in one list outside the repository, from which the upstream pull requests are made.
+
 ## Licence
 
 BSD 2-Clause; see `LICENSE`. OPNsense is a registered trademark of Deciso B.V. ferrowall is

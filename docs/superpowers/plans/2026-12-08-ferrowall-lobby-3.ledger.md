@@ -1,0 +1,59 @@
+# SDD ledger — plan: /home/stephen/code/opnsense-rs/docs/superpowers/plans/2026-12-08-ferrowall-lobby-3.md
+Spec: docs/superpowers/specs/2026-11-16-upstream-submission-design.md (opnsense-rs). Branch rebuild, base d637dd4.
+Pre-flight: Tasks 2-4 consume Task 1's useWidgetLoad(tick, key, load), useEventStream options {events, raw, onClosed}, WidgetOption dependsOn/optionsByValue, optionsFrom string|string[], WidgetType.w, WidgetProps.onTitle, the saved-height cap — all produced by Task 1, names match. Task 3 consumes Services.tsx's frozen-key lock pattern (exists, a8f8bb2). Task 4 consumes healthSeries/minRange/HealthAnswer (exported from views/diagnostics/health.tsx) and MenuSearchItem (shell/types.ts) — both exist.
+Task 1: Ruling: a type's `w` applies only to a widget added in ferrowall; stock's getGridOptions() w also overrides a saved width without a per-column place (Health Graph back to 4 on load), which ferrowall doesn't do — cost: a Health Graph saved wider without layouts keeps its width here.
+Task 1: Ruling: onClosed runs after the third unopened try and when the server closes an open stream; a refused-before-open stream (part 2's fix) only counts towards the tries — cost: none.
+Task 1: note: the throwaway was found running at 18:0x, started by another session (not this one); left alone, to be checked before Task 5's parity.
+Task 1: complete (commits d637dd4..da63cd6, tests: sh -c 'cd ui && npx vitest run src/dashboard' →    Duration  14.02s (import 44%, transform 36%, environment 13%, tests 5%, setup 2%))
+Task 2: Ruling: CARP's badges are spans with `data-state` (master/other) and green or primary backgrounds; Monit's type icons are MUI's nearest to stock's Font Awesome ones (Storage, Folder, InsertDriveFile, Settings, DesktopWindows, Dns, Sort, ViewInAr, Public), named by the type's translation — cost: none.
+Task 2: Ruling: Thermal Sensors' bars are boxes (role meter, aria-valuenow the clamped 1–100 length) with the sensor's own temperature as text and the help as an info icon at the top right, where stock adds the icon to the frame's title — cost: the help icon's place differs.
+Task 2: Ruling: CARP follows each answer (stock keeps a gone VHID's row: bug row 134); Thermal Sensors draws sensors that appear later and labels a sensor's own temperature (row 133); Monit reads one service object as one row (row 132) — cost: none.
+Task 2: Ruling: a certificate without `valid_to` (a signing request) shows no expiry line and goes last, keeping stock's green lock and "Valid"; stock prints "Expires in NaN days, Invalid Date" (row 135) — cost: a CSR still reads "Valid".
+Task 2: Ruling: Certificates counts days from when its answer came (`now` taken in the load, as React forbids reading the clock while drawing) — cost: up to a tick's staleness, as stock's.
+Task 2: Ruling: the registry test's list changed together with the registration (as part 2) — cost: that test never failed on its own.
+Task 2: PHP/JS bug rows 132–135 logged (Monit one service, Thermal clamped label and lost canvas, CARP rows kept, Certificates NaN for a CSR).
+Task 2: complete (commits da63cd6..b2a9fa4, tests: sh -c 'cd ui && npx vitest run src/dashboard' →              learn more: https://vitest.dev/guide/improving-performance#test-isolation)
+Task 3: Ruling: the action lock is a small shared hook (`widgets/locked.ts`, useLocked) used by IPsec Tunnels and OpenVPN Clients, where Services keeps its own copy of the same pattern from part 2 — cost: two copies of a 15-line pattern.
+Task 3: Ruling: after an action the whole load runs again (IPsec: is_enabled then search_phase1), where stock asks only search_phase1 — cost: one extra GET per action.
+Task 3: Ruling: rows are each answer's (every defunct tunnel shown, gone ones dropped: bug row 136); OpenVPN shows connections that appear after a "none" (row 137) and sorts clients by bytes added up (row 138); WireGuard treats enabled "1" as on, so a disabled one says so (row 139) — cost: none.
+Task 3: Ruling: a missing OpenVPN status gets a grey (MUI "disabled") dot, named by the empty status for clients (stock's title is the raw status) and "Stopped" for client instances — cost: none.
+Task 3: Ruling: the registry test's list changed together with the registration — cost: as Task 2.
+Task 3: PHP/JS bug rows 136–139 logged.
+Task 3: complete (commits b2a9fa4..78ea5dc, tests: sh -c 'cd ui && npx vitest run src/dashboard' →              learn more: https://vitest.dev/guide/improving-performance#test-isolation)
+Task 4: Ruling: Live Log reads its sources from `/ferrowall/menu` through the sidebar's own `drawnLinks()` (what stock's MenuSystem().walk() reads off the drawn menu), not the plan's `/api/core/menu/search`; the "Log Files" label is the first menu entry with Id `LogFiles` — cost: none (same breadcrumbs).
+Task 4: Ruling: no bug row for Live Log's `.html(entry.line)`: a browser session's stream comes entity-escaped, so the line shows as text in stock too; ferrowall decodes and shows text — cost: none.
+Task 4: Ruling: Live Log's frame link stays the metadata's (`/ui/diagnostics/log/core/system`), where stock points it at the chosen source and hides it on No access — the frame has no way for a widget to change its link — cost: the frame's link opens the system log whatever the source.
+Task 4: Ruling: after the page is hidden and shown, Live Log's reopened stream's backlog is ignored (its live mark kept) and its rows stay, where stock clears the rows and takes the backlog again — cost: entries logged while hidden are missing until they scroll in live.
+Task 4: Ruling: Health Graph's RRD list is asked once (as stock caches it); an empty list fails for good; a changed option remounts the graph (its zoom reset, its answer asked again) — cost: a stacked/logarithmic toggle re-asks the same answer.
+Task 4: Ruling: Dnsmasq's and Kea's shared rows and option live in `widgets/leases.tsx`; Kea shows `leasesToShow` in all, newest first (bug row 140), its counts' labels kept in stock's English — cost: none.
+Task 4: Ruling: the registry test's list changed together with the registration — cost: as Task 2.
+Task 4: PHP/JS bug row 140 logged (Kea double count, untranslated summary).
+Task 4: complete (commits 78ea5dc..2851820, tests: sh -c 'cd ui && npx vitest run src/dashboard' →              learn more: https://vitest.dev/guide/improving-performance#test-isolation)
+Task 5: note: Stephen confirmed the running throwaway (opn-scratch, started 17:54 by another process) was free to reset (18:5x).
+Task 5: Ruling: root's layout is the 28 widgets but Announcements in one layout serving both states (lobby_layouts.php, scratchpad); WireGuard's metadata id is `Wireguard` (capital W) — the first vpn run's layout used `wireguard`, which both sides drop (type filtered strictly), so it was fixed and the vpn comparison run again (lobby3-vpn-b) — cost: none.
+Task 5: Ruling: the golden comparison ran with that wrong WireGuard id, so WireGuard was only compared in the vpn state; on golden (WireGuard off) the two sides would differ by design (bug row 139: stock lists peers or "No tunnels connected", ferrowall says it is disabled) — cost: the off message not compared with stock.
+Task 5: Ruling: parity doesn't compare live text or canvas texts (part 2's ruling); both captures were read by hand: every part-3 widget's text matched, Firewall States' and Health Graph's chart texts show only on ferrowall's side (stock's canvases) — cost: as part 2's.
+Task 5: Ruling: GitHub Actions didn't run any of part 3's pushes ("recent account payments have failed or your spending limit needs to be increased"); local CI (rust 824, parity 42, ui 565, freebsd) passed for every task — cost: no second CI on GitHub until the account is sorted.
+Task 5: complete (commits 2851820..9bfa312, tests: sh -c 'cd ui && npx vitest run src/dashboard' →              learn more: https://vitest.dev/guide/improving-performance#test-isolation)
+Final review: fable (general-purpose), verdict "with fixes": 1 Critical, 3 Important, 12 Minor. Re-graded by effect: C1, I1 (fixing C1 alone would leave widgets permanently short), I2 and I3 enter the fix pass; the Minors are deferred.
+Final: fixed a capped widget drawn up to its type's cap over the widget placed below it at its saved height — "a capped widget's box is no taller than its place" RED→GREEN, suite 569/569.
+Final: fixed a capped widget's drawn height being saved as its cap for good (no height control to raise it) — saves now keep its cap (the loaded height above 0, else the type's), and a saved height of 0 is no cap — "a save keeps a capped widget's cap, not its drawn height" RED→GREEN, suite 569/569.
+Final: fixed the options dialog opening (and saving back) a saved choice that's gone — selects are normalised once on opening, parents before dependents — "the dialog opens on a saved option that's gone as its first choice" RED→GREEN, suite 569/569.
+Final: fixed the action lock releasing before the refreshed list answered (a second Kill could hit a reconnected session) — useLocked holds through the refresh via loading() — "the lock holds until the refreshed list has answered" RED→GREEN, suite 569/569.
+Final: Ruling: saving a capped widget's cap rather than its drawn height departs from stock's save() (which writes gridstack's current h, ratcheting the cap down) — ferrowall has no vertical resize to undo it — cost: a stock GUI loading a ferrowall-saved layout sizes such a widget to content up to its full cap.
+Final: minor (deferred): Live Log shows "No access" for a refused stream only after three 5 s tries; stock shows it on the first error.
+Final: minor (deferred): Live Log can show the backlog twice if the page is hidden before the first log/keepalive arrives (stock clears the rows in that state).
+Final: minor (deferred): Live Log's menu and Health Graph's RRD list are asked once; a transient failure shows "Failed to load widget" until reload.
+Final: minor (deferred): Health Graph's Subject option default uses the first category's first subject rather than the configured category's (the dialog's normalisation now hides it).
+Final: minor (deferred): Health Graph takes only `logarithmic === true` (stock any truthy), and keeps chart zoom live in edit mode (stock turns interaction off).
+Final: minor (deferred): IPsec's ikeid in the POST path and Health Graph's export path aren't encodeURIComponent-ed (as stock; values constrained); IPsec's body sends ikeid as a string where stock sends a number.
+Final: minor (deferred): `optionsFrom: ["/one"]` hands options the bare answer rather than a one-item list (no type uses it).
+Final: minor (deferred): a failed options answer opens Certificates' dialog with no choices, and OK then saves hiddenItems: [].
+Final: minor (deferred): the retitle state isn't pruned when a widget is removed.
+Final: minor (deferred): the `text()` helper is copied into eleven widget files.
+Final: minor (deferred): an action POST that never answers keeps its lock (call() has no timeout there).
+Final: minor (deferred): no test pins a hide and show before Live Log's first keepalive.
+Final: Ruling: whether stock's cap ratchets in a running gridstack (vs a manual resize lifting it) wasn't run (declined by the reviewer) — the fix above doesn't depend on it — cost: none.
+Final: Ruling: parity, the hand reads, the feed check and GitHub CI weren't re-checked by the reviewer (no VM/network) — they stand on Task 5's ledger lines — cost: none.
+Final: Ruling: the endpoints' answer shapes the widgets test strictly (connected/online/is_client === true, numeric Kea stats, enabled === "1") come from the recordings, and the vpn parity state matched with live data — cost: a ported endpoint answering a looser type would blank a row.
+Final: Ruling: chart, Thermal bar and icon fidelity, Live Log's frame link and its ignored reopened backlog, bug rows 132–140, and layout.ts's packing stand on their earlier rulings — cost: as those.

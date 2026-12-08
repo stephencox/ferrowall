@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 import { widgets } from "./index";
 
-test("the widgets drawn so far are registered by their module file", () => {
+test("every default-dashboard widget is registered by its module file", () => {
   expect(Object.keys(widgets).sort()).toEqual([
     "Announcements.js",
+    "Cpu.js",
     "Disk.js",
     "Firewall.js",
     "Gateways.js",
@@ -16,5 +17,6 @@ test("the widgets drawn so far are registered by their module file", () => {
     "Services.js",
     "Swap.js",
     "SystemInformation.js",
+    "Traffic.js",
   ]);
 });

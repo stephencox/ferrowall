@@ -280,3 +280,27 @@ test("metric() reads as HealthGraph's", () => {
   // Stock's byteFormat() takes the log of a negative (NaN); ferrowall keeps the sign.
   expect(metric(-2500)).toBe("-3 K");
 });
+
+test("a chart can be shorter", () => {
+  render(
+    <TimeChart
+      title="Short"
+      series={[
+        {
+          label: "cpu",
+          points: [
+            { x: 0, y: 0 },
+            { x: 1000, y: 10 },
+          ],
+        },
+      ]}
+      logarithmic={false}
+      height={120}
+    />,
+  );
+  const chart = screen.getByRole("img", { name: "Short" });
+  expect(chart).toHaveAttribute("viewBox", "0 0 800 120");
+  // The plot's bottom (the x axis) moves up with it: 120 less the 30 px of time labels.
+  expect(chart.querySelector("line")).toHaveAttribute("y1", "90");
+  expect(scaleY(10, false, 120)(10)).toBe(10);
+});

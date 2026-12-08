@@ -53,17 +53,18 @@ const PAD = { left: 60, right: 50, top: 10, bottom: 30 };
 export function scaleY(
   max: number,
   logarithmic: boolean,
+  height = HEIGHT,
 ): (value: number) => number {
-  const span = HEIGHT - PAD.top - PAD.bottom;
+  const span = height - PAD.top - PAD.bottom;
   if (logarithmic) {
     const low = Math.log10(0.1);
     const high = Math.log10(Math.max(max, 1));
     return (value) =>
-      HEIGHT -
+      height -
       PAD.bottom -
       ((Math.log10(Math.max(value, 0.1)) - low) / (high - low || 1)) * span;
   }
-  return (value) => HEIGHT - PAD.bottom - (value / (max || 1)) * span;
+  return (value) => height - PAD.bottom - (value / (max || 1)) * span;
 }
 
 /** colorschemes' tableau.Classic10, the Traffic page's scheme. */
@@ -171,6 +172,7 @@ export function TimeChart({
   window: span,
   zoom,
   readout = false,
+  height = HEIGHT,
 }: {
   series: Series[];
   logarithmic: boolean;
@@ -197,6 +199,8 @@ export function TimeChart({
   };
   /** Hovering lists every series's value at the nearest time. */
   readout?: boolean;
+  /** Its height in pixels (300 by default): a short strip for the CPU widget's lines. */
+  height?: number;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragFrom = useRef<number | null>(null);
@@ -227,8 +231,8 @@ export function TimeChart({
   const x = (time: number) =>
     PAD.left + ((time - first) / (last - first || 1)) * plotWidth;
   const scales = {
-    y: scaleY(leftMax, logarithmic),
-    y1: scaleY(rightMax, logarithmic),
+    y: scaleY(leftMax, logarithmic, height),
+    y1: scaleY(rightMax, logarithmic, height),
   };
   const yOf = (one: Series) => {
     const scale = scales[one.axis ?? "y"];
@@ -301,8 +305,8 @@ export function TimeChart({
         ref={svgRef}
         role="img"
         aria-label={title}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        sx={{ width: "100%", height: HEIGHT, userSelect: "none" }}
+        viewBox={`0 0 ${WIDTH} ${height}`}
+        sx={{ width: "100%", height, userSelect: "none" }}
         onMouseDown={(event: MouseEvent) => {
           if (zoom) dragFrom.current = timeAt(event);
         }}
@@ -318,18 +322,25 @@ export function TimeChart({
         <line
           x1={PAD.left}
           x2={WIDTH - PAD.right}
-          y1={HEIGHT - PAD.bottom}
-          y2={HEIGHT - PAD.bottom}
+          y1={height - PAD.bottom}
+          y2={height - PAD.bottom}
           stroke="currentColor"
           strokeOpacity={0.3}
         />
-        <Axis side="left" max={leftMax} y={scales.y} label={axisLabels?.y} />
+        <Axis
+          side="left"
+          max={leftMax}
+          y={scales.y}
+          label={axisLabels?.y}
+          height={height}
+        />
         {hasRight && (
           <Axis
             side="right"
             max={rightMax}
             y={scales.y1}
             label={axisLabels?.y1}
+            height={height}
           />
         )}
         {times.length > 0 &&
@@ -337,7 +348,7 @@ export function TimeChart({
             <text
               key={time}
               x={x(time)}
-              y={HEIGHT - 8}
+              y={height - 8}
               textAnchor="middle"
               fontSize={11}
             >
@@ -349,7 +360,7 @@ export function TimeChart({
             x1={x(nearest)}
             x2={x(nearest)}
             y1={PAD.top}
-            y2={HEIGHT - PAD.bottom}
+            y2={height - PAD.bottom}
             stroke="gray"
           />
         )}
@@ -417,11 +428,13 @@ function Axis({
   max,
   y,
   label,
+  height,
 }: {
   side: "left" | "right";
   max: number;
   y: (value: number) => number;
   label?: string;
+  height: number;
 }) {
   const left = side === "left";
   const tickX = left ? PAD.left - 8 : WIDTH - PAD.right + 8;
@@ -429,7 +442,7 @@ function Axis({
   const titleX = left ? 12 : WIDTH - 8;
   return (
     <>
-      <text x={tickX} y={HEIGHT - PAD.bottom} textAnchor={anchor} fontSize={11}>
+      <text x={tickX} y={height - PAD.bottom} textAnchor={anchor} fontSize={11}>
         0
       </text>
       {max > 0 && (
@@ -440,10 +453,10 @@ function Axis({
       {label && (
         <text
           x={titleX}
-          y={HEIGHT / 2}
+          y={height / 2}
           textAnchor="middle"
           fontSize={11}
-          transform={`rotate(${left ? -90 : 90} ${titleX} ${HEIGHT / 2})`}
+          transform={`rotate(${left ? -90 : 90} ${titleX} ${height / 2})`}
         >
           {label}
         </text>

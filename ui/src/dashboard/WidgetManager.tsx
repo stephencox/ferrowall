@@ -173,6 +173,16 @@ function AskingOptionsDialog({
   );
 }
 
+/** A select's choices: its parent's value's when it depends on another (`dependsOn`). */
+function choicesOf(
+  option: WidgetOption,
+  current: Record<string, unknown>,
+): Array<{ value: string; label: string }> {
+  return option.dependsOn !== undefined && option.optionsByValue !== undefined
+    ? (option.optionsByValue[shown(current[option.dependsOn])] ?? [])
+    : (option.options ?? []);
+}
+
 /** The options dialog (`showOptionsDialog()`): each option's field, OK saves them. */
 function OptionsDialog({
   title,
@@ -188,12 +198,22 @@ function OptionsDialog({
   onClose: () => void;
 }) {
   const t = useTranslations();
-  const [values, setValues] = useState(() => withDefaults(config, options));
-  /** A select's choices: its parent's value's when it depends on another (`dependsOn`). */
-  const choicesOf = (option: WidgetOption, current: Record<string, unknown>) =>
-    option.dependsOn !== undefined && option.optionsByValue !== undefined
-      ? (option.optionsByValue[shown(current[option.dependsOn])] ?? [])
-      : (option.options ?? []);
+  // As the dialog's updateOptions() runs once when drawn: a select whose saved value is no
+  // longer among its choices shows (and saves) its first, parents before their dependents.
+  const [values, setValues] = useState(() => {
+    const start = withDefaults(config, options);
+    const ordered = Object.entries(options).sort(
+      ([, a], [, b]) =>
+        Number(a.dependsOn !== undefined) - Number(b.dependsOn !== undefined),
+    );
+    for (const [key, option] of ordered) {
+      if (option.type !== "select") continue;
+      const choices = choicesOf(option, start).map((choice) => choice.value);
+      if (choices.length > 0 && !choices.includes(shown(start[key])))
+        start[key] = choices[0];
+    }
+    return start;
+  });
   const set = (key: string, value: unknown) =>
     setValues((current) => {
       const next = { ...current, [key]: value };
@@ -480,11 +500,17 @@ export function WidgetManager({
     return module ? registry[module.module] : undefined;
   };
   /** A height within the widget's type's cap. */
-  const capped = (instance: SavedWidget, height: number) => {
+  /** A capped type's cap: its saved height, as createGridItem() makes a numeric
+   * sizeToContent of it, when the layout has one above 0; else the type's own. */
+  const capOf = (instance: SavedWidget) => {
     const most = typeOf(instance)?.maxHeight;
-    if (most === undefined) return height;
-    // createGridItem(): a numeric sizeToContent becomes the saved height, when there is one.
-    return Math.min(height, instance.h ?? most);
+    if (most === undefined) return undefined;
+    const loaded = instances.find((own) => own.id === instance.id)?.h;
+    return loaded !== undefined && loaded > 0 ? loaded : most;
+  };
+  const capped = (instance: SavedWidget, height: number) => {
+    const cap = capOf(instance);
+    return cap === undefined ? height : Math.min(height, cap);
   };
   /** The widgets sized, at `count` columns their places for it when saved. */
   const sizedFor = (count: number) =>
@@ -510,7 +536,10 @@ export function WidgetManager({
    * keeps the one it came with (stock caps a widget such as Interfaces at it). */
   const savedHeight = (item: Placed) => {
     const loaded = instances.find((own) => own.id === item.id)?.h;
-    return !typeOf(item) && loaded !== undefined ? loaded : item.h - GAP;
+    if (!typeOf(item) && loaded !== undefined) return loaded;
+    // A capped widget keeps its cap: its drawn height saved would be its cap from then on,
+    // and ferrowall has no control to raise it (stock's vertical resize).
+    return capOf(item) ?? item.h - GAP;
   };
 
   /** A change of the user's: the places as now drawn, with `edit` made to one, kept as
@@ -771,8 +800,8 @@ export function WidgetManager({
                 left: `calc(${(item.x / columns) * 100}% + ${GAP / 2}px)`,
                 width: `calc(${(item.w / columns) * 100}% - ${GAP}px)`,
                 top: item.y + GAP / 2,
-                maxHeight: type?.maxHeight,
-                overflow: type?.maxHeight === undefined ? undefined : "auto",
+                maxHeight: capOf(item),
+                overflow: capOf(item) === undefined ? undefined : "auto",
               }}
               ref={measure(item.id)}
             >

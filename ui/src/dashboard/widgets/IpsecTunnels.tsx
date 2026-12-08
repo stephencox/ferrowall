@@ -33,18 +33,22 @@ function text(value: unknown): string {
 
 function IpsecTunnelsWidget({ translations, tick }: WidgetProps) {
   const locked = useLocked(tick);
-  const data = useWidgetLoad(locked.key, "tunnels", async () => {
-    const status = await call<{ enabled?: unknown }>(
-      "GET",
-      "/api/ipsec/connections/is_enabled",
-    );
-    if (!status.enabled) return { enabled: false, rows: [] as Tunnel[] };
-    const found = await call<{ rows?: unknown }>("GET", PHASE1);
-    return {
-      enabled: true,
-      rows: Array.isArray(found.rows) ? (found.rows as Tunnel[]) : [],
-    };
-  });
+  const data = useWidgetLoad(
+    locked.key,
+    "tunnels",
+    locked.loading(async () => {
+      const status = await call<{ enabled?: unknown }>(
+        "GET",
+        "/api/ipsec/connections/is_enabled",
+      );
+      if (!status.enabled) return { enabled: false, rows: [] as Tunnel[] };
+      const found = await call<{ rows?: unknown }>("GET", PHASE1);
+      return {
+        enabled: true,
+        rows: Array.isArray(found.rows) ? (found.rows as Tunnel[]) : [],
+      };
+    }),
+  );
   if (!data) return null;
   const error = (message: string | undefined) => (
     <Box>

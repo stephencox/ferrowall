@@ -852,3 +852,140 @@ test("a new widget takes its type's width", async () => {
   const added = await screen.findByRole("region", { name: "Health Graph" });
   expect(added.parentElement?.dataset.w).toBe("4");
 });
+
+test("a capped widget's box is no taller than its place", async () => {
+  measured(1200, 900);
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "memory", x: 0, y: 0, w: 4, h: 120 },
+        { id: "disk", x: 0, y: 1, w: 4 },
+        { id: "swap", x: 4, y: 0, w: 4, h: 0 },
+      ],
+    },
+  });
+  render(
+    <WidgetManager
+      registry={{
+        "Memory.js": { component: Fake, maxHeight: 650 },
+        "Disk.js": { component: Fake },
+        "Swap.js": { component: Fake, maxHeight: 650 },
+      }}
+    />,
+  );
+  const memory = await screen.findByRole("region", { name: "Memory" });
+  await waitFor(() =>
+    expect(
+      screen.getByRole("region", { name: "Disk" }).parentElement?.dataset.y,
+    ).toBe("130"),
+  );
+  expect(memory.parentElement).toHaveStyle({ maxHeight: "120px" });
+  // A saved height of 0 is no cap: the type's own.
+  expect(
+    screen.getByRole("region", { name: "Swap" }).parentElement,
+  ).toHaveStyle({ maxHeight: "650px" });
+});
+
+test("a save keeps a capped widget's cap, not its drawn height", async () => {
+  measured(1200, 120);
+  const sent = serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "memory", x: 0, y: 0, w: 4 },
+        { id: "disk", x: 4, y: 0, w: 4, h: 300 },
+        { id: "swap", x: 8, y: 0, w: 2 },
+      ],
+    },
+  });
+  render(
+    <WidgetManager
+      registry={{
+        "Memory.js": { component: Fake, maxHeight: 650 },
+        "Disk.js": { component: Fake, maxHeight: 650 },
+        "Swap.js": { component: Fake },
+      }}
+    />,
+  );
+  await screen.findByRole("region", { name: "Memory" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(screen.getByRole("button", { name: "→: Swap" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saved(sent)).toHaveLength(1));
+  const body = saved(sent)[0] as { widgets: Array<Record<string, unknown>> };
+  const height = (id: string) => body.widgets.find((one) => one.id === id)?.h;
+  // Drawn 120 px tall, but saving that would cap them there for good.
+  expect(height("memory")).toBe(650);
+  expect(height("disk")).toBe(300);
+  expect(height("swap")).toBe(120);
+});
+
+test("the dialog opens on a saved option that's gone as its first choice", async () => {
+  const sent = serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        {
+          id: "healthgraph",
+          x: 0,
+          y: 0,
+          w: 4,
+          widget: { category: "quality", subject: "gw1" },
+        },
+      ],
+    },
+  });
+  const subjects = {
+    system: [
+      { value: "cpu", label: "CPU" },
+      { value: "memory", label: "Memory" },
+    ],
+  };
+  render(
+    <WidgetManager
+      registry={{
+        "HealthGraph.js": {
+          component: Fake,
+          options: () => ({
+            subject: {
+              type: "select",
+              title: "Subject",
+              options: subjects.system,
+              optionsByValue: subjects,
+              dependsOn: "category",
+              default: "cpu",
+            },
+            category: {
+              type: "select",
+              title: "Category",
+              options: [{ value: "system", label: "System" }],
+              default: "system",
+            },
+          }),
+        },
+      }}
+    />,
+  );
+  await screen.findByRole("region", { name: "Health Graph" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Options: Health Graph" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  expect(
+    within(dialog).getByRole<HTMLSelectElement>("combobox", { name: "Subject" })
+      .value,
+  ).toBe("cpu");
+  await userEvent.click(within(dialog).getByRole("button", { name: "OK" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(saved(sent)).toHaveLength(1));
+  const body = saved(sent)[0] as { widgets: Array<Record<string, unknown>> };
+  expect(body.widgets[0]?.widget).toEqual({
+    category: "system",
+    subject: "cpu",
+  });
+});

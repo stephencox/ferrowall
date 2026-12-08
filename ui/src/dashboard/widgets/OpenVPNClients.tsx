@@ -36,14 +36,18 @@ const total = (session: Session) =>
 
 function OpenVPNClientsWidget({ translations, tick }: WidgetProps) {
   const locked = useLocked(tick);
-  const data = useWidgetLoad(locked.key, "sessions", async () => {
-    const found = await call<{ rows?: unknown }>(
-      "POST",
-      "/api/openvpn/service/search_sessions",
-      { type: ["server"] },
-    );
-    return Array.isArray(found.rows) ? (found.rows as Session[]) : [];
-  });
+  const data = useWidgetLoad(
+    locked.key,
+    "sessions",
+    locked.loading(async () => {
+      const found = await call<{ rows?: unknown }>(
+        "POST",
+        "/api/openvpn/service/search_sessions",
+        { type: ["server"] },
+      );
+      return Array.isArray(found.rows) ? (found.rows as Session[]) : [];
+    }),
+  );
   if (!data) return null;
   if (data.length === 0)
     return (

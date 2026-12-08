@@ -1,6 +1,11 @@
 // The widgets ferrowall draws, by their module file in www/js/widgets (the metadata's
 // `filename`). A module not listed here shows "Failed to load widget" in its frame.
 import type { WidgetType } from "../Widget";
+import { ThermalSensors } from "./ThermalSensors";
+import { Monit } from "./Monit";
+import { FirewallStates } from "./FirewallStates";
+import { Certificates } from "./Certificates";
+import { Carp } from "./Carp";
 import { Announcements } from "./Announcements";
 import { Cpu } from "./Cpu";
 import { Disk } from "./Disk";
@@ -33,4 +38,9 @@ export const widgets: Record<string, WidgetType> = {
   "Firewall.js": Firewall,
   "Traffic.js": Traffic,
   "Cpu.js": Cpu,
+  "Carp.js": Carp,
+  "FirewallStates.js": FirewallStates,
+  "ThermalSensors.js": ThermalSensors,
+  "Monit.js": Monit,
+  "Certificates.js": Certificates,
 };

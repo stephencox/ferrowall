@@ -95,3 +95,23 @@ test("a widget without requests still ticks", async () => {
   await elapse(6000);
   expect(screen.getByText("tick 2")).toBeTruthy();
 });
+
+test("a request that never answers fails after 20 s, and the next tick asks again", async () => {
+  vi.useFakeTimers();
+  const asked: number[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => {
+      asked.push(Date.now());
+      return new Promise<Response>(() => undefined);
+    }),
+  );
+  framed(<Reading />);
+  const start = Date.now();
+  await elapse(19900);
+  expect(screen.queryByText("Failed to load widget")).toBeNull();
+  await elapse(200);
+  expect(screen.getByText("Failed to load widget")).toBeTruthy();
+  await elapse(10000);
+  expect(asked.map((at) => at - start)).toEqual([0, 30000]);
+});

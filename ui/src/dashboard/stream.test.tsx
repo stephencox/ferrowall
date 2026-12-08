@@ -133,3 +133,25 @@ test("leaving closes the stream and drops its messages", () => {
   });
   expect(streams()).toHaveLength(1);
 });
+
+test("a stream refused before it opens is tried again, three times in all", async () => {
+  vi.useFakeTimers();
+  render(<Streaming path="/api/x" onMessage={() => undefined} />);
+  // A 502 while the backend restarts: closed without ever opening.
+  act(() => streams()[0]?.fail(2));
+  expect(streams()[0]?.closed).toBe(true);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(5000);
+  });
+  expect(streams()).toHaveLength(2);
+  act(() => streams()[1]?.fail(2));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(5000);
+  });
+  expect(streams()).toHaveLength(3);
+  act(() => streams()[2]?.fail(2));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60000);
+  });
+  expect(streams()).toHaveLength(3);
+});

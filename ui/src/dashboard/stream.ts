@@ -1,7 +1,8 @@
 // BaseWidget.js's `openEventSource()`/`closeEventSource()` and `onVisibilityChanged()`: a
 // widget's server-sent stream, given 5 s to open (EventSource has no timeout of its own),
 // tried again at most three times in all, its tries reset once it opens; a stream the
-// server closes is left closed, one the browser is reconnecting is left to it. The stream
+// server closes after opening is left closed (one refused before it opened is tried again
+// when its 5 s are up), one the browser is reconnecting is left to it. The stream
 // closes while the page is hidden and opens again when it is shown, and goes with the
 // widget; each message's data is read as JSON, and one that isn't JSON is dropped.
 import { useEffect, useRef } from "react";
@@ -43,7 +44,9 @@ export function useEventStream(
         retries += 1;
         open();
       }, TIMEOUT_PERIOD);
+      let answered = false;
       opened.onopen = () => {
+        answered = true;
         clearTimeout(timer);
         retries = 0;
       };
@@ -59,8 +62,16 @@ export function useEventStream(
       };
       opened.onerror = () => {
         // CONNECTING: the server ended the stream and the browser reconnects by itself.
-        if (opened.readyState === EventSource.CLOSED && source === opened)
+        if (opened.readyState !== EventSource.CLOSED || source !== opened)
+          return;
+        if (answered) {
           close();
+        } else {
+          // Refused before it opened (a 502 while the backend restarts): stock's
+          // closeEventSource() leaves the open timer armed, so it is tried again.
+          opened.close();
+          source = null;
+        }
       };
     };
 

@@ -31,6 +31,8 @@ test("each item as stock shows it", async () => {
   const date = screen.getByRole("link", { name: item.pubDate });
   expect(date).toHaveAttribute("href", item.link);
   expect(date).toHaveAttribute("target", "_new");
+  // The feed's page gets no hold on the admin's tab, nor its address.
+  expect(date).toHaveAttribute("rel", "noopener noreferrer");
   expect(screen.getByText("Fixes & more")).toBeVisible();
   expect(Announcements.tickTimeout).toBe(3600);
   expect(Announcements.maxHeight).toBe(350);

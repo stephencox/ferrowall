@@ -58,6 +58,7 @@ function AnnouncementsWidget({ translations, tick }: WidgetProps) {
               <Link
                 href={web(text(item.link))}
                 target="_new"
+                rel="noopener noreferrer"
                 color="text.secondary"
               >
                 {text(item.pubDate)}

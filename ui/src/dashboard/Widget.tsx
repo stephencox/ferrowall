@@ -134,6 +134,9 @@ const WidgetStatus = createContext<Status>({
 
 const WidgetTick = createContext(0);
 
+/** How long a widget's request may go unanswered: stock's 5 s timeout, tried four times. */
+const REQUEST_TIMEOUT = 20_000;
+
 /** The widget's tick: 0 at once, then one more `tickTimeout` seconds after each tick's
  * requests have all settled (`_runTick()` re-arms its timer once the tick is done). */
 export function useTick(): number {
@@ -149,8 +152,17 @@ export function useWidgetData<T>(path: string, tick: number): T | undefined {
   useEffect(() => {
     let current = true;
     const end = begin();
+    // `ajaxCall()` gives up after its timeout and retries (5 s, three more): a request
+    // unanswered by then fails, its late answer dropped, so the next tick can ask again.
+    const timer = setTimeout(() => {
+      if (!current) return;
+      current = false;
+      failed(true);
+      end();
+    }, REQUEST_TIMEOUT);
     call<T>("GET", path).then(
       (found) => {
+        clearTimeout(timer);
         if (current) {
           setData(found);
           failed(false);
@@ -158,12 +170,14 @@ export function useWidgetData<T>(path: string, tick: number): T | undefined {
         end();
       },
       () => {
+        clearTimeout(timer);
         if (current) failed(true);
         end();
       },
     );
     return () => {
       current = false;
+      clearTimeout(timer);
       end();
     };
   }, [path, tick, failed, begin]);

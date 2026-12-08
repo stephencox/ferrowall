@@ -173,6 +173,7 @@ export function TimeChart({
   zoom,
   readout = false,
   height = HEIGHT,
+  legend = true,
 }: {
   series: Series[];
   logarithmic: boolean;
@@ -201,6 +202,8 @@ export function TimeChart({
   readout?: boolean;
   /** Its height in pixels (300 by default): a short strip for the CPU widget's lines. */
   height?: number;
+  /** Each series named above the chart (Chart.js's legend; the dashboard's lines have none). */
+  legend?: boolean;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragFrom = useRef<number | null>(null);
@@ -283,7 +286,7 @@ export function TimeChart({
 
   return (
     <Stack spacing={1}>
-      {!bubbles && (
+      {!bubbles && legend && (
         <Stack direction="row" spacing={2} sx={{ justifyContent: "center" }}>
           {shown.map((one, index) => (
             <Stack

@@ -146,6 +146,15 @@ rest show stock's "Failed to load widget" until parts 2 and 3. The three pages, 
 (7 calls, `config.xml` unchanged), the reads and the menus for three users match; nothing asks
 for the product feed, which reaches out.
 
+Lobby, part 2: the default dashboard's other widgets. Interfaces, Gateways (the chosen ones,
+all by default), Services (start, stop and restart, the list locked while one runs),
+Interface Statistics (a table, or a doughnut when narrow), Firewall (the live log and the
+busiest rules from the log stream, or a doughnut of the rules), Traffic Graph and CPU (lines
+from their streams), and Announcements, which is only ever tested on stubbed answers. Streams
+are retried and closed as stock's, ticks wait for the last answer, and a widget that failed to
+draw recovers on its next answer. The dashboard with every widget but Announcements, the reads,
+the API set and the menus for three users match; the charts (stock's canvases) aren't compared.
+
 ## Building
 
 ```

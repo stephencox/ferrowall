@@ -45,8 +45,11 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      are saved a dashboard layout without Announcements, through the User model on the box
      (its `dashboard` JsonField, as `save_widgets` stores it): stock's sign-in lands on the
      dashboard, and Announcements has configd fetch opnsense.org's news (`firmware feed`).
-     For 26.7.10, `root` got the seven widgets ferrowall draws (System Information, Memory,
-     Disk, Swap, Mbuf, Picture, Notes) and `readonly` the default layout less Announcements.
+     For 26.7.10, `root` got every widget ferrowall draws but Announcements (System
+     Information, Memory, Disk, Swap, Mbuf, Picture, Notes, CPU, Interfaces, Gateways,
+     Services, Interface Statistics, Firewall, Traffic Graph) and `readonly` the default
+     layout less Announcements. Parity loads the dashboard and never clicks Services'
+     buttons (they start and stop services).
      configd's log must then have no `Fetching product information feed` after a sign-in;
    - `~/vm/opn-26.7/deploy-ferrowall.sh`: ferrowall on the box's port 443, the stock GUI
      tunnelled to 10540 and ferrowall to 10544. Every parity command below takes

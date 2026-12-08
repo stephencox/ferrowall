@@ -304,3 +304,24 @@ test("a chart can be shorter", () => {
   expect(chart.querySelector("line")).toHaveAttribute("y1", "90");
   expect(scaleY(10, false, 120)(10)).toBe(10);
 });
+
+test("the legend can be left off", () => {
+  render(
+    <TimeChart
+      title="Quiet"
+      series={[
+        {
+          label: "lan-series",
+          points: [
+            { x: 0, y: 1 },
+            { x: 1000, y: 2 },
+          ],
+        },
+      ]}
+      logarithmic={false}
+      legend={false}
+    />,
+  );
+  expect(screen.getByRole("img", { name: "Quiet" })).toBeInTheDocument();
+  expect(screen.queryByText("lan-series")).toBeNull();
+});

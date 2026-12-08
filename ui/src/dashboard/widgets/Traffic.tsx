@@ -121,6 +121,8 @@ function TrafficWidget({ config, translations }: WidgetProps) {
           series={series}
           logarithmic={false}
           window={WINDOW}
+          legend={false}
+          readout
         />
       </>
     );

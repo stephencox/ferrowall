@@ -17,6 +17,8 @@ vi.mock("../../charts/TimeChart", async (importOriginal) => {
       title,
       series,
       window: span,
+      legend,
+      readout,
     }: {
       title: string;
       series: Array<{
@@ -25,8 +27,16 @@ vi.mock("../../charts/TimeChart", async (importOriginal) => {
         points: Array<{ y: number | null }>;
       }>;
       window?: number;
+      legend?: boolean;
+      readout?: boolean;
     }) => (
-      <div role="img" aria-label={title} data-window={span}>
+      <div
+        role="img"
+        aria-label={title}
+        data-window={span}
+        data-legend={String(legend ?? true)}
+        data-readout={String(readout ?? false)}
+      >
         {series.map((one) => (
           <span
             key={one.label}
@@ -94,6 +104,9 @@ test("the CPU type and the chosen graphs", async () => {
     "data-window",
     "20000",
   );
+  const chart = screen.getByRole("img", { name: "Total" });
+  expect(chart).toHaveAttribute("data-legend", "false");
+  expect(chart).toHaveAttribute("data-readout", "true");
   const line = screen
     .getByRole("img", { name: "Total" })
     .querySelector("[data-series]");

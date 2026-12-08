@@ -90,6 +90,8 @@ function CpuWidget({ config, translations, w, columns }: WidgetProps) {
               ]}
               logarithmic={false}
               window={WINDOW}
+              legend={false}
+              readout
               height={HEIGHT}
             />
           </Box>

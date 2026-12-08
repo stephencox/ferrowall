@@ -40,6 +40,21 @@ else
 	fail "the layouts are the state's"
 fi
 
+# "a box that never answers stops state.sh, naming the step"
+mkdir -p "$WORK/deadbin"
+printf '#!/bin/sh\nexit 255\n' > "$WORK/deadbin/sshpass"
+printf '#!/bin/sh\nexit 0\n' > "$WORK/scratch.sh"
+chmod +x "$WORK/deadbin/sshpass"
+if SCRATCH="$WORK/scratch.sh" WAIT_TRIES=2 WAIT_SLEEP=0 PATH="$WORK/deadbin:$PATH" \
+	timeout 20 sh "$ROOT/tools/release/state.sh" golden > "$WORK/dead.out" 2>&1; then
+	fail "a box that never answers stops state.sh, naming the step (exit 0)"
+elif grep -q "state golden: the box didn't answer 'true'" "$WORK/dead.out"; then
+	ok "a box that never answers stops state.sh, naming the step"
+else
+	fail "a box that never answers stops state.sh, naming the step"
+	tail -3 "$WORK/dead.out"
+fi
+
 # "an unknown state is refused"
 if sh "$ROOT/tools/release/state.sh" nosuch > "$WORK/nosuch.out" 2>&1; then
 	fail "an unknown state is refused (it ran)"
@@ -65,12 +80,24 @@ count=\$(( \$(cat "$WORK/node.count" 2>/dev/null || echo 0) + 1 ))
 echo "\$count" > "$WORK/node.count"
 echo "user=\${PARITY_USER:-} \$*" >> "$WORK/node.log"
 [ "\$count" = "\${NODE_FAIL_AT:-0}" ] && exit 1
-# The CA seed as api.mjs answers it: sent to PHP alone, the config changed on purpose (exit 1).
 case "\$*" in
+# The CA seed as api.mjs answers it: sent to PHP alone, the config changed on purpose (exit 1);
+# SEED_REFUSED: PHP refused it, so the config is as it was.
 *trust-ca-seed.json*--side\ php*)
 	echo "calls: 3 sent to php"
-	echo "config.xml DIFFERS FROM verified.xml"
+	if [ -n "\${SEED_REFUSED:-}" ]; then
+		echo "config.xml matches verified.xml"
+	else
+		echo "config.xml DIFFERS FROM verified.xml"
+	fi
 	exit 1
+	;;
+# PAGES_DIFF: the pages report's lines for the pages that differ.
+*bin/parity.mjs*)
+	if [ -n "\${PAGES_DIFF:-}" ]; then
+		printf '%b\n' "\$PAGES_DIFF"
+		exit 1
+	fi
 	;;
 esac
 exit 0
@@ -114,8 +141,8 @@ trust=$(grep -n "sets/trust.json" "$log" | head -1 | cut -d: -f1)
 # The firmware check reaches OPNsense's mirror (the box resolves through the VM's network):
 # never loaded, while every other page is.
 pages_line=$(grep "bin/parity.mjs" "$log" | head -1)
-case $pages_line in *checkupdate*) golden_ok=0 && echo "  the firmware check page is loaded" ;; esac
-case $pages_line in *"--only /ui/core/firmware#status"*) ;; *) golden_ok=0 && echo "  golden's pages aren't all the others" ;; esac
+case $pages_line in *"--except /ui/core/firmware#checkupdate"*) ;; *) golden_ok=0 && echo "  the firmware check page isn't excepted" ;; esac
+case $pages_line in *--only*) golden_ok=0 && echo "  golden's pages are a partial run (no linked files)" ;; esac
 grep -q "compare golden: ok" "$WORK/compare.out" || { golden_ok=0; echo "  no ok line"; }
 [ "$golden_ok" = 1 ] && ok "compare.sh golden runs every golden set" ||
 	fail "compare.sh golden runs every golden set"
@@ -129,6 +156,31 @@ elif grep -q "compare golden: FAILED (" "$WORK/fail.out" && ! grep -q "compare g
 else
 	fail "a failing set fails the comparison"
 	cat "$WORK/fail.out"
+fi
+
+# "known differences pass, a new one fails"
+rm -f "$WORK/node.log" "$WORK/node.count"
+PAGES_DIFF="229 /ui/index DIFF\n   text not shown: \"go back to previous page\"" PATH="$STUBS:$PATH" \
+	sh "$ROOT/tools/release/compare.sh" golden --out "$WORK/out3" > "$WORK/known.out" 2>&1 || true
+PAGES_DIFF="229 /ui/index DIFF\n12 /ui/cron DIFF\n   text not shown: \"x\"" PATH="$STUBS:$PATH" \
+	sh "$ROOT/tools/release/compare.sh" golden --out "$WORK/out4" > "$WORK/new.out" 2>&1 || true
+if grep -q "^pages: ok (known: /ui/index)" "$WORK/known.out" && grep -q "compare golden: ok" "$WORK/known.out" &&
+	grep -q "^pages: FAILED (new: /ui/cron;" "$WORK/new.out" && grep -q "compare golden: FAILED (pages)" "$WORK/new.out"; then
+	ok "known differences pass, a new one fails"
+else
+	fail "known differences pass, a new one fails"
+	cat "$WORK/known.out" "$WORK/new.out"
+fi
+
+# "a seed PHP refused fails"
+rm -f "$WORK/node.log" "$WORK/node.count"
+if SEED_REFUSED=1 PATH="$STUBS:$PATH" sh "$ROOT/tools/release/compare.sh" golden --out "$WORK/out5" > "$WORK/seed.out" 2>&1; then
+	fail "a seed PHP refused fails (exit 0)"
+elif grep -q "^api-trust-ca-seed: FAILED" "$WORK/seed.out"; then
+	ok "a seed PHP refused fails"
+else
+	fail "a seed PHP refused fails"
+	cat "$WORK/seed.out"
 fi
 
 exit "$failed"

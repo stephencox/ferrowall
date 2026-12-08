@@ -31,8 +31,17 @@ step() {
 # A command on the box (its text as one argument).
 box() { echo "$1" | sshpass -e ssh $SSH_OPTS -p "$PORT" root@127.0.0.1 sh; }
 put() { sshpass -e scp -q $SSH_OPTS -P "$PORT" "$1" "root@127.0.0.1:$2"; }
+# Until the box answers `$1`: WAIT_TRIES tries (120, 10 minutes), WAIT_SLEEP seconds apart.
 wait_for() {
-	until box "$1" 2>/dev/null; do sleep 5; done
+	tries=0
+	until box "$1" 2>/dev/null; do
+		tries=$((tries + 1))
+		if [ "$tries" -ge "${WAIT_TRIES:-120}" ]; then
+			echo "state $STATE: the box didn't answer '$1'" >&2
+			exit 1
+		fi
+		sleep "${WAIT_SLEEP:-5}"
+	done
 }
 
 step sh "$SCRATCH" reset

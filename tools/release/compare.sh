@@ -74,15 +74,52 @@ run() {
 }
 
 # The pages, never the firmware check: it reaches OPNsense's mirror (the box resolves through
-# the VM's network), and nothing on the throwaway may.
-only=""
-for url in $(grep -o '"/[^"]*"' "$PARITY/pages.json" | tr -d '"'); do
-	case $url in *"#checkupdate") continue ;; esac
-	for prefix in $(pages_of "$STATE"); do
-		case $url in "$prefix"*) only="$only --only $url" && break ;; esac
+# the VM's network), and nothing on the throwaway may. Golden runs every other page with the
+# linked files; another state its own pages (a partial run, without them).
+NEVER="/ui/core/firmware#checkupdate"
+if [ "$STATE" = golden ]; then
+	selection="--except $NEVER"
+else
+	selection=""
+	set -f
+	for url in $(grep -o '"/[^"]*"' "$PARITY/pages.json" | tr -d '"'); do
+		[ "$url" = "$NEVER" ] && continue
+		for prefix in $(pages_of "$STATE"); do
+			case $url in "$prefix"*) selection="$selection --only $url" && break ;; esac
+		done
 	done
-done
-run pages env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/parity.mjs $SIDES --out "$OUT/pages" $only
+	set +f
+	if [ -z "$selection" ]; then
+		echo "compare $STATE: no page of pages.json starts with $(pages_of "$STATE")" >&2
+		exit 1
+	fi
+fi
+# A page that differs is new unless known-differences.txt lists it for this state; known
+# ones are named, and pass.
+set -f
+(cd "$PARITY" && env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/parity.mjs $SIDES \
+	--out "$OUT/pages" $selection) > "$OUT/pages.log" 2>&1 && pages_rc=0 || pages_rc=$?
+set +f
+if [ "$pages_rc" = 0 ]; then
+	echo "pages: ok"
+else
+	# The report's failing pages: `<key> <url> DIFF|NOT CAPTURED` and `<url> FILE DIFF`.
+	differing=$(awk '/^[0-9]+ .* (DIFF|NOT CAPTURED)$/ { print $2 } /^\/.* FILE DIFF$/ { print $1 }' "$OUT/pages.log")
+	known="" new=""
+	for url in $differing; do
+		if grep -v '^#' "$ROOT/tools/release/known-differences.txt" | grep -q -x -F "$STATE $url"; then
+			known="$known $url"
+		else
+			new="$new $url"
+		fi
+	done
+	if [ -n "$differing" ] && [ -z "$new" ]; then
+		echo "pages: ok (known:$known)"
+	else
+		echo "pages: FAILED (new:${new:- none named, the run itself failed}; see $OUT/pages.log)"
+		failed="$failed pages"
+	fi
+fi
 
 # The menus, with the users' own passwords.
 if [ "$STATE" = golden ]; then
@@ -112,7 +149,8 @@ if [ "$STATE" = golden ]; then
 		--set sets/trust-ca-seed.json --out "$OUT/api-trust-ca-seed" --ssh-port "$PORT" \
 		--api-key-file "$WORK/root.key" --verify-config "$WORK/verified.xml" --side php) \
 		> "$OUT/api-trust-ca-seed.log" 2>&1 || true
-	if grep -q "^calls: [0-9]* sent to php$" "$OUT/api-trust-ca-seed.log"; then
+	if grep -q "^calls: [0-9]* sent to php$" "$OUT/api-trust-ca-seed.log" &&
+		grep -q "^config.xml DIFFERS FROM " "$OUT/api-trust-ca-seed.log"; then
 		echo "api-trust-ca-seed: ok (sent to PHP; the config changed, as a seed does)"
 	else
 		echo "api-trust-ca-seed: FAILED (see $OUT/api-trust-ca-seed.log)"

@@ -1,0 +1,14 @@
+# The pages compare.sh knows differ from stock, one `<state> <url>` per line, each read
+# against stock (tools/release/README.md step 6). A page that differs and isn't here fails.
+# As of 26.7.10p1: stock draws its not-found view ("Go back to previous page") in the shell,
+# where the port answers a bare "Page not found", or for a .php "This page opens in the PHP GUI".
+golden /ui/index
+golden /ui/trust/
+golden /interfaces_wireless.php
+golden /interfaces_wireless_edit.php
+golden /interfaces_wireless_edit.php?id=
+golden /interfaces_wireless_edit.php?id=0
+# Stock's "Congratulations" text after the wizard; the port shows the dashboard.
+golden /index.php?wizard_done
+# The log page without a scope: a stock log page; the port's link to the PHP GUI.
+golden /ui/diagnostics/log/core/

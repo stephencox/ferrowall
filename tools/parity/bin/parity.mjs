@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Compares every menu page of ferrowall with the stock OPNsense GUI.
 //
-//   PARITY_USER=… PARITY_PASS=… node bin/parity.mjs --php <url> --rust <url> --out <dir> [--only <url> ...]
+//   PARITY_USER=… PARITY_PASS=… node bin/parity.mjs --php <url> --rust <url> --out <dir>
+//     [--only <url> ... | --except <url> ...]
+// --only runs those pages alone, without the linked files; --except runs every other page,
+// with them.
 //   node bin/parity.mjs --self-check <dir>/sigs.jsonl
 //
 // Exit status 0 means every page (and file) matched.
@@ -12,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { capture } from "../src/capture.js";
 import { compare, normalise } from "../src/compare.js";
+import { selectPages } from "../src/select.js";
 import { login } from "../src/session.js";
 import {
   BACKEND_IDLE,
@@ -30,6 +34,7 @@ const { values: args } = parseArgs({
     rust: { type: "string" },
     out: { type: "string" },
     only: { type: "string", multiple: true },
+    except: { type: "string", multiple: true },
     "self-check": { type: "string" },
   },
 });
@@ -41,13 +46,15 @@ for (const name of ["php", "rust", "out"]) {
 const user = process.env.PARITY_USER;
 const pass = process.env.PARITY_PASS;
 if (!user || !pass) usage("set PARITY_USER and PARITY_PASS");
-const unknown = (args.only ?? []).filter((url) => !PAGES.includes(url));
+const unknown = [...(args.only ?? []), ...(args.except ?? [])].filter(
+  (url) => !PAGES.includes(url),
+);
 if (unknown.length) usage(`not in pages.json: ${unknown.join(", ")}`);
 process.exit(await run());
 
 function usage(message) {
   console.error(
-    `${message}\nusage: node bin/parity.mjs --php <url> --rust <url> --out <dir> [--only <url> ...]`,
+    `${message}\nusage: node bin/parity.mjs --php <url> --rust <url> --out <dir> [--only <url> ... | --except <url> ...]`,
   );
   process.exit(2);
 }
@@ -109,9 +116,10 @@ async function run() {
       signedIn = false;
     }
   }
-  const only = new Set(args.only ?? []);
-  const pages = PAGES.map((url, key) => ({ key: String(key), url })).filter(
-    ({ url }) => only.size === 0 || only.has(url),
+  const { pages, files: withFiles } = selectPages(
+    PAGES,
+    args.only ?? [],
+    args.except ?? [],
   );
   mkdirSync(args.out, { recursive: true });
   const signatures = new Map();
@@ -132,7 +140,7 @@ async function run() {
     await tabs.php.waitForTimeout(800);
   }
   const files =
-    signedIn && only.size === 0
+    signedIn && withFiles
       ? await compareFiles(tabs, bases)
       : { lines: [], clean: true, summary: "" };
   await browser.close();

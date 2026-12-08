@@ -43,7 +43,8 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    state.sh resets and starts the box itself: run it on a stopped or a booted box, never one
    still booting (its reset asks for a shutdown over SSH, which a booting box can't answer,
    and gives up after 300 s). Rehearsed on 26.7.10p1 (2026-12-09): `state.sh golden` takes
-   about 2 minutes and `compare.sh golden` about 50 (246 pages, three menus, 23 API sets);
+   about 2 minutes and `compare.sh golden` about 50 (245 pages and the linked files, three
+   menus, 23 API sets);
    `state.sh vpn` about 3 minutes and `compare.sh vpn` about 4 (22 pages, the `vpn` set).
    `RELEASE_DRY_RUN=1 sh tools/release/state.sh <state>` prints a state's steps without
    running them; `test_release.sh` (run by `tools/ci-local.sh`) checks both scripts without a
@@ -84,9 +85,10 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      `--api-key-file` (root's key) and `--verify-config` from a copy of `/conf/config.xml`
      taken just before it; `trust-ca-seed` with `--side php` before the trust sets, as it
      adds the CAs they read, and so changes the config on purpose: api.mjs exits 1 on it, and
-     compare.sh passes it when all its calls were sent. Every state gets
+     compare.sh passes it when all its calls were sent and the config did change (a seed PHP
+     refused leaves it as it was). Every state gets
      `port/test/configure.sh` (the helpers: without them the Trust, OpenVPN and IPsec
-     answers fall back), and the sets run in six of them, each from a reset:
+     answers fall back), and the sets run in these states, each from a reset:
      - golden (as above): every set but `firewall`, `firewall-saves`, `nat-validation`,
        `vpn` and `services`;
      - rules (`firewall_seed.sh rules-lab`, then `configctl filter reload`): `firewall`,
@@ -113,7 +115,7 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      - portal (`interfaces_seed.sh lab`, `portal_seed.sh lab` and `start`, the helpers):
        `portal`, and the Captive Portal pages again (the vouchers through the port's vouchers
        helper).
-     Each of these four wants `tools/goldens/http_setup.php` run on the box before its seed
+     state.sh runs `tools/goldens/http_setup.php` on the box before every state's seeds
      (root's API key, which the seeds use, and the `limited` user), as `http.sh` does.
      - power (the helpers, the build deployed, then `power_seed.sh lab` last: a filter
        reload rewrites its `/tmp/rules.error`): `power`, and the Power pages and
@@ -125,18 +127,16 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      - netflow (the helpers, the build deployed, then `netflow_seed.sh lab` and `data`:
        capture on vtnet2 as opt2, the lab's flows at fixed times and in the last two
        hours; nothing started): `netflow`, and the NetFlow and Insight pages again.
-     The pages never include `/ui/core/firmware#checkupdate`: it runs a real firmware check,
+     The pages never include `/ui/core/firmware#checkupdate` (golden runs parity.mjs with
+     `--except` it, so the linked files are still compared): it runs a real firmware check,
      and the box reaches OPNsense's mirror through the VM's network (on 2026-12-09 it did,
      and upgraded `pkg` on the throwaway). The throwaway reaches out without it too (ntpd's
      pool, Unbound's roots) as long as `scratch.sh`'s LAN is an unrestricted `-netdev user`.
 
-     The golden pages' known differences, as of 26.7.10p1 (each read against stock): stock
-     draws its not-found view (`Go back to previous page`) in the shell for `/ui/index`,
-     `/ui/trust/` and the four `interfaces_wireless*.php` pages 26.7 no longer has, where the
-     port answers a bare `Page not found` (or "This page opens in the PHP GUI" for a `.php`);
-     `index.php?wizard_done` is stock's "Congratulations" text and the port's dashboard; and
-     `/ui/diagnostics/log/core/` without a scope is a stock log page and the port's PHP-GUI
-     link. Any other difference is new.
+     A page that differs passes only when `known-differences.txt` lists it for that state,
+     each entry read against stock and explained there; compare.sh names the known ones
+     (`pages: ok (known: …)`) and fails on any other (`pages: FAILED (new: …)`). A release
+     that changes a known page's answer gets its entry re-read, or removed once ported.
 
 7. **Close the checklist.** Every row of `docs/releases/<version>.md` names the commit that
    carried it or why it changes nothing ferrowall answers.

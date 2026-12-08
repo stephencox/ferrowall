@@ -3,6 +3,12 @@
 ferrowall targets one OPNsense release at a time. Moving it to the next one is done on the
 throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order.
 
+0. **Is there a release to carry?** `sh tools/release/check.sh` compares OPNsense's newest
+   final release (the tags of github.com/opnsense/core; betas, release candidates and
+   hotfixes don't count) with the versions ferrowall is verified for (`guard/*.json`, a
+   hotfix `26.7.10p1` counting as `26.7.10`), and prints `up to date: …` or `new release: …`.
+   It reads GitHub's public tags and sends nothing else; `test_check.sh` checks it offline.
+
 1. **Archive the old box's GUI.** Boot the throwaway on its golden and archive what the GUI
    is made of, with the package list: `sh tools/release/archive.sh OLD` writes
    `gui-OLD.tar.gz` and `pkg-OLD.txt` in the current directory.

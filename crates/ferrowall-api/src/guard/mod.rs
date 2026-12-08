@@ -3,3 +3,5 @@
 //! stand on changed files and so are read-only in ferrowall.
 
 pub mod manifest;
+pub mod pages;
+pub mod state;

@@ -53,7 +53,7 @@ impl Route {
 }
 
 /// `str_replace('_', '', ucwords($segment, '_'))`.
-fn camel(segment: &str) -> String {
+pub(crate) fn camel(segment: &str) -> String {
     let mut out = String::with_capacity(segment.len());
     let mut upper = true;
     for c in segment.chars() {

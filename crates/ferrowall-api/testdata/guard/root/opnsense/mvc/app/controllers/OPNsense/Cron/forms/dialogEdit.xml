@@ -1,0 +1,3 @@
+<form>
+    <field><id>job.minutes</id><label>Minutes</label><type>text</type></field>
+</form>

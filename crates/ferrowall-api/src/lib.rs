@@ -111,6 +111,9 @@ pub struct AppState {
     pub regdomain: PathBuf,
     /// The core's version file, which `opnsense-version` reads.
     pub version_file: PathBuf,
+    /// The update guard over the installed OPNsense (`/usr/local`), against the verified
+    /// manifests.
+    pub guard: guard::state::Guard,
     /// `php_uname('v')`: the kernel's version string.
     pub uname_version: String,
     /// The crash reporter's files: `/var/crash`, PHP's error log, and the boot messages.
@@ -165,6 +168,11 @@ impl AppState {
             contrib_dir: PathBuf::from("/usr/local/opnsense/contrib"),
             regdomain: PathBuf::from("/etc/regdomain.xml"),
             version_file: PathBuf::from("/usr/local/opnsense/version/core"),
+            guard: guard::state::Guard::new(
+                PathBuf::from("/usr/local"),
+                PathBuf::from("/usr/local/opnsense/version/core"),
+                guard::manifest::verified(),
+            ),
             uname_version: rustix::system::uname()
                 .version()
                 .to_string_lossy()

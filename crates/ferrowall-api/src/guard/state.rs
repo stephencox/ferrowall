@@ -88,6 +88,19 @@ pub(crate) fn sums(root: &Path) -> Sums {
     Sums { files }
 }
 
+/// A manifest of the tree at `root` as it is now, as `tools/guard/record.sh` records one
+/// from a box (an unreadable file is left out).
+pub fn record(root: &Path, version: &str) -> Manifest {
+    Manifest {
+        version: version.into(),
+        files: sums(root)
+            .files
+            .into_iter()
+            .filter_map(|(path, sum)| Some((path, sum?)))
+            .collect(),
+    }
+}
+
 /// The installed core's `product_version`, or nothing.
 fn installed(version_file: &Path) -> String {
     std::fs::read_to_string(version_file)
@@ -303,18 +316,6 @@ mod tests {
         dir
     }
 
-    /// A manifest of `root` as it is now, as the recorder would make it.
-    fn manifest_of(root: &Path, version: &str) -> Manifest {
-        Manifest {
-            version: version.into(),
-            files: sums(root)
-                .files
-                .into_iter()
-                .map(|(path, sum)| (path, sum.unwrap()))
-                .collect(),
-        }
-    }
-
     fn leaked(manifests: Vec<Manifest>) -> &'static [Manifest] {
         Box::leak(manifests.into_boxed_slice())
     }
@@ -324,7 +325,7 @@ mod tests {
     #[test]
     fn nothing_changed_against_its_own_manifest() {
         let root = copy();
-        let manifests = leaked(vec![manifest_of(root.path(), "26.7.10p1")]);
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
         let snapshot = compute(
             root.path(),
             &root.path().join("opnsense/version/core"),
@@ -338,7 +339,7 @@ mod tests {
     #[test]
     fn a_changed_file_is_changed() {
         let root = copy();
-        let manifests = leaked(vec![manifest_of(root.path(), "26.7.10p1")]);
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
         let path = root.path().join(SETTINGS);
         let text = std::fs::read_to_string(&path).unwrap();
         std::fs::write(&path, format!("{text}\n")).unwrap();
@@ -353,7 +354,7 @@ mod tests {
     #[test]
     fn a_missing_file_and_a_new_file_are_changed() {
         let root = copy();
-        let manifests = leaked(vec![manifest_of(root.path(), "26.7.10p1")]);
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
         let gone = "opnsense/mvc/app/models/OPNsense/Cron/Cron.php";
         let new = "opnsense/mvc/app/controllers/OPNsense/Cron/forms/extra.xml";
         std::fs::remove_file(root.path().join(gone)).unwrap();
@@ -378,8 +379,8 @@ mod tests {
     #[test]
     fn the_closest_manifest_is_used() {
         let root = copy();
-        let near = manifest_of(root.path(), "26.7.10p1");
-        let mut far = manifest_of(root.path(), "26.7.9");
+        let near = record(root.path(), "26.7.10p1");
+        let mut far = record(root.path(), "26.7.9");
         for sum in far.files.values_mut().take(3) {
             *sum = "0".repeat(64);
         }
@@ -399,7 +400,7 @@ mod tests {
     #[test]
     fn a_tree_that_cant_be_listed_is_all_changed() {
         let root = copy();
-        let manifests = leaked(vec![manifest_of(root.path(), "26.7.10p1")]);
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
         std::fs::remove_dir_all(root.path().join("opnsense/mvc/app/views")).unwrap();
         let snapshot = compute(
             root.path(),
@@ -423,7 +424,7 @@ mod tests {
     fn an_unreadable_file_is_changed() {
         use std::os::unix::fs::PermissionsExt;
         let root = copy();
-        let manifests = leaked(vec![manifest_of(root.path(), "26.7.10p1")]);
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
         let path = root.path().join(SETTINGS);
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o000)).unwrap();
         // Root reads it anyway: nothing to test there.
@@ -443,7 +444,7 @@ mod tests {
     fn an_update_is_noticed_without_a_restart() {
         let root = copy();
         let version = root.path().join("opnsense/version/core");
-        let manifests = leaked(vec![manifest_of(root.path(), "26.7.10p1")]);
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
         let guard = Guard::new(root.path().to_path_buf(), version.clone(), manifests)
             .with_interval(Duration::ZERO);
         assert!(guard.snapshot().changed.is_empty());

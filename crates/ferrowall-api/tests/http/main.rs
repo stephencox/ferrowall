@@ -41,6 +41,7 @@ mod firewall_migration;
 mod firewall_nat;
 mod firmware;
 mod gateways;
+mod guard;
 mod hasync;
 mod hostdiscovery;
 mod ids;

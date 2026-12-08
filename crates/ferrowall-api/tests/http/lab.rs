@@ -12,6 +12,7 @@ use base64::Engine;
 use bytes::Bytes;
 use ferrowall_api::auth::password;
 use ferrowall_api::backend::Configd;
+use ferrowall_api::guard::state::Guard;
 use ferrowall_api::mvc::router::Endpoints;
 use ferrowall_api::mvc::session::SessionStore;
 use ferrowall_api::{router, AppState, Router};
@@ -305,6 +306,22 @@ fn app_tree(dir: &Path) -> PathBuf {
 
 /// The lab, its API answering `extra` routes besides ferrowall's own.
 pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)]) -> Lab {
+    // No tracked files and no verified version: nothing is changed, every page writes.
+    lab_built(extra, |dir, version| {
+        Guard::new(dir.join("guard"), version.to_path_buf(), &[])
+    })
+}
+
+/// The lab with the update guard `make` builds in its directory (given the lab's directory
+/// and version file).
+pub fn lab_guarded(make: impl FnOnce(&Path, &Path) -> Guard) -> Lab {
+    lab_built(&[], make)
+}
+
+fn lab_built(
+    extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)],
+    make: impl FnOnce(&Path, &Path) -> Guard,
+) -> Lab {
     let dir = tempfile::tempdir().unwrap();
     let app = app_tree(dir.path());
     let www = dir.path().join("www");
@@ -369,6 +386,7 @@ pub fn lab_with(extra: &[(&str, &str, &str, ferrowall_api::mvc::router::Handler)
     // The core's version file, the throwaway VM's.
     let version =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/firmware/version-core.json");
+    state.guard = make(dir.path(), &version);
     state.version_file = version;
     // The crash reporter's files, none there to begin with, and the VM's kernel version.
     state.crash_dir = dir.path().join("crash");

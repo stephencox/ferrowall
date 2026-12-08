@@ -281,6 +281,12 @@ pub fn post(
     if page.reads {
         return read_post(state, page, catalog, posted, revision, client);
     }
+    // A page whose script changed since the verified version saves nothing: refused before
+    // anything is checked, written or run.
+    let name = page.name.strip_suffix(".php").unwrap_or(page.name);
+    if let Some(refused) = crate::guard::refusal(state, crate::guard::pages::Target::Legacy(name)) {
+        return Ok(json!({"result": "failed", "input_errors": [refused]}));
+    }
     let mut prefetched = HashMap::new();
     for event in page.prefetch {
         use ferrowall_model::Backend;

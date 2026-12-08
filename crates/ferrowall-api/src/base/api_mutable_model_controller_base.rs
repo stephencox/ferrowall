@@ -168,6 +168,7 @@ impl Edit<'_> {
     /// `Config::getInstance()->save()`: the locked config as other models left it, saved
     /// whatever this controller's own model holds (refused for a read-only user).
     pub fn save_config(&mut self) -> Outcome {
+        crate::guard::api(self.state, self.call)?;
         let user = self
             .call
             .user
@@ -815,6 +816,7 @@ impl ModelController {
         ctx: &Context,
         (disable_validation, audit): (bool, Option<&str>),
     ) -> Outcome {
+        crate::guard::api(state, call)?;
         let user = call.user.as_ref().map_or("", |user| user.name.as_str());
         if state.acl().has_privilege(
             &config.document,
@@ -1345,6 +1347,7 @@ pub fn check_value_in_use(
 
 /// `ApiControllerBase::throwReadOnly()`: a user with `user-config-readonly` may not write.
 pub(crate) fn throw_read_only(state: &AppState, call: &Call) -> Result<(), Failure> {
+    crate::guard::api(state, call)?;
     let user = call.user.as_ref().map_or("", |user| user.name.as_str());
     let doc = Config::open(&state.config_path)?.document;
     if state

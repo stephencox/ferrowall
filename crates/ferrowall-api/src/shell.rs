@@ -198,6 +198,56 @@ pub(crate) fn host_name(doc: &Document) -> String {
     }
 }
 
+/// The update guard's facts: the installed and verified versions, the menu's pages and the
+/// legacy pages that stand on a changed file (paths only), and the message saying why.
+fn guard_facts(state: &crate::AppState, doc: &Document, user: &str) -> Value {
+    use crate::guard::pages::Target;
+    let snapshot = state.guard.snapshot();
+    let mut readonly = std::collections::BTreeSet::new();
+    if !snapshot.changed.is_empty() {
+        let menu = MenuSystem::load(&state.app_dir, &state.www_dir, doc, user);
+        let mut urls = Vec::new();
+        collect_urls(&menu.items("", &Default::default()), &mut urls);
+        urls.extend(
+            crate::www::legacy::pages()
+                .iter()
+                .map(|page| format!("/{}", page.name)),
+        );
+        for url in urls {
+            let path = url.split(['?', '#']).next().unwrap_or("").to_string();
+            let target = if path.starts_with("/ui/") {
+                Target::Ui(&path)
+            } else if let Some(name) = path
+                .strip_prefix('/')
+                .and_then(|name| name.strip_suffix(".php"))
+            {
+                Target::Legacy(name)
+            } else {
+                continue;
+            };
+            if snapshot.guarded(&state.guard.files(target)) {
+                readonly.insert(path.clone());
+            }
+        }
+    }
+    json!({
+        "installed": snapshot.installed,
+        "verified": snapshot.verified,
+        "readonly": readonly.into_iter().collect::<Vec<_>>(),
+        "message": crate::guard::state::message(&snapshot),
+    })
+}
+
+fn collect_urls(entries: &[Entry], out: &mut Vec<String>) {
+    for entry in entries {
+        let url = entry.text("Url");
+        if !url.is_empty() {
+            out.push(url.to_string());
+        }
+        collect_urls(&entry.children, out);
+    }
+}
+
 /// The shell's facts: the user, `hostname.domain` as the stock page title shows it, the
 /// language, the PHP GUI's `system/webgui` protocol and port (the protocol's own when
 /// empty), and the core's version and product details (`opnsense-version`), which some
@@ -234,6 +284,8 @@ fn shell(state: &crate::AppState, doc: &Document, user: &str, language: &str) ->
             "copyright_years": crate::php::string(&core["product_copyright_years"]),
             "copyright_owner": crate::php::string(&core["product_copyright_owner"]),
         },
+        // The update guard: the pages read-only here, and why.
+        "guard": guard_facts(state, doc, user),
         // The layout's `data-favorites`: the user's menu favourites as stored.
         "favorites": crate::menu::favorites(doc, user)
             .into_iter()

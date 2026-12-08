@@ -101,6 +101,7 @@ function Ticking({
   width,
   columns,
   onConfig,
+  onTitle,
 }: {
   type: WidgetType;
   config: Record<string, unknown>;
@@ -109,6 +110,7 @@ function Ticking({
   width: number;
   columns: number;
   onConfig: (config: Record<string, unknown>) => void;
+  onTitle: (title: string | undefined) => void;
 }) {
   const tick = useTick();
   const Widget = type.component;
@@ -123,6 +125,7 @@ function Ticking({
       width={width}
       columns={columns}
       onConfig={onConfig}
+      onTitle={onTitle}
     />
   );
 }
@@ -142,13 +145,16 @@ function AskingOptionsDialog({
   onClose: () => void;
 }) {
   const [answer, setAnswer] = useState<{ found: unknown }>();
-  const path = type.optionsFrom;
+  const from = type.optionsFrom;
+  const paths = from === undefined ? [] : Array.isArray(from) ? from : [from];
+  const asked = paths.join("\n");
   useEffect(() => {
-    if (path === undefined) return undefined;
+    if (asked === "") return undefined;
     let alive = true;
-    call<unknown>("GET", path).then(
+    const list = asked.split("\n");
+    Promise.all(list.map((path) => call<unknown>("GET", path))).then(
       (found) => {
-        if (alive) setAnswer({ found });
+        if (alive) setAnswer({ found: list.length === 1 ? found[0] : found });
       },
       () => {
         if (alive) setAnswer({ found: undefined });
@@ -157,8 +163,8 @@ function AskingOptionsDialog({
     return () => {
       alive = false;
     };
-  }, [path]);
-  if (path !== undefined && answer === undefined) return null;
+  }, [asked]);
+  if (asked !== "" && answer === undefined) return null;
   return (
     <OptionsDialog
       {...props}
@@ -183,8 +189,23 @@ function OptionsDialog({
 }) {
   const t = useTranslations();
   const [values, setValues] = useState(() => withDefaults(config, options));
+  /** A select's choices: its parent's value's when it depends on another (`dependsOn`). */
+  const choicesOf = (option: WidgetOption, current: Record<string, unknown>) =>
+    option.dependsOn !== undefined && option.optionsByValue !== undefined
+      ? (option.optionsByValue[shown(current[option.dependsOn])] ?? [])
+      : (option.options ?? []);
   const set = (key: string, value: unknown) =>
-    setValues((current) => ({ ...current, [key]: value }));
+    setValues((current) => {
+      const next = { ...current, [key]: value };
+      // The dialog's updateOptions(): a dependent keeps its value while it is still a
+      // choice, else takes the first.
+      for (const [name, option] of Object.entries(options)) {
+        if (option.dependsOn !== key) continue;
+        const choices = choicesOf(option, next).map((choice) => choice.value);
+        if (!choices.includes(shown(next[name]))) next[name] = choices[0];
+      }
+      return next;
+    });
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
       <DialogTitle>{title}</DialogTitle>
@@ -213,7 +234,7 @@ function OptionsDialog({
                     key={key}
                     label={label}
                     value={shown(value)}
-                    options={(option.options ?? []).map((choice) => [
+                    options={choicesOf(option, values).map((choice) => [
                       choice.value,
                       choice.label,
                     ])}
@@ -381,6 +402,17 @@ export function WidgetManager({
   const [adding, setAdding] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [configuring, setConfiguring] = useState<string>();
+  // Titles widgets gave their frames (`callbacks.updateTitle`), by instance.
+  const [titles, setTitles] = useState<Record<string, string>>({});
+  const retitle = useCallback((id: string, title: string | undefined) => {
+    setTitles((current) => {
+      if (current[id] === title) return current;
+      const next = { ...current };
+      if (title === undefined) delete next[id];
+      else next[id] = title;
+      return next;
+    });
+  }, []);
   const [heights, setHeights] = useState<Record<string, number>>({});
   const [width, setWidth] = useState<number>();
   const grid = useRef<HTMLDivElement>(null);
@@ -450,7 +482,9 @@ export function WidgetManager({
   /** A height within the widget's type's cap. */
   const capped = (instance: SavedWidget, height: number) => {
     const most = typeOf(instance)?.maxHeight;
-    return most === undefined ? height : Math.min(height, most);
+    if (most === undefined) return height;
+    // createGridItem(): a numeric sizeToContent becomes the saved height, when there is one.
+    return Math.min(height, instance.h ?? most);
   };
   /** The widgets sized, at `count` columns their places for it when saved. */
   const sizedFor = (count: number) =>
@@ -556,8 +590,17 @@ export function WidgetManager({
     setAdding(false);
     if (types.length === 0) return;
     const added = [...instances];
-    for (const type of types)
-      added.push({ id: instanceId(type, added), type, widget: {}, extra: {} });
+    for (const type of types) {
+      const module = modules?.find((one) => one.id === type);
+      const w = module ? registry[module.module]?.w : undefined;
+      added.push({
+        id: instanceId(type, added),
+        type,
+        widget: {},
+        extra: {},
+        ...(w === undefined ? {} : { w }),
+      });
+    }
     setInstances(added);
     setDirty(true);
   };
@@ -734,7 +777,7 @@ export function WidgetManager({
               ref={measure(item.id)}
             >
               <WidgetFrame
-                title={title}
+                title={titles[item.id] ?? title}
                 link={module?.link ?? ""}
                 editing={editing}
                 titleVisible={type?.titleVisible}
@@ -760,6 +803,7 @@ export function WidgetManager({
                     width={((width ?? WIDEST) * item.w) / columns}
                     columns={columns}
                     onConfig={(widget) => configure(item.id, widget)}
+                    onTitle={(given) => retitle(item.id, given)}
                   />
                 )}
               </WidgetFrame>

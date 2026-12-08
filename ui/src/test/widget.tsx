@@ -62,6 +62,7 @@ export function renderWidget(
         width={drawn.width ?? 1000}
         columns={drawn.columns ?? 12}
         onConfig={drawn.onConfig ?? (() => undefined)}
+        onTitle={drawn.onTitle ?? (() => undefined)}
       />
     </WidgetFrame>
   );

@@ -15,11 +15,13 @@ afterEach(() => {
 function Streaming({
   path,
   onMessage,
+  options,
 }: {
   path: string | null;
-  onMessage: (data: unknown) => void;
+  onMessage: (data: unknown, type: string) => void;
+  options?: Parameters<typeof useEventStream>[2];
 }) {
-  useEventStream(path, onMessage);
+  useEventStream(path, onMessage, options);
   return null;
 }
 
@@ -154,4 +156,78 @@ test("a stream refused before it opens is tried again, three times in all", asyn
     await vi.advanceTimersByTimeAsync(60000);
   });
   expect(streams()).toHaveLength(3);
+});
+
+test("named events are handed with their type", () => {
+  const got: Array<[unknown, string]> = [];
+  render(
+    <Streaming
+      path="/api/log"
+      onMessage={(data, type) => got.push([data, type])}
+      options={{ events: ["log", "keepalive"] }}
+    />,
+  );
+  act(() => {
+    streams()[0]?.open();
+    streams()[0]?.emit("log", '{"line":"a"}');
+    streams()[0]?.message({ backlog: 1 });
+  });
+  expect(got).toEqual([
+    [{ line: "a" }, "log"],
+    [{ backlog: 1 }, "message"],
+  ]);
+});
+
+test("raw hands the data as it came", () => {
+  const got: Array<[unknown, string]> = [];
+  render(
+    <Streaming
+      path="/api/log"
+      onMessage={(data, type) => got.push([data, type])}
+      options={{ events: ["keepalive"], raw: true }}
+    />,
+  );
+  act(() => {
+    streams()[0]?.open();
+    streams()[0]?.emit("keepalive", "");
+    streams()[0]?.message("not json");
+  });
+  expect(got).toEqual([
+    ["", "keepalive"],
+    ["not json", "message"],
+  ]);
+});
+
+test("onClosed runs when the stream is left", async () => {
+  vi.useFakeTimers();
+  const closed = vi.fn();
+  const { unmount } = render(
+    <Streaming
+      path="/api/x"
+      onMessage={() => undefined}
+      options={{ onClosed: closed }}
+    />,
+  );
+  act(() => {
+    streams()[0]?.open();
+    streams()[0]?.fail(2);
+  });
+  expect(closed).toHaveBeenCalledTimes(1);
+  unmount();
+  const tries = vi.fn();
+  render(
+    <Streaming
+      path="/api/y"
+      onMessage={() => undefined}
+      options={{ onClosed: tries }}
+    />,
+  );
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(10000);
+  });
+  expect(tries).not.toHaveBeenCalled();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(5000);
+  });
+  expect(tries).toHaveBeenCalledTimes(1);
 });

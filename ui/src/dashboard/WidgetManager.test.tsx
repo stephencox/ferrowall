@@ -655,3 +655,200 @@ test("a widget is told its width", async () => {
   render(<WidgetManager registry={{ "Memory.js": { component: Sized } }} />);
   expect(await screen.findByText("width 400 columns 12")).toBeVisible();
 });
+
+test("a dependent option follows its parent", async () => {
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        {
+          id: "healthgraph",
+          x: 0,
+          y: 0,
+          w: 4,
+          widget: { category: "system", subject: "memory" },
+        },
+      ],
+    },
+  });
+  const subjects = {
+    system: [
+      { value: "cpu", label: "CPU" },
+      { value: "memory", label: "Memory" },
+    ],
+    packets: [
+      { value: "lan", label: "LAN" },
+      { value: "wan", label: "WAN" },
+    ],
+  };
+  render(
+    <WidgetManager
+      registry={{
+        "HealthGraph.js": {
+          component: Fake,
+          options: () => ({
+            category: {
+              type: "select",
+              title: "Category",
+              options: [
+                { value: "system", label: "System" },
+                { value: "packets", label: "Packets" },
+              ],
+              default: "system",
+            },
+            subject: {
+              type: "select",
+              title: "Subject",
+              options: subjects.system,
+              optionsByValue: subjects,
+              dependsOn: "category",
+              default: "cpu",
+            },
+          }),
+        },
+      }}
+    />,
+  );
+  await screen.findByRole("region", { name: "Health Graph" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Options: Health Graph" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  const subject = () =>
+    within(dialog).getByRole<HTMLSelectElement>("combobox", {
+      name: "Subject",
+    });
+  // The saved subject is still a choice: kept.
+  expect(subject().value).toBe("memory");
+  await userEvent.selectOptions(
+    within(dialog).getByRole("combobox", { name: "Category" }),
+    "packets",
+  );
+  expect([...subject().options].map((option) => option.value)).toEqual([
+    "lan",
+    "wan",
+  ]);
+  expect(subject().value).toBe("lan");
+});
+
+test("options from several answers", async () => {
+  const given: unknown[] = [];
+  stubFetch(({ url }) => {
+    if (url === `${API}get_dashboard`)
+      return new Response(
+        JSON.stringify({
+          modules: DASHBOARD.modules,
+          dashboard: {
+            options: [],
+            widgets: [{ id: "healthgraph", x: 0, y: 0, w: 4 }],
+          },
+        }),
+        { status: 200 },
+      );
+    if (url === "/api/a") return new Response('{"a":1}', { status: 200 });
+    if (url === "/api/b") return new Response('{"b":2}', { status: 200 });
+    return new Response("{}", { status: 200 });
+  });
+  render(
+    <WidgetManager
+      registry={{
+        "HealthGraph.js": {
+          component: Fake,
+          optionsFrom: ["/api/a", "/api/b"],
+          options: (_, answer) => {
+            given.push(answer);
+            return { note: { type: "text", title: "Note", default: "" } };
+          },
+        },
+      }}
+    />,
+  );
+  await screen.findByRole("region", { name: "Health Graph" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Options: Health Graph" }),
+  );
+  await screen.findByRole("dialog");
+  expect(given).toContainEqual([{ a: 1 }, { b: 2 }]);
+});
+
+function Retitling({ onTitle }: WidgetProps) {
+  return (
+    <>
+      <button onClick={() => onTitle("Health Graph: System — cpu")}>
+        retitle
+      </button>
+      <button onClick={() => onTitle(undefined)}>untitle</button>
+    </>
+  );
+}
+
+test("a widget can retitle its frame", async () => {
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [{ id: "healthgraph", x: 0, y: 0, w: 4 }],
+    },
+  });
+  render(
+    <WidgetManager registry={{ "HealthGraph.js": { component: Retitling } }} />,
+  );
+  await screen.findByRole("region", { name: "Health Graph" });
+  await userEvent.click(screen.getByRole("button", { name: "retitle" }));
+  expect(
+    screen.getByRole("region", { name: "Health Graph: System — cpu" }),
+  ).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "untitle" }));
+  expect(screen.getByRole("region", { name: "Health Graph" })).toBeVisible();
+});
+
+test("a capped widget is capped at its saved height", async () => {
+  measured(1200, 900);
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "memory", x: 0, y: 0, w: 4, h: 300 },
+        { id: "disk", x: 0, y: 1, w: 4 },
+      ],
+    },
+  });
+  render(
+    <WidgetManager
+      registry={{
+        "Memory.js": { component: Fake, maxHeight: 650 },
+        "Disk.js": { component: Fake },
+      }}
+    />,
+  );
+  const disk = await screen.findByRole("region", { name: "Disk" });
+  // createGridItem(): the saved height is the cap, then the 10 px gap.
+  await waitFor(() => expect(disk.parentElement?.dataset.y).toBe("310"));
+});
+
+test("a new widget takes its type's width", async () => {
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: { options: [], widgets: [{ id: "memory", x: 0, y: 0, w: 2 }] },
+  });
+  render(
+    <WidgetManager
+      registry={{
+        "Memory.js": { component: Fake },
+        "HealthGraph.js": { component: Fake, w: 4, minW: 3 },
+      }}
+    />,
+  );
+  await screen.findByRole("region", { name: "Memory" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(screen.getByRole("button", { name: "Add Widget" }));
+  const dialog = screen.getByRole("dialog");
+  await userEvent.click(within(dialog).getByLabelText("Health Graph"));
+  await userEvent.click(within(dialog).getByRole("button", { name: "Add" }));
+  const added = await screen.findByRole("region", { name: "Health Graph" });
+  expect(added.parentElement?.dataset.w).toBe("4");
+});

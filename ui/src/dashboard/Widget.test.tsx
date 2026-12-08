@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { useTick, useWidgetData, WidgetFrame } from "./Widget";
+import { useTick, useWidgetData, useWidgetLoad, WidgetFrame } from "./Widget";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -14,7 +14,11 @@ const controls = {
 };
 
 function framed(children: React.ReactNode, tickTimeout = 10) {
-  return render(
+  return render(frame(children, tickTimeout));
+}
+
+function frame(children: React.ReactNode, tickTimeout = 10) {
+  return (
     <WidgetFrame
       title="widget"
       link=""
@@ -23,7 +27,7 @@ function framed(children: React.ReactNode, tickTimeout = 10) {
       tickTimeout={tickTimeout}
     >
       {children}
-    </WidgetFrame>,
+    </WidgetFrame>
   );
 }
 
@@ -114,4 +118,54 @@ test("a request that never answers fails after 20 s, and the next tick asks agai
   expect(screen.getByText("Failed to load widget")).toBeTruthy();
   await elapse(10000);
   expect(asked.map((at) => at - start)).toEqual([0, 30000]);
+});
+
+function Loading({ k, load }: { k: string; load: () => Promise<string> }) {
+  const data = useWidgetLoad(useTick(), k, load);
+  return <span>{data ?? "waiting"}</span>;
+}
+
+test("a load runs each tick and when its key changes", async () => {
+  vi.useFakeTimers();
+  const keys: string[] = [];
+  const load = (k: string) => () => {
+    keys.push(k);
+    return Promise.resolve(`loaded ${k}`);
+  };
+  const view = framed(<Loading k="a" load={load("a")} />);
+  await elapse(100);
+  expect(screen.getByText("loaded a")).toBeTruthy();
+  view.rerender(frame(<Loading k="b" load={load("b")} />));
+  await elapse(100);
+  expect(screen.getByText("loaded b")).toBeTruthy();
+  expect(keys).toEqual(["a", "b"]);
+  await elapse(10000);
+  expect(keys).toEqual(["a", "b", "b"]);
+});
+
+test("a load that fails or hangs is as a request", async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const failing = framed(
+    <Loading k="f" load={() => Promise.reject(new Error("no"))} />,
+  );
+  await elapse(100);
+  expect(screen.getByText("Failed to load widget")).toBeTruthy();
+  failing.unmount();
+  let calls = 0;
+  framed(
+    <Loading
+      k="h"
+      load={() => {
+        calls += 1;
+        return new Promise<string>(() => undefined);
+      }}
+    />,
+  );
+  await elapse(19900);
+  expect(screen.queryByText("Failed to load widget")).toBeNull();
+  await elapse(200);
+  expect(screen.getByText("Failed to load widget")).toBeTruthy();
+  await elapse(10000);
+  expect(calls).toBe(2);
 });

@@ -13,9 +13,21 @@ export class FakeEventSource {
   onopen: ((event: Event) => void) | null = null;
   onmessage: ((event: MessageEvent) => void) | null = null;
   onerror: ((event: Event) => void) | null = null;
+  readonly listeners: Record<string, Array<(event: MessageEvent) => void>> = {};
 
   constructor(readonly url: string) {
     FakeEventSource.instances.push(this);
+  }
+
+  addEventListener(type: string, listener: (event: MessageEvent) => void) {
+    (this.listeners[type] ??= []).push(listener);
+  }
+
+  /** A named event (`event: <type>`), its data as sent. */
+  emit(type: string, data: string) {
+    if (this.closed) return;
+    for (const listener of this.listeners[type] ?? [])
+      listener(new MessageEvent(type, { data }));
   }
 
   close() {

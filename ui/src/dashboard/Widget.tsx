@@ -53,6 +53,9 @@ export interface WidgetProps {
   columns: number;
   /** New options, as the options dialog saves them. */
   onConfig: (config: Record<string, unknown>) => void;
+  /** A title for the frame in place of the metadata's (`callbacks.updateTitle`);
+   * `undefined` puts the metadata's back. */
+  onTitle: (title: string | undefined) => void;
 }
 
 /** One field of a widget's options dialog (`getWidgetOptions()`). */
@@ -63,6 +66,10 @@ export interface WidgetOption {
   options?: Array<{ value: string; label: string }>;
   placeholder?: string;
   maxlength?: number;
+  /** The option whose value picks this one's choices (`dependsOn`)... */
+  dependsOn?: string;
+  /** ...from these, by that value (`optionsByValue`). */
+  optionsByValue?: Record<string, Array<{ value: string; label: string }>>;
 }
 
 /** A kind of widget, by its module file (`Memory.js`). */
@@ -76,9 +83,12 @@ export interface WidgetType {
     answer?: unknown,
   ) => Record<string, WidgetOption>;
   /** The path whose answer `options` is built from (`getWidgetOptions()` asking an
-   * endpoint): the dialog asks it when opened, and the widget is given its saved config
-   * as it is, to apply `withDefaults()` with its own answer. */
-  optionsFrom?: string;
+   * endpoint), or several, whose answers `options` gets as a list in order: the dialog asks
+   * them when opened, and the widget is given its saved config as it is, to apply
+   * `withDefaults()` with its own answers. */
+  optionsFrom?: string | string[];
+  /** The width a new one is added with (`getGridOptions().w`); the narrowest otherwise. */
+  w?: number;
   /** Its tallest in pixels, its content scrolling past it (a numeric `sizeToContent`). */
   maxHeight?: number;
   /** The narrowest it may be: 1 for a gauge, else 2 (createGridItem's `minW`). */
@@ -147,8 +157,24 @@ export function useTick(): number {
  * way. A failure shows the frame's "Failed to load widget" until a tick succeeds; an
  * answer that comes after the widget has gone, or after a newer tick, is dropped. */
 export function useWidgetData<T>(path: string, tick: number): T | undefined {
+  return useWidgetLoad(tick, path, () => call<T>("GET", path));
+}
+
+/** `load` run on every tick and whenever `key` changes (what it asks: a path, a body),
+ * under a request's rules: its failure shows "Failed to load widget" until a load succeeds,
+ * one unanswered after 20 s fails, and an answer after the widget has gone, after a newer
+ * load, or after giving up is dropped. For reads of several steps or POST bodies. */
+export function useWidgetLoad<T>(
+  tick: number,
+  key: string,
+  load: () => Promise<T>,
+): T | undefined {
   const { failed, begin } = useContext(WidgetStatus);
   const [data, setData] = useState<T>();
+  const latest = useRef(load);
+  useEffect(() => {
+    latest.current = load;
+  });
   useEffect(() => {
     let current = true;
     const end = begin();
@@ -160,7 +186,7 @@ export function useWidgetData<T>(path: string, tick: number): T | undefined {
       failed(true);
       end();
     }, REQUEST_TIMEOUT);
-    call<T>("GET", path).then(
+    latest.current().then(
       (found) => {
         clearTimeout(timer);
         if (current) {
@@ -180,7 +206,7 @@ export function useWidgetData<T>(path: string, tick: number): T | undefined {
       clearTimeout(timer);
       end();
     };
-  }, [path, tick, failed, begin]);
+  }, [key, tick, failed, begin]);
   return data;
 }
 

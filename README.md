@@ -162,6 +162,15 @@ and Kea leases, Live Log (a log followed from the menu's log pages) and Health G
 dashboard widget shows "Failed to load widget" any more, and Lobby is done: every area of the
 menu has been ported.
 
+The update guard: each release carries the checksums of the OPNsense files it was verified
+with (`crates/ferrowall-api/guard/<version>.json`, recorded by `tools/guard/record.sh`; today
+26.7.10p1). On the box, ferrowall hashes the controllers, forms, models, views and legacy
+pages it relies on and compares them with the closest verified version. A page standing on a
+changed file is read-only in ferrowall: its config writes are refused (for every user) with a
+message, and it shows a banner linking to the same page in the OPNsense GUI. Reads, searches
+and service actions keep working, and so does every page whose files match. An OPNsense update
+is noticed without a restart (the version file is looked at every 10 s).
+
 ## Building
 
 ```

@@ -120,4 +120,14 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    `crates/ferrowall-api/src/guard/manifest.rs`. The release is then verified for that version
    too: on a box whose files match it, no page is read-only.
 
+   What the guard does on a box it wasn't verified for: every tracked file is hashed and
+   compared with the closest manifest; a file whose checksum differs, that is missing, or
+   that no manifest lists is changed. A page standing on a changed file (an API controller and
+   the models it names; a UI page's controller, forms, views and the API those call; a legacy
+   page's script) refuses config writes with the guard's message, and the shell shows its
+   banner. Checked on the throwaway 2026-12-08: a comment appended to Cron's API controller
+   made `/ui/cron` (and only it) read-only, a cron job add was refused with `config.xml`
+   unchanged, Tunables still saved, and restoring the file and touching
+   `/usr/local/opnsense/version/core` cleared it within the 10 s check, without a restart.
+
 `test_gui_diff.sh` checks `gui_diff.sh` on archives of its own; `tools/ci-local.sh` runs it.

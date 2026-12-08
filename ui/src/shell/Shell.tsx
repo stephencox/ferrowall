@@ -19,6 +19,7 @@ import { phpGuiUrl, useLocation } from "../navigation";
 import { pageFor, pages as installed, type Page, type Pages } from "../pages";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { FavoriteStar } from "./FavoriteStar";
+import { GuardBanner } from "./GuardBanner";
 import { Menu } from "./Menu";
 import { favoriteUrl, selectedTrail } from "./menu";
 import { MenuSearch } from "./MenuSearch";
@@ -138,6 +139,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
               )}
             </Stack>
             <StatusBanner status={system.status} />
+            <GuardBanner facts={facts} path={here} />
             <PageBoundary key={location.path}>
               {page ? (
                 <PageView page={page} tab={location.tab} />

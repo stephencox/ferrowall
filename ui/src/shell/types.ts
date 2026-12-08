@@ -15,6 +15,13 @@ export interface ShellFacts {
   };
   /** The user's menu favourites as stored (the layout's `data-favorites`). */
   favorites?: unknown[];
+  /** The update guard: the pages read-only here (paths), the versions, and why. */
+  guard?: {
+    installed: string;
+    verified: string[];
+    readonly: string[];
+    message: string;
+  };
 }
 
 /**

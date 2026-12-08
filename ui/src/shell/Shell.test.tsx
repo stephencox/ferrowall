@@ -17,12 +17,14 @@ const facts = {
 
 /** The favourites root has, and what `set_favorite` answers. */
 let favorites: string[] = [];
+/** The update guard's facts, when a test gives some. */
+let guard: unknown = undefined;
 let favoriteAnswer = { result: "saved" };
 
 function serve() {
   return stubFetch(({ url }) => {
     if (url === "/ferrowall/shell")
-      return new Response(JSON.stringify({ ...facts, favorites }), {
+      return new Response(JSON.stringify({ ...facts, favorites, guard }), {
         status: 200,
       });
     if (url === "/ferrowall/translations")
@@ -85,6 +87,24 @@ describe("the shell", () => {
     document.title = "";
     favorites = [];
     favoriteAnswer = { result: "saved" };
+    guard = undefined;
+  });
+
+  test("the guard banner sits above the page", async () => {
+    guard = {
+      installed: "26.7.11",
+      verified: ["26.7.10p1"],
+      readonly: ["/ui/core/firmware"],
+      message: "This page changed in OPNsense 26.7.11.",
+    };
+    await shown("/ui/core/firmware#status");
+    const banner = await screen.findByText(
+      "This page changed in OPNsense 26.7.11.",
+    );
+    const page = await screen.findByText("firmware page, tab status");
+    expect(
+      banner.compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   test("the menu shows the visible tree", async () => {

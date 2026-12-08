@@ -171,6 +171,12 @@ message, and it shows a banner linking to the same page in the OPNsense GUI. Rea
 and service actions keep working, and so does every page whose files match. An OPNsense update
 is noticed without a restart (the version file is looked at every 10 s).
 
+## Branches
+
+`main` is ferrowall: the rebuild, which replaced the first prototype on 2026-12-08. The
+prototype's history is kept on `reference`. Work happens on `rebuild`, and every push
+updates `main` with it.
+
 ## Building
 
 ```

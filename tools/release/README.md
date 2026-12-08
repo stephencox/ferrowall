@@ -47,9 +47,13 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      dashboard, and Announcements has configd fetch opnsense.org's news (`firmware feed`).
      For 26.7.10, `root` got every widget ferrowall draws but Announcements (System
      Information, Memory, Disk, Swap, Mbuf, Picture, Notes, CPU, Interfaces, Gateways,
-     Services, Interface Statistics, Firewall, Traffic Graph) and `readonly` the default
-     layout less Announcements. Parity loads the dashboard and never clicks Services'
-     buttons (they start and stop services).
+     Services, Interface Statistics, Firewall, Traffic Graph, and Lobby part 3's CARP,
+     Firewall States, Thermal Sensors, Monit, Certificates, IPsec Leases and Tunnels,
+     WireGuard, OpenVPN clients and servers, Dnsmasq and Kea leases, Live Log and Health
+     Graph) and `readonly` the default layout less Announcements. The same layout serves the
+     vpn state, where the IPsec, WireGuard and OpenVPN widgets have live tunnels. Parity loads
+     the dashboard and never clicks the widgets' buttons (Services' start and stop, IPsec's
+     connect and disconnect, OpenVPN's kill).
      configd's log must then have no `Fetching product information feed` after a sign-in;
    - `~/vm/opn-26.7/deploy-ferrowall.sh`: ferrowall on the box's port 443, the stock GUI
      tunnelled to 10540 and ferrowall to 10544. Every parity command below takes

@@ -155,6 +155,13 @@ are retried and closed as stock's, ticks wait for the last answer, and a widget 
 draw recovers on its next answer. The dashboard with every widget but Announcements, the reads,
 the API set and the menus for three users match; the charts (stock's canvases) aren't compared.
 
+Lobby, part 3: the rest of the widgets the dashboard offers. CARP Status, Firewall States,
+Thermal Sensors, Monit Status, Certificates (hidden ones left out), IPsec Leases and Tunnels
+(connect and disconnect), WireGuard, OpenVPN client and server connections (kill), Dnsmasq
+and Kea leases, Live Log (a log followed from the menu's log pages) and Health Graph. No
+dashboard widget shows "Failed to load widget" any more, and Lobby is done: every area of the
+menu has been ported.
+
 ## Building
 
 ```

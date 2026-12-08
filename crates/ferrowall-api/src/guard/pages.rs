@@ -1,9 +1,14 @@
 //! What a request stands on: the OPNsense files whose change makes its page read-only.
-//! - An API controller (`/api/<module>/<controller>/…`) stands on its own file and on the
-//!   models it names (each `OPNsense\<X>\<Y>` with a model file).
+//! - An API controller (`/api/<module>/<controller>/…`) stands on its own file, the
+//!   controllers it extends (followed through `extends`, as far as they go), and the models
+//!   any of them names (each `OPNsense\<X>\<Y>` with a model file), with their module's field
+//!   types and migrations (`models/OPNsense/<X>/FieldTypes/`, `Migrations/`).
 //! - A UI page (`/ui/<module>[/<controller>]`) stands on its controller, the forms it loads
 //!   (`getForm()`), the views it picks (`pick()`), and the API controllers those views call.
 //! - A legacy page stands on its script, `www/<name>.php`.
+//! - Every API and UI page also stands on the models' framework, `models/OPNsense/Base/`.
+//!
+//! An entry ending in `/` stands for everything under it, there or not.
 //!
 //! Module directories are found in any case, as the router finds them (`/api/ids` in
 //! `OPNsense/IDS`). A file that isn't there is still named, so a page whose file a release
@@ -71,35 +76,105 @@ fn regex(cell: &'static OnceLock<Regex>, pattern: &str) -> &'static Regex {
     cell.get_or_init(|| Regex::new(pattern).unwrap_or_else(|_| unreachable!()))
 }
 
+/// The models' framework, which every MVC page stands on.
+fn base(found: &mut BTreeSet<String>) {
+    found.insert(format!("{APP}/models/OPNsense/Base/"));
+}
+
 /// The model files the text names: both of `models/OPNsense/<X>/<Y>.{php,xml}` that exist,
-/// for each `OPNsense\<X>\<Y>` in it.
+/// for each `OPNsense\<X>\<Y>` in it, and the module's field types and migrations.
 fn models(root: &Path, text: &str, found: &mut BTreeSet<String>) {
     static NAMED: OnceLock<Regex> = OnceLock::new();
     let models = root.join(APP).join("models/OPNsense");
     for named in regex(&NAMED, r"OPNsense\\{1,2}(\w+)\\{1,2}(\w+)").captures_iter(text) {
         let module = spelled(&models, &named[1]);
+        let mut any = false;
         for extension in ["php", "xml"] {
             let path = format!("models/OPNsense/{module}/{}.{extension}", &named[2]);
             if root.join(APP).join(&path).is_file() {
                 found.insert(format!("{APP}/{path}"));
+                any = true;
+            }
+        }
+        if any {
+            for part in ["FieldTypes", "Migrations"] {
+                found.insert(format!("{APP}/models/OPNsense/{module}/{part}/"));
             }
         }
     }
 }
 
-fn api(root: &Path, namespace: &str, controller: &str, found: &mut BTreeSet<String>) {
-    let module = spelled(&root.join(APP).join("controllers/OPNsense"), namespace);
-    let path = format!("{APP}/controllers/OPNsense/{module}/Api/{controller}.php");
-    if let Ok(text) = std::fs::read_to_string(root.join(&path)) {
-        models(root, &text, found);
+/// The controller file at `path` (under the root) and what it stands on: the models it
+/// names, and the controller it extends, followed up the chain.
+fn controller(root: &Path, path: &str, found: &mut BTreeSet<String>, depth: usize) {
+    static EXTENDS: OnceLock<Regex> = OnceLock::new();
+    found.insert(path.to_string());
+    let Ok(text) = std::fs::read_to_string(root.join(path)) else {
+        return;
+    };
+    models(root, &text, found);
+    if depth == 0 {
+        return;
     }
-    found.insert(path);
+    let Some(parent) = regex(&EXTENDS, r"class\s+\w+\s+extends\s+\\?([\w\\]+)")
+        .captures(&text)
+        .map(|found| found[1].to_string())
+    else {
+        return;
+    };
+    let Some(file) = parent_file(root, path, &text, &parent) else {
+        return;
+    };
+    if !found.contains(&file) {
+        controller(root, &file, found, depth - 1);
+    }
+}
+
+/// Where the class a controller extends lives: by its namespace when it names one (or its
+/// `use` does), else beside the controller. Only a file that is there.
+fn parent_file(root: &Path, path: &str, text: &str, parent: &str) -> Option<String> {
+    let qualified = if parent.contains('\\') {
+        Some(parent.to_string())
+    } else {
+        text.lines().find_map(|line| {
+            let used = line
+                .trim()
+                .strip_prefix("use ")?
+                .trim_end_matches(';')
+                .trim();
+            let used = used.trim_start_matches('\\');
+            (used.rsplit('\\').next() == Some(parent)).then(|| used.to_string())
+        })
+    };
+    let file = match qualified {
+        Some(name) => {
+            let mut parts = name.split('\\');
+            if parts.next() != Some("OPNsense") {
+                return None;
+            }
+            let module = parts.next()?;
+            let module = spelled(&root.join(APP).join("controllers/OPNsense"), module);
+            let rest: Vec<&str> = parts.collect();
+            format!("{APP}/controllers/OPNsense/{module}/{}.php", rest.join("/"))
+        }
+        None => {
+            let dir = path.rsplit_once('/').map_or("", |(dir, _)| dir);
+            format!("{dir}/{parent}.php")
+        }
+    };
+    root.join(&file).is_file().then_some(file)
+}
+
+/// How deep `extends` is followed.
+const CHAIN: usize = 6;
+
+fn api(root: &Path, namespace: &str, controller_name: &str, found: &mut BTreeSet<String>) {
+    let module = spelled(&root.join(APP).join("controllers/OPNsense"), namespace);
+    let path = format!("{APP}/controllers/OPNsense/{module}/Api/{controller_name}.php");
+    controller(root, &path, found, CHAIN);
 }
 
 fn ui(root: &Path, path: &str, found: &mut BTreeSet<String>) {
-    static FORM: OnceLock<Regex> = OnceLock::new();
-    static PICK: OnceLock<Regex> = OnceLock::new();
-    static CALL: OnceLock<Regex> = OnceLock::new();
     let mut segments = page_path(path)
         .trim_start_matches("/ui/")
         .split('/')
@@ -109,11 +184,27 @@ fn ui(root: &Path, path: &str, found: &mut BTreeSet<String>) {
     };
     let controllers = root.join(APP).join("controllers/OPNsense");
     let module = spelled(&controllers, &camel(module));
-    let controller = format!("{}Controller", camel(segments.next().unwrap_or("index")));
-    let own = format!("{APP}/controllers/OPNsense/{module}/{controller}.php");
+    let name = format!("{}Controller", camel(segments.next().unwrap_or("index")));
+    ui_controller(root, &module, &name, found);
+}
+
+/// A UI controller's files (`controllers/OPNsense/<module>/<name>.php`): its own and what it
+/// extends, the forms it loads, the views it picks, and the API controllers those views
+/// call with theirs. Answers those API controllers' keys.
+fn ui_controller(
+    root: &Path,
+    module: &str,
+    name: &str,
+    found: &mut BTreeSet<String>,
+) -> Vec<String> {
+    static FORM: OnceLock<Regex> = OnceLock::new();
+    static PICK: OnceLock<Regex> = OnceLock::new();
+    static CALL: OnceLock<Regex> = OnceLock::new();
+    let own = format!("{APP}/controllers/OPNsense/{module}/{name}.php");
     let text = std::fs::read_to_string(root.join(&own)).unwrap_or_default();
-    found.insert(own);
-    models(root, &text, found);
+    controller(root, &own, found, CHAIN);
+    base(found);
+    let mut called = Vec::new();
     for form in regex(&FORM, r#"getForm\(\s*["'](\w+)["']"#).captures_iter(&text) {
         found.insert(format!(
             "{APP}/controllers/OPNsense/{module}/forms/{}.xml",
@@ -130,12 +221,54 @@ fn ui(root: &Path, path: &str, found: &mut BTreeSet<String>) {
         let view = format!("{APP}/views/{top}/{dir}/{name}.volt");
         if let Ok(volt) = std::fs::read_to_string(root.join(&view)) {
             for call in regex(&CALL, r"/api/([A-Za-z0-9_]+)/([A-Za-z0-9_]+)").captures_iter(&volt) {
-                let controller = format!("{}Controller", camel(&call[2]));
-                api(root, &camel(&call[1]), &controller, found);
+                let namespace = camel(&call[1]);
+                let controller_name = format!("{}Controller", camel(&call[2]));
+                api(root, &namespace, &controller_name, found);
+                called.push(
+                    Target::Api {
+                        namespace: &namespace,
+                        controller: &controller_name,
+                    }
+                    .key(),
+                );
             }
         }
         found.insert(view);
     }
+    called
+}
+
+/// For each API controller the installed UI pages call, the files of those pages: a write
+/// through it is refused when a page that drives it changed (its form, its view).
+pub fn api_callers(root: &Path) -> std::collections::HashMap<String, BTreeSet<String>> {
+    let mut callers: std::collections::HashMap<String, BTreeSet<String>> = Default::default();
+    let controllers = root.join(APP).join("controllers/OPNsense");
+    let Ok(modules) = std::fs::read_dir(&controllers) else {
+        return callers;
+    };
+    for module in modules.flatten() {
+        let module_name = module.file_name().to_string_lossy().into_owned();
+        let Ok(entries) = std::fs::read_dir(module.path()) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let file = entry.file_name().to_string_lossy().into_owned();
+            let Some(name) = file.strip_suffix(".php") else {
+                continue;
+            };
+            if !name.ends_with("Controller") {
+                continue;
+            }
+            let mut found = BTreeSet::new();
+            for key in ui_controller(root, &module_name, name, &mut found) {
+                callers
+                    .entry(key)
+                    .or_default()
+                    .extend(found.iter().cloned());
+            }
+        }
+    }
+    callers
 }
 
 /// The files `target` stands on, by their paths under the root (`/usr/local`).
@@ -145,7 +278,10 @@ pub fn files(root: &Path, target: Target) -> BTreeSet<String> {
         Target::Api {
             namespace,
             controller,
-        } => api(root, namespace, controller, &mut found),
+        } => {
+            api(root, namespace, controller, &mut found);
+            base(&mut found);
+        }
         Target::Ui(path) => ui(root, path, &mut found),
         Target::Legacy(name) => {
             found.insert(format!("www/{name}.php"));
@@ -181,28 +317,72 @@ mod tests {
         assert_eq!(
             listed(&found),
             vec![
+                format!("{APP}/controllers/OPNsense/Base/ApiMutableModelControllerBase.php"),
                 format!("{APP}/controllers/OPNsense/Cron/Api/SettingsController.php"),
+                format!("{APP}/models/OPNsense/Base/"),
                 format!("{APP}/models/OPNsense/Cron/Cron.php"),
                 format!("{APP}/models/OPNsense/Cron/Cron.xml"),
+                format!("{APP}/models/OPNsense/Cron/FieldTypes/"),
+                format!("{APP}/models/OPNsense/Cron/Migrations/"),
             ]
+        );
+    }
+
+    #[test]
+    fn a_controller_stands_on_what_it_extends() {
+        let found = files(
+            &tree(),
+            Target::Api {
+                namespace: "Cron",
+                controller: "JobsController",
+            },
+        );
+        for path in [
+            format!("{APP}/controllers/OPNsense/Cron/Api/JobsController.php"),
+            format!("{APP}/controllers/OPNsense/Cron/Api/BaseJobController.php"),
+            format!("{APP}/controllers/OPNsense/Base/ApiMutableModelControllerBase.php"),
+            format!("{APP}/models/OPNsense/Cron/Cron.php"),
+            format!("{APP}/models/OPNsense/Cron/Cron.xml"),
+        ] {
+            assert!(found.contains(&path), "{path} in {found:?}");
+        }
+    }
+
+    #[test]
+    fn a_model_stands_on_its_field_types_and_migrations_and_every_page_on_base_models() {
+        let api = files(
+            &tree(),
+            Target::Api {
+                namespace: "Cron",
+                controller: "SettingsController",
+            },
+        );
+        for prefix in [
+            format!("{APP}/models/OPNsense/Cron/FieldTypes/"),
+            format!("{APP}/models/OPNsense/Cron/Migrations/"),
+            format!("{APP}/models/OPNsense/Base/"),
+        ] {
+            assert!(api.contains(&prefix), "{prefix} in {api:?}");
+        }
+        assert!(
+            files(&tree(), Target::Ui("/ui/ids")).contains(&format!("{APP}/models/OPNsense/Base/"))
         );
     }
 
     #[test]
     fn a_ui_page_stands_on_its_controller_forms_views_and_their_api() {
         let found = files(&tree(), Target::Ui("/ui/cron"));
-        assert_eq!(
-            listed(&found),
-            vec![
-                format!("{APP}/controllers/OPNsense/Cron/Api/ServiceController.php"),
-                format!("{APP}/controllers/OPNsense/Cron/Api/SettingsController.php"),
-                format!("{APP}/controllers/OPNsense/Cron/IndexController.php"),
-                format!("{APP}/controllers/OPNsense/Cron/forms/dialogEdit.xml"),
-                format!("{APP}/models/OPNsense/Cron/Cron.php"),
-                format!("{APP}/models/OPNsense/Cron/Cron.xml"),
-                format!("{APP}/views/OPNsense/Cron/index.volt"),
-            ]
-        );
+        for path in [
+            format!("{APP}/controllers/OPNsense/Cron/Api/ServiceController.php"),
+            format!("{APP}/controllers/OPNsense/Cron/Api/SettingsController.php"),
+            format!("{APP}/controllers/OPNsense/Cron/IndexController.php"),
+            format!("{APP}/controllers/OPNsense/Cron/forms/dialogEdit.xml"),
+            format!("{APP}/models/OPNsense/Cron/Cron.php"),
+            format!("{APP}/models/OPNsense/Cron/Cron.xml"),
+            format!("{APP}/views/OPNsense/Cron/index.volt"),
+        ] {
+            assert!(found.contains(&path), "{path} in {found:?}");
+        }
         // The query and fragment are no part of the page.
         assert_eq!(files(&tree(), Target::Ui("/ui/cron/index#jobs?x=1")), found);
     }
@@ -216,14 +396,13 @@ mod tests {
                 controller: "SettingsController",
             },
         );
-        assert_eq!(
-            listed(&api),
-            vec![
-                format!("{APP}/controllers/OPNsense/IDS/Api/SettingsController.php"),
-                format!("{APP}/models/OPNsense/IDS/IDS.php"),
-                format!("{APP}/models/OPNsense/IDS/IDS.xml"),
-            ]
-        );
+        for path in [
+            format!("{APP}/controllers/OPNsense/IDS/Api/SettingsController.php"),
+            format!("{APP}/models/OPNsense/IDS/IDS.php"),
+            format!("{APP}/models/OPNsense/IDS/IDS.xml"),
+        ] {
+            assert!(api.contains(&path), "{path} in {api:?}");
+        }
         let page = files(&tree(), Target::Ui("/ui/ids"));
         assert!(page.contains(&format!(
             "{APP}/controllers/OPNsense/IDS/IndexController.php"
@@ -252,9 +431,10 @@ mod tests {
                     controller: "GoneController",
                 },
             )),
-            vec![format!(
-                "{APP}/controllers/OPNsense/Cron/Api/GoneController.php"
-            )]
+            vec![
+                format!("{APP}/controllers/OPNsense/Cron/Api/GoneController.php"),
+                format!("{APP}/models/OPNsense/Base/"),
+            ]
         );
     }
 }

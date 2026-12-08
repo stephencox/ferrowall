@@ -27,9 +27,19 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
-    /// Whether a page standing on `files` is read-only.
+    /// Whether a page standing on `files` is read-only: one of them changed, or a changed
+    /// file lies under one ending in `/` (a directory it stands on whole).
     pub fn guarded(&self, files: &BTreeSet<String>) -> bool {
-        files.iter().any(|file| self.changed.contains(file))
+        files.iter().any(|file| {
+            if file.ends_with('/') {
+                self.changed
+                    .range::<String, _>(file.clone()..)
+                    .next()
+                    .is_some_and(|changed| changed.starts_with(file.as_str()))
+            } else {
+                self.changed.contains(file)
+            }
+        })
     }
 }
 
@@ -110,6 +120,18 @@ fn installed(version_file: &Path) -> String {
         .unwrap_or_default()
 }
 
+/// The module a tracked file belongs to: `…/OPNsense/<Module>/` for the MVC trees, else its
+/// directory (`www`, `…/views/layout_partials`).
+fn module_of(path: &str) -> &str {
+    if let Some(at) = path.find("/OPNsense/") {
+        let after = at + "/OPNsense/".len();
+        if let Some(end) = path[after..].find('/') {
+            return &path[..after + end];
+        }
+    }
+    path.rsplit_once('/').map_or("", |(dir, _)| dir)
+}
+
 /// The snapshot of `root` against the closest of `manifests`.
 pub fn compute(root: &Path, version_file: &Path, manifests: &[Manifest]) -> Snapshot {
     let sums = sums(root);
@@ -137,8 +159,16 @@ pub fn compute(root: &Path, version_file: &Path, manifests: &[Manifest]) -> Snap
                     changed.insert(path.clone());
                 }
             }
+            // A file no manifest lists is a change in a module a manifest knows (a new form,
+            // a new model); one in a module none knows is a plugin's, which ferrowall doesn't
+            // serve, and no change.
+            let known: BTreeSet<&str> = manifests
+                .iter()
+                .flat_map(|manifest| manifest.files.keys())
+                .map(|path| module_of(path))
+                .collect();
             for path in sums.files.keys() {
-                if !manifest.files.contains_key(path) {
+                if !manifest.files.contains_key(path) && known.contains(module_of(path)) {
                     changed.insert(path.clone());
                 }
             }
@@ -168,6 +198,10 @@ pub fn message(snapshot: &Snapshot) -> String {
 /// How often the version file is looked at for an update.
 const INTERVAL: Duration = Duration::from_secs(10);
 
+/// How old a snapshot may be before it is rebuilt anyway: a file patched without an update
+/// (`opnsense-patch`), or one an update replaced after the version file, is seen by then.
+const MAX_AGE: Duration = Duration::from_secs(60);
+
 type Stamp = Option<(u64, Option<SystemTime>)>;
 
 fn stamp(version_file: &Path) -> Stamp {
@@ -176,25 +210,59 @@ fn stamp(version_file: &Path) -> Stamp {
         .map(|meta| (meta.len(), meta.modified().ok()))
 }
 
+/// The current snapshot, with when it was built, from which version file, and its number.
+struct Current {
+    snapshot: Arc<Snapshot>,
+    taken: Instant,
+    stamp: Stamp,
+    generation: u64,
+}
+
 struct Check {
     at: Instant,
-    stamp: Stamp,
     running: bool,
     interval: Duration,
+    max_age: Duration,
+}
+
+/// What each snapshot's pages stand on, read once per snapshot (its generation).
+#[derive(Default)]
+struct Cache {
+    generation: u64,
+    pages: HashMap<String, Arc<BTreeSet<String>>>,
+    callers: Option<Arc<HashMap<String, BTreeSet<String>>>>,
 }
 
 struct Inner {
     root: PathBuf,
     version_file: PathBuf,
     manifests: &'static [Manifest],
-    current: Mutex<Arc<Snapshot>>,
+    current: Mutex<Current>,
     check: Mutex<Check>,
-    /// Each target's files, read for the current snapshot.
-    pages: Mutex<HashMap<String, Arc<BTreeSet<String>>>>,
+    /// Held while a snapshot is built, so two builds don't run at once.
+    building: Mutex<()>,
+    cache: Mutex<Cache>,
 }
 
 fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+impl Inner {
+    /// A snapshot built now, made the current one.
+    fn rebuild(&self) -> Arc<Snapshot> {
+        let _building = locked(&self.building);
+        let stamp = stamp(&self.version_file);
+        let next = Arc::new(compute(&self.root, &self.version_file, self.manifests));
+        let mut current = locked(&self.current);
+        *current = Current {
+            snapshot: Arc::clone(&next),
+            taken: Instant::now(),
+            stamp,
+            generation: current.generation + 1,
+        };
+        next
+    }
 }
 
 /// The update guard: the current snapshot, and each page's files.
@@ -207,8 +275,17 @@ impl std::fmt::Debug for Guard {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Guard")
             .field("root", &self.inner.root)
-            .field("snapshot", &*locked(&self.inner.current))
+            .field("snapshot", &locked(&self.inner.current).snapshot)
             .finish_non_exhaustive()
+    }
+}
+
+/// Resets the background build's mark however the build ends (a panic too).
+struct Running<'a>(&'a Mutex<Check>);
+
+impl Drop for Running<'_> {
+    fn drop(&mut self) {
+        locked(self.0).running = false;
     }
 }
 
@@ -222,14 +299,20 @@ impl Guard {
                 root,
                 version_file,
                 manifests,
-                current: Mutex::new(Arc::new(first)),
+                current: Mutex::new(Current {
+                    snapshot: Arc::new(first),
+                    taken: Instant::now(),
+                    stamp,
+                    generation: 0,
+                }),
                 check: Mutex::new(Check {
                     at: Instant::now(),
-                    stamp,
                     running: false,
                     interval: INTERVAL,
+                    max_age: MAX_AGE,
                 }),
-                pages: Mutex::new(HashMap::new()),
+                building: Mutex::new(()),
+                cache: Mutex::new(Cache::default()),
             }),
         }
     }
@@ -240,49 +323,106 @@ impl Guard {
         self
     }
 
-    /// The current snapshot, at once. When the version file has changed since it was
-    /// built, a new one is built aside and answers later asks.
+    /// The same guard, rebuilding a snapshot older than `age` instead of 60 s.
+    pub fn with_max_age(self, age: Duration) -> Guard {
+        locked(&self.inner.check).max_age = age;
+        self
+    }
+
+    /// Whether the current snapshot is out of date: the version file changed since it was
+    /// built, or it is older than the maximum age.
+    fn stale(&self) -> bool {
+        let max_age = locked(&self.inner.check).max_age;
+        let current = locked(&self.inner.current);
+        stamp(&self.inner.version_file) != current.stamp || current.taken.elapsed() >= max_age
+    }
+
+    /// The current snapshot, at once (for reads: the banner, the shell). When it is out of
+    /// date (looked at every 10 s), a new one is built aside and answers later asks.
     pub fn snapshot(&self) -> Arc<Snapshot> {
-        let current = Arc::clone(&locked(&self.inner.current));
-        let mut check = locked(&self.inner.check);
-        if !check.running && check.at.elapsed() >= check.interval {
-            check.at = Instant::now();
-            let now = stamp(&self.inner.version_file);
-            if now != check.stamp {
-                check.stamp = now;
-                check.running = true;
-                let inner = Arc::clone(&self.inner);
-                std::thread::spawn(move || {
-                    let next = compute(&inner.root, &inner.version_file, inner.manifests);
-                    *locked(&inner.current) = Arc::new(next);
-                    locked(&inner.pages).clear();
-                    locked(&inner.check).running = false;
+        let current = Arc::clone(&locked(&self.inner.current).snapshot);
+        let due = {
+            let mut check = locked(&self.inner.check);
+            let due = !check.running && check.at.elapsed() >= check.interval;
+            if due {
+                check.at = Instant::now();
+            }
+            due
+        };
+        if due && self.stale() {
+            locked(&self.inner.check).running = true;
+            let inner = Arc::clone(&self.inner);
+            let started = std::thread::Builder::new()
+                .name("guard".into())
+                .spawn(move || {
+                    let _running = Running(&inner.check);
+                    inner.rebuild();
                 });
+            if started.is_err() {
+                locked(&self.inner.check).running = false;
             }
         }
         current
     }
 
+    /// The snapshot a write is judged by: the current one when it is up to date, else one
+    /// built now (an update or a patch is never written through while it isn't seen).
+    fn fresh(&self) -> Arc<Snapshot> {
+        if self.stale() {
+            self.inner.rebuild()
+        } else {
+            Arc::clone(&locked(&self.inner.current).snapshot)
+        }
+    }
+
+    /// The cache for the current snapshot, emptied when the snapshot is newer.
+    fn cache(&self) -> MutexGuard<'_, Cache> {
+        let generation = locked(&self.inner.current).generation;
+        let mut cache = locked(&self.inner.cache);
+        if cache.generation != generation {
+            *cache = Cache {
+                generation,
+                ..Cache::default()
+            };
+        }
+        cache
+    }
+
     /// The files `target` stands on, read once per snapshot.
     pub fn files(&self, target: Target) -> Arc<BTreeSet<String>> {
         let key = target.key();
-        if let Some(found) = locked(&self.inner.pages).get(&key) {
+        if let Some(found) = self.cache().pages.get(&key) {
             return Arc::clone(found);
         }
         let found = Arc::new(files(&self.inner.root, target));
-        locked(&self.inner.pages).insert(key, Arc::clone(&found));
+        self.cache().pages.insert(key, Arc::clone(&found));
         found
     }
 
-    /// The refusal for a write through `target`'s page: the message when it is read-only.
+    /// The files of the UI pages that call each API controller, read once per snapshot.
+    fn callers(&self) -> Arc<HashMap<String, BTreeSet<String>>> {
+        if let Some(found) = &self.cache().callers {
+            return Arc::clone(found);
+        }
+        let found = Arc::new(super::pages::api_callers(&self.inner.root));
+        self.cache().callers = Some(Arc::clone(&found));
+        found
+    }
+
+    /// The refusal for a write through `target`'s page: the message when it is read-only. An
+    /// API controller is read-only too when a UI page that calls it is (its form changed).
     pub fn refusal(&self, target: Target) -> Option<String> {
-        let snapshot = self.snapshot();
+        let snapshot = self.fresh();
         if snapshot.changed.is_empty() {
             return None;
         }
-        snapshot
-            .guarded(&self.files(target))
-            .then(|| message(&snapshot))
+        let guarded = snapshot.guarded(&self.files(target))
+            || (matches!(target, Target::Api { .. })
+                && self
+                    .callers()
+                    .get(&target.key())
+                    .is_some_and(|pages| snapshot.guarded(pages)));
+        guarded.then(|| message(&snapshot))
     }
 }
 
@@ -465,6 +605,109 @@ mod tests {
         }
         assert_eq!(later.installed, "26.7.11");
         assert_eq!(later.changed.iter().collect::<Vec<_>>(), vec![SETTINGS]);
+    }
+
+    fn settings() -> Target<'static> {
+        Target::Api {
+            namespace: "Cron",
+            controller: "SettingsController",
+        }
+    }
+
+    fn ids() -> Target<'static> {
+        Target::Api {
+            namespace: "Ids",
+            controller: "SettingsController",
+        }
+    }
+
+    fn touched(root: &Path, path: &str) {
+        let path = root.join(path);
+        let text = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path, format!("{text}\n")).unwrap();
+    }
+
+    #[test]
+    fn a_changed_field_type_guards_its_models_pages() {
+        let root = copy();
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
+        touched(
+            root.path(),
+            "opnsense/mvc/app/models/OPNsense/Cron/FieldTypes/CommandField.php",
+        );
+        let guard = Guard::new(
+            root.path().to_path_buf(),
+            root.path().join("opnsense/version/core"),
+            manifests,
+        );
+        assert!(guard.refusal(settings()).is_some());
+        assert!(guard.refusal(ids()).is_none());
+    }
+
+    #[test]
+    fn an_api_controller_is_guarded_when_a_page_calling_it_changed() {
+        let root = copy();
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
+        touched(
+            root.path(),
+            "opnsense/mvc/app/controllers/OPNsense/Cron/forms/dialogEdit.xml",
+        );
+        let guard = Guard::new(
+            root.path().to_path_buf(),
+            root.path().join("opnsense/version/core"),
+            manifests,
+        );
+        assert!(guard.refusal(settings()).is_some());
+        assert!(guard.refusal(ids()).is_none());
+    }
+
+    #[test]
+    fn a_write_after_an_update_sees_it_at_once() {
+        let root = copy();
+        let version = root.path().join("opnsense/version/core");
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
+        let guard = Guard::new(root.path().to_path_buf(), version.clone(), manifests);
+        assert!(guard.refusal(settings()).is_none());
+        touched(root.path(), SETTINGS);
+        std::fs::write(&version, "{\n    \"product_version\": \"26.7.11\"\n}\n").unwrap();
+        // No waiting for the 10 s check: a write looks for itself.
+        assert!(guard.refusal(settings()).is_some());
+    }
+
+    #[test]
+    fn a_patch_without_an_update_is_caught_for_writes_once_the_snapshot_is_old() {
+        let root = copy();
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
+        let guard = Guard::new(
+            root.path().to_path_buf(),
+            root.path().join("opnsense/version/core"),
+            manifests,
+        )
+        .with_max_age(Duration::ZERO);
+        assert!(guard.refusal(settings()).is_none());
+        // opnsense-patch: the file changes, the version file doesn't.
+        touched(root.path(), SETTINGS);
+        assert!(guard.refusal(settings()).is_some());
+    }
+
+    #[test]
+    fn a_plugins_files_arent_changes() {
+        let root = copy();
+        let manifests = leaked(vec![record(root.path(), "26.7.10p1")]);
+        let plugin = root
+            .path()
+            .join("opnsense/mvc/app/controllers/OPNsense/Zerotier/Api");
+        std::fs::create_dir_all(&plugin).unwrap();
+        std::fs::write(plugin.join("NetworkController.php"), "<?php\n").unwrap();
+        let views = root.path().join("opnsense/mvc/app/views/OPNsense/Zerotier");
+        std::fs::create_dir_all(&views).unwrap();
+        std::fs::write(views.join("index.volt"), "x\n").unwrap();
+        let snapshot = compute(
+            root.path(),
+            &root.path().join("opnsense/version/core"),
+            manifests,
+        );
+        assert!(snapshot.changed.is_empty(), "{:?}", snapshot.changed);
     }
 
     #[test]

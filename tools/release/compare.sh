@@ -1,0 +1,123 @@
+#!/bin/sh
+# compare.sh <state> [--out <dir>]: the parity runs for one state on the throwaway, as
+# tools/release/README.md step 6 lists them (state.sh built it): the state's pages, the menus
+# for root, limited and deutsch (golden), and its API sets, each from a fresh copy of the box's
+# config.xml (--verify-config). One line per run, then `compare <state>: ok` or
+# `compare <state>: FAILED (<runs>)`, exiting 1 when any run failed.
+set -eu
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+PARITY=$ROOT/tools/parity
+PORT=${SSH_PORT:-10122}
+SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
+export SSHPASS="${PARITY_PASS:-opnsense}"
+LIMITED_PASS=${LIMITED_PASS:-limited-pw-1}
+SIDES="--php http://127.0.0.1:10540 --rust http://127.0.0.1:10544"
+STATE=${1:-}
+OUT=$PARITY/out/release-$STATE
+if [ "${2:-}" = "--out" ]; then OUT=$3; fi
+
+# Each state's own sets, and the pages it compares again (prefixes of pages.json's URLs).
+own_sets() {
+	case $1 in
+	rules) echo "firewall firewall-saves nat-validation" ;;
+	vpn) echo vpn ;;
+	unbound) echo services ;;
+	dhcp | dnsmasq | ntp | monit | ids | portal | power | netflow) echo "$1" ;;
+	health) echo reporting ;;
+	esac
+}
+pages_of() {
+	case $1 in
+	golden) echo / ;;
+	rules) echo /ui/firewall /firewall_ ;;
+	vpn) echo /ui/ipsec /ui/openvpn /ui/wireguard /ui/core/dashboard ;;
+	unbound) echo /ui/unbound ;;
+	dhcp) echo /ui/kea /ui/dhcrelay /ui/radvd ;;
+	dnsmasq) echo /ui/dnsmasq ;;
+	ntp) echo /ui/ntpd /services_ntpd ;;
+	monit) echo /ui/monit ;;
+	ids) echo /ui/ids ;;
+	portal) echo /ui/captiveportal ;;
+	power) echo /ui/core/reboot /ui/core/halt /ui/unbound/general ;;
+	health) echo /ui/diagnostics/traffic /ui/diagnostics/systemhealth ;;
+	netflow) echo /ui/diagnostics/netflow /ui/diagnostics/networkinsight ;;
+	esac
+}
+STATES="golden rules vpn unbound dhcp dnsmasq ntp monit ids portal power health netflow"
+case " $STATES " in
+*" $STATE "*) ;;
+*)
+	echo "usage: compare.sh <$(echo "$STATES" | tr ' ' '|')> [--out <dir>]" >&2
+	exit 2
+	;;
+esac
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$OUT"
+box() { echo "$1" | sshpass -e ssh $SSH_OPTS -p "$PORT" root@127.0.0.1 sh; }
+# Root's API key, as http_setup.php left it on the box: kept in the work directory only.
+box 'cat /tmp/golden-http-keys.json' > "$WORK/keys.json"
+node -e 'const k = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).root; process.stdout.write(`${k.key}:${k.secret}`)' "$WORK/keys.json" > "$WORK/root.key"
+chmod 600 "$WORK/root.key"
+
+failed=""
+run() {
+	name=$1
+	shift
+	if (cd "$PARITY" && "$@") > "$OUT/$name.log" 2>&1; then
+		echo "$name: ok"
+	else
+		echo "$name: FAILED (see $OUT/$name.log)"
+		failed="$failed $name"
+	fi
+}
+
+# The pages.
+only=""
+for url in $(grep -o '"/[^"]*"' "$PARITY/pages.json" | tr -d '"'); do
+	for prefix in $(pages_of "$STATE"); do
+		case $url in "$prefix"*) only="$only --only $url" && break ;; esac
+	done
+done
+[ "$STATE" = golden ] && only=""
+run pages env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/parity.mjs $SIDES --out "$OUT/pages" $only
+
+# The menus, with the users' own passwords.
+if [ "$STATE" = golden ]; then
+	run menu-root env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/menu.mjs $SIDES
+	for user in limited deutsch; do
+		run "menu-$user" env PARITY_USER=$user PARITY_PASS="$LIMITED_PASS" node bin/menu.mjs $SIDES
+	done
+fi
+
+# The API sets: golden's are every set no other state owns, trust-ca-seed first on the PHP side
+# (it adds the CAs the trust sets read, so changes the config on purpose).
+api() {
+	name=$1
+	shift
+	sshpass -e scp -q $SSH_OPTS -P "$PORT" root@127.0.0.1:/conf/config.xml "$WORK/verified.xml"
+	run "api-$name" env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/api.mjs $SIDES \
+		--set "sets/$name.json" --out "$OUT/api-$name" --ssh-port "$PORT" \
+		--api-key-file "$WORK/root.key" "$@"
+}
+if [ "$STATE" = golden ]; then
+	owned=""
+	for other in $STATES; do owned="$owned $(own_sets "$other")"; done
+	api trust-ca-seed --side php
+	for file in "$PARITY"/sets/*.json; do
+		name=$(basename "$file" .json)
+		case " $owned trust-ca-seed " in *" $name "*) continue ;; esac
+		api "$name" --verify-config "$WORK/verified.xml"
+	done
+else
+	for name in $(own_sets "$STATE"); do
+		api "$name" --verify-config "$WORK/verified.xml"
+	done
+fi
+
+if [ -n "$failed" ]; then
+	echo "compare $STATE: FAILED ($(echo "$failed" | sed 's/^ //'))"
+	exit 1
+fi
+echo "compare $STATE: ok"

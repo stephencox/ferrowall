@@ -4,12 +4,8 @@ ferrowall targets one OPNsense release at a time. Moving it to the next one is d
 throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order.
 
 1. **Archive the old box's GUI.** Boot the throwaway on its golden and archive what the GUI
-   is made of, with the package list:
-
-       echo 'cd / && ls -d usr/local/opnsense usr/local/www usr/local/etc/inc \
-         usr/local/etc/config.xml.sample usr/local/share/locale/de_DE usr/local/etc/rc.d \
-         2>/dev/null | xargs tar -cf -' | ssh -p 10122 root@127.0.0.1 sh | gzip > gui-OLD.tar.gz
-       echo 'pkg info' | ssh -p 10122 root@127.0.0.1 sh > pkg-OLD.txt
+   is made of, with the package list: `sh tools/release/archive.sh OLD` writes
+   `gui-OLD.tar.gz` and `pkg-OLD.txt` in the current directory.
 
 2. **Update it** with the stock firmware update (`configctl firmware update`, as the GUI's
    Update button does). The lab has no WAN, so for the update only point
@@ -33,9 +29,16 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    change, or, when the release diff has nothing that explains it, re-record that prefix
    alone after a reset before believing it.
 
-6. **Compare.** Deploy ferrowall to the throwaway and run every parity set
-   (`tools/parity/README.md`): the pages, the API sets with `--verify-config`, and the menus.
-   As run for 26.7.10, after `scratch.sh reset` and `scratch.sh start`:
+6. **Compare.** For each state below, `sh tools/release/state.sh <state>` builds it on a reset
+   throwaway (seeds, the port's helpers, ferrowall deployed) and `sh tools/release/compare.sh
+   <state>` runs its parity: the pages, the menus (golden) and its API sets, each set from a
+   fresh copy of `config.xml` (`--verify-config`), ending `compare <state>: ok` or `FAILED
+   (<runs>)` with each run's log under `tools/parity/out/release-<state>/`. Reset after.
+   `RELEASE_DRY_RUN=1 sh tools/release/state.sh <state>` prints a state's steps without
+   running them; `test_release.sh` (run by `tools/ci-local.sh`) checks both scripts without a
+   VM. The throwaway's own scripts stay the lab's (`~/vm/opn-26.7/scratch.sh`,
+   `deploy-ferrowall.sh`; `SCRATCH` and `DEPLOY` name others). What the states hold, as run
+   for 26.7.10:
    - the lab state: `tools/goldens/interfaces_seed.sh lab`; `tools/goldens/http_setup.php`
      run on the box (the users `limited`, `readonly` and `deutsch`, and the API keys);
      `tools/lab/lab.sh start` and `tools/lab/vm-fixture.php` (the LDAP, RADIUS and TOTP

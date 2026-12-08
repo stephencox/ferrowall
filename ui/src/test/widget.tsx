@@ -4,7 +4,7 @@
 import { render } from "@testing-library/react";
 import type { WidgetProps, WidgetType } from "../dashboard/Widget";
 import { WidgetFrame } from "../dashboard/Widget";
-import { stubFetch } from "./recorded";
+import { stubFetch, type Sent } from "./recorded";
 
 interface Golden {
   cases: Array<{ case: { action: string }; answer: unknown }>;
@@ -23,21 +23,27 @@ export function systemAnswer(action: string): unknown {
   return found.answer;
 }
 
-/** The widget drawn as the manager draws it, `answers` by path (a function for a failure). */
+/** The widget drawn as the manager draws it, `answers` by path: a value, a Response, or a
+ * function giving either for each request (the answer changing between ticks).
+ * `redraw()` draws it again with other props (a later tick, a narrower width). */
 export function renderWidget(
   type: WidgetType,
   answers: Record<string, unknown>,
   props: Partial<WidgetProps> = {},
 ) {
-  const sent = stubFetch(({ url }) => {
-    if (!(url in answers)) return new Response("", { status: 404 });
-    const answer = answers[url];
+  const sent = stubFetch((request) => {
+    if (!(request.url in answers)) return new Response("", { status: 404 });
+    const given = answers[request.url];
+    const answer =
+      typeof given === "function"
+        ? (given as (sent: Sent) => unknown)(request)
+        : given;
     return answer instanceof Response
       ? answer
       : new Response(JSON.stringify(answer), { status: 200 });
   });
   const Widget = type.component;
-  const view = render(
+  const tree = (drawn: Partial<WidgetProps>) => (
     <WidgetFrame
       title="widget"
       link=""
@@ -49,13 +55,18 @@ export function renderWidget(
       }}
     >
       <Widget
-        config={props.config ?? {}}
-        translations={props.translations ?? {}}
-        tick={props.tick ?? 0}
-        w={props.w ?? 2}
-        onConfig={props.onConfig ?? (() => undefined)}
+        config={drawn.config ?? {}}
+        translations={drawn.translations ?? {}}
+        tick={drawn.tick ?? 0}
+        w={drawn.w ?? 2}
+        width={drawn.width ?? 1000}
+        columns={drawn.columns ?? 12}
+        onConfig={drawn.onConfig ?? (() => undefined)}
       />
-    </WidgetFrame>,
+    </WidgetFrame>
   );
-  return { sent, ...view };
+  const view = render(tree(props));
+  const redraw = (more: Partial<WidgetProps>) =>
+    view.rerender(tree({ ...props, ...more }));
+  return { sent, redraw, ...view };
 }

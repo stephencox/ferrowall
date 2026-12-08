@@ -25,8 +25,11 @@ import Typography from "@mui/material/Typography";
 import {
   Component,
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
@@ -44,6 +47,10 @@ export interface WidgetProps {
   tick: number;
   /** Its width in the grid's columns (Disk draws more from three). */
   w: number;
+  /** Its width in pixels: the grid's width × `w` / `columns` (stock's `onWidgetResize`). */
+  width: number;
+  /** The grid's columns: 1, 3 or 12. */
+  columns: number;
   /** New options, as the options dialog saves them. */
   onConfig: (config: Record<string, unknown>) => void;
 }
@@ -63,10 +70,17 @@ export interface WidgetType {
   component: ComponentType<WidgetProps>;
   /** Seconds between ticks, as the widget's `tickTimeout` (BaseWidget's 10). */
   tickTimeout?: number;
-  /** Its options dialog's fields. */
+  /** Its options dialog's fields, built from `optionsFrom`'s answer when it has one. */
   options?: (
     translations: Record<string, string>,
+    answer?: unknown,
   ) => Record<string, WidgetOption>;
+  /** The path whose answer `options` is built from (`getWidgetOptions()` asking an
+   * endpoint): the dialog asks it when opened, and the widget is given its saved config
+   * as it is, to apply `withDefaults()` with its own answer. */
+  optionsFrom?: string;
+  /** Its tallest in pixels, its content scrolling past it (a numeric `sizeToContent`). */
+  maxHeight?: number;
   /** The narrowest it may be: 1 for a gauge, else 2 (createGridItem's `minW`). */
   minW?: number;
   /** Whether the title shows outside edit mode (`isTitleVisible()`). */
@@ -109,43 +123,72 @@ export function withDefaults(
 
 interface Status {
   failed: (failed: boolean) => void;
+  /** A request of this tick begun; the function returned ends it. */
+  begin: () => () => void;
 }
 
-const WidgetStatus = createContext<Status>({ failed: () => undefined });
+const WidgetStatus = createContext<Status>({
+  failed: () => undefined,
+  begin: () => () => undefined,
+});
+
+const WidgetTick = createContext(0);
+
+/** The widget's tick: 0 at once, then one more `tickTimeout` seconds after each tick's
+ * requests have all settled (`_runTick()` re-arms its timer once the tick is done). */
+export function useTick(): number {
+  return useContext(WidgetTick);
+}
 
 /** `path` asked (GET) on every tick; its answer, the last one kept while the next is on its
  * way. A failure shows the frame's "Failed to load widget" until a tick succeeds; an
  * answer that comes after the widget has gone, or after a newer tick, is dropped. */
 export function useWidgetData<T>(path: string, tick: number): T | undefined {
-  const { failed } = useContext(WidgetStatus);
+  const { failed, begin } = useContext(WidgetStatus);
   const [data, setData] = useState<T>();
   useEffect(() => {
     let current = true;
+    const end = begin();
     call<T>("GET", path).then(
       (found) => {
-        if (!current) return;
-        setData(found);
-        failed(false);
+        if (current) {
+          setData(found);
+          failed(false);
+        }
+        end();
       },
       () => {
         if (current) failed(true);
+        end();
       },
     );
     return () => {
       current = false;
+      end();
     };
-  }, [path, tick, failed]);
+  }, [path, tick, failed, begin]);
   return data;
 }
 
+/** The widget's drawing, its failure shown as `fallback` until `resetKey` changes (the
+ * next tick: stock clears the error when a tick succeeds). */
 class Guard extends Component<
-  { children: ReactNode; fallback: ReactNode },
-  { broken: boolean }
+  { children: ReactNode; fallback: ReactNode; resetKey: number },
+  { broken: boolean; key: number }
 > {
-  state = { broken: false };
+  state = { broken: false, key: this.props.resetKey };
 
   static getDerivedStateFromError() {
     return { broken: true };
+  }
+
+  static getDerivedStateFromProps(
+    props: { resetKey: number },
+    state: { broken: boolean; key: number },
+  ) {
+    return props.resetKey === state.key
+      ? null
+      : { broken: false, key: props.resetKey };
   }
 
   render() {
@@ -179,6 +222,7 @@ export function WidgetFrame({
   editing,
   titleVisible = true,
   controls,
+  tickTimeout,
   children,
 }: {
   title: string;
@@ -186,11 +230,37 @@ export function WidgetFrame({
   editing: boolean;
   titleVisible?: boolean;
   controls: FrameControls;
+  /** Seconds between ticks (`useTick()`); none, and the tick stays 0. */
+  tickTimeout?: number;
   /** The widget, or nothing for a module ferrowall doesn't draw. */
   children?: ReactNode;
 }) {
   const t = useTranslations();
   const [failed, setFailed] = useState(false);
+  const [tick, setTick] = useState(0);
+  const [settled, setSettled] = useState(0);
+  const pending = useRef(0);
+  const begin = useCallback(() => {
+    pending.current += 1;
+    let ended = false;
+    return () => {
+      if (ended) return;
+      ended = true;
+      pending.current -= 1;
+      if (pending.current === 0) setSettled((count) => count + 1);
+    };
+  }, []);
+  const status = useMemo(() => ({ failed: setFailed, begin }), [begin]);
+  // After the widget's own effects (children's run first), so this tick's requests have
+  // begun: the next tick is armed once none is pending.
+  useEffect(() => {
+    if (tickTimeout === undefined || pending.current > 0) return undefined;
+    const timer = setTimeout(
+      () => setTick((count) => count + 1),
+      tickTimeout * 1000,
+    );
+    return () => clearTimeout(timer);
+  }, [tick, settled, tickTimeout]);
   const button = (label: string, icon: ReactNode, onClick: () => void) => (
     <IconButton size="small" aria-label={label} title={label} onClick={onClick}>
       {icon}
@@ -290,12 +360,14 @@ export function WidgetFrame({
       {children === undefined ? (
         <Failed />
       ) : (
-        <Guard fallback={<Failed />}>
-          <WidgetStatus.Provider value={{ failed: setFailed }}>
-            {failed && <Failed />}
-            <Box hidden={failed}>{children}</Box>
-          </WidgetStatus.Provider>
-        </Guard>
+        <WidgetTick.Provider value={tick}>
+          <Guard fallback={<Failed />} resetKey={tick}>
+            <WidgetStatus.Provider value={status}>
+              {failed && <Failed />}
+              <Box hidden={failed}>{children}</Box>
+            </WidgetStatus.Provider>
+          </Guard>
+        </WidgetTick.Provider>
       )}
     </Paper>
   );

@@ -533,3 +533,125 @@ test("a save keeps the saved height of a widget ferrowall doesn't draw", async (
   expect(body.widgets[0]).toMatchObject({ id: "interfaces", h: 650 });
   expect(body.layouts["12"]?.interfaces?.h).toBe(650);
 });
+
+/** The grid measured `width` px wide and each widget `height` px tall, as in a browser. */
+function measured(width: number, height: number) {
+  class Observer {
+    constructor(private readonly report: ResizeObserverCallback) {}
+    observe(target: Element) {
+      this.report(
+        [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
+        this,
+      );
+    }
+    disconnect() {}
+    unobserve() {}
+  }
+  vi.stubGlobal("ResizeObserver", Observer);
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+    height,
+    width,
+  } as DOMRect);
+}
+
+test("a capped widget is placed at its cap", async () => {
+  measured(1200, 900);
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: {
+      options: [],
+      widgets: [
+        { id: "memory", x: 0, y: 0, w: 4 },
+        { id: "disk", x: 0, y: 1, w: 4 },
+      ],
+    },
+  });
+  render(
+    <WidgetManager
+      registry={{
+        "Memory.js": { component: Fake, maxHeight: 650 },
+        "Disk.js": { component: Fake },
+      }}
+    />,
+  );
+  const disk = await screen.findByRole("region", { name: "Disk" });
+  // 650 and the gap between widgets.
+  await waitFor(() => expect(disk.parentElement?.dataset.y).toBe("660"));
+});
+
+test("options built from an answer", async () => {
+  const sent = stubFetch(({ url }) => {
+    if (url === `${API}get_dashboard`)
+      return new Response(
+        JSON.stringify({
+          modules: DASHBOARD.modules,
+          dashboard: {
+            options: [],
+            widgets: [{ id: "healthgraph", x: 0, y: 0, w: 4 }],
+          },
+        }),
+        { status: 200 },
+      );
+    if (url === "/api/o")
+      return new Response(
+        JSON.stringify({ rows: [{ id: "cpu" }, { id: "memory" }] }),
+        { status: 200 },
+      );
+    return new Response("{}", { status: 200 });
+  });
+  render(
+    <WidgetManager
+      registry={{
+        "HealthGraph.js": {
+          component: Fake,
+          optionsFrom: "/api/o",
+          options: (_, answer) => {
+            const rows = (
+              answer as { rows?: Array<{ id: string }> } | undefined
+            )?.rows;
+            return {
+              graphs: {
+                type: "select_multiple",
+                title: "Graphs",
+                options: (rows ?? []).map(({ id }) => ({
+                  value: id,
+                  label: `graph ${id}`,
+                })),
+                default: [],
+              },
+            };
+          },
+        },
+      }}
+    />,
+  );
+  await screen.findByRole("region", { name: "Health Graph" });
+  expect(sent.some(({ url }) => url === "/api/o")).toBe(false);
+  await userEvent.click(screen.getByRole("button", { name: "Edit Dashboard" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Options: Health Graph" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  // The dialog fades in: present, not yet visible.
+  expect(
+    await within(dialog).findByRole("checkbox", { name: "graph memory" }),
+  ).toBeInTheDocument();
+  expect(
+    within(dialog).getByRole("checkbox", { name: "graph cpu" }),
+  ).toBeInTheDocument();
+  expect(sent.filter(({ url }) => url === "/api/o")).toHaveLength(1);
+});
+
+function Sized({ width, columns }: WidgetProps) {
+  return <span>{`width ${width} columns ${columns}`}</span>;
+}
+
+test("a widget is told its width", async () => {
+  measured(1200, 100);
+  serve({
+    modules: DASHBOARD.modules,
+    dashboard: { options: [], widgets: [{ id: "memory", x: 0, y: 0, w: 4 }] },
+  });
+  render(<WidgetManager registry={{ "Memory.js": { component: Sized } }} />);
+  expect(await screen.findByText("width 400 columns 12")).toBeVisible();
+});

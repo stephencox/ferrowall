@@ -36,6 +36,7 @@ import {
   type SavedWidget,
 } from "./layout";
 import {
+  useTick,
   WidgetFrame,
   withDefaults,
   type WidgetOption,
@@ -55,6 +56,8 @@ function shown(value: unknown): string {
 const GAP = 10;
 /** A widget's height before it is measured. */
 const UNMEASURED = 100;
+/** The grid's width before it is measured (twelve columns' worth). */
+const WIDEST = 1200;
 
 export interface Module {
   id: string;
@@ -88,38 +91,78 @@ function read(answer: Answer) {
   };
 }
 
-/** One widget, ticking every `tickTimeout` seconds from when it is drawn. */
+/** One widget, given its frame's tick and its options with their defaults (a type whose
+ * options come from an endpoint applies them itself). */
 function Ticking({
   type,
   config,
   translations,
   w,
+  width,
+  columns,
   onConfig,
 }: {
   type: WidgetType;
   config: Record<string, unknown>;
   translations: Record<string, string>;
   w: number;
+  width: number;
+  columns: number;
   onConfig: (config: Record<string, unknown>) => void;
 }) {
-  const [tick, setTick] = useState(0);
-  const seconds = type.tickTimeout ?? 10;
-  useEffect(() => {
-    const timer = setInterval(
-      () => setTick((count) => count + 1),
-      seconds * 1000,
-    );
-    return () => clearInterval(timer);
-  }, [seconds]);
+  const tick = useTick();
   const Widget = type.component;
-  const options = type.options?.(translations);
+  const options =
+    type.optionsFrom === undefined ? type.options?.(translations) : undefined;
   return (
     <Widget
       config={options ? withDefaults(config, options) : config}
       translations={translations}
       tick={tick}
       w={w}
+      width={width}
+      columns={columns}
       onConfig={onConfig}
+    />
+  );
+}
+
+/** The options dialog of a type whose options are built from `optionsFrom`'s answer,
+ * asked when the dialog opens. */
+function AskingOptionsDialog({
+  type,
+  translations,
+  ...props
+}: {
+  type: WidgetType;
+  translations: Record<string, string>;
+  title: string;
+  config: Record<string, unknown>;
+  onSave: (config: Record<string, unknown>) => void;
+  onClose: () => void;
+}) {
+  const [answer, setAnswer] = useState<{ found: unknown }>();
+  const path = type.optionsFrom;
+  useEffect(() => {
+    if (path === undefined) return undefined;
+    let alive = true;
+    call<unknown>("GET", path).then(
+      (found) => {
+        if (alive) setAnswer({ found });
+      },
+      () => {
+        if (alive) setAnswer({ found: undefined });
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+  if (path !== undefined && answer === undefined) return null;
+  return (
+    <OptionsDialog
+      {...props}
+      options={type.options?.(translations, answer?.found) ?? {}}
     />
   );
 }
@@ -404,6 +447,11 @@ export function WidgetManager({
     const module = moduleOf(instance);
     return module ? registry[module.module] : undefined;
   };
+  /** A height within the widget's type's cap. */
+  const capped = (instance: SavedWidget, height: number) => {
+    const most = typeOf(instance)?.maxHeight;
+    return most === undefined ? height : Math.min(height, most);
+  };
   /** The widgets sized, at `count` columns their places for it when saved. */
   const sizedFor = (count: number) =>
     instances.map((instance) => {
@@ -411,7 +459,9 @@ export function WidgetManager({
       return {
         ...instance,
         ...(saved ? { x: saved.x, y: saved.y, w: saved.w, native: true } : {}),
-        h: (heights[instance.id] ?? instance.h ?? UNMEASURED) + GAP,
+        h:
+          capped(instance, heights[instance.id] ?? instance.h ?? UNMEASURED) +
+          GAP,
         minW: typeOf(instance)?.minW ?? 2,
       };
     });
@@ -678,6 +728,8 @@ export function WidgetManager({
                 left: `calc(${(item.x / columns) * 100}% + ${GAP / 2}px)`,
                 width: `calc(${(item.w / columns) * 100}% - ${GAP}px)`,
                 top: item.y + GAP / 2,
+                maxHeight: type?.maxHeight,
+                overflow: type?.maxHeight === undefined ? undefined : "auto",
               }}
               ref={measure(item.id)}
             >
@@ -686,6 +738,7 @@ export function WidgetManager({
                 link={module?.link ?? ""}
                 editing={editing}
                 titleVisible={type?.titleVisible}
+                tickTimeout={type ? (type.tickTimeout ?? 10) : undefined}
                 controls={{
                   onRemove: () => remove(item.id),
                   onOptions: type?.options
@@ -704,6 +757,8 @@ export function WidgetManager({
                     config={item.widget}
                     translations={translations}
                     w={item.w}
+                    width={((width ?? WIDEST) * item.w) / columns}
+                    columns={columns}
                     onConfig={(widget) => configure(item.id, widget)}
                   />
                 )}
@@ -735,13 +790,14 @@ export function WidgetManager({
         </Dialog>
       )}
       {configured && configuredType?.options && (
-        <OptionsDialog
+        <AskingOptionsDialog
+          type={configuredType}
+          translations={configuredModule?.translations ?? {}}
           title={
             configuredType.dialogTitle?.(
               configuredModule?.translations ?? {},
             ) ?? t("Options")
           }
-          options={configuredType.options(configuredModule?.translations ?? {})}
           config={configured.widget}
           onSave={(widget) => {
             configure(configured.id, widget);

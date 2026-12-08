@@ -1,20 +1,24 @@
 import { expect, test } from "vitest";
 import { widgets } from "./index";
 
-test("every default-dashboard widget is registered by its module file", () => {
+test("every widget Core.xml offers is registered by its module file", () => {
   expect(Object.keys(widgets).sort()).toEqual([
     "Announcements.js",
     "Carp.js",
     "Certificates.js",
     "Cpu.js",
     "Disk.js",
+    "DnsmasqLeases.js",
     "Firewall.js",
     "FirewallStates.js",
     "Gateways.js",
+    "HealthGraph.js",
     "InterfaceStatistics.js",
     "Interfaces.js",
     "IpsecLeases.js",
     "IpsecTunnels.js",
+    "KeaLeases.js",
+    "LiveLog.js",
     "Mbuf.js",
     "Memory.js",
     "Monit.js",

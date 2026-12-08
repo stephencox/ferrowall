@@ -1,6 +1,10 @@
 // The widgets ferrowall draws, by their module file in www/js/widgets (the metadata's
 // `filename`). A module not listed here shows "Failed to load widget" in its frame.
 import type { WidgetType } from "../Widget";
+import { HealthGraph } from "./HealthGraph";
+import { LiveLog } from "./LiveLog";
+import { KeaLeases } from "./KeaLeases";
+import { DnsmasqLeases } from "./DnsmasqLeases";
 import { OpenVPNServers } from "./OpenVPNServers";
 import { OpenVPNClients } from "./OpenVPNClients";
 import { Wireguard } from "./Wireguard";
@@ -53,4 +57,8 @@ export const widgets: Record<string, WidgetType> = {
   "Wireguard.js": Wireguard,
   "OpenVPNClients.js": OpenVPNClients,
   "OpenVPNServers.js": OpenVPNServers,
+  "DnsmasqLeases.js": DnsmasqLeases,
+  "KeaLeases.js": KeaLeases,
+  "LiveLog.js": LiveLog,
+  "HealthGraph.js": HealthGraph,
 };

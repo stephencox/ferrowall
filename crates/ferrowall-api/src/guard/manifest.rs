@@ -70,21 +70,41 @@ mod tests {
         }
     }
 
+    /// Whether the guard tracks `path` (under `/usr/local`).
+    fn tracked(path: &str) -> bool {
+        TRACKED.iter().any(|(tree, extensions, recursive)| {
+            let Some(rest) = path.strip_prefix(&format!("{tree}/")) else {
+                return false;
+            };
+            (*recursive || !rest.contains('/'))
+                && extensions
+                    .iter()
+                    .any(|extension| rest.ends_with(&format!(".{extension}")))
+        })
+    }
+
     #[test]
     fn the_manifest_holds_only_tracked_files() {
         for manifest in verified() {
             for path in manifest.files.keys() {
-                let tracked = TRACKED.iter().any(|(tree, extensions, recursive)| {
-                    let Some(rest) = path.strip_prefix(&format!("{tree}/")) else {
-                        return false;
-                    };
-                    (*recursive || !rest.contains('/'))
-                        && extensions
-                            .iter()
-                            .any(|extension| rest.ends_with(&format!(".{extension}")))
-                });
-                assert!(tracked, "{path} isn't tracked");
+                assert!(tracked(path), "{path} isn't tracked");
             }
+        }
+    }
+
+    /// The package's files (port/pkg-plist, under `/usr/local`) are none the guard tracks: its
+    /// own files never read as an OPNsense file changed.
+    #[test]
+    fn the_package_installs_nothing_the_guard_tracks() {
+        let plist = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../port/pkg-plist");
+        let text = std::fs::read_to_string(&plist).expect("port/pkg-plist");
+        let files: Vec<&str> = text
+            .lines()
+            .filter(|line| !line.is_empty() && !line.starts_with('@'))
+            .collect();
+        assert!(!files.is_empty());
+        for path in files {
+            assert!(!tracked(path), "{path} is tracked by the guard");
         }
     }
 }

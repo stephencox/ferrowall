@@ -1,0 +1,7 @@
+ferrowall is a web GUI for OPNsense: a Rust server and a React UI that answer as the stock
+PHP GUI does, page for page, and use OPNsense's own backend (configd, its models and its
+config.xml) to do the work.
+
+It runs beside the stock GUI, by default on port 8443 with the web GUI's certificate, and
+changes nothing until it is started. Pages whose OPNsense files differ from the release it
+was verified against stay readable but refuse to save, until a matching release ships.

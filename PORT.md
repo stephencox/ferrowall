@@ -296,3 +296,20 @@ others) that OPNsense keeps as JSON in the Firewall model's `static_aliases/*.js
 reads those files, merged in their order as `array_merge()` merges them, as the Alias model
 does. The GeoIP alias editor lists the countries by region from the contrib time zone files
 (`iana/tzdata-iso3166.tab` and `iana/tzdata-zone.tab`), as `listCountriesAction()` reads them.
+
+## What the package installs
+
+The port (`port/`, laid out as `www/ferrowall`) installs:
+
+| Path (under `/usr/local`) | What |
+|---|---|
+| `ferrowall/bin/ferrowall` | the server |
+| `ferrowall/ui/` | the built UI |
+| `ferrowall/libexec/ferrowall-*.php` | the helpers below |
+| `etc/rc.d/ferrowall` | the rc script: `ferrowall_enable` (NO), `ferrowall_listen` (`0.0.0.0:8443`), `ferrowall_args` |
+| `opnsense/service/conf/actions.d/actions_ferrowall.conf` | configd's `ferrowall start\|stop\|restart\|status` and the helpers' actions |
+
+None of these lies under the trees the update guard tracks (a test reads `pkg-plist`).
+Installing restarts configd so it knows the actions; removing stops a running ferrowall and
+restarts configd; an upgrade restarts ferrowall if it was running. The sessions directory,
+`/var/db/ferrowall`, is made at start and left on removal.

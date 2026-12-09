@@ -4,3 +4,4 @@
 /tools/parity/node_modules
 /tools/parity/out
 /.superpowers
+/build/

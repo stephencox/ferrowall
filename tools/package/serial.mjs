@@ -1,0 +1,162 @@
+// The build VM's serial console as a shell: `node serial.mjs <socket> login` signs in as
+// root (the FreeBSD VM image's root has no password) and turns echo off; `node serial.mjs
+// <socket> run <seconds> <command>` runs one command, prints what it printed and exits with
+// its status (124 when it took longer). Each command is fenced by marker lines carrying a
+// fresh nonce, so its output is told from the console's echo and prompts. `node serial.mjs
+// <monitor socket> type <text>` types on the VGA console through qemu's monitor (sendkey),
+// for the first boot, before the serial login exists.
+import { createConnection } from "node:net";
+import { randomBytes } from "node:crypto";
+
+/** The line sent for `command`: its markers around it, the end marker carrying `$?`. */
+export function wrap(command, nonce) {
+  return `echo __BEGIN_${nonce}__; ${command}; echo __END_${nonce}__ $?\n`;
+}
+
+/** The command's output and status from what the console showed so far, or null. */
+export function extract(text, nonce) {
+  const lines = text.replace(/\r/g, "").split("\n");
+  const begin = lines.indexOf(`__BEGIN_${nonce}__`);
+  if (begin < 0) return null;
+  const endPattern = new RegExp(`^__END_${nonce}__ (\\d+)$`);
+  for (let at = begin + 1; at < lines.length; at += 1) {
+    const found = endPattern.exec(lines[at]);
+    if (found) {
+      const body = lines.slice(begin + 1, at);
+      return {
+        output: body.length ? `${body.join("\n")}\n` : "",
+        status: Number(found[1]),
+      };
+    }
+  }
+  return null;
+}
+
+const NAMED = {
+  " ": "spc",
+  "\n": "ret",
+  "-": "minus",
+  "=": "equal",
+  "/": "slash",
+  ".": "dot",
+  ",": "comma",
+  ";": "semicolon",
+  "'": "apostrophe",
+  "\\": "backslash",
+  "`": "grave_accent",
+  "[": "bracket_left",
+  "]": "bracket_right",
+};
+const SHIFTED = {
+  '"': "apostrophe",
+  _: "minus",
+  "+": "equal",
+  "?": "slash",
+  ">": "dot",
+  "<": "comma",
+  ":": "semicolon",
+  "|": "backslash",
+  "~": "grave_accent",
+  "{": "bracket_left",
+  "}": "bracket_right",
+  "!": "1",
+  "@": "2",
+  "#": "3",
+  $: "4",
+  "%": "5",
+  "^": "6",
+  "&": "7",
+  "*": "8",
+  "(": "9",
+  ")": "0",
+};
+
+/** `text` as qemu `sendkey` names on a US layout. */
+export function keys(text) {
+  return [...text].map((char) => {
+    if (/^[a-z0-9]$/.test(char)) return char;
+    if (/^[A-Z]$/.test(char)) return `shift-${char.toLowerCase()}`;
+    if (char in NAMED) return NAMED[char];
+    if (char in SHIFTED) return `shift-${SHIFTED[char]}`;
+    throw new Error(`no key for ${JSON.stringify(char)}`);
+  });
+}
+
+async function type(monitor, text) {
+  const connection = await session(monitor, () => {});
+  for (const key of keys(text)) {
+    connection.write(`sendkey ${key}\n`);
+    await new Promise((done) => setTimeout(done, 40));
+  }
+  connection.end();
+  return 0;
+}
+
+function session(socket, onData) {
+  return new Promise((resolve, reject) => {
+    const connection = createConnection(socket);
+    connection.setEncoding("utf8");
+    connection.on("data", onData);
+    connection.once("connect", () => resolve(connection));
+    connection.once("error", reject);
+  });
+}
+
+async function login(socket) {
+  let seen = "";
+  const connection = await session(socket, (data) => {
+    seen += data;
+  });
+  const deadline = Date.now() + 300_000;
+  // A fresh line shows the prompt: login's, or a shell's if signed in already.
+  connection.write("\n");
+  while (Date.now() < deadline) {
+    await new Promise((done) => setTimeout(done, 1000));
+    if (/login: *$/.test(seen)) {
+      seen = "";
+      connection.write("root\n");
+    } else if (/[#$] *$/.test(seen)) {
+      connection.write("stty -echo; export PAGER=cat\n");
+      connection.end();
+      return 0;
+    }
+  }
+  connection.end();
+  console.error("serial: no login prompt or shell within 300 s");
+  return 1;
+}
+
+async function run(socket, seconds, command) {
+  const nonce = randomBytes(6).toString("hex");
+  let seen = "";
+  let result = null;
+  const connection = await session(socket, (data) => {
+    seen += data;
+    result = extract(seen, nonce);
+  });
+  connection.write(wrap(command, nonce));
+  const deadline = Date.now() + seconds * 1000;
+  while (result === null && Date.now() < deadline) {
+    await new Promise((done) => setTimeout(done, 200));
+  }
+  connection.end();
+  if (result === null) {
+    console.error(`serial: no end of the command within ${seconds} s`);
+    return 124;
+  }
+  process.stdout.write(result.output);
+  return result.status;
+}
+
+const [socket, verb, ...rest] = process.argv.slice(2);
+if (import.meta.url === `file://${process.argv[1]}`) {
+  if (verb === "login") process.exit(await login(socket));
+  if (verb === "type" && rest.length === 1)
+    process.exit(await type(socket, rest[0]));
+  if (verb === "run" && rest.length >= 2)
+    process.exit(await run(socket, Number(rest[0]), rest.slice(1).join(" ")));
+  console.error(
+    "usage: node serial.mjs <socket> login | run <seconds> <command> | type <text>",
+  );
+  process.exit(2);
+}

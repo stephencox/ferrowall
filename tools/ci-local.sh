@@ -51,6 +51,7 @@ parity() {
   sh "$ROOT/tools/release/test_release.sh" </dev/null >"$LOG/release.log"
   sh "$ROOT/tools/release/test_check.sh" </dev/null >"$LOG/check.log"
   sh "$ROOT/tools/package/test_port.sh" >"$LOG/port.log"
+  sh "$ROOT/tools/package/test_distfiles.sh" >"$LOG/distfiles.log"
   sh "$ROOT/tools/goldens/test_recipes.sh" >"$LOG/recipes.log"
   cd "$ROOT/tools/parity"
   npm run --silent lint

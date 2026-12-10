@@ -36,13 +36,21 @@ pub(crate) struct Visit<'a> {
 
 /// `auth_log()`: ident `audit` on `LOG_AUTH`, the message after the script name.
 fn auth_log(severity: Severity, path: &str, message: &str) {
+    syslog::log(Facility::Auth, severity, "audit", &auth_line(path, message));
+}
+
+/// The message `auth_log()` writes: the script name (`/index.php` for `/`), then the text.
+fn auth_line(path: &str, message: &str) -> String {
     let script = if path == "/" { "/index.php" } else { path };
-    syslog::log(
-        Facility::Auth,
-        severity,
-        "audit",
-        &format!("{script}: {message}"),
-    );
+    format!("{script}: {message}")
+}
+
+/// A successful login's message, which the lockout handler reads to forgive an address.
+fn success_line(path: &str, user: &str, remote: &str) -> String {
+    auth_line(
+        path,
+        &format!("Successful login for user '{user}' from: {remote}"),
+    )
 }
 
 fn webgui(doc: &Document, name: &str) -> Option<String> {
@@ -366,10 +374,11 @@ async fn sign_in(
     }
     let _ = state.sessions.save(session);
     if webgui(doc, "quietlogin").is_none() {
-        auth_log(
+        syslog::log(
+            Facility::Auth,
             Severity::Notice,
-            visit.path,
-            &format!("Successful login for user '{user}' from: {}", visit.remote),
+            "audit",
+            &success_line(visit.path, user, &visit.remote.to_string()),
         );
     }
     let target = parse_str(visit.query)
@@ -549,4 +558,28 @@ fn error_page(text: &PageText, message: &str) -> Response<Full<Bytes>> {
         HTML,
         page(text, text.gettext("Error"), &body),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::success_line;
+
+    /// 26.7.11's `lockout_handler` (GHSA-962w-pxc8-rhr4) resets an address's failures only for
+    /// a message of program `audit` that fully matches this.
+    const GUI_SUCCESS: &str =
+        r"^/index\.php: Successful login for user '[^\r\n]+' from: (?P<peer>\S*)$";
+
+    #[test]
+    fn login_lines_match_the_lockout_handler() {
+        let pattern = regex::Regex::new(GUI_SUCCESS).unwrap();
+        for remote in ["10.0.2.254", "fd00::1"] {
+            let line = success_line("/", "root", remote);
+            let found = pattern.captures(&line);
+            assert_eq!(
+                found.map(|caps| caps["peer"].to_string()).as_deref(),
+                Some(remote),
+                "{line}"
+            );
+        }
+    }
 }

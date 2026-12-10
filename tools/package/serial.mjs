@@ -13,6 +13,30 @@ export function wrap(command, nonce) {
   return `echo __BEGIN_${nonce}__; (${command}); echo __END_${nonce}__ $?\n`;
 }
 
+/** The longest line sent to the console: the tty drops a line much past 300 characters. */
+export const LINE = 256;
+
+/**
+ * `command` made fit the console: as it is when its wrapped line is short enough, else
+ * `lines` (each acknowledged by an `__ACK_<nonce>_<n>__` line) append it base64-encoded to a
+ * file in /tmp, and `command` decodes and runs that file.
+ */
+export function stage(command, nonce) {
+  if (wrap(command, nonce).length <= LINE) return { lines: [], command };
+  const file = `/tmp/s${nonce}`;
+  const encoded = Buffer.from(command).toString("base64");
+  const lines = [`: > ${file}; echo __ACK_${nonce}_0__\n`];
+  const room = LINE - `printf %s  >> ${file}; echo __ACK_${nonce}_0000__\n`.length;
+  for (let at = 0; at < encoded.length; at += room) {
+    const part = encoded.slice(at, at + room);
+    lines.push(`printf %s ${part} >> ${file}; echo __ACK_${nonce}_${lines.length}__\n`);
+  }
+  return {
+    lines,
+    command: `f=${file}; openssl base64 -d -A -in $f -out $f.sh && sh $f.sh; s=$?; rm -f $f $f.sh; exit $s`,
+  };
+}
+
 /** The command's output and status from what the console showed so far, or null. */
 export function extract(text, nonce) {
   const lines = text.replace(/\r/g, "").split("\n");
@@ -141,8 +165,16 @@ async function run(socket, seconds, command) {
     seen += data;
     result = extract(seen, nonce);
   });
-  connection.write(wrap(command, nonce));
   const deadline = Date.now() + seconds * 1000;
+  const staged = stage(command, nonce);
+  for (const [at, line] of staged.lines.entries()) {
+    connection.write(line);
+    const ack = new RegExp(`^__ACK_${nonce}_${at}__\r?$`, "m");
+    while (!ack.test(seen) && Date.now() < deadline) {
+      await new Promise((done) => setTimeout(done, 50));
+    }
+  }
+  connection.write(wrap(staged.command, nonce));
   while (result === null && Date.now() < deadline) {
     await new Promise((done) => setTimeout(done, 200));
   }

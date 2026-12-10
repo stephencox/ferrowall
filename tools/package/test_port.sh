@@ -1,7 +1,8 @@
 #!/bin/sh
 # test_port.sh: the www/ferrowall port checked without FreeBSD: its version is Cargo's, every
 # helper is installed and listed, the rc script parses and names its settings, configd's
-# actions run it, and distinfo names the version's distfiles. One `ok:` or `not ok:` line per check; exit 1 when any failed.
+# actions run it, distinfo names the version's distfiles, and the repository's public key is
+# one while no private key is tracked. One `ok:` or `not ok:` line per check; exit 1 when any failed.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORT=$ROOT/port
@@ -64,5 +65,15 @@ for file in "ferrowall-$port.tar.gz" "ferrowall-ui-$port.tar.gz"; do
 	done
 done
 check "distinfo names the version's distfiles" $r
+
+# "ferrowall.pub is a public key, and no private key is tracked anywhere in the tree": the
+# repository's signing key stays in the build VM; known-test-keys.txt lists the placeholders
+# and lab test keys that are allowed.
+r=1
+head -1 "$ROOT/tools/package/ferrowall.pub" 2>/dev/null | grep -q -x -e '-----BEGIN PUBLIC KEY-----' || { r=0; echo "  tools/package/ferrowall.pub isn't a public key"; }
+for file in $(git -C "$ROOT" grep -l -E -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . 2>/dev/null || true); do
+	cut -f1 "$ROOT/tools/package/known-test-keys.txt" | grep -q -x -F "$file" || { r=0; echo "  a private key: $file"; }
+done
+check "ferrowall.pub is a public key, and no private key is tracked anywhere in the tree" $r
 
 exit "$failed"

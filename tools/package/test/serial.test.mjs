@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { wrap, extract, keys } from "../serial.mjs";
+import { wrap, extract, keys, stage, LINE } from "../serial.mjs";
 
 test("a command is wrapped between its own markers", () => {
   assert.equal(
@@ -88,4 +88,19 @@ test("login nudges the console with Enter until a prompt shows, never a bare new
   } finally {
     server.close();
   }
+});
+
+test("a short command goes to the console as it is", () => {
+  assert.deepEqual(stage("uname -r", "n5"), { lines: [], command: "uname -r" });
+});
+
+test("a long command reaches the console in short lines (the tty drops a longer one) and runs as written", () => {
+  const long = `echo ${"x".repeat(600)} 'it''s' | wc -c; exit 3`;
+  const { lines, command } = stage(long, "n6");
+  for (const line of [...lines, wrap(command, "n6")]) assert.ok(line.length <= LINE, line);
+  const shown = execFileSync("sh", ["-c", `${lines.join("")}${wrap(command, "n6")}`], {
+    encoding: "utf8",
+  });
+  assert.deepEqual(extract(shown, "n6"), { output: "605\n", status: 3 });
+  for (let at = 0; at < lines.length; at += 1) assert.match(shown, new RegExp(`^__ACK_n6_${at}__$`, "m"));
 });

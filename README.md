@@ -177,6 +177,35 @@ is noticed without a restart (the version file is looked at every 10 s).
 prototype's history is kept on `reference`. Work happens on `rebuild`, and every push
 updates `main` with it.
 
+## Install
+
+ferrowall is a FreeBSD package in a signed repository on GitHub Pages
+(`https://stephencox.github.io/ferrowall-pkg/`). On the OPNsense box (26.7.10), as root, add
+the repository and its public key, then install:
+
+```
+fetch -o /usr/local/etc/pkg/keys/ferrowall.pub https://stephencox.github.io/ferrowall-pkg/ferrowall.pub
+fetch -o /usr/local/etc/pkg/repos/ferrowall.conf https://stephencox.github.io/ferrowall-pkg/ferrowall.conf
+pkg install ferrowall
+sysrc -f /etc/rc.conf.d/ferrowall ferrowall_enable=YES
+configctl ferrowall start
+```
+
+Then open `https://<box>:8443` and sign in as you do in the stock GUI. ferrowall starts at boot
+from then on. `configctl ferrowall status|stop|restart` manage it, and `ferrowall_listen` in
+`/etc/rc.conf.d/ferrowall` moves it to another address or port (default `0.0.0.0:8443`).
+
+The stock GUI is untouched: it keeps its port, and the package installs nothing under its
+files. Both GUIs edit the same configuration.
+
+After an OPNsense update that ferrowall wasn't verified against, the pages whose stock files
+changed turn read-only. Each one shows a banner linking to the same page in the stock GUI, where
+the change can be made. Every other page keeps working. A ferrowall release verified against
+the new OPNsense version lifts the banner. `pkg upgrade ferrowall` installs it and restarts
+ferrowall.
+
+`pkg delete ferrowall` stops it and removes it. Then delete the two files above.
+
 ## Building
 
 ```

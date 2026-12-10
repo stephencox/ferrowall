@@ -1,0 +1,12 @@
+# Files that ever held a PRIVATE KEY block, each with why it is no secret (tab-separated).
+# tools/package/test_history.sh fails on a key in a file not listed here.
+crates/ferrowall-api/src/trust/mod.rs	a placeholder in a unit test ("MIIE"), no key
+crates/ferrowall-api/tests/http/trust_ca_fixture.rs	FAKE_KEY: a placeholder ("FAKE"), no key
+crates/ferrowall-api/tests/http/trust_ca.rs	a placeholder ("MIIlabonly"), no key
+crates/ferrowall-model/src/trust.rs	a placeholder in a fake helper answer ("secret"), no key
+ui/src/views/trust/cert.test.tsx	a placeholder ("FAKE"), no key
+crates/opn-api/src/areas/vpn/export.rs	the prototype (reference branch): a placeholder ("K"), no key
+crates/opn-api/src/areas/vpn/ossl.rs	the prototype: a test asserting a generated key starts with the PEM header, no key
+crates/opn-api/testdata/vpn/config.xml	the prototype: the lab VM IPsec key pair "agent-vpn-test kp", generated on the lab VM for the test and used nowhere else
+crates/opn-api/testdata/vpn/php/GET_api_ipsec_key_pairs_get_item_5080a46d_8817_4f33_9112_2b97bf20dd91.json	the prototype: the same lab key pair, as the lab VM answered it
+crates/opn-api/testdata/vpn/php/POST_api_ipsec_key_pairs_search_item.json	the prototype: the same lab key pair, as the lab VM answered it

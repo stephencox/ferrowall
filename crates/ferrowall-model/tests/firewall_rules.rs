@@ -270,7 +270,7 @@ fn validation_matches_php(class: &str) -> usize {
 
 #[test]
 fn filter_validation_matches_php() {
-    assert_eq!(validation_matches_php(r"OPNsense\Firewall\Filter"), 54);
+    assert_eq!(validation_matches_php(r"OPNsense\Firewall\Filter"), 57);
 }
 
 #[test]

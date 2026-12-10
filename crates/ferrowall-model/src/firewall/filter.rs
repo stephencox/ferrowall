@@ -351,11 +351,26 @@ fn filter(rule: &Field, targets: &[(String, &'static str)], out: &mut Messages) 
     if set(rule, "divert-to") && value(rule, "action") != "pass" {
         out.add(rule, "divert-to", "Divert-to is only valid for pass rules.");
     }
+    // 26.7.11: routing (reply-to, a gateway) needs an explicit direction.
+    let any_direction = value(rule, "direction") == "any";
     if set(rule, "gateway") && set(rule, "replyto") {
         out.add(
             rule,
             "replyto",
             "You can not assign a reply-to destination to a rule that uses a gateway.",
+        );
+    } else if set(rule, "replyto") && any_direction {
+        out.add(
+            rule,
+            "replyto",
+            "Direction must be explicit with rules that specify routing.",
+        );
+    }
+    if set(rule, "gateway") && any_direction {
+        out.add(
+            rule,
+            "gateway",
+            "Direction must be explicit with rules that specify routing.",
         );
     }
 }

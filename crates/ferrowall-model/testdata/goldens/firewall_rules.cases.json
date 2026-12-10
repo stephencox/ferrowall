@@ -272,6 +272,34 @@
   }
  },
  {
+  "name": "Filter rule reply-to without a direction",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "replyto": "Null4",
+   "direction": "any"
+  }
+ },
+ {
+  "name": "Filter rule gateway without a direction",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "gateway": "Null4",
+   "direction": "any"
+  }
+ },
+ {
+  "name": "Filter rule reply-to and gateway without a direction",
+  "model": "Filter",
+  "path": "rules.rule",
+  "set": {
+   "gateway": "Null4",
+   "replyto": "Null4",
+   "direction": "any"
+  }
+ },
+ {
   "name": "Filter rule several checks at once",
   "model": "Filter",
   "path": "rules.rule",

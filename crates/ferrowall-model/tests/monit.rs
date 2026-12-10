@@ -172,5 +172,5 @@ fn monit_validation_and_test_types_match_php() {
         assert_eq!(run_case(case), *expected, "{}", case["name"]);
         checked += 1;
     }
-    assert_eq!(checked, 26);
+    assert_eq!(checked, 27);
 }

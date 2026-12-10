@@ -7,12 +7,13 @@
 //! - a service's tests: each one's type allowed for the service type, and not both link up
 //!   and link down on a network service; a process service with neither pidfile nor match;
 //!   a remote host without an address; a network service with neither address nor
-//!   interface; a file, fifo, filesystem or directory service without a path.
+//!   interface; a file, fifo, filesystem, directory or custom service without a path.
 //!
 //! The same pass stores each changed condition's test type in its test (`derive()`), unless
 //! a linked test would change type: ferrowall keeps validation pure and stores it when the
-//! model is saved, as IPsec's key pairs do. `getTestType()`'s table is PHP's, its bugs kept
-//! (GID matches `failed uid`, which UID takes first; `Permisssion` as spelt).
+//! model is saved, as IPsec's key pairs do. `getTestType()`'s table is PHP's, its spelling
+//! kept (`Permisssion`). Since 26.7.11 a custom service needs a path too, and an inverted
+//! poll time a cron-style poll time.
 
 use std::sync::LazyLock;
 
@@ -153,7 +154,7 @@ const CONDITION_PATTERNS: &[(&str, &[&str])] = &[
     ("DiskIO", &["read rate", "write rate", "service time"]),
     ("Permisssion", &["failed permission", "changed permission"]),
     ("UID", &["failed uid"]),
-    ("GID", &["failed uid"]),
+    ("GID", &["failed gid"]),
     ("PID", &["changed pid"]),
     ("PPID", &["changed ppid"]),
     ("Uptime", &["uptime"]),
@@ -304,7 +305,34 @@ pub fn validation(root: &Field, ctx: &Context, full: bool) -> Vec<Message> {
     alert_messages(root, ctx, full, &mut messages);
     service_messages(root, ctx, full, &mut messages);
     test_messages(root, ctx, full, &mut messages);
+    poll_time_messages(root, ctx, full, &mut messages);
     messages
+}
+
+/// 26.7.11: an inverted poll time needs a cron-style poll time (not empty, not `n cycles`),
+/// checked after every other message, on `polltime`.
+fn poll_time_messages(root: &Field, ctx: &Context, full: bool, messages: &mut Vec<Message>) {
+    let Some(services) = root.child("service") else {
+        return;
+    };
+    for (_, service) in services.items() {
+        let (Some(polltime), Some(invert)) =
+            (service.child("polltime"), service.child("invertpolltime"))
+        else {
+            continue;
+        };
+        if (full || polltime.is_changed() || invert.is_changed())
+            && !php::empty(invert.value())
+            && (php::empty(polltime.value()) || polltime.value().to_lowercase().contains("cycles"))
+        {
+            messages.push(message(
+                polltime,
+                ctx.catalog
+                    .gettext("Invert Poll Time requires a cron-style Poll Time.")
+                    .into(),
+            ));
+        }
+    }
 }
 
 fn message(field: &Field, message: String) -> Message {
@@ -431,7 +459,11 @@ fn service_field(
             }
         }
         "path"
-            if empty && matches!(kind.as_str(), "file" | "fifo" | "filesystem" | "directory") =>
+            if empty
+                && matches!(
+                    kind.as_str(),
+                    "file" | "fifo" | "filesystem" | "directory" | "custom"
+                ) =>
         {
             say("Path is mandatory.")
         }

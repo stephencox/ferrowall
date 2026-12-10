@@ -371,5 +371,53 @@
   "set": {
    "httpdPort": "0"
   }
+ },
+ {
+  "name": "invert poll time",
+  "steps": [
+   {
+    "add": "service",
+    "set": {
+     "name": "I1",
+     "type": "system",
+     "invertpolltime": "1"
+    }
+   },
+   {
+    "add": "service",
+    "set": {
+     "name": "I2",
+     "type": "system",
+     "polltime": "2 cycles",
+     "invertpolltime": "1"
+    }
+   },
+   {
+    "add": "service",
+    "set": {
+     "name": "I3",
+     "type": "system",
+     "polltime": "* 8-19 * * 1-5",
+     "invertpolltime": "1"
+    }
+   },
+   {
+    "add": "service",
+    "set": {
+     "name": "I4",
+     "type": "system",
+     "polltime": "5 Cycles",
+     "invertpolltime": "1"
+    }
+   },
+   {
+    "add": "service",
+    "set": {
+     "name": "I5",
+     "type": "system",
+     "polltime": "5 cycles"
+    }
+   }
+  ]
  }
 ]

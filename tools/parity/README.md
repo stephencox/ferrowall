@@ -7,7 +7,7 @@ release, and before an area lands in the rebuild.
 ```
 npm install
 npm test                      # the comparison rules' own tests
-npm run lint                  # prettier, as CI runs it
+(cd ../.. && npx biome check) # lint and format, as CI runs it
 ```
 
 They need a running OPNsense with both GUIs reachable. On the lab VM (see `tools/guest`):

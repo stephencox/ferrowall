@@ -217,7 +217,11 @@ cargo test --workspace
 cd ui
 npm ci
 npm run build        # into ui/dist
-npm run lint && npm run typecheck && npm test
+npm run typecheck && npm test
+
+cd ..
+npm ci && npx biome check   # lint and format, every JavaScript and TypeScript file
+sh tools/ci-local.sh        # every CI job, as .github/workflows/ci.yml runs them
 ```
 
 The server serves the built UI with `--ui ui/dist`, beside the PHP GUI:

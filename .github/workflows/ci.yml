@@ -1,16 +1,45 @@
 name: CI
 
+# tools/ci-local.sh runs the same jobs on the laptop. Every action is pinned to a commit and
+# every downloaded tool to its version and SHA-256. The weekly run re-checks the dependencies
+# against advisories published since the last change.
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_DENY_VERSION: "0.20.2"
+  CARGO_AUDIT_VERSION: "0.22.2"
+  CARGO_MACHETE_VERSION: "0.10.1"
+  SHELLCHECK_VERSION: "0.12.0"
+  SHELLCHECK_SHA256: "11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e"
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+  ZIZMOR_VERSION: "1.29.0"
+  ZIZMOR_SHA256: "dd96df044a6e8538d5f423790f453bdd03d49e5b2bcc38214acc41a2f1297839"
+  BETTERLEAKS_VERSION: "1.7.3"
+  BETTERLEAKS_SHA256: "9d2ed6fc387bc1c3f95557d5539077b1ce422f0db5ec38db5f14a141ad2947bf"
 
 jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # stable, 2026-11-15
+        with:
+          toolchain: stable
           components: clippy, rustfmt
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
@@ -21,6 +50,95 @@ jobs:
           set -o pipefail
           cargo test --workspace 2>&1 | tee test.log
           grep -E 'test result: ok\. [1-9][0-9]* passed' test.log
+      - run: cargo doc --workspace --no-deps
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+      - run: cargo install cargo-machete --locked --version "$CARGO_MACHETE_VERSION"
+      - run: cargo machete
+
+  audit:
+    # Advisories (RustSec, npm), licenses, bans and sources of every dependency.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # stable, 2026-11-15
+        with:
+          toolchain: stable
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+      - run: cargo install cargo-deny --locked --version "$CARGO_DENY_VERSION"
+      - run: cargo install cargo-audit --locked --version "$CARGO_AUDIT_VERSION"
+      # A separate fetch: `cargo deny check` carries on with a stale database when its own
+      # fetch fails, `cargo deny fetch` fails.
+      - run: cargo deny fetch db
+      - run: cargo deny --offline check
+      - run: cargo audit
+      - run: npm audit --audit-level=low
+      - run: npm audit --audit-level=low
+        working-directory: ui
+      - run: npm audit --audit-level=low
+        working-directory: tools/parity
+
+  lint:
+    # Biome (every JavaScript and TypeScript file), shellcheck (every shell script and the rc
+    # script), and the workflows themselves (actionlint, zizmor).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+      - run: npm ci
+      - run: npx biome ci
+      - name: pinned shellcheck, actionlint and zizmor
+        run: |
+          set -eu
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o shellcheck.tar.gz "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.gz"
+          echo "$SHELLCHECK_SHA256  shellcheck.tar.gz" | sha256sum -c -
+          tar -xzf shellcheck.tar.gz
+          mv "shellcheck-v${SHELLCHECK_VERSION}/shellcheck" "$bin/"
+          curl -fsSL -o actionlint.tgz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "$ACTIONLINT_SHA256  actionlint.tgz" | sha256sum -c -
+          tar -xzf actionlint.tgz -C "$bin" actionlint
+          curl -fsSL -o zizmor.tgz "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$ZIZMOR_SHA256  zizmor.tgz" | sha256sum -c -
+          tar -xzf zizmor.tgz -C "$bin" zizmor
+      - run: git ls-files -z '*.sh' | xargs -0 shellcheck
+      - run: shellcheck -s sh port/files/ferrowall.in
+      - run: actionlint -no-color
+      - run: zizmor --no-progress --offline .github/workflows
+
+  secrets:
+    # No secret in the tree or anywhere in the history: betterleaks with .betterleaks.toml,
+    # and test_history.sh (key blocks, token patterns).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: pinned betterleaks
+        run: |
+          set -eu
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o betterleaks.tgz "https://github.com/betterleaks/betterleaks/releases/download/v${BETTERLEAKS_VERSION}/betterleaks_${BETTERLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$BETTERLEAKS_SHA256  betterleaks.tgz" | sha256sum -c -
+          tar -xzf betterleaks.tgz -C "$bin" betterleaks
+      - run: betterleaks dir . --no-banner --redact -c .betterleaks.toml
+      - run: betterleaks git . --no-banner --redact -c .betterleaks.toml --log-opts=--all
+      - run: sh tools/package/test_history.sh
 
   parity:
     # The comparison rules every parity claim rests on.
@@ -29,12 +147,13 @@ jobs:
       run:
         working-directory: tools/parity
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "26"
       - run: npm ci
-      - run: npm run lint
       - name: npm test (fails if no test ran)
         run: |
           set -o pipefail
@@ -47,12 +166,13 @@ jobs:
       run:
         working-directory: ui
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "26"
       - run: npm ci
-      - run: npm run lint
       - run: npm run typecheck
       - name: npm test (fails if no test ran)
         run: |
@@ -67,8 +187,10 @@ jobs:
     # The FreeBSD release under OPNsense 26.7.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: vmactions/freebsd-vm@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         with:
           release: "15.1"
           usesh: true
@@ -79,7 +201,7 @@ jobs:
             cargo build --release -p ferrowall-api
             test "$(./target/release/ferrowall --version)" = "ferrowall 0.1.0"
             ./target/release/ferrowall --version
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ferrowall-freebsd-amd64
           path: target/release/ferrowall

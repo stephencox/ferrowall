@@ -35,10 +35,11 @@ OPNsense's `/api/<module>/<controller>/<action>` scheme. Handlers don't parse pa
 
 ## Formatting and lints
 
-- `cargo fmt` and `prettier` at their defaults. CI checks both.
+- `cargo fmt` at its defaults, and Biome (`biome.json`) formatting as Prettier's defaults do.
+  CI checks both.
 - Clippy runs with `-D warnings`, plus `too_many_lines` (100) and `cognitive_complexity` (25).
-- Meet a lint by restructuring the code. `#[allow]` and lint-disable comments are not used,
-  anywhere.
+- Meet a lint by restructuring the code. `#[allow]`, `biome-ignore`, shellcheck directives
+  and other lint-disable comments are not used, anywhere.
 - `#![forbid(unsafe_code)]` in every crate.
 
 ## UI
@@ -53,8 +54,8 @@ The UI (`ui/`) is React with MUI, in TypeScript.
 - Text is shown as text. `dangerouslySetInnerHTML` is not used; form help, which OPNsense
   writes with markup, goes through `Markup`, which keeps only links and simple formatting.
 - The UI's own texts are OPNsense's msgids, through `useTranslations()`.
-- TypeScript runs `strict`, and `any` is not used. ESLint runs the recommended rule sets of
-  `@eslint/js`, `typescript-eslint` (type-checked) and `react-hooks`.
+- TypeScript runs `strict`, and `any` is not used. Biome runs its recommended rules, the
+  React hook rules, and no floating or misused promises.
 - Tests answer the UI's calls with the stock GUI's recorded answers from
   `crates/ferrowall-api/testdata/http/`, so the UI is checked against what PHP sends.
 

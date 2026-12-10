@@ -1,0 +1,54 @@
+# betterleaks (gitleaks-compatible) for ferrowall: the default rules, and the matches checked by
+# hand to be no secret. tools/ci-local.sh's secrets job and the CI workflow scan the tree and
+# the whole history with it. A new allowlist entry needs its reason here.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The update guard's manifests: file names and their SHA-256s (crates/ferrowall-api/guard)."
+paths = ['''^crates/ferrowall-api/guard/[^/]+\.json$''']
+
+[[allowlists]]
+description = "UUIDs: OPNsense's item ids in lab configs and recordings."
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''']
+
+[[allowlists]]
+description = "The lab's public default values and the recordings' masks, as goldens hold them (base64)."
+regexTarget = "secret"
+regexes = [
+  '''^bWFza2VkLXRzaWc=$''',  # base64 of masked-tsig
+  '''^b3Buc2Vuc2U=$''',  # base64 of opnsense
+  '''^bGltaXRlZC1wdy0x$''',  # base64 of limited-pw-1
+  '''^bGFiLXBwcC1zZWNyZXQ=$''',  # base64 of lab-ppp-secret
+  '''^bGFiLW9wZW5kbnMtcGFzcw==$''',  # base64 of lab-opendns-pass
+  '''^bWFza2VkLWtleQ==$''',  # base64 of masked-key
+]
+
+[[allowlists]]
+description = "The test keys tools/package/known-test-keys.txt lists, each with its reason; test_history.sh checks every key block in the history is one of them."
+targetRules = ["private-key"]
+paths = [
+  '''^crates/ferrowall-api/src/trust/mod\.rs$''',
+  '''^crates/ferrowall-api/tests/http/trust_ca_fixture\.rs$''',
+  '''^crates/ferrowall-api/tests/http/trust_ca\.rs$''',
+  '''^crates/ferrowall-model/src/trust\.rs$''',
+  '''^ui/src/views/trust/cert\.test\.tsx$''',
+  '''^crates/opn-api/src/areas/vpn/export\.rs$''',
+  '''^crates/opn-api/src/areas/vpn/ossl\.rs$''',
+  '''^crates/opn-api/testdata/vpn/config\.xml$''',
+  '''^crates/opn-api/testdata/vpn/php/GET_api_ipsec_key_pairs_get_item_5080a46d_8817_4f33_9112_2b97bf20dd91\.json$''',
+  '''^crates/opn-api/testdata/vpn/php/POST_api_ipsec_key_pairs_search_item\.json$''',
+]
+
+[[allowlists]]
+description = "The made-up WireGuard-form key tools/goldens/test_guards.sh feeds the recording guard as an unlisted key (also the reference port's fixture)."
+regexTarget = "secret"
+regexes = ['''^yAnz5TF\+lXXJte14tji3zlMNq\+hd2rYUIgJBgB3fBmk=$''']
+
+[[allowlists]]
+description = "http.sh's masking pattern when it was added: base64 of PEM private-key headers, no key (the script now builds it at run time)."
+condition = "AND"
+commits = ["2a0374cc2ba99143e1e9b8a31444a35656d6b1a8"]
+paths = ['''^tools/goldens/http\.sh$''']

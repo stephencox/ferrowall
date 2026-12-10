@@ -104,7 +104,9 @@ into `golden.json`, with configd's read-only answers into `configd.json`; nothin
 changes the box is sent to configd).
 
 The HTTP recordings need, besides their box state (`recipes.txt`): the authentication lab
-(`sh tools/lab/lab.sh start`) for the LDAP and RADIUS cases; `history_seed.sh` before
+(`sh tools/lab/lab.sh start`) for the LDAP and RADIUS cases, and for the RADIUS ones a
+throwaway started with `SCRATCH_NET=open` (the restricted box reaches the host's LDAP only:
+RADIUS is UDP, which its forward can't carry), with Stephen's OK; `history_seed.sh` before
 `history_`; `record.sh configd` and `models` in the same boot as `tunables_` (a sysctl the
 box randomises per boot); and a fresh web GUI (`configctl webgui restart`) before the API key
 cases (upstream-php-bugs #73).

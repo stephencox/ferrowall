@@ -14,9 +14,10 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    `gui-OLD.tar.gz` and `pkg-OLD.txt` in the current directory.
 
 2. **Update it** with the stock firmware update (`configctl firmware update`, as the GUI's
-   Update button does). The lab has no WAN, so for the update only point
-   `/etc/resolv.conf` at the user-mode network's resolver (`nameserver 10.0.2.3`); the
-   reboot writes it back. Once the box is up on the new version, archive it the same way
+   Update button does). The throwaway can't reach out by default, so for the update only
+   start it with `SCRATCH_NET=open sh ~/vm/opn-26.7/scratch.sh start` (Stephen approves the
+   download) and point `/etc/resolv.conf` at the user-mode network's resolver
+   (`nameserver 10.0.2.3`); the reboot writes it back. Once the box is up on the new version, archive it the same way
    (`gui-NEW.tar.gz`, `pkg-NEW.txt`), shut it down, and make its disk the new golden
    (`~/vm/opn-26.7/make-golden-*.sh`).
 

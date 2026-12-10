@@ -71,6 +71,8 @@ jobs:
           node-version: "26"
       - run: cargo install cargo-deny --locked --version "$CARGO_DENY_VERSION"
       - run: cargo install cargo-audit --locked --version "$CARGO_AUDIT_VERSION"
+      # `cargo deny --offline` reads the crates from cargo's cache, which a fresh runner lacks.
+      - run: cargo fetch --locked
       # A separate fetch: `cargo deny check` carries on with a stale database when its own
       # fetch fails, `cargo deny fetch` fails.
       - run: cargo deny fetch db

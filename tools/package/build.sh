@@ -24,7 +24,7 @@ if [ "${2:-}" = sums ]; then
 	exit 0
 fi
 
-VM 14400 'poudriere bulk -j 151amd64 -p default -O ferrowall www/ferrowall > /share/bulk.log 2>&1; status=$?; mkdir -p /share/pkg; cp /usr/local/poudriere/data/packages/151amd64-default/All/ferrowall-*.pkg /share/pkg/ 2>/dev/null; exit $status' || {
+VM 14400 'poudriere bulk -C -j 151amd64 -p default -O ferrowall www/ferrowall > /share/bulk.log 2>&1; status=$?; mkdir -p /share/pkg; cp /usr/local/poudriere/data/packages/151amd64-default/All/ferrowall-*.pkg /share/pkg/ 2>/dev/null; exit $status' || {
 	tail -30 "$SHARE/bulk.log" >&2
 	exit 1
 }

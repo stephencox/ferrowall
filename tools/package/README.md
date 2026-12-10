@@ -1,0 +1,29 @@
+# Packaging
+
+The `www/ferrowall` FreeBSD port (`port/`) and the scripts that build, test and publish its
+package. Everything that needs FreeBSD runs in a build VM on this laptop; the throwaway
+OPNsense VM (`~/vm/opn-26.7/scratch.sh`) is where the package is installed and tested.
+
+## The scripts
+
+| Script | What it does |
+|---|---|
+| `test_port.sh` | The port checked without FreeBSD: its version is Cargo's, every helper is installed and listed, the rc script parses, configd's actions run it (with `errors:no`, so "not running" and "not bound" reach the caller), and `distinfo` names the version's distfiles. Runs in `ci-local.sh`. |
+| `distfiles.sh <tag> <dir>` | The tag's two distfiles, made reproducibly: the source (`git archive`) and the built UI. Prints their `SHA256` lines. |
+| `test_distfiles.sh` | `distfiles.sh` is reproducible, its source is the tag's, and an unknown tag fails. Runs in `ci-local.sh`. |
+| `buildvm.sh start\|stop\|login\|run\|status` | The FreeBSD 15.1 build VM (`~/vm/freebsd-build`, 6 GiB, six cores), driven through its serial console (`serial.mjs`). It won't start while an OPNsense VM runs or with under 8 GiB available. |
+| `poudriere-setup.sh` | Run once in the build VM: poudriere, the `151amd64` jail, the ports tree and the `ferrowall` overlay. |
+| `build.sh <tag> [sums]` | The package built by `poudriere bulk` in the VM and copied to `build/pkg/`. With `sums`, regenerates `port/Makefile.crates` and `port/distinfo` instead (about an hour). |
+| `test_install.sh [package]` | The package on the throwaway, reset and started: it installs, configd starts it, the guard trusts the box, a taken port fails the start, it starts at boot when enabled (the throwaway reboots), an upgrade restarts it, removal leaves no service or action, and `config.xml` is unchanged. |
+| `test_history.sh` | No token, private key or lab secret anywhere in the repository's history, except the test keys `known-test-keys.txt` lists. It never prints a value. |
+
+## Building a release's package
+
+1. Tag the release, then `sh tools/package/build.sh <tag> sums` if the crates changed, and
+   commit `port/Makefile.crates` and `port/distinfo`.
+2. `sh tools/package/buildvm.sh start`, then `sh tools/package/build.sh <tag>`. The package
+   lands in `build/pkg/`.
+3. `sh tools/package/buildvm.sh stop`; the throwaway needs the memory. Then
+   `sh ~/vm/opn-26.7/scratch.sh reset && sh ~/vm/opn-26.7/scratch.sh start`, and
+   `sh tools/package/test_install.sh`: every check ok.
+4. `sh ~/vm/opn-26.7/scratch.sh reset`.

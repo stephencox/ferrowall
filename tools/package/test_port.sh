@@ -47,6 +47,9 @@ r=1
 for verb in start stop restart status; do
 	awk -v s="[$verb]" '$0 == s { in_s = 1; next } /^\[/ { in_s = 0 } in_s' "$PORT/files/actions_ferrowall.conf" > "$WORK/$verb"
 	grep -q -x "command:/usr/local/etc/rc.d/ferrowall one$verb" "$WORK/$verb" || { r=0; echo "  [$verb] doesn't run the rc script"; }
+	# configd answers "Execute error" for a non-zero exit unless errors:no: "not running"
+	# and "not bound" would be lost.
+	grep -q -x "errors:no" "$WORK/$verb" || { r=0; echo "  [$verb] hides the rc script's answer"; }
 done
 for helper in configure crash trust backup interfaces openvpn ipsec opendns vouchers; do
 	grep -q -x "\[$helper\]" "$PORT/files/actions_ferrowall.conf" || { r=0; echo "  [$helper] is gone"; }

@@ -109,12 +109,13 @@ export async function login(socket, limit = 300_000) {
     seen += data;
   });
   const deadline = Date.now() + limit;
-  // A fresh line shows the prompt: login's, or a shell's if signed in already. A newline
-  // sent while getty respawns is lost, so it's sent again every 5 s until a prompt shows.
+  // Enter (CR) shows the prompt: login's, or a shell's if signed in already. Not LF: the
+  // loader stops its autoboot for any key but Enter. An Enter sent while getty respawns is
+  // lost, so it's sent again every 5 s until a prompt shows.
   let nudged = 0;
   while (Date.now() < deadline) {
     if (Date.now() - nudged >= 5000) {
-      connection.write("\n");
+      connection.write("\r");
       nudged = Date.now();
     }
     await new Promise((done) => setTimeout(done, 1000));

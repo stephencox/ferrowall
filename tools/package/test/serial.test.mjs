@@ -55,7 +55,7 @@ test("a character with no key is refused", () => {
   assert.throws(() => keys("é"), /no key for/);
 });
 
-test("login nudges the console again when its first newline goes unanswered", async () => {
+test("login nudges the console with Enter until a prompt shows, never a bare newline (the loader stops its autoboot for any key but Enter)", async () => {
   const { createServer } = await import("node:net");
   const { mkdtempSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
@@ -63,6 +63,7 @@ test("login nudges the console again when its first newline goes unanswered", as
   const { login } = await import("../serial.mjs");
   const socket = join(mkdtempSync(join(tmpdir(), "serial-")), "console.sock");
   let newlines = 0;
+  let stray = false;
   let signIn;
   const signedIn = new Promise((done) => {
     signIn = done;
@@ -70,9 +71,10 @@ test("login nudges the console again when its first newline goes unanswered", as
   const server = createServer((connection) => {
     connection.setEncoding("utf8");
     connection.on("data", (data) => {
-      if (data === "\n") {
+      if (data === "\n") stray = true;
+      else if (data === "\r") {
         newlines += 1;
-        // getty respawning: the first newline is lost.
+        // getty respawning: the first Enter is lost.
         if (newlines > 1) connection.write("\r\nlogin: ");
       } else if (data === "root\n") connection.write("\r\nroot@build:~ # ");
       else if (data.startsWith("stty -echo")) signIn(true);
@@ -82,6 +84,7 @@ test("login nudges the console again when its first newline goes unanswered", as
   try {
     assert.equal(await login(socket, 30_000), 0);
     assert.equal(await signedIn, true);
+    assert.equal(stray, false, "a bare newline reached the console");
   } finally {
     server.close();
   }

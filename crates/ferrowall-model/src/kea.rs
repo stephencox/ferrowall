@@ -398,9 +398,16 @@ fn pd_pools_v6(root: &Field, ctx: &Context, full: bool, messages: &mut Messages)
 }
 
 /// KeaDhcpv4's `setNodes()` before the base's: each subnet with `option_data_autocollect`
-/// gets the first address of `interface list ifconfig` (decoded) inside it as its router,
-/// DNS and NTP server. Call it before a model-wide `set_nodes()`.
-pub fn autocollect(model: &mut Model, ifconfig: &Value) {
+/// gets the system domain as its domain name (26.7.11), and the first address of
+/// `interface list ifconfig` (decoded) inside it as its router, DNS and NTP server. Call it
+/// before a model-wide `set_nodes()`.
+pub fn autocollect(model: &mut Model, ifconfig: &Value, document: &crate::Document) {
+    let domain = document
+        .root
+        .child("system")
+        .and_then(|system| system.child("domain"))
+        .map(crate::Element::text)
+        .unwrap_or_default();
     let addresses: Vec<&str> = ifconfig
         .as_object()
         .into_iter()
@@ -414,6 +421,12 @@ pub fn autocollect(model: &mut Model, ifconfig: &Value) {
     for subnet in subnets.items_mut() {
         if empty(subnet, "option_data_autocollect") {
             continue;
+        }
+        if let Some(option) = subnet
+            .child_mut("option_data")
+            .and_then(|options| options.child_mut("domain_name"))
+        {
+            option.set_value(&domain);
         }
         let cidr = value(subnet, "subnet").to_string();
         let Some(host) = addresses

@@ -109,11 +109,11 @@ fn with_sections(lab: &mut Document, sections: &[&str]) {
 }
 
 /// One step of a case, as `apply_step()` runs it: the new item's uuid when it adds one.
-fn apply_step(model: &mut Model, class: &str, step: &Value) -> Option<String> {
+fn apply_step(model: &mut Model, ctx: &Context, class: &str, step: &Value) -> Option<String> {
     if let Some(values) = step.get("set_model") {
         // KeaDhcpv4::setNodes() autocollects first.
         if class == ferrowall_model::kea::DHCPV4 {
-            ferrowall_model::kea::autocollect(model, &ifconfig());
+            ferrowall_model::kea::autocollect(model, &ifconfig(), ctx.document);
         }
         model.set_nodes(values).unwrap();
         return None;
@@ -170,7 +170,7 @@ fn run_case(case: &Value) -> Value {
         };
         let mut masks: Vec<(String, String)> = Vec::new();
         for step in &steps {
-            if let Some(uuid) = apply_step(&mut model, class, step) {
+            if let Some(uuid) = apply_step(&mut model, ctx, class, step) {
                 let mask = match masks.len() {
                     0 => "{new}".to_string(),
                     n => format!("{{new{n}}}"),
@@ -238,7 +238,7 @@ fn kea_validation_matches_php() {
 fn autocollect_fills_a_subnets_options_as_php_does() {
     let lab = dhcp_lab();
     with_model(&lab, ferrowall_model::kea::DHCPV4, |mut model, ctx| {
-        ferrowall_model::kea::autocollect(&mut model, &ifconfig());
+        ferrowall_model::kea::autocollect(&mut model, &ifconfig(), ctx.document);
         model.set_nodes(&json!([])).unwrap();
         let difference =
             first_difference(&model.get_node_content(ctx), &facts()["autocollect"], "");

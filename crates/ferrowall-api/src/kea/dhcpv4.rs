@@ -32,7 +32,7 @@ async fn set(call: Call) -> Reply {
                     .configd_run("interface list ifconfig")
                     .unwrap_or_default();
                 let ifconfig: Value = serde_json::from_str(&answer).unwrap_or(Value::Null);
-                ferrowall_model::kea::autocollect(&mut edit.model, &ifconfig);
+                ferrowall_model::kea::autocollect(&mut edit.model, &ifconfig, edit.ctx.document);
             }
             edit.set_action()
         })

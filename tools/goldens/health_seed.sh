@@ -12,12 +12,12 @@
 #   sh tools/goldens/health_seed.sh lab
 set -eu
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 
 case "${1:-lab}" in
   lab)
-    sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+    ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu
 rrd=/var/db/rrd/lab-traffic.rrd
 rm -f "$rrd"

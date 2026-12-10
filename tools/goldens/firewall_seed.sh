@@ -38,12 +38,13 @@ LAB=$ROOT/crates/ferrowall-model/testdata/xml/lab.in.xml
 FIREWALL_LAB=$ROOT/crates/ferrowall-model/testdata/xml/firewall_lab.xml
 RULES_LAB=$ROOT/crates/ferrowall-model/testdata/xml/rules_lab.xml
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-fetch() { sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
-store() { sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
+fetch() { scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
+store() { scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
 
 # The sections, each as the text config.xml holds it (from its newline and indent on), in
 # argv[1]'s file; with argv[2], each copied into that config in its place, or else all of
@@ -99,8 +100,8 @@ assert config.count("\n  <schedules/>") == 1, "schedules"
 open(path, "w").write(config.replace("\n  <schedules/>", schedule))
 PY
   store
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
-  sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+  scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+  ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu
 keys=$(php /tmp/http-setup.php limited-pw-1 page-diagnostics-backup-restore)
 auth=$(echo "$keys" | php -r '$k = json_decode(stream_get_contents(STDIN), true)["root"]; echo "{$k["key"]}:{$k["secret"]}";')
@@ -185,8 +186,8 @@ case "${1:-}" in
     ;;
 esac
 
-sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
-sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu
 keys=$(php /tmp/http-setup.php limited-pw-1 page-diagnostics-backup-restore)
 auth=$(echo "$keys" | php -r '$k = json_decode(stream_get_contents(STDIN), true)["root"]; echo "{$k["key"]}:{$k["secret"]}";')

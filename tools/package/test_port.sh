@@ -17,7 +17,7 @@ check() {
 cargo=$(awk '/^\[workspace.package\]/ { in_ws = 1; next } /^\[/ { in_ws = 0 } in_ws && /^version *=/ { gsub(/[" ]/, "", $3); print $3 }' "$ROOT/Cargo.toml")
 port=$(awk -F= '/^DISTVERSION=/ { gsub(/[ \t]/, "", $2); print $2 }' "$PORT/Makefile" 2>/dev/null || true)
 [ -n "$cargo" ] && [ "$cargo" = "$port" ] && r=1 || r=0
-check "the port's version is Cargo's ($cargo, port ${port:-none})" $r
+check "the port's version is Cargo's ($cargo, port ${port:-none})" "$r"
 
 # "every helper is installed and listed"
 r=1
@@ -34,9 +34,13 @@ check "every helper is installed and listed" $r
 r=0
 if [ -f "$PORT/files/ferrowall.in" ]; then
 	sed 's|%%PREFIX%%|/usr/local|g' "$PORT/files/ferrowall.in" > "$WORK/ferrowall"
+	listen_default=$(cat <<'RC'
+: "${ferrowall_listen:=0.0.0.0:8443}"
+RC
+)
 	if sh -n "$WORK/ferrowall" &&
 		grep -q '^rcvar=ferrowall_enable$' "$WORK/ferrowall" &&
-		grep -q -F ': ${ferrowall_listen:=0.0.0.0:8443}' "$WORK/ferrowall" &&
+		grep -q -F "$listen_default" "$WORK/ferrowall" &&
 		grep -q -F -- '--ui /usr/local/ferrowall/ui' "$WORK/ferrowall"; then
 		r=1
 	fi

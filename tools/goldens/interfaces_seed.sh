@@ -28,12 +28,13 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 if [ "${1:-}" = lab ]; then
   WORK=$(mktemp -d)
   trap 'rm -rf "$WORK"' EXIT
-  sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
+  scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
   python3 -I - "$ROOT/crates/ferrowall-model/testdata/xml/lab.in.xml" "$WORK/config.xml" <<'PY'
 import re, sys
 lab = open(sys.argv[1]).read()
@@ -47,12 +48,12 @@ for tag, indent in [("vlans", "  "), ("laggs", "  "), ("bridges", "  "), ("gifs"
     config = pattern.sub(lambda _: found.group(0), config, count=1)
 open(path, "w").write(config)
 PY
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml
+  scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml
   echo "the lab's interfaces sections installed"
   exit 0
 fi
 if [ "${1:-}" = wireless ]; then
-  sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+  ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu
 kldload -n wtap
 for radio in 0 1; do
@@ -69,7 +70,7 @@ fi
 if [ "${1:-}" = interfaces-lab ]; then
   WORK=$(mktemp -d)
   trap 'rm -rf "$WORK"' EXIT
-  sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
+  scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
   python3 -I - "$ROOT/crates/ferrowall-api/testdata/legacy/interfaces_lab.xml" "$WORK/config.xml" <<'PY'
 import re, sys
 lab, path = open(sys.argv[1]).read(), sys.argv[2]
@@ -83,7 +84,7 @@ for tag in ("interfaces", "ppps", "wireless"):
         config = config.replace("\n</opnsense>", f"{section}\n</opnsense>", 1)
 open(path, "w").write(config)
 PY
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml
+  scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml
   echo "interfaces_lab.xml's sections installed"
   exit 0
 fi
@@ -92,8 +93,8 @@ if [ "${1:-}" = wireless-lab ]; then
   trap 'rm -rf "$WORK"' EXIT
   LEGACY_CASES="$ROOT/tools/goldens/interfaces_seed.cases.json" LEGACY_OUT="$WORK" LEGACY_KEEP=1 \
     sh "$ROOT/tools/goldens/legacy.sh"
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
-  sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+  scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+  ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu
 keys=$(php /tmp/http-setup.php limited-pw-1 page-diagnostics-backup-restore)
 auth=$(echo "$keys" | php -r '$k = json_decode(stream_get_contents(STDIN), true)["root"]; echo "{$k["key"]}:{$k["secret"]}";')
@@ -113,7 +114,7 @@ post interfaces/assignment/add_item '{"interface":{"if":"vtnet1","descr":"LABSTA
 post interfaces/assignment/add_item '{"interface":{"if":"pppoe0","descr":"LABPPPOE","lock":"0"}}'
 post interfaces/assignment/add_item '{"interface":{"if":"wtap0_wlan1","descr":"LABWIFI","lock":"0"}}'
 GUEST
-  sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
+  scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"
   python3 -I - "$WORK/config.xml" "$ROOT/crates/ferrowall-api/testdata/legacy/interfaces_lab.xml" <<'PY'
 import re, sys
 config = open(sys.argv[1]).read()
@@ -129,8 +130,8 @@ PY
   echo "legacy/interfaces_lab.xml"
   exit 0
 fi
-sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
-sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu
 keys=$(php /tmp/http-setup.php limited-pw-1 page-diagnostics-backup-restore)
 auth=$(echo "$keys" | php -r '$k = json_decode(stream_get_contents(STDIN), true)["root"]; echo "{$k["key"]}:{$k["secret"]}";')

@@ -9,7 +9,8 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 DATA=$ROOT/crates/ferrowall-api/testdata
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -44,9 +45,9 @@ def blocks(label):
     return found
 json.dump({"x509": blocks("CERTIFICATE"), "csr": blocks("CERTIFICATE REQUEST")}, open(out, "w"))
 PY
-sshpass -e scp $SSH_OPTS -P 10122 "$WORK/input.json" root@127.0.0.1:/tmp/ferrowall-trust-parse.json >/dev/null
+scp_box -P 10122 "$WORK/input.json" root@127.0.0.1:/tmp/ferrowall-trust-parse.json >/dev/null
 echo 'configctl ferrowall trust parse /tmp/ferrowall-trust-parse.json' \
-  | sshpass -e ssh $SSH_OPTS -p 10122 root@127.0.0.1 sh > "$WORK/answer.json"
+  | ssh_box -p 10122 root@127.0.0.1 sh > "$WORK/answer.json"
 python3 -I - "$WORK/input.json" "$WORK/answer.json" "$DATA/trust" <<'PY'
 import json, sys
 asked, answered, out = json.load(open(sys.argv[1])), json.load(open(sys.argv[2])), sys.argv[3]

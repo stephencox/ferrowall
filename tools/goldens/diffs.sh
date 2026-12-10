@@ -15,14 +15,15 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=$ROOT/crates/ferrowall-api/testdata/diff
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -n -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
 python3 -I "$ROOT/tools/goldens/diff_stress.py" "$WORK/stress"
-sshpass -e ssh -n $SSH_OPTS -p $PORT root@127.0.0.1 "rm -rf /tmp/goldendiff; mkdir -p /tmp/goldendiff/stress"
-sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK"/stress/* root@127.0.0.1:/tmp/goldendiff/stress/
+ssh_box -p $PORT root@127.0.0.1 "rm -rf /tmp/goldendiff; mkdir -p /tmp/goldendiff/stress"
+scp_box -P $PORT "$WORK"/stress/* root@127.0.0.1:/tmp/goldendiff/stress/
 cat > "$WORK/run.sh" <<'GUEST'
 set -e
 cd /tmp/goldendiff
@@ -47,13 +48,17 @@ for f in *.old; do
   diff -u "$n.old" "$n.new" > "$n.diff" || [ $? -eq 1 ]
 done
 GUEST
-sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/run.sh" root@127.0.0.1:/tmp/goldendiff/run.sh
-sshpass -e ssh -n $SSH_OPTS -p $PORT root@127.0.0.1 "sh /tmp/goldendiff/run.sh"
-sshpass -e ssh -n $SSH_OPTS -p $PORT root@127.0.0.1 "cd /tmp/goldendiff && tar cf - *.old *.new *.diff" | tar xf - -C "$OUT"
-sshpass -e ssh -n $SSH_OPTS -p $PORT root@127.0.0.1 "rm -rf /tmp/goldendiff"
+scp_box -P $PORT "$WORK/run.sh" root@127.0.0.1:/tmp/goldendiff/run.sh
+ssh_box -p $PORT root@127.0.0.1 "sh /tmp/goldendiff/run.sh"
+ssh_box -p $PORT root@127.0.0.1 "cd /tmp/goldendiff && tar cf - *.old *.new *.diff" | tar xf - -C "$OUT"
+ssh_box -p $PORT root@127.0.0.1 "rm -rf /tmp/goldendiff"
 if grep -lE 'PRIVATE KEY-----|BEGIN ENCRYPTED|LS0tLS1CRUdJTiBQUklWQVRFIEtFWS|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVkt|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS|[$](2[aby]|6|5|1)[$]' "$OUT"/*; then
   echo "a recording holds a key or a hash" >&2
   exit 1
 fi
-ls "$OUT" | sed -n 's/\.diff$//p' | tr '\n' ' '
+for file in "$OUT"/*.diff; do
+  [ -e "$file" ] || continue
+  file=${file##*/}
+  printf '%s ' "${file%.diff}"
+done
 echo

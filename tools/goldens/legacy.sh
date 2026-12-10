@@ -43,12 +43,11 @@ LAB=$ROOT/crates/ferrowall-api/testdata/legacy/interfaces_lab.xml
 RULES_LAB=$ROOT/crates/ferrowall-model/testdata/xml/rules_lab.xml
 PORT=10122
 LOCAL=10641
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 
 # The tunnel to the stock GUI, stopped by its own PIDs (sshpass and its ssh) when done.
-sshpass -e ssh $SSH_OPTS -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1 &
+sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1 &
 TUNNEL=$!
 trap 'kill $(pgrep -P "$TUNNEL") "$TUNNEL" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 n=0

@@ -35,7 +35,12 @@ HTML
 git -C "$WORK" init -q -b gh-pages
 git -C "$WORK" add -A
 git -C "$WORK" -c user.name="Stephen Cox" -c user.email="stephencoxmail@gmail.com" commit -q -m "ferrowall package repository"
+# The credential helper is a shell snippet git runs, GH_TOKEN coming from git's environment.
+helper=$(cat <<'HELPER'
+!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f
+HELPER
+)
 GH_TOKEN=$(gh auth token -u stephencox) git -C "$WORK" -c credential.helper= \
-	-c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' \
+	-c "credential.helper=$helper" \
 	push -q -f "$REMOTE" gh-pages
 echo "publish: $(git -C "$WORK" rev-parse --short HEAD) pushed to $REMOTE gh-pages"

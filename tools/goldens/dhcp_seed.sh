@@ -44,14 +44,14 @@ DHCP_LAB=$ROOT/crates/ferrowall-model/testdata/xml/dhcp_lab.xml
 DNSMASQ_LAB=$ROOT/crates/ferrowall-model/testdata/xml/dnsmasq_lab.xml
 PRIVATE=$HOME/vm/opn-26.7/dhcp_lab.private.xml
 SECRETS=$HOME/vm/opn-26.7/dhcp_lab.secrets
-MASK=bWFza2VkLXRzaWc=
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-fetch() { sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
-store() { sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
+fetch() { scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
+store() { scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
 
 # The DHCP sections of argv[1]'s config. With argv[2] = "write", they go to argv[3] unmasked
 # and argv[4] masked (argv[5]: the secret to mask); with "into", argv[3]'s sections replace
@@ -113,10 +113,10 @@ else:
 PY
 }
 
-guest() { sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh; }
+guest() { ssh_box -p $PORT root@127.0.0.1 sh; }
 
 guest_api() {
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+  scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
   guest
 }
 
@@ -290,7 +290,7 @@ GUEST
     # Kea's leases come from the running server (lease4-get-all over its control socket),
     # so the lab's are added the same way, after `start`: two DHCPv4 leases (one for the
     # reservation's MAC at its address) and one DHCPv6 lease, each for a TEST-NET client.
-    sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/dhcp_leases.py" root@127.0.0.1:/tmp/dhcp-leases.py
+    scp_box -P $PORT "$ROOT/tools/goldens/dhcp_leases.py" root@127.0.0.1:/tmp/dhcp-leases.py
     echo 'python3 /tmp/dhcp-leases.py' | guest
     ;;
   start)

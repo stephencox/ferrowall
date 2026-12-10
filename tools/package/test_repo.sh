@@ -8,7 +8,8 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 HERE=$ROOT/tools/package
 PORT=${SSH_PORT:-10122}
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -20,8 +21,10 @@ failed=0
 check() {
 	if [ "$2" = 1 ]; then echo "ok: $1"; else echo "not ok: $1" && failed=1; fi
 }
-box() { echo "$1" | sshpass -e ssh $SSH_OPTS -p "$PORT" root@127.0.0.1 sh; }
-put() { sshpass -e scp -q $SSH_OPTS -P "$PORT" "$1" "root@127.0.0.1:$2"; }
+box() { echo "$1" | ssh_box -p "$PORT" root@127.0.0.1 sh; }
+put() { scp_box -P "$PORT" "$1" "root@127.0.0.1:$2"; }
+# The words of $1, one a line.
+words() { printf '%s\n' "$1" | awk '{ for (i = 1; i <= NF; i++) print $i }'; }
 # ferrowall.conf with its url pointing at a file:// tree on the box ($1), into repos dir $2.
 conf() {
 	sed "s|https://stephencox.github.io/ferrowall-pkg/|file://$1/|" "$HERE/ferrowall.conf" > "$WORK/ferrowall.conf"
@@ -68,7 +71,7 @@ for catalog in $catalogs; do
 	# A copy with only this catalog, so pkg reads it (pkg 2 reads data.pkg, and
 	# packagesite.pkg when data.pkg is missing): taken intact, refused with a byte changed.
 	copy=/root/only-${catalog%.pkg}
-	others=$(echo $catalogs | tr ' ' '\n' | grep -v -x "$catalog" | sed "s|^|$copy/*/latest/|" | tr '\n' ' ')
+	others=$(words "$catalogs" | grep -v -x "$catalog" | sed "s|^|$copy/*/latest/|" | tr '\n' ' ')
 	box "rm -rf $copy && cp -R /root/repo $copy && rm -f $others"
 	conf "$copy" "$copy.repos"
 	accepts "$copy.repos" || { r=0; echo "  pkg didn't read an intact $catalog alone"; }
@@ -85,7 +88,7 @@ if accepts /root/foreign.repos; then
 	r=0
 	echo "  a copy signed with another key was accepted"
 fi
-check "pkg refuses a tampered or foreign-signed repository (catalogs: $(echo $catalogs))" $r
+check "pkg refuses a tampered or foreign-signed repository (catalogs: $(words "$catalogs" | paste -s -d ' ' -))" $r
 
 box 'pkg delete -y ferrowall >/dev/null 2>&1; rm -rf /var/db/pkg/repos/ferrowall /root/repo /root/repo.tgz /root/only-* /root/foreign /root/foreign.repos /root/foreign.key /root/flip.sh /usr/local/etc/pkg/repos/ferrowall.conf /usr/local/etc/pkg/keys/ferrowall.pub; true'
 exit "$failed"

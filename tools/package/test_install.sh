@@ -13,10 +13,17 @@ VERSION=$(awk -F= '/^DISTVERSION=/ { gsub(/[ \t]/, "", $2); print $2 }' "$ROOT/p
 REVISION=$(awk -F= '/^PORTREVISION=/ { gsub(/[ \t]/, "", $2); print $2 }' "$ROOT/port/Makefile")
 PKGVERSION=$VERSION${REVISION:+_$REVISION}
 PKG=${1:-$ROOT/build/pkg/ferrowall-$PKGVERSION.pkg}
-OLD=${2:-$(ls "$ROOT"/build/repo/*/latest/All/ferrowall-*.pkg 2>/dev/null | head -1)}
+# The first published package in build/repo/, if any.
+published_pkg() {
+	for file in "$ROOT"/build/repo/*/latest/All/ferrowall-*.pkg; do
+		if [ -e "$file" ]; then echo "$file"; return; fi
+	done
+}
+OLD=${2:-$(published_pkg)}
 PORT=${SSH_PORT:-10122}
 TUNNEL=${TUNNEL_PORT:-10845}
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 URL=https://127.0.0.1:$TUNNEL
 WORK=$(mktemp -d)
@@ -37,8 +44,10 @@ check() {
 	if [ "$2" = 1 ]; then echo "ok: $1"; else echo "not ok: $1" && failed=1; fi
 }
 # A command on the box (its text as one argument).
-box() { echo "$1" | sshpass -e ssh $SSH_OPTS -p "$PORT" root@127.0.0.1 sh; }
-put() { sshpass -e scp -q $SSH_OPTS -P "$PORT" "$1" "root@127.0.0.1:$2"; }
+box() { echo "$1" | ssh_box -p "$PORT" root@127.0.0.1 sh; }
+# A script on the box (on stdin).
+box_sh() { ssh_box -p "$PORT" root@127.0.0.1 sh; }
+put() { scp_box -P "$PORT" "$1" "root@127.0.0.1:$2"; }
 # Until the box answers over SSH: 120 tries, 5 s apart.
 wait_for_box() {
 	tries=0
@@ -49,7 +58,7 @@ wait_for_box() {
 	done
 }
 open_tunnel() {
-	sshpass -e ssh -N $SSH_OPTS -o ExitOnForwardFailure=yes -L "127.0.0.1:$TUNNEL:127.0.0.1:8443" -p "$PORT" root@127.0.0.1 </dev/null >/dev/null 2>&1 &
+	sshpass -e ssh -N -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 -o ExitOnForwardFailure=yes -L "127.0.0.1:$TUNNEL:127.0.0.1:8443" -p "$PORT" root@127.0.0.1 </dev/null >/dev/null 2>&1 &
 	tunnel_pid=$!
 	sleep 2
 }
@@ -121,7 +130,9 @@ box '(nc -l 8443 >/dev/null 2>&1 &); sleep 1'
 taken=$(box 'configctl ferrowall start' 2>&1 || true)
 state=$(box 'configctl ferrowall status' 2>&1 || true)
 left=$(box 'pgrep -x ferrowall' 2>/dev/null || true)
-box 'for pid in $(sockstat -4 -l -P tcp -p 8443 | awk '\''$2 == "nc" { print $3 }'\''); do kill "$pid"; done'
+box_sh <<'GUEST'
+for pid in $(sockstat -4 -l -P tcp -p 8443 | awk '$2 == "nc" { print $3 }'); do kill "$pid"; done
+GUEST
 r=0
 case "$taken" in *"not bound"*) case "$state" in *"not running"*) [ -z "$left" ] && r=1 ;; esac ;; esac
 check "a taken port fails the start (start: $(echo "$taken" | tail -1); left: ${left:-none})" $r
@@ -152,7 +163,10 @@ check "a reinstall restarts it (pid ${before:-none} -> ${after:-none})" $r
 # "removal leaves no service and no action"
 box 'pkg delete -y ferrowall; rm -f /root/ferrowall.pkg' > "$WORK/delete.log" 2>&1 || true
 listening=$(box 'sockstat -4 -6 -l -P tcp -p 8443 | sed 1d' 2>/dev/null || true)
-files=$(box 'for f in /usr/local/ferrowall/bin /usr/local/ferrowall/libexec /usr/local/etc/rc.d/ferrowall /usr/local/opnsense/service/conf/actions.d/actions_ferrowall.conf; do [ -e "$f" ] && echo "$f"; done; true' 2>/dev/null || true)
+files=$(box_sh 2>/dev/null <<'GUEST' || true
+for f in /usr/local/ferrowall/bin /usr/local/ferrowall/libexec /usr/local/etc/rc.d/ferrowall /usr/local/opnsense/service/conf/actions.d/actions_ferrowall.conf; do [ -e "$f" ] && echo "$f"; done; true
+GUEST
+)
 state=$(box 'configctl ferrowall status' 2>&1 || true)
 r=0
 if [ -z "$listening" ] && [ -z "$files" ]; then

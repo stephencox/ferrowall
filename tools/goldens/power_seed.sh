@@ -12,12 +12,12 @@
 #   sh tools/goldens/power_seed.sh lab
 set -eu
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 
 case "${1:-lab}" in
   lab)
-    sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+    ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu
 printf '%s\n' 'There were error(s) loading the rules: /tmp/rules.debug:12: syntax error - The line in question reads [12]: lab rule <one> & two' > /tmp/rules.error
 touch -t 202601010000 /tmp/rules.error

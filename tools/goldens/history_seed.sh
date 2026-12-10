@@ -10,9 +10,10 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 DIFF=$ROOT/crates/ferrowall-api/testdata/diff
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -n -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
-guest() { sshpass -e ssh -n $SSH_OPTS -p $PORT root@127.0.0.1 "$1"; }
+guest() { ssh_box -p $PORT root@127.0.0.1 "$1"; }
 if [ "${1:-}" = restore ]; then
   guest "test -d /conf/backup.keep && rm -rf /conf/backup && mv /conf/backup.keep /conf/backup; rm -rf /tmp/history-seed"
   exit 0
@@ -36,4 +37,4 @@ touch -t 202611010000.03 config-1795000003.3.xml
 GUEST
 # The clean config the revert case restores as the fourth backup (history_seed_revert).
 guest "rm -rf /tmp/history-seed && mkdir /tmp/history-seed && cp /conf/config.xml /tmp/cfg.before"
-sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK"/* root@127.0.0.1:/tmp/history-seed/
+scp_box -P $PORT "$WORK"/* root@127.0.0.1:/tmp/history-seed/

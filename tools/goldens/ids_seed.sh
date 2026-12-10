@@ -22,14 +22,15 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 IDS_LAB=$ROOT/crates/ferrowall-model/testdata/xml/ids_lab.xml
 FILES=$ROOT/tools/goldens/ids_lab
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-fetch() { sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
-store() { sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
-guest() { sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh; }
-to_guest() { sshpass -e scp -q $SSH_OPTS -P $PORT "$@" root@127.0.0.1:/tmp/; }
+fetch() { scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
+store() { scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
+guest() { ssh_box -p $PORT root@127.0.0.1 sh; }
+to_guest() { scp_box -P $PORT "$@" root@127.0.0.1:/tmp/; }
 
 # The rule files and alert logs in place, opt1 up, the rules installed; suricata stopped.
 files() {
@@ -65,7 +66,7 @@ $cnf->save();
 '
 GUEST
   files
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+  scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
   guest <<'GUEST'
 set -eu
 keys=$(php /tmp/http-setup.php limited-pw-1 page-diagnostics-backup-restore)

@@ -21,9 +21,9 @@ rcvar=ferrowall_enable
 
 load_rc_config $name
 
-: ${ferrowall_enable:=NO}
-: ${ferrowall_listen:=0.0.0.0:8443}
-: ${ferrowall_args:=}
+: "${ferrowall_enable:=NO}"
+: "${ferrowall_listen:=0.0.0.0:8443}"
+: "${ferrowall_args:=}"
 
 pidfile=/var/run/ferrowall.pid
 logfile=/var/log/ferrowall.log
@@ -38,18 +38,18 @@ ferrowall_precmd()
 	install -d -m 0700 /var/db/ferrowall
 }
 
-# Bound within 10 s, or stopped: a taken port fails the start instead of looping.
+# Bound within 10 s, or stopped: a taken port fails the start instead of looping. Its
+# variables carry the _ferrowall_ prefix, as POSIX sh has no `local`.
 ferrowall_postcmd()
 {
-	local port tries
-	port=${ferrowall_listen##*:}
-	tries=0
-	while [ "$tries" -lt 10 ]; do
-		if sockstat -46 -l -P tcp -p "$port" | awk '$2 == "ferrowall" { found = 1 } END { exit !found }'; then
+	_ferrowall_port=${ferrowall_listen##*:}
+	_ferrowall_tries=0
+	while [ "$_ferrowall_tries" -lt 10 ]; do
+		if sockstat -46 -l -P tcp -p "$_ferrowall_port" | awk '$2 == "ferrowall" { found = 1 } END { exit !found }'; then
 			return 0
 		fi
 		sleep 1
-		tries=$((tries + 1))
+		_ferrowall_tries=$((_ferrowall_tries + 1))
 	done
 	echo "ferrowall: ${ferrowall_listen} not bound, see ${logfile}"
 	if [ -f "$pidfile" ]; then

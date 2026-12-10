@@ -32,6 +32,8 @@ PORT=10122
 LOCAL=10640
 BASE=http://127.0.0.1:$LOCAL
 SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 USER_NAME="${PARITY_USER:-root}"
 WORK=$(mktemp -d)
@@ -41,22 +43,28 @@ trap '[ -z "$TUNNEL" ] || kill "$TUNNEL" 2>/dev/null || true; rm -rf "$WORK"' EX
 
 LIMITED_PASS=limited-pw-1
 LIMITED_PRIV=page-diagnostics-backup-restore
-sshpass -e scp $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/golden-http-setup.php >/dev/null
+scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/golden-http-setup.php >/dev/null
 # Saving the config restarts sshd, which can drop this session; the keys go to a file and
 # are fetched once SSH answers again.
-echo "php /tmp/golden-http-setup.php $LIMITED_PASS $LIMITED_PRIV > /tmp/golden-http-keys.json" | sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh || true
+echo "php /tmp/golden-http-setup.php $LIMITED_PASS $LIMITED_PRIV > /tmp/golden-http-keys.json" | ssh_box -p $PORT root@127.0.0.1 sh || true
 for _ in 1 2 3 4 5 6 7 8 9 10; do
-  sshpass -e scp $SSH_OPTS -P $PORT root@127.0.0.1:/tmp/golden-http-keys.json "$WORK/keys.json" >/dev/null 2>&1 && break
+  scp_box -P $PORT root@127.0.0.1:/tmp/golden-http-keys.json "$WORK/keys.json" >/dev/null 2>&1 && break
   sleep 3
 done
 python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
 # The tunnel goes up once the setup's save (and sshd's restart) is over; its PID is kept to
 # end it alone.
-sshpass -e ssh $SSH_OPTS -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
+ssh_box -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
 TUNNEL=$(pgrep -n -f -- "-L 127.0.0.1:$LOCAL:127.0.0.1:8441 -p $PORT" || true)
 
 python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" "$PORT" "$SSH_OPTS" "$ROOT/tools/goldens/wireguard_lab.public" <<'PY2'
 import base64, json, os, re, shlex, subprocess, sys, time
+# A private key's PEM, base64-encoded (an export's payload): the encoding of its header,
+# as far as it depends on the header alone.
+PEM_KEY_B64 = "(?:%s)" % "|".join(
+    re.escape(base64.b64encode(header.encode()).decode()[: len(header) // 3 * 4])
+    for header in (f"-----BEGIN {kind}PRIVATE KEY" for kind in ("", "RSA ", "EC ", "ENCRYPTED "))
+)
 cases, out, base, work, root_user, root_pass, limited_pass, only, port, ssh_opts, wireguard_public = sys.argv[1:12]
 # The WireGuard lab's public keys and the all-zero test key: the only WireGuard-form keys a
 # recording keeps.
@@ -326,8 +334,7 @@ for case in json.load(open(cases)):
     body = dhcp_secret(body)
     # A PKCS#12 export holds its key (under a passphrase the case names): never kept.
     body = re.sub(r'"payload_b64":"[^"]*"', '"payload_b64":"<pkcs12>"', body)
-    body = re.sub(r'(?:LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tL|LS0tLS1CRUdJTiBFQyBQUklWQVRFIEtFWS0tLS0t|LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVkt)[A-Za-z0-9+/=]*',
-                  "<private key>", body)
+    body = re.sub(PEM_KEY_B64 + r'[A-Za-z0-9+/=]*', "<private key>", body)
     record = {"status": int(status), "content_type": header("Content-Type"),
               "location": header("Location"), "cookies": cookies, "body": body}
     with open(f"{out}/{case['name']}.json", "w") as f:
@@ -341,7 +348,7 @@ PY2
 # they are or JSON-escaped, nor a WireGuard-form key wireguard_lab.public doesn't list:
 # record.sh's no_keys over every answer this run wrote deletes one and stops.
 for secrets in "$HOME/vm/opn-26.7/ipsec_lab.secrets" "$HOME/vm/opn-26.7/wireguard_lab.secrets" "$HOME/vm/opn-26.7/services3_lab.secrets"; do
-  if [ -s "$secrets" ] && { grep -lFf "$secrets" "$OUT"/*.json || sed 's|/|\\/|g' "$secrets" | grep -lFf - "$OUT"/*.json; }; then
+  if [ -s "$secrets" ] && { grep -lFf "$secrets" "$OUT"/*.json || sed 's|/|\\/|g' "$secrets" | grep -lFf /dev/stdin "$OUT"/*.json; }; then
     echo "a recording holds a lab secret ($secrets)" >&2
     exit 1
   fi

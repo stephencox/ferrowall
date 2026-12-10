@@ -8,9 +8,9 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=$ROOT/crates/ferrowall-api/testdata/log/configd.json
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
-sshpass -e ssh $SSH_OPTS -p 10122 root@127.0.0.1 sh > "$OUT.new" <<'GUEST'
+ssh_box -p 10122 root@127.0.0.1 sh > "$OUT.new" <<'GUEST'
 python3 - <<'PY'
 import json, socket
 events = {

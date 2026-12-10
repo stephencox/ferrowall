@@ -7,19 +7,20 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 TESTDATA=$ROOT/crates/ferrowall-model/testdata
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 
 guest() {
-  sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh
+  ssh_box -p $PORT root@127.0.0.1 sh
 }
 
 to_guest() {
-  sshpass -e scp $SSH_OPTS -P $PORT "$1" "root@127.0.0.1:$2" >/dev/null
+  scp_box -P $PORT "$1" "root@127.0.0.1:$2" >/dev/null
 }
 
 from_guest() {
-  sshpass -e scp $SSH_OPTS -P $PORT "root@127.0.0.1:$1" "$2" >/dev/null
+  scp_box -P $PORT "root@127.0.0.1:$1" "$2" >/dev/null
   no_keys "$2"
 }
 

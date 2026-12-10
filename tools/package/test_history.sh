@@ -22,7 +22,7 @@ check() {
 # "no token in the history"
 hits=$(grep -c -E '(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|sk-ant-[A-Za-z0-9_-]{20,})' "$WORK/history" || true)
 [ "$hits" = 0 ] && r=1 || r=0
-check "no token in the history ($hits lines)" $r
+check "no token in the history ($hits lines)" "$r"
 
 # "every private key is a known test key"
 awk '/^diff --git / { file = $4; sub(/^b\//, "", file) } /^\+.*-----BEGIN [A-Z ]*PRIVATE KEY-----/ { print file }' "$WORK/history" | sort -u > "$WORK/keyfiles"
@@ -36,15 +36,17 @@ check "every private key is a known test key ($(wc -l < "$WORK/keyfiles") files)
 if [ -d "$LAB_DIR" ]; then
 	for file in "$LAB_DIR"/*.secrets; do
 		[ -f "$file" ] || continue
-		tr ' =:\t' '\n\n\n\n' < "$file" | awk -v f="$(basename "$file")" 'length($0) >= 12 { print f "\t" $0 }'
+		base=$(basename "$file")
+		tr ' =:\t' '[\n*4]' < "$file" | awk -v f="$base" 'length($0) >= 12 { print f "\t" $0 }'
 	done > "$WORK/values"
 	# The private XMLs' secret elements only (certificates and public keys may be public):
 	# private keys, pre-shared and static keys, passwords and secrets.
 	for file in "$LAB_DIR"/*.private.xml; do
 		[ -f "$file" ] || continue
+		base=$(basename "$file")
 		tr -d '\n' < "$file" |
 			grep -o -E '<(prv|privkey|privateKey|tls|psk|pre-shared-key|presharedkey|secret|password|passwd)>[^<]{12,}</' |
-			sed -E 's/^<[^>]*>//; s/<\/$//' | awk -v f="$(basename "$file")" '{ print f "\t" $0 }'
+			sed -E 's/^<[^>]*>//; s/<\/$//' | awk -v f="$base" '{ print f "\t" $0 }'
 	done >> "$WORK/values"
 	r=1
 	count=0

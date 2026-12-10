@@ -38,12 +38,13 @@ PRIVATE=$HOME/vm/opn-26.7/wireguard_lab.private.xml
 SECRETS=$HOME/vm/opn-26.7/wireguard_lab.secrets
 ZERO=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-fetch() { sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
-store() { sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
+fetch() { scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
+store() { scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
 
 # The WireGuard sections of argv[1]'s config: OPNsense's <wireguard> and the interface
 # group. With argv[2] = "write", they go to argv[3] unmasked and argv[4] masked; with
@@ -90,8 +91,8 @@ PY
 }
 
 guest_api() {
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
-  sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh
+  scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+  ssh_box -p $PORT root@127.0.0.1 sh
 }
 
 # Five key pairs (A, B, off, spare, none) and a PSK, made once on the guest: the secrets
@@ -99,7 +100,7 @@ guest_api() {
 keys() {
   umask 077
   if [ ! -s "$SECRETS" ]; then
-    sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh >"$WORK/keys" <<'GUEST'
+    ssh_box -p $PORT root@127.0.0.1 sh >"$WORK/keys" <<'GUEST'
 for _ in 1 2 3 4 5; do k=$(wg genkey); echo "$k $(echo "$k" | wg pubkey)"; done
 wg genpsk
 GUEST

@@ -25,13 +25,14 @@ MONIT_LAB=$ROOT/crates/ferrowall-model/testdata/xml/monit_lab.xml
 PRIVATE=$HOME/vm/opn-26.7/monit_lab.private.xml
 SECRETS=$HOME/vm/opn-26.7/services3_lab.secrets
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-fetch() { sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
-store() { sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
-guest() { sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh; }
+fetch() { scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
+store() { scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
+guest() { ssh_box -p $PORT root@127.0.0.1 sh; }
 
 # The lab password: the first line of the secrets file, made once.
 secret() {
@@ -45,8 +46,8 @@ seed() {
   umask 077
   printf '{"monit":{"general":{"enabled":"1","startdelay":"0","mailserver":"192.0.2.25","httpdEnabled":"1","httpdUsername":"lab","httpdPassword":"%s","mmonitUrl":"https://192.0.2.50:8443/collector"}}}' \
     "$(secret)" >"$WORK/general.json"
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/general.json" root@127.0.0.1:/tmp/monit-general.json
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+  scp_box -P $PORT "$WORK/general.json" root@127.0.0.1:/tmp/monit-general.json
+  scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
   guest <<'GUEST'
 set -eu
 chmod 600 /tmp/monit-general.json

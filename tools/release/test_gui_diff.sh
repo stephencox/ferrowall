@@ -21,8 +21,12 @@ field=usr/local/opnsense/mvc/app/models/OPNsense/Base/FieldTypes/ContainerField.
 mkdir -p "$WORK/old/${field%/*}" "$WORK/new/${field%/*}" "$WORK/repo/crates/ferrowall-model/src/fields"
 echo old > "$WORK/old/$field"
 echo new > "$WORK/new/$field"
-echo '//! `FieldTypes/ContainerField.php`: a node' > "$WORK/repo/crates/ferrowall-model/src/fields/container_field.rs"
-echo '//! `Wireguard/Api/ClientController.php`' > "$WORK/repo/crates/ferrowall-api/src/wireguard/client.rs"
+cat > "$WORK/repo/crates/ferrowall-model/src/fields/container_field.rs" <<'RS'
+//! `FieldTypes/ContainerField.php`: a node
+RS
+cat > "$WORK/repo/crates/ferrowall-api/src/wireguard/client.rs" <<'RS'
+//! `Wireguard/Api/ClientController.php`
+RS
 tar -czf "$WORK/old.tar.gz" -C "$WORK/old" usr
 tar -czf "$WORK/new.tar.gz" -C "$WORK/new" usr
 

@@ -13,13 +13,14 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 copy() {
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$1" "root@127.0.0.1:$2"
+  scp_box -P $PORT "$1" "root@127.0.0.1:$2"
 }
 guest() {
-  sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh
+  ssh_box -p $PORT root@127.0.0.1 sh
 }
 
 case "${1:-lab}" in

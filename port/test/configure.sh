@@ -11,23 +11,24 @@
 # password to OpenDNS, so it never runs here.
 #   sh port/test/configure.sh      (from the repository root, with the VM running)
 set -eu
-O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 cd "$(dirname "$0")/.."
 sh ../tools/goldens/interfaces_seed.sh wireless >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-configure.php root@127.0.0.1:/tmp/ferrowall-configure.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-crash.php root@127.0.0.1:/tmp/ferrowall-crash.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-trust.php root@127.0.0.1:/tmp/ferrowall-trust.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-backup.php root@127.0.0.1:/tmp/ferrowall-backup.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-interfaces.php root@127.0.0.1:/tmp/ferrowall-interfaces.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-openvpn.php root@127.0.0.1:/tmp/ferrowall-openvpn.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-ipsec.php root@127.0.0.1:/tmp/ferrowall-ipsec.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-opendns.php root@127.0.0.1:/tmp/ferrowall-opendns.php >/dev/null
-sshpass -e scp $O -P 10122 files/ferrowall-vouchers.php root@127.0.0.1:/tmp/ferrowall-vouchers.php >/dev/null
-sshpass -e scp $O -P 10122 test/openvpn-check.php root@127.0.0.1:/tmp/ferrowall-openvpn-check.php >/dev/null
-sshpass -e scp $O -P 10122 test/trust-check.php root@127.0.0.1:/tmp/ferrowall-trust-check.php >/dev/null
-sshpass -e scp $O -P 10122 files/actions_ferrowall.conf root@127.0.0.1:/tmp/actions_ferrowall.conf >/dev/null
-sshpass -e ssh $O -p 10122 root@127.0.0.1 sh <<'GUEST'
+scp_box -P 10122 files/ferrowall-configure.php root@127.0.0.1:/tmp/ferrowall-configure.php >/dev/null
+scp_box -P 10122 files/ferrowall-crash.php root@127.0.0.1:/tmp/ferrowall-crash.php >/dev/null
+scp_box -P 10122 files/ferrowall-trust.php root@127.0.0.1:/tmp/ferrowall-trust.php >/dev/null
+scp_box -P 10122 files/ferrowall-backup.php root@127.0.0.1:/tmp/ferrowall-backup.php >/dev/null
+scp_box -P 10122 files/ferrowall-interfaces.php root@127.0.0.1:/tmp/ferrowall-interfaces.php >/dev/null
+scp_box -P 10122 files/ferrowall-openvpn.php root@127.0.0.1:/tmp/ferrowall-openvpn.php >/dev/null
+scp_box -P 10122 files/ferrowall-ipsec.php root@127.0.0.1:/tmp/ferrowall-ipsec.php >/dev/null
+scp_box -P 10122 files/ferrowall-opendns.php root@127.0.0.1:/tmp/ferrowall-opendns.php >/dev/null
+scp_box -P 10122 files/ferrowall-vouchers.php root@127.0.0.1:/tmp/ferrowall-vouchers.php >/dev/null
+scp_box -P 10122 test/openvpn-check.php root@127.0.0.1:/tmp/ferrowall-openvpn-check.php >/dev/null
+scp_box -P 10122 test/trust-check.php root@127.0.0.1:/tmp/ferrowall-trust-check.php >/dev/null
+scp_box -P 10122 files/actions_ferrowall.conf root@127.0.0.1:/tmp/actions_ferrowall.conf >/dev/null
+ssh_box -p 10122 root@127.0.0.1 sh <<'GUEST'
 set -eu
 mkdir -p /usr/local/ferrowall/libexec
 install -m 0755 /tmp/ferrowall-configure.php /usr/local/ferrowall/libexec/ferrowall-configure.php

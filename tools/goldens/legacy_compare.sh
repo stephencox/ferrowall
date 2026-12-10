@@ -9,11 +9,10 @@
 # the stock page as a multipart file and to ferrowall as the file's text in the JSON.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 # The tunnels to both GUIs, stopped by their own PIDs (sshpass and its ssh) when done.
-sshpass -e ssh $SSH_OPTS -N -o ExitOnForwardFailure=yes -L "127.0.0.1:10642:127.0.0.1:8441" -L "127.0.0.1:10643:127.0.0.1:443" -p $PORT root@127.0.0.1 &
+sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -N -o ExitOnForwardFailure=yes -L "127.0.0.1:10642:127.0.0.1:8441" -L "127.0.0.1:10643:127.0.0.1:443" -p $PORT root@127.0.0.1 &
 TUNNEL=$!
 trap 'kill $(pgrep -P "$TUNNEL") "$TUNNEL" 2>/dev/null || true; rm -rf "$WORK"' EXIT
 n=0

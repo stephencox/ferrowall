@@ -5,12 +5,13 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 DATA=$ROOT/crates/ferrowall-api/testdata/diagnostics
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-sshpass -e scp $SSH_OPTS -P 10122 "$ROOT/tools/goldens/diagnostics.php" "$DATA/cases.json" root@127.0.0.1:/tmp/ >/dev/null
-echo 'php /tmp/diagnostics.php /tmp/cases.json' | sshpass -e ssh $SSH_OPTS -p 10122 root@127.0.0.1 sh > "$WORK/recorded.json"
+scp_box -P 10122 "$ROOT/tools/goldens/diagnostics.php" "$DATA/cases.json" root@127.0.0.1:/tmp/ >/dev/null
+echo 'php /tmp/diagnostics.php /tmp/cases.json' | ssh_box -p 10122 root@127.0.0.1 sh > "$WORK/recorded.json"
 python3 -I - "$WORK/recorded.json" "$DATA" <<'PY'
 import json, sys
 recorded = json.load(open(sys.argv[1]))

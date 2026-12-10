@@ -11,12 +11,12 @@ if [ "${1:-}" = "--ssh-port" ]; then
 	shift 2
 fi
 VERSION=${1:?usage: record.sh [--ssh-port <port>] <version>}
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 # The trees in TRACKED (crates/ferrowall-api/src/guard/manifest.rs), and the box's version.
-sshpass -e ssh $SSH_OPTS -p "$PORT" root@127.0.0.1 sh > "$WORK/sums" <<'REMOTE'
+ssh_box -p "$PORT" root@127.0.0.1 sh > "$WORK/sums" <<'REMOTE'
 cd /usr/local
 sed -n 's/.*"product_version": *"\([^"]*\)".*/version \1/p' opnsense/version/core
 {

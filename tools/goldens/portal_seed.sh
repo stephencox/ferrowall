@@ -30,19 +30,20 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORTAL_LAB=$ROOT/crates/ferrowall-model/testdata/xml/portal_lab.xml
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-fetch() { sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
-store() { sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
-guest() { sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh; }
+fetch() { scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
+store() { scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
+guest() { ssh_box -p $PORT root@127.0.0.1 sh; }
 
 seed() {
   python3 -c 'import base64, json, sys; print(json.dumps({"name": "labtemplate", "content": base64.b64encode(open(sys.argv[1], "rb").read()).decode()}))' \
     "$ROOT/tools/goldens/portal_lab/lab-template.zip" >"$WORK/template.json"
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/template.json" root@127.0.0.1:/tmp/portal-template.json
-  sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+  scp_box -P $PORT "$WORK/template.json" root@127.0.0.1:/tmp/portal-template.json
+  scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
   guest <<'GUEST'
 set -eu
 php -r '
@@ -95,7 +96,7 @@ case "${1:-seed}" in
     store
     ;;
   start)
-    sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
+    scp_box -P $PORT "$ROOT/tools/goldens/http_setup.php" root@127.0.0.1:/tmp/http-setup.php
     guest <<'GUEST'
 set -eu
 configctl interface reconfigure opt1 >/dev/null
@@ -135,7 +136,7 @@ CASES
     echo "{" >"$out.tmp"
     first=1
     while read -r digest; do
-      sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/$digest" root@127.0.0.1:/var/lib/php/tmp/ferrowall-strip.tmp
+      scp_box -P $PORT "$WORK/$digest" root@127.0.0.1:/var/lib/php/tmp/ferrowall-strip.tmp
       answer=$(echo 'configctl captiveportal strip_template /var/lib/php/tmp/ferrowall-strip.tmp; rm -f /var/lib/php/tmp/ferrowall-strip.tmp' | guest)
       [ $first -eq 1 ] || echo "," >>"$out.tmp"
       first=0

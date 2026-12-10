@@ -11,13 +11,14 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=$ROOT/crates/ferrowall-api/testdata/backup
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -n -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 PASSWORD='lab-backup-pass-1'
 SALT=0123456789abcdef
-guest() { sshpass -e ssh -n $SSH_OPTS -p $PORT root@127.0.0.1 "$1"; }
+guest() { ssh_box -p $PORT root@127.0.0.1 "$1"; }
 guest "rm -rf /tmp/backup-crypt && mkdir /tmp/backup-crypt"
-sshpass -e scp -q $SSH_OPTS -P $PORT "$OUT/sample.xml" root@127.0.0.1:/tmp/backup-crypt/sample.xml
+scp_box -P $PORT "$OUT/sample.xml" root@127.0.0.1:/tmp/backup-crypt/sample.xml
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 cat > "$WORK/run.sh" <<GUEST
@@ -57,9 +58,9 @@ Hash: SHA512
 php -d include_path=/usr/local/opnsense/mvc crypt.php decrypt openssl_salt.txt pass > php_decrypted.txt
 printf '%s' "\$version" > version.txt
 GUEST
-sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/run.sh" root@127.0.0.1:/tmp/backup-crypt/run.sh
+scp_box -P $PORT "$WORK/run.sh" root@127.0.0.1:/tmp/backup-crypt/run.sh
 guest "sh /tmp/backup-crypt/run.sh"
-sshpass -e ssh -n $SSH_OPTS -p $PORT root@127.0.0.1 "cd /tmp/backup-crypt && tar cf - php_pbkdf2.txt php_md5.txt openssl_salt.txt php_decrypted.txt version.txt" | tar xf - -C "$OUT"
+ssh_box -p $PORT root@127.0.0.1 "cd /tmp/backup-crypt && tar cf - php_pbkdf2.txt php_md5.txt openssl_salt.txt php_decrypted.txt version.txt" | tar xf - -C "$OUT"
 guest "rm -rf /tmp/backup-crypt"
 cmp "$OUT/php_decrypted.txt" "$OUT/sample.xml" && echo "PHP decrypts the salted file to the sample"
 ls -l "$OUT"

@@ -10,7 +10,8 @@ G=$ROOT/tools/goldens
 SCRATCH=${SCRATCH:-$HOME/vm/opn-26.7/scratch.sh}
 DEPLOY=${DEPLOY:-$HOME/vm/opn-26.7/deploy-ferrowall.sh}
 PORT=${SSH_PORT:-10122}
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 LIMITED_PASS=${LIMITED_PASS:-limited-pw-1}
 STATES="golden rules vpn unbound dhcp dnsmasq ntp monit ids portal power health netflow"
@@ -29,8 +30,8 @@ step() {
 	[ -n "${RELEASE_DRY_RUN:-}" ] || "$@"
 }
 # A command on the box (its text as one argument).
-box() { echo "$1" | sshpass -e ssh $SSH_OPTS -p "$PORT" root@127.0.0.1 sh; }
-put() { sshpass -e scp -q $SSH_OPTS -P "$PORT" "$1" "root@127.0.0.1:$2"; }
+box() { echo "$1" | ssh_box -p "$PORT" root@127.0.0.1 sh; }
+put() { scp_box -P "$PORT" "$1" "root@127.0.0.1:$2"; }
 # Until the box answers `$1`: WAIT_TRIES tries (120, 10 minutes), WAIT_SLEEP seconds apart.
 wait_for() {
 	tries=0
@@ -83,7 +84,11 @@ ntp | monit | ids | portal)
 	;;
 esac
 # Finishing the wizard: with the trigger left, the stock index.php starts the wizard.
-step box 'php -r '"'"'require_once "/usr/local/opnsense/mvc/script/load_phalcon.php"; $c = OPNsense\Core\Config::getInstance(); $o = $c->object(); unset($o->trigger_initial_wizard); $c->save();'"'"
+finish_wizard=$(cat <<'PHP'
+php -r 'require_once "/usr/local/opnsense/mvc/script/load_phalcon.php"; $c = OPNsense\Core\Config::getInstance(); $o = $c->object(); unset($o->trigger_initial_wizard); $c->save();'
+PHP
+)
+step box "$finish_wizard"
 step sh "$ROOT/port/test/configure.sh"
 case $STATE in
 rules) step box 'configctl filter reload' ;;

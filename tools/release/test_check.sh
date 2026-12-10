@@ -10,7 +10,7 @@ expect() {
 	name=$1
 	tags=$2
 	want=$3
-	printf '%s\n' $tags | sed 's|^|0000000000000000000000000000000000000000\trefs/tags/|' > "$WORK/tags"
+	printf '%s\n' "$tags" | awk '{ for (i = 1; i <= NF; i++) print $i }' | sed 's|^|0000000000000000000000000000000000000000\trefs/tags/|' > "$WORK/tags"
 	got=$(CHECK_TAGS="$WORK/tags" CHECK_VERIFIED=26.7.10p1 sh "$ROOT/tools/release/check.sh")
 	if [ "$got" = "$want" ]; then
 		echo "ok: $name"

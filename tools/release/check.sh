@@ -23,6 +23,8 @@ fi
 verified=${CHECK_VERIFIED:-$(for file in "$ROOT"/crates/ferrowall-api/guard/*.json; do
 	basename "$file" .json
 done)}
+# One version a line (CHECK_VERIFIED may separate them with spaces).
+verified=$(printf '%s\n' "$verified" | awk '{ for (i = 1; i <= NF; i++) print $i }')
 
 newest=$(printf '%s\n' "$tags" | sed -n 's|.*refs/tags/\([0-9][0-9.]*\)$|\1|p' |
 	grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -1)
@@ -30,9 +32,9 @@ if [ -z "$newest" ]; then
 	echo "check: no release among the tags" >&2
 	exit 2
 fi
-carried=$(printf '%s\n' $verified | sed 's/[^0-9.].*$//' | sort -V | tail -1)
+carried=$(printf '%s\n' "$verified" | sed 's/[^0-9.].*$//' | sort -V | tail -1)
 if [ "$(printf '%s\n%s\n' "$carried" "$newest" | sort -V | tail -1)" = "$carried" ]; then
 	echo "up to date: OPNsense $newest is verified"
 else
-	echo "new release: OPNsense $newest (verified: $(printf '%s\n' $verified | tr '\n' ' ' | sed 's/ $//; s/ /, /g'))"
+	echo "new release: OPNsense $newest (verified: $(printf '%s\n' "$verified" | tr '\n' ' ' | sed 's/ $//; s/ /, /g'))"
 fi

@@ -19,12 +19,13 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 NTP_LAB=$ROOT/crates/ferrowall-model/testdata/xml/ntp_lab.xml
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-fetch() { sshpass -e scp -q $SSH_OPTS -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
-store() { sshpass -e scp -q $SSH_OPTS -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
+fetch() { scp_box -P $PORT root@127.0.0.1:/conf/config.xml "$WORK/config.xml"; }
+store() { scp_box -P $PORT "$WORK/config.xml" root@127.0.0.1:/conf/config.xml; }
 
 case "${1:-seed}" in
   seed)
@@ -41,7 +42,7 @@ case "${1:-seed}" in
     store
     ;;
   start)
-    sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST'
+    ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST'
 set -eu
 grep -q ' 0.lab.pool.ntp.org$' /etc/hosts || echo '192.0.2.124 0.lab.pool.ntp.org' >> /etc/hosts
 configctl service restart ntpd >/dev/null

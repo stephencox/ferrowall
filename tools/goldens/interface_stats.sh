@@ -6,10 +6,11 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORT=10122
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
-sshpass -e scp -q $SSH_OPTS -P $PORT "$ROOT/tools/goldens/interface_stats.php" root@127.0.0.1:/tmp/interface-stats.php
-sshpass -e ssh $SSH_OPTS -p $PORT root@127.0.0.1 sh <<'GUEST' > "$ROOT/crates/ferrowall-api/testdata/diagnostics/interface_stats.json"
+scp_box -P $PORT "$ROOT/tools/goldens/interface_stats.php" root@127.0.0.1:/tmp/interface-stats.php
+ssh_box -p $PORT root@127.0.0.1 sh <<'GUEST' > "$ROOT/crates/ferrowall-api/testdata/diagnostics/interface_stats.json"
 set -eu
 cd /tmp
 {

@@ -14,10 +14,10 @@ GOLDENS=$ROOT/tools/goldens
 STATE=${1:?usage: rerecord.sh STATE [PREFIX...]}
 shift
 LOGS=${RERECORD_LOGS:-$(mktemp -d)}
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 guest() {
-  sshpass -e ssh $SSH_OPTS -p 10122 root@127.0.0.1 sh
+  ssh_box -p 10122 root@127.0.0.1 sh
 }
 
 # Every prefix in recipes.txt, as "state prefix" lines.

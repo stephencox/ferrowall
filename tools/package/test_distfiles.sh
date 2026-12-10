@@ -55,4 +55,4 @@ sh "$ROOT/tools/package/distfiles.sh" v9.9.9-no-such-tag "$WORK/none" > /dev/nul
 [ "$code" = 2 ] && r=1 || r=0
 check "an unknown tag is refused (exit $code)" $r
 
-exit "$failed"
+[ "$failed" = 0 ] || exit "$failed"

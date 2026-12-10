@@ -26,8 +26,11 @@ for step in "scratch.sh reset" "scratch.sh start" http_setup layouts.php \
 	fi
 	last=${at:-$last}
 done
-[ "$order_ok" = 1 ] && ok "state.sh golden asks the box in order" ||
+if [ "$order_ok" = 1 ]; then
+	ok "state.sh golden asks the box in order"
+else
 	fail "state.sh golden asks the box in order"
+fi
 
 # "the layouts are the state's": WireGuard's widget only where WireGuard is on (vpn); off,
 # the port says so where stock still asks service/show (bug row 139), which no page matches.
@@ -144,8 +147,11 @@ pages_line=$(grep "bin/parity.mjs" "$log" | head -1)
 case $pages_line in *"--except /ui/core/firmware#checkupdate"*) ;; *) golden_ok=0 && echo "  the firmware check page isn't excepted" ;; esac
 case $pages_line in *--only*) golden_ok=0 && echo "  golden's pages are a partial run (no linked files)" ;; esac
 grep -q "compare golden: ok" "$WORK/compare.out" || { golden_ok=0; echo "  no ok line"; }
-[ "$golden_ok" = 1 ] && ok "compare.sh golden runs every golden set" ||
+if [ "$golden_ok" = 1 ]; then
+	ok "compare.sh golden runs every golden set"
+else
 	fail "compare.sh golden runs every golden set"
+fi
 
 # "a failing set fails the comparison"
 rm -f "$WORK/node.log" "$WORK/node.count"

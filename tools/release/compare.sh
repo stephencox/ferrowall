@@ -8,10 +8,12 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PARITY=$ROOT/tools/parity
 PORT=${SSH_PORT:-10122}
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
+ssh_box() { sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
+scp_box() { sshpass -e scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5 "$@"; }
 export SSHPASS="${PARITY_PASS:-opnsense}"
 LIMITED_PASS=${LIMITED_PASS:-limited-pw-1}
-SIDES="--php http://127.0.0.1:10540 --rust http://127.0.0.1:10544"
+PHP_SIDE=http://127.0.0.1:10540
+RUST_SIDE=http://127.0.0.1:10544
 STATE=${1:-}
 OUT=$PARITY/out/release-$STATE
 if [ "${2:-}" = "--out" ]; then OUT=$3; fi
@@ -55,10 +57,14 @@ esac
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUT"
-box() { echo "$1" | sshpass -e ssh $SSH_OPTS -p "$PORT" root@127.0.0.1 sh; }
+box() { echo "$1" | ssh_box -p "$PORT" root@127.0.0.1 sh; }
 # Root's API key, as http_setup.php left it on the box: kept in the work directory only.
 box 'cat /tmp/golden-http-keys.json' > "$WORK/keys.json"
-node -e 'const k = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).root; process.stdout.write(`${k.key}:${k.secret}`)' "$WORK/keys.json" > "$WORK/root.key"
+root_key_js=$(cat <<'JS'
+const k = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).root; process.stdout.write(`${k.key}:${k.secret}`)
+JS
+)
+node -e "$root_key_js" "$WORK/keys.json" > "$WORK/root.key"
 chmod 600 "$WORK/root.key"
 
 failed=""
@@ -75,31 +81,30 @@ run() {
 
 # The pages, never the firmware check: it reaches OPNsense's mirror (the box resolves through
 # the VM's network), and nothing on the throwaway may. Golden runs every other page with the
-# linked files; another state its own pages (a partial run, without them).
+# linked files; another state its own pages (a partial run, without them). The pages chosen
+# are the positional parameters.
 NEVER="/ui/core/firmware#checkupdate"
 if [ "$STATE" = golden ]; then
-	selection="--except $NEVER"
+	set -- --except "$NEVER"
 else
-	selection=""
+	set --
 	set -f
 	for url in $(grep -o '"/[^"]*"' "$PARITY/pages.json" | tr -d '"'); do
 		[ "$url" = "$NEVER" ] && continue
 		for prefix in $(pages_of "$STATE"); do
-			case $url in "$prefix"*) selection="$selection --only $url" && break ;; esac
+			case $url in "$prefix"*) set -- "$@" --only "$url" && break ;; esac
 		done
 	done
 	set +f
-	if [ -z "$selection" ]; then
+	if [ "$#" = 0 ]; then
 		echo "compare $STATE: no page of pages.json starts with $(pages_of "$STATE")" >&2
 		exit 1
 	fi
 fi
 # A page that differs is new unless known-differences.txt lists it for this state; known
 # ones are named, and pass.
-set -f
-(cd "$PARITY" && env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/parity.mjs $SIDES \
-	--out "$OUT/pages" $selection) > "$OUT/pages.log" 2>&1 && pages_rc=0 || pages_rc=$?
-set +f
+(cd "$PARITY" && env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/parity.mjs --php "$PHP_SIDE" --rust "$RUST_SIDE" \
+	--out "$OUT/pages" "$@") > "$OUT/pages.log" 2>&1 && pages_rc=0 || pages_rc=$?
 if [ "$pages_rc" = 0 ]; then
 	echo "pages: ok"
 else
@@ -123,9 +128,9 @@ fi
 
 # The menus, with the users' own passwords.
 if [ "$STATE" = golden ]; then
-	run menu-root env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/menu.mjs $SIDES
+	run menu-root env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/menu.mjs --php "$PHP_SIDE" --rust "$RUST_SIDE"
 	for user in limited deutsch; do
-		run "menu-$user" env PARITY_USER=$user PARITY_PASS="$LIMITED_PASS" node bin/menu.mjs $SIDES
+		run "menu-$user" env PARITY_USER=$user PARITY_PASS="$LIMITED_PASS" node bin/menu.mjs --php "$PHP_SIDE" --rust "$RUST_SIDE"
 	done
 fi
 
@@ -134,8 +139,8 @@ fi
 api() {
 	name=$1
 	shift
-	sshpass -e scp -q $SSH_OPTS -P "$PORT" root@127.0.0.1:/conf/config.xml "$WORK/verified.xml"
-	run "api-$name" env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/api.mjs $SIDES \
+	scp_box -P "$PORT" root@127.0.0.1:/conf/config.xml "$WORK/verified.xml"
+	run "api-$name" env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/api.mjs --php "$PHP_SIDE" --rust "$RUST_SIDE" \
 		--set "sets/$name.json" --out "$OUT/api-$name" --ssh-port "$PORT" \
 		--api-key-file "$WORK/root.key" "$@"
 }
@@ -144,8 +149,8 @@ if [ "$STATE" = golden ]; then
 	for other in $STATES; do owned="$owned $(own_sets "$other")"; done
 	# The seed changes the config on purpose, so api.mjs exits 1 on it (its config check): it
 	# passed when its calls were all sent.
-	sshpass -e scp -q $SSH_OPTS -P "$PORT" root@127.0.0.1:/conf/config.xml "$WORK/verified.xml"
-	(cd "$PARITY" && env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/api.mjs $SIDES \
+	scp_box -P "$PORT" root@127.0.0.1:/conf/config.xml "$WORK/verified.xml"
+	(cd "$PARITY" && env PARITY_USER=root PARITY_PASS="$SSHPASS" node bin/api.mjs --php "$PHP_SIDE" --rust "$RUST_SIDE" \
 		--set sets/trust-ca-seed.json --out "$OUT/api-trust-ca-seed" --ssh-port "$PORT" \
 		--api-key-file "$WORK/root.key" --verify-config "$WORK/verified.xml" --side php) \
 		> "$OUT/api-trust-ca-seed.log" 2>&1 || true

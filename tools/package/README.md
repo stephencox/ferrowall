@@ -19,7 +19,7 @@ OPNsense VM (`~/vm/opn-26.7/scratch.sh`) is where the package is installed and t
 | `repo.sh` | `build/pkg/` signed into a repository in the build VM (`pkg repo` with that key), copied back to `build/repo/`. |
 | `test_repo.sh` | The signed repository on the throwaway, from a `file://` copy with `ferrowall.conf`: pkg installs from it, and refuses each catalog with a byte changed and a copy signed with another key. pkg exits 0 even when it refuses a signature, so the test looks at what it imported. |
 | `publish.sh` | `build/repo/`, `ferrowall.pub`, `ferrowall.conf` and an index page force-pushed as the one commit of `stephencox/ferrowall-pkg`'s `gh-pages`. Stephen approves each publish. |
-| `test_history.sh` | No token, private key or lab secret anywhere in the repository's history, except the test keys `known-test-keys.txt` lists. It never prints a value. |
+| `test_history.sh` | No token, private key or lab secret anywhere in the repository's history, except the test keys `known-test-keys.txt` lists. It never prints a value. Runs in `ci-local.sh`. |
 
 ## Building a release's package
 

@@ -39,7 +39,8 @@ interface Answer {
 }
 
 type Step =
-  { title: string; message: string } | { title: string; form: FormDefinition };
+  | { title: string; message: string }
+  | { title: string; form: FormDefinition };
 
 export function CoreInitialSetup() {
   const t = useTranslations();

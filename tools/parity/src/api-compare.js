@@ -141,15 +141,15 @@ function walk(php, rust, path, mask, out) {
     // only, as a whole answer is with `shape`.
     const listKey = path.slice(path.lastIndexOf(".") + 1);
     if (!mask.shape && mask.lists.includes(listKey)) {
-      rust.forEach((item, index) =>
+      rust.forEach((item, index) => {
         likeAnEntry(
           php,
           item,
           `${path}[${index}]`,
           { ...mask, shape: true, entry: true },
           out,
-        ),
-      );
+        );
+      });
       return;
     }
     if (mask.shape) {
@@ -162,26 +162,24 @@ function walk(php, rust, path, mask, out) {
           `${path}: list empty in ${php.length ? "ferrowall" : "PHP"} only`,
         );
       }
-      rust.forEach((item, index) =>
+      rust.forEach((item, index) => {
         likeAnEntry(
           php,
           item,
           `${path}[${index}]`,
           { ...mask, entry: true },
           out,
-        ),
-      );
+        );
+      });
       return;
     }
     if (php.length !== rust.length)
       out.push(
         `${path}: list length PHP ${php.length} ferrowall ${rust.length}`,
       );
-    php
-      .slice(0, rust.length)
-      .forEach((item, index) =>
-        walk(item, rust[index], `${path}[${index}]`, mask, out),
-      );
+    php.slice(0, rust.length).forEach((item, index) => {
+      walk(item, rust[index], `${path}[${index}]`, mask, out);
+    });
     return;
   }
   // A live field (a table's counters) may differ wherever it is, but must be there.
@@ -232,9 +230,9 @@ function likeAnEntry(php, item, path, mask, out) {
 export function apiCompare(phpText, rustText, mask = {}) {
   // Both GUIs escape HTML in JSON for session clients only; API key clients get it raw. Each
   // side is unescaped, so an answer compares the same whichever way it came.
-  const unescape = (text) =>
+  const unescapeHtml = (text) =>
     text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-  const unescaped = unescape(phpText);
+  const unescaped = unescapeHtml(phpText);
   const parse = (text) => {
     try {
       return { json: true, value: parseOrdered(text) };
@@ -243,7 +241,7 @@ export function apiCompare(phpText, rustText, mask = {}) {
     }
   };
   const php = parse(unescaped);
-  const rust = parse(unescape(rustText));
+  const rust = parse(unescapeHtml(rustText));
   if (!php.json || !rust.json) {
     const same = !php.json && !rust.json && php.text === rust.text;
     return same

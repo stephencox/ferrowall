@@ -12,7 +12,7 @@ export function formatField(
   const index = Math.floor(Math.log(number) / Math.log(1000));
   const suffix = bits ? "b" : "B";
   if (index > 0)
-    return `${(number / Math.pow(1000, index)).toFixed(decimals)} ${PREFIXES[index] ?? ""}${suffix}`;
+    return `${(number / 1000 ** index).toFixed(decimals)} ${PREFIXES[index] ?? ""}${suffix}`;
   return `${number.toFixed(decimals)} ${suffix}`;
 }
 

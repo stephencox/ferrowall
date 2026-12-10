@@ -52,6 +52,7 @@ import { useForm } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 import { ServiceControl } from "../../service/ServiceControl";
 
 const S = "/api/ids/settings/";
@@ -486,13 +487,7 @@ const ruleMetadata: FieldRenderer = ({ model }) => {
               {key === "reference_html" ? (
                 <References html={String(value)} />
               ) : (
-                String(value)
-                  .split("\n")
-                  .map((line, index) => (
-                    <Box key={index} component="span" sx={{ display: "block" }}>
-                      {line}
-                    </Box>
-                  ))
+                <Lines text={String(value)} />
               )}
             </TableCell>
           </TableRow>
@@ -502,13 +497,24 @@ const ruleMetadata: FieldRenderer = ({ model }) => {
   );
 };
 
+/** A value's lines, each on its own line (keyed by its text). */
+function Lines({ text }: { text: string }) {
+  const lineKey = keyer();
+  return text.split("\n").map((line) => (
+    <Box key={lineKey(line)} component="span" sx={{ display: "block" }}>
+      {line}
+    </Box>
+  ));
+}
+
 /** `reference_html`'s links (the controller's `<small><a href=…>`), rebuilt as links. */
 function References({ html }: { html: string }) {
   const links = [...html.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)];
+  const linkKey = keyer();
   return (
     <>
-      {links.map((found, index) => (
-        <Box key={index}>
+      {links.map((found) => (
+        <Box key={linkKey(`${found[1]} ${found[2]}`)}>
           <Link href={found[1]} target="_blank" rel="noopener noreferrer">
             <small>{found[2]}</small>
           </Link>
@@ -522,6 +528,9 @@ interface MetadataGroup {
   property: string;
   values: string[];
 }
+
+/** A metadata filter's choice: its group and value. */
+const choiceKey = (group: string, value: string) => `${group}\u0000${value}`;
 
 function Rules({ dialog }: { dialog: FormDefinition }) {
   const t = useTranslations();
@@ -561,13 +570,12 @@ function Rules({ dialog }: { dialog: FormDefinition }) {
       () => undefined,
     );
   }, []);
-  const key = (group: string, value: string) => `${group}\u0000${value}`;
   const requestHandler = useCallback(
     (request: SearchRequest): Record<string, unknown> => {
       const added: Record<string, string> = {};
       for (const group of groups)
         for (const value of group.values)
-          if (chosen.includes(key(group.property, value)))
+          if (chosen.includes(choiceKey(group.property, value)))
             added[group.property] =
               added[group.property] === undefined
                 ? value
@@ -623,7 +631,7 @@ function Rules({ dialog }: { dialog: FormDefinition }) {
           {groups.map((group) => (
             <optgroup key={group.property} label={group.property}>
               {group.values.map((value) => (
-                <option key={value} value={key(group.property, value)}>
+                <option key={value} value={choiceKey(group.property, value)}>
                   {value.substring(0, 50)}
                 </option>
               ))}
@@ -970,7 +978,7 @@ function AlertInfo({
       () => undefined,
     );
   };
-  const valueOf = (path: string): unknown => {
+  const fieldAt = (path: string): unknown => {
     let node: unknown = alert;
     for (const part of path.split(".")) {
       if (node === undefined || node === null || typeof node !== "object")
@@ -993,7 +1001,7 @@ function AlertInfo({
         <Table size="small">
           <TableBody>
             {ALERT_FIELDS.map(([path, label]) => {
-              const value = valueOf(path);
+              const value = fieldAt(path);
               if (value === undefined || value === null) return null;
               return (
                 <TableRow key={path}>

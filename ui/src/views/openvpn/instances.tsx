@@ -51,49 +51,55 @@ function generated(
   title: string,
   type: (values: Record<string, FieldValue>) => string | undefined,
 ): FieldRenderer {
-  function Generated({
-    field,
-    value,
-    model,
-    error,
-    onChange,
-  }: Parameters<FieldRenderer>[0]) {
-    const [failure, setFailure] = useState<string>();
-    const generate = async () => {
-      const kind = type(model.values);
-      if (!kind) return;
-      try {
-        const answer = await call<{ result?: string; key?: string }>(
-          "GET",
-          `${API}gen_key/${kind}`,
-        );
-        if (answer.result === "ok" && typeof answer.key === "string")
-          onChange(field.id, answer.key);
-      } catch (thrown: unknown) {
-        setFailure(describe(thrown));
-      }
-    };
-    return (
-      <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
-        <Box sx={{ flexGrow: 1 }}>
-          <Field
-            field={field}
-            value={value}
-            error={error}
-            showHelp={false}
-            onChange={(next) => onChange(field.id, next)}
-          />
-          {failure && <Alert severity="error">{failure}</Alert>}
-        </Box>
-        <Tooltip title={title}>
-          <IconButton aria-label={title} onClick={() => void generate()}>
-            <SettingsIcon />
-          </IconButton>
-        </Tooltip>
-      </Stack>
-    );
-  }
-  return Generated;
+  return (props) => <Generated {...props} title={title} type={type} />;
+}
+
+function Generated({
+  field,
+  value,
+  model,
+  error,
+  onChange,
+  title,
+  type,
+}: Parameters<FieldRenderer>[0] & {
+  title: string;
+  type: (values: Record<string, FieldValue>) => string | undefined;
+}) {
+  const [failure, setFailure] = useState<string>();
+  const generate = async () => {
+    const kind = type(model.values);
+    if (!kind) return;
+    try {
+      const answer = await call<{ result?: string; key?: string }>(
+        "GET",
+        `${API}gen_key/${kind}`,
+      );
+      if (answer.result === "ok" && typeof answer.key === "string")
+        onChange(field.id, answer.key);
+    } catch (thrown: unknown) {
+      setFailure(describe(thrown));
+    }
+  };
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
+      <Box sx={{ flexGrow: 1 }}>
+        <Field
+          field={field}
+          value={value}
+          error={error}
+          showHelp={false}
+          onChange={(next) => onChange(field.id, next)}
+        />
+        {failure && <Alert severity="error">{failure}</Alert>}
+      </Box>
+      <Tooltip title={title}>
+        <IconButton aria-label={title} onClick={() => void generate()}>
+          <SettingsIcon />
+        </IconButton>
+      </Tooltip>
+    </Stack>
+  );
 }
 
 export function OpenVpnInstances() {

@@ -13,8 +13,7 @@ import { createHmac } from "node:crypto";
 const bases = { php: "http://127.0.0.1:10540", rust: "http://127.0.0.1:10543" };
 const ssh = (command) =>
   execSync(
-    "SSHPASS=opnsense sshpass -e ssh -n -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -p 10122 root@127.0.0.1 " +
-      JSON.stringify("sh -c '" + command + "'"),
+    `SSHPASS=opnsense sshpass -e ssh -n -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -p 10122 root@127.0.0.1 ${JSON.stringify(`sh -c '${command}'`)}`,
   );
 function token() {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -36,7 +35,7 @@ const cases = [
   ["Lab LDAP", "lisa", () => "lisapass"],
   ["Lab LDAP", "lisa", () => "wrong"],
   ["Lab RADIUS", "rita", () => "ritapass"],
-  ["Lab TOTP", "tess", () => token() + "tesspass"],
+  ["Lab TOTP", "tess", () => `${token()}tesspass`],
   ["Lab TOTP", "tess", () => "tesspass"],
 ];
 const browser = await chromium.launch(
@@ -54,7 +53,7 @@ for (const [server, user, password] of cases) {
     });
     const page = await context.newPage();
     await login(page, side, bases[side], "root", "opnsense");
-    await page.goto(bases[side] + "/diag_authentication.php", {
+    await page.goto(`${bases[side]}/diag_authentication.php`, {
       waitUntil: "load",
     });
     await page.waitForTimeout(1500);
@@ -86,9 +85,8 @@ for (const [server, user, password] of cases) {
   console.log(`${server} ${user}: ${result.ok ? "ok" : "DIFF"}`);
   if (!result.ok) {
     clean = false;
-    result.reasons
-      .slice(0, 10)
-      .forEach((reason) => console.log("   " + reason));
+    for (const reason of result.reasons.slice(0, 10))
+      console.log(`   ${reason}`);
   }
 }
 await browser.close();

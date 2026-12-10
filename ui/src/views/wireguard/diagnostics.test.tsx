@@ -23,11 +23,13 @@ test("the status page shows online, stale and offline", async () => {
   expect(screen.getAllByLabelText("Online")).toHaveLength(4);
   expect(screen.getAllByLabelText("Stale")).toHaveLength(1);
   expect(screen.getAllByLabelText("Offline")).toHaveLength(3);
-  const peer = screen.getByText("lab_peer_b").closest("tr")!;
+  const peer = screen.getByText("lab_peer_b").closest("tr");
+  if (!peer) throw new Error("no row");
   expect(within(peer).getByText("10s")).toBeVisible();
   expect(within(peer).getByText("554.58 KB")).toBeVisible();
   expect(within(peer).getByText("1.21 KB")).toBeVisible();
-  const quiet = screen.getByText("lab_peer_spare").closest("tr")!;
+  const quiet = screen.getByText("lab_peer_spare").closest("tr");
+  if (!quiet) throw new Error("no row");
   // byteFormat() only for counts above 0.
   expect(within(quiet).getByText("0")).toBeVisible();
   expect(screen.getByText("1.00 TB")).toBeVisible();

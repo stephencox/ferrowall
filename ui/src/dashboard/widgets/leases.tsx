@@ -6,8 +6,8 @@ import LaptopIcon from "@mui/icons-material/Laptop";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import type { ReactNode } from "react";
 import { decodeEntities } from "../../html";
+import type { LeftRow } from "../TableWidget";
 import type { WidgetOption } from "../Widget";
 
 export type Lease = Record<string, unknown>;
@@ -47,25 +47,36 @@ export function message(text: string | undefined, href: string) {
   );
 }
 
+/** A lease's identity: its address and MAC (a key for its row, made unique by `key`). */
+export function leaseKey(lease: Lease): string {
+  return `${text(lease.address)} ${text(lease.hwaddr)}`;
+}
+
 /** A lease's row: its host with the MAC as the icon's title, its address linked. */
 export function leaseRow(
   lease: Lease,
   notAvailable: string,
   href: string,
-): [ReactNode, ReactNode] {
+  key: string,
+): LeftRow {
   const hostname = text(lease.hostname);
   const address = text(lease.address) || notAvailable;
-  return [
-    <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-      <LaptopIcon
-        color="primary"
-        titleAccess={text(lease.hwaddr) || notAvailable}
-        sx={{ fontSize: 16 }}
-      />
-      <b>{hostname === "*" || hostname === "" ? notAvailable : hostname}</b>
-    </Stack>,
-    <Link href={`${href}#search=${encodeURIComponent(address)}`}>
-      {address}
-    </Link>,
-  ];
+  return {
+    key,
+    head: (
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+        <LaptopIcon
+          color="primary"
+          titleAccess={text(lease.hwaddr) || notAvailable}
+          sx={{ fontSize: 16 }}
+        />
+        <b>{hostname === "*" || hostname === "" ? notAvailable : hostname}</b>
+      </Stack>
+    ),
+    value: (
+      <Link href={`${href}#search=${encodeURIComponent(address)}`}>
+        {address}
+      </Link>
+    ),
+  };
 }

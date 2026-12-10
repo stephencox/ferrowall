@@ -4,10 +4,10 @@
 import PowerIcon from "@mui/icons-material/Power";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import type { ReactNode } from "react";
 import { decodeEntities } from "../../html";
-import { TableWidget } from "../TableWidget";
+import { type Cells, type GridRow, TableWidget } from "../TableWidget";
 import { useWidgetData, type WidgetProps, type WidgetType } from "../Widget";
+import { keyer } from "../../unique";
 
 interface Overview {
   rows?: Array<Record<string, unknown>>;
@@ -26,7 +26,8 @@ function InterfacesWidget({ tick, width }: WidgetProps) {
   );
   if (!data) return null;
   const media = width > 450;
-  const rows: ReactNode[][] = [];
+  const rows: GridRow[] = [];
+  const key = keyer();
   for (const row of data.rows ?? []) {
     const config = row.config;
     if (config === undefined || config === null || row.enabled === false)
@@ -37,31 +38,33 @@ function InterfacesWidget({ tick, width }: WidgetProps) {
     )
       continue;
     const status = text(row.status);
-    const cells: ReactNode[] = [
-      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-        <PowerIcon
-          fontSize="small"
-          color={status === "up" ? "success" : "error"}
-          titleAccess={status}
-        />
-        <Link
-          href={`/interfaces.php?if=${encodeURIComponent(text(row.identifier))}`}
-          sx={{ fontWeight: 600 }}
-          underline="hover"
-        >
-          {text(row.description)}
-        </Link>
-      </Stack>,
-    ];
+    const cells: Cells = {
+      status: (
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+          <PowerIcon
+            fontSize="small"
+            color={status === "up" ? "success" : "error"}
+            titleAccess={status}
+          />
+          <Link
+            href={`/interfaces.php?if=${encodeURIComponent(text(row.identifier))}`}
+            sx={{ fontWeight: 600 }}
+            underline="hover"
+          >
+            {text(row.description)}
+          </Link>
+        </Stack>
+      ),
+    };
     if (media)
-      cells.push(text("media" in row ? row.media : (row.cell_mode ?? "")));
-    cells.push(
+      cells.media = text("media" in row ? row.media : (row.cell_mode ?? ""));
+    cells.addresses = (
       <div>
         <div>{text(row.addr4)}</div>
         <div>{text(row.addr6)}</div>
-      </div>,
+      </div>
     );
-    rows.push(cells);
+    rows.push({ key: key(text(row.identifier)), cells });
   }
   return <TableWidget headerless rows={rows} />;
 }

@@ -34,6 +34,7 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import {
+  useCallback,
   useEffect,
   useId,
   useState,
@@ -44,6 +45,7 @@ import {
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
 
 const PAGE = "/ferrowall/www/system_authservers.php";
@@ -390,7 +392,8 @@ export function SystemAuthservers() {
   const [data, setData] = useState<Data>();
   const [mode, setMode] = useState<Mode>();
   const [values, setValues] = useState<Values>({});
-  const [reads, setReads] = useState(0);
+  // The page, read again after a save.
+  const [request, readAgain] = useRequest({ page: PAGE });
   const [errors, setErrors] = useState<string[]>();
   const [failure, setFailure] = useState<string>();
   const [deleting, setDeleting] = useState<number>();
@@ -401,24 +404,24 @@ export function SystemAuthservers() {
   // shows every RADIUS row again: the row shows until the services select is changed.
   const [accounting, setAccounting] = useState(true);
 
-  const enter = (found: Data, next: Mode) => {
+  const enter = useCallback((found: Data, next: Mode) => {
     setMode(next);
     setAccounting(true);
     setErrors(undefined);
     if (next.act === "new") setValues(initial(found.new, found.types));
     const server = next.act === "edit" ? found.servers[next.id] : undefined;
     if (server) setValues(initial(server.pconfig, found.types));
-  };
+  }, []);
 
   useEffect(() => {
-    call<Data>("GET", PAGE).then(
+    call<Data>("GET", request.page).then(
       (found) => {
         setData(found);
         enter(found, modeFrom(window.location.search, found.servers.length));
       },
       (error: unknown) => setFailure(describe(error)),
     );
-  }, [reads]);
+  }, [request, enter]);
 
   if (!data || !mode)
     return failure ? (
@@ -434,7 +437,7 @@ export function SystemAuthservers() {
   const toList = () => {
     window.history.pushState({}, "", SELF);
     setMode({ act: "list" });
-    setReads((count) => count + 1);
+    readAgain();
   };
   const set = (name: string, value: Value) =>
     setValues({ ...values, [name]: value });

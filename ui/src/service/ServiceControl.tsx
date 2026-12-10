@@ -11,6 +11,7 @@ import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
+import { useRequest } from "../request";
 
 interface Status {
   status?: string;
@@ -34,13 +35,14 @@ interface Props {
 export function ServiceControl({ service, refresh = 0 }: Props) {
   const [status, setStatus] = useState<Status>();
   const [busy, setBusy] = useState(false);
-  const [asked, setAsked] = useState(0);
+  // The state is read again after the page's Apply (`refresh`) and after each action.
+  const [request, again] = useRequest({ service, refresh });
   useEffect(() => {
-    call<Status>("POST", `/api/${service}/service/status`, {}).then(
+    call<Status>("POST", `/api/${request.service}/service/status`, {}).then(
       setStatus,
       () => setStatus(undefined),
     );
-  }, [service, refresh, asked]);
+  }, [request]);
 
   const run = async (command: Command) => {
     setBusy(true);
@@ -50,7 +52,7 @@ export function ServiceControl({ service, refresh = 0 }: Props) {
       // The stock widget shows the state again whatever the action answered.
     } finally {
       setBusy(false);
-      setAsked((count) => count + 1);
+      again();
     }
   };
 

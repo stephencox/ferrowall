@@ -147,6 +147,9 @@ describe("the settings form", () => {
 
   test("a validation error on another tab opens that tab", async () => {
     const general = form;
+    const first = general.sections[1];
+    const second = general.sections[3];
+    if (!first || !second) throw new Error("no sections");
     const tabbed: FormDefinition = {
       sections: [{ type: false, children: [] }],
       advanced: false,
@@ -157,14 +160,14 @@ describe("the settings form", () => {
           tab_descr: "First",
           ...general,
           advanced: false,
-          sections: [general.sections[1]!],
+          sections: [first],
         },
         {
           tab_id: "two",
           tab_descr: "Second",
           ...general,
           advanced: false,
-          sections: [general.sections[3]!],
+          sections: [second],
         },
       ],
     };
@@ -210,11 +213,13 @@ describe("the settings form", () => {
   });
 
   test("an advanced section hides only its title, not its plain fields", async () => {
+    const plain = form.sections[2];
+    if (!plain) throw new Error("no section");
     const sectioned: FormDefinition = {
       ...form,
       sections: [
         { type: false, children: [] },
-        { ...form.sections[2]!, advanced: "true" },
+        { ...plain, advanced: "true" },
       ],
     };
     serve(() => answer("hasync_set_ok"));
@@ -228,6 +233,8 @@ describe("the settings form", () => {
   });
 
   test("an unknown field type still renders", async () => {
+    const field = form.sections[1]?.children[4];
+    if (!field) throw new Error("no field");
     const odd: FormDefinition = {
       ...form,
       sections: [
@@ -235,7 +242,7 @@ describe("the settings form", () => {
           type: false,
           children: [
             {
-              ...form.sections[1]!.children[4]!,
+              ...field,
               type: "hologram",
               label: "Odd",
             },
@@ -255,7 +262,9 @@ describe("the settings form", () => {
     show();
     await screen.findByLabelText("Sync compatibility");
     const help = screen.getByRole("checkbox", { name: "full help" });
-    const text = form.sections[1]!.children[3]!.help as string;
+    const helped = form.sections[1]?.children[3];
+    if (!helped) throw new Error("no field");
+    const text = helped.help as string;
     const first = text
       .replace(/<[^>]*>/g, "")
       .trim()

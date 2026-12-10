@@ -51,12 +51,14 @@ test("each slice is named in the legend and its title, a click picks it", async 
     />,
   );
   expect(screen.getByText("10.0.3.10 (1890000 B)")).toBeInTheDocument();
-  const chart = screen.getByRole("img", { name: "Sources" });
+  const chart = screen.getByRole("group", { name: "Sources" });
   const second = chart.querySelectorAll("path")[1] as SVGPathElement;
   expect(second.querySelector("title")).toHaveTextContent(
     "192.0.2.80: 1800000 B",
   );
-  await userEvent.click(second);
+  await userEvent.click(
+    screen.getByRole("button", { name: "192.0.2.80: 1800000 B" }),
+  );
   expect(picked).toHaveBeenCalledWith(two[1]);
 });
 
@@ -155,4 +157,43 @@ test("percentages can be left off", () => {
     />,
   );
   expect(document.querySelectorAll("svg text")).toHaveLength(0);
+});
+
+test("with an action, each slice is a button named as its tooltip, by mouse or keyboard", async () => {
+  const picked = vi.fn();
+  const parts: Slice[] = [
+    { label: "https", value: 3 },
+    { label: "ssh", value: 1 },
+  ];
+  render(
+    <PieChart
+      title="Ports"
+      slices={parts}
+      format={format}
+      onSlice={picked}
+      empty="No data"
+    />,
+  );
+  // A chart one can act on is a group of controls, not a picture.
+  expect(screen.queryByRole("img", { name: "Ports" })).toBeNull();
+  expect(screen.getByRole("group", { name: "Ports" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "ssh: 1 B" }));
+  expect(picked).toHaveBeenLastCalledWith(parts[1]);
+  screen.getByRole("button", { name: "https: 3 B" }).focus();
+  await userEvent.keyboard("{Enter}");
+  expect(picked).toHaveBeenLastCalledWith(parts[0]);
+  expect(picked).toHaveBeenCalledTimes(2);
+});
+
+test("without an action, the chart is a picture with no buttons", () => {
+  render(
+    <PieChart
+      title="Ports"
+      slices={[{ label: "https", value: 3 }]}
+      format={format}
+      empty="No data"
+    />,
+  );
+  expect(screen.getByRole("img", { name: "Ports" })).toBeInTheDocument();
+  expect(screen.queryAllByRole("button")).toHaveLength(0);
 });

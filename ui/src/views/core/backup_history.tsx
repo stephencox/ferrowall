@@ -36,6 +36,7 @@ import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 import { useLocation } from "../../navigation";
 
 const API = "/api/core/backup/";
@@ -168,6 +169,8 @@ export function CoreBackupHistory() {
     );
   }, [comparing]);
   const lines = diff?.key === comparing ? diff.lines : [];
+  // A diff's line is keyed by its text, a repeat by its place among the repeats.
+  const lineKey = keyer();
 
   const chosen = backups?.find((backup) => backup.id === first);
   const local = provider === "this";
@@ -290,10 +293,10 @@ export function CoreBackupHistory() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {lines.map((line, at) => {
+            {lines.map((line) => {
               const kind = kindOf(line);
               return (
-                <TableRow key={at}>
+                <TableRow key={lineKey(line)}>
                   <TableCell
                     data-kind={kind}
                     sx={{

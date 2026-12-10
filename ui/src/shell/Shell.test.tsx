@@ -18,7 +18,7 @@ const facts = {
 /** The favourites root has, and what `set_favorite` answers. */
 let favorites: string[] = [];
 /** The update guard's facts, when a test gives some. */
-let guard: unknown = undefined;
+let guard: unknown;
 let favoriteAnswer = { result: "saved" };
 
 function serve() {

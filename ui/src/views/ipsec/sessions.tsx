@@ -22,6 +22,7 @@ import type { GridColumn } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 import { ServiceControl } from "../../service/ServiceControl";
 import { hashParam } from "../firewall/rules_common";
 import { gridOf, text } from "./grid";
@@ -96,10 +97,12 @@ export function IpsecSessions() {
       </>
     );
   };
-  const addresses = (row: Row, column: GridColumn) =>
-    text(row[column["column-id"]])
+  const addresses = (row: Row, column: GridColumn) => {
+    const addressKey = keyer();
+    return text(row[column["column-id"]])
       .split(",")
-      .map((address, index) => <Box key={`${address}${index}`}>{address}</Box>);
+      .map((address) => <Box key={addressKey(address)}>{address}</Box>);
+  };
   return (
     <Stack spacing={2}>
       <Stack direction="row" sx={{ justifyContent: "flex-end" }}>

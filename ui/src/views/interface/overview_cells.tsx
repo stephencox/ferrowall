@@ -12,16 +12,18 @@ import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import { Fragment, useState, type ReactNode } from "react";
 import type { Row } from "../../grid/search";
+import { keyer } from "../../unique";
 
 export const text = (value: unknown) =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
 
 /** Lines, each its own row of text. */
 export function Lines({ lines }: { lines: string[] }) {
+  const lineKey = keyer();
   return (
     <Box sx={{ whiteSpace: "pre-wrap", lineHeight: 1.2 }}>
       {lines.map((line, at) => (
-        <Fragment key={`${at}-${line}`}>
+        <Fragment key={lineKey(line)}>
           {line}
           {at < lines.length - 1 && <br />}
         </Fragment>

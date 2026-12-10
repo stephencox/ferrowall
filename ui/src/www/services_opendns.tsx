@@ -27,6 +27,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { useRequest } from "../request";
+import { keyer } from "../unique";
 import { InputErrors } from "./InputErrors";
 
 const PAGE = "/ferrowall/www/services_opendns.php";
@@ -133,20 +135,21 @@ export function ServicesOpendns() {
   const t = useTranslations();
   const [data, setData] = useState<Data>();
   const [current, setCurrent] = useState<Values>();
-  const [reads, setReads] = useState(0);
+  // The page, read again after a save.
+  const [request, readAgain] = useRequest({ page: PAGE });
   const [busy, setBusy] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [answer, setAnswer] = useState<Answer>();
   const [failure, setFailure] = useState<string>();
   useEffect(() => {
-    call<Data>("GET", PAGE).then(
+    call<Data>("GET", request.page).then(
       (found) => {
         setData(found);
         setCurrent(values(found));
       },
       (error: unknown) => setFailure(describe(error)),
     );
-  }, [reads]);
+  }, [request]);
   if (!data || !current)
     return failure ? (
       <Alert severity="error">{failure}</Alert>
@@ -159,7 +162,7 @@ export function ServicesOpendns() {
     try {
       const sent = await call<Answer>("POST", PAGE, form(current, test));
       setAnswer(sent);
-      if (sent.result === "saved") setReads((count) => count + 1);
+      if (sent.result === "saved") readAgain();
     } catch (error: unknown) {
       setFailure(describe(error));
     } finally {
@@ -181,6 +184,7 @@ export function ServicesOpendns() {
   const results = (answer?.test_results ?? []).filter(
     (line) => line.length > 0,
   );
+  const resultKey = keyer();
   return (
     <Stack spacing={2}>
       {(answer?.input_errors ?? []).length > 0 && (
@@ -298,9 +302,9 @@ export function ServicesOpendns() {
             </Row>
             {answer?.result === "tested" && (
               <Row title={t("Test result")} showHelp={false}>
-                {results.map((line, index) => (
+                {results.map((line) => (
                   <Stack
-                    key={index}
+                    key={resultKey(line)}
                     direction="row"
                     spacing={0.5}
                     sx={{ alignItems: "center" }}

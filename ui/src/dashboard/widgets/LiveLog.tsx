@@ -124,7 +124,12 @@ function LiveLogWidget({ config, translations }: WidgetProps) {
     ? saved
     : defaultSource(sources);
   if (source === undefined)
-    return <TableWidget headerless rows={[[translations.noaccess]]} />;
+    return (
+      <TableWidget
+        headerless
+        rows={[{ key: "noaccess", cells: { line: translations.noaccess } }]}
+      />
+    );
   const lineCount = Number.parseInt(text(chosen.lineCount), 10) || 25;
   const severity = SEVERITIES.includes(text(chosen.severity))
     ? text(chosen.severity)
@@ -162,9 +167,13 @@ function Following({
   lineCount: number;
   noAccess: string;
 }) {
-  const [entries, setEntries] = useState<ReactNode[]>([]);
+  // Each entry keyed by the order it came in, as log lines may repeat.
+  const [entries, setEntries] = useState<
+    Array<{ key: string; line: ReactNode }>
+  >([]);
   const [denied, setDenied] = useState(false);
   const live = useRef(false);
+  const received = useRef(0);
   useEventStream(
     denied ? null : path,
     (data, type) => {
@@ -181,14 +190,24 @@ function Following({
         .map(text)
         .filter((value) => value !== "" && value !== "null")
         .join(" · ");
+      received.current += 1;
+      const key = `entry ${received.current}`;
       setEntries((current) =>
         [
-          <span>
-            <Box component="span" sx={{ fontSize: "0.85em", color: "#888" }}>
-              {`${meta} · `}
-            </Box>
-            <span>{text(entry.line)}</span>
-          </span>,
+          {
+            key,
+            line: (
+              <span>
+                <Box
+                  component="span"
+                  sx={{ fontSize: "0.85em", color: "#888" }}
+                >
+                  {`${meta} · `}
+                </Box>
+                <span>{text(entry.line)}</span>
+              </span>
+            ),
+          },
           ...current,
         ].slice(0, lineCount),
       );
@@ -201,13 +220,24 @@ function Following({
       },
     },
   );
-  if (denied) return <TableWidget headerless rows={[[noAccess]]} />;
+  if (denied)
+    return (
+      <TableWidget
+        headerless
+        rows={[{ key: "noaccess", cells: { line: noAccess } }]}
+      />
+    );
   return (
     <TableWidget
       headerless
       rows={[
-        [<Box sx={{ textAlign: "center" }}>{summary}</Box>],
-        ...entries.map((entry) => [entry]),
+        {
+          key: "summary",
+          cells: {
+            line: <Box sx={{ textAlign: "center" }}>{summary}</Box>,
+          },
+        },
+        ...entries.map(({ key, line }) => ({ key, cells: { line } })),
       ]}
     />
   );

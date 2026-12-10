@@ -11,12 +11,12 @@ import HelpIcon from "@mui/icons-material/Help";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import type { ReactNode } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
 import { formatBytes } from "../format";
-import { TableWidget } from "../TableWidget";
+import { type LeftRow, TableWidget } from "../TableWidget";
 import { useWidgetLoad, type WidgetProps, type WidgetType } from "../Widget";
+import { keyer } from "../../unique";
 
 type Row = Record<string, unknown>;
 
@@ -65,13 +65,18 @@ function WireguardWidget({ translations, tick }: WidgetProps) {
     peers.filter((peer) => text(peer["peer-status"]) === status).length;
   const online = count("online");
   const stale = count("stale");
-  const rows: Array<[ReactNode, ReactNode]> = [
-    [
-      <span>
-        {`${translations.online ?? ""}: ${online} | ${translations.stale ?? ""}: ${stale} | ${translations.offline ?? ""}: ${peers.length - online - stale}`}
-      </span>,
-      "",
-    ],
+  // The counts' row, then a row per peer: its interface and public key.
+  const key = keyer();
+  const rows: LeftRow[] = [
+    {
+      key: key("counts"),
+      head: (
+        <span>
+          {`${translations.online ?? ""}: ${online} | ${translations.stale ?? ""}: ${stale} | ${translations.offline ?? ""}: ${peers.length - online - stale}`}
+        </span>
+      ),
+      value: "",
+    },
   ];
   for (const peer of peers) {
     const status = text(peer["peer-status"]);
@@ -94,32 +99,37 @@ function WireguardWidget({ translations, tick }: WidgetProps) {
     const name = text(peer.name);
     const handshake = text(peer["latest-handshake-epoch"]);
     const transfer = (value: unknown) => (value ? formatBytes(value) : na);
-    rows.push([
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-        {icon}
-        <Link
-          href={`/ui/wireguard/general#peers&search=${encodeURIComponent(name)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {`${text(peer.if)} | ${name}`}
-        </Link>
-      </Stack>,
-      <div>
-        <div>{text(peer["allowed-ips"]) || na}</div>
-        {handshake && (
-          <>
-            <div>{handshake}</div>
-            <Box sx={{ pb: 1 }}>
-              <ArrowDownwardIcon sx={{ fontSize: 13 }} />{" "}
-              {transfer(peer["transfer-rx"])} |{" "}
-              <ArrowUpwardIcon sx={{ fontSize: 13 }} />{" "}
-              {transfer(peer["transfer-tx"])}
-            </Box>
-          </>
-        )}
-      </div>,
-    ]);
+    rows.push({
+      key: key(`peer ${text(peer.if)} ${text(peer["public-key"])}`),
+      head: (
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          {icon}
+          <Link
+            href={`/ui/wireguard/general#peers&search=${encodeURIComponent(name)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {`${text(peer.if)} | ${name}`}
+          </Link>
+        </Stack>
+      ),
+      value: (
+        <div>
+          <div>{text(peer["allowed-ips"]) || na}</div>
+          {handshake && (
+            <>
+              <div>{handshake}</div>
+              <Box sx={{ pb: 1 }}>
+                <ArrowDownwardIcon sx={{ fontSize: 13 }} />{" "}
+                {transfer(peer["transfer-rx"])} |{" "}
+                <ArrowUpwardIcon sx={{ fontSize: 13 }} />{" "}
+                {transfer(peer["transfer-tx"])}
+              </Box>
+            </>
+          )}
+        </div>
+      ),
+    });
   }
   return <TableWidget rows={rows} />;
 }

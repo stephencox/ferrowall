@@ -36,6 +36,7 @@ import { Choice } from "../../forms/Choice";
 import { ModelForm } from "../../forms/ModelForm";
 import { useForm } from "../../forms/useForm";
 import { useTranslations } from "../../i18n";
+import { useRequest } from "../../request";
 
 const API = "/api/diagnostics/systemhealth/";
 
@@ -131,8 +132,10 @@ export function DiagnosticsHealth() {
       alive.current = false;
     };
   }, []);
+  // The list, read again after a flush (`reload`, which also draws the graph anew).
+  const [listRequest] = useRequest({ path: `${API}get_rrd_list`, reload });
   useEffect(() => {
-    call<ReportList>("GET", `${API}get_rrd_list`).then(
+    call<ReportList>("GET", listRequest.path).then(
       (answer) => {
         if (alive.current) setList(answer);
       },
@@ -140,7 +143,7 @@ export function DiagnosticsHealth() {
         if (alive.current) setList(null);
       },
     );
-  }, [reload]);
+  }, [listRequest]);
   const del = async (path: string) => {
     try {
       await call<unknown>("POST", `${API}${path}`, {});

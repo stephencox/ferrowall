@@ -44,6 +44,7 @@ import type {
 } from "../forms/types";
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
+import { useRequest } from "../request";
 import type { Saved } from "../forms/ModelForm";
 import { EditDialog } from "./EditDialog";
 import {
@@ -101,7 +102,7 @@ interface Props {
   /** A row's child rows (Tabulator's `dataTree`, from `_children`): a row with any gets an
    * expand control in the `tree` column, and they are drawn under it while it is open.
    * Rows start closed; a row whose children grew in a save is opened (`expandDataTree()`). */
-  children?: (row: Row) => Row[];
+  childRows?: (row: Row) => Row[];
   /** The other kind of item a row stands for (UIBootgrid's command overrides, a host's
    * alias): its endpoints and dialog, used by that row's edit, copy, delete and toggle. */
   override?: (row: Row) => Override | undefined;
@@ -222,7 +223,7 @@ export function ModelGrid({
   jump,
   source,
   rowCommands,
-  children,
+  childRows,
   override,
   onSaved,
   onSelect,
@@ -249,7 +250,6 @@ export function ModelGrid({
   // 26.7.10's "Maximize grid": the grid over the whole page, until minimized.
   const [maximized, setMaximized] = useState(false);
   const [phrase, setPhrase] = useState(initialPhrase);
-  const [reloads, setReloads] = useState(0);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => onSelect?.([...selected]), [selected, onSelect]);
   const [editing, setEditing] = useState<Editing | undefined>(
@@ -308,14 +308,34 @@ export function ModelGrid({
     onPhrase?.(phrase);
   }, [onPhrase, phrase]);
 
+  // The search, asked again on `reload()` and when the page's own `reload` changes.
+  const [search, again] = useRequest({
+    endpoint: endpoints.search,
+    current,
+    rowCount,
+    sort,
+    phrase,
+    outside,
+    requestHandler,
+    source,
+  });
   useEffect(() => {
+    const {
+      endpoint,
+      current,
+      rowCount,
+      sort,
+      phrase,
+      requestHandler,
+      source,
+    } = search;
     const order = sort ? { [sort.column]: sort.dir } : {};
     const request = searchRequest(current, rowCount, order, phrase);
     const searched = source
       ? source(request)
       : call<SearchResult>(
           "POST",
-          endpoints.search,
+          endpoint,
           requestHandler ? requestHandler(request) : request,
         );
     searched.then(
@@ -328,21 +348,11 @@ export function ModelGrid({
       },
       (error: unknown) => setFailure(describe(error)),
     );
-  }, [
-    endpoints.search,
-    current,
-    rowCount,
-    sort,
-    phrase,
-    reloads,
-    outside,
-    requestHandler,
-    source,
-  ]);
+  }, [search]);
 
   const reload = () => {
     setSelected(new Set());
-    setReloads((count) => count + 1);
+    again();
   };
   const act = (url: string) =>
     call<unknown>("POST", url, {}).then(reload, (error: unknown) =>
@@ -371,7 +381,7 @@ export function ModelGrid({
   const answered = result?.rows ?? [];
   const rows = reshape ? reshape(answered) : answered;
   const uuidOf = (row: Row) => shownValue(row, key);
-  const childrenOf = (row: Row) => children?.(row) ?? [];
+  const childrenOf = (row: Row) => childRows?.(row) ?? [];
   // A save's search: the rows whose children grew open (`expandDataTree()`).
   const [seen, setSeen] = useState(result);
   if (result !== seen) {
@@ -432,7 +442,7 @@ export function ModelGrid({
   const cell = (row: Row, column: GridColumn, child: boolean) => {
     const id = column["column-id"];
     const ends = override?.(row)?.endpoints ?? endpoints;
-    if (children && id.endsWith("tree")) {
+    if (childRows && id.endsWith("tree")) {
       if (child || childrenOf(row).length === 0) return "";
       const uuid = uuidOf(row);
       const open = expanded.has(uuid);
@@ -565,7 +575,7 @@ export function ModelGrid({
       onSaved={(answer) => {
         onSaved?.(answer);
         setEditing(undefined);
-        if (children)
+        if (childRows)
           setCounted(
             new Map(rows.map((row) => [uuidOf(row), childrenOf(row).length])),
           );

@@ -97,12 +97,18 @@ test("a short command goes to the console as it is", () => {
 test("a long command reaches the console in short lines (the tty drops a longer one) and runs as written", () => {
   const long = `echo ${"x".repeat(600)} 'it''s' | wc -c; exit 3`;
   const { lines, command } = stage(long, "n6");
-  for (const line of [...lines, wrap(command, "n6")]) assert.ok(line.length <= LINE, line);
-  const shown = execFileSync("sh", ["-c", `${lines.join("")}${wrap(command, "n6")}`], {
-    encoding: "utf8",
-  });
+  for (const line of [...lines, wrap(command, "n6")])
+    assert.ok(line.length <= LINE, line);
+  const shown = execFileSync(
+    "sh",
+    ["-c", `${lines.join("")}${wrap(command, "n6")}`],
+    {
+      encoding: "utf8",
+    },
+  );
   assert.deepEqual(extract(shown, "n6"), { output: "605\n", status: 3 });
-  for (let at = 0; at < lines.length; at += 1) assert.match(shown, new RegExp(`^__ACK_n6_${at}__$`, "m"));
+  for (let at = 0; at < lines.length; at += 1)
+    assert.match(shown, new RegExp(`^__ACK_n6_${at}__$`, "m"));
 });
 
 test("output without a final newline still ends at its marker", () => {
@@ -114,12 +120,19 @@ test("output without a final newline still ends at its marker", () => {
 
 test("a staged command whose text arrived changed is refused before it runs", () => {
   const long = `echo ${"x".repeat(600)} > /dev/null; echo ran`;
-  const { lines, command } = stage(long, "n8");
+  const { lines } = stage(long, "n8");
   // The console lost a few characters of one line.
-  const damaged = lines.map((line, at) => (at === 2 ? line.replace(/printf %s ..../, "printf %s ") : line));
-  const shown = execFileSync("sh", ["-c", damaged.join("")], { encoding: "utf8" });
+  const damaged = lines.map((line, at) =>
+    at === 2 ? line.replace(/printf %s ..../, "printf %s ") : line,
+  );
+  const shown = execFileSync("sh", ["-c", damaged.join("")], {
+    encoding: "utf8",
+  });
   assert.match(shown, /^__NACK_n8__$/m);
-  assert.doesNotMatch(shown, new RegExp(`^__ACK_n8_${lines.length - 1}__$`, "m"));
+  assert.doesNotMatch(
+    shown,
+    new RegExp(`^__ACK_n8_${lines.length - 1}__$`, "m"),
+  );
 });
 
 test("a staged line the console never acknowledges stops the run: nothing more is sent and the staged file is removed", async () => {
@@ -150,8 +163,14 @@ test("a staged line the console never acknowledges stops the run: nothing more i
     const status = await run(socket, 2, `echo ${"y".repeat(600)}`);
     assert.equal(status, 125);
     await ended;
-    assert.equal(received.filter((line) => line.startsWith("printf %s")).length, 1);
-    assert.ok(!received.some((line) => line.includes("sh $f.sh")), "the staged script ran");
+    assert.equal(
+      received.filter((line) => line.startsWith("printf %s")).length,
+      1,
+    );
+    assert.ok(
+      !received.some((line) => line.includes("sh $f.sh")),
+      "the staged script ran",
+    );
     assert.match(received.at(-1), /^rm -f \/tmp\/s\w+ \/tmp\/s\w+\.sh$/);
   } finally {
     server.close();

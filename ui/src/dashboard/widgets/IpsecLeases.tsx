@@ -4,11 +4,11 @@
 import PersonIcon from "@mui/icons-material/Person";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
-import type { ReactNode } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
-import { TableWidget } from "../TableWidget";
+import { type GridRow, TableWidget } from "../TableWidget";
 import { useWidgetLoad, type WidgetProps, type WidgetType } from "../Widget";
+import { keyer } from "../../unique";
 
 interface Lease {
   user?: unknown;
@@ -58,29 +58,43 @@ function IpsecLeasesWidget({ translations, tick }: WidgetProps) {
     ([, a], [, b]) => Number(b.online) - Number(a.online),
   );
   const online = sorted.filter(([, entry]) => entry.online).length;
-  const rows: ReactNode[][] = [
-    [
-      <span>
-        {`${translations.users ?? ""}: ${sorted.length} | ${translations.online ?? ""}: ${online} | ${translations.offline ?? ""}: ${sorted.length - online}`}
-      </span>,
-    ],
-    ...sorted.map(([user, entry]) => [
-      <div>
-        <PersonIcon
-          color={entry.online ? "success" : "error"}
-          titleAccess={
-            entry.online ? translations.online : translations.offline
-          }
-          sx={{ fontSize: 14, mr: 1, verticalAlign: "middle" }}
-        />
-        <b>{user}</b>
-        <Box sx={{ my: 0.5 }}>
-          {entry.addresses.map((address, index) => (
-            <div key={index}>{address}</div>
-          ))}
-        </Box>
-      </div>,
-    ]),
+  // The counts' row, then a row per user (the users are unique: a map's keys).
+  const rows: GridRow[] = [
+    {
+      key: "counts",
+      cells: {
+        user: (
+          <span>
+            {`${translations.users ?? ""}: ${sorted.length} | ${translations.online ?? ""}: ${online} | ${translations.offline ?? ""}: ${sorted.length - online}`}
+          </span>
+        ),
+      },
+    },
+    ...sorted.map(([user, entry]) => {
+      const addressKey = keyer();
+      return {
+        key: `user ${user}`,
+        cells: {
+          user: (
+            <div>
+              <PersonIcon
+                color={entry.online ? "success" : "error"}
+                titleAccess={
+                  entry.online ? translations.online : translations.offline
+                }
+                sx={{ fontSize: 14, mr: 1, verticalAlign: "middle" }}
+              />
+              <b>{user}</b>
+              <Box sx={{ my: 0.5 }}>
+                {entry.addresses.map((address) => (
+                  <div key={addressKey(address)}>{address}</div>
+                ))}
+              </Box>
+            </div>
+          ),
+        },
+      };
+    }),
   ];
   return <TableWidget headerless rows={rows} />;
 }

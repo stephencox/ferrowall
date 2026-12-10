@@ -34,6 +34,7 @@ import {
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
 
 const PAGE = "/ferrowall/www/system_general.php";
@@ -175,20 +176,21 @@ export function SystemGeneral() {
   const t = useTranslations();
   const [data, setData] = useState<Data>();
   const [current, setCurrent] = useState<Values>();
-  const [reads, setReads] = useState(0);
+  // The page, read again after a save.
+  const [request, readAgain] = useRequest({ page: PAGE });
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<Answer>();
   const [failure, setFailure] = useState<string>();
   const [search, setSearch] = useState("");
   useEffect(() => {
-    call<Data>("GET", PAGE).then(
+    call<Data>("GET", request.page).then(
       (found) => {
         setData(found);
         setCurrent(values(found));
       },
       (error: unknown) => setFailure(describe(error)),
     );
-  }, [reads]);
+  }, [request]);
 
   if (!data || !current)
     return failure ? (
@@ -223,7 +225,7 @@ export function SystemGeneral() {
     if (!file) return;
     const bytes = new Uint8Array(await file.arrayBuffer());
     let binary = "";
-    bytes.forEach((byte) => (binary += String.fromCharCode(byte)));
+    for (const byte of bytes) binary += String.fromCharCode(byte);
     setCurrent({
       ...current,
       picture: { data: btoa(binary), name: file.name },
@@ -235,7 +237,7 @@ export function SystemGeneral() {
     try {
       const saved = await call<Answer>("POST", PAGE, form(current));
       setAnswer(saved);
-      if (saved.result === "saved") setReads((count) => count + 1);
+      if (saved.result === "saved") readAgain();
     } catch (error: unknown) {
       setFailure(describe(error));
     } finally {
@@ -324,7 +326,7 @@ export function SystemGeneral() {
                 >
                   <img
                     src="/system_general.php?getpic=true"
-                    alt="picture"
+                    alt="Current file"
                     style={{ maxWidth: "25%", maxHeight: "25%" }}
                   />
                   <Button

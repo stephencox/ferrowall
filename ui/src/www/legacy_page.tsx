@@ -16,6 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
 
 export interface Answer {
@@ -34,11 +35,15 @@ export function useLegacyPage<Data, Values>(
 ) {
   const [data, setData] = useState<Data>();
   const [current, setCurrent] = useState<Values>();
+  // Counts the page's reads after saves: each reads the page again (and the page draws
+  // its form anew, keyed by it).
   const [reads, setReads] = useState(0);
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<Answer>();
   const [failure, setFailure] = useState<string>();
+  const [request] = useRequest({ page, values, reads });
   useEffect(() => {
+    const { page, values } = request;
     call<Data>("GET", page).then(
       (found) => {
         setData(found);
@@ -46,7 +51,7 @@ export function useLegacyPage<Data, Values>(
       },
       (error: unknown) => setFailure(describe(error)),
     );
-  }, [page, reads, values]);
+  }, [request]);
   const save = async (form: Record<string, unknown>) => {
     setBusy(true);
     setFailure(undefined);

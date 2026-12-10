@@ -546,7 +546,8 @@ export function ServicesNtpdGps() {
                   .split("%s")
                   .map((part, index) =>
                     index === 1 ? (
-                      <Link key={index} href="/services_ntpd.php">
+                      // The one link among the parts.
+                      <Link key="link" href="/services_ntpd.php">
                         {part}
                       </Link>
                     ) : (

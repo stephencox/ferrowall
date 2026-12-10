@@ -32,7 +32,7 @@ export async function connect(side, base, user, pass, browser, apiKey) {
   const page = await (await browser.newContext()).newPage();
   await login(page, side, base, user, pass);
   // Any MVC page carries the session's CSRF token.
-  await page.goto(base + "/ui/core/license");
+  await page.goto(`${base}/ui/core/license`);
   const csrf = csrfToken(await page.content());
   if (!csrf) throw new Error(`${side}: no CSRF token on /ui/core/license`);
   return async (method, path, body, options = {}) => {

@@ -15,43 +15,46 @@ export interface Slice {
 
 const RADIUS = 100;
 const INNER = 50;
+/** Half the drawing's width: the view box runs from -HALF to HALF both ways. */
+const HALF = 110;
 
 /** A coordinate as the paths write it: one decimal, never `-0.0`. */
 function at(value: number): string {
   return (Math.abs(value) < 0.05 ? 0 : value).toFixed(1);
 }
 
-function point(angle: number, radius: number): string {
-  return `${at(radius * Math.sin(angle))} ${at(-radius * Math.cos(angle))}`;
+function point(angle: number, radius: number, centre: number): string {
+  return `${at(centre + radius * Math.sin(angle))} ${at(centre - radius * Math.cos(angle))}`;
 }
 
 /** The ring between `inner` and `radius` from `start` to `end` (radians, from 12 o'clock
- * clockwise), around the origin. A whole ring is drawn as two halves: an arc from a
- * point to itself draws nothing. */
+ * clockwise), around (`centre`, `centre`), the origin by default. A whole ring is drawn as
+ * two halves: an arc from a point to itself draws nothing. */
 export function arcPath(
   start: number,
   end: number,
   radius: number,
   inner: number,
+  centre = 0,
 ): string {
   if (end - start >= 2 * Math.PI - 1e-9) {
     const middle = start + Math.PI;
     return [
-      `M ${point(start, radius)}`,
-      `A ${radius} ${radius} 0 0 1 ${point(middle, radius)}`,
-      `A ${radius} ${radius} 0 0 1 ${point(start, radius)}`,
-      `L ${point(start, inner)}`,
-      `A ${inner} ${inner} 0 0 0 ${point(middle, inner)}`,
-      `A ${inner} ${inner} 0 0 0 ${point(start, inner)}`,
+      `M ${point(start, radius, centre)}`,
+      `A ${radius} ${radius} 0 0 1 ${point(middle, radius, centre)}`,
+      `A ${radius} ${radius} 0 0 1 ${point(start, radius, centre)}`,
+      `L ${point(start, inner, centre)}`,
+      `A ${inner} ${inner} 0 0 0 ${point(middle, inner, centre)}`,
+      `A ${inner} ${inner} 0 0 0 ${point(start, inner, centre)}`,
       "Z",
     ].join(" ");
   }
   const large = end - start > Math.PI ? 1 : 0;
   return [
-    `M ${point(start, radius)}`,
-    `A ${radius} ${radius} 0 ${large} 1 ${point(end, radius)}`,
-    `L ${point(end, inner)}`,
-    `A ${inner} ${inner} 0 ${large} 0 ${point(start, inner)}`,
+    `M ${point(start, radius, centre)}`,
+    `A ${radius} ${radius} 0 ${large} 1 ${point(end, radius, centre)}`,
+    `L ${point(end, inner, centre)}`,
+    `A ${inner} ${inner} 0 ${large} 0 ${point(start, inner, centre)}`,
     "Z",
   ].join(" ");
 }
@@ -108,9 +111,9 @@ export function PieChart({
     <Stack spacing={1} sx={{ alignItems: "center" }}>
       <Box
         component="svg"
-        role="img"
+        role={onSlice ? "group" : "img"}
         aria-label={title}
-        viewBox="-110 -110 220 220"
+        viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`}
         sx={{ width: "100%", maxWidth: 300, height: 300 }}
       >
         {arcs.map(({ slice, index, start: from, end }) => (
@@ -119,8 +122,6 @@ export function PieChart({
             d={arcPath(from, end, RADIUS, INNER)}
             fill={colorOf(slice, index)}
             stroke="#fff"
-            style={{ cursor: onSlice ? "pointer" : undefined }}
-            onClick={() => onSlice?.(slice)}
           >
             <title>{`${slice.label}: ${format(slice.value)}`}</title>
           </path>
@@ -147,6 +148,43 @@ export function PieChart({
               </text>
             );
           })}
+        {onSlice && (
+          // Each slice one can act on is a button over it, cut to its shape.
+          <foreignObject x={-HALF} y={-HALF} width={2 * HALF} height={2 * HALF}>
+            <Box
+              sx={{ position: "relative", width: 2 * HALF, height: 2 * HALF }}
+            >
+              {arcs.map(({ slice, index, start: from, end }) => {
+                const name = `${slice.label}: ${format(slice.value)}`;
+                return (
+                  <Box
+                    component="button"
+                    type="button"
+                    key={`button ${slice.label} ${index}`}
+                    aria-label={name}
+                    title={name}
+                    onClick={() => onSlice(slice)}
+                    sx={{
+                      position: "absolute",
+                      inset: 0,
+                      width: 2 * HALF,
+                      height: 2 * HALF,
+                      p: 0,
+                      border: 0,
+                      background: "transparent",
+                      cursor: "pointer",
+                      clipPath: `path("${arcPath(from, end, RADIUS, INNER, HALF)}")`,
+                      "&:focus-visible": {
+                        outline: "none",
+                        background: "rgba(0, 0, 0, 0.25)",
+                      },
+                    }}
+                  />
+                );
+              })}
+            </Box>
+          </foreignObject>
+        )}
       </Box>
       <Stack
         direction="row"

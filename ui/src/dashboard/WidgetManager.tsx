@@ -305,6 +305,8 @@ function OptionsDialog({
                     onChange={(event) => set(key, event.target.value)}
                   />
                 );
+              default:
+                return null;
             }
           })}
         </Stack>
@@ -459,8 +461,9 @@ export function WidgetManager({
 
   // The grid's width picks its columns (stock's breakpoints); none measured is the widest.
   useEffect(() => {
+    // The grid is drawn once the modules are read, and is measured again whenever they change.
     const element = grid.current;
-    if (!element || typeof ResizeObserver === "undefined") return;
+    if (!modules || !element || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       const found = entries[entries.length - 1]?.contentRect.width;
       if (found) setWidth(found);

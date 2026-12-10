@@ -32,19 +32,22 @@ const TRANSLATIONS = {
 const answers = { [NAMES]: { vtnet0: "LAN", lo0: "Loopback" } };
 
 let sequence = 0;
-const event = (rid: string, more: Record<string, unknown> = {}) => ({
-  __timestamp__: "2026-12-08T10:15:00",
-  rid,
-  rulenr: "7",
-  label: `rule ${rid}`,
-  action: "pass",
-  interface: "vtnet0",
-  src: `10.0.0.${(sequence += 1)}`,
-  dst: "192.0.2.1",
-  dstport: "443",
-  counter: 1,
-  ...more,
-});
+const event = (rid: string, more: Record<string, unknown> = {}) => {
+  sequence += 1;
+  return {
+    __timestamp__: "2026-12-08T10:15:00",
+    rid,
+    rulenr: "7",
+    label: `rule ${rid}`,
+    action: "pass",
+    interface: "vtnet0",
+    src: `10.0.0.${sequence}`,
+    dst: "192.0.2.1",
+    dstport: "443",
+    counter: 1,
+    ...more,
+  };
+};
 
 async function streaming(width = 800, config: Record<string, unknown> = {}) {
   const drawn = renderWidget(Firewall, answers, {
@@ -176,7 +179,7 @@ test("narrower, a doughnut of the rules", async () => {
       event(`q${index}`, { counter: index + 1 }),
     ),
   );
-  const chart = screen.getByRole("img", { name: "Firewall" });
+  const chart = screen.getByRole("group", { name: "Firewall" });
   const slices = chart.querySelectorAll("path");
   expect(slices).toHaveLength(12);
   expect(slices[0]?.querySelector("title")).toHaveTextContent(
@@ -184,7 +187,9 @@ test("narrower, a doughnut of the rules", async () => {
   );
   expect(screen.getAllByText(/^rule q\d+ \(LAN\) \(/)).toHaveLength(10);
   expect(document.querySelectorAll("svg text")).toHaveLength(0);
-  await userEvent.click(slices[3] as SVGPathElement);
+  await userEvent.click(
+    screen.getByRole("button", { name: "rule q3 (LAN): 4" }),
+  );
   expect(opened).toHaveBeenCalledWith(
     "/ui/diagnostics/firewall/log#field=rid&operator=%3D&value=q3",
   );

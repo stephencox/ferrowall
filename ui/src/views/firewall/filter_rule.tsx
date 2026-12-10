@@ -567,6 +567,7 @@ export function FirewallFilter() {
             }
           >
             <span
+              role="img"
               aria-label={
                 used.length > 0
                   ? [t("Advanced mode enabled"), ...used].join(", ")

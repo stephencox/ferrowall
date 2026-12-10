@@ -11,7 +11,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
@@ -47,16 +47,16 @@ export function CrashReporter() {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
   const [refused, setRefused] = useState<string[]>();
-  const shown = (found: Data) => {
+  const shown = useCallback((found: Data) => {
     setData(found);
     setEmail(text(found.pconfig.Email));
     setDesc(text(found.pconfig.Desc));
-  };
+  }, []);
   useEffect(() => {
     call<Data>("GET", PAGE).then(shown, (error: unknown) =>
       setFailure(describe(error)),
     );
-  }, []);
+  }, [shown]);
   if (!data)
     return failure ? (
       <Alert severity="error">{failure}</Alert>

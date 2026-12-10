@@ -3,8 +3,9 @@
 import Link from "@mui/material/Link";
 import type { ReactNode } from "react";
 import { decodeEntities } from "../../html";
-import { TableWidget } from "../TableWidget";
+import { type LeftRow, TableWidget } from "../TableWidget";
 import { useWidgetData, type WidgetProps, type WidgetType } from "../Widget";
+import { keyer } from "../../unique";
 
 const TIME_FIELDS = ["uptime", "loadavg", "datetime", "config"] as const;
 
@@ -24,27 +25,35 @@ function SystemInformationWidget({ translations, tick }: WidgetProps) {
     tick,
   );
   if (!info) return null;
-  const rows: Array<[ReactNode, ReactNode]> = [];
+  const rows: LeftRow[] = [];
   // Each answered field with a translation, as stock skips the others.
   for (const [key, value] of Object.entries(info)) {
     const title = translations[key];
     if (title === undefined) continue;
     if (key === "updates") {
-      rows.push([
-        title,
-        <Link href="/ui/core/firmware#checkupdate">{text(value)}</Link>,
-      ]);
+      rows.push({
+        key,
+        head: title,
+        value: <Link href="/ui/core/firmware#checkupdate">{text(value)}</Link>,
+      });
     } else if (Array.isArray(value)) {
-      rows.push([
-        title,
-        value.map((line, index) => <div key={index}>{text(line)}</div>),
-      ]);
+      // A line's key is its text, kept unique; never a bare number, which a record lists
+      // first.
+      const lineKey = keyer();
+      const lines: Record<string, ReactNode> = {};
+      for (const line of value)
+        lines[lineKey(`line ${text(line)}`)] = <div>{text(line)}</div>;
+      rows.push({ key, head: title, lines });
     } else {
-      rows.push([title, text(value)]);
+      rows.push({ key, head: title, value: text(value) });
     }
   }
   for (const key of TIME_FIELDS)
-    rows.push([translations[key] ?? key, text(time?.[key])]);
+    rows.push({
+      key: `time ${key}`,
+      head: translations[key] ?? key,
+      value: text(time?.[key]),
+    });
   return <TableWidget rows={rows} />;
 }
 

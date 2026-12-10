@@ -30,6 +30,7 @@ import { useForm } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { useRequest } from "../../request";
 import { ServiceControl } from "../../service/ServiceControl";
 import { chosen } from "../trust/shared";
 import { gridOf as columnsOf, text, type Column } from "./grid";
@@ -59,6 +60,40 @@ function byAuth(kind: "local" | "remote"): Shown {
 /** What the editor shows: a new connection, one of the grid's, or a copy of one. */
 type Target = { kind: "add" } | { kind: "edit" | "copy"; uuid: string };
 
+/** The hidden uuid: not drawn, but the details grids are for this connection. */
+function UuidField({
+  value,
+  onUuid,
+}: {
+  value: Parameters<FieldRenderer>[0]["value"];
+  onUuid: (uuid: string | undefined) => void;
+}) {
+  const text = typeof value === "string" ? value : "";
+  useEffect(() => onUuid(text || undefined), [text, onUuid]);
+  return null;
+}
+
+/** The description, which titles the dialog. */
+function DescriptionField({
+  field,
+  value,
+  error,
+  onChange,
+  onTitle,
+}: Parameters<FieldRenderer>[0] & { onTitle: (title: string) => void }) {
+  const text = typeof value === "string" ? value : "";
+  useEffect(() => onTitle(text), [text, onTitle]);
+  return (
+    <Field
+      field={field}
+      value={value}
+      error={error}
+      showHelp={false}
+      onChange={(next) => onChange(field.id, next)}
+    />
+  );
+}
+
 interface EditorProps {
   form: FormDefinition;
   target: Target;
@@ -80,34 +115,15 @@ function ConnectionEditor({
 }: EditorProps) {
   const t = useTranslations();
   const [uuid, setUuid] = useState<string>();
-  const [checked, setChecked] = useState(0);
   const [failure, setFailure] = useState<string>();
   const [renderers] = useState<Record<string, FieldRenderer>>(() => ({
-    // The hidden uuid: not drawn, but the details grids are for this connection.
-    "connection.uuid": function Uuid({ value }) {
-      const text = typeof value === "string" ? value : "";
-      useEffect(() => setUuid(text || undefined), [text]);
-      return null;
-    },
+    "connection.uuid": ({ value }) => (
+      <UuidField value={value} onUuid={setUuid} />
+    ),
     "connection.org_uuid": () => null,
-    "connection.description": function Description({
-      field,
-      value,
-      error,
-      onChange,
-    }) {
-      const text = typeof value === "string" ? value : "";
-      useEffect(() => onTitle(text), [text]);
-      return (
-        <Field
-          field={field}
-          value={value}
-          error={error}
-          showHelp={false}
-          onChange={(next) => onChange(field.id, next)}
-        />
-      );
-    },
+    "connection.description": (props) => (
+      <DescriptionField {...props} onTitle={onTitle} />
+    ),
   }));
   const get =
     target.kind === "add"
@@ -120,7 +136,10 @@ function ConnectionEditor({
       ? `${API}set_connection/${target.uuid}`
       : `${API}set_connection/`;
   const editor = useModelForm(form, get, set, undefined, renderers);
+  // Whether the connection exists, checked again after each save.
+  const [existence, checkAgain] = useRequest({ uuid, onExists });
   useEffect(() => {
+    const { uuid, onExists } = existence;
     if (!uuid) return;
     let gone = false;
     call<{ exists?: boolean }>("GET", `${API}connection_exists/${uuid}`)
@@ -129,10 +148,10 @@ function ConnectionEditor({
     return () => {
       gone = true;
     };
-  }, [uuid, checked, onExists]);
+  }, [existence]);
   const save = async () => {
     if (await editor.save()) {
-      setChecked((count) => count + 1);
+      checkAgain();
       onSaved();
     }
   };

@@ -20,40 +20,57 @@ export function generated(
   endpoint: string,
   fills: [field: string, key: string][],
 ): FieldRenderer {
-  return function Generated({ field, value, model, error, onChange }) {
-    const t = useTranslations();
-    const [failure, setFailure] = useState<string>();
-    const generate = async () => {
-      setFailure(undefined);
-      try {
-        const answer = await call<Record<string, unknown>>("GET", endpoint);
-        if (answer.status === "ok")
-          for (const [id, key] of fills)
-            onChange(id, typeof answer[key] === "string" ? answer[key] : "");
-      } catch (thrown: unknown) {
-        setFailure(describe(thrown));
-      }
-    };
-    const label = t(title);
-    return (
-      <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
-        <Box sx={{ flexGrow: 1 }}>
-          <Field
-            field={field}
-            value={value}
-            options={model.options[field.id]}
-            error={error}
-            showHelp={false}
-            onChange={(next) => onChange(field.id, next)}
-          />
-          {failure && <Alert severity="error">{failure}</Alert>}
-        </Box>
-        <Tooltip title={label}>
-          <IconButton aria-label={label} onClick={() => void generate()}>
-            <SettingsIcon />
-          </IconButton>
-        </Tooltip>
-      </Stack>
-    );
+  return (props) => (
+    <Generated {...props} title={title} endpoint={endpoint} fills={fills} />
+  );
+}
+
+function Generated({
+  field,
+  value,
+  model,
+  error,
+  onChange,
+  title,
+  endpoint,
+  fills,
+}: Parameters<FieldRenderer>[0] & {
+  title: string;
+  endpoint: string;
+  fills: [field: string, key: string][];
+}) {
+  const t = useTranslations();
+  const [failure, setFailure] = useState<string>();
+  const generate = async () => {
+    setFailure(undefined);
+    try {
+      const answer = await call<Record<string, unknown>>("GET", endpoint);
+      if (answer.status === "ok")
+        for (const [id, key] of fills)
+          onChange(id, typeof answer[key] === "string" ? answer[key] : "");
+    } catch (thrown: unknown) {
+      setFailure(describe(thrown));
+    }
   };
+  const label = t(title);
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
+      <Box sx={{ flexGrow: 1 }}>
+        <Field
+          field={field}
+          value={value}
+          options={model.options[field.id]}
+          error={error}
+          showHelp={false}
+          onChange={(next) => onChange(field.id, next)}
+        />
+        {failure && <Alert severity="error">{failure}</Alert>}
+      </Box>
+      <Tooltip title={label}>
+        <IconButton aria-label={label} onClick={() => void generate()}>
+          <SettingsIcon />
+        </IconButton>
+      </Tooltip>
+    </Stack>
+  );
 }

@@ -171,12 +171,13 @@ export function FormBody({
   // from it (the stock scripts click the header again on each change).
   const answers: Record<string, string> = {};
   [form.sections, ...tabsOf(form).map(([, sub]) => sub.sections)].forEach(
-    (list, at) =>
+    (list, at) => {
       list.forEach((section, index) => {
         answers[`${at}:${section.label ?? ""}${index}`] = String(
           ruled?.(section, model.values),
         );
-      }),
+      });
+    },
   );
   const [answered, setAnswered] = useState(answers);
   const changed = Object.keys(answers).filter(

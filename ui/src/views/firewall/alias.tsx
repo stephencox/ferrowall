@@ -60,6 +60,7 @@ import type {
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { useRequest } from "../../request";
 import { download } from "../trust/shared";
 
 const API = "/api/firewall/alias/";
@@ -548,12 +549,14 @@ function urlHash(key: string): string {
 function TableSize({ reload }: { reload: number }) {
   const t = useTranslations();
   const [size, setSize] = useState<{ used: number; size: number }>();
+  // Read again on each reload of the page's lists.
+  const [request] = useRequest({ path: `${API}get_table_size`, reload });
   useEffect(() => {
-    call<{ used: number; size: number }>("GET", `${API}get_table_size`).then(
+    call<{ used: number; size: number }>("GET", request.path).then(
       setSize,
       () => undefined,
     );
-  }, [reload]);
+  }, [request]);
   const percent = size ? Math.round((100 * size.used) / size.size) : 0;
   const colour =
     percent > 50 ? "orangered" : percent > 30 ? "yellowgreen" : "greenyellow";
@@ -758,17 +761,25 @@ export function FirewallAlias() {
     );
   }, []);
 
+  // The dialog's choices, read again on each reload.
+  const [lists] = useRequest({
+    categories: `${API}list_categories`,
+    countries: `${API}list_countries`,
+    groups: `${API}list_user_groups`,
+    networks: `${API}list_network_aliases`,
+    reload,
+  });
   useEffect(() => {
     const failed = (error: unknown) =>
       setFailure(error instanceof Error ? error.message : String(error));
-    call<{ rows?: Category[] }>("POST", `${API}list_categories`, {}).then(
+    call<{ rows?: Category[] }>("POST", lists.categories, {}).then(
       (found) => setCategories(found.rows ?? []),
       failed,
     );
-    call<Countries>("GET", `${API}list_countries`).then(setCountries, failed);
-    call<Named>("GET", `${API}list_user_groups`).then(setGroups, failed);
-    call<Named>("GET", `${API}list_network_aliases`).then(setNetworks, failed);
-  }, [reload]);
+    call<Countries>("GET", lists.countries).then(setCountries, failed);
+    call<Named>("GET", lists.groups).then(setGroups, failed);
+    call<Named>("GET", lists.networks).then(setNetworks, failed);
+  }, [lists]);
 
   if (failure) return <Alert severity="error">{failure}</Alert>;
   if (!categories) return <LinearProgress />;

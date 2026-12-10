@@ -46,7 +46,9 @@ test("the instance dialog shows the fields of its role and type", async () => {
   serve();
   render(<OpenVpnInstances />);
   expect(await screen.findByText("lab_server")).toBeVisible();
-  await userEvent.click(screen.getAllByRole("button", { name: "Add" })[0]!);
+  const [add] = screen.getAllByRole("button", { name: "Add" });
+  if (!add) throw new Error("no Add button");
+  await userEvent.click(add);
   const dialog = await screen.findByRole("dialog");
   // A new instance: a tun server.
   await waitFor(() => expect(shown(dialog, "Server (IPv4)")).toBe(true));
@@ -75,8 +77,9 @@ test("a static key is generated into the dialog", async () => {
     await screen.findByRole("tab", { name: "Static Keys" }),
   );
   expect(await screen.findByText("lab_tls")).toBeVisible();
-  const add = screen.getAllByRole("button", { name: "Add" });
-  await userEvent.click(add[add.length - 1]!);
+  const add = screen.getAllByRole("button", { name: "Add" }).at(-1);
+  if (!add) throw new Error("no Add button");
+  await userEvent.click(add);
   const dialog = await screen.findByRole("dialog");
   // The new key's mode is crypt, which is tls-crypt to genkey.
   await userEvent.click(

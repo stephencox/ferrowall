@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { useRequest } from "../request";
 import { navigate, useLocation } from "../navigation";
 import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
@@ -285,10 +286,11 @@ export function Interfaces() {
   const [failure, setFailure] = useState<string>();
   const [failedSteps, setFailedSteps] = useState<string[]>();
   const [busy, setBusy] = useState(false);
-  const [loaded, setLoaded] = useState(0);
+  // The page, read again after a save.
+  const [request, readAgain] = useRequest({ query });
 
   useEffect(() => {
-    call<Data & Answer>("GET", `${PAGE}${query}`).then(
+    call<Data & Answer>("GET", `${PAGE}${request.query}`).then(
       (found) => {
         if (found.redirect) {
           navigate(found.redirect);
@@ -299,7 +301,7 @@ export function Interfaces() {
       },
       (error: unknown) => setFailure(describe(error)),
     );
-  }, [query, loaded]);
+  }, [request]);
 
   if (!data || !form)
     return failure ? (
@@ -323,7 +325,7 @@ export function Interfaces() {
         setFailedSteps(answer.failed_steps);
         if (answer.location && answer.location !== path)
           navigate(answer.location);
-        setLoaded((count) => count + 1);
+        readAgain();
       }
     } catch (error: unknown) {
       setFailure(describe(error));

@@ -26,6 +26,7 @@ import Tooltip from "@mui/material/Tooltip";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { call } from "../../api";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 
 interface Flow {
   Prot?: string;
@@ -205,47 +206,57 @@ export function TrafficShaperStatistics() {
     );
   };
 
-  const flows = (item: Item) => (
-    <TableRow>
-      <TableCell colSpan={3} />
-      <TableCell colSpan={4}>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell colSpan={7}>{t("Current Activity")}</TableCell>
-            </TableRow>
-            <TableRow>
-              {[
-                t("Proto"),
-                t("Source"),
-                t("Destination"),
-                t("Pkt"),
-                t("Bytes"),
-                t("Drop Pkt"),
-                t("Drop Bytes"),
-              ].map((heading) => (
-                <TableCell key={heading}>{heading}</TableCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {(item.flows ?? []).map((flow, at) => (
-              <TableRow key={at}>
-                <TableCell>{flow.Prot}</TableCell>
-                <TableCell>{flow.Source}</TableCell>
-                <TableCell>{flow.Destination}</TableCell>
-                <TableCell>{formatSizeUnits(flow.pkt)}</TableCell>
-                <TableCell>{formatSizeUnits(flow.bytes)}</TableCell>
-                <TableCell>{formatSizeUnits(flow.drop_pkt)}</TableCell>
-                <TableCell>{formatSizeUnits(flow.drop_bytes)}</TableCell>
+  const flows = (item: Item) => {
+    // A flow is its protocol, source and destination.
+    const flowKey = keyer();
+    return (
+      <TableRow>
+        <TableCell colSpan={3} />
+        <TableCell colSpan={4}>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell colSpan={7}>{t("Current Activity")}</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableCell>
-    </TableRow>
-  );
+              <TableRow>
+                {[
+                  t("Proto"),
+                  t("Source"),
+                  t("Destination"),
+                  t("Pkt"),
+                  t("Bytes"),
+                  t("Drop Pkt"),
+                  t("Drop Bytes"),
+                ].map((heading) => (
+                  <TableCell key={heading}>{heading}</TableCell>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {(item.flows ?? []).map((flow) => (
+                <TableRow
+                  key={flowKey(
+                    `${flow.Prot} ${flow.Source} ${flow.Destination}`,
+                  )}
+                >
+                  <TableCell>{flow.Prot}</TableCell>
+                  <TableCell>{flow.Source}</TableCell>
+                  <TableCell>{flow.Destination}</TableCell>
+                  <TableCell>{formatSizeUnits(flow.pkt)}</TableCell>
+                  <TableCell>{formatSizeUnits(flow.bytes)}</TableCell>
+                  <TableCell>{formatSizeUnits(flow.drop_pkt)}</TableCell>
+                  <TableCell>{formatSizeUnits(flow.drop_bytes)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableCell>
+      </TableRow>
+    );
+  };
 
+  // A pipe or queue is its id (a repeat numbered).
+  const itemKey = keyer();
   return (
     <Stack spacing={2}>
       <Tabs value={0}>
@@ -298,26 +309,30 @@ export function TrafficShaperStatistics() {
               </TableCell>
             </TableRow>
           )}
-          {(items ?? []).map((item, at) => (
-            <Fragment key={`${String(item.id)}-${String(at)}`}>
-              {row(item)}
-              {showFlows && (item.flows ?? []).length > 0 && flows(item)}
-              {showRules &&
-                (item.rules ?? []).map((rule, index) => (
-                  <TableRow key={index}>
-                    <TableCell>
-                      <SwapHorizIcon fontSize="small" />
-                    </TableCell>
-                    <TableCell />
-                    <TableCell>{rule.description}</TableCell>
-                    <TableCell />
-                    <TableCell>{formatSizeUnits(rule.pkts)}</TableCell>
-                    <TableCell>{formatSizeUnits(rule.bytes)}</TableCell>
-                    <TableCell>{rule.accessed}</TableCell>
-                  </TableRow>
-                ))}
-            </Fragment>
-          ))}
+          {(items ?? []).map((item) => {
+            // A rule is its description (a repeat numbered).
+            const ruleKey = keyer();
+            return (
+              <Fragment key={itemKey(String(item.id))}>
+                {row(item)}
+                {showFlows && (item.flows ?? []).length > 0 && flows(item)}
+                {showRules &&
+                  (item.rules ?? []).map((rule) => (
+                    <TableRow key={ruleKey(rule.description ?? "")}>
+                      <TableCell>
+                        <SwapHorizIcon fontSize="small" />
+                      </TableCell>
+                      <TableCell />
+                      <TableCell>{rule.description}</TableCell>
+                      <TableCell />
+                      <TableCell>{formatSizeUnits(rule.pkts)}</TableCell>
+                      <TableCell>{formatSizeUnits(rule.bytes)}</TableCell>
+                      <TableCell>{rule.accessed}</TableCell>
+                    </TableRow>
+                  ))}
+              </Fragment>
+            );
+          })}
         </TableBody>
         <TableFooter>
           <TableRow>

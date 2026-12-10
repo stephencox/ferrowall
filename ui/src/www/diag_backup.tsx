@@ -19,6 +19,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import {
+  useCallback,
   useEffect,
   useId,
   useState,
@@ -28,6 +29,7 @@ import {
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { keyer } from "../unique";
 import { InputErrors } from "./InputErrors";
 
 const PAGE = "/ferrowall/www/diag_backup.php";
@@ -93,11 +95,12 @@ const ASSIGNMENTS = '<a href="/ui/interfaces/assignment">';
  * assignments link a mismatched restore names as a link. Nothing else in it is markup (a
  * provider's file names among it). */
 function message(text: string): ReactNode {
+  const lineKey = keyer();
   return text.split("<br>").map((line, at) => {
     const link = line.indexOf(ASSIGNMENTS);
     const end = line.indexOf("</a>", link);
     return (
-      <span key={at}>
+      <span key={lineKey(line)}>
         {at > 0 && <br />}
         {link >= 0 && end > link ? (
           <>
@@ -264,32 +267,35 @@ export function DiagBackup() {
   );
   const [busy, setBusy] = useState(false);
 
-  const load = () =>
-    call<Data>("GET", PAGE).then(
-      (found) => {
-        setData(found);
-        setCount(str(found.pconfig.backupcount));
-        setRestoring({
-          rebootafterrestore: found.pconfig.rebootafterrestore === true,
-          keepconsole: found.pconfig.keepconsole === true,
-          flush_history: found.pconfig.flush_history === true,
-          decrypt: found.pconfig.decrypt === true,
-        });
-        const values: Record<string, string | boolean> = {};
-        for (const provider of found.providers)
-          for (const field of provider.fields) {
-            const id = `${provider.id}_${field.name}`;
-            const value = found.pconfig[id];
-            values[id] =
-              field.type === "checkbox" ? Boolean(value) : str(value);
-          }
-        setSettings(values);
-      },
-      (error: unknown) => setFailure(describe(error)),
-    );
+  const load = useCallback(
+    () =>
+      call<Data>("GET", PAGE).then(
+        (found) => {
+          setData(found);
+          setCount(str(found.pconfig.backupcount));
+          setRestoring({
+            rebootafterrestore: found.pconfig.rebootafterrestore === true,
+            keepconsole: found.pconfig.keepconsole === true,
+            flush_history: found.pconfig.flush_history === true,
+            decrypt: found.pconfig.decrypt === true,
+          });
+          const values: Record<string, string | boolean> = {};
+          for (const provider of found.providers)
+            for (const field of provider.fields) {
+              const id = `${provider.id}_${field.name}`;
+              const value = found.pconfig[id];
+              values[id] =
+                field.type === "checkbox" ? Boolean(value) : str(value);
+            }
+          setSettings(values);
+        },
+        (error: unknown) => setFailure(describe(error)),
+      ),
+    [],
+  );
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
 
   const send = async (form: Record<string, unknown>) => {
     setBusy(true);

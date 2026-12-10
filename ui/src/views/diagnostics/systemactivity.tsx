@@ -14,6 +14,7 @@ import { localSearch, memsize } from "../../grid/local";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { useRequest } from "../../request";
 
 interface Activity {
   headers?: string[];
@@ -56,14 +57,16 @@ function topGrid(t: (text: string) => string): FormGrid {
 export function DiagnosticsActivity() {
   const t = useTranslations();
   const [activity, setActivity] = useState<Activity>();
-  const [fetches, setFetches] = useState(0);
   const [summary, setSummary] = useState(false);
+  // The activity, read again on Refresh.
+  const [request, fetchAgain] = useRequest({
+    path: "/api/diagnostics/activity/get_activity",
+  });
   useEffect(() => {
-    call<Activity>("GET", "/api/diagnostics/activity/get_activity").then(
-      setActivity,
-      () => setActivity({}),
+    call<Activity>("GET", request.path).then(setActivity, () =>
+      setActivity({}),
     );
-  }, [fetches]);
+  }, [request]);
   const source = useCallback(
     (request: SearchRequest) =>
       Promise.resolve(
@@ -104,7 +107,7 @@ export function DiagnosticsActivity() {
             onClick={() => {
               // The summary is hidden until asked for again.
               setSummary(false);
-              setFetches((count) => count + 1);
+              fetchAgain();
             }}
           >
             {t("Refresh")}

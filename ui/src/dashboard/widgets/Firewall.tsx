@@ -8,7 +8,7 @@ import RemoveCircleIcon from "@mui/icons-material/RemoveCircle";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { CLASSIC_TEN } from "../../charts/TimeChart";
 import { PieChart, type Slice } from "../../charts/PieChart";
 import { decodeEntities } from "../../html";
@@ -80,6 +80,8 @@ function options(
 }
 
 interface Event {
+  /** The order it came in: its row's key, as two events may be alike. */
+  key: string;
   time: string;
   action: string;
   rid: string;
@@ -133,6 +135,7 @@ function FirewallWidget({ config, translations, width }: WidgetProps) {
   );
   const [events, setEvents] = useState<Event[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
+  const received = useRef(0);
   const nameOf = (device: string) =>
     names && typeof names[device] === "string" ? text(names[device]) : device;
 
@@ -146,9 +149,12 @@ function FirewallWidget({ config, translations, width }: WidgetProps) {
       const action = text(found.action);
       const iface = nameOf(text(found.interface));
       const count = Number(found.counter);
+      received.current += 1;
+      const key = `event ${received.current}`;
       setEvents((current) =>
         [
           {
+            key,
             time: new Intl.DateTimeFormat(undefined, {
               hour: "numeric",
               minute: "numeric",
@@ -227,36 +233,43 @@ function FirewallWidget({ config, translations, width }: WidgetProps) {
     <Box>
       <b>{translations.livelog}</b>
       <TableWidget
-        header={[
-          translations.action,
-          translations.time,
-          translations.interface,
-          translations.source,
-          translations.destination,
-          translations.port,
-        ]}
-        rows={events.map((event) => [
-          linked(event, titled(event), icon(event.action)),
-          event.time,
-          event.iface,
-          event.src,
-          event.dst,
-          event.port,
-        ])}
+        header={{
+          action: translations.action,
+          time: translations.time,
+          interface: translations.interface,
+          source: translations.source,
+          destination: translations.destination,
+          port: translations.port,
+        }}
+        rows={events.map((event) => ({
+          key: event.key,
+          cells: {
+            action: linked(event, titled(event), icon(event.action)),
+            time: event.time,
+            interface: event.iface,
+            source: event.src,
+            destination: event.dst,
+            port: event.port,
+          },
+        }))}
       />
       <Box sx={{ mt: 4 }}>
         <b>{translations.events}</b>
       </Box>
       <TableWidget
-        header={[translations.label, translations.count]}
-        rows={busiest.map((rule) => [
-          linked(
-            rule,
-            rule.label,
-            <Box sx={{ textAlign: "left" }}>{rule.label}</Box>,
-          ),
-          String(rule.count),
-        ])}
+        header={{ label: translations.label, count: translations.count }}
+        // A rule's id: its events are counted on one row each.
+        rows={busiest.map((rule) => ({
+          key: rule.rid,
+          cells: {
+            label: linked(
+              rule,
+              rule.label,
+              <Box sx={{ textAlign: "left" }}>{rule.label}</Box>,
+            ),
+            count: String(rule.count),
+          },
+        }))}
       />
     </Box>
   );

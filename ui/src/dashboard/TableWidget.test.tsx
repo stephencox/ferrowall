@@ -6,8 +6,12 @@ test("a header on the left heads each row, several values as lines", () => {
   render(
     <TableWidget
       rows={[
-        ["Name", "fw.lab"],
-        ["Versions", ["OPNsense 26.7", "FreeBSD 15.1"]],
+        { key: "name", head: "Name", value: "fw.lab" },
+        {
+          key: "versions",
+          head: "Versions",
+          lines: { opnsense: "OPNsense 26.7", freebsd: "FreeBSD 15.1" },
+        },
       ]}
     />,
   );
@@ -21,7 +25,12 @@ test("a header on the left heads each row, several values as lines", () => {
 });
 
 test("headers on top, then the rows", () => {
-  render(<TableWidget header={["Mount", "Used"]} rows={[["/", "10%"]]} />);
+  render(
+    <TableWidget
+      header={{ mount: "Mount", used: "Used" }}
+      rows={[{ key: "/", cells: { mount: "/", used: "10%" } }]}
+    />,
+  );
   expect(
     screen.getAllByRole("columnheader").map((cell) => cell.textContent),
   ).toEqual(["Mount", "Used"]);

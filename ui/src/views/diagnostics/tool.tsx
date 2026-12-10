@@ -58,7 +58,8 @@ function ToolForm({
   const [response, setResponse] = useState<{ value: unknown }>();
   const run = async () => {
     const answer = (await settings.submit()) as
-      (Record<string, unknown> & { result?: string }) | undefined;
+      | (Record<string, unknown> & { result?: string })
+      | undefined;
     if (answer?.result === "ok") setResponse({ value: answer.response });
   };
   return (

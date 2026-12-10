@@ -1,0 +1,14 @@
+{
+  "name": "ferrowall-tools",
+  "private": true,
+  "description": "Biome: the lint and format check for every JavaScript and TypeScript file in ferrowall",
+  "license": "BSD-2-Clause",
+  "type": "module",
+  "scripts": {
+    "lint": "biome check",
+    "format": "biome check --write"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9"
+  }
+}

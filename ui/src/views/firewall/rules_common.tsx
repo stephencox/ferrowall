@@ -9,6 +9,7 @@ import type { FieldRenderer } from "../../forms/FormBody";
 import { NetworkSelect, type SelectOptions } from "../../forms/NetworkSelect";
 import type { FormDefinition, GridColumn } from "../../forms/types";
 import type { Row } from "../../grid/search";
+import { keyer } from "../../unique";
 
 /** `getUrlHash(name)`: a value of the page's `#name=value&...`, empty without one. */
 export function hashParam(name: string): string {
@@ -61,13 +62,14 @@ export function CategoryTags({ colors }: { colors: CategoryColor[] }) {
 export function AliasSummary({ summary }: { summary: string }) {
   const lines = summary.split("<br/>");
   const bold = /^<strong>(.*)<\/strong>$/.exec(lines[0] ?? "");
+  const lineKey = keyer();
   return (
     <span>
       {lines.map((line, at) =>
         at === 0 && bold ? (
-          <strong key={at}>{bold[1]}</strong>
+          <strong key={lineKey(line)}>{bold[1]}</strong>
         ) : (
-          <span key={at}>
+          <span key={lineKey(line)}>
             {at > 0 && <br />}
             {line}
           </span>

@@ -96,7 +96,7 @@ test("a mode column shows only for its modes, a boolean as an icon", () => {
   );
   expect(format({ mode: "carp", vhid_txt: "3" }, column("vhid_txt"))).toBe("3");
   const { container } = render(
-    <>{format({ mode: "proxyarp", noexpand: "1" }, column("noexpand"))}</>,
+    format({ mode: "proxyarp", noexpand: "1" }, column("noexpand")),
   );
   expect(container.querySelector('[data-value="1"]')).not.toBeNull();
 });

@@ -19,6 +19,7 @@ import { call } from "../../../api";
 import { describe } from "../../../forms/describe";
 import { decodeEntities } from "../../../html";
 import { useTranslations } from "../../../i18n";
+import { useRequest } from "../../../request";
 
 interface Options {
   mirrors: Record<string, string> | unknown[];
@@ -95,21 +96,19 @@ export function useSettings() {
     settings: Settings;
   }>();
   const [current, setCurrent] = useState<Form>();
-  const [reads, setReads] = useState(0);
   const [failure, setFailure] = useState<string>();
   const [advanced, setAdvanced] = useState<boolean>();
+  // The two reads, asked again on `reload()`.
+  const [request, reload] = useRequest({
+    options: "/api/core/firmware/get_options",
+    settings: "/api/core/firmware/get",
+  });
   useEffect(() => {
     let live = true;
     void (async () => {
       try {
-        const options = await call<Options>(
-          "GET",
-          "/api/core/firmware/get_options",
-        );
-        const got = await call<{ firmware: Settings }>(
-          "GET",
-          "/api/core/firmware/get",
-        );
+        const options = await call<Options>("GET", request.options);
+        const got = await call<{ firmware: Settings }>("GET", request.settings);
         if (!live) return;
         setLoaded({ options, settings: got.firmware });
         setCurrent(form(options, got.firmware));
@@ -128,7 +127,7 @@ export function useSettings() {
     return () => {
       live = false;
     };
-  }, [reads]);
+  }, [request]);
   return {
     loaded,
     current,
@@ -136,7 +135,7 @@ export function useSettings() {
     failure,
     advanced,
     setAdvanced,
-    reload: () => setReads((count) => count + 1),
+    reload,
   };
 }
 

@@ -121,7 +121,7 @@ const summary =
   sides.length === 2
     ? `calls: ${calls.length} ok: ${matched}`
     : `calls: ${calls.length} sent to ${sides[0]}`;
-const report = [summary, ...lines].join("\n") + "\n";
+const report = `${[summary, ...lines].join("\n")}\n`;
 mkdirSync(args.out, { recursive: true });
 writeFileSync(join(args.out, "report.txt"), report);
 process.stdout.write(report);

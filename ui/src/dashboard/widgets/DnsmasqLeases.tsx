@@ -3,11 +3,11 @@
 // or no leases links to its settings or leases.
 import Box from "@mui/material/Box";
 import LinearProgress from "@mui/material/LinearProgress";
-import type { ReactNode } from "react";
 import { call } from "../../api";
-import { TableWidget } from "../TableWidget";
+import { type LeftRow, TableWidget } from "../TableWidget";
 import { useWidgetLoad, type WidgetProps, type WidgetType } from "../Widget";
 import {
+  leaseKey,
   leaseOptions,
   leaseRow,
   leasesToShow,
@@ -15,6 +15,7 @@ import {
   text,
   type Lease,
 } from "./leases";
+import { keyer } from "../../unique";
 
 function DnsmasqLeasesWidget({ config, translations, tick }: WidgetProps) {
   const limit = leasesToShow(config);
@@ -52,8 +53,9 @@ function DnsmasqLeasesWidget({ config, translations, tick }: WidgetProps) {
     Math.min(100, Math.round((used / (data.max || 1)) * 100)),
   );
   const notAvailable = translations.notavailable ?? "";
-  const rows: Array<[ReactNode, ReactNode]> = data.rows.map((lease) =>
-    leaseRow(lease, notAvailable, "/ui/dnsmasq/leases"),
+  const key = keyer();
+  const rows: LeftRow[] = data.rows.map((lease) =>
+    leaseRow(lease, notAvailable, "/ui/dnsmasq/leases", key(leaseKey(lease))),
   );
   return (
     <Box>

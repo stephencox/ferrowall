@@ -20,7 +20,8 @@ export class FakeEventSource {
   }
 
   addEventListener(type: string, listener: (event: MessageEvent) => void) {
-    (this.listeners[type] ??= []).push(listener);
+    this.listeners[type] ??= [];
+    this.listeners[type].push(listener);
   }
 
   /** A named event (`event: <type>`), its data as sent. */

@@ -10,7 +10,9 @@ import vm from "node:vm";
 const dir = process.argv[2];
 const context = vm.createContext({});
 for (const file of ["qrcode.js", "qrcode_UTF8.js"])
-  vm.runInContext(readFileSync(join(dir, file), "utf8"), context, { filename: file });
+  vm.runInContext(readFileSync(join(dir, file), "utf8"), context, {
+    filename: file,
+  });
 
 const TEXTS = [
   "otpauth://totp/alice@labgate.internal?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=OPNsense&image=https://docs.opnsense.org/_static/favicon.png",
@@ -26,7 +28,9 @@ for (const text of TEXTS) {
   qr.make();
   const count = qr.getModuleCount();
   golden[text] = Array.from({ length: count }, (_, row) =>
-    Array.from({ length: count }, (_, col) => (qr.isDark(row, col) ? "1" : "0")).join(""),
+    Array.from({ length: count }, (_, col) =>
+      qr.isDark(row, col) ? "1" : "0",
+    ).join(""),
   );
 }
 process.stdout.write(`${JSON.stringify(golden, null, 1)}\n`);

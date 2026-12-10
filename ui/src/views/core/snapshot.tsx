@@ -58,8 +58,9 @@ function Snapshots() {
           const value = shownValue(row, "active") || "-";
           const description = states[value];
           return description ? (
+            // The tooltip names its child with the (string) title: aria-label.
             <Tooltip title={description}>
-              <span aria-label={description}>{value} ⓘ</span>
+              <span>{value} ⓘ</span>
             </Tooltip>
           ) : (
             value

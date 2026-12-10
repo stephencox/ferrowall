@@ -8,6 +8,7 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 import { Tool } from "./tool";
 
 const text = (value: unknown) =>
@@ -28,6 +29,8 @@ function Results({ response }: { response: unknown }) {
     rows?: Hop[];
     error?: unknown;
   };
+  // A hop is its TTL and the address that answered it.
+  const hopKey = keyer();
   return (
     <Paper variant="outlined">
       <Table size="small">
@@ -53,8 +56,8 @@ function Results({ response }: { response: unknown }) {
           </TableRow>
         </TableHead>
         <TableBody>
-          {(Array.isArray(found.rows) ? found.rows : []).map((hop, at) => (
-            <TableRow key={`${at}-${text(hop.ttl)}`}>
+          {(Array.isArray(found.rows) ? found.rows : []).map((hop) => (
+            <TableRow key={hopKey(`${text(hop.ttl)} ${text(hop.address)}`)}>
               <TableCell>{text(hop.ttl)}</TableCell>
               <TableCell>{text(hop.AS)}</TableCell>
               <TableCell>{text(hop.host)}</TableCell>

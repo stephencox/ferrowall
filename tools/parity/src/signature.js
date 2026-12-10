@@ -57,7 +57,7 @@ export async function signature({ key, mark }) {
     const out = [""];
     const walk = (node) => {
       if (node.nodeType === Node.TEXT_NODE) {
-        out[out.length - 1] += " " + node.nodeValue;
+        out[out.length - 1] += ` ${node.nodeValue}`;
         return;
       }
       if (node.nodeType !== Node.ELEMENT_NODE || skipped.has(node.tagName))
@@ -77,7 +77,7 @@ export async function signature({ key, mark }) {
         node.tagName === "INPUT" &&
         (node.type === "button" || node.type === "submit")
       )
-        out[out.length - 1] += " " + node.value;
+        out[out.length - 1] += ` ${node.value}`;
       node.childNodes.forEach(walk);
       if (separate) out.push("");
     };
@@ -117,10 +117,10 @@ export async function signature({ key, mark }) {
       selects.push({
         multiple: true,
         custom: true,
-        options: items.map((label) => squash(label.innerText)),
+        options: items.map((label) => squash(label.textContent)),
         selected: items
           .filter((label) => label.querySelector("input")?.checked)
-          .map((label) => squash(label.innerText)),
+          .map((label) => squash(label.textContent)),
       });
     }
     button.click();

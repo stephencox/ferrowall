@@ -87,7 +87,7 @@ interface Upload {
 async function base64(file: File): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   let binary = "";
-  bytes.forEach((byte) => (binary += String.fromCharCode(byte)));
+  for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary);
 }
 

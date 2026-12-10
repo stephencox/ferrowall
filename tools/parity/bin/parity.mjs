@@ -145,11 +145,15 @@ async function run() {
       : { lines: [], clean: true, summary: "" };
   await browser.close();
   const pagesReport = judge(pages, signatures);
-  writeFileSync(join(args.out, "sigs.jsonl"), jsonl.join("\n") + "\n");
-  const report =
-    [pagesReport.summary, files.summary, ...pagesReport.lines, ...files.lines]
-      .filter(Boolean)
-      .join("\n") + "\n";
+  writeFileSync(join(args.out, "sigs.jsonl"), `${jsonl.join("\n")}\n`);
+  const report = `${[
+    pagesReport.summary,
+    files.summary,
+    ...pagesReport.lines,
+    ...files.lines,
+  ]
+    .filter(Boolean)
+    .join("\n")}\n`;
   writeFileSync(join(args.out, "report.txt"), report);
   process.stdout.write(report);
   return pagesReport.clean && files.clean ? 0 : 1;
@@ -247,7 +251,7 @@ function selfCheck(file) {
         })),
       };
     },
-    "an extra box ticked": (php, rust) => ({
+    "an extra box ticked": (_php, rust) => ({
       ...rust,
       checked: [...rust.checked, { row: "parity self-check", own: "" }],
     }),
@@ -293,6 +297,6 @@ function selfCheck(file) {
   console.log(
     `self-check: ${applied} changes, ${applied - missed.length} detected`,
   );
-  missed.forEach((line) => console.log(`   ${line}`));
+  for (const line of missed) console.log(`   ${line}`);
   return applied > 0 && missed.length === 0 ? 0 : 1;
 }

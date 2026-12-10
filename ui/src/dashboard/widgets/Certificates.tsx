@@ -15,6 +15,7 @@ import {
   type WidgetProps,
   type WidgetType,
 } from "../Widget";
+import { keyer } from "../../unique";
 
 const CAS = "/api/trust/ca/search";
 const CERTS = "/api/trust/cert/search";
@@ -84,6 +85,7 @@ function CertificatesWidget({ config, translations, tick }: WidgetProps) {
         : Number(a.known === false) - Number(b.known === false),
     );
   if (listed.length === 0) return <Box>{translations.noitems}</Box>;
+  const key = keyer();
   return (
     <TableWidget
       headerless
@@ -102,32 +104,37 @@ function CertificatesWidget({ config, translations, tick }: WidgetProps) {
         const day = validTo.toLocaleDateString(undefined);
         const uuid = text(item.uuid);
         const target = uuid.includes("-") ? "edit" : "search";
-        return [
-          <div>
-            <Icon
-              color={colour}
-              titleAccess={state}
-              sx={{ fontSize: 14, mr: 1, verticalAlign: "middle" }}
-            />
-            <Link
-              href={`/ui/trust/${kind}#${target}=${encodeURIComponent(uuid)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {text(item.descr)}
-            </Link>
-            {text(item.commonname) && (
-              <Box sx={{ mt: 0.5 }}>{text(item.commonname)}</Box>
-            )}
-            {known && (
-              <Box sx={{ my: 0.5 }}>
-                {expired
-                  ? `${translations.expiredon ?? ""} ${day}`
-                  : `${translations.expiresin ?? ""} ${remaining} ${translations.days ?? ""}, ${day}`}
-              </Box>
-            )}
-          </div>,
-        ];
+        return {
+          key: key(`${kind} ${uuid}`),
+          cells: {
+            item: (
+              <div>
+                <Icon
+                  color={colour}
+                  titleAccess={state}
+                  sx={{ fontSize: 14, mr: 1, verticalAlign: "middle" }}
+                />
+                <Link
+                  href={`/ui/trust/${kind}#${target}=${encodeURIComponent(uuid)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {text(item.descr)}
+                </Link>
+                {text(item.commonname) && (
+                  <Box sx={{ mt: 0.5 }}>{text(item.commonname)}</Box>
+                )}
+                {known && (
+                  <Box sx={{ my: 0.5 }}>
+                    {expired
+                      ? `${translations.expiredon ?? ""} ${day}`
+                      : `${translations.expiresin ?? ""} ${remaining} ${translations.days ?? ""}, ${day}`}
+                  </Box>
+                )}
+              </div>
+            ),
+          },
+        };
       })}
     />
   );

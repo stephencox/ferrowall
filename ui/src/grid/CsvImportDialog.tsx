@@ -68,8 +68,11 @@ export function CsvImportDialog({
               if (file) void file.text().then(setContent);
             }}
           />
-          {(result?.validations ?? []).map((validation, index) => (
-            <Alert key={index} severity="error">
+          {(result?.validations ?? []).map((validation) => (
+            <Alert
+              key={`${validation.sequence}:${validation.field}:${validation.message}`}
+              severity="error"
+            >
               {validation.sequence !== null
                 ? `${validation.sequence + 1}: `
                 : ""}

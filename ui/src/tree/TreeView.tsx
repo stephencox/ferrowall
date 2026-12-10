@@ -21,6 +21,7 @@ import TextField from "@mui/material/TextField";
 import { useEffect, useId, useRef, useState } from "react";
 import { call } from "../api";
 import { useTranslations } from "../i18n";
+import { useRequest } from "../request";
 import { dictToTree, leafText, nodeToTable, walk, type TreeNode } from "./tree";
 
 export interface TreeTab {
@@ -54,6 +55,7 @@ function Nodes({
           <li
             key={node.id}
             role="treeitem"
+            tabIndex={-1}
             aria-expanded={folder ? expanded : undefined}
             aria-selected={selected.has(node.id)}
           >
@@ -102,8 +104,10 @@ function Tree({ endpoint, fetches }: { endpoint: string; fetches: number }) {
   const [typed, setTyped] = useState("");
   const [table, setTable] = useState<TreeNode>();
   const first = useRef(true);
+  // The tree, read again each time the page asks (`fetches`).
+  const [request] = useRequest({ endpoint, fetches });
   useEffect(() => {
-    call<unknown>("GET", endpoint).then(
+    call<unknown>("GET", request.endpoint).then(
       (data) => {
         const tree = dictToTree(data);
         // The first load opens a lone top-level node; later ones keep what is open.
@@ -114,7 +118,7 @@ function Tree({ endpoint, fetches }: { endpoint: string; fetches: number }) {
       },
       () => setNodes([]),
     );
-  }, [endpoint, fetches]);
+  }, [request]);
   useEffect(() => {
     if (!nodes) return;
     const timer = setTimeout(() => {
@@ -130,7 +134,7 @@ function Tree({ endpoint, fetches }: { endpoint: string; fetches: number }) {
         if (!hit) return;
         matched.add(node.id);
         if (node.children) opened.add(node.id);
-        parents.forEach((parent) => opened.add(parent));
+        for (const parent of parents) opened.add(parent);
       });
       setSelected(matched);
       if (term !== "" || matched.size > 0) setOpen(opened);

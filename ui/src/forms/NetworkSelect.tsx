@@ -12,7 +12,8 @@ import { call } from "../api";
 export interface SelectOptions {
   single?: { label: string };
   [group: string]:
-    { label: string; items?: Record<string, string> | [] } | undefined;
+    | { label: string; items?: Record<string, string> | [] }
+    | undefined;
 }
 
 interface Choice {

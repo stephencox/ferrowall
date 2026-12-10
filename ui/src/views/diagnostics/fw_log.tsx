@@ -604,17 +604,18 @@ export function DiagnosticsFwLog() {
     return withPort(name, record[`${side}port`], name.includes(":"));
   };
 
-  const headings = [
-    t("Interface"),
-    "",
-    t("Time"),
-    t("Protocol"),
-    lookingUp ? t("Source Hostname") : t("Source"),
-    lookingUp ? t("Destination Hostname") : t("Destination"),
-    t("Action"),
-    t("Label"),
-    "",
-  ];
+  // The columns' headings, by column.
+  const headings = {
+    interface: t("Interface"),
+    direction: "",
+    time: t("Time"),
+    protocol: t("Protocol"),
+    source: lookingUp ? t("Source Hostname") : t("Source"),
+    destination: lookingUp ? t("Destination Hostname") : t("Destination"),
+    action: t("Action"),
+    label: t("Label"),
+    details: "",
+  };
 
   return (
     <Stack spacing={2}>
@@ -873,8 +874,8 @@ export function DiagnosticsFwLog() {
         <Table size="small">
           <TableHead>
             <TableRow>
-              {headings.map((heading, at) => (
-                <TableCell key={at}>{heading}</TableCell>
+              {Object.entries(headings).map(([column, heading]) => (
+                <TableCell key={column}>{heading}</TableCell>
               ))}
             </TableRow>
           </TableHead>

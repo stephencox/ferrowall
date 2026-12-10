@@ -4,10 +4,10 @@
 // upserts the rows and never drops one; here they are each answer's.
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
-import type { ReactNode } from "react";
 import { decodeEntities } from "../../html";
-import { TableWidget } from "../TableWidget";
+import { type Cells, type LeftRow, TableWidget } from "../TableWidget";
 import { useWidgetData, type WidgetProps, type WidgetType } from "../Widget";
+import { keyer } from "../../unique";
 
 type Vip = Record<string, unknown>;
 
@@ -55,31 +55,40 @@ function CarpWidget({ translations, tick }: WidgetProps) {
     else group.aliases.push(vip);
     groups.set(key, group);
   }
-  const table: Array<[ReactNode, ReactNode[]]> = [];
-  for (const { primary, aliases } of groups.values()) {
+  const table: LeftRow[] = [];
+  for (const [key, { primary, aliases }] of groups) {
     if (!primary) continue;
     const title = text(primary.vhid_txt);
-    table.push([
-      <Link
-        href={`/ui/interfaces/vip#search=${encodeURIComponent(text(primary.interface))}`}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {`${text(primary.interface)} @ VHID ${text(primary.vhid)}`}
-      </Link>,
-      [
+    // Each address once on its VHID; a line's key never a bare number.
+    const lineKey = keyer();
+    const lines: Cells = {
+      [lineKey(`carp ${text(primary.subnet)}`)]: (
         <>
           <Badge vip={primary} title={title} />
           {`${text(primary.subnet)} (${translations.carp ?? ""})`}
-        </>,
-        ...aliases.map((alias) => (
-          <>
-            <Badge vip={alias} title={title} />
-            {`${text(alias.subnet)} (${translations.alias ?? ""})`}
-          </>
-        )),
-      ],
-    ]);
+        </>
+      ),
+    };
+    for (const alias of aliases)
+      lines[lineKey(`alias ${text(alias.subnet)}`)] = (
+        <>
+          <Badge vip={alias} title={title} />
+          {`${text(alias.subnet)} (${translations.alias ?? ""})`}
+        </>
+      );
+    table.push({
+      key,
+      head: (
+        <Link
+          href={`/ui/interfaces/vip#search=${encodeURIComponent(text(primary.interface))}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {`${text(primary.interface)} @ VHID ${text(primary.vhid)}`}
+        </Link>
+      ),
+      lines,
+    });
   }
   return <TableWidget rows={table} />;
 }

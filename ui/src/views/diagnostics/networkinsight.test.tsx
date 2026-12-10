@@ -105,11 +105,11 @@ test("Totals: the interface charts, the pies and the totals table", async () => 
   const interfaces = screen.getByRole("combobox", { name: "Interface" });
   expect(interfaces).toHaveValue("vtnet0");
   expect(
-    await screen.findByRole("img", { name: "Top usage ports" }),
+    await screen.findByRole("group", { name: "Top usage ports" }),
   ).toBeInTheDocument();
   expect(screen.getByText(/^https \(tcp\) \(/)).toBeInTheDocument();
   expect(
-    await screen.findByRole("img", { name: "Top usage sources" }),
+    await screen.findByRole("group", { name: "Top usage sources" }),
   ).toBeInTheDocument();
   expect(urls(sent, "top/FlowDstPortTotals/")[0]).toContain(
     "filter_field=if&filter_value=vtnet0",
@@ -132,7 +132,7 @@ test("Totals: the interface charts, the pies and the totals table", async () => 
 test("Reverse lookup names the sources", async () => {
   const sent = serve();
   render(<DiagnosticsInsight />);
-  await screen.findByRole("img", { name: "Top usage sources" });
+  await screen.findByRole("group", { name: "Top usage sources" });
   await userEvent.click(
     screen.getByRole("checkbox", { name: "Reverse lookup" }),
   );
@@ -147,8 +147,8 @@ test("Reverse lookup names the sources", async () => {
 test("a pie slice opens Details filtered by it", async () => {
   const sent = serve();
   render(<DiagnosticsInsight />);
-  const ports = await screen.findByRole("img", { name: "Top usage ports" });
-  await userEvent.click(ports.querySelector("path") as SVGPathElement);
+  const ports = await screen.findByRole("group", { name: "Top usage ports" });
+  await userEvent.click(within(ports).getAllByRole("button")[0] as HTMLElement);
   expect(await screen.findByRole("tab", { name: "Details" })).toHaveAttribute(
     "aria-selected",
     "true",

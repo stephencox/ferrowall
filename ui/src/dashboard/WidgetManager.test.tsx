@@ -777,10 +777,15 @@ test("options from several answers", async () => {
 function Retitling({ onTitle }: WidgetProps) {
   return (
     <>
-      <button onClick={() => onTitle("Health Graph: System — cpu")}>
+      <button
+        type="button"
+        onClick={() => onTitle("Health Graph: System — cpu")}
+      >
         retitle
       </button>
-      <button onClick={() => onTitle(undefined)}>untitle</button>
+      <button type="button" onClick={() => onTitle(undefined)}>
+        untitle
+      </button>
     </>
   );
 }

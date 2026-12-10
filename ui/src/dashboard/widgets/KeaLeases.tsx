@@ -2,17 +2,18 @@
 // added-up counts, every tick; both off links to Kea's settings. Stock asks each family for
 // the leases to show and shows them all, so up to twice as many; here it is that many in
 // all. The counts' labels are stock's own English ("Active", "Inactive", "Total").
-import type { ReactNode } from "react";
 import { call } from "../../api";
-import { TableWidget } from "../TableWidget";
+import { type LeftRow, TableWidget } from "../TableWidget";
 import { useWidgetLoad, type WidgetProps, type WidgetType } from "../Widget";
 import {
+  leaseKey,
   leaseOptions,
   leaseRow,
   leasesToShow,
   message,
   type Lease,
 } from "./leases";
+import { keyer } from "../../unique";
 
 interface Search {
   rows?: unknown;
@@ -77,16 +78,22 @@ function KeaLeasesWidget({ config, translations, tick }: WidgetProps) {
   if (data.total === 0)
     return message(translations.noleases, "/ui/kea/dhcp/leases4");
   const notAvailable = translations.notavailable ?? "";
-  const rows: Array<[ReactNode, ReactNode]> = [
-    [
-      <span>{`Active: ${data.active} | Inactive: ${data.inactive} | Total: ${data.total}`}</span>,
-      "",
-    ],
+  // The counts' row first; a lease's key is its family, address and MAC.
+  const key = keyer();
+  const rows: LeftRow[] = [
+    {
+      key: key("counts"),
+      head: (
+        <span>{`Active: ${data.active} | Inactive: ${data.inactive} | Total: ${data.total}`}</span>
+      ),
+      value: "",
+    },
     ...data.rows.map(({ lease, family }) =>
       leaseRow(
         lease,
         notAvailable,
         `/ui/kea/dhcp/${family === "v4" ? "leases4" : "leases6"}`,
+        key(`${family} ${leaseKey(lease)}`),
       ),
     ),
   ];

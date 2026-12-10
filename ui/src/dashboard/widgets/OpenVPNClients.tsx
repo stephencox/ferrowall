@@ -13,11 +13,10 @@ import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import type { ReactNode } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
 import { formatBytes } from "../format";
-import { TableWidget } from "../TableWidget";
+import { type LeftRow, TableWidget } from "../TableWidget";
 import { useWidgetLoad, type WidgetProps, type WidgetType } from "../Widget";
 import { useLocked } from "./locked";
 
@@ -83,14 +82,18 @@ function OpenVPNClientsWidget({ translations, tick }: WidgetProps) {
         });
     };
   };
-  const rows: Array<[ReactNode, ReactNode]> = [...servers.values()].map(
-    (server) => [
+  // A row per server, by its id (a map's keys, so unique).
+  const rows: LeftRow[] = [...servers].map(([id, server]) => ({
+    key: `server ${id}`,
+    head: (
       <div>
         {`${translations.server ?? ""} ${server.description}`}
         <Box sx={{ py: 0.5, fontSize: 12 }}>
           {`${translations.clients ?? ""}: ${server.clients.length}`}
         </Box>
-      </div>,
+      </div>
+    ),
+    value: (
       <div>
         {[...server.clients]
           .sort((a, b) => total(b) - total(a))
@@ -157,9 +160,9 @@ function OpenVPNClientsWidget({ translations, tick }: WidgetProps) {
               </Box>
             );
           })}
-      </div>,
-    ],
-  );
+      </div>
+    ),
+  }));
   return <TableWidget rows={rows} />;
 }
 

@@ -19,10 +19,11 @@ import Link from "@mui/material/Link";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { form } from "../api";
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
+import { useRequest } from "../request";
 
 const STATUS = "/api/core/system/status";
 const DISMISS = "/api/core/system/dismiss_status";
@@ -94,9 +95,10 @@ export function useSystemStatus(path: string): {
     status?: Status;
     refused: boolean;
   }>({ path, refused: false });
-  const [asked, setAsked] = useState(0);
+  const [request, reload] = useRequest({ path });
   useEffect(() => {
     let current = true;
+    const { path } = request;
     const query = new URLSearchParams({ path }).toString();
     // Not through call(): the ACL answers a user without System: Status with a redirect,
     // and a manual redirect leaves the browser's follow-up request to "/" pending. Here a
@@ -132,8 +134,7 @@ export function useSystemStatus(path: string): {
     return () => {
       current = false;
     };
-  }, [path, asked]);
-  const reload = useCallback(() => setAsked((count) => count + 1), []);
+  }, [request]);
   if (found.path !== path) return { refused: false, reload };
   return { status: found.status, refused: found.refused, reload };
 }

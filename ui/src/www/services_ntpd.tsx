@@ -52,6 +52,8 @@ interface Data {
 }
 
 interface Server {
+  /** The row's own identity while the page is open (its key); not posted. */
+  id: string;
   host: string;
   prefer: boolean;
   ispool: boolean;
@@ -103,7 +105,15 @@ const filled = (value: unknown) =>
   value !== "0" &&
   !(Array.isArray(value) && value.length === 0);
 
+/** A new row's identity: rows are added, removed and edited in place. */
+let rowsMade = 0;
+const rowId = () => {
+  rowsMade += 1;
+  return `server ${String(rowsMade)}`;
+};
+
 const blank = (): Server => ({
+  id: rowId(),
   host: "",
   prefer: false,
   ispool: false,
@@ -130,6 +140,7 @@ function values(data: Data): Values {
   };
   return {
     servers: hosts.map((host) => ({
+      id: rowId(),
       host,
       prefer: p.timeservers_prefer.includes(host),
       ispool: p.timeservers_ispool.includes(host),
@@ -292,7 +303,7 @@ export function ServicesNtpd() {
                 </TableHead>
                 <TableBody>
                   {current.servers.map((row, at) => (
-                    <TableRow key={at}>
+                    <TableRow key={row.id}>
                       <TableCell>
                         <IconButton
                           size="small"

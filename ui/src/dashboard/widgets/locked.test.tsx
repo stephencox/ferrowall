@@ -20,6 +20,7 @@ function Acting({ tick }: WidgetProps) {
       <span>{`list ${data?.n ?? "none"}`}</span>
       <span>{`busy ${locked.busy ?? "free"}`}</span>
       <button
+        type="button"
         onClick={() =>
           void locked.run("act", () => call("POST", "/api/act", {}))
         }

@@ -13,13 +13,13 @@ import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import type { ReactNode } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
 import { formatBytes } from "../format";
-import { TableWidget } from "../TableWidget";
+import { type LeftRow, TableWidget } from "../TableWidget";
 import { useWidgetLoad, type WidgetProps, type WidgetType } from "../Widget";
 import { useLocked } from "./locked";
+import { keyer } from "../../unique";
 
 const PHASE1 = "/api/ipsec/sessions/search_phase1";
 
@@ -66,13 +66,18 @@ function IpsecTunnelsWidget({ translations, tick }: WidgetProps) {
     value !== null && value !== undefined && value !== 0
       ? formatBytes(value)
       : na;
-  const rows: Array<[ReactNode, ReactNode]> = [
-    [
-      <span>
-        {`${translations.total ?? ""}: ${tunnels.length} | ${translations.online ?? ""}: ${online} | ${translations.offline ?? ""}: ${tunnels.length - online}`}
-      </span>,
-      "",
-    ],
+  // The counts' row, then a row per tunnel: its phase 1's name.
+  const key = keyer();
+  const rows: LeftRow[] = [
+    {
+      key: key("counts"),
+      head: (
+        <span>
+          {`${translations.total ?? ""}: ${tunnels.length} | ${translations.online ?? ""}: ${online} | ${translations.offline ?? ""}: ${tunnels.length - online}`}
+        </span>
+      ),
+      value: "",
+    },
   ];
   for (const tunnel of tunnels) {
     const connected = tunnel.connected === true;
@@ -82,65 +87,74 @@ function IpsecTunnelsWidget({ translations, tick }: WidgetProps) {
     const defunct = ikeid === null || ikeid === undefined;
     const action = connected ? "disconnect" : "connect";
     const control = `${action}/${text(ikeid)}`;
-    rows.push([
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-        <SwapHorizIcon
-          color={connected ? "success" : "error"}
-          titleAccess={connected ? translations.online : translations.offline}
-          sx={{ fontSize: 16 }}
-        />
-        <b>{description}</b>
-      </Stack>,
-      <div>
-        <Stack direction="row" sx={{ alignItems: "center" }}>
-          <Link
-            href={`/ui/ipsec/sessions#search=${encodeURIComponent(text(tunnel.name))}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {`${text(tunnel["local-addrs"]) || na} | ${text(tunnel["remote-addrs"]) || na}`}
-          </Link>
-          {!defunct && (
-            <IconButton
-              size="small"
-              sx={{ ml: "auto" }}
-              aria-label={`${translations[action] ?? action}: ${description}`}
-              title={translations[action]}
-              onClick={() =>
-                void locked.run(control, () =>
-                  call("POST", `/api/ipsec/sessions/${action}/${text(ikeid)}`, {
-                    ikeid: text(ikeid),
-                  }),
-                )
-              }
-            >
-              {locked.busy === control ? (
-                <CircularProgress size={13} color="inherit" />
-              ) : connected ? (
-                <CloseIcon sx={{ fontSize: 13 }} />
-              ) : (
-                <PlayArrowIcon sx={{ fontSize: 13 }} />
-              )}
-            </IconButton>
-          )}
+    rows.push({
+      key: key(`tunnel ${text(tunnel.name)}`),
+      head: (
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          <SwapHorizIcon
+            color={connected ? "success" : "error"}
+            titleAccess={connected ? translations.online : translations.offline}
+            sx={{ fontSize: 16 }}
+          />
+          <b>{description}</b>
         </Stack>
+      ),
+      value: (
         <div>
-          {defunct
-            ? translations.defunct
-            : installTime === null || installTime === undefined
-              ? translations.nophase2connected
-              : `${translations.installtime ?? ""}: ${text(installTime)}s`}
+          <Stack direction="row" sx={{ alignItems: "center" }}>
+            <Link
+              href={`/ui/ipsec/sessions#search=${encodeURIComponent(text(tunnel.name))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {`${text(tunnel["local-addrs"]) || na} | ${text(tunnel["remote-addrs"]) || na}`}
+            </Link>
+            {!defunct && (
+              <IconButton
+                size="small"
+                sx={{ ml: "auto" }}
+                aria-label={`${translations[action] ?? action}: ${description}`}
+                title={translations[action]}
+                onClick={() =>
+                  void locked.run(control, () =>
+                    call(
+                      "POST",
+                      `/api/ipsec/sessions/${action}/${text(ikeid)}`,
+                      {
+                        ikeid: text(ikeid),
+                      },
+                    ),
+                  )
+                }
+              >
+                {locked.busy === control ? (
+                  <CircularProgress size={13} color="inherit" />
+                ) : connected ? (
+                  <CloseIcon sx={{ fontSize: 13 }} />
+                ) : (
+                  <PlayArrowIcon sx={{ fontSize: 13 }} />
+                )}
+              </IconButton>
+            )}
+          </Stack>
+          <div>
+            {defunct
+              ? translations.defunct
+              : installTime === null || installTime === undefined
+                ? translations.nophase2connected
+                : `${translations.installtime ?? ""}: ${text(installTime)}s`}
+          </div>
+          {installTime !== null && (
+            <Box sx={{ pb: 1 }}>
+              <ArrowDownwardIcon sx={{ fontSize: 13 }} />{" "}
+              {bytes(tunnel["bytes-in"])} |{" "}
+              <ArrowUpwardIcon sx={{ fontSize: 13 }} />{" "}
+              {bytes(tunnel["bytes-out"])}
+            </Box>
+          )}
         </div>
-        {installTime !== null && (
-          <Box sx={{ pb: 1 }}>
-            <ArrowDownwardIcon sx={{ fontSize: 13 }} />{" "}
-            {bytes(tunnel["bytes-in"])} |{" "}
-            <ArrowUpwardIcon sx={{ fontSize: 13 }} />{" "}
-            {bytes(tunnel["bytes-out"])}
-          </Box>
-        )}
-      </div>,
-    ]);
+      ),
+    });
   }
   return <TableWidget rows={rows} />;
 }

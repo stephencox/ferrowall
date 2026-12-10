@@ -249,6 +249,9 @@ export function TimeChart({
     (_, index) => first + ((last - first) * index) / ticks,
   );
   const label = last - first < 600_000 ? clockSeconds : clock;
+  // A bubble's tooltip, and its button's name.
+  const bubbleName = (one: Series, point: TimePoint) =>
+    `${label(point.x)} ${one.label}${point.z ? `: ${point.z}` : ""} (${(point.y ?? 0).toLocaleString()})`;
   const colorOf = (one: Series, index: number) =>
     one.color ?? DARK_TWO[index % DARK_TWO.length] ?? "#666666";
 
@@ -306,7 +309,7 @@ export function TimeChart({
       <Box
         component="svg"
         ref={svgRef}
-        role="img"
+        role={bubbles && onPoint ? "group" : "img"}
         aria-label={title}
         viewBox={`0 0 ${WIDTH} ${height}`}
         sx={{ width: "100%", height, userSelect: "none" }}
@@ -392,15 +395,54 @@ export function TimeChart({
                     r={point.r}
                     fill={`${color}80`}
                     stroke={color}
-                    style={{ cursor: onPoint ? "pointer" : undefined }}
-                    onClick={() => onPoint?.(one, point)}
                   >
-                    <title>{`${label(point.x)} ${one.label}${point.z ? `: ${point.z}` : ""} (${(point.y ?? 0).toLocaleString()})`}</title>
+                    <title>{bubbleName(one, point)}</title>
                   </circle>
                 ))}
             </g>
           );
         })}
+        {bubbles && onPoint && (
+          // Each bubble one can act on is a round button over it.
+          <foreignObject x={0} y={0} width={WIDTH} height={height}>
+            <Box sx={{ position: "relative", width: WIDTH, height }}>
+              {shown.flatMap((one) => {
+                const y = yOf(one);
+                return one.points
+                  .filter((point) => point.y !== null && (point.r ?? 0) > 0)
+                  .map((point) => {
+                    const r = point.r ?? 0;
+                    const name = bubbleName(one, point);
+                    return (
+                      <Box
+                        component="button"
+                        type="button"
+                        key={`${one.label} ${point.x} ${point.z ?? ""}`}
+                        aria-label={name}
+                        title={name}
+                        onClick={() => onPoint(one, point)}
+                        sx={{
+                          position: "absolute",
+                          left: x(point.x) - r,
+                          top: y(point.y ?? 0) - r,
+                          width: 2 * r,
+                          height: 2 * r,
+                          p: 0,
+                          border: 0,
+                          borderRadius: "50%",
+                          background: "transparent",
+                          cursor: "pointer",
+                          "&:focus-visible": {
+                            outline: "2px solid currentColor",
+                          },
+                        }}
+                      />
+                    );
+                  });
+              })}
+            </Box>
+          </foreignObject>
+        )}
       </Box>
       {nearest !== null && (
         <Stack spacing={0} sx={{ alignItems: "center" }}>

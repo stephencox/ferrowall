@@ -6,7 +6,9 @@ const version = process.argv[2];
 const lines = readFileSync(0, "utf8").split("\n").filter(Boolean);
 const running = lines.find((line) => line.startsWith("version "))?.slice(8);
 if (running !== version) {
-  console.error(`the box runs ${running ?? "an unknown version"}, not ${version}`);
+  console.error(
+    `the box runs ${running ?? "an unknown version"}, not ${version}`,
+  );
   process.exit(1);
 }
 const files = {};
@@ -24,4 +26,6 @@ const sorted = Object.fromEntries(
     .sort()
     .map((path) => [path, files[path]]),
 );
-process.stdout.write(`${JSON.stringify({ version, files: sorted }, null, 1)}\n`);
+process.stdout.write(
+  `${JSON.stringify({ version, files: sorted }, null, 1)}\n`,
+);

@@ -14,6 +14,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import { Fragment, useState } from "react";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 import { Tool } from "./tool";
 
 const text = (value: unknown) =>
@@ -66,12 +67,13 @@ function Results({ response }: { response: unknown }) {
             const lines = Array.isArray(answer.answers)
               ? answer.answers.map(text)
               : [];
+            const lineKey = keyer();
             return (
               <TableRow key={type}>
                 <TableCell>{type}</TableCell>
                 <TableCell>
                   {lines.map((line, at) => (
-                    <Fragment key={`${at}-${line}`}>
+                    <Fragment key={lineKey(line)}>
                       {at > 0 && <br />}
                       {line}
                     </Fragment>

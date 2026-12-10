@@ -157,17 +157,18 @@ export function useTick(): number {
  * way. A failure shows the frame's "Failed to load widget" until a tick succeeds; an
  * answer that comes after the widget has gone, or after a newer tick, is dropped. */
 export function useWidgetData<T>(path: string, tick: number): T | undefined {
-  return useWidgetLoad(tick, path, () => call<T>("GET", path));
+  return useWidgetLoad(tick, path, (asked) => call<T>("GET", asked));
 }
 
 /** `load` run on every tick and whenever `key` changes (what it asks: a path, a body),
  * under a request's rules: its failure shows "Failed to load widget" until a load succeeds,
  * one unanswered after 20 s fails, and an answer after the widget has gone, after a newer
- * load, or after giving up is dropped. For reads of several steps or POST bodies. */
+ * load, or after giving up is dropped. For reads of several steps or POST bodies. `load`
+ * is given the key and the tick it loads for. */
 export function useWidgetLoad<T>(
   tick: number,
   key: string,
-  load: () => Promise<T>,
+  load: (key: string, tick: number) => Promise<T>,
 ): T | undefined {
   const { failed, begin } = useContext(WidgetStatus);
   const [data, setData] = useState<T>();
@@ -186,7 +187,7 @@ export function useWidgetLoad<T>(
       failed(true);
       end();
     }, REQUEST_TIMEOUT);
-    latest.current().then(
+    latest.current(key, tick).then(
       (found) => {
         clearTimeout(timer);
         if (current) {
@@ -277,8 +278,10 @@ export function WidgetFrame({
 }) {
   const t = useTranslations();
   const [failed, setFailed] = useState(false);
-  const [tick, setTick] = useState(0);
-  const [settled, setSettled] = useState(0);
+  // The tick, and how many times its requests have all settled: each change of either arms
+  // the next tick anew.
+  const [round, setRound] = useState({ tick: 0, settled: 0 });
+  const tick = round.tick;
   const pending = useRef(0);
   const begin = useCallback(() => {
     pending.current += 1;
@@ -287,7 +290,8 @@ export function WidgetFrame({
       if (ended) return;
       ended = true;
       pending.current -= 1;
-      if (pending.current === 0) setSettled((count) => count + 1);
+      if (pending.current === 0)
+        setRound((now) => ({ ...now, settled: now.settled + 1 }));
     };
   }, []);
   const status = useMemo(() => ({ failed: setFailed, begin }), [begin]);
@@ -295,12 +299,15 @@ export function WidgetFrame({
   // begun: the next tick is armed once none is pending.
   useEffect(() => {
     if (tickTimeout === undefined || pending.current > 0) return undefined;
+    // Only this timer moves the tick, and a new round clears it first: the next tick is
+    // this round's plus one.
+    const next = round.tick + 1;
     const timer = setTimeout(
-      () => setTick((count) => count + 1),
+      () => setRound((now) => ({ ...now, tick: next })),
       tickTimeout * 1000,
     );
     return () => clearTimeout(timer);
-  }, [tick, settled, tickTimeout]);
+  }, [round, tickTimeout]);
   const button = (label: string, icon: ReactNode, onClick: () => void) => (
     <IconButton size="small" aria-label={label} title={label} onClick={onClick}>
       {icon}

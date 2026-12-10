@@ -124,7 +124,9 @@ export function StatusTab({
       ? info.product
       : ({} as Record<string, unknown>);
   const check = product.product_check as
-    { last_check?: string } | null | undefined;
+    | { last_check?: string }
+    | null
+    | undefined;
   const checked = info ? (check ? text(check.last_check) : t("N/A")) : "";
   const license =
     product.product_license && typeof product.product_license === "object"
@@ -393,14 +395,15 @@ export function PluginsTab({
             ["1", "2"].includes(row.tier ?? "") ||
             row.installed === "1" ||
             row.configured === "1";
-          const cells = [
-            text(row.name) + state.status,
-            text(row.version),
-            text(row.flatsize),
-            text(row.tier),
-            text(row.repository),
-            text(row.comment),
-          ];
+          const columns = {
+            name: text(row.name) + state.status,
+            version: text(row.version),
+            size: text(row.flatsize),
+            tier: text(row.tier),
+            repository: text(row.repository),
+            comment: text(row.comment),
+          };
+          const cells = Object.values(columns);
           const shown = (supported || full) && matches(search, cells);
           const mark = (value: string) =>
             !state.bold ? (
@@ -417,8 +420,8 @@ export function PluginsTab({
               key={row.name}
               sx={shown ? undefined : { display: "none" }}
             >
-              {cells.map((cell, index) => (
-                <TableCell key={index}>{mark(cell)}</TableCell>
+              {Object.entries(columns).map(([column, cell]) => (
+                <TableCell key={column}>{mark(cell)}</TableCell>
               ))}
               <TableCell sx={{ whiteSpace: "nowrap" }}>
                 <Action
@@ -500,21 +503,22 @@ export function PackagesTab({
       />
       <TableBody>
         {installed.map((row) => {
-          const cells = [
-            text(row.name),
-            text(row.version),
-            text(row.flatsize),
-            text(row.repository),
-            text(row.license),
-            text(row.comment),
-          ];
+          const columns = {
+            name: text(row.name),
+            version: text(row.version),
+            size: text(row.flatsize),
+            repository: text(row.repository),
+            license: text(row.license),
+            comment: text(row.comment),
+          };
+          const cells = Object.values(columns);
           return (
             <TableRow
               key={row.name}
               sx={matches(search, cells) ? undefined : { display: "none" }}
             >
-              {cells.map((cell, index) => (
-                <TableCell key={index}>{cell}</TableCell>
+              {Object.entries(columns).map(([column, cell]) => (
+                <TableCell key={column}>{cell}</TableCell>
               ))}
               <TableCell sx={{ whiteSpace: "nowrap" }}>
                 <Action

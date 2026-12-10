@@ -80,14 +80,17 @@ test("a bubble's click names its series and point; a hidden one draws nothing", 
       onPoint={picked}
     />,
   );
-  const circles = screen
-    .getByRole("img", { name: "Clients" })
-    .querySelectorAll("circle");
-  expect(circles).toHaveLength(1);
-  const first = circles[0];
-  if (!first) throw new Error("no bubble");
-  await userEvent.click(first);
-  expect(picked).toHaveBeenCalledWith(clients[0], clients[0]?.points[0]);
+  const chart = screen.getByRole("group", { name: "Clients" });
+  expect(chart.querySelectorAll("circle")).toHaveLength(1);
+  // Each bubble is a button named as its tooltip, by mouse or keyboard.
+  const bubble = screen.getByRole("button", {
+    name: /^\d\d:\d\d lab-host: 192\.0\.2\.5 \(4\)$/,
+  });
+  await userEvent.click(bubble);
+  expect(picked).toHaveBeenLastCalledWith(clients[0], clients[0]?.points[0]);
+  bubble.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(picked).toHaveBeenCalledTimes(2);
 });
 
 /** The chart's svg, sized as drawn (800 wide) so client x is chart x. */

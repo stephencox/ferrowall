@@ -44,6 +44,7 @@ import type { FormGrid } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { useRequest } from "../../request";
 import { SETTINGS, UnboundService } from "./shared";
 
 const API = "/api/unbound/overview/";
@@ -342,18 +343,20 @@ function TopList({
   const t = useTranslations();
   const listed = Object.entries(entries);
   const any = Object.values(policies).some((policy) => policy.enabled === "1");
+  const ranks = Array.from({ length: maximum }, (_, index) => index + 1);
   return (
     <Paper variant="outlined" sx={{ flex: 1 }}>
       <List dense>
         <ListItem>
           <Typography sx={{ fontWeight: "bold" }}>{title}</Typography>
         </ListItem>
-        {Array.from({ length: maximum }, (_, index) => {
-          const [domain, stat] = listed[index] ?? [];
+        {ranks.map((rank) => {
+          const [domain, stat] = listed[rank - 1] ?? [];
+          // An empty place is its rank, as it reads.
           if (!domain || !stat)
             return (
-              <ListItem key={index}>
-                {`${String(index + 1)}. `}0 (0.0%)
+              <ListItem key={`${String(rank)}.`}>
+                {`${String(rank)}. `}0 (0.0%)
               </ListItem>
             );
           const uuid = blocked ? (stat.latest_policy_uuid ?? "") : "";
@@ -387,7 +390,7 @@ function TopList({
                 </Stack>
               }
             >
-              {`${String(index + 1)}. ${domain} ${policy ? `(${policy.description ?? ""})` : ""}`}
+              {`${String(rank)}. ${domain} ${policy ? `(${policy.description ?? ""})` : ""}`}
             </ListItem>
           );
         })}
@@ -719,11 +722,14 @@ export function UnboundOverview() {
   const [startups, setStartups] = useState(0);
   const [resetting, setResetting] = useState(false);
   const [failure, setFailure] = useState<string>();
+  // The service's state and DNSSEC setting, read again after each start (`startups`).
+  const [request] = useRequest({
+    enabled: `${API}is_enabled`,
+    settings: `${SETTINGS}get`,
+    startups,
+  });
   useEffect(() => {
-    call<{ enabled?: string | number | boolean }>(
-      "GET",
-      `${API}is_enabled`,
-    ).then(
+    call<{ enabled?: string | number | boolean }>("GET", request.enabled).then(
       (answer) => {
         // `is_enabled.enabled == 0`, loosely.
         const on = !["0", "", "false"].includes(String(answer.enabled ?? "0"));
@@ -734,12 +740,12 @@ export function UnboundOverview() {
     );
     call<{ unbound?: { general?: { dnssec?: unknown } } }>(
       "GET",
-      `${SETTINGS}get`,
+      request.settings,
     ).then(
       (answer) => setDnssec(String(answer.unbound?.general?.dnssec) === "1"),
       () => undefined,
     );
-  }, [startups]);
+  }, [request]);
   const reset = async () => {
     setResetting(false);
     try {

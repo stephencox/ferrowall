@@ -1,19 +1,37 @@
 // BaseTableWidget.js's tables: `left` (a header and its value per row, a value of several
 // lines listed under its header), `top` (column headers, then rows) and `none` (rows only).
+//
+// Every row carries a key, an identity from the data that is unique in its table; a row's
+// cells, a header's cells and a value's lines are records by key (each column's id or each
+// line's identity), drawn in their insertion order. A key must not look like an integer:
+// a record lists those first.
 import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
 
 type Cell = ReactNode;
+/** Cells by their column's id (or lines by their identity), in order. */
+export type Cells = Record<string, Cell>;
+/** A row of a `top` or `none` table. */
+export type GridRow = { key: string; cells: Cells };
+/** A row of a `left` table: its header, then one value or several lines. */
+export type LeftRow =
+  | { key: string; head: Cell; value: Cell }
+  | { key: string; head: Cell; lines: Cells };
 
 export function TableWidget(
   props:
-    | { rows: Array<[Cell, Cell | Cell[]]> }
-    | { header: Cell[]; rows: Cell[][] }
-    | { headerless: true; rows: Cell[][] },
+    | { rows: LeftRow[] }
+    | { header: Cells; rows: GridRow[] }
+    | { headerless: true; rows: GridRow[] },
 ) {
   if ("header" in props || "headerless" in props) {
     const header = "header" in props ? props.header : undefined;
-    const columns = header?.length ?? props.rows[0]?.length ?? 1;
+    const first = props.rows[0];
+    const columns = header
+      ? Object.keys(header).length
+      : first
+        ? Object.keys(first.cells).length
+        : 1;
     return (
       <Box
         role="table"
@@ -27,17 +45,17 @@ export function TableWidget(
       >
         {header && (
           <Box role="row" sx={{ display: "contents", fontWeight: 600 }}>
-            {header.map((cell, index) => (
-              <Box role="columnheader" key={index}>
+            {Object.entries(header).map(([column, cell]) => (
+              <Box role="columnheader" key={column}>
                 {cell}
               </Box>
             ))}
           </Box>
         )}
-        {props.rows.map((row, at) => (
-          <Box role="row" key={at} sx={{ display: "contents" }}>
-            {row.map((cell, index) => (
-              <Box role="cell" key={index} sx={{ overflowWrap: "anywhere" }}>
+        {props.rows.map((row) => (
+          <Box role="row" key={row.key} sx={{ display: "contents" }}>
+            {Object.entries(row.cells).map(([column, cell]) => (
+              <Box role="cell" key={column} sx={{ overflowWrap: "anywhere" }}>
                 {cell}
               </Box>
             ))}
@@ -48,10 +66,10 @@ export function TableWidget(
   }
   return (
     <Box role="table" sx={{ fontSize: "0.875rem" }}>
-      {props.rows.map(([head, value], at) => (
+      {props.rows.map((row) => (
         <Box
           role="row"
-          key={at}
+          key={row.key}
           sx={{
             display: "flex",
             flexWrap: "wrap",
@@ -64,12 +82,14 @@ export function TableWidget(
             role="rowheader"
             sx={{ fontWeight: 600, flex: "1 1 50%", minWidth: 120 }}
           >
-            {head}
+            {row.head}
           </Box>
           <Box role="cell" sx={{ flex: "1 1 50%", overflowWrap: "anywhere" }}>
-            {Array.isArray(value)
-              ? value.map((line, index) => <div key={index}>{line}</div>)
-              : value}
+            {"lines" in row
+              ? Object.entries(row.lines).map(([line, cell]) => (
+                  <div key={line}>{cell}</div>
+                ))
+              : row.value}
           </Box>
         </Box>
       ))}

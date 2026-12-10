@@ -95,6 +95,7 @@ export const API_LIVE = {
   "/api/firewall/filter_util/rule_stats": { shape: true },
   "/api/diagnostics/system/system_resources": { shape: true },
   "/api/diagnostics/system/memory": { shape: true },
+  // The interfaces' counters move.
   "/api/diagnostics/traffic/interface": { shape: true },
   "/api/diagnostics/activity/get_activity": { shape: true },
   "/api/diagnostics/interface/get_interface_statistics": { shape: true },
@@ -106,8 +107,7 @@ export const API_LIVE = {
   // The firewall log grows with the comparison's own connections.
   "/api/diagnostics/firewall/log": { shape: true, kind: "protoname" },
   "/api/diagnostics/firewall/stats": { shape: true },
-  // The interfaces' counters move, and iftop sees whichever hosts talked in its 2 s.
-  "/api/diagnostics/traffic/interface": { shape: true },
+  // iftop sees whichever hosts talked in its 2 s.
   "/api/diagnostics/traffic/top/lan": { shape: true },
   "/api/diagnostics/log/core/firewall": { shape: true },
   "/api/diagnostics/log/core/filter": { shape: true },
@@ -139,8 +139,7 @@ export const API_LIVE = {
   // IPsec's generated key pairs: new keys on every call.
   "/api/ipsec/key_pairs/gen_key_pair/rsa/1024": { shape: true },
   "/api/ipsec/key_pairs/gen_key_pair/ecdsa/0521": { shape: true },
-  // A fresh WireGuard key pair or PSK on every call.
-  "/api/wireguard/server/key_pair": { shape: true },
+  // A fresh WireGuard PSK on every call.
   "/api/wireguard/client/psk": { shape: true },
   // Handshakes and byte counters move with the tunnels' keepalives.
   "/api/wireguard/service/show": {

@@ -10,6 +10,7 @@ import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import type { GridColumn } from "../../forms/types";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 
 const API = "/api/auth/priv/";
 
@@ -22,8 +23,9 @@ export function AuthPriv() {
     lines: (row: Row, column: GridColumn) => {
       const value = row[column["column-id"]];
       const text = typeof value === "string" ? value : "";
+      const lineKey = keyer();
       return text.split("\n").map((line, index) => (
-        <Fragment key={index}>
+        <Fragment key={lineKey(line)}>
           {index > 0 && <br />}
           {line}
         </Fragment>

@@ -38,6 +38,7 @@ import { ModelGrid } from "../../grid/ModelGrid";
 import { shownValue, type Row } from "../../grid/search";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 import { navigate } from "../../navigation";
 import { QrCode } from "../../QrCode";
 
@@ -260,18 +261,21 @@ export function AuthUser() {
       );
     },
     // Each authority on its own line.
-    authority: (row: Row, column: GridColumn) => (
-      <span>
-        {shownValue(row, column["column-id"])
-          .split(",")
-          .map((line, index) => (
-            <Fragment key={index}>
-              {index > 0 && <br />}
-              {line}
-            </Fragment>
-          ))}
-      </span>
-    ),
+    authority: (row: Row, column: GridColumn) => {
+      const lineKey = keyer();
+      return (
+        <span>
+          {shownValue(row, column["column-id"])
+            .split(",")
+            .map((line, index) => (
+              <Fragment key={lineKey(line)}>
+                {index > 0 && <br />}
+                {line}
+              </Fragment>
+            ))}
+        </span>
+      );
+    },
   };
   const rowCommands = (row: Row) => {
     const uuid = shownValue(row, "uuid");

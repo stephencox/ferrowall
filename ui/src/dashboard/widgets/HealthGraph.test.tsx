@@ -37,7 +37,9 @@ vi.mock("../../charts/TimeChart", async (importOriginal) => {
         data-logarithmic={String(logarithmic)}
         data-range={zoom?.range ? zoom.range.join("-") : "none"}
       >
-        <button onClick={() => zoom?.onRange([1, 2])}>drag</button>
+        <button type="button" onClick={() => zoom?.onRange([1, 2])}>
+          drag
+        </button>
       </div>
     ),
   };

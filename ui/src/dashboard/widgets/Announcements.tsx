@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { decodeEntities } from "../../html";
 import { TableWidget } from "../TableWidget";
 import { useWidgetData, type WidgetProps, type WidgetType } from "../Widget";
+import { keyer } from "../../unique";
 
 interface Item {
   title?: unknown;
@@ -41,33 +42,39 @@ function AnnouncementsWidget({ translations, tick }: WidgetProps) {
   if (!data) return null;
   const items = Array.isArray(data.items) ? data.items : [];
   if (items.length === 0) return <Box>{translations.no_feed}</Box>;
+  const key = keyer();
   return (
     <TableWidget
       headerless
-      rows={items.map((item) => [
-        <div>
-          <Typography
-            component="strong"
-            color="primary"
-            sx={{ fontWeight: 700, display: "block" }}
-          >
-            {text(item.title)}
-          </Typography>
-          <Typography variant="caption" component="div">
-            <em>
-              <Link
-                href={web(text(item.link))}
-                target="_new"
-                rel="noopener noreferrer"
-                color="text.secondary"
+      rows={items.map((item) => ({
+        key: key(`${text(item.link)} ${text(item.title)}`),
+        cells: {
+          item: (
+            <div>
+              <Typography
+                component="strong"
+                color="primary"
+                sx={{ fontWeight: 700, display: "block" }}
               >
-                {text(item.pubDate)}
-              </Link>
-            </em>
-          </Typography>
-          <div>{stripped(text(item.description))}</div>
-        </div>,
-      ])}
+                {text(item.title)}
+              </Typography>
+              <Typography variant="caption" component="div">
+                <em>
+                  <Link
+                    href={web(text(item.link))}
+                    target="_new"
+                    rel="noopener noreferrer"
+                    color="text.secondary"
+                  >
+                    {text(item.pubDate)}
+                  </Link>
+                </em>
+              </Typography>
+              <div>{stripped(text(item.description))}</div>
+            </div>
+          ),
+        },
+      }))}
     />
   );
 }

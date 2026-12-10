@@ -14,10 +14,10 @@ import StorageIcon from "@mui/icons-material/Storage";
 import ViewInArIcon from "@mui/icons-material/ViewInAr";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import type { ReactNode } from "react";
 import { decodeEntities } from "../../html";
-import { TableWidget } from "../TableWidget";
+import { type LeftRow, TableWidget } from "../TableWidget";
 import { useWidgetData, type WidgetProps, type WidgetType } from "../Widget";
+import { keyer } from "../../unique";
 
 /** The service types' keys in Monit's order (0–8), and stock's icon for each. */
 const TYPES = [
@@ -50,27 +50,32 @@ function MonitWidget({ translations, tick }: WidgetProps) {
     return <Link href="/ui/monit">{translations.unconfigured}</Link>;
   const found = data.status?.service;
   const services = Array.isArray(found) ? found : found ? [found] : [];
-  const rows: Array<[ReactNode, ReactNode]> = services.map((service) => {
+  const key = keyer();
+  const rows: LeftRow[] = services.map((service) => {
     const ok = text(service.status) === "0";
     const attributes = service["@attributes"] as
-      Record<string, unknown> | undefined;
+      | Record<string, unknown>
+      | undefined;
     const type = TYPES[Number(text(attributes?.type))];
     const TypeIcon = type?.[1] ?? CircleIcon;
-    return [
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-        <CircleIcon
-          color={ok ? "success" : "error"}
-          titleAccess={ok ? translations.ok : translations.failed}
-          sx={{ fontSize: 11 }}
-        />
-        <TypeIcon
-          titleAccess={type ? translations[type[0]] : undefined}
-          sx={{ fontSize: 13 }}
-        />
-        <Link href="/ui/monit/status">{text(service.name)}</Link>
-      </Stack>,
-      "",
-    ];
+    return {
+      key: key(text(service.name)),
+      head: (
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          <CircleIcon
+            color={ok ? "success" : "error"}
+            titleAccess={ok ? translations.ok : translations.failed}
+            sx={{ fontSize: 11 }}
+          />
+          <TypeIcon
+            titleAccess={type ? translations[type[0]] : undefined}
+            sx={{ fontSize: 13 }}
+          />
+          <Link href="/ui/monit/status">{text(service.name)}</Link>
+        </Stack>
+      ),
+      value: "",
+    };
   });
   return <TableWidget rows={rows} />;
 }

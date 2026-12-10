@@ -17,6 +17,10 @@ export function QrCode({ text, label }: { text: string; label: string }) {
   const modules = modulesOf(text);
   if (!modules) return null;
   const size = modules.length + 8;
+  // The dark modules, each at its place (a place is a module's identity).
+  const dark = modules.flatMap((line, row) =>
+    line.flatMap((on, col) => (on ? [{ x: col + 4, y: row + 4 }] : [])),
+  );
   return (
     <svg
       role="img"
@@ -27,20 +31,16 @@ export function QrCode({ text, label }: { text: string; label: string }) {
       shapeRendering="crispEdges"
     >
       <rect width={size} height={size} fill="#ffffff" />
-      {modules.flatMap((line, row) =>
-        line.map((dark, col) =>
-          dark ? (
-            <rect
-              key={`${row}-${col}`}
-              x={col + 4}
-              y={row + 4}
-              width={1}
-              height={1}
-              fill="#000000"
-            />
-          ) : null,
-        ),
-      )}
+      {dark.map(({ x, y }) => (
+        <rect
+          key={`${y}-${x}`}
+          x={x}
+          y={y}
+          width={1}
+          height={1}
+          fill="#000000"
+        />
+      ))}
     </svg>
   );
 }

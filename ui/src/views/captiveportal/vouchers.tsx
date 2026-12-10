@@ -24,6 +24,7 @@ import { localSearch } from "../../grid/local";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { useRequest } from "../../request";
 
 const V = "/api/captiveportal/voucher/";
 
@@ -281,8 +282,6 @@ export function CaptivePortalVouchers() {
   const [groups, setGroups] = useState<string[]>([]);
   const [group, setGroup] = useState("");
   const [groupsRead, setGroupsRead] = useState(0);
-  // Bumped to read the groups again, as updateVoucherGroupList() after each action.
-  const [refreshing, setRefreshing] = useState(0);
   const [vouchers, setVouchers] = useState<Row[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [asking, setAsking] = useState<Asking>();
@@ -298,7 +297,10 @@ export function CaptivePortalVouchers() {
       () => setProviders([]),
     );
   }, []);
+  // The provider's groups, read again after each action as updateVoucherGroupList() does.
+  const [groupsRequest, refresh] = useRequest({ provider });
   useEffect(() => {
+    const { provider } = groupsRequest;
     if (provider === "") return;
     void call<string[]>("GET", `${V}list_voucher_groups/${provider}/`).then(
       (answer) => {
@@ -309,7 +311,7 @@ export function CaptivePortalVouchers() {
       },
       () => undefined,
     );
-  }, [provider, refreshing]);
+  }, [groupsRequest]);
   useEffect(() => {
     if (provider === "" || groupsRead === 0) return;
     void call<Row[]>(
@@ -320,7 +322,6 @@ export function CaptivePortalVouchers() {
       () => setVouchers([]),
     );
   }, [provider, group, groupsRead]);
-  const refresh = () => setRefreshing((count) => count + 1);
   const source = useCallback(
     (request: SearchRequest) => Promise.resolve(localSearch(vouchers, request)),
     [vouchers],

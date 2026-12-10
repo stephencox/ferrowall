@@ -222,7 +222,7 @@ export function TrustCert() {
   /** The common name, filled with the chosen user when left empty. */
   const commonname: FieldRenderer = useMemo(
     () =>
-      function CommonName({ field, value, model, onChange }) {
+      ({ field, value, model, onChange }) => {
         return (
           <Field
             field={field}

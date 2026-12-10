@@ -113,7 +113,7 @@ export function UnboundOverrides() {
         reload={reload}
         select={false}
         rowCounts={[7, 20, 50, 100, 200, 500, -1]}
-        children={(row) => (row._children as Row[] | undefined) ?? []}
+        childRows={(row) => (row._children as Row[] | undefined) ?? []}
         override={(row) => (row.isAlias ? alias() : undefined)}
         formatters={{ mxformatter: (row) => shownServer(row) }}
         rowCommands={(row, add) =>

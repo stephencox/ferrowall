@@ -15,7 +15,7 @@ export const FORMS = { php: STOCK, rust: STOCK };
  */
 export async function login(page, side, base, user, pass) {
   const form = FORMS[side];
-  await page.goto(base + "/", { waitUntil: "load" });
+  await page.goto(`${base}/`, { waitUntil: "load" });
   await page.fill(form.user, user);
   await page.fill(form.pass, pass);
   await Promise.all([

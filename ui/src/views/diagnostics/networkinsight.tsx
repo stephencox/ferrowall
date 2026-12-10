@@ -31,6 +31,8 @@ import { TimeChart, type Series } from "../../charts/TimeChart";
 import { Choice } from "../../forms/Choice";
 import { byteFormat } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
+import { useRequest } from "../../request";
+import { keyer } from "../../unique";
 
 const API = "/api/diagnostics/networkinsight/";
 
@@ -300,11 +302,18 @@ function Totals({
   const now = Math.max(picked, shown);
   const range = timeRange(period, now);
   const times = `${range.from}/${range.to}`;
+  // Each read is asked again, up to then, whenever the tab is shown.
+  const [seriesRead] = useRequest({
+    times,
+    resolution: range.resolution,
+    shown,
+  });
+  const [topRead] = useRequest({ times, intf, shown });
 
   useEffect(() => {
     let current = true;
     asked<Timeserie[]>(
-      `${API}timeserie/FlowInterfaceTotals/bps/${times}/${range.resolution}/if,direction`,
+      `${API}timeserie/FlowInterfaceTotals/bps/${seriesRead.times}/${seriesRead.resolution}/if,direction`,
     ).then(
       (data) => {
         if (current) setSeries(Array.isArray(data) ? data : []);
@@ -314,10 +323,11 @@ function Totals({
     return () => {
       current = false;
     };
-  }, [times, range.resolution, shown]);
+  }, [seriesRead]);
 
   useEffect(() => {
     let current = true;
+    const { times, intf } = topRead;
     const query = filterQuery(["if"], [intf]);
     asked<TopRecord[]>(
       `${API}top/FlowDstPortTotals/${times}/dst_port,protocol/octets/25/`,
@@ -366,7 +376,7 @@ function Totals({
     return () => {
       current = false;
     };
-  }, [times, intf, shown]);
+  }, [topRead]);
 
   useEffect(() => {
     if (!lookup) return;
@@ -408,14 +418,17 @@ function Totals({
     label: sourceLabel(item),
     value: Number(item.total ?? 0),
   }));
-  const row = (name: string, measure: string) => (
-    <TableRow>
-      <TableCell>{name}</TableCell>
-      {(totals[measure] ?? ["0", "0", "0"]).map((value, index) => (
-        <TableCell key={index}>{value}</TableCell>
-      ))}
-    </TableRow>
-  );
+  const row = (name: string, measure: string) => {
+    const [inbound, outbound, all] = totals[measure] ?? ["0", "0", "0"];
+    return (
+      <TableRow>
+        <TableCell>{name}</TableCell>
+        <TableCell>{inbound}</TableCell>
+        <TableCell>{outbound}</TableCell>
+        <TableCell>{all}</TableCell>
+      </TableRow>
+    );
+  };
   return (
     <Stack spacing={2}>
       <Box>
@@ -573,6 +586,8 @@ function Details({
     };
   }, [query]);
   const total = rows.reduce((sum, item) => sum + Number(item.total ?? 0), 0);
+  // A flow is its service, source and destination.
+  const rowKey = keyer();
   const set = (key: keyof DetailFilter) => (value: string) =>
     onFilter({ ...filter, [key]: value });
   const text = (key: "port" | "dst" | "src", label: string) => (
@@ -641,11 +656,15 @@ function Details({
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map((item, index) => {
+          {rows.map((item) => {
             const share =
               total > 0 ? (Number(item.total ?? 0) / total) * 100 : 0;
             return (
-              <TableRow key={index}>
+              <TableRow
+                key={rowKey(
+                  `${String(item.label ?? "")} ${String(item.src_addr ?? "")} ${String(item.dst_addr ?? "")}`,
+                )}
+              >
                 <TableCell>{String(item.label ?? "")}</TableCell>
                 <TableCell>{String(item.src_addr ?? "")}</TableCell>
                 <TableCell>{String(item.dst_addr ?? "")}</TableCell>

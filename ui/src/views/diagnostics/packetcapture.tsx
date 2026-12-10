@@ -22,6 +22,7 @@ import { useState } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
+import { keyer } from "../../unique";
 import { column, JobCommand, JobsPage, text } from "./jobs";
 
 const API = "/api/diagnostics/packet_capture/";
@@ -105,6 +106,8 @@ function Capture({ captured }: { captured: Captured }) {
       onHover={hover}
     />
   );
+  // A packet is its interface, its time and its contents.
+  const packetKey = keyer();
   return (
     <Table size="small">
       <TableHead>
@@ -118,10 +121,14 @@ function Capture({ captured }: { captured: Captured }) {
       </TableHead>
       <TableBody sx={{ whiteSpace: "pre-wrap", fontFamily: "monospace" }}>
         {Object.entries(captured).flatMap(([device, data]) =>
-          (data.rows ?? []).map((line, at) => {
+          (data.rows ?? []).map((line) => {
             const [date, time] = text(line.timestamp).split("T");
             return (
-              <TableRow key={`${device}-${at}`}>
+              <TableRow
+                key={packetKey(
+                  `${device} ${text(line.timestamp)} ${text(line.raw)}`,
+                )}
+              >
                 <TableCell>
                   <span>{text(data.name)}</span>
                   <br />

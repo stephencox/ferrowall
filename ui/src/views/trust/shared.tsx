@@ -74,7 +74,7 @@ export function issuer(
   prefix: string,
   clear: boolean,
 ): FieldRenderer {
-  return function Issuer({ field, value, model, onChange }) {
+  return ({ field, value, model, onChange }) => {
     return (
       <Field
         field={field}
@@ -111,7 +111,7 @@ export function issuer(
 export function method(
   offered: (values: Record<string, FieldValue>) => string[] | undefined,
 ): FieldRenderer {
-  return function Method({ field, value, model, onChange }) {
+  return ({ field, value, model, onChange }) => {
     const allowed = offered(model.values);
     const options = model.options[field.id];
     return (

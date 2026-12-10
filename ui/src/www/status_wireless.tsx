@@ -18,6 +18,7 @@ import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { navigate, useLocation } from "../navigation";
+import { keyer } from "../unique";
 
 const PAGE = "/ferrowall/www/status_wireless.php";
 
@@ -41,6 +42,8 @@ function Listing({
   action?: ReactNode;
   footer?: ReactNode;
 }) {
+  // A row is what it lists (a repeat numbered).
+  const rowKey = keyer();
   return (
     <Paper variant="outlined">
       {/* The page's Rescan link sits in its heading. */}
@@ -61,8 +64,8 @@ function Listing({
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map((row, index) => (
-            <TableRow key={index}>
+          {rows.map((row) => (
+            <TableRow key={rowKey(row.join("\u0000"))}>
               {columns.map((column, at) => (
                 <TableCell key={column}>{row[at] ?? ""}</TableCell>
               ))}

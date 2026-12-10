@@ -32,10 +32,13 @@ export function stage(command, nonce) {
   const file = `/tmp/s${nonce}`;
   const encoded = Buffer.from(command).toString("base64");
   const lines = [`: > ${file}; echo __ACK_${nonce}_0__\n`];
-  const room = LINE - `printf %s  >> ${file}; echo __ACK_${nonce}_0000__\n`.length;
+  const room =
+    LINE - `printf %s  >> ${file}; echo __ACK_${nonce}_0000__\n`.length;
   for (let at = 0; at < encoded.length; at += room) {
     const part = encoded.slice(at, at + room);
-    lines.push(`printf %s ${part} >> ${file}; echo __ACK_${nonce}_${lines.length}__\n`);
+    lines.push(
+      `printf %s ${part} >> ${file}; echo __ACK_${nonce}_${lines.length}__\n`,
+    );
   }
   const hash = createHash("sha256").update(command).digest("hex");
   lines.push(
@@ -184,7 +187,9 @@ export async function run(socket, seconds, command) {
       // A lost or changed line: the staged file is incomplete, so it never runs.
       connection.write(`rm -f ${staged.file} ${staged.file}.sh\n`);
       connection.end();
-      console.error(`serial: the console lost part of the staged command (line ${at})`);
+      console.error(
+        `serial: the console lost part of the staged command (line ${at})`,
+      );
       return 125;
     }
   }

@@ -5,9 +5,8 @@
 import CircleIcon from "@mui/icons-material/Circle";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
-import type { ReactNode } from "react";
 import { decodeEntities } from "../../html";
-import { TableWidget } from "../TableWidget";
+import { type Cells, type LeftRow, TableWidget } from "../TableWidget";
 import {
   useWidgetData,
   withDefaults,
@@ -15,6 +14,7 @@ import {
   type WidgetProps,
   type WidgetType,
 } from "../Widget";
+import { keyer } from "../../unique";
 
 const PATH = "/api/routing/settings/search_gateway";
 
@@ -69,12 +69,13 @@ function GatewaysWidget({ config, translations, tick }: WidgetProps) {
     );
   const chosen = withDefaults(config, options(translations, data)).gateways;
   const shown = Array.isArray(chosen) ? chosen.map(String) : [];
-  const table: Array<[ReactNode, ReactNode[]]> = [];
+  const table: LeftRow[] = [];
+  const key = keyer();
   for (const row of rows) {
     const uuid = String(row.uuid);
     if (!shown.includes(uuid)) continue;
     const status = text(row.status);
-    const stats: ReactNode[] = [];
+    const stats: Cells = {};
     for (const [field, label] of [
       ["delay", translations.rtt],
       ["stddev", translations.rttd],
@@ -82,35 +83,38 @@ function GatewaysWidget({ config, translations, tick }: WidgetProps) {
     ] as const) {
       const value = text(row[field]);
       if (value !== "~")
-        stats.push(
+        stats[field] = (
           <>
             <b>{label}</b>: {value}
-          </>,
+          </>
         );
     }
-    table.push([
-      <div>
-        <CircleIcon
-          color={colour(status)}
-          titleAccess={status}
-          sx={{ fontSize: 11, mr: 1 }}
-        />
-        <Link
-          href={`/ui/routing/configuration#edit=${encodeURIComponent(uuid)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {text(row.name)}
-        </Link>
-        {Boolean(row.defaultgw) && <span> ({translations.active})</span>}
-        {row.gateway !== undefined && (
-          <Box sx={{ my: 0.5, fontSize: 15, fontWeight: 400 }}>
-            {text(row.gateway)}
-          </Box>
-        )}
-      </div>,
-      stats,
-    ]);
+    table.push({
+      key: key(uuid),
+      head: (
+        <div>
+          <CircleIcon
+            color={colour(status)}
+            titleAccess={status}
+            sx={{ fontSize: 11, mr: 1 }}
+          />
+          <Link
+            href={`/ui/routing/configuration#edit=${encodeURIComponent(uuid)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {text(row.name)}
+          </Link>
+          {Boolean(row.defaultgw) && <span> ({translations.active})</span>}
+          {row.gateway !== undefined && (
+            <Box sx={{ my: 0.5, fontSize: 15, fontWeight: 400 }}>
+              {text(row.gateway)}
+            </Box>
+          )}
+        </div>
+      ),
+      lines: stats,
+    });
   }
   return <TableWidget rows={table} />;
 }

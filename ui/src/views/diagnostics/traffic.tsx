@@ -343,8 +343,9 @@ export function DiagnosticsTraffic() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const poll = () => {
       if (stopped || !alive.current) return;
-      if (topPending.current) {
-        void topPending.current.then(poll);
+      const pending = topPending.current;
+      if (pending !== null) {
+        void pending.then(poll);
         return;
       }
       const shown = selectedRef.current;

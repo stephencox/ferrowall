@@ -42,28 +42,35 @@ function InterfaceStatisticsWidget({ translations, tick, width }: WidgetProps) {
     );
   return (
     <TableWidget
-      header={[
-        translations.interface,
-        translations.bytesin,
-        translations.bytesout,
-        translations.packetsin,
-        translations.packetsout,
-        translations.errorsin,
-        translations.errorsout,
-        translations.collisions,
-      ]}
-      rows={interfaces.map(([id, counters]) => [
-        <Link href={`/interfaces.php?if=${encodeURIComponent(id)}`}>
-          {name(counters)}
-        </Link>,
-        formatBytes(parseInteger(counters["bytes received"])) || "0",
-        formatBytes(parseInteger(counters["bytes transmitted"])) || "0",
-        count(counters["packets received"]),
-        count(counters["packets transmitted"]),
-        count(counters["input errors"]),
-        count(counters["output errors"]),
-        count(counters.collisions),
-      ])}
+      header={{
+        interface: translations.interface,
+        bytesin: translations.bytesin,
+        bytesout: translations.bytesout,
+        packetsin: translations.packetsin,
+        packetsout: translations.packetsout,
+        errorsin: translations.errorsin,
+        errorsout: translations.errorsout,
+        collisions: translations.collisions,
+      }}
+      rows={interfaces.map(([id, counters]) => ({
+        // The answer's own key for the interface, unique in it.
+        key: id,
+        cells: {
+          interface: (
+            <Link href={`/interfaces.php?if=${encodeURIComponent(id)}`}>
+              {name(counters)}
+            </Link>
+          ),
+          bytesin: formatBytes(parseInteger(counters["bytes received"])) || "0",
+          bytesout:
+            formatBytes(parseInteger(counters["bytes transmitted"])) || "0",
+          packetsin: count(counters["packets received"]),
+          packetsout: count(counters["packets transmitted"]),
+          errorsin: count(counters["input errors"]),
+          errorsout: count(counters["output errors"]),
+          collisions: count(counters.collisions),
+        },
+      }))}
     />
   );
 }

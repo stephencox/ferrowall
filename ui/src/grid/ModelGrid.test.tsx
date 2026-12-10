@@ -438,7 +438,7 @@ describe("child rows", () => {
         dialog={hostDialog}
         endpoints={hosts}
         select={false}
-        children={
+        childRows={
           withChildren
             ? (row) => (row._children as Row[] | undefined) ?? []
             : undefined

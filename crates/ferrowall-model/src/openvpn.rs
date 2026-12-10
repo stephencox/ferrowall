@@ -124,7 +124,13 @@ pub(crate) fn validation(root: &Field, ctx: &Context, full: bool) -> Vec<Message
         }
         let timeout = php::floatval(&get("keepalive_timeout"));
         let interval = php::floatval(&get("keepalive_interval"));
-        if timeout < interval * 2.0 || empty("keepalive_timeout") != empty("keepalive_interval") {
+        // 26.7.11 asks for both values before comparing them.
+        if empty("keepalive_interval") != empty("keepalive_timeout") {
+            add(
+                "keepalive_timeout",
+                "To configure keepalive, both interval and timout need to be specified.",
+            );
+        } else if timeout < interval * 2.0 {
             add(
                 "keepalive_timeout",
                 "Timeout must be at least twice the interval value.",

@@ -140,6 +140,28 @@ fn sized(text: &str) -> Option<(f64, u8)> {
 }
 
 /// The download size: each comma-separated `<number><unit>` in binary units.
+/// The update's size: every listed package's numeric size, of every kind (26.7.11), and
+/// the numbers of `download_size`.
+fn update_size(response: &Map<String, Value>) -> f64 {
+    let packages: f64 = [
+        "new_packages",
+        "reinstall_packages",
+        "upgrade_packages",
+        "downgrade_packages",
+        "remove_packages",
+    ]
+    .iter()
+    .flat_map(|kind| records(response.get(*kind)))
+    .map(|listing| numeric(listing.get("size")))
+    .sum();
+    let download_size = if php::empty(response.get("download_size")) {
+        "0".to_string()
+    } else {
+        php::string(&response["download_size"])
+    };
+    packages + download(&download_size)
+}
+
 fn download(size: &str) -> f64 {
     size.split(',')
         .filter_map(sized)
@@ -202,16 +224,7 @@ fn respond(catalog: &Catalog, product: Value) -> Value {
         _ => Map::new(),
     };
     response.insert("product".into(), product.clone());
-    let mut update_size: f64 = records(response.get("upgrade_packages"))
-        .iter()
-        .map(|listing| numeric(listing.get("size")))
-        .sum();
-    let download_size = if php::empty(response.get("download_size")) {
-        "0".to_string()
-    } else {
-        php::string(&response["download_size"])
-    };
-    update_size += download(&download_size);
+    let update_size = update_size(&response);
     let mut packages = Map::new();
     for kind in [
         "new_packages",
@@ -386,6 +399,20 @@ fn message(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_update_size_counts_every_package_kind_and_the_download() {
+        // 26.7.11: each package of every kind with a numeric size counts, not only upgrades.
+        let response = serde_json::json!({
+            "new_packages": [{"name": "a", "size": 100}],
+            "reinstall_packages": [{"name": "b", "size": "50"}],
+            "upgrade_packages": [{"name": "c", "size": 25}],
+            "downgrade_packages": [{"name": "d", "size": 5}],
+            "remove_packages": [{"name": "e", "size": "x"}],
+            "download_size": "1 KiB",
+        });
+        assert_eq!(update_size(response.as_object().unwrap()), 1204.0);
+    }
 
     #[test]
     fn the_download_size_reads_each_number_and_unit() {

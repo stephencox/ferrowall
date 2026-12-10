@@ -140,7 +140,7 @@ freebsd() {
     version=$(ssh_box -p 10122 root@127.0.0.1 /tmp/ferrowall.ci --version)
     ssh_box -p 10122 root@127.0.0.1 rm -f /tmp/ferrowall.ci
     echo "on the throwaway: $version"
-    test "$version" = "ferrowall 0.1.0"
+    test "$version" = "ferrowall $(awk -F'"' '/^version = / { print $2; exit }' "$ROOT/Cargo.toml")"
   else
     echo "built; the throwaway VM isn't up, so --version wasn't run on FreeBSD"
   fi

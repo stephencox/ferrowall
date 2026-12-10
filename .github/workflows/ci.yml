@@ -85,8 +85,9 @@ jobs:
         working-directory: tools/parity
 
   lint:
-    # Biome (every JavaScript and TypeScript file), shellcheck (every shell script and the rc
-    # script), and the workflows themselves (actionlint, zizmor).
+    # Biome (every JavaScript and TypeScript file), shellcheck (every *.sh script), and the
+    # workflows themselves (actionlint, zizmor). The rc script port/files/ferrowall.in follows
+    # rc.subr's conventions, which shellcheck can't see; test_port.sh parses it.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -115,7 +116,6 @@ jobs:
           echo "$ZIZMOR_SHA256  zizmor.tgz" | sha256sum -c -
           tar -xzf zizmor.tgz -C "$bin" zizmor
       - run: git ls-files -z '*.sh' | xargs -0 shellcheck
-      - run: shellcheck -s sh port/files/ferrowall.in
       - run: actionlint -no-color
       - run: zizmor --no-progress --offline .github/workflows
 

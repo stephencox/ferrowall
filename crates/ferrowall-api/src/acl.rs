@@ -280,7 +280,7 @@ impl Acl {
         let first = self
             .url_masks(doc, user, remote)
             .into_iter()
-            .find(|pattern| !(pattern.starts_with("api") || pattern == "*"))?;
+            .find(|pattern| !(pattern.starts_with("api/") || pattern == "*"))?;
         Some(trim_wildcard(&first))
     }
 }

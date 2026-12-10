@@ -200,3 +200,27 @@ fn a_later_module_replaces_an_acl_id() {
     assert!(acl.is_page_accessible(&doc, "u", here, "/ui/beta/x", false));
     assert!(!acl.is_page_accessible(&doc, "u", here, "/ui/alpha/x", false));
 }
+
+#[test]
+fn a_landing_page_skips_only_api_slash_patterns() {
+    // 26.7.11's getLandingPage() skips patterns starting with `api/`, not every `api…`.
+    let dir = tempfile::tempdir().unwrap();
+    let at = dir.path().join("models/OPNsense/Alpha/ACL");
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(
+        at.join("ACL.xml"),
+        "<acl><page-x><name>X</name><patterns><pattern>api/alpha/*</pattern>\
+         <pattern>apidocs.php*</pattern><pattern>ui/alpha/*</pattern></patterns></page-x></acl>",
+    )
+    .unwrap();
+    let acl = Acl::load(dir.path());
+    let doc = Document::parse(
+        "<opnsense><system><user><name>u</name><uid>1</uid><priv>page-x</priv></user></system></opnsense>",
+    )
+    .unwrap();
+    let here: IpAddr = "127.0.0.1".parse().unwrap();
+    assert_eq!(
+        acl.landing_page(&doc, "u", here, false).as_deref(),
+        Some("apidocs.php")
+    );
+}

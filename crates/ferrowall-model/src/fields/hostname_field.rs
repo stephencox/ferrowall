@@ -33,11 +33,11 @@ impl Default for HostnameField {
 }
 
 impl HostnameField {
-    /// The callback of `getValidators()`. PHP sets `$result` once before the loop, so after
-    /// one item passes, a later one that matches no rule passes too.
+    /// The callback of `getValidators()`: each item of the list on its own (26.7.11 resets
+    /// `$result` per item; before, an item that matched no rule passed after a good one).
     fn first_invalid<'a>(&self, value: &'a str) -> Option<&'a str> {
-        let mut result = false;
         for original in self.set.items(value) {
+            let mut result = false;
             let is_ip = php::filter_ip(original, true, true);
             let prefixed = (self.fqdn_wildcard_allowed && original.starts_with("*."))
                 || (self.zone_root_allowed && original.starts_with("@."));

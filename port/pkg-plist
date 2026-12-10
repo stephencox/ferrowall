@@ -1,4 +1,4 @@
-@preunexec if %%PREFIX%%/etc/rc.d/ferrowall onestatus >/dev/null 2>&1; then touch /var/run/ferrowall.upgrade; %%PREFIX%%/etc/rc.d/ferrowall onestop >/dev/null 2>&1; fi; true
+@preunexec if %%PREFIX%%/etc/rc.d/ferrowall onestatus >/dev/null 2>&1; then if [ -n "$PKG_UPGRADE" ]; then touch /var/run/ferrowall.upgrade; fi; %%PREFIX%%/etc/rc.d/ferrowall onestop >/dev/null 2>&1; fi; true
 ferrowall/bin/ferrowall
 ferrowall/libexec/ferrowall-backup.php
 ferrowall/libexec/ferrowall-configure.php
@@ -11,5 +11,5 @@ ferrowall/libexec/ferrowall-trust.php
 ferrowall/libexec/ferrowall-vouchers.php
 opnsense/service/conf/actions.d/actions_ferrowall.conf
 @postexec /usr/sbin/service configd restart >/dev/null 2>&1; true
-@postexec if [ -f /var/run/ferrowall.upgrade ]; then rm -f /var/run/ferrowall.upgrade; %%PREFIX%%/etc/rc.d/ferrowall onestart >/dev/null 2>&1; elif %%PREFIX%%/etc/rc.d/ferrowall onestatus >/dev/null 2>&1; then %%PREFIX%%/etc/rc.d/ferrowall onerestart >/dev/null 2>&1; fi; true
+@postexec if [ -f /var/run/ferrowall.upgrade ]; then rm -f /var/run/ferrowall.upgrade; if [ -n "$PKG_UPGRADE" ]; then %%PREFIX%%/etc/rc.d/ferrowall onestart >/dev/null 2>&1; fi; elif %%PREFIX%%/etc/rc.d/ferrowall onestatus >/dev/null 2>&1; then %%PREFIX%%/etc/rc.d/ferrowall onerestart >/dev/null 2>&1; fi; true
 @postunexec /usr/sbin/service configd restart >/dev/null 2>&1; true

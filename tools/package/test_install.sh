@@ -1,14 +1,19 @@
 #!/bin/sh
-# test_install.sh [package]: the www/ferrowall package (build.sh's, by default
-# build/pkg/ferrowall-<version>.pkg) on the throwaway VM, reset and started: it installs,
-# configd starts it, the guard trusts the box, a taken port fails the start, it starts at boot
-# when enabled (the throwaway reboots), an upgrade restarts it, removal leaves no service or
-# action, and config.xml is what it was. One `ok:` or `not ok:` line per check; exit 1 when
+# test_install.sh [package [published package]]: the www/ferrowall package (build.sh's, by
+# default build/pkg/ferrowall-<version>.pkg) on the throwaway VM, reset and started: it
+# installs, configd starts it, the guard trusts the box, a taken port fails the start, it
+# starts at boot when enabled (the throwaway reboots), a reinstall restarts it, removal leaves
+# no service or action, a `pkg upgrade` from the published package (by default the one in
+# build/repo/) restarts it, a removal and a later install leave it stopped (also after the
+# published package was removed), and config.xml is what it was. One `ok:` or `not ok:` line per check; exit 1 when
 # any failed. Throwaway only: it reboots the box. 8443 is reached through an SSH tunnel.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 VERSION=$(awk -F= '/^DISTVERSION=/ { gsub(/[ \t]/, "", $2); print $2 }' "$ROOT/port/Makefile")
-PKG=${1:-$ROOT/build/pkg/ferrowall-$VERSION.pkg}
+REVISION=$(awk -F= '/^PORTREVISION=/ { gsub(/[ \t]/, "", $2); print $2 }' "$ROOT/port/Makefile")
+PKGVERSION=$VERSION${REVISION:+_$REVISION}
+PKG=${1:-$ROOT/build/pkg/ferrowall-$PKGVERSION.pkg}
+OLD=${2:-$(ls "$ROOT"/build/repo/*/latest/All/ferrowall-*.pkg 2>/dev/null | head -1)}
 PORT=${SSH_PORT:-10122}
 TUNNEL=${TUNNEL_PORT:-10845}
 SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR -o ConnectTimeout=5"
@@ -25,6 +30,7 @@ close_tunnel() {
 }
 trap 'close_tunnel; rm -rf "$WORK"' EXIT
 [ -f "$PKG" ] || { echo "test_install: no package at $PKG (run build.sh)" >&2; exit 2; }
+[ -n "$OLD" ] && [ -f "$OLD" ] || { echo "test_install: no published package (build/repo/, or the second argument)" >&2; exit 2; }
 
 failed=0
 check() {
@@ -69,6 +75,8 @@ sign_in() {
 		--data-urlencode usernamefld=root --data-urlencode "passwordfld=$SSHPASS" --data login=1 "$URL/"
 }
 ferrowall_pid() { box 'cat /var/run/ferrowall.pid 2>/dev/null' || true; }
+# "left" when the upgrade marker the package scripts pass between them is still there.
+marker() { box '[ -e /var/run/ferrowall.upgrade ] && echo left; true' 2>/dev/null || true; }
 # config.xml without what every save changes.
 config() { box "sed -e '/<revision>/,/<\/revision>/d' -e '/persisted_at/d' /conf/config.xml"; }
 
@@ -130,7 +138,7 @@ if wait_for_box; then
 fi
 check "it starts at boot when enabled" $r
 
-# "an upgrade restarts it"
+# "a reinstall restarts it"
 before=$(ferrowall_pid)
 box 'pkg add -f /root/ferrowall.pkg' > "$WORK/upgrade.log" 2>&1 || true
 after=$(ferrowall_pid)
@@ -138,7 +146,7 @@ open_tunnel
 r=0
 if [ -n "$before" ] && [ -n "$after" ] && [ "$before" != "$after" ] && answers 10; then r=1; fi
 close_tunnel
-check "an upgrade restarts it (pid ${before:-none} -> ${after:-none})" $r
+check "a reinstall restarts it (pid ${before:-none} -> ${after:-none})" $r
 [ "$r" = 1 ] || sed 's/^/  /' "$WORK/upgrade.log"
 
 # "removal leaves no service and no action"
@@ -153,6 +161,44 @@ fi
 check "removal leaves no service and no action (status: $state)" $r
 [ -z "$listening" ] || echo "  still listening: $listening"
 [ -z "$files" ] || echo "  left: $files"
+
+# "an upgrade from the published package restarts it"
+# The way a box upgrades: `pkg upgrade` from a repository (file://, so nothing leaves the
+# box), with the published package installed and running.
+put "$OLD" /root/ferrowall-old.pkg
+put "$PKG" /root/ferrowall.pkg
+box 'pkg add /root/ferrowall-old.pkg && configctl ferrowall start' > "$WORK/old.log" 2>&1 || true
+before=$(ferrowall_pid)
+box 'rm -rf /root/up && mkdir -p /root/up/repo/All /root/up/conf && cp /root/ferrowall.pkg /root/up/repo/All/ && pkg repo -q /root/up/repo && echo "up: { url: \"file:///root/up/repo\", enabled: yes }" > /root/up/conf/up.conf && pkg -R /root/up/conf upgrade -y -r up ferrowall' > "$WORK/pkgupgrade.log" 2>&1 || true
+after=$(ferrowall_pid)
+installed=$(box 'pkg query %v ferrowall' 2>/dev/null || true)
+left=$(marker)
+open_tunnel
+r=0
+if [ "$installed" = "$PKGVERSION" ] && [ -n "$before" ] && [ -n "$after" ] && [ "$before" != "$after" ] && [ -z "$left" ] && answers 10; then r=1; fi
+close_tunnel
+check "an upgrade from the published $(basename "$OLD") restarts it (version ${installed:-none}; pid ${before:-none} -> ${after:-none}; marker ${left:-gone})" $r
+[ "$r" = 1 ] || sed 's/^/  /' "$WORK/old.log" "$WORK/pkgupgrade.log"
+
+# "a removal and a later install leave it stopped"
+# Removed while running, installed again with no reboot between: stopped, as a first install.
+box 'pkg delete -y ferrowall && pkg add /root/ferrowall.pkg' > "$WORK/readd.log" 2>&1 || true
+state=$(box 'configctl ferrowall status' 2>&1 || true)
+left=$(marker)
+r=0
+case "$state" in *"not running"*) [ -z "$left" ] && r=1 ;; esac
+check "a removal and a later install leave it stopped (status: $state; marker ${left:-gone})" $r
+
+# "after the published package was removed, an install leaves it stopped"
+# The published package may mark any removal of a running ferrowall as an upgrade; this
+# package's install takes no such stale mark for one.
+box 'pkg delete -y ferrowall; pkg add /root/ferrowall-old.pkg && configctl ferrowall start; pkg delete -y ferrowall; pkg add /root/ferrowall.pkg' > "$WORK/stale.log" 2>&1 || true
+state=$(box 'configctl ferrowall status' 2>&1 || true)
+left=$(marker)
+r=0
+case "$state" in *"not running"*) [ -z "$left" ] && r=1 ;; esac
+check "after the published package was removed, an install leaves it stopped (status: $state; marker ${left:-gone})" $r
+box 'pkg delete -y ferrowall; rm -rf /root/up /root/ferrowall.pkg /root/ferrowall-old.pkg /var/run/ferrowall.upgrade' > "$WORK/cleanup.log" 2>&1 || true
 
 # "config.xml unchanged"
 config > "$WORK/config.after"

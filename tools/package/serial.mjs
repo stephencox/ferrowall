@@ -1,16 +1,21 @@
 // The build VM's serial console as a shell: `node serial.mjs <socket> login` signs in as
 // root (the FreeBSD VM image's root has no password) and turns echo off; `node serial.mjs
 // <socket> run <seconds> <command>` runs one command, prints what it printed and exits with
-// its status (124 when it took longer). Each command is fenced by marker lines carrying a
-// fresh nonce, so its output is told from the console's echo and prompts. `node serial.mjs
+// its status (124 when it took longer, 125 when the console lost part of a staged command,
+// which then never runs). Each command is fenced by marker lines carrying a fresh nonce, so
+// its output is told from the console's echo and prompts. `node serial.mjs
 // <monitor socket> type <text>` types on the VGA console through qemu's monitor (sendkey),
 // for the first boot, before the serial login exists.
 import { createConnection } from "node:net";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
-/** The line sent for `command`: its markers around it, the end marker carrying `$?`. */
+/**
+ * The line sent for `command`: its markers around it, the end marker carrying `$?`. The end
+ * marker starts with a newline of its own, so it's on its own line even after output with no
+ * final newline.
+ */
 export function wrap(command, nonce) {
-  return `echo __BEGIN_${nonce}__; (${command}); echo __END_${nonce}__ $?\n`;
+  return `echo __BEGIN_${nonce}__; (${command}); printf '\\n__END_%s__ %s\\n' ${nonce} $?\n`;
 }
 
 /** The longest line sent to the console: the tty drops a line much past 300 characters. */
@@ -18,8 +23,9 @@ export const LINE = 256;
 
 /**
  * `command` made fit the console: as it is when its wrapped line is short enough, else
- * `lines` (each acknowledged by an `__ACK_<nonce>_<n>__` line) append it base64-encoded to a
- * file in /tmp, and `command` decodes and runs that file.
+ * `lines` (each acknowledged by an `__ACK_<nonce>_<n>__` line) append it base64-encoded to
+ * `file` in /tmp, and `command` runs it. The last line decodes it and acknowledges only when
+ * its SHA-256 is the command's, else answers `__NACK_<nonce>__`.
  */
 export function stage(command, nonce) {
   if (wrap(command, nonce).length <= LINE) return { lines: [], command };
@@ -31,29 +37,29 @@ export function stage(command, nonce) {
     const part = encoded.slice(at, at + room);
     lines.push(`printf %s ${part} >> ${file}; echo __ACK_${nonce}_${lines.length}__\n`);
   }
+  const hash = createHash("sha256").update(command).digest("hex");
+  lines.push(
+    `f=${file}; openssl base64 -d -A -in $f -out $f.sh && openssl sha256 -r $f.sh | grep -q ^${hash} && echo __ACK_${nonce}_${lines.length}__ || echo __NACK_${nonce}__\n`,
+  );
   return {
     lines,
-    command: `f=${file}; openssl base64 -d -A -in $f -out $f.sh && sh $f.sh; s=$?; rm -f $f $f.sh; exit $s`,
+    command: `f=${file}; sh $f.sh; s=$?; rm -f $f $f.sh; exit $s`,
+    file,
   };
 }
 
-/** The command's output and status from what the console showed so far, or null. */
+/**
+ * The command's output and status from what the console showed so far, or null: what lies
+ * between the begin marker's line and the newline the end marker starts with.
+ */
 export function extract(text, nonce) {
-  const lines = text.replace(/\r/g, "").split("\n");
-  const begin = lines.indexOf(`__BEGIN_${nonce}__`);
-  if (begin < 0) return null;
-  const endPattern = new RegExp(`^__END_${nonce}__ (\\d+)$`);
-  for (let at = begin + 1; at < lines.length; at += 1) {
-    const found = endPattern.exec(lines[at]);
-    if (found) {
-      const body = lines.slice(begin + 1, at);
-      return {
-        output: body.length ? `${body.join("\n")}\n` : "",
-        status: Number(found[1]),
-      };
-    }
-  }
-  return null;
+  const shown = text.replace(/\r/g, "");
+  const begin = new RegExp(`(?:^|\\n)__BEGIN_${nonce}__\\n`).exec(shown);
+  if (!begin) return null;
+  const rest = shown.slice(begin.index + begin[0].length);
+  const end = new RegExp(`\\n__END_${nonce}__ (\\d+)\\n`).exec(rest);
+  if (!end) return null;
+  return { output: rest.slice(0, end.index), status: Number(end[1]) };
 }
 
 const NAMED = {
@@ -157,7 +163,7 @@ export async function login(socket, limit = 300_000) {
   return 1;
 }
 
-async function run(socket, seconds, command) {
+export async function run(socket, seconds, command) {
   const nonce = randomBytes(6).toString("hex");
   let seen = "";
   let result = null;
@@ -167,11 +173,19 @@ async function run(socket, seconds, command) {
   });
   const deadline = Date.now() + seconds * 1000;
   const staged = stage(command, nonce);
+  const nack = new RegExp(`^__NACK_${nonce}__\r?$`, "m");
   for (const [at, line] of staged.lines.entries()) {
     connection.write(line);
     const ack = new RegExp(`^__ACK_${nonce}_${at}__\r?$`, "m");
-    while (!ack.test(seen) && Date.now() < deadline) {
+    while (!ack.test(seen) && !nack.test(seen) && Date.now() < deadline) {
       await new Promise((done) => setTimeout(done, 50));
+    }
+    if (!ack.test(seen)) {
+      // A lost or changed line: the staged file is incomplete, so it never runs.
+      connection.write(`rm -f ${staged.file} ${staged.file}.sh\n`);
+      connection.end();
+      console.error(`serial: the console lost part of the staged command (line ${at})`);
+      return 125;
     }
   }
   connection.write(wrap(staged.command, nonce));

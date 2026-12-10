@@ -1,5 +1,6 @@
 PORTNAME=	ferrowall
 DISTVERSION=	0.1.0
+PORTREVISION=	1
 CATEGORIES=	www
 MASTER_SITES=	https://github.com/stephencox/ferrowall/releases/download/v${DISTVERSION}/
 DISTFILES=	${PORTNAME}-${DISTVERSION}${EXTRACT_SUFX} \

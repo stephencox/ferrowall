@@ -311,5 +311,6 @@ The port (`port/`, laid out as `www/ferrowall`) installs:
 
 None of these lies under the trees the update guard tracks (a test reads `pkg-plist`).
 Installing restarts configd so it knows the actions; removing stops a running ferrowall and
-restarts configd; an upgrade or a reinstall restarts ferrowall if it was running. The sessions directory,
+restarts configd; an upgrade or a reinstall restarts ferrowall if it was running (pkg's `PKG_UPGRADE`
+marks an upgrade, so removing it and installing it again later leaves it stopped). The sessions directory,
 `/var/db/ferrowall`, is made at start and left on removal.

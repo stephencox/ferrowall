@@ -257,6 +257,19 @@ record_json() {
   echo "ferrowall-api goldens/json.php.json"
 }
 
+# ConfigMaintenance over the lab config (the installed models, the sections, each
+# section's defaults reset) for crates/ferrowall-model; see defaults.php.
+record_defaults() {
+  to_guest "$ROOT/tools/goldens/defaults.php" /tmp/golden-defaults.php
+  lab_to_guest
+  guest <<EOF
+$LAB_CONFIG
+cd /tmp && php golden-defaults.php > golden-out.json
+EOF
+  from_guest /tmp/golden-out.json "$TESTDATA/goldens/defaults.php.json"
+  echo "goldens/defaults.php.json"
+}
+
 # Password checks and the authenticators for crates/ferrowall-api; see auth.php.
 record_auth() {
   api=$ROOT/crates/ferrowall-api/testdata/goldens
@@ -651,6 +664,7 @@ case "${1:-}" in
   models) record_models ;;
   validate) record_validate ;;
   json) record_json ;;
+  defaults) record_defaults ;;
   auth) record_auth ;;
   acl) record_acl ;;
   menu) record_menu ;;

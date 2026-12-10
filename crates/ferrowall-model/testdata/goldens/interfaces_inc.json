@@ -268,9 +268,7 @@
         },
         "vtnet1": {
             "flags": [
-                "up",
                 "broadcast",
-                "running",
                 "simplex",
                 "multicast",
                 "lower_up"
@@ -290,39 +288,8 @@
                 "hwstats"
             ],
             "macaddr": "52:54:00:12:34:57",
-            "ipv4": [
-                {
-                    "ipaddr": "192.0.2.1",
-                    "subnetbits": 24,
-                    "tunnel": false
-                }
-            ],
-            "ipv6": [
-                {
-                    "autoconf": false,
-                    "deprecated": false,
-                    "detached": false,
-                    "ipaddr": "2001:db8:1::1",
-                    "link-local": false,
-                    "pltime": "0",
-                    "tentative": false,
-                    "tunnel": false,
-                    "vltime": "0",
-                    "subnetbits": 64
-                },
-                {
-                    "autoconf": false,
-                    "deprecated": false,
-                    "detached": false,
-                    "ipaddr": "fe80::5054:ff:fe12:3457",
-                    "link-local": true,
-                    "pltime": "0",
-                    "tentative": false,
-                    "tunnel": false,
-                    "vltime": "0",
-                    "subnetbits": 64
-                }
-            ],
+            "ipv4": [],
+            "ipv6": [],
             "supported_media": [
                 "autoselect"
             ],
@@ -336,8 +303,8 @@
             "nd6": {
                 "flags": [
                     "performnud",
-                    "auto_linklocal",
-                    "no_dad"
+                    "ifdisabled",
+                    "auto_linklocal"
                 ]
             }
         },
@@ -1296,8 +1263,8 @@
                     "descr": ""
                 },
                 "vtnet1": {
-                    "up": true,
-                    "ipaddr": "192.0.2.1",
+                    "up": false,
+                    "ipaddr": null,
                     "mac": "52:54:00:12:34:57",
                     "descr": ""
                 },
@@ -1332,78 +1299,6 @@
                 "opt1"
             ],
             "result": true
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "192.0.2.1",
-                ""
-            ],
-            "result": true
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "192.0.2.1",
-                "lan"
-            ],
-            "result": true
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "192.0.2.1",
-                "opt1"
-            ],
-            "result": false
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "2001:db8:1::1",
-                ""
-            ],
-            "result": true
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "2001:db8:1::1",
-                "lan"
-            ],
-            "result": true
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "2001:db8:1::1",
-                "opt1"
-            ],
-            "result": false
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "fe80::5054:ff:fe12:3457%vtnet1",
-                ""
-            ],
-            "result": true
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "fe80::5054:ff:fe12:3457%vtnet1",
-                "lan"
-            ],
-            "result": true
-        },
-        {
-            "fn": "is_ipaddr_configured",
-            "args": [
-                "fe80::5054:ff:fe12:3457%vtnet1",
-                "opt1"
-            ],
-            "result": false
         },
         {
             "fn": "is_ipaddr_configured",

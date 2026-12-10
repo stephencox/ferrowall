@@ -5,7 +5,7 @@ classes. `record.sh` produces it on the throwaway VM (`~/vm/opn-26.7/scratch.sh 
 port 10122), never on the reference VM: it replaces that VM's `/conf/config.xml` while it
 records.
 
-    sh tools/goldens/record.sh xml|fields|php|openvpn|ipsec|wireguard|unbound|dhcp|configd|models|validate|gettext
+    sh tools/goldens/record.sh xml|fields|php|openvpn|ipsec|wireguard|unbound|dhcp|configd|models|validate|defaults|gettext
 
 | Case | Input | What PHP records |
 |------|-------|------------------|
@@ -20,6 +20,7 @@ records.
 | `wireguard` | `testdata/xml/wireguard_lab.xml` in `lab.in.xml` | Client's, Server's and General's `getNodes()` and `getNodeContent()` over the lab (`wireguard_rules.php`) |
 | `unbound` | `testdata/xml/unbound_lab.xml` in `lab.in.xml`, `testdata/goldens/unbound_rules.cases.json` | Unbound's `getNodes()`, `getNodeContent()` and configd's `service list` over the lab, and per case the aliases a host's set adds and deletes (AliasReflector) and `performValidation()`'s messages (`unbound_rules.php`, one process per case) |
 | `dhcp` | `testdata/xml/dhcp_lab.xml` in `lab.in.xml`, `testdata/goldens/dhcp_rules.cases.json` | each DHCP model's `getNodes()` and `getNodeContent()` and configd's `service list` over the lab, and per case `performValidation()`'s messages (`dhcp_rules.php`, one process per case) |
+| `defaults` | `testdata/xml/lab.in.xml` | ConfigMaintenance's installed models and sections, and each section's DefaultsController reset on its own (`defaults.php`) |
 | `gettext` | the installed menus, forms, models and field types | `gettext()` in German for every msgid the ported code translates (`gettext.php`), and the German catalog cut down to those msgids (`testdata/locale/`) |
 
 `fields` and `validate` record each case twice: in English, and in German as

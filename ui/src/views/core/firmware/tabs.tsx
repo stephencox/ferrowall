@@ -136,7 +136,7 @@ export function StatusTab({
     [t("Type"), text(product.product_id)],
     [t("Version"), text(product.product_version)],
     [t("Architecture"), text(product.product_arch)],
-    [t("Commit"), text(product.product_hash)],
+    [t("Fingerprint"), text(product.product_fingerprint)],
     [t("Mirror"), text(product.product_mirror)],
     [t("Repositories"), text(product.product_repos)],
     [t("Updated on"), text(product.product_time)],

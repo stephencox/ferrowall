@@ -19,6 +19,8 @@ interface Serve {
   progress?: { status: string; log: string }[];
   status?: unknown;
   set?: unknown;
+  /** info's answer, else the recorded one. */
+  info?: unknown;
 }
 
 function serve(options: Serve = {}) {
@@ -27,7 +29,8 @@ function serve(options: Serve = {}) {
   return stubFetch(({ url, method }) => {
     if (!url.startsWith(API)) return new Response("", { status: 404 });
     const action = url.slice(API.length).split("?")[0] ?? "";
-    if (action === "info") return ok(firmwareAnswer("info_configured"));
+    if (action === "info")
+      return ok(options.info ?? firmwareAnswer("info_configured"));
     if (action === "running") return ok({ status: options.running ?? "ready" });
     if (action === "upgradestatus") {
       const found = progress[Math.min(polled, progress.length - 1)];
@@ -195,6 +198,49 @@ test("a check for updates shows what it found", async () => {
       `${API}update`,
     ]),
   );
+});
+
+test("the target's changelog is asked for by its whole version", async () => {
+  // 26.7.11: firmware.volt passes the target's new version untrimmed.
+  const found = structuredClone(firmwareAnswer("status_updates")) as {
+    all_packages: Record<string, { name: string; new: string }>;
+  };
+  for (const listing of Object.values(found.all_packages)) {
+    if (listing.name === "opnsense") listing.new = "26.7.1_2";
+  }
+  const sent = serve({
+    progress: [
+      { status: "done", log: "" },
+      {
+        status: "done",
+        log: "***GOT REQUEST TO CHECK FOR UPDATES***\n***DONE***",
+      },
+    ],
+    status: found,
+  });
+  render(<CoreFirmware tab="status" />);
+  await screen.findByText("opnsense");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Check for updates" }),
+  );
+  await waitFor(() =>
+    expect(posts(sent)).toEqual([`${API}check`, `${API}changelog/26.7.1_2`]),
+  );
+});
+
+test("the product shows its fingerprint", async () => {
+  // 26.7.11: the Commit row became Fingerprint (product_fingerprint).
+  const info = structuredClone(firmwareAnswer("info_configured")) as {
+    product: Record<string, unknown>;
+  };
+  info.product.product_fingerprint = "92892df20:185db0779";
+  serve({ info });
+  render(<CoreFirmware tab="status" />);
+  await screen.findByText("opnsense");
+  expect(
+    within(row("Fingerprint")).getByText("92892df20:185db0779"),
+  ).toBeVisible();
+  expect(screen.queryByText("Commit")).toBeNull();
 });
 
 test("no updates says so", async () => {

@@ -1,9 +1,9 @@
 [
 {"name":"lab as loaded","messages":[],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
-{"name":"lab in full","messages":[],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
-{"name":"policy content listed","messages":[],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"lab in full","messages":[["policies.policy.<uuid>.content","Policy rule not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"policy content listed","messages":[["policies.policy.{new}.content","Policy rule not found."],["policies.policy.{new}.content","Policy rule not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
 {"name":"policy content not listed","messages":[["policies.policy.{new}.content","Policy rule not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
-{"name":"policy content one of two not listed","messages":[["policies.policy.{new}.content","Policy rule not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
+{"name":"policy content one of two not listed","messages":[["policies.policy.{new}.content","Policy rule not found."],["policies.policy.{new}.content","Policy rule not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
 {"name":"policy prio negative","messages":[["policies.policy.{new}.prio","Priority should be a number."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
 {"name":"policy ruleset not enabled","messages":[["policies.policy.{new}.rulesets","Related ruleset not found."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},
 {"name":"user rule fingerprint 58","messages":[["userDefinedRules.rule.{new}.fingerprint","A SSL fingerprint should be a 59 character long hex value."]],"rules":[["9000001","1","drop"],["9000003","0","alert"]]},

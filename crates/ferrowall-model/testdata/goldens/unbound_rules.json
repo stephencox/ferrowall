@@ -21,7 +21,32 @@
             "noregrecords": "0",
             "txtsupport": "0",
             "cacheflush": "0",
-            "safesearch": "0",
+            "safesearch_providers": {
+                "google": {
+                    "value": "Google",
+                    "selected": 0
+                },
+                "duckduckgo": {
+                    "value": "DuckDuckGo",
+                    "selected": 0
+                },
+                "bing": {
+                    "value": "Bing",
+                    "selected": 0
+                },
+                "youtube": {
+                    "value": "YouTube",
+                    "selected": 0
+                },
+                "pixabay": {
+                    "value": "Pixabay",
+                    "selected": 0
+                },
+                "ecosia": {
+                    "value": "Ecosia",
+                    "selected": 0
+                }
+            },
             "local_zone_type": {
                 "transparent": {
                     "value": "transparent",
@@ -342,6 +367,11 @@
                             "optgroup": "General Blocklists",
                             "selected": 0
                         },
+                        "nac": {
+                            "value": "NetAPI - Compromised Domains",
+                            "optgroup": "General Blocklists",
+                            "selected": 0
+                        },
                         "sb": {
                             "value": "Steven Black List",
                             "optgroup": "General Blocklists",
@@ -532,6 +562,11 @@
                         },
                         "ep": {
                             "value": "EasyPrivacy",
+                            "optgroup": "General Blocklists",
+                            "selected": 0
+                        },
+                        "nac": {
+                            "value": "NetAPI - Compromised Domains",
                             "optgroup": "General Blocklists",
                             "selected": 0
                         },
@@ -997,7 +1032,7 @@
             "noregrecords": "0",
             "txtsupport": "0",
             "cacheflush": "0",
-            "safesearch": "0",
+            "safesearch_providers": "",
             "local_zone_type": "transparent",
             "outgoing_interface": "",
             "enable_wpad": "0"
@@ -1225,5 +1260,5 @@
             }
         }
     },
-    "service_list": "[\n    {\n        \"description\": \"Configd\",\n        \"pidfile\": \"/var/run/configd.pid\",\n        \"mwexec\": {\n            \"restart\": [\n                \"/usr/local/etc/rc.d/configd restart\"\n            ],\n            \"start\": [\n                \"/usr/local/etc/rc.d/configd start\"\n            ],\n            \"stop\": [\n                \"/usr/local/etc/rc.d/configd stop\"\n            ]\n        },\n        \"name\": \"configd\",\n        \"locked\": true,\n        \"status\": \"configd is running as pid 451.\"\n    },\n    {\n        \"description\": \"Cron\",\n        \"php\": {\n            \"start\": [\n                \"system_cron_configure\"\n            ],\n            \"restart\": [\n                \"system_cron_configure\"\n            ]\n        },\n        \"pidfile\": \"/var/run/cron.pid\",\n        \"name\": \"cron\",\n        \"status\": \"cron is running as pid 20477.\"\n    },\n    {\n        \"name\": \"dnsmasq\",\n        \"dns_ports\": [\n            \"53053\"\n        ],\n        \"description\": \"Dnsmasq DNS/DHCP\",\n        \"php\": {\n            \"restart\": [\n                \"dnsmasq_configure_do\"\n            ],\n            \"start\": [\n                \"dnsmasq_configure_do\"\n            ]\n        },\n        \"configd\": {\n            \"stop\": [\n                \"dnsmasq stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/dnsmasq.pid\",\n        \"status\": \"dnsmasq is running as pid 2183.\"\n    },\n    {\n        \"description\": \"Hostwatch\",\n        \"configd\": {\n            \"restart\": [\n                \"hostwatch restart\"\n            ],\n            \"start\": [\n                \"hostwatch start\"\n            ],\n            \"stop\": [\n                \"hostwatch stop\"\n            ]\n        },\n        \"name\": \"hostwatch\",\n        \"status\": \"hostwatch is running as pid 48917.\"\n    },\n    {\n        \"description\": \"Users and Groups\",\n        \"php\": {\n            \"restart\": [\n                \"system_login_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"login\",\n        \"status\": \"login is running.\"\n    },\n    {\n        \"name\": \"ntpd\",\n        \"description\": \"Ntpd\",\n        \"php\": {\n            \"restart\": [\n                \"ntpd_configure_do\"\n            ],\n            \"start\": [\n                \"ntpd_configure_do\"\n            ]\n        },\n        \"status\": \"ntpd is running as pid 95584.\"\n    },\n    {\n        \"description\": \"Secure Shell\",\n        \"configd\": {\n            \"restart\": [\n                \"openssh restart\"\n            ],\n            \"start\": [\n                \"openssh start\"\n            ],\n            \"stop\": [\n                \"openssh stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/sshd.pid\",\n        \"name\": \"openssh\",\n        \"status\": \"openssh is running as pid 95158.\"\n    },\n    {\n        \"description\": \"Packet Filter\",\n        \"configd\": {\n            \"restart\": [\n                \"filter reload\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"pf\",\n        \"status\": \"pf is running.\"\n    },\n    {\n        \"description\": \"System routing\",\n        \"php\": {\n            \"restart\": [\n                \"system_routing_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"routing\",\n        \"status\": \"routing is running.\"\n    },\n    {\n        \"description\": \"System tunables\",\n        \"php\": {\n            \"restart\": [\n                \"system_sysctl_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"sysctl\",\n        \"status\": \"sysctl is running.\"\n    },\n    {\n        \"description\": \"Syslog-ng\",\n        \"php\": {\n            \"start\": [\n                \"system_syslog_start\"\n            ],\n            \"restart\": [\n                \"system_syslog_start\"\n            ]\n        },\n        \"configd\": {\n            \"stop\": [\n                \"syslog stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/syslog-ng.pid\",\n        \"name\": \"syslog-ng\",\n        \"status\": \"syslog-ng is running as pid 52943.\"\n    },\n    {\n        \"name\": \"unbound\",\n        \"dns_ports\": [\n            \"53\"\n        ],\n        \"description\": \"Unbound\",\n        \"php\": {\n            \"restart\": [\n                \"unbound_configure_do\"\n            ],\n            \"start\": [\n                \"unbound_configure_do\"\n            ],\n            \"stop\": [\n                \"unbound_service_stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/unbound.pid\",\n        \"status\": \"unbound is running as pid 21074.\"\n    },\n    {\n        \"pidfile\": \"/var/run/lighty-webConfigurator.pid\",\n        \"description\": \"Web GUI\",\n        \"php\": {\n            \"restart\": [\n                \"webgui_configure_defer\"\n            ]\n        },\n        \"name\": \"webgui\",\n        \"locked\": true,\n        \"status\": \"webgui is running as pid 64355.\"\n    }\n]\n\n\n"
+    "service_list": "[\n    {\n        \"description\": \"Configd\",\n        \"pidfile\": \"/var/run/configd.pid\",\n        \"mwexec\": {\n            \"restart\": [\n                \"/usr/local/etc/rc.d/configd restart\"\n            ],\n            \"start\": [\n                \"/usr/local/etc/rc.d/configd start\"\n            ],\n            \"stop\": [\n                \"/usr/local/etc/rc.d/configd stop\"\n            ]\n        },\n        \"name\": \"configd\",\n        \"locked\": true,\n        \"status\": \"configd is running as pid 455.\"\n    },\n    {\n        \"description\": \"Cron\",\n        \"php\": {\n            \"start\": [\n                \"system_cron_configure\"\n            ],\n            \"restart\": [\n                \"system_cron_configure\"\n            ]\n        },\n        \"pidfile\": \"/var/run/cron.pid\",\n        \"name\": \"cron\",\n        \"status\": \"cron is running as pid 52417.\"\n    },\n    {\n        \"name\": \"dnsmasq\",\n        \"dns_ports\": [\n            \"53053\"\n        ],\n        \"description\": \"Dnsmasq DNS/DHCP\",\n        \"php\": {\n            \"restart\": [\n                \"dnsmasq_configure_do\"\n            ],\n            \"start\": [\n                \"dnsmasq_configure_do\"\n            ]\n        },\n        \"configd\": {\n            \"stop\": [\n                \"dnsmasq stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/dnsmasq.pid\",\n        \"status\": \"dnsmasq is running as pid 91193.\"\n    },\n    {\n        \"description\": \"Hostwatch\",\n        \"configd\": {\n            \"restart\": [\n                \"hostwatch restart\"\n            ],\n            \"start\": [\n                \"hostwatch start\"\n            ],\n            \"stop\": [\n                \"hostwatch stop\"\n            ]\n        },\n        \"name\": \"hostwatch\",\n        \"status\": \"hostwatch is running as pid 11711.\"\n    },\n    {\n        \"description\": \"Users and Groups\",\n        \"php\": {\n            \"restart\": [\n                \"system_login_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"login\",\n        \"status\": \"login is running.\"\n    },\n    {\n        \"name\": \"ntpd\",\n        \"description\": \"Ntpd\",\n        \"php\": {\n            \"restart\": [\n                \"ntpd_configure_do\"\n            ],\n            \"start\": [\n                \"ntpd_configure_do\"\n            ]\n        },\n        \"status\": \"ntpd is running as pid 49962.\"\n    },\n    {\n        \"description\": \"Secure Shell\",\n        \"configd\": {\n            \"restart\": [\n                \"openssh restart\"\n            ],\n            \"start\": [\n                \"openssh start\"\n            ],\n            \"stop\": [\n                \"openssh stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/sshd.pid\",\n        \"name\": \"openssh\",\n        \"status\": \"openssh is running as pid 23144.\"\n    },\n    {\n        \"description\": \"Packet Filter\",\n        \"configd\": {\n            \"restart\": [\n                \"filter reload\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"pf\",\n        \"status\": \"pf is running.\"\n    },\n    {\n        \"description\": \"System routing\",\n        \"php\": {\n            \"restart\": [\n                \"system_routing_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"routing\",\n        \"status\": \"routing is running.\"\n    },\n    {\n        \"description\": \"System tunables\",\n        \"php\": {\n            \"restart\": [\n                \"system_sysctl_configure\"\n            ]\n        },\n        \"nocheck\": true,\n        \"name\": \"sysctl\",\n        \"status\": \"sysctl is running.\"\n    },\n    {\n        \"description\": \"Syslog-ng\",\n        \"php\": {\n            \"start\": [\n                \"system_syslog_start\"\n            ],\n            \"restart\": [\n                \"system_syslog_start\"\n            ]\n        },\n        \"configd\": {\n            \"stop\": [\n                \"syslog stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/syslog-ng.pid\",\n        \"name\": \"syslog-ng\",\n        \"status\": \"syslog-ng is running as pid 34932.\"\n    },\n    {\n        \"name\": \"unbound\",\n        \"dns_ports\": [\n            \"53\"\n        ],\n        \"description\": \"Unbound\",\n        \"php\": {\n            \"restart\": [\n                \"unbound_configure_do\"\n            ],\n            \"start\": [\n                \"unbound_configure_do\"\n            ],\n            \"stop\": [\n                \"unbound_service_stop\"\n            ]\n        },\n        \"pidfile\": \"/var/run/unbound.pid\",\n        \"status\": \"unbound is running as pid 65636.\"\n    },\n    {\n        \"pidfile\": \"/var/run/lighty-webConfigurator.pid\",\n        \"description\": \"Web GUI\",\n        \"php\": {\n            \"restart\": [\n                \"webgui_configure_defer\"\n            ]\n        },\n        \"name\": \"webgui\",\n        \"locked\": true,\n        \"status\": \"webgui is running as pid 66201.\"\n    }\n]\n\n\n"
 }

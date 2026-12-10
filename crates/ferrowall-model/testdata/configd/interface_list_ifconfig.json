@@ -229,25 +229,6 @@
             ]
         }
     },
-    "pflog0": {
-        "flags": [],
-        "capabilities": [
-            "capabilities="
-        ],
-        "options": [
-            "options="
-        ],
-        "macaddr": "00:00:00:00:00:00",
-        "ipv4": [],
-        "ipv6": [],
-        "supported_media": [],
-        "is_physical": false,
-        "device": "pflog0",
-        "mtu": "33152",
-        "groups": [
-            "pflog"
-        ]
-    },
     "pfsync0": {
         "flags": [],
         "capabilities": [
@@ -268,6 +249,25 @@
         },
         "groups": [
             "pfsync"
+        ]
+    },
+    "pflog0": {
+        "flags": [],
+        "capabilities": [
+            "capabilities="
+        ],
+        "options": [
+            "options="
+        ],
+        "macaddr": "00:00:00:00:00:00",
+        "ipv4": [],
+        "ipv6": [],
+        "supported_media": [],
+        "is_physical": false,
+        "device": "pflog0",
+        "mtu": "33152",
+        "groups": [
+            "pflog"
         ]
     }
 }

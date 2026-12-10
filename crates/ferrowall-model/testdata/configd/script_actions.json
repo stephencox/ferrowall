@@ -1,4 +1,5 @@
 [
+ "auth ldap cleanup",
  "auth user changed",
  "captiveportal restart",
  "captiveportal start",

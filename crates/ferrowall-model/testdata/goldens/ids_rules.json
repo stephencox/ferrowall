@@ -1,6 +1,6 @@
 {
-    "list_rulemetadata": "{\"affected_product\":[\"Any\",\"Telnet_Server\",\"Web_Server\"],\"classtype\":[\"attempted-recon\",\"misc-activity\"],\"signature_severity\":[\"Informational\",\"Major\",\"Minor\"]}\n\n\n",
-    "list_rules": "{\"9000001\":{\"msg\":\"LAB SSH probe\",\"source\":\"lab.rules\"},\"9000002\":{\"msg\":\"LAB HTTP scan\",\"source\":\"lab.rules\"},\"9000003\":{\"msg\":\"LAB DNS oddity\",\"source\":\"lab.rules\"},\"9000004\":{\"msg\":\"LAB ICMP disabled\",\"source\":\"lab.rules\"},\"9000005\":{\"msg\":\"LAB Telnet drop\",\"source\":\"lab.rules\"},\"9000101\":{\"msg\":\"ET SCAN LAB mysql probe\",\"source\":\"emerging-scan.rules\"},\"9000102\":{\"msg\":\"ET SCAN LAB postgres probe\",\"source\":\"emerging-scan.rules\"}}\n\n\n",
+    "list_rulemetadata": "{}\n\n\n",
+    "list_rules": "{}\n\n\n",
     "nodes": {
         "rules": {
             "rule": {
@@ -63,40 +63,7 @@
                             "selected": 0
                         }
                     },
-                    "content": {
-                        "affected_product.Any": {
-                            "value": "Any",
-                            "selected": 0
-                        },
-                        "affected_product.Telnet_Server": {
-                            "value": "Telnet_Server",
-                            "selected": 0
-                        },
-                        "affected_product.Web_Server": {
-                            "value": "Web_Server",
-                            "selected": 0
-                        },
-                        "classtype.attempted-recon": {
-                            "value": "attempted-recon",
-                            "selected": 0
-                        },
-                        "classtype.misc-activity": {
-                            "value": "misc-activity",
-                            "selected": 0
-                        },
-                        "signature_severity.Informational": {
-                            "value": "Informational",
-                            "selected": 0
-                        },
-                        "signature_severity.Major": {
-                            "value": "Major",
-                            "selected": 0
-                        },
-                        "signature_severity.Minor": {
-                            "value": "Minor",
-                            "selected": 0
-                        }
-                    },
+                    "content": [],
                     "new_action": {
                         "default": {
                             "value": "Default",
@@ -140,40 +107,7 @@
                             "selected": 0
                         }
                     },
-                    "content": {
-                        "affected_product.Any": {
-                            "value": "Any",
-                            "selected": 0
-                        },
-                        "affected_product.Telnet_Server": {
-                            "value": "Telnet_Server",
-                            "selected": 0
-                        },
-                        "affected_product.Web_Server": {
-                            "value": "Web_Server",
-                            "selected": 0
-                        },
-                        "classtype.attempted-recon": {
-                            "value": "attempted-recon",
-                            "selected": 0
-                        },
-                        "classtype.misc-activity": {
-                            "value": "misc-activity",
-                            "selected": 0
-                        },
-                        "signature_severity.Informational": {
-                            "value": "Informational",
-                            "selected": 0
-                        },
-                        "signature_severity.Major": {
-                            "value": "Major",
-                            "selected": 1
-                        },
-                        "signature_severity.Minor": {
-                            "value": "Minor",
-                            "selected": 0
-                        }
-                    },
+                    "content": [],
                     "new_action": {
                         "default": {
                             "value": "Default",
@@ -448,6 +382,9 @@
                             "selected": 0
                         }
                     }
+                },
+                "quic": {
+                    "enable": "0"
                 }
             }
         }
@@ -492,7 +429,6 @@
                     "action": "",
                     "rulesets": "",
                     "content": "signature_severity.Major",
-                    "%content": "Major",
                     "new_action": "alert",
                     "%new_action": "Alert",
                     "description": "lab major content"
@@ -564,6 +500,9 @@
                     "extended": "0",
                     "sessionResumption": "0",
                     "custom": ""
+                },
+                "quic": {
+                    "enable": "0"
                 }
             }
         }
@@ -1003,8 +942,8 @@
                         "selected": 1
                     }
                 },
-                "msg": "LAB SSH probe",
-                "source": "lab.rules"
+                "msg": "",
+                "source": ""
             },
             "b59fd3be-3a32-425b-a12c-1c39d397945b": {
                 "sid": "9000003",
@@ -1019,8 +958,8 @@
                         "selected": 0
                     }
                 },
-                "msg": "LAB DNS oddity",
-                "source": "lab.rules"
+                "msg": "",
+                "source": ""
             }
         }
     }

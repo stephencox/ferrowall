@@ -1,9 +1,9 @@
 {
-    "date": "2026-12-03",
+    "date": "2026-12-10",
     "verify": [
         {
             "format": "bcrypt10",
-            "hash": "$2y$10$toChaOqc6NVV5ur9AYt81eaV6HIeMjUWmM6xYDYG19Sqg/vsahuHW",
+            "hash": "$2y$10$NzRq69rB7xcNuNjEzNxn/.cYiKuuzcA660vmaCH.EJZ65Xv2qkEVq",
             "results": [
                 true,
                 false,
@@ -13,7 +13,7 @@
         },
         {
             "format": "bcrypt11",
-            "hash": "$2y$11$ZPwVj.q5pMnR/DONkUzJp.2GEcU5c/eYbUztF7bXpYkugDWYMWCMy",
+            "hash": "$2y$11$yGsdWHGd5Qzxi7qn2ZPpKeMmkPJiNOX9C0KFOk.wkBBjsW1Ao5iPK",
             "results": [
                 true,
                 false,
@@ -23,7 +23,7 @@
         },
         {
             "format": "bcrypt2a",
-            "hash": "$2a$10$k4brXIvyEPyBr4dvPM2L6ukcK1LyF4Kb5sHePzqsda3npMAZtcIxO",
+            "hash": "$2a$10$3ji6zyEEcg42xlRdAmtx8OHwMWkk2p/qJLCHkkqVrI6fE.ZlMPPbm",
             "results": [
                 true,
                 false,
@@ -33,7 +33,7 @@
         },
         {
             "format": "bcrypt2b",
-            "hash": "$2b$10$vFgWKjGM7Z/4wJuFyM.XXOG97.V3nzW.LiPHUltSm/jNsllFxw.F.",
+            "hash": "$2b$10$KPNVuvEJ9syHbz7NlEdOcO3e1Ijp8IhIdkfjkTADNdIzaW7u0UPra",
             "results": [
                 true,
                 false,
@@ -93,7 +93,7 @@
         },
         {
             "format": "argon2id",
-            "hash": "$argon2id$v=19$m=65536,t=4,p=1$Kvqtr+20UPxQtCVXktZ8tQ$5C+2N3u5zQLgqEfsgXsI7MpPklZo7Yype2Nfx3COHek",
+            "hash": "$argon2id$v=19$m=65536,t=4,p=1$xCuNb0PYe3KlkBeR6DqhGw$K+1KB1gkNeqyfa7/YM2XQ2xcH4t8Cxjd0EI12UaYuTU",
             "results": [
                 true,
                 false,
@@ -103,7 +103,7 @@
         },
         {
             "format": "argon2i",
-            "hash": "$argon2i$v=19$m=65536,t=4,p=1$0fbAHwpQ6WGzk1IXnYeFaA$WUvOsc2oxkOWXsvmD/WJaWbcgEm5ggsO/XKFyxrPE9E",
+            "hash": "$argon2i$v=19$m=65536,t=4,p=1$IDuVgEfVDBfTWf+NYoDqbA$sFYgv3sLTfY9A6mBnBp+MUWNUsWtXsXqSiLiwpEUbmI",
             "results": [
                 true,
                 false,
@@ -113,7 +113,7 @@
         },
         {
             "format": "truncated",
-            "hash": "$2y$10$GzY4TvnyzYS.P5BeaY76Q.XrWFoXnjaTm",
+            "hash": "$2y$10$egg9qBPlB.UfwXUEkxlyses.gsolXTqV7",
             "results": [
                 false,
                 false,
@@ -168,7 +168,7 @@
         false
     ],
     "made": {
-        "default": "$argon2id$v=19$m=65536,t=4,p=1$SPZUCXIiNq6tUyirmPYwkw$m6PP1LmSac9mkXVMHHutMkzNe32RV8PpI+trXkfESjk",
-        "sha512": "$6$K4PeayD5L3oeHMQD$Fwu6R5umOn8kkkMp3XXiSnURKVLP6FC7DgndaJajHBquChGDzGsY/CQ8L6JTY.U7b9B3eyMPisgWVw8UyS6.q/"
+        "default": "$argon2id$v=19$m=65536,t=4,p=1$k6RlSsGxD+RNuOKMbRoMcg$zKnHtwr3s+WDIJZurSu7Yqj++jNJbTdCcKkJNpq5fcI",
+        "sha512": "$6$zT9FQS63DnGAN8pX$zSPnmFyvgcdlU6j4oxvVzIc60ES96dqVQxl30ckj.RJ4GHn9QgrpOi1j0KJ517/7c3GrCK2yK4RVoYbfW60nl1"
     }
 }

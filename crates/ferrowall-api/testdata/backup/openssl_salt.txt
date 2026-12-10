@@ -1,5 +1,5 @@
 ---- BEGIN config.xml ----
-Version: OPNsense 26.7.10p1
+Version: OPNsense 26.7.11
 Cipher: AES-256-CBC
 PBKDF2: 100000
 Hash: SHA512

@@ -141,6 +141,7 @@ const DHCPV4_OPTION_TYPES: &[(i64, &str)] = &[
     (159, "hex"),
     (212, "hex"),
     (213, "fqdn"),
+    (252, "string"),
 ];
 
 /// `DHCPV6_OPTION_TYPES`.

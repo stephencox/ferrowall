@@ -1,9 +1,9 @@
-//! `www/interfaces.php`: an assigned interface's own page ([LAN], [WAN], [OPTn]). The GET is
+//! `www/interfaces.php`: an assigned interface's own page (LAN, WAN, OPTn). The GET is
 //! the page's `$pconfig` for `?if=`, the configuration types it offers, the gateways, the
 //! device's media and whether it is a physical one, and whether an Apply is pending; an
 //! interface that isn't assigned sends the browser to the assignments, as the page does.
 //!
-//! The POST is one of three, as the page has them: Apply ([`apply`]), the disable path (no
+//! The POST is one of three, as the page has them: Apply (`apply`), the disable path (no
 //! `enable`), or the save: the page's checks in its order, `$new_config` as it builds it,
 //! `write_config()`, then the running config recorded in `/tmp/.interfaces.apply` (only for
 //! an interface not already there, so Apply resets from what really runs) and the

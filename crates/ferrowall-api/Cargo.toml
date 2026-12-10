@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 version.workspace = true
 repository.workspace = true
+publish.workspace = true
 
 [[bin]]
 name = "ferrowall"
@@ -28,7 +29,7 @@ argon2 = "0.6"
 jiff = "0.2"
 rustix = { version = "1", features = ["system"] }
 x509-parser = "0.18"
-md-5 = "0.10"
+md5 = { package = "md-5", version = "0.10" }
 getrandom = "0.3"
 regex = "1"
 ldap3 = { version = "0.12.1", default-features = false, features = ["sync", "tls-rustls-ring"] }

@@ -1,0 +1,38 @@
+# cargo deny check: advisories (RustSec), licenses, bans and sources for the workspace's
+# dependency graph. Run by tools/ci-local.sh and the CI workflow's rust job.
+
+[graph]
+all-features = true
+
+[advisories]
+# Every RustSec advisory fails the check; an exception needs an `ignore` entry with its reason.
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Licenses compatible with ferrowall's BSD-2-Clause.
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "MIT",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Zlib",
+  "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.9
+unused-allowed-license = "allow"
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

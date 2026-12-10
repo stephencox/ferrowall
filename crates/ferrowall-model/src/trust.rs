@@ -36,8 +36,8 @@ pub fn call(backend: &dyn Backend, dir: &Path, step: &str, input: &Value) -> Res
     helper(backend, dir, "trust", step, input)
 }
 
-/// One of ferrowall's helpers (`ferrowall <helper> '<step>' '<path>'`, port/files/ferrowall-
-/// <helper>.php) run the same way: its input in a 0600 file in the 0700 `dir`, removed after.
+/// One of ferrowall's helpers (`ferrowall <helper> '<step>' '<path>'`,
+/// `port/files/ferrowall-<helper>.php`) run the same way: its input in a 0600 file in the 0700 `dir`, removed after.
 pub fn helper(
     backend: &dyn Backend,
     dir: &Path,

@@ -296,10 +296,35 @@ impl Parser {
         // libxml2: the declaration only at the very start, and no text outside the root.
         let declared_first = xml.trim_start_matches('\u{feff}').starts_with("<?xml");
         let mut first = true;
+        // The reader splits text at each reference (`&amp;`, `&#10;`): a text run is gathered
+        // raw, then read as one text node when anything else follows.
+        let mut raw_text = String::new();
         loop {
             let event = reader.read_event().map_err(|err| {
                 Error::Xml(format!("{err} at offset {}", reader.error_position()))
             })?;
+            match &event {
+                Event::Text(text) => {
+                    raw_text.push_str(&text.decode().map_err(|err| Error::Xml(err.to_string()))?);
+                    continue;
+                }
+                Event::GeneralRef(reference) => {
+                    let name = reference
+                        .decode()
+                        .map_err(|err| Error::Xml(err.to_string()))?;
+                    raw_text.push('&');
+                    raw_text.push_str(&name);
+                    raw_text.push(';');
+                    continue;
+                }
+                _ => {}
+            }
+            if !raw_text.is_empty() {
+                let raw = std::mem::take(&mut raw_text);
+                first = false;
+                self.pending_blank = None;
+                self.raw_text(&raw)?;
+            }
             let ends_element = matches!(event, Event::End(_));
             let was_first = std::mem::replace(&mut first, false);
             if let Some(blank) = self.pending_blank.take() {
@@ -317,13 +342,7 @@ impl Parser {
                         .ok_or_else(|| xml_error("unexpected end tag"))?;
                     self.close(element)?;
                 }
-                Event::Text(text) => {
-                    let text = text.unescape().map_err(|err| Error::Xml(err.to_string()))?;
-                    if self.open.is_empty() && !text.trim().is_empty() {
-                        return Err(xml_error("content outside the root element"));
-                    }
-                    self.text(&text);
-                }
+                Event::Text(_) | Event::GeneralRef(_) => unreachable!("gathered above"),
                 Event::CData(text) => self.push(Node::CData(utf8(&text)?)),
                 Event::Comment(text) => self.push(Node::Comment(utf8(&text)?)),
                 Event::PI(_) => return Err(xml_error("processing instructions are not supported")),
@@ -340,6 +359,16 @@ impl Parser {
             (Some(root), true) => Ok(Document { root }),
             _ => Err(xml_error("no complete root element")),
         }
+    }
+
+    /// A text run as the document has it, references and all.
+    fn raw_text(&mut self, raw: &str) -> Result<(), Error> {
+        let text = quick_xml::escape::unescape(raw).map_err(|err| Error::Xml(err.to_string()))?;
+        if self.open.is_empty() && !text.trim().is_empty() {
+            return Err(xml_error("content outside the root element"));
+        }
+        self.text(&text);
+        Ok(())
     }
 
     /// libxml2's `areBlanks()` without a DTD: blank text is dropped unless the element
@@ -404,4 +433,62 @@ fn utf8(bytes: &[u8]) -> Result<String, Error> {
 
 fn xml_error(message: &str) -> Error {
     Error::Xml(message.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    //! Text with character and entity references reads as libxml2 reads it, whatever events
+    //! the XML reader splits it into.
+    use super::{Document, Node};
+
+    fn text_of(xml: &str) -> Vec<Node> {
+        Document::parse(xml).expect("parses").root.children
+    }
+
+    #[test]
+    fn references_inside_text_join_one_text_node() {
+        assert_eq!(
+            text_of("<a>x &amp; y &lt;z&gt; &#65;&#x42; &quot;q&apos;</a>"),
+            vec![Node::Text("x & y <z> AB \"q'".to_string())]
+        );
+    }
+
+    #[test]
+    fn a_reference_alone_is_the_whole_text() {
+        assert_eq!(text_of("<a>&amp;</a>"), vec![Node::Text("&".to_string())]);
+    }
+
+    #[test]
+    fn blank_text_made_by_a_reference_is_blank_text() {
+        // libxml2 keeps an element's only blank text, and drops blank text between elements.
+        assert_eq!(text_of("<a>&#32;</a>"), vec![Node::Text(" ".to_string())]);
+        let children = text_of("<a><b/>&#10;<c/></a>");
+        assert!(children.iter().all(|node| matches!(node, Node::Element(_))));
+    }
+
+    #[test]
+    fn references_around_an_element_stay_in_their_own_text() {
+        let children = text_of("<a>1 &amp; <b/> &lt; 2</a>");
+        assert_eq!(children.len(), 3);
+        assert_eq!(children[0], Node::Text("1 & ".to_string()));
+        assert_eq!(children[2], Node::Text(" < 2".to_string()));
+    }
+
+    #[test]
+    fn a_carriage_return_survives_only_as_a_reference() {
+        assert_eq!(
+            text_of("<a>x&#13;y</a>"),
+            vec![Node::Text("x\ry".to_string())]
+        );
+    }
+
+    #[test]
+    fn an_undefined_entity_is_an_error() {
+        assert!(Document::parse("<a>&nbsp;</a>").is_err());
+    }
+
+    #[test]
+    fn a_reference_outside_the_root_is_an_error() {
+        assert!(Document::parse("<a/>&amp;").is_err());
+    }
 }

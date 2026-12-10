@@ -7,6 +7,8 @@ edition = "2021"
 license = "BSD-2-Clause"
 version = "0.1.0"
 repository = "https://github.com/stephencox/ferrowall"
+# Built into the FreeBSD package, never published to crates.io.
+publish = false
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

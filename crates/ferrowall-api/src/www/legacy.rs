@@ -94,7 +94,7 @@ pub enum Saved {
 pub type Custom =
     Box<dyn FnOnce(&mut Config, &AppState, &ferrowall_model::Revision) -> Result<Value, Error>>;
 
-/// A page's `write_config()`: with no description (the revision's default, "<uri> made
+/// A page's `write_config()`: with no description (the revision's default, "`<uri>` made
 /// changes") or with its own.
 pub enum Write {
     Default,

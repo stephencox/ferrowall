@@ -118,6 +118,17 @@ fn loosely_differ(a: &str, b: &str) -> bool {
     }
 }
 
+/// `preg_split('/\.0|[p_]/')[0]` (26.7.11; `-` no longer cuts): the version up to a `.0`,
+/// `p` or `_`.
+fn current_release(version: &str) -> &str {
+    let cut = ["p", "_", ".0"]
+        .iter()
+        .filter_map(|separator| version.find(separator))
+        .min()
+        .unwrap_or(version.len());
+    &version[..cut]
+}
+
 /// `systemInformationAction()`: the host's name, the product, system and OpenSSL versions,
 /// and whether updates are known to be pending.
 async fn system_information(call: Call) -> Reply {
@@ -127,13 +138,7 @@ async fn system_information(call: Call) -> Reply {
         .unwrap_or(Value::Null);
     let field = |name: &str| php::string(product.get(name).unwrap_or(&Value::Null));
     let version = field("product_version");
-    // preg_split('/\.0|[p_-]/'): the version up to a `.0`, `p`, `_` or `-`.
-    let cut = ["p", "_", "-", ".0"]
-        .iter()
-        .filter_map(|separator| version.find(separator))
-        .min()
-        .unwrap_or(version.len());
-    let current = version[..cut].to_string();
+    let current = current_release(&version).to_string();
     let latest = product.get("product_latest");
     let from_changelog = !field("product_id").contains("-devel")
         && !php::empty(latest)
@@ -330,4 +335,18 @@ async fn system_temperature(call: Call) -> Reply {
         }
     }
     Reply::from_php(Some(Value::Array(result)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::current_release;
+
+    #[test]
+    fn the_current_release_cuts_at_a_dot_zero_p_or_underscore() {
+        assert_eq!(current_release("26.7.10p1"), "26.7.10");
+        assert_eq!(current_release("26.7.0"), "26.7");
+        assert_eq!(current_release("26.7_3"), "26.7");
+        // 26.7.11 no longer cuts at `-`.
+        assert_eq!(current_release("26.1-amd64"), "26.1-amd64");
+    }
 }

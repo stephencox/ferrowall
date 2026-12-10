@@ -1,12 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { wrap, extract, keys } from "../serial.mjs";
 
 test("a command is wrapped between its own markers", () => {
   assert.equal(
     wrap("uname -r", "n1"),
-    "echo __BEGIN_n1__; uname -r; echo __END_n1__ $?\n",
+    "echo __BEGIN_n1__; (uname -r); echo __END_n1__ $?\n",
   );
+});
+
+test("a command that exits still ends with its marker, so the console's shell survives it", () => {
+  const shown = execFileSync("sh", ["-c", wrap("echo hi; exit 3", "n4")], {
+    encoding: "utf8",
+  });
+  assert.deepEqual(extract(shown, "n4"), { output: "hi\n", status: 3 });
 });
 
 test("the output is what lies between the marker lines, with the exit status", () => {
@@ -45,4 +53,36 @@ test("text becomes qemu sendkey names, shifted where the US layout needs it", ()
 
 test("a character with no key is refused", () => {
   assert.throws(() => keys("é"), /no key for/);
+});
+
+test("login nudges the console again when its first newline goes unanswered", async () => {
+  const { createServer } = await import("node:net");
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { login } = await import("../serial.mjs");
+  const socket = join(mkdtempSync(join(tmpdir(), "serial-")), "console.sock");
+  let newlines = 0;
+  let signIn;
+  const signedIn = new Promise((done) => {
+    signIn = done;
+  });
+  const server = createServer((connection) => {
+    connection.setEncoding("utf8");
+    connection.on("data", (data) => {
+      if (data === "\n") {
+        newlines += 1;
+        // getty respawning: the first newline is lost.
+        if (newlines > 1) connection.write("\r\nlogin: ");
+      } else if (data === "root\n") connection.write("\r\nroot@build:~ # ");
+      else if (data.startsWith("stty -echo")) signIn(true);
+    });
+  });
+  await new Promise((done) => server.listen(socket, done));
+  try {
+    assert.equal(await login(socket, 30_000), 0);
+    assert.equal(await signedIn, true);
+  } finally {
+    server.close();
+  }
 });

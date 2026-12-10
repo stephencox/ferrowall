@@ -10,7 +10,7 @@ import { randomBytes } from "node:crypto";
 
 /** The line sent for `command`: its markers around it, the end marker carrying `$?`. */
 export function wrap(command, nonce) {
-  return `echo __BEGIN_${nonce}__; ${command}; echo __END_${nonce}__ $?\n`;
+  return `echo __BEGIN_${nonce}__; (${command}); echo __END_${nonce}__ $?\n`;
 }
 
 /** The command's output and status from what the console showed so far, or null. */
@@ -102,15 +102,21 @@ function session(socket, onData) {
   });
 }
 
-async function login(socket) {
+/** Signs root in on the console (or finds a shell there already); 0 once signed in. */
+export async function login(socket, limit = 300_000) {
   let seen = "";
   const connection = await session(socket, (data) => {
     seen += data;
   });
-  const deadline = Date.now() + 300_000;
-  // A fresh line shows the prompt: login's, or a shell's if signed in already.
-  connection.write("\n");
+  const deadline = Date.now() + limit;
+  // A fresh line shows the prompt: login's, or a shell's if signed in already. A newline
+  // sent while getty respawns is lost, so it's sent again every 5 s until a prompt shows.
+  let nudged = 0;
   while (Date.now() < deadline) {
+    if (Date.now() - nudged >= 5000) {
+      connection.write("\n");
+      nudged = Date.now();
+    }
     await new Promise((done) => setTimeout(done, 1000));
     if (/login: *$/.test(seen)) {
       seen = "";
@@ -122,7 +128,7 @@ async function login(socket) {
     }
   }
   connection.end();
-  console.error("serial: no login prompt or shell within 300 s");
+  console.error(`serial: no login prompt or shell within ${limit / 1000} s`);
   return 1;
 }
 

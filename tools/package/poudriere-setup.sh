@@ -18,7 +18,6 @@ USE_PORTLINT=no
 USE_TMPFS=no
 DISTFILES_CACHE=/usr/local/poudriere/distfiles
 PACKAGE_FETCH_BRANCH=quarterly
-PACKAGE_FETCH_URL=pkg+https://pkg.FreeBSD.org/\${ABI}
 PARALLEL_JOBS=1
 ALLOW_MAKE_JOBS=yes
 CONF

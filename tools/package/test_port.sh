@@ -1,7 +1,7 @@
 #!/bin/sh
 # test_port.sh: the www/ferrowall port checked without FreeBSD: its version is Cargo's, every
-# helper is installed and listed, the rc script parses and names its settings, and configd's
-# actions run it. One `ok:` or `not ok:` line per check; exit 1 when any failed.
+# helper is installed and listed, the rc script parses and names its settings, configd's
+# actions run it, and distinfo names the version's distfiles. One `ok:` or `not ok:` line per check; exit 1 when any failed.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORT=$ROOT/port
@@ -52,5 +52,14 @@ for helper in configure crash trust backup interfaces openvpn ipsec opendns vouc
 	grep -q -x "\[$helper\]" "$PORT/files/actions_ferrowall.conf" || { r=0; echo "  [$helper] is gone"; }
 done
 check "configd's actions run the rc script" $r
+
+# "distinfo names the version's distfiles"
+r=1
+for file in "ferrowall-$port.tar.gz" "ferrowall-ui-$port.tar.gz"; do
+	for kind in SHA256 SIZE; do
+		grep -q "^$kind ($file) = " "$PORT/distinfo" 2>/dev/null || { r=0; echo "  no $kind for $file"; }
+	done
+done
+check "distinfo names the version's distfiles" $r
 
 exit "$failed"

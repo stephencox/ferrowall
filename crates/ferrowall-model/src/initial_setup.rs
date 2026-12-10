@@ -59,6 +59,7 @@ pub(crate) fn init(root: &mut Field, ctx: &Context) -> Result<(), Error> {
         set(root, "language", "en_US");
     }
     set(root, "dns_servers", &item("system.dnsserver"));
+    set(root, "dnsallowoverride", &flag("system.dnsallowoverride"));
     set(root, "timezone", &item("system.timezone"));
     if value(root, "timezone").is_empty() {
         set(root, "timezone", "Etc/UTC");

@@ -1,9 +1,9 @@
 //! `Dnsmasq/FieldTypes/HostnameField.php`: a host label, or with `IsDomain` dot-separated
 //! labels (255 characters at most), each 1–63 letters, digits, `-` or `_` not starting with
-//! `-` or `_`; `*` only with `IsWildcardAllowed`. A list with `AsList`. With `LegacyXML` a
+//! `-` or `_`; `*` only with `IsWildcardAllowed`. A list with `AsList`. With `IsLegacyXML` a
 //! stored `<item>` list (host, domain, description) is flattened to its FQDNs, the
-//! descriptions given to the item's `comments`. (The model's own `<IsLegacyXML>` calls a
-//! `setIsLegacyXML()` the class doesn't have, so there it never is.)
+//! descriptions given to the item's `comments`. (Before 26.7.11 the setter was
+//! `setLegacyXML()`, so the model's own `<IsLegacyXML>` never took effect.)
 
 use serde_json::Value;
 
@@ -59,7 +59,7 @@ impl FieldType for HostnameField {
         match setter {
             "isdomain" => self.domain = setter_flag(data),
             "iswildcardallowed" => self.wildcard = setter_flag(data),
-            "legacyxml" => self.legacy_xml = setter_flag(data),
+            "islegacyxml" => self.legacy_xml = setter_flag(data),
             _ => return Ok(self.set.configure(setter, data)),
         }
         Ok(true)
@@ -69,7 +69,7 @@ impl FieldType for HostnameField {
         self.set.node_data(state)
     }
 
-    /// `setValue()` of the stored XML: with `LegacyXML` and `<item>`s, their FQDNs joined by
+    /// `setValue()` of the stored XML: with `IsLegacyXML` and `<item>`s, their FQDNs joined by
     /// commas (an item without a domain skipped), and `[fqdn] description` lines for the
     /// item's `comments`.
     fn load(&self, state: &mut FieldState, stored: &[&Element]) {

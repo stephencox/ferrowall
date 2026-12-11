@@ -89,14 +89,14 @@
      {
       "id": "syslog-ng",
       "locked": 0,
-      "running": 1,
+      "running": 0,
       "description": "Syslog-ng",
       "name": "syslog-ng"
      },
      {
       "id": "unbound",
       "locked": 0,
-      "running": 1,
+      "running": 0,
       "description": "Unbound",
       "name": "unbound"
      },
@@ -135,14 +135,14 @@
      {
       "id": "unbound",
       "locked": 0,
-      "running": 1,
+      "running": 0,
       "description": "Unbound",
       "name": "unbound"
      },
      {
       "id": "syslog-ng",
       "locked": 0,
-      "running": 1,
+      "running": 0,
       "description": "Syslog-ng",
       "name": "syslog-ng"
      },
@@ -245,10 +245,10 @@
    },
    "answer": {
     "headers": [
-     "last pid: 86985;  load averages:    0.58,    0.21,    0.08  up 0+00:01:14    08:33:15",
-     "151 threads:   3 running, 131 sleeping, 17 waiting",
-     "CPU:  0.2% user,  0.0% nice,  0.6% system,  0.4% interrupt, 98.8% idle",
-     "Mem: 189M Active, 20M Inact, 406M Wired, 229M Buf, 3294M Free"
+     "last pid: 99647;  load averages:    0.40,    0.15,    0.06  up 0+00:01:34    00:18:35",
+     "143 threads:   3 running, 123 sleeping, 17 waiting",
+     "CPU:  0.0% user,  0.0% nice,  0.2% system,  0.2% interrupt, 99.6% idle",
+     "Mem: 148M Active, 88M Inact, 408M Wired, 231M Buf, 3265M Free"
     ],
     "details": [
      {
@@ -261,8 +261,8 @@
       "SIZE": "0B",
       "RES": "32K",
       "STATE": "CPU1",
-      "TIME": "1:06",
-      "WCPU": "98.86%",
+      "TIME": "1:17",
+      "WCPU": "99.43%",
       "COMMAND": "[idle{idle: cpu1}]"
      },
      {
@@ -275,37 +275,9 @@
       "SIZE": "0B",
       "RES": "32K",
       "STATE": "RUN",
-      "TIME": "1:04",
-      "WCPU": "98.78%",
+      "TIME": "1:15",
+      "WCPU": "99.32%",
       "COMMAND": "[idle{idle: cpu0}]"
-     },
-     {
-      "C": "0",
-      "PID": "12",
-      "THR": "100060",
-      "USERNAME": "root",
-      "PRI": "-54",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "240K",
-      "STATE": "WAIT",
-      "TIME": "0:00",
-      "WCPU": "0.57%",
-      "COMMAND": "[intr{swi0: uart}]"
-     },
-     {
-      "C": "1",
-      "PID": "85322",
-      "THR": "100422",
-      "USERNAME": "root",
-      "PRI": "7",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2820K",
-      "STATE": "wait",
-      "TIME": "0:00",
-      "WCPU": "0.26%",
-      "COMMAND": "/bin/sh /usr/local/opn-rs/memlog.sh"
      },
      {
       "C": "0",
@@ -318,7 +290,7 @@
       "RES": "240K",
       "STATE": "WAIT",
       "TIME": "0:00",
-      "WCPU": "0.23%",
+      "WCPU": "0.24%",
       "COMMAND": "[intr{irq16: ahci0+}]"
      },
      {
@@ -336,18 +308,102 @@
       "COMMAND": "[cam{doneq0}]"
      },
      {
-      "C": "0",
-      "PID": "83438",
-      "THR": "100421",
+      "C": "1",
+      "PID": "12",
+      "THR": "100054",
       "USERNAME": "root",
-      "PRI": "33",
+      "PRI": "-55",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "240K",
+      "STATE": "WAIT",
+      "TIME": "0:00",
+      "WCPU": "0.10%",
+      "COMMAND": "[intr{irq21: virtio_pci3}]"
+     },
+     {
+      "C": "0",
+      "PID": "16",
+      "THR": "100076",
+      "USERNAME": "root",
+      "PRI": "-7",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "16K",
+      "STATE": "syncer",
+      "TIME": "0:00",
+      "WCPU": "0.04%",
+      "COMMAND": "[syncer]"
+     },
+     {
+      "C": "0",
+      "PID": "99433",
+      "THR": "100575",
+      "USERNAME": "root",
+      "PRI": "25",
       "NICE": "0",
       "SIZE": "15M",
-      "RES": "3712K",
+      "RES": "3696K",
       "STATE": "CPU0",
       "TIME": "0:00",
-      "WCPU": "0.06%",
+      "WCPU": "0.04%",
       "COMMAND": "/usr/bin/top -aHSTn -d2 999999"
+     },
+     {
+      "C": "1",
+      "PID": "6",
+      "THR": "100062",
+      "USERNAME": "root",
+      "PRI": "-15",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "16K",
+      "STATE": "pftm",
+      "TIME": "0:00",
+      "WCPU": "0.02%",
+      "COMMAND": "[pf purge]"
+     },
+     {
+      "C": "0",
+      "PID": "8",
+      "THR": "100072",
+      "USERNAME": "root",
+      "PRI": "-15",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "48K",
+      "STATE": "psleep",
+      "TIME": "0:00",
+      "WCPU": "0.02%",
+      "COMMAND": "[pagedaemon{dom0}]"
+     },
+     {
+      "C": "0",
+      "PID": "14",
+      "THR": "100091",
+      "USERNAME": "root",
+      "PRI": "0",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "64K",
+      "STATE": "sdflus",
+      "TIME": "0:00",
+      "WCPU": "0.01%",
+      "COMMAND": "[bufdaemon{/ worker}]"
+     },
+     {
+      "C": "0",
+      "PID": "7",
+      "THR": "100068",
+      "USERNAME": "root",
+      "PRI": "-15",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "16K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.01%",
+      "COMMAND": "[rand_harvestq]"
      },
      {
       "C": "0",
@@ -364,79 +420,23 @@
       "COMMAND": "[clock{clock (0)}]"
      },
      {
-      "C": "1",
-      "PID": "7",
-      "THR": "100068",
-      "USERNAME": "root",
-      "PRI": "-15",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "16K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.01%",
-      "COMMAND": "[rand_harvestq]"
-     },
-     {
-      "C": "1",
-      "PID": "6",
-      "THR": "100062",
-      "USERNAME": "root",
-      "PRI": "-15",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "16K",
-      "STATE": "pftm",
-      "TIME": "0:00",
-      "WCPU": "0.01%",
-      "COMMAND": "[pf purge]"
-     },
-     {
-      "C": "1",
-      "PID": "8",
-      "THR": "100072",
-      "USERNAME": "root",
-      "PRI": "-15",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "48K",
-      "STATE": "psleep",
-      "TIME": "0:00",
-      "WCPU": "0.01%",
-      "COMMAND": "[pagedaemon{dom0}]"
-     },
-     {
       "C": "0",
-      "PID": "48020",
-      "THR": "100522",
+      "PID": "769",
+      "THR": "100196",
       "USERNAME": "root",
       "PRI": "0",
       "NICE": "0",
-      "SIZE": "28M",
-      "RES": "15M",
+      "SIZE": "15M",
+      "RES": "4208K",
       "STATE": "select",
       "TIME": "0:00",
       "WCPU": "0.01%",
-      "COMMAND": "/usr/local/bin/python3 /usr/local/opnsense/scripts/syslog/lockout_handler (python3.13)"
+      "COMMAND": "/sbin/devd"
      },
      {
       "C": "1",
-      "PID": "51719",
-      "THR": "100540",
-      "USERNAME": "root",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "28M",
-      "RES": "15M",
-      "STATE": "select",
-      "TIME": "0:00",
-      "WCPU": "0.01%",
-      "COMMAND": "/usr/local/bin/python3 /usr/local/sbin/configctl -e -t 0.5 system event config_changed (python3.13)"
-     },
-     {
-      "C": "1",
-      "PID": "83177",
-      "THR": "100620",
+      "PID": "98935",
+      "THR": "100401",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
@@ -448,23 +448,9 @@
       "COMMAND": "/usr/local/bin/python3 /usr/local/opnsense/scripts/system/activity.py json (python3.13)"
      },
      {
-      "C": "0",
-      "PID": "765",
-      "THR": "100106",
-      "USERNAME": "root",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "15M",
-      "RES": "4200K",
-      "STATE": "select",
-      "TIME": "0:00",
-      "WCPU": "0.01%",
-      "COMMAND": "/sbin/devd"
-     },
-     {
       "C": "1",
-      "PID": "32111",
-      "THR": "100103",
+      "PID": "84440",
+      "THR": "100494",
       "USERNAME": "root",
       "PRI": "0",
       "NICE": "0",
@@ -472,55 +458,13 @@
       "RES": "10M",
       "STATE": "select",
       "TIME": "0:00",
-      "WCPU": "0.01%",
+      "WCPU": "0.00%",
       "COMMAND": "/usr/local/sbin/ntpd -g -c /var/etc/ntpd.conf{ntpd}"
      },
      {
-      "C": "1",
-      "PID": "57983",
-      "THR": "100230",
-      "USERNAME": "root",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "42M",
-      "RES": "17M",
-      "STATE": "kqread",
-      "TIME": "0:00",
-      "WCPU": "0.01%",
-      "COMMAND": "/usr/local/sbin/syslog-ng -f /usr/local/etc/syslog-ng.conf -p /var/run/syslog-ng.pid{syslog-ng}"
-     },
-     {
-      "C": "1",
-      "PID": "14",
-      "THR": "100089",
-      "USERNAME": "root",
-      "PRI": "0",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "64K",
-      "STATE": "sdflus",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[bufdaemon{/ worker}]"
-     },
-     {
-      "C": "1",
-      "PID": "12",
-      "THR": "100054",
-      "USERNAME": "root",
-      "PRI": "-55",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "240K",
-      "STATE": "WAIT",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[intr{irq21: virtio_pci3}]"
-     },
-     {
       "C": "0",
-      "PID": "86574",
-      "THR": "100085",
+      "PID": "56643",
+      "THR": "100100",
       "USERNAME": "root",
       "PRI": "0",
       "NICE": "0",
@@ -533,7 +477,21 @@
      },
      {
       "C": "1",
-      "PID": "99923",
+      "PID": "22956",
+      "THR": "100587",
+      "USERNAME": "root",
+      "PRI": "0",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "3076K",
+      "STATE": "bpf",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/sbin/filterlog -i pflog0 -p /var/run/filterlog.pid"
+     },
+     {
+      "C": "0",
+      "PID": "37239",
       "THR": "100516",
       "USERNAME": "hostd",
       "PRI": "0",
@@ -547,49 +505,21 @@
      },
      {
       "C": "0",
-      "PID": "99923",
-      "THR": "100518",
-      "USERNAME": "hostd",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "39M",
-      "RES": "14M",
-      "STATE": "bpf",
+      "PID": "0",
+      "THR": "100081",
+      "USERNAME": "root",
+      "PRI": "-12",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "624K",
+      "STATE": "-",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/hostwatch -c -S -p -P /var/run/hostwatch/hostwatch.pid -d /var/db/hostwatch/hosts.db -u hostd -g hostd{hostwatch}"
+      "COMMAND": "[kernel{/ trim}]"
      },
      {
       "C": "0",
-      "PID": "57983",
-      "THR": "100091",
-      "USERNAME": "root",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "42M",
-      "RES": "17M",
-      "STATE": "kqread",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/sbin/syslog-ng -f /usr/local/etc/syslog-ng.conf -p /var/run/syslog-ng.pid{syslog-ng}"
-     },
-     {
-      "C": "0",
-      "PID": "15040",
-      "THR": "100419",
-      "USERNAME": "root",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2888K",
-      "STATE": "bpf",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/sbin/filterlog -i pflog0 -p /var/run/filterlog.pid"
-     },
-     {
-      "C": "1",
-      "PID": "99923",
+      "PID": "37239",
       "THR": "100517",
       "USERNAME": "hostd",
       "PRI": "0",
@@ -602,18 +532,18 @@
       "COMMAND": "/usr/local/bin/hostwatch -c -S -p -P /var/run/hostwatch/hostwatch.pid -d /var/db/hostwatch/hosts.db -u hostd -g hostd{hostwatch}"
      },
      {
-      "C": "0",
-      "PID": "16",
-      "THR": "100076",
-      "USERNAME": "root",
-      "PRI": "-7",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "16K",
-      "STATE": "syncer",
+      "C": "1",
+      "PID": "37239",
+      "THR": "100518",
+      "USERNAME": "hostd",
+      "PRI": "0",
+      "NICE": "0",
+      "SIZE": "39M",
+      "RES": "14M",
+      "STATE": "bpf",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[syncer]"
+      "COMMAND": "/usr/local/bin/hostwatch -c -S -p -P /var/run/hostwatch/hostwatch.pid -d /var/db/hostwatch/hosts.db -u hostd -g hostd{hostwatch}"
      },
      {
       "C": "0",
@@ -628,34 +558,6 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "[vnlru]"
-     },
-     {
-      "C": "1",
-      "PID": "14",
-      "THR": "100080",
-      "USERNAME": "root",
-      "PRI": "-15",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "64K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[bufdaemon{bufspacedaemon-0}]"
-     },
-     {
-      "C": "0",
-      "PID": "8",
-      "THR": "100078",
-      "USERNAME": "root",
-      "PRI": "-15",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "48K",
-      "STATE": "umarcl",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[pagedaemon{uma}]"
      },
      {
       "C": "0",
@@ -674,7 +576,21 @@
      {
       "C": "0",
       "PID": "14",
-      "THR": "100081",
+      "THR": "100079",
+      "USERNAME": "root",
+      "PRI": "-15",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "64K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[bufdaemon{bufspacedaemon-0}]"
+     },
+     {
+      "C": "1",
+      "PID": "14",
+      "THR": "100080",
       "USERNAME": "root",
       "PRI": "-15",
       "NICE": "-",
@@ -687,10 +603,38 @@
      },
      {
       "C": "1",
-      "PID": "99923",
-      "THR": "100515",
+      "PID": "8",
+      "THR": "100078",
+      "USERNAME": "root",
+      "PRI": "-15",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "48K",
+      "STATE": "umarcl",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[pagedaemon{uma}]"
+     },
+     {
+      "C": "1",
+      "PID": "59466",
+      "THR": "100399",
+      "USERNAME": "root",
+      "PRI": "1",
+      "NICE": "0",
+      "SIZE": "293M",
+      "RES": "111M",
+      "STATE": "accept",
+      "TIME": "0:01",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "37239",
+      "THR": "100413",
       "USERNAME": "hostd",
-      "PRI": "59",
+      "PRI": "19",
       "NICE": "0",
       "SIZE": "39M",
       "RES": "14M",
@@ -701,13 +645,13 @@
      },
      {
       "C": "1",
-      "PID": "453",
-      "THR": "100097",
+      "PID": "457",
+      "THR": "100088",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
-      "SIZE": "70M",
-      "RES": "40M",
+      "SIZE": "78M",
+      "RES": "43M",
       "STATE": "accept",
       "TIME": "0:00",
       "WCPU": "0.00%",
@@ -715,8 +659,36 @@
      },
      {
       "C": "1",
-      "PID": "451",
-      "THR": "100093",
+      "PID": "12",
+      "THR": "100045",
+      "USERNAME": "root",
+      "PRI": "-55",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "240K",
+      "STATE": "WAIT",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[intr{irq22: virtio_pci0}]"
+     },
+     {
+      "C": "1",
+      "PID": "41236",
+      "THR": "100087",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "22M",
+      "RES": "11M",
+      "STATE": "select",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "sshd: /usr/local/sbin/sshd [listener] 0 of 200-200 startups (sshd)"
+     },
+     {
+      "C": "0",
+      "PID": "455",
+      "THR": "100083",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
@@ -728,91 +700,7 @@
       "COMMAND": "/usr/local/bin/python3 /usr/local/opnsense/service/configd.py (python3.13)"
      },
      {
-      "C": "0",
-      "PID": "45",
-      "THR": "100397",
-      "USERNAME": "root",
-      "PRI": "1",
-      "NICE": "0",
-      "SIZE": "202M",
-      "RES": "45M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
       "C": "1",
-      "PID": "58024",
-      "THR": "100138",
-      "USERNAME": "unbound",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "67M",
-      "RES": "41M",
-      "STATE": "kqread",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/sbin/unbound -c /var/unbound/unbound.conf{unbound}"
-     },
-     {
-      "C": "0",
-      "PID": "87186",
-      "THR": "100140",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "wait",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "1",
-      "PID": "86784",
-      "THR": "100105",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "wait",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "1",
-      "PID": "88232",
-      "THR": "100101",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "wait",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "1",
-      "PID": "86991",
-      "THR": "100099",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "wait",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
       "PID": "4",
       "THR": "100071",
       "USERNAME": "root",
@@ -827,17 +715,45 @@
      },
      {
       "C": "0",
-      "PID": "10369",
-      "THR": "100100",
+      "PID": "12",
+      "THR": "100060",
       "USERNAME": "root",
-      "PRI": "11",
-      "NICE": "0",
-      "SIZE": "22M",
-      "RES": "11M",
-      "STATE": "select",
+      "PRI": "-54",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "240K",
+      "STATE": "WAIT",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "sshd: /usr/local/sbin/sshd [listener] 0 of 200-200 startups (sshd)"
+      "COMMAND": "[intr{swi0: uart}]"
+     },
+     {
+      "C": "1",
+      "PID": "49939",
+      "THR": "100102",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2724K",
+      "STATE": "nanslp",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/sbin/cron -s"
+     },
+     {
+      "C": "1",
+      "PID": "57070",
+      "THR": "100203",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "206M",
+      "RES": "37M",
+      "STATE": "wait",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
      },
      {
       "C": "1",
@@ -855,22 +771,50 @@
      },
      {
       "C": "1",
-      "PID": "12",
-      "THR": "100045",
+      "PID": "56924",
+      "THR": "100099",
       "USERNAME": "root",
-      "PRI": "-55",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "240K",
-      "STATE": "WAIT",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "wait",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[intr{irq22: virtio_pci0}]"
+      "COMMAND": "/usr/local/bin/php-cgi"
      },
      {
       "C": "0",
-      "PID": "77047",
-      "THR": "100595",
+      "PID": "56754",
+      "THR": "100086",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "wait",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "1",
+      "PID": "57048",
+      "THR": "100212",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "wait",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "90291",
+      "THR": "100094",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
@@ -883,8 +827,36 @@
      },
      {
       "C": "0",
-      "PID": "91550",
-      "THR": "100495",
+      "PID": "87593",
+      "THR": "100552",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "22M",
+      "RES": "11M",
+      "STATE": "select",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "sshd-session: root [postauth] (sshd-session)"
+     },
+     {
+      "C": "0",
+      "PID": "66279",
+      "THR": "100496",
+      "USERNAME": "root",
+      "PRI": "7",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2812K",
+      "STATE": "wait",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/bin/sh /usr/local/opn-rs/memlog.sh"
+     },
+     {
+      "C": "0",
+      "PID": "73343",
+      "THR": "100500",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
@@ -897,83 +869,27 @@
      },
      {
       "C": "0",
-      "PID": "91403",
-      "THR": "100087",
+      "PID": "12",
+      "THR": "100033",
       "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "accept",
+      "PRI": "-54",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "240K",
+      "STATE": "WAIT",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
+      "COMMAND": "[intr{swi1: netisr 0}]"
      },
      {
       "C": "1",
-      "PID": "74657",
-      "THR": "100585",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "22M",
-      "RES": "11M",
-      "STATE": "select",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "sshd-session: root [postauth] (sshd-session)"
-     },
-     {
-      "C": "1",
-      "PID": "58024",
-      "THR": "100512",
-      "USERNAME": "unbound",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "67M",
-      "RES": "41M",
-      "STATE": "kqread",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/sbin/unbound -c /var/unbound/unbound.conf{unbound/1}"
-     },
-     {
-      "C": "0",
-      "PID": "267",
-      "THR": "100398",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "1",
-      "PID": "57674",
-      "THR": "100086",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "26M",
-      "RES": "12M",
-      "STATE": "wait",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/sbin/syslog-ng -f /usr/local/etc/syslog-ng.conf -p /var/run/syslog-ng.pid"
-     },
-     {
-      "C": "0",
       "PID": "1",
       "THR": "100002",
       "USERNAME": "root",
-      "PRI": "59",
+      "PRI": "7",
       "NICE": "0",
       "SIZE": "12M",
-      "RES": "1108K",
+      "RES": "1116K",
       "STATE": "wait",
       "TIME": "0:00",
       "WCPU": "0.00%",
@@ -981,36 +897,8 @@
      },
      {
       "C": "0",
-      "PID": "93058",
-      "THR": "100104",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
-      "PID": "96004",
-      "THR": "100094",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
-      "PID": "32111",
-      "THR": "100527",
+      "PID": "84440",
+      "THR": "100524",
       "USERNAME": "root",
       "PRI": "0",
       "NICE": "0",
@@ -1020,20 +908,6 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "/usr/local/sbin/ntpd -g -c /var/etc/ntpd.conf{ntpd}"
-     },
-     {
-      "C": "1",
-      "PID": "2590",
-      "THR": "100400",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
      },
      {
       "C": "1",
@@ -1051,8 +925,8 @@
      },
      {
       "C": "1",
-      "PID": "76383",
-      "THR": "100622",
+      "PID": "88873",
+      "THR": "100101",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
@@ -1064,35 +938,7 @@
       "COMMAND": "/bin/csh -c sh"
      },
      {
-      "C": "0",
-      "PID": "93772",
-      "THR": "100084",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
-      "PID": "97552",
-      "THR": "100392",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
+      "C": "1",
       "PID": "13",
       "THR": "100035",
       "USERNAME": "root",
@@ -1107,101 +953,31 @@
      },
      {
       "C": "1",
-      "PID": "26446",
-      "THR": "100404",
-      "USERNAME": "nobody",
-      "PRI": "11",
-      "NICE": "0",
-      "SIZE": "18M",
-      "RES": "4760K",
-      "STATE": "select",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/sbin/dnsmasq -x /var/run/dnsmasq.pid -C /usr/local/etc/dnsmasq.conf"
-     },
-     {
-      "C": "0",
-      "PID": "2837",
-      "THR": "100401",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
-      "PID": "453",
-      "THR": "100640",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "70M",
-      "RES": "40M",
-      "STATE": "wait",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/python3 /usr/local/opnsense/service/configd.py console (python3.13){python3.13}"
-     },
-     {
-      "C": "1",
-      "PID": "92044",
-      "THR": "100096",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
-      "PID": "94866",
-      "THR": "100131",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
-      "PID": "1737",
-      "THR": "100399",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
       "PID": "0",
-      "THR": "100079",
+      "THR": "100015",
       "USERNAME": "root",
-      "PRI": "-12",
+      "PRI": "-9",
       "NICE": "-",
       "SIZE": "0B",
       "RES": "624K",
       "STATE": "-",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[kernel{/ trim}]"
+      "COMMAND": "[kernel{thread taskq}]"
+     },
+     {
+      "C": "0",
+      "PID": "457",
+      "THR": "101233",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "78M",
+      "RES": "43M",
+      "STATE": "wait",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/python3 /usr/local/opnsense/service/configd.py console (python3.13){python3.13}"
      },
      {
       "C": "1",
@@ -1218,216 +994,6 @@
       "COMMAND": "[intr{swi6: task queue}]"
      },
      {
-      "C": "1",
-      "PID": "63335",
-      "THR": "100520",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2720K",
-      "STATE": "nanslp",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/sbin/cron -s"
-     },
-     {
-      "C": "0",
-      "PID": "90947",
-      "THR": "100095",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "1",
-      "PID": "12",
-      "THR": "100033",
-      "USERNAME": "root",
-      "PRI": "-54",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "240K",
-      "STATE": "WAIT",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[intr{swi1: netisr 0}]"
-     },
-     {
-      "C": "0",
-      "PID": "",
-      "THR": "100624",
-      "USERNAME": "root",
-      "PRI": "7",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2232K",
-      "STATE": "nanslp",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "sleep 30"
-     },
-     {
-      "C": "1",
-      "PID": "6258",
-      "THR": "100523",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2408K",
-      "STATE": "ttyin",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/libexec/getty Pc ttyv0"
-     },
-     {
-      "C": "0",
-      "PID": "75865",
-      "THR": "100604",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "22M",
-      "RES": "12M",
-      "STATE": "select",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "sshd-session: root@notty (sshd-session)"
-     },
-     {
-      "C": "0",
-      "PID": "0",
-      "THR": "100015",
-      "USERNAME": "root",
-      "PRI": "-9",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[kernel{thread taskq}]"
-     },
-     {
-      "C": "0",
-      "PID": "6661",
-      "THR": "100088",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2396K",
-      "STATE": "ttyin",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/libexec/getty Pc ttyv2"
-     },
-     {
-      "C": "0",
-      "PID": "76791",
-      "THR": "100153",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2800K",
-      "STATE": "wait",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "sh"
-     },
-     {
-      "C": "1",
-      "PID": "7719",
-      "THR": "100403",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2404K",
-      "STATE": "ttyin",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/libexec/getty Pc ttyv7"
-     },
-     {
-      "C": "1",
-      "PID": "7364",
-      "THR": "100513",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2396K",
-      "STATE": "ttyin",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/libexec/getty Pc ttyv6"
-     },
-     {
-      "C": "1",
-      "PID": "6800",
-      "THR": "100083",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2408K",
-      "STATE": "ttyin",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/libexec/getty Pc ttyv3"
-     },
-     {
-      "C": "0",
-      "PID": "6995",
-      "THR": "100508",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2404K",
-      "STATE": "ttyin",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/libexec/getty Pc ttyv5"
-     },
-     {
-      "C": "0",
-      "PID": "6270",
-      "THR": "100507",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2396K",
-      "STATE": "ttyin",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/libexec/getty Pc ttyv1"
-     },
-     {
-      "C": "0",
-      "PID": "6990",
-      "THR": "100126",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2396K",
-      "STATE": "ttyin",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/libexec/getty Pc ttyv4"
-     },
-     {
       "C": "0",
       "PID": "0",
       "THR": "100005",
@@ -1440,6 +1006,272 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "[kernel{softirq_0}]"
+     },
+     {
+      "C": "1",
+      "PID": "64477",
+      "THR": "100201",
+      "USERNAME": "nobody",
+      "PRI": "11",
+      "NICE": "0",
+      "SIZE": "18M",
+      "RES": "4784K",
+      "STATE": "select",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/sbin/dnsmasq -x /var/run/dnsmasq.pid -C /usr/local/etc/dnsmasq.conf"
+     },
+     {
+      "C": "0",
+      "PID": "88387",
+      "THR": "100735",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "22M",
+      "RES": "12M",
+      "STATE": "select",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "sshd-session: root@notty (sshd-session)"
+     },
+     {
+      "C": "0",
+      "PID": "92986",
+      "THR": "100082",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2404K",
+      "STATE": "ttyin",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/libexec/getty Pc ttyv0"
+     },
+     {
+      "C": "0",
+      "PID": "89721",
+      "THR": "100446",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2804K",
+      "STATE": "wait",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "sh"
+     },
+     {
+      "C": "1",
+      "PID": "94088",
+      "THR": "100092",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2404K",
+      "STATE": "ttyin",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/libexec/getty Pc ttyv2"
+     },
+     {
+      "C": "1",
+      "PID": "0",
+      "THR": "100006",
+      "USERNAME": "root",
+      "PRI": "-54",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "624K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[kernel{softirq_1}]"
+     },
+     {
+      "C": "1",
+      "PID": "94674",
+      "THR": "100572",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2408K",
+      "STATE": "ttyin",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/libexec/getty Pc ttyv4"
+     },
+     {
+      "C": "0",
+      "PID": "94218",
+      "THR": "100403",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2408K",
+      "STATE": "ttyin",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/libexec/getty Pc ttyv3"
+     },
+     {
+      "C": "0",
+      "PID": "95410",
+      "THR": "100400",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2404K",
+      "STATE": "ttyin",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/libexec/getty Pc ttyv6"
+     },
+     {
+      "C": "1",
+      "PID": "93555",
+      "THR": "100417",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2408K",
+      "STATE": "ttyin",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/libexec/getty Pc ttyv1"
+     },
+     {
+      "C": "1",
+      "PID": "94805",
+      "THR": "100097",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2416K",
+      "STATE": "ttyin",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/libexec/getty Pc ttyv5"
+     },
+     {
+      "C": "0",
+      "PID": "95877",
+      "THR": "100095",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2400K",
+      "STATE": "ttyin",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/libexec/getty Pc ttyv7"
+     },
+     {
+      "C": "1",
+      "PID": "2",
+      "THR": "100032",
+      "USERNAME": "root",
+      "PRI": "-54",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "32K",
+      "STATE": "WAIT",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[clock{clock (1)}]"
+     },
+     {
+      "C": "1",
+      "PID": "59593",
+      "THR": "100445",
+      "USERNAME": "root",
+      "PRI": "7",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2224K",
+      "STATE": "nanslp",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "sleep 30"
+     },
+     {
+      "C": "1",
+      "PID": "57506",
+      "THR": "100213",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "73234",
+      "THR": "100554",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "14M",
+      "RES": "2352K",
+      "STATE": "kqread",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "daemon: /usr/local/opn-rs/opn-api[73343] (daemon)"
+     },
+     {
+      "C": "0",
+      "PID": "57642",
+      "THR": "100106",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "57884",
+      "THR": "100090",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "58727",
+      "THR": "100392",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
      },
      {
       "C": "0",
@@ -1457,49 +1289,35 @@
      },
      {
       "C": "0",
-      "PID": "57983",
-      "THR": "100542",
-      "USERNAME": "root",
-      "PRI": "0",
-      "NICE": "0",
-      "SIZE": "42M",
-      "RES": "17M",
-      "STATE": "kqread",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/sbin/syslog-ng -f /usr/local/etc/syslog-ng.conf -p /var/run/syslog-ng.pid{syslog-ng}"
-     },
-     {
-      "C": "0",
-      "PID": "91430",
-      "THR": "100572",
+      "PID": "58255",
+      "THR": "100089",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2344K",
-      "STATE": "kqread",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "daemon: /usr/local/opn-rs/opn-api[91550] (daemon)"
+      "COMMAND": "/usr/local/bin/php-cgi"
      },
      {
       "C": "1",
-      "PID": "0",
-      "THR": "100006",
+      "PID": "58809",
+      "THR": "100093",
       "USERNAME": "root",
-      "PRI": "-54",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[kernel{softirq_1}]"
+      "COMMAND": "/usr/local/bin/php-cgi"
      },
      {
       "C": "0",
-      "PID": "97955",
+      "PID": "59105",
       "THR": "100393",
       "USERNAME": "root",
       "PRI": "59",
@@ -1513,13 +1331,27 @@
      },
      {
       "C": "1",
-      "PID": "94442",
-      "THR": "100113",
+      "PID": "66176",
+      "THR": "100098",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
+      "SIZE": "14M",
+      "RES": "2356K",
+      "STATE": "kqread",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "daemon: /usr/local/opn-rs/memlog.sh[66279] (daemon)"
+     },
+     {
+      "C": "1",
+      "PID": "59280",
+      "THR": "100396",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "206M",
+      "RES": "37M",
       "STATE": "accept",
       "TIME": "0:00",
       "WCPU": "0.00%",
@@ -1527,13 +1359,13 @@
      },
      {
       "C": "1",
-      "PID": "95719",
-      "THR": "100142",
+      "PID": "59450",
+      "THR": "100398",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
+      "SIZE": "206M",
+      "RES": "37M",
       "STATE": "accept",
       "TIME": "0:00",
       "WCPU": "0.00%",
@@ -1541,8 +1373,148 @@
      },
      {
       "C": "1",
-      "PID": "91550",
-      "THR": "100574",
+      "PID": "59324",
+      "THR": "100397",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "206M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "1",
+      "PID": "59264",
+      "THR": "100395",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "206M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "57776",
+      "THR": "100202",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "58132",
+      "THR": "100105",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "57995",
+      "THR": "100085",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "58437",
+      "THR": "100390",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "58738",
+      "THR": "100096",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "1",
+      "PID": "58916",
+      "THR": "100104",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "58613",
+      "THR": "100391",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "0",
+      "PID": "58812",
+      "THR": "100200",
+      "USERNAME": "root",
+      "PRI": "59",
+      "NICE": "0",
+      "SIZE": "198M",
+      "RES": "37M",
+      "STATE": "accept",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "/usr/local/bin/php-cgi"
+     },
+     {
+      "C": "1",
+      "PID": "73343",
+      "THR": "100573",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
@@ -1554,37 +1526,9 @@
       "COMMAND": "/usr/local/opn-rs/opn-api serve --config /conf/config.xml --model /usr/local/opn-rs/Cron.xml --socket /var/run/configd.socket --ui /usr/local/opn-rs/ui --listen 0.0.0.0:443{tokio-rt-worker}"
      },
      {
-      "C": "1",
-      "PID": "96771",
-      "THR": "100391",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "36M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "1",
-      "PID": "85145",
-      "THR": "100514",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "14M",
-      "RES": "2356K",
-      "STATE": "kqread",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "daemon: /usr/local/opn-rs/memlog.sh[85322] (daemon)"
-     },
-     {
       "C": "0",
-      "PID": "91550",
-      "THR": "100575",
+      "PID": "73343",
+      "THR": "100574",
       "USERNAME": "root",
       "PRI": "59",
       "NICE": "0",
@@ -1594,62 +1538,6 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "/usr/local/opn-rs/opn-api serve --config /conf/config.xml --model /usr/local/opn-rs/Cron.xml --socket /var/run/configd.socket --ui /usr/local/opn-rs/ui --listen 0.0.0.0:443{tokio-rt-worker}"
-     },
-     {
-      "C": "0",
-      "PID": "99126",
-      "THR": "100395",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
-      "PID": "98933",
-      "THR": "100394",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "0",
-      "PID": "99900",
-      "THR": "100396",
-      "USERNAME": "root",
-      "PRI": "59",
-      "NICE": "0",
-      "SIZE": "198M",
-      "RES": "37M",
-      "STATE": "accept",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "/usr/local/bin/php-cgi"
-     },
-     {
-      "C": "1",
-      "PID": "2",
-      "THR": "100032",
-      "USERNAME": "root",
-      "PRI": "-54",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "32K",
-      "STATE": "WAIT",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[clock{clock (1)}]"
      },
      {
       "C": "0",
@@ -1694,20 +1582,6 @@
       "COMMAND": "[kernel{CAM taskq}]"
      },
      {
-      "C": "0",
-      "PID": "0",
-      "THR": "100034",
-      "USERNAME": "root",
-      "PRI": "-9",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[kernel{firmware taskq}]"
-     },
-     {
       "C": "1",
       "PID": "0",
       "THR": "100019",
@@ -1737,22 +1611,8 @@
      },
      {
       "C": "1",
-      "PID": "9",
-      "THR": "100073",
-      "USERNAME": "root",
-      "PRI": "-15",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "16K",
-      "STATE": "psleep",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[vmdaemon]"
-     },
-     {
-      "C": "1",
       "PID": "0",
-      "THR": "100065",
+      "THR": "100034",
       "USERNAME": "root",
       "PRI": "-9",
       "NICE": "-",
@@ -1761,7 +1621,21 @@
       "STATE": "-",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[kernel{acpi_task_0}]"
+      "COMMAND": "[kernel{firmware taskq}]"
+     },
+     {
+      "C": "1",
+      "PID": "0",
+      "THR": "100018",
+      "USERNAME": "root",
+      "PRI": "-9",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "624K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[kernel{deferred_unmount ta}]"
      },
      {
       "C": "1",
@@ -1790,6 +1664,20 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "[kernel{acpi_task_1}]"
+     },
+     {
+      "C": "1",
+      "PID": "0",
+      "THR": "100065",
+      "USERNAME": "root",
+      "PRI": "-9",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "624K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[kernel{acpi_task_0}]"
      },
      {
       "C": "1",
@@ -1934,20 +1822,6 @@
      {
       "C": "1",
       "PID": "0",
-      "THR": "100018",
-      "USERNAME": "root",
-      "PRI": "-9",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[kernel{deferred_unmount ta}]"
-     },
-     {
-      "C": "1",
-      "PID": "0",
       "THR": "100017",
       "USERNAME": "root",
       "PRI": "-9",
@@ -2004,20 +1878,6 @@
      {
       "C": "1",
       "PID": "3",
-      "THR": "100042",
-      "USERNAME": "root",
-      "PRI": "-15",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "48K",
-      "STATE": "crypto",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[crypto{crypto returns 1}]"
-     },
-     {
-      "C": "1",
-      "PID": "3",
       "THR": "100040",
       "USERNAME": "root",
       "PRI": "-15",
@@ -2045,6 +1905,34 @@
      },
      {
       "C": "1",
+      "PID": "3",
+      "THR": "100042",
+      "USERNAME": "root",
+      "PRI": "-15",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "48K",
+      "STATE": "crypto",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[crypto{crypto returns 1}]"
+     },
+     {
+      "C": "0",
+      "PID": "9",
+      "THR": "100073",
+      "USERNAME": "root",
+      "PRI": "-15",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "16K",
+      "STATE": "psleep",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[vmdaemon]"
+     },
+     {
+      "C": "1",
       "PID": "10",
       "THR": "100001",
       "USERNAME": "root",
@@ -2056,20 +1944,6 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "[audit]"
-     },
-     {
-      "C": "1",
-      "PID": "0",
-      "THR": "100038",
-      "USERNAME": "root",
-      "PRI": "-16",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[kernel{crypto_0}]"
      },
      {
       "C": "1",
@@ -2086,6 +1960,20 @@
       "COMMAND": "[kernel{crypto_1}]"
      },
      {
+      "C": "1",
+      "PID": "0",
+      "THR": "100038",
+      "USERNAME": "root",
+      "PRI": "-16",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "624K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[kernel{crypto_0}]"
+     },
+     {
       "C": "0",
       "PID": "0",
       "THR": "100069",
@@ -2098,20 +1986,6 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "[kernel{mca taskq}]"
-     },
-     {
-      "C": "0",
-      "PID": "0",
-      "THR": "100007",
-      "USERNAME": "root",
-      "PRI": "-54",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[kernel{if_io_tqg_0}]"
      },
      {
       "C": "1",
@@ -2143,6 +2017,20 @@
      },
      {
       "C": "0",
+      "PID": "0",
+      "THR": "100007",
+      "USERNAME": "root",
+      "PRI": "-54",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "624K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[kernel{if_io_tqg_0}]"
+     },
+     {
+      "C": "0",
       "PID": "5",
       "THR": "100056",
       "USERNAME": "root",
@@ -2154,20 +2042,6 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "[busdma]"
-     },
-     {
-      "C": "0",
-      "PID": "0",
-      "THR": "100049",
-      "USERNAME": "root",
-      "PRI": "-55",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[kernel{vtnet1 rxq 0}]"
      },
      {
       "C": "0",
@@ -2186,7 +2060,7 @@
      {
       "C": "0",
       "PID": "0",
-      "THR": "100047",
+      "THR": "100061",
       "USERNAME": "root",
       "PRI": "-55",
       "NICE": "-",
@@ -2195,35 +2069,7 @@
       "STATE": "-",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[kernel{vtnet0 txq 0}]"
-     },
-     {
-      "C": "0",
-      "PID": "0",
-      "THR": "100050",
-      "USERNAME": "root",
-      "PRI": "-55",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[kernel{vtnet1 txq 0}]"
-     },
-     {
-      "C": "0",
-      "PID": "0",
-      "THR": "100052",
-      "USERNAME": "root",
-      "PRI": "-55",
-      "NICE": "-",
-      "SIZE": "0B",
-      "RES": "624K",
-      "STATE": "-",
-      "TIME": "0:00",
-      "WCPU": "0.00%",
-      "COMMAND": "[kernel{vtnet2 rxq 0}]"
+      "COMMAND": "[kernel{ip_mroute_tskq task}]"
      },
      {
       "C": "0",
@@ -2242,7 +2088,7 @@
      {
       "C": "0",
       "PID": "0",
-      "THR": "100061",
+      "THR": "100052",
       "USERNAME": "root",
       "PRI": "-55",
       "NICE": "-",
@@ -2251,21 +2097,49 @@
       "STATE": "-",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[kernel{ip_mroute_tskq task}]"
+      "COMMAND": "[kernel{vtnet2 rxq 0}]"
      },
      {
-      "C": "-1",
-      "PID": "12",
-      "THR": "100063",
+      "C": "0",
+      "PID": "0",
+      "THR": "100050",
       "USERNAME": "root",
-      "PRI": "-54",
+      "PRI": "-55",
       "NICE": "-",
       "SIZE": "0B",
-      "RES": "240K",
-      "STATE": "WAIT",
+      "RES": "624K",
+      "STATE": "-",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[intr{swi1: pf send}]"
+      "COMMAND": "[kernel{vtnet1 txq 0}]"
+     },
+     {
+      "C": "0",
+      "PID": "0",
+      "THR": "100049",
+      "USERNAME": "root",
+      "PRI": "-55",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "624K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[kernel{vtnet1 rxq 0}]"
+     },
+     {
+      "C": "0",
+      "PID": "0",
+      "THR": "100047",
+      "USERNAME": "root",
+      "PRI": "-55",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "624K",
+      "STATE": "-",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[kernel{vtnet0 txq 0}]"
      },
      {
       "C": "-1",
@@ -2312,16 +2186,16 @@
      {
       "C": "-1",
       "PID": "12",
-      "THR": "100059",
+      "THR": "100063",
       "USERNAME": "root",
-      "PRI": "-55",
+      "PRI": "-54",
       "NICE": "-",
       "SIZE": "0B",
       "RES": "240K",
       "STATE": "WAIT",
       "TIME": "0:00",
       "WCPU": "0.00%",
-      "COMMAND": "[intr{irq7: ppc0}]"
+      "COMMAND": "[intr{swi1: pf send}]"
      },
      {
       "C": "-1",
@@ -2336,6 +2210,20 @@
       "TIME": "0:00",
       "WCPU": "0.00%",
       "COMMAND": "[intr{irq23: virtio_pci1}]"
+     },
+     {
+      "C": "-1",
+      "PID": "12",
+      "THR": "100059",
+      "USERNAME": "root",
+      "PRI": "-55",
+      "NICE": "-",
+      "SIZE": "0B",
+      "RES": "240K",
+      "STATE": "WAIT",
+      "TIME": "0:00",
+      "WCPU": "0.00%",
+      "COMMAND": "[intr{irq7: ppc0}]"
      },
      {
       "C": "-1",
@@ -2386,7 +2274,7 @@
         "type": "CAM periph",
         "in-use": 4,
         "memory-use": 896,
-        "requests": 54,
+        "requests": 60,
         "size": [
          16,
          32,
@@ -2450,7 +2338,7 @@
         "type": "CAM CCB",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 167,
+        "requests": 188,
         "size": [
          2048
         ]
@@ -2475,9 +2363,9 @@
        },
        {
         "type": "nvlist",
-        "in-use": 30,
-        "memory-use": 1920,
-        "requests": 90705,
+        "in-use": 58,
+        "memory-use": 3712,
+        "requests": 273991,
         "size": [
          16,
          32,
@@ -2583,7 +2471,7 @@
         "type": "entropy",
         "in-use": 1,
         "memory-use": 32,
-        "requests": 7129,
+        "requests": 10633,
         "size": [
          16,
          32,
@@ -2661,7 +2549,7 @@
         "type": "DEVFSP",
         "in-use": 5,
         "memory-use": 320,
-        "requests": 22,
+        "requests": 34,
         "size": [
          64
         ]
@@ -2800,26 +2688,26 @@
        },
        {
         "type": "filedesc",
-        "in-use": 6,
-        "memory-use": 24576,
-        "requests": 10,
+        "in-use": 2,
+        "memory-use": 8192,
+        "requests": 15,
         "size": [
          4096
         ]
        },
        {
         "type": "pwddesc",
-        "in-use": 75,
-        "memory-use": 4800,
-        "requests": 2712,
+        "in-use": 70,
+        "memory-use": 4480,
+        "requests": 3958,
         "size": [
          64
         ]
        },
        {
         "type": "sigio",
-        "in-use": 1,
-        "memory-use": 64,
+        "in-use": 0,
+        "memory-use": 0,
         "requests": 2,
         "size": [
          64
@@ -2829,7 +2717,7 @@
         "type": "filecaps",
         "in-use": 3,
         "memory-use": 96,
-        "requests": 255,
+        "requests": 335,
         "size": [
          16,
          32,
@@ -2838,9 +2726,9 @@
        },
        {
         "type": "kdtrace",
-        "in-use": 241,
-        "memory-use": 47296,
-        "requests": 3354,
+        "in-use": 238,
+        "memory-use": 47488,
+        "requests": 5193,
         "size": [
          64,
          256
@@ -2861,9 +2749,9 @@
        },
        {
         "type": "kqueue",
-        "in-use": 100,
-        "memory-use": 25216,
-        "requests": 2815,
+        "in-use": 82,
+        "memory-use": 15296,
+        "requests": 4189,
         "size": [
          64,
          128,
@@ -2874,9 +2762,9 @@
        },
        {
         "type": "proc-args",
-        "in-use": 113,
-        "memory-use": 4704,
-        "requests": 8221,
+        "in-use": 104,
+        "memory-use": 4112,
+        "requests": 12322,
         "size": [
          16,
          32,
@@ -2955,9 +2843,9 @@
        },
        {
         "type": "lockf",
-        "in-use": 90,
-        "memory-use": 10816,
-        "requests": 164660,
+        "in-use": 103,
+        "memory-use": 12480,
+        "requests": 167857,
         "size": [
          64,
          128
@@ -2967,7 +2855,7 @@
         "type": "loginclass",
         "in-use": 3,
         "memory-use": 192,
-        "requests": 15,
+        "requests": 35,
         "size": [
          64
         ]
@@ -2976,7 +2864,7 @@
         "type": "devbuf",
         "in-use": 1617,
         "memory-use": 2089264,
-        "requests": 2072,
+        "requests": 2463,
         "size": [
          16,
          32,
@@ -2997,7 +2885,7 @@
         "type": "temp",
         "in-use": 33,
         "memory-use": 21232,
-        "requests": 11781,
+        "requests": 16752,
         "size": [
          16,
          32,
@@ -3038,7 +2926,7 @@
         "type": "osd",
         "in-use": 4,
         "memory-use": 528,
-        "requests": 300,
+        "requests": 617,
         "size": [
          16,
          32,
@@ -3068,9 +2956,9 @@
        },
        {
         "type": "session",
-        "in-use": 29,
-        "memory-use": 3712,
-        "requests": 85,
+        "in-use": 26,
+        "memory-use": 3328,
+        "requests": 171,
         "size": [
          128
         ]
@@ -3087,9 +2975,9 @@
        },
        {
         "type": "subproc",
-        "in-use": 175,
-        "memory-use": 345600,
-        "requests": 2812,
+        "in-use": 170,
+        "memory-use": 325120,
+        "requests": 4058,
         "size": [
          384,
          4096
@@ -3097,27 +2985,27 @@
        },
        {
         "type": "cred",
-        "in-use": 27,
-        "memory-use": 10368,
-        "requests": 737,
+        "in-use": 26,
+        "memory-use": 9984,
+        "requests": 2472,
         "size": [
          384
         ]
        },
        {
         "type": "plimit",
-        "in-use": 20,
-        "memory-use": 7680,
-        "requests": 742,
+        "in-use": 17,
+        "memory-use": 6528,
+        "requests": 2054,
         "size": [
          384
         ]
        },
        {
         "type": "uidinfo",
-        "in-use": 5,
-        "memory-use": 4608,
-        "requests": 35,
+        "in-use": 4,
+        "memory-use": 4480,
+        "requests": 76,
         "size": [
          128,
          4096
@@ -3127,8 +3015,9 @@
         "type": "sendfile",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 2,
+        "requests": 15,
         "size": [
+         128,
          256
         ]
        },
@@ -3136,7 +3025,7 @@
         "type": "sysctl",
         "in-use": 1,
         "memory-use": 32,
-        "requests": 302,
+        "requests": 423,
         "size": [
          32,
          64
@@ -3158,7 +3047,7 @@
         "type": "sysctltmp",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 2232,
+        "requests": 3386,
         "size": [
          16,
          32,
@@ -3187,9 +3076,9 @@
        },
        {
         "type": "umtx",
-        "in-use": 352,
-        "memory-use": 45056,
-        "requests": 352,
+        "in-use": 384,
+        "memory-use": 49152,
+        "requests": 384,
         "size": [
          128
         ]
@@ -3241,9 +3130,9 @@
        },
        {
         "type": "counter_rate",
-        "in-use": 87,
-        "memory-use": 2784,
-        "requests": 230,
+        "in-use": 94,
+        "memory-use": 3008,
+        "requests": 668,
         "size": [
          32
         ]
@@ -3313,7 +3202,7 @@
         "type": "sbuf",
         "in-use": 1,
         "memory-use": 128,
-        "requests": 9982,
+        "requests": 9978,
         "size": [
          16,
          32,
@@ -3361,7 +3250,7 @@
         "type": "taskqueue",
         "in-use": 78,
         "memory-use": 8208,
-        "requests": 948,
+        "requests": 1899,
         "size": [
          16,
          32,
@@ -3391,8 +3280,9 @@
         "type": "vmem",
         "in-use": 5,
         "memory-use": 171008,
-        "requests": 5,
+        "requests": 6,
         "size": [
+         512,
          1024,
          2048,
          4096,
@@ -3403,7 +3293,7 @@
         "type": "ioctlops",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 5081,
+        "requests": 15556,
         "size": [
          256,
          384,
@@ -3413,9 +3303,9 @@
        },
        {
         "type": "select",
-        "in-use": 13,
-        "memory-use": 1664,
-        "requests": 178,
+        "in-use": 11,
+        "memory-use": 1408,
+        "requests": 388,
         "size": [
          128
         ]
@@ -3424,7 +3314,7 @@
         "type": "iov",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 59266,
+        "requests": 113528,
         "size": [
          16,
          64,
@@ -3435,9 +3325,9 @@
        },
        {
         "type": "selfd",
-        "in-use": 44,
-        "memory-use": 2816,
-        "requests": 121637,
+        "in-use": 41,
+        "memory-use": 2624,
+        "requests": 138037,
         "size": [
          64
         ]
@@ -3503,9 +3393,9 @@
        },
        {
         "type": "soname",
-        "in-use": 12,
-        "memory-use": 592,
-        "requests": 6259,
+        "in-use": 8,
+        "memory-use": 480,
+        "requests": 11948,
         "size": [
          16,
          32,
@@ -3515,9 +3405,9 @@
        },
        {
         "type": "pcb",
-        "in-use": 21,
-        "memory-use": 1061504,
-        "requests": 313,
+        "in-use": 19,
+        "memory-use": 1060992,
+        "requests": 630,
         "size": [
          16,
          32,
@@ -3549,11 +3439,12 @@
         "type": "cl_savebuf",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 20,
+        "requests": 63,
         "size": [
          64,
          128,
-         256
+         256,
+         384
         ]
        },
        {
@@ -3600,7 +3491,7 @@
         "type": "statfs",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 40,
+        "requests": 38,
         "size": [
          4096
         ]
@@ -3618,7 +3509,7 @@
         "type": "vnodemarker",
         "in-use": 2,
         "memory-use": 1024,
-        "requests": 21,
+        "requests": 23,
         "size": [
          512
         ]
@@ -3645,9 +3536,10 @@
         "type": "BPF",
         "in-use": 24,
         "memory-use": 4198176,
-        "requests": 88,
+        "requests": 142,
         "size": [
          32,
+         64,
          128,
          256,
          512,
@@ -3713,9 +3605,9 @@
        },
        {
         "type": "lltable",
-        "in-use": 26,
-        "memory-use": 6912,
-        "requests": 26,
+        "in-use": 27,
+        "memory-use": 7296,
+        "requests": 27,
         "size": [
          256,
          384
@@ -3744,7 +3636,7 @@
         "type": "routetbl",
         "in-use": 83,
         "memory-use": 27424,
-        "requests": 286,
+        "requests": 514,
         "size": [
          32,
          64,
@@ -3847,9 +3739,9 @@
        },
        {
         "type": "CC Mem",
-        "in-use": 13,
-        "memory-use": 1664,
-        "requests": 64,
+        "in-use": 8,
+        "memory-use": 1024,
+        "requests": 269,
         "size": [
          128
         ]
@@ -3926,9 +3818,9 @@
        },
        {
         "type": "ip6opt",
-        "in-use": 5,
-        "memory-use": 1280,
-        "requests": 446,
+        "in-use": 3,
+        "memory-use": 768,
+        "requests": 1284,
         "size": [
          256
         ]
@@ -3954,9 +3846,9 @@
        },
        {
         "type": "inpcbpolicy",
-        "in-use": 29,
-        "memory-use": 928,
-        "requests": 1748,
+        "in-use": 20,
+        "memory-use": 640,
+        "requests": 3403,
         "size": [
          32
         ]
@@ -4001,7 +3893,7 @@
         "type": "netlink",
         "in-use": 3,
         "memory-use": 2304,
-        "requests": 2837,
+        "requests": 7985,
         "size": [
          128,
          256,
@@ -4043,7 +3935,7 @@
         "type": "ufs_trim",
         "in-use": 1,
         "memory-use": 8192,
-        "requests": 2696,
+        "requests": 5485,
         "size": [
          64,
          128,
@@ -4053,27 +3945,27 @@
        },
        {
         "type": "pagedep",
-        "in-use": 12,
-        "memory-use": 264960,
-        "requests": 56,
+        "in-use": 8,
+        "memory-use": 263936,
+        "requests": 71,
         "size": [
          256
         ]
        },
        {
         "type": "inodedep",
-        "in-use": 78,
-        "memory-use": 1078144,
-        "requests": 690,
+        "in-use": 61,
+        "memory-use": 1071616,
+        "requests": 1021,
         "size": [
          384
         ]
        },
        {
         "type": "bmsafemap",
-        "in-use": 9,
-        "memory-use": 10240,
-        "requests": 443,
+        "in-use": 7,
+        "memory-use": 9728,
+        "requests": 726,
         "size": [
          256,
          8192
@@ -4081,9 +3973,9 @@
        },
        {
         "type": "newblk",
-        "in-use": 5,
-        "memory-use": 2098176,
-        "requests": 691,
+        "in-use": 48,
+        "memory-use": 2109184,
+        "requests": 1726,
         "size": [
          256
         ]
@@ -4092,51 +3984,51 @@
         "type": "indirdep",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 3,
+        "requests": 12,
         "size": [
          256
         ]
        },
        {
         "type": "freefrag",
-        "in-use": 0,
-        "memory-use": 0,
-        "requests": 96,
+        "in-use": 3,
+        "memory-use": 384,
+        "requests": 362,
         "size": [
          128
         ]
        },
        {
         "type": "freeblks",
-        "in-use": 1,
-        "memory-use": 256,
-        "requests": 340,
+        "in-use": 51,
+        "memory-use": 13056,
+        "requests": 571,
         "size": [
          256
         ]
        },
        {
         "type": "freefile",
-        "in-use": 21,
-        "memory-use": 2688,
-        "requests": 330,
+        "in-use": 4,
+        "memory-use": 512,
+        "requests": 573,
         "size": [
          128
         ]
        },
        {
         "type": "diradd",
-        "in-use": 45,
-        "memory-use": 5760,
-        "requests": 396,
+        "in-use": 21,
+        "memory-use": 2688,
+        "requests": 669,
         "size": [
          128
         ]
        },
        {
         "type": "mkdir",
-        "in-use": 2,
-        "memory-use": 256,
+        "in-use": 0,
+        "memory-use": 0,
         "requests": 12,
         "size": [
          128
@@ -4144,17 +4036,17 @@
        },
        {
         "type": "dirrem",
-        "in-use": 3,
-        "memory-use": 384,
-        "requests": 372,
+        "in-use": 6,
+        "memory-use": 768,
+        "requests": 623,
         "size": [
          128
         ]
        },
        {
         "type": "newdirblk",
-        "in-use": 2,
-        "memory-use": 128,
+        "in-use": 0,
+        "memory-use": 0,
         "requests": 6,
         "size": [
          64
@@ -4162,19 +4054,28 @@
        },
        {
         "type": "freework",
-        "in-use": 4,
-        "memory-use": 784,
-        "requests": 471,
+        "in-use": 72,
+        "memory-use": 18192,
+        "requests": 1203,
         "size": [
          16,
          256
         ]
        },
        {
+        "type": "freedep",
+        "in-use": 0,
+        "memory-use": 0,
+        "requests": 3,
+        "size": [
+         64
+        ]
+       },
+       {
         "type": "jaddref",
         "in-use": 2,
         "memory-use": 512,
-        "requests": 408,
+        "requests": 681,
         "size": [
          256
         ]
@@ -4183,7 +4084,7 @@
         "type": "jremref",
         "in-use": 2,
         "memory-use": 512,
-        "requests": 384,
+        "requests": 635,
         "size": [
          256
         ]
@@ -4201,7 +4102,7 @@
         "type": "jnewblk",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 690,
+        "requests": 1725,
         "size": [
          128
         ]
@@ -4210,25 +4111,25 @@
         "type": "jfreefrag",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 96,
+        "requests": 362,
         "size": [
          128
         ]
        },
        {
         "type": "jseg",
-        "in-use": 83,
-        "memory-use": 10624,
-        "requests": 92,
+        "in-use": 159,
+        "memory-use": 20352,
+        "requests": 168,
         "size": [
          128
         ]
        },
        {
         "type": "jsegdep",
-        "in-use": 86,
-        "memory-use": 5504,
-        "requests": 1578,
+        "in-use": 130,
+        "memory-use": 8320,
+        "requests": 3403,
         "size": [
          64
         ]
@@ -4237,7 +4138,7 @@
         "type": "sbdep",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 5,
+        "requests": 6,
         "size": [
          64
         ]
@@ -4246,7 +4147,7 @@
         "type": "savedino",
         "in-use": 0,
         "memory-use": 0,
-        "requests": 83,
+        "requests": 148,
         "size": [
          256
         ]
@@ -4272,9 +4173,9 @@
        },
        {
         "type": "ufs_dirhash",
-        "in-use": 615,
-        "memory-use": 126320,
-        "requests": 621,
+        "in-use": 291,
+        "memory-use": 61552,
+        "requests": 297,
         "size": [
          16,
          32,
@@ -4282,7 +4183,7 @@
          128,
          256,
          512,
-         1024,
+         2048,
          4096
         ]
        },
@@ -4464,9 +4365,9 @@
        },
        {
         "type": "pf_ifnet",
-        "in-use": 38,
-        "memory-use": 8320,
-        "requests": 218,
+        "in-use": 44,
+        "memory-use": 9088,
+        "requests": 614,
         "size": [
          128,
          256,
@@ -4477,7 +4378,7 @@
         "type": "pf_osfp",
         "in-use": 1191,
         "memory-use": 124992,
-        "requests": 7146,
+        "requests": 21438,
         "size": [
          64,
          128
@@ -4485,9 +4386,9 @@
        },
        {
         "type": "pf_rule",
-        "in-use": 74,
-        "memory-use": 151552,
-        "requests": 217,
+        "in-use": 81,
+        "memory-use": 165888,
+        "requests": 655,
         "size": [
          2048
         ]
@@ -4496,7 +4397,7 @@
         "type": "pf",
         "in-use": 5,
         "memory-use": 80,
-        "requests": 165,
+        "requests": 483,
         "size": [
          16,
          256,
@@ -4512,7 +4413,7 @@
         "type": "pf_table",
         "in-use": 12,
         "memory-use": 24576,
-        "requests": 45,
+        "requests": 93,
         "size": [
          2048
         ]
@@ -4536,9 +4437,9 @@
        },
        {
         "type": "nullfs_node",
-        "in-use": 21104,
-        "memory-use": 1350656,
-        "requests": 21104,
+        "in-use": 21168,
+        "memory-use": 1354752,
+        "requests": 21168,
         "size": [
          64
         ]
@@ -4560,9 +4461,9 @@
         "name": "kstack_cache",
         "size": 16384,
         "limit": 0,
-        "used": 165,
-        "free": 11,
-        "requests": 641,
+        "used": 167,
+        "free": 41,
+        "requests": 1234,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4571,9 +4472,9 @@
         "name": "buf free cache",
         "size": 472,
         "limit": 0,
-        "used": 12085,
-        "free": 35,
-        "requests": 12953,
+        "used": 12279,
+        "free": 111,
+        "requests": 13971,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4582,9 +4483,9 @@
         "name": "vm pgcache",
         "size": 4096,
         "limit": 0,
-        "used": 48132,
-        "free": 795,
-        "requests": 265091,
+        "used": 46741,
+        "free": 638,
+        "requests": 465257,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4593,10 +4494,10 @@
         "name": "vm pgcache",
         "size": 4096,
         "limit": 0,
-        "used": 21383,
-        "free": 290,
-        "requests": 177576,
-        "fail": 0,
+        "used": 21267,
+        "free": 271,
+        "requests": 298101,
+        "fail": 10,
         "sleep": 0,
         "xdomain": 0
        },
@@ -4659,9 +4560,9 @@
         "name": "UMA Slabs 0",
         "size": 80,
         "limit": 0,
-        "used": 3188,
-        "free": 6,
-        "requests": 3188,
+        "used": 3153,
+        "free": 41,
+        "requests": 3153,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4670,9 +4571,9 @@
         "name": "UMA Slabs 1",
         "size": 112,
         "limit": 0,
-        "used": 12,
-        "free": 23,
-        "requests": 12,
+        "used": 14,
+        "free": 21,
+        "requests": 14,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4692,9 +4593,9 @@
         "name": "2 Bucket",
         "size": 32,
         "limit": 0,
-        "used": 18,
-        "free": 612,
-        "requests": 775,
+        "used": 29,
+        "free": 601,
+        "requests": 1321,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4703,9 +4604,9 @@
         "name": "4 Bucket",
         "size": 48,
         "limit": 0,
-        "used": 11,
-        "free": 577,
-        "requests": 93,
+        "used": 14,
+        "free": 574,
+        "requests": 122,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4714,9 +4615,9 @@
         "name": "8 Bucket",
         "size": 80,
         "limit": 0,
-        "used": 42,
-        "free": 258,
-        "requests": 365,
+        "used": 59,
+        "free": 241,
+        "requests": 651,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4725,9 +4626,9 @@
         "name": "16 Bucket",
         "size": 144,
         "limit": 0,
-        "used": 26,
-        "free": 114,
-        "requests": 1332,
+        "used": 27,
+        "free": 113,
+        "requests": 392,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4736,9 +4637,9 @@
         "name": "32 Bucket",
         "size": 256,
         "limit": 0,
-        "used": 83,
-        "free": 172,
-        "requests": 3527,
+        "used": 92,
+        "free": 163,
+        "requests": 3655,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4747,10 +4648,10 @@
         "name": "64 Bucket",
         "size": 512,
         "limit": 0,
-        "used": 75,
-        "free": 85,
-        "requests": 5136,
-        "fail": 54,
+        "used": 92,
+        "free": 132,
+        "requests": 8883,
+        "fail": 0,
         "sleep": 0,
         "xdomain": 0
        },
@@ -4758,10 +4659,10 @@
         "name": "128 Bucket",
         "size": 1024,
         "limit": 0,
-        "used": 47,
-        "free": 52,
-        "requests": 2814,
-        "fail": 2300,
+        "used": 59,
+        "free": 40,
+        "requests": 5570,
+        "fail": 416,
         "sleep": 0,
         "xdomain": 0
        },
@@ -4769,9 +4670,9 @@
         "name": "256 Bucket",
         "size": 2048,
         "limit": 0,
-        "used": 79,
-        "free": 1,
-        "requests": 460,
+        "used": 84,
+        "free": 20,
+        "requests": 529,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4813,9 +4714,9 @@
         "name": "vmem btag",
         "size": 56,
         "limit": 0,
-        "used": 11960,
-        "free": 196,
-        "requests": 11989,
+        "used": 11943,
+        "free": 213,
+        "requests": 11972,
         "fail": 84,
         "sleep": 0,
         "xdomain": 0
@@ -4824,9 +4725,9 @@
         "name": "VM OBJECT",
         "size": 240,
         "limit": 0,
-        "used": 7415,
-        "free": 281,
-        "requests": 75544,
+        "used": 7295,
+        "free": 641,
+        "requests": 123778,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4835,9 +4736,9 @@
         "name": "RADIX NODE",
         "size": 152,
         "limit": 0,
-        "used": 14980,
-        "free": 669,
-        "requests": 227745,
+        "used": 15236,
+        "free": 1089,
+        "requests": 442022,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4857,9 +4758,9 @@
         "name": "MAP ENTRY",
         "size": 96,
         "limit": 0,
-        "used": 7813,
-        "free": 755,
-        "requests": 281811,
+        "used": 7256,
+        "free": 1942,
+        "requests": 498940,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4868,9 +4769,9 @@
         "name": "VMSPACE",
         "size": 584,
         "limit": 0,
-        "used": 59,
-        "free": 39,
-        "requests": 2697,
+        "used": 54,
+        "free": 44,
+        "requests": 3943,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4901,9 +4802,9 @@
         "name": "pcpu-8",
         "size": 8,
         "limit": 0,
-        "used": 4425,
-        "free": 2231,
-        "requests": 8855,
+        "used": 4509,
+        "free": 3171,
+        "requests": 18899,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4912,9 +4813,9 @@
         "name": "pcpu-16",
         "size": 16,
         "limit": 0,
-        "used": 12,
-        "free": 500,
-        "requests": 12,
+        "used": 8,
+        "free": 504,
+        "requests": 8,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4945,9 +4846,9 @@
         "name": "malloc-16",
         "size": 16,
         "limit": 0,
-        "used": 9699,
-        "free": 885,
-        "requests": 96045,
+        "used": 9545,
+        "free": 787,
+        "requests": 140477,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4956,9 +4857,9 @@
         "name": "malloc-32",
         "size": 32,
         "limit": 0,
-        "used": 4413,
-        "free": 501,
-        "requests": 15599,
+        "used": 4360,
+        "free": 806,
+        "requests": 22294,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4967,9 +4868,9 @@
         "name": "malloc-64",
         "size": 64,
         "limit": 0,
-        "used": 34220,
-        "free": 871,
-        "requests": 245624,
+        "used": 34326,
+        "free": 765,
+        "requests": 356183,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4978,9 +4879,9 @@
         "name": "malloc-128",
         "size": 128,
         "limit": 0,
-        "used": 11392,
-        "free": 481,
-        "requests": 302599,
+        "used": 11459,
+        "free": 662,
+        "requests": 439477,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -4989,9 +4890,9 @@
         "name": "malloc-256",
         "size": 256,
         "limit": 0,
-        "used": 806,
-        "free": 754,
-        "requests": 17368,
+        "used": 952,
+        "free": 788,
+        "requests": 37441,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5000,9 +4901,9 @@
         "name": "malloc-384",
         "size": 384,
         "limit": 0,
-        "used": 288,
-        "free": 342,
-        "requests": 3470,
+        "used": 268,
+        "free": 452,
+        "requests": 7519,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5011,9 +4912,9 @@
         "name": "malloc-512",
         "size": 512,
         "limit": 0,
-        "used": 1038,
-        "free": 42,
-        "requests": 1517,
+        "used": 925,
+        "free": 67,
+        "requests": 1521,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5022,9 +4923,9 @@
         "name": "malloc-1024",
         "size": 1024,
         "limit": 0,
-        "used": 162,
-        "free": 14,
-        "requests": 9001,
+        "used": 161,
+        "free": 31,
+        "requests": 11490,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5033,9 +4934,9 @@
         "name": "malloc-2048",
         "size": 2048,
         "limit": 0,
-        "used": 238,
-        "free": 162,
-        "requests": 2018,
+        "used": 243,
+        "free": 245,
+        "requests": 4591,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5044,9 +4945,9 @@
         "name": "malloc-4096",
         "size": 4096,
         "limit": 0,
-        "used": 722,
-        "free": 14,
-        "requests": 5447,
+        "used": 712,
+        "free": 36,
+        "requests": 9570,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5056,8 +4957,8 @@
         "size": 8192,
         "limit": 0,
         "used": 28,
-        "free": 1,
-        "requests": 404,
+        "free": 2,
+        "requests": 824,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5067,8 +4968,8 @@
         "size": 16384,
         "limit": 0,
         "used": 15,
-        "free": 3,
-        "requests": 262,
+        "free": 2,
+        "requests": 334,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5078,8 +4979,8 @@
         "size": 32768,
         "limit": 0,
         "used": 12,
-        "free": 1,
-        "requests": 167,
+        "free": 2,
+        "requests": 176,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5089,8 +4990,8 @@
         "size": 65536,
         "limit": 0,
         "used": 9,
-        "free": 3,
-        "requests": 281,
+        "free": 2,
+        "requests": 387,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5099,9 +5000,9 @@
         "name": "SLEEPQUEUE",
         "size": 80,
         "limit": 0,
-        "used": 177,
-        "free": 207,
-        "requests": 177,
+        "used": 193,
+        "free": 191,
+        "requests": 193,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5112,7 +5013,7 @@
         "limit": 0,
         "used": 14,
         "free": 46,
-        "requests": 1138,
+        "requests": 1163,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5121,9 +5022,9 @@
         "name": "Files",
         "size": 80,
         "limit": 0,
-        "used": 192,
-        "free": 358,
-        "requests": 64944,
+        "used": 139,
+        "free": 261,
+        "requests": 120077,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5132,9 +5033,9 @@
         "name": "filedesc0",
         "size": 1072,
         "limit": 0,
-        "used": 75,
-        "free": 23,
-        "requests": 2712,
+        "used": 70,
+        "free": 28,
+        "requests": 3958,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5143,9 +5044,9 @@
         "name": "PWD",
         "size": 40,
         "limit": 0,
-        "used": 22,
-        "free": 786,
-        "requests": 5652,
+        "used": 20,
+        "free": 1091,
+        "requests": 6027,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5176,9 +5077,9 @@
         "name": "TURNSTILE",
         "size": 136,
         "limit": 0,
-        "used": 177,
-        "free": 75,
-        "requests": 177,
+        "used": 193,
+        "free": 59,
+        "requests": 193,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5276,8 +5177,8 @@
         "size": 2400,
         "limit": 32,
         "used": 0,
-        "free": 12,
-        "requests": 162,
+        "free": 20,
+        "requests": 206,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5287,7 +5188,7 @@
         "size": 2400,
         "limit": 16,
         "used": 0,
-        "free": 253,
+        "free": 245,
         "requests": 0,
         "fail": 0,
         "sleep": 0,
@@ -5297,9 +5198,9 @@
         "name": "FPU_save_area",
         "size": 2440,
         "limit": 0,
-        "used": 167,
-        "free": 10,
-        "requests": 752,
+        "used": 169,
+        "free": 17,
+        "requests": 1480,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5319,9 +5220,9 @@
         "name": "PROC",
         "size": 1376,
         "limit": 0,
-        "used": 74,
-        "free": 25,
-        "requests": 2711,
+        "used": 69,
+        "free": 30,
+        "requests": 3957,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5330,9 +5231,9 @@
         "name": "PGRP",
         "size": 120,
         "limit": 0,
-        "used": 31,
-        "free": 233,
-        "requests": 90,
+        "used": 26,
+        "free": 238,
+        "requests": 181,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5341,9 +5242,9 @@
         "name": "THREAD",
         "size": 1860,
         "limit": 0,
-        "used": 165,
-        "free": 11,
-        "requests": 641,
+        "used": 167,
+        "free": 25,
+        "requests": 1234,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5398,7 +5299,7 @@
         "limit": 0,
         "used": 0,
         "free": 762,
-        "requests": 1410,
+        "requests": 2909,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5407,9 +5308,9 @@
         "name": "mbuf",
         "size": 256,
         "limit": 1603464,
-        "used": 578,
-        "free": 700,
-        "requests": 6785,
+        "used": 579,
+        "free": 699,
+        "requests": 30790,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5431,7 +5332,7 @@
         "limit": 125270,
         "used": 320,
         "free": 696,
-        "requests": 2261,
+        "requests": 12368,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5474,7 +5375,7 @@
         "size": 160,
         "limit": 0,
         "used": 120,
-        "free": 205,
+        "free": 255,
         "requests": 795,
         "fail": 0,
         "sleep": 0,
@@ -5485,7 +5386,7 @@
         "size": 256,
         "limit": 0,
         "used": 64,
-        "free": 191,
+        "free": 251,
         "requests": 415,
         "fail": 0,
         "sleep": 0,
@@ -5519,7 +5420,7 @@
         "limit": 1000,
         "used": 0,
         "free": 264,
-        "requests": 198,
+        "requests": 204,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5529,8 +5430,8 @@
         "size": 416,
         "limit": 0,
         "used": 0,
-        "free": 1053,
-        "requests": 51088,
+        "free": 1143,
+        "requests": 54978,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5561,9 +5462,9 @@
         "name": "vtnet_tx_hdr",
         "size": 24,
         "limit": 0,
-        "used": 1,
-        "free": 335,
-        "requests": 732,
+        "used": 2,
+        "free": 670,
+        "requests": 5503,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5583,9 +5484,9 @@
         "name": "VNODE",
         "size": 440,
         "limit": 0,
-        "used": 52087,
-        "free": 86,
-        "requests": 52419,
+        "used": 52288,
+        "free": 92,
+        "requests": 52863,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5594,9 +5495,9 @@
         "name": "BUF TRIE",
         "size": 152,
         "limit": 0,
-        "used": 1414,
-        "free": 25158,
-        "requests": 2281,
+        "used": 1489,
+        "free": 25083,
+        "requests": 2965,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5605,9 +5506,9 @@
         "name": "S VFS Cache",
         "size": 104,
         "limit": 0,
-        "used": 31760,
-        "free": 376,
-        "requests": 32092,
+        "used": 31923,
+        "free": 213,
+        "requests": 32425,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5628,7 +5529,7 @@
         "size": 320,
         "limit": 0,
         "used": 251,
-        "free": 25,
+        "free": 49,
         "requests": 257,
         "fail": 0,
         "sleep": 0,
@@ -5651,7 +5552,7 @@
         "limit": 0,
         "used": 0,
         "free": 48,
-        "requests": 238670,
+        "requests": 395730,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5682,9 +5583,9 @@
         "name": "DIRHASH",
         "size": 1024,
         "limit": 0,
-        "used": 1076,
-        "free": 12,
-        "requests": 1083,
+        "used": 650,
+        "free": 22,
+        "requests": 657,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5693,9 +5594,9 @@
         "name": "pipe",
         "size": 736,
         "limit": 0,
-        "used": 14,
-        "free": 41,
-        "requests": 1983,
+        "used": 6,
+        "free": 49,
+        "requests": 3176,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5738,7 +5639,7 @@
         "size": 2816,
         "limit": 0,
         "used": 6,
-        "free": 6,
+        "free": 2,
         "requests": 6,
         "fail": 0,
         "sleep": 0,
@@ -5748,9 +5649,9 @@
         "name": "ksiginfo",
         "size": 112,
         "limit": 0,
-        "used": 81,
-        "free": 963,
-        "requests": 193,
+        "used": 86,
+        "free": 958,
+        "requests": 238,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5770,9 +5671,9 @@
         "name": "KNOTE",
         "size": 160,
         "limit": 0,
-        "used": 51,
-        "free": 149,
-        "requests": 3840,
+        "used": 17,
+        "free": 183,
+        "requests": 8812,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5781,9 +5682,9 @@
         "name": "socket",
         "size": 1024,
         "limit": 129516,
-        "used": 61,
-        "free": 447,
-        "requests": 4816,
+        "used": 40,
+        "free": 468,
+        "requests": 8093,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5803,9 +5704,9 @@
         "name": "unpcb",
         "size": 320,
         "limit": 129516,
-        "used": 30,
-        "free": 486,
-        "requests": 2776,
+        "used": 18,
+        "free": 498,
+        "requests": 4081,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5816,7 +5717,7 @@
         "limit": 0,
         "used": 2,
         "free": 58,
-        "requests": 5,
+        "requests": 11,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5825,9 +5726,9 @@
         "name": "tcp_inpcb",
         "size": 1304,
         "limit": 0,
-        "used": 13,
-        "free": 20,
-        "requests": 64,
+        "used": 8,
+        "free": 34,
+        "requests": 269,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5836,9 +5737,9 @@
         "name": "udp_inpcb",
         "size": 408,
         "limit": 0,
-        "used": 14,
-        "free": 112,
-        "requests": 1679,
+        "used": 10,
+        "free": 116,
+        "requests": 3123,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -5936,8 +5837,8 @@
         "size": 176,
         "limit": 15360,
         "used": 0,
-        "free": 276,
-        "requests": 28,
+        "free": 529,
+        "requests": 146,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -6012,9 +5913,9 @@
         "name": "pf states",
         "size": 384,
         "limit": 404700,
-        "used": 46,
-        "free": 464,
-        "requests": 46,
+        "used": 76,
+        "free": 434,
+        "requests": 93,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -6023,9 +5924,9 @@
         "name": "pf state keys",
         "size": 88,
         "limit": 0,
-        "used": 46,
-        "free": 230,
-        "requests": 46,
+        "used": 76,
+        "free": 200,
+        "requests": 93,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -6091,7 +5992,7 @@
         "limit": 6070500,
         "used": 19,
         "free": 506,
-        "requests": 40,
+        "requests": 100,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -6155,9 +6056,9 @@
         "name": "FFS inode",
         "size": 200,
         "limit": 0,
-        "used": 30848,
-        "free": 152,
-        "requests": 31178,
+        "used": 30985,
+        "free": 155,
+        "requests": 31558,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -6177,9 +6078,9 @@
         "name": "FFS2 dinode",
         "size": 256,
         "limit": 0,
-        "used": 30848,
-        "free": 97,
-        "requests": 31178,
+        "used": 30985,
+        "free": 140,
+        "requests": 31558,
         "fail": 0,
         "sleep": 0,
         "xdomain": 0
@@ -6245,9 +6146,9 @@
    "answer": {
     "name": "labgate.internal",
     "versions": [
-     "OPNsense 26.7.10p1-amd64",
-     "FreeBSD 15.1-RELEASE-p7",
-     "OpenSSL 3.5.9"
+     "OPNsense 26.7.11-amd64",
+     "FreeBSD 15.1-RELEASE-p8",
+     "OpenSSL 3.5.10"
     ],
     "updates": "Click to check for updates."
    },
@@ -6263,11 +6164,11 @@
     "method": "GET"
    },
    "answer": {
-    "uptime": "00:01:14",
-    "datetime": "Thu Dec 3 8:33:15 UTC 2026",
-    "boottime": "Thu Dec 3 8:32:01 UTC 2026",
-    "config": "Thu Dec 3 8:32:24 UTC 2026",
-    "loadavg": "0.58, 0.21, 0.08"
+    "uptime": "00:01:35",
+    "datetime": "Fri Dec 11 0:18:36 UTC 2026",
+    "boottime": "Fri Dec 11 0:17:01 UTC 2026",
+    "config": "Fri Dec 11 0:18:30 UTC 2026",
+    "loadavg": "0.40, 0.15, 0.06"
    },
    "sent": [
     "system sysctl values kern.boottime,vm.loadavg"
@@ -6283,8 +6184,8 @@
     "memory": {
      "total": "4244004864",
      "total_frmt": "4047",
-     "used": 652219865,
-     "used_frmt": "622"
+     "used": 610375446,
+     "used_frmt": "582"
     }
    },
    "sent": [
@@ -6306,9 +6207,9 @@
       "total": "19.1G",
       "total_bytes": 20522455040,
       "used": "2.70G",
-      "used_bytes": 2893934592,
+      "used_bytes": 2895699968,
       "available": "14.9G",
-      "available_bytes": 15986724864,
+      "available_bytes": 15984959488,
       "used_pct": 15,
       "mountpoint": "/"
      },
@@ -6339,8 +6240,8 @@
    },
    "answer": {
     "mbuf-statistics": {
-     "mbuf-current": 578,
-     "mbuf-cache": 1462,
+     "mbuf-current": 579,
+     "mbuf-cache": 1461,
      "mbuf-total": 2040,
      "cluster-current": 0,
      "cluster-cache": 762,
@@ -6376,13 +6277,13 @@
      "jumbop-failures": 0,
      "jumbo9-failures": 0,
      "jumbo16-failures": 0,
-     "sendfile-syscalls": 2,
-     "sendfile-no-io": 2,
+     "sendfile-syscalls": 13,
+     "sendfile-no-io": 15,
      "sendfile-io-count": 0,
      "sendfile-pages-sent": 0,
-     "sendfile-pages-valid": 31,
+     "sendfile-pages-valid": 232,
      "sendfile-pages-bogus": 0,
-     "sendfile-requested-readahead": 64,
+     "sendfile-requested-readahead": 416,
      "sendfile-readahead": 0,
      "sendfile-busy-encounters": 0,
      "sfbufs-alloc-failed": 0,
@@ -6430,7 +6331,7 @@
      "destination": "default",
      "gateway": "10.0.2.2",
      "flags": "UGS",
-     "nhop#": "1",
+     "nhop#": "4",
      "mtu": "1500",
      "netif": "vtnet0",
      "expire": "",
@@ -6442,7 +6343,7 @@
      "destination": "10.0.2.0/24",
      "gateway": "link#1",
      "flags": "U",
-     "nhop#": "3",
+     "nhop#": "1",
      "mtu": "1500",
      "netif": "vtnet0",
      "expire": "",
@@ -6454,7 +6355,7 @@
      "destination": "10.0.2.15",
      "gateway": "link#4",
      "flags": "UHS",
-     "nhop#": "4",
+     "nhop#": "3",
      "mtu": "16384",
      "netif": "lo0",
      "expire": "",
@@ -6529,7 +6430,7 @@
      "destination": "default",
      "gateway": "10.0.2.2",
      "flags": "UGS",
-     "nhop#": "1",
+     "nhop#": "4",
      "mtu": "1500",
      "netif": "vtnet0",
      "expire": "",
@@ -6541,7 +6442,7 @@
      "destination": "10.0.2.0/24",
      "gateway": "link#1",
      "flags": "U",
-     "nhop#": "3",
+     "nhop#": "1",
      "mtu": "1500",
      "netif": "vtnet0",
      "expire": "",
@@ -6553,7 +6454,7 @@
      "destination": "labgate",
      "gateway": "link#4",
      "flags": "UHS",
-     "nhop#": "4",
+     "nhop#": "3",
      "mtu": "16384",
      "netif": "lo0",
      "expire": "",

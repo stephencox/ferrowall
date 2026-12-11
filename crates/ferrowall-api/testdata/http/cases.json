@@ -5336,7 +5336,8 @@
  },
  {
   "name": "diagnostics_firewall_states_answer",
-  "configd": "filter list states 192.0.2.99 -1 0  "
+  "configd": "filter list states 192.0.2.99 -1 0  ",
+  "run": "filter list states 192.0.2.99 -1 0 '' ''"
  },
  {
   "name": "diagnostics_firewall_states",
@@ -5580,7 +5581,8 @@
  },
  {
   "name": "diagnostics_firewall_log_scope_answer",
-  "configd": "system diag log 20 0  core firewall  0"
+  "configd": "system diag log 20 0  core firewall  0",
+  "run": "system diag log 20 0 '' core firewall '' 0"
  },
  {
   "name": "diagnostics_firewall_log_scope",
@@ -5591,7 +5593,8 @@
  },
  {
   "name": "diagnostics_firewall_log_scope_plain_answer",
-  "configd": "system diag log 20 0  core filter  0"
+  "configd": "system diag log 20 0  core filter  0",
+  "run": "system diag log 20 0 '' core filter '' 0"
  },
  {
   "name": "diagnostics_firewall_log_scope_plain",
@@ -5602,7 +5605,8 @@
  },
  {
   "name": "diagnostics_firewall_log_scope_export_answer",
-  "configd": "system diag log_stream 0 0 192.0.2.99 core filter  0"
+  "configd": "system diag log_stream 0 0 192.0.2.99 core filter  0",
+  "run": "system diag log_stream 0 0 192.0.2.99 core filter '' 0"
  },
  {
   "name": "diagnostics_firewall_log_scope_export",

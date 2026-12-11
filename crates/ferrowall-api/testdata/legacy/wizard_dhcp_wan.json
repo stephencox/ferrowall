@@ -64,7 +64,7 @@
     {
      "attrs": {
       "description": "Gateways configuration",
-      "persisted_at": "1796283164.84",
+      "persisted_at": "1796948741.88",
       "version": "1.0.0"
      },
      "text": "",
@@ -75,8 +75,8 @@
     {
      "attrs": {
       "description": "Unbound configuration",
-      "persisted_at": "1794775715.80",
-      "version": "1.0.15"
+      "persisted_at": "1796941833.88",
+      "version": "1.0.16"
      },
      "text": "",
      "children": [
@@ -207,10 +207,10 @@
           }
          ],
          [
-          "safesearch",
+          "safesearch_providers",
           {
            "attrs": {},
-           "text": "0",
+           "text": "",
            "children": []
           }
          ],
@@ -993,7 +993,7 @@
    "item": [
     {
      "attrs": {
-      "uuid": "5899c3ef-71d4-4ee4-9af8-a0c6911f0886"
+      "uuid": "64fe1a67-12c1-4f1d-be43-bf9f78411ea1"
      },
      "text": "",
      "children": [

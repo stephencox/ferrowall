@@ -252,7 +252,7 @@
  "restart_url": null,
  "configd": {
   "system sysctl values dev.u3g": "{}\n",
-  "system sysctl values net.wlan.devices": "{\"net.wlan.devices\":\"wtap1 wtap0\"}\n"
+  "system sysctl values net.wlan.devices": "{}\n"
  },
  "before": [],
  "before_posted": [],

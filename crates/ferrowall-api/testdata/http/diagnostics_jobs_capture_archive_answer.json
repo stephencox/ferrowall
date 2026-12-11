@@ -1,4 +1,4 @@
 {
  "configd": "interface capture archive {uuid0}",
- "body": "{\"filename\":\"\\/tmp\\/captures\\/<uuid>.zip\",\"status\":\"ok\"}\n"
+ "body": "{}\n"
 }

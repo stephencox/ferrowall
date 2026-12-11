@@ -102,11 +102,18 @@ test("each firmware tab loads its data", async () => {
   expect(screen.getByText("os-community")).toBeVisible();
   plugins.unmount();
 
+  // The box is 26.7.11 (the info's product_version); the installed release is marked.
+  const info = structuredClone(firmwareAnswer("info_configured")) as {
+    changelog: { version: string; date: string }[];
+  };
+  info.changelog.unshift({ version: "26.7.11", date: "2026-12-09" });
+  serve({ info });
   const changelog = render(<CoreFirmware tab="changelog" />);
-  expect(await screen.findByText("26.7 (installed)")).toBeVisible();
+  expect(await screen.findByText("26.7.11 (installed)")).toBeVisible();
   expect(screen.getByText("26.7.1")).toBeVisible();
   expect(screen.getByText("2026-11-27")).toBeVisible();
   changelog.unmount();
+  serve();
 
   const settings = render(<CoreFirmware tab="settings" />);
   const mirror = await screen.findByRole("combobox", { name: "Mirror" });

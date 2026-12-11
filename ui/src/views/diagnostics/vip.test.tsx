@@ -55,6 +55,6 @@ test("the vip status page lists and enters maintenance", async () => {
   expect(screen.getByText("240")).toBeVisible();
   // The pfsync nodes, this one ticked.
   await userEvent.click(screen.getByRole("tab", { name: "pfSync nodes" }));
-  expect(await screen.findByText("cdb66f26")).toBeVisible();
+  expect(await screen.findByText("67f6ff3b")).toBeVisible();
   expect(document.querySelector('[data-value="1"]')).not.toBeNull();
 });

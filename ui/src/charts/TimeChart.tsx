@@ -357,6 +357,7 @@ export function TimeChart({
               y={height - 8}
               textAnchor="middle"
               fontSize={11}
+              fill="currentColor"
             >
               {label(time)}
             </text>
@@ -487,11 +488,23 @@ function Axis({
   const titleX = left ? 12 : WIDTH - 8;
   return (
     <>
-      <text x={tickX} y={height - PAD.bottom} textAnchor={anchor} fontSize={11}>
+      <text
+        x={tickX}
+        y={height - PAD.bottom}
+        textAnchor={anchor}
+        fontSize={11}
+        fill="currentColor"
+      >
         0
       </text>
       {max > 0 && (
-        <text x={tickX} y={y(max)} textAnchor={anchor} fontSize={11}>
+        <text
+          x={tickX}
+          y={y(max)}
+          textAnchor={anchor}
+          fontSize={11}
+          fill="currentColor"
+        >
           {Math.round(max).toLocaleString()}
         </text>
       )}
@@ -501,6 +514,7 @@ function Axis({
           y={height / 2}
           textAnchor="middle"
           fontSize={11}
+          fill="currentColor"
           transform={`rotate(${left ? -90 : 90} ${titleX} ${height / 2})`}
         >
           {label}

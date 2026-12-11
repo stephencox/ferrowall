@@ -328,3 +328,30 @@ test("the legend can be left off", () => {
   expect(screen.getByRole("img", { name: "Quiet" })).toBeInTheDocument();
   expect(screen.queryByText("lan-series")).toBeNull();
 });
+
+test("the axis text takes the page's text colour, so it reads in dark mode too", () => {
+  const series: Series[] = [
+    {
+      label: "count",
+      points: [
+        { x: 0, y: 5 },
+        { x: 60, y: 7 },
+      ],
+    },
+    { label: "rate", axis: "y1", points: [{ x: 0, y: 40 }] },
+  ];
+  render(
+    <TimeChart
+      title="Axes"
+      series={series}
+      logarithmic={false}
+      axisLabels={{ y: "Count", y1: "Rate" }}
+    />,
+  );
+  const texts = [
+    ...screen.getByRole("img", { name: "Axes" }).querySelectorAll("text"),
+  ];
+  expect(texts.length).toBeGreaterThan(4);
+  for (const text of texts)
+    expect(text).toHaveAttribute("fill", "currentColor");
+});

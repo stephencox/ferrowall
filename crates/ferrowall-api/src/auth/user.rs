@@ -390,58 +390,65 @@ fn set(call: Call) -> Action {
     })
 }
 
+/// `delAction($uuids)` (26.7.11: a list): each listed user checked (not a system user, not
+/// the one signed in), all removed in one save named after them, then each synced.
 fn del(call: Call) -> Action {
-    let uuid = param(&call).unwrap_or_default();
+    let uuids = param(&call).unwrap_or_default();
     let state = std::sync::Arc::clone(&call.state);
     Box::pin(async move {
         if call.method != Method::POST {
             return Reply::Json(StatusCode::OK, json!({"result": "failed"}));
         }
-        let mut removed = String::new();
-        let found = std::sync::Arc::new(std::sync::Mutex::new(String::new()));
+        let found = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
         let seen = std::sync::Arc::clone(&found);
         let reply = USER
             .edit(call, move |edit| {
-                let reference = format!("user.{uuid}");
-                let value = |tag: &str| field_value(&edit.model, &format!("{reference}.{tag}"));
-                let name = value("name");
                 let title = edit.call.catalog.gettext("Usermanager").to_string();
-                if value("scope") == "system" {
-                    return Err(Failure::User {
-                        message: ferrowall_model::sprintf(
-                            edit.call
-                                .catalog
-                                .gettext("Not allowed to delete system user %s"),
-                            &[&name],
-                        ),
-                        title,
-                    });
+                let mut names = Vec::new();
+                for uuid in uuids.split(',').filter(|_| !uuids.is_empty()) {
+                    let reference = format!("user.{uuid}");
+                    if edit.model.get_node_by_reference(&reference).is_none() {
+                        continue;
+                    }
+                    let value = |tag: &str| field_value(&edit.model, &format!("{reference}.{tag}"));
+                    let name = value("name");
+                    if value("scope") == "system" {
+                        return Err(Failure::User {
+                            message: ferrowall_model::sprintf(
+                                edit.call
+                                    .catalog
+                                    .gettext("Not allowed to delete system user %s"),
+                                &[&name],
+                            ),
+                            title,
+                        });
+                    }
+                    if name == user_name(edit.call) {
+                        return Err(Failure::User {
+                            message: ferrowall_model::sprintf(
+                                edit.call
+                                    .catalog
+                                    .gettext("Not allowed to remove logged in user %s"),
+                                &[&name],
+                            ),
+                            title,
+                        });
+                    }
+                    names.push(name);
                 }
-                if edit.model.get_node_by_reference(&reference).is_some()
-                    && name == user_name(edit.call)
-                {
-                    return Err(Failure::User {
-                        message: ferrowall_model::sprintf(
-                            edit.call
-                                .catalog
-                                .gettext("Not allowed to remove logged in user %s"),
-                            &[&name],
-                        ),
-                        title,
-                    });
-                }
-                if edit.model.get_node_by_reference(&reference).is_some() {
-                    *seen.lock().expect("one writer") = name.clone();
-                }
-                edit.audit = Some(format!("The user \"{name}\" was successfully removed."));
-                edit.del_base("user", &uuid)
+                edit.audit = Some(format!(
+                    "The user \"{}\" was successfully removed.",
+                    names.join("\", \"")
+                ));
+                seen.lock().expect("one writer").clone_from(&names);
+                edit.del_base("user", &uuids)
             })
             .await;
-        removed.push_str(&found.lock().expect("one writer"));
-        if !removed.is_empty() {
+        let removed = found.lock().expect("one writer").clone();
+        for name in removed {
             let _ = state
                 .configd
-                .run_async(&configdp("auth sync user", &[&removed]))
+                .run_async(&configdp("auth sync user", &[&name]))
                 .await;
         }
         reply

@@ -969,6 +969,13 @@
   "body": "{\"user\": {\"name\": \"alice\", \"password\": \"Secret-pw-1\", \"descr\": \"Alice\", \"group_memberships\": \"1999\", \"priv\": \"page-diagnostics-backup-restore\", \"shell\": \"\", \"scope\": \"user\", \"disabled\": \"0\", \"expires\": \"\", \"email\": \"alice@example.org\", \"comment\": \"\", \"landing_page\": \"\", \"language\": \"\", \"otp_seed\": \"\", \"authorizedkeys\": \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest alice\", \"dashboard\": \"\"}}"
  },
  {
+  "name": "auth_user_add_second",
+  "method": "POST",
+  "path": "/api/auth/user/add",
+  "client": "root",
+  "body": "{\"user\": {\"name\": \"bob\", \"password\": \"Secret-pw-1\", \"descr\": \"Bob\", \"group_memberships\": \"1999\", \"priv\": \"page-diagnostics-backup-restore\", \"shell\": \"\", \"scope\": \"user\", \"disabled\": \"0\", \"expires\": \"\", \"email\": \"bob@example.org\", \"comment\": \"\", \"landing_page\": \"\", \"language\": \"\", \"otp_seed\": \"\", \"authorizedkeys\": \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAItest bob\", \"dashboard\": \"\"}}"
+ },
+ {
   "name": "auth_user_download",
   "method": "GET",
   "path": "/api/auth/user/download",
@@ -984,6 +991,13 @@
   "name": "auth_user_del",
   "method": "POST",
   "path": "/api/auth/user/del/{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
+  "name": "auth_user_del_bulk",
+  "method": "POST",
+  "path": "/api/auth/user/del/{uuid0},{uuid1}",
   "client": "root",
   "body": "{}"
  },
@@ -1292,6 +1306,12 @@
   "body": "{\"ca\": {\"refid\": \"\", \"action\": \"internal\", \"descr\": \"\", \"key_type\": \"2048\", \"digest\": \"sha256\", \"lifetime\": \"3650\", \"country\": \"NL\", \"state\": \"Zuid-Holland\", \"city\": \"Middelharnis\", \"organization\": \"ferrowall lab\", \"organizationalunit\": \"\", \"email\": \"\", \"commonname\": \"Nameless\", \"ocsp_uri\": \"\", \"caref\": \"\", \"crt_payload\": \"\", \"prv_payload\": \"\"}}"
  },
  {
+  "name": "trust_ca_del_bulk_in_use",
+  "method": "POST",
+  "path": "/api/trust/ca/del/{uuid2},{uuid0}",
+  "client": "root"
+ },
+ {
   "name": "trust_ca_del_root_in_use",
   "method": "POST",
   "path": "/api/trust/ca/del/{uuid0}",
@@ -1542,6 +1562,12 @@
   "name": "trust_cert_get_server_reissued",
   "method": "GET",
   "path": "/api/trust/cert/get/{uuid1}",
+  "client": "root"
+ },
+ {
+  "name": "trust_cert_del_bulk_in_use",
+  "method": "POST",
+  "path": "/api/trust/cert/del/{uuid5},edbc6cc1-30de-4fc7-befa-d76f7d4444c3",
   "client": "root"
  },
  {

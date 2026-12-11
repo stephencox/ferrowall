@@ -54,7 +54,7 @@ fn alice() -> Value {
 async fn the_user_controller_answers_like_php_in_sequence() {
     let lab = lab_with(&[]);
     let checked = replay_masked(&lab, |name| name.starts_with("auth_user_"), timeless).await;
-    assert_eq!(checked, 23);
+    assert_eq!(checked, 25);
 }
 
 #[tokio::test]
@@ -89,6 +89,43 @@ async fn each_change_syncs_the_user_through_configd() {
     let config = std::fs::read_to_string(&lab.state.config_path).unwrap();
     assert!(
         config.contains("<description>The user \"alice\" was successfully removed.</description>"),
+        "{config}"
+    );
+}
+
+#[tokio::test]
+async fn a_bulk_delete_syncs_and_names_every_user() {
+    // 26.7.11 (our #11256): delAction() takes a list, checks each user, syncs each removed
+    // one and names them all in the revision.
+    let lab = lab_with(&[]);
+    let mut uuids = Vec::new();
+    for name in ["alice", "bob"] {
+        let mut user = alice();
+        user["user"]["name"] = json!(name);
+        let (_, added) = call(&lab, "POST", "/api/auth/user/add", &user).await;
+        uuids.push(json(&added)["uuid"].as_str().unwrap().to_string());
+    }
+    let (_, answer) = call(
+        &lab,
+        "POST",
+        &format!("/api/auth/user/del/{}", uuids.join(",")),
+        &json!({}),
+    )
+    .await;
+    assert_eq!(json(&answer), json!({"result": "deleted"}));
+    let sent = lab.configd.sent();
+    for name in ["alice", "bob"] {
+        let synced = sent
+            .iter()
+            .filter(|event| **event == format!("auth sync user '{name}'"))
+            .count();
+        assert_eq!(synced, 2, "{name}: {sent:#?}");
+    }
+    let config = std::fs::read_to_string(&lab.state.config_path).unwrap();
+    assert!(
+        config.contains(
+            "<description>The user \"alice\", \"bob\" was successfully removed.</description>"
+        ),
         "{config}"
     );
 }

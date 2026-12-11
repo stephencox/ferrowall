@@ -7,6 +7,7 @@
 // Exit status 0 means the two menus have the same entries, names, URLs and order.
 import { chromium } from "playwright";
 import { parseArgs } from "node:util";
+import { contextOptions } from "../src/context.js";
 import { compareMenus, readMenu } from "../src/menu.js";
 import { login } from "../src/session.js";
 
@@ -33,7 +34,7 @@ try {
     ["php", args.php],
     ["rust", args.rust],
   ]) {
-    const page = await (await browser.newContext()).newPage();
+    const page = await (await browser.newContext(contextOptions())).newPage();
     await login(page, side, base, user, pass);
     await page.goto(base + args.page, { waitUntil: "networkidle" });
     menus[side] = await readMenu(page, side);

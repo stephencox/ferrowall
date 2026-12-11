@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { capture } from "../src/capture.js";
+import { contextOptions } from "../src/context.js";
 import { compare, normalise } from "../src/compare.js";
 import { selectPages } from "../src/select.js";
 import { login } from "../src/session.js";
@@ -105,9 +106,9 @@ async function run() {
   };
   let signedIn = true;
   for (const side of ["php", "rust"]) {
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 1000 },
-    });
+    const context = await browser.newContext(
+      contextOptions(process.env, { viewport: { width: 1440, height: 1000 } }),
+    );
     tabs[side] = await context.newPage();
     try {
       await login(tabs[side], side, bases[side], user, pass);

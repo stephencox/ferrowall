@@ -19,6 +19,12 @@ Credentials come from the environment, never from the command line:
 `PARITY_USER` and `PARITY_PASS` (on the lab VM, its test login). `PARITY_CHROME` can point at an
 installed Chrome instead of Playwright's own browser.
 
+On a real box (both GUIs over HTTPS with the box's self-signed certificate) set
+`PARITY_INSECURE=1` to accept it, and compare only what reads: `sets/live-reads.json` (406 GETs
+from the other sets, without anything that acts, reaches out, exports or names a secret) with
+`api.mjs`, and `parity.mjs --except /ui/core/firmware#checkupdate` (it runs a firmware check).
+Never run a set that POSTs against a box that isn't a test VM.
+
 ## Screens
 
 ```

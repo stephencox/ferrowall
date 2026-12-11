@@ -2,6 +2,7 @@
 // form with the session's CSRF token (or as an anonymous or API key client), and returns both
 // raw answers.
 import { execFileSync } from "node:child_process";
+import { contextOptions } from "./context.js";
 import { login } from "./session.js";
 
 /** The session's CSRF token on a page: the stock layout's script setup, or ferrowall's meta tag. */
@@ -29,7 +30,7 @@ export function headersFor(client, { csrf, apiKey }) {
  * "anonymous" (no session) or "apikey" (the `key:secret` in `apiKey`).
  */
 export async function connect(side, base, user, pass, browser, apiKey) {
-  const page = await (await browser.newContext()).newPage();
+  const page = await (await browser.newContext(contextOptions())).newPage();
   await login(page, side, base, user, pass);
   // Any MVC page carries the session's CSRF token.
   await page.goto(`${base}/ui/core/license`);

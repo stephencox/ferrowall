@@ -55,7 +55,10 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
      capture, top talkers, Unbound's query statistics, the RADIUS tester): when their
      controllers are unchanged, keep the older recordings and say so in the checklist.
 
-6. **Compare.** For each state below, `sh tools/release/state.sh <state>` builds it on a reset
+6. **Compare.** First record the new release's manifest and embed it (step 8): the deployed
+   build's guard otherwise finds the release's changed files and makes every page on one
+   read-only, which the compare reports as differences (26.7.11 found this, the first carry
+   with the guard). Then, for each state below, `sh tools/release/state.sh <state>` builds it on a reset
    throwaway (seeds, the port's helpers, ferrowall deployed) and `sh tools/release/compare.sh
    <state>` runs its parity: the pages, the menus (golden) and its API sets, each set from a
    fresh copy of `config.xml` (`--verify-config`), ending `compare <state>: ok` or `FAILED

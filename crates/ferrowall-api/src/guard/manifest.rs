@@ -22,7 +22,7 @@ pub struct Manifest {
 }
 
 /// The embedded manifests, one per verified version (`guard/<version>.json`).
-const EMBEDDED: &[&str] = &[include_str!("../../guard/26.7.10p1.json")];
+const EMBEDDED: &[&str] = &[include_str!("../../guard/26.7.11.json")];
 
 /// `{"version": "<v>", "files": {"<path>": "<sha256>", …}}`.
 fn parse(text: &str) -> Option<Manifest> {
@@ -52,11 +52,10 @@ mod tests {
     #[test]
     fn the_embedded_manifests_parse() {
         let manifests = verified();
-        assert!(!manifests.is_empty());
-        let stock = manifests
-            .iter()
-            .find(|manifest| manifest.version == "26.7.10p1")
-            .expect("26.7.10p1 is verified");
+        // 26.7.11 alone: no earlier release's files are kept beside it.
+        let versions: Vec<&str> = manifests.iter().map(|m| m.version.as_str()).collect();
+        assert_eq!(versions, ["26.7.11"]);
+        let stock = &manifests[0];
         for path in [
             "opnsense/mvc/app/controllers/OPNsense/Cron/Api/SettingsController.php",
             "opnsense/mvc/app/models/OPNsense/Cron/Cron.xml",

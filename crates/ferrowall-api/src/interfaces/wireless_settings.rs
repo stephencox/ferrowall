@@ -1,11 +1,11 @@
-//! `controllers/OPNsense/Interfaces/Api/WirelessSettingsController.php` (26.7.10): Interfaces:
+//! `controllers/OPNsense/Interfaces/Api/WirelessSettingsController.php` (26.7.11): Interfaces:
 //! Wireless, the clones of `OPNsense\Interfaces\Wlan` posted as `wireless`.
 //!
 //! A clone saved without a device name gets the first free `<radio>_wlan<N>` (from 1, by
 //! the radio's other clones); one assigned to an interface isn't deleted; `reconfigure`
-//! answers `interface wlan configure` in lower case and registers the interfaces. The
-//! stock controller's `unset($_POST['cloneif'])` has no effect (the field posts as
-//! `wireless.cloneif`), so a posted device name is kept, as it is there (upstream row 76).
+//! answers `interface wlan configure` in lower case and registers the interfaces. A posted
+//! device name (`wireless.cloneif`) is dropped before an add or set, as 26.7.11's
+//! `unset($_POST['wireless']['cloneif'])` drops it (upstream row 76, fixed there).
 
 use ferrowall_model::{Backend, Element};
 use hyper::{Method, StatusCode};
@@ -15,13 +15,25 @@ use super::param;
 use crate::base::api_mutable_model_controller_base::{
     failed, Failure, Hooked, ModelController, Saving,
 };
-use crate::mvc::router::{Endpoints, Reply};
+use crate::mvc::router::{Call, Endpoints, Reply};
 
 const MODEL: ModelController = ModelController {
     class: r"OPNsense\Interfaces\Wlan",
     name: "wireless",
     save_requires_admin: false,
 };
+
+/// `unset($_POST['wireless']['cloneif'])`: the device name is the controller's to choose.
+fn without_clone_name(mut call: Call) -> Call {
+    if let Some(wireless) = call
+        .post
+        .get_mut("wireless")
+        .and_then(|w| w.as_object_mut())
+    {
+        wireless.shift_remove("cloneif");
+    }
+    call
+}
 
 pub(super) fn routes(api: &mut Endpoints) {
     // ApiMutableModelControllerBase's getAction() and setAction().
@@ -39,11 +51,17 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(MODEL.get_base(call, "wireless", "clone", uuid))
     });
     api.route("interfaces", "wireless_settings", "add_item", |call| {
-        Box::pin(MODEL.add_base_with(call, "wireless", "clone", saving()))
+        Box::pin(MODEL.add_base_with(without_clone_name(call), "wireless", "clone", saving()))
     });
     api.route("interfaces", "wireless_settings", "set_item", |call| {
         let uuid = param(&call, 0);
-        Box::pin(MODEL.set_base_with(call, "wireless", "clone", uuid, saving()))
+        Box::pin(MODEL.set_base_with(
+            without_clone_name(call),
+            "wireless",
+            "clone",
+            uuid,
+            saving(),
+        ))
     });
     api.route("interfaces", "wireless_settings", "del_item", |call| {
         let uuids = param(&call, 0).unwrap_or_default();

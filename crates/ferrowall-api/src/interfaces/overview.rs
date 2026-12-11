@@ -300,7 +300,13 @@ fn addresses(tmp: &mut Map<String, Value>, details: &Value) {
             if !empty(ip.get("vhid")) {
                 let vhid = ip["vhid"].clone();
                 entry.insert("vhid".into(), vhid.clone());
-                for carp in details["carp"].as_array().into_iter().flatten() {
+                // `foreach ($details['carp'] as $carp)`: a list, or entries keyed by vhid.
+                let carps: Vec<&Value> = match &details["carp"] {
+                    Value::Array(list) => list.iter().collect(),
+                    Value::Object(entries) => entries.values().collect(),
+                    _ => Vec::new(),
+                };
+                for carp in carps {
                     if text(carp.get("vhid")) == text(Some(&vhid)) {
                         for key in ["status", "advbase", "advskew", "peer", "peer6"] {
                             entry.insert(key.into(), carp.get(key).cloned().unwrap_or(Value::Null));
@@ -435,5 +441,30 @@ async fn export(call: Call) -> Reply {
     match encoded {
         Ok(Ok(text)) => Reply::Text(StatusCode::OK, text),
         _ => Reply::Text(StatusCode::INTERNAL_SERVER_ERROR, String::new()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{json, Map};
+
+    /// 26.7.11's ifconfig answer keys a device's CARP entries by vhid (an object, which
+    /// PHP's `foreach ($details['carp'] as $carp)` walks the same as a list); a CARP address
+    /// takes its entry's state either way.
+    #[test]
+    fn a_carp_address_takes_its_state_from_entries_keyed_by_vhid() {
+        let carp = json!({"status": "MASTER", "vhid": "1", "advbase": "1", "advskew": "0",
+            "peer": "224.0.0.18", "peer6": "ff02::12"});
+        let expected = json!([{"ipaddr": "10.0.2.241/24", "vhid": "1", "status": "MASTER",
+            "advbase": "1", "advskew": "0", "peer": "224.0.0.18", "peer6": "ff02::12"}]);
+        for carps in [json!({"1": carp}), json!([carp])] {
+            let details = json!({
+                "ipv4": [{"ipaddr": "10.0.2.241", "subnetbits": 24, "tunnel": false, "vhid": "1"}],
+                "carp": carps,
+            });
+            let mut tmp = Map::new();
+            super::addresses(&mut tmp, &details);
+            assert_eq!(tmp["ipv4"], expected, "{carps}");
+        }
     }
 }

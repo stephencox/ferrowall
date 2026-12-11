@@ -70,26 +70,35 @@ pub(super) fn routes(api: &mut Endpoints) {
     });
 }
 
-/// `delItemAction($uuid)`: one bridge, refused while an interface is assigned to it.
+/// `delItemAction($uuids)`: every listed bridge (comma-separated) checked first, the first
+/// one an interface is assigned to refusing the whole delete; else the base's delete of them
+/// all. An empty list (PHP's `empty()`, `"0"` too) checks nothing.
 fn del_item(call: Call) -> Pin<Box<dyn Future<Output = Reply> + Send>> {
-    let uuid = param(&call, 0).unwrap_or_default();
+    let uuids = param(&call, 0).unwrap_or_default();
     if call.method != Method::POST {
         return Box::pin(async { Reply::Json(StatusCode::OK, failed()) });
     }
     Box::pin(BRIDGE.edit(call, move |edit| {
-        if let Some(device) = stored(edit, &format!("bridged.{uuid}.bridgeif")) {
-            if let Some((key, text)) = assigned_as(edit.document(), &device) {
-                return Err(Failure::User {
-                    message: ferrowall_model::sprintf(
-                        edit.ctx
-                            .catalog
-                            .gettext("Cannot delete bridge. Currently in use by [%s] %s"),
-                        &[&key, &text],
-                    ),
-                    title: edit.ctx.catalog.gettext("Bridge in use").to_string(),
-                });
+        let listed: Vec<&str> = if crate::php::empty_text(&uuids) {
+            Vec::new()
+        } else {
+            uuids.split(',').collect()
+        };
+        for uuid in listed {
+            if let Some(device) = stored(edit, &format!("bridged.{uuid}.bridgeif")) {
+                if let Some((key, text)) = assigned_as(edit.document(), &device) {
+                    return Err(Failure::User {
+                        message: ferrowall_model::sprintf(
+                            edit.ctx
+                                .catalog
+                                .gettext("Cannot delete bridge. Currently in use by [%s] %s"),
+                            &[&key, &text],
+                        ),
+                        title: edit.ctx.catalog.gettext("Bridge in use").to_string(),
+                    });
+                }
             }
         }
-        edit.del_base("bridged", &uuid)
+        edit.del_base("bridged", &uuids)
     }))
 }

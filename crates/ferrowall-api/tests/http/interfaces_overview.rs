@@ -26,7 +26,34 @@ fn guest(lab: &Lab, name: &str) {
     }
 }
 
+/// The routers the box's gif and gre configure left in /tmp (`ifctl -i <dev> -4 -rd -a
+/// <endpoint>`) for the tunnels earlier runs on the same box made, which the recorded
+/// ifconfig answer lists: each tunnel's IPv4 endpoint as `<dev>_router`.
+fn tunnel_routers(lab: &Lab) {
+    let recorded = crate::lab::recording("interfaces_overview_ifconfig");
+    let ifconfig: serde_json::Value =
+        serde_json::from_str(recorded["body"].as_str().unwrap()).unwrap();
+    let tmp = lab.dir.path().join("tmp");
+    std::fs::create_dir_all(&tmp).unwrap();
+    for (device, details) in ifconfig.as_object().unwrap() {
+        let endpoint = details["ipv4"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|address| address["tunnel"] == true)
+            .and_then(|address| address["endpoint"].as_str());
+        if let Some(endpoint) = endpoint {
+            std::fs::write(
+                tmp.join(format!("{device}_router")),
+                format!("{endpoint}\n"),
+            )
+            .unwrap();
+        }
+    }
+}
+
 async fn overview(lab: &Lab, wanted: impl Fn(&str) -> bool) -> usize {
+    tunnel_routers(lab);
     // configd's answer as the stock reload passed it on, its socket's own line ends kept.
     lab.configd.answer("interface reconfigure 'opt1'", "OK\n\n");
     replay_guided(lab, wanted, counters, |name| guest(lab, name)).await

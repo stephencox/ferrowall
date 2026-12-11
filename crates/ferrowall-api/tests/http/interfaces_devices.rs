@@ -47,7 +47,7 @@ async fn sequence(lab: &Lab, kind: &str) -> usize {
 #[tokio::test]
 async fn each_device_controller_answers_like_php_in_sequence() {
     for (kind, cases) in [
-        ("bridge", 14),
+        ("bridge", 15),
         ("gif", 17),
         ("gre", 17),
         ("loopback", 12),

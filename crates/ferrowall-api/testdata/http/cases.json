@@ -2797,6 +2797,13 @@
   "guest": "php -r 'require_once(\"config.inc\"); $c = OPNsense\\Core\\Config::getInstance(); $n = $c->object()->interfaces->addChild(\"opt2\"); $n->addChild(\"if\", \"bridge1\"); $n->addChild(\"descr\", \"LABBRIDGE\"); $c->save();'"
  },
  {
+  "name": "interfaces_bridge_in_use_del_bulk",
+  "method": "POST",
+  "path": "/api/interfaces/bridge_settings/del_item/9f1c8f8e-0000-4000-8000-000000000001,{uuid0}",
+  "client": "root",
+  "body": "{}"
+ },
+ {
   "name": "interfaces_bridge_in_use_del",
   "method": "POST",
   "path": "/api/interfaces/bridge_settings/del_item/{uuid0}",

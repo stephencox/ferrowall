@@ -62,6 +62,15 @@ interface Filter {
   format?: string;
 }
 
+/** `$('<div>').text(text).html()`: the text as HTML would serialize it. */
+function htmlText(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\u00a0/g, "&nbsp;");
+}
+
 /** `_hashFilter()`: djb2 (xor) of field|operator|value, trimmed and lowercased. */
 function hashFilter({ field, operator, value }: Filter): string {
   const text = [String(field), operator, value]
@@ -368,10 +377,13 @@ export function DiagnosticsFwLog() {
   const [loading, setLoading] = useState(true);
   const [interfaces, setInterfaces] = useState<Record<string, string>>();
   const [filters, setFilters] = useState<Filter[]>(() => {
+    // GHSA-jc2q-xwmc-r3wh (26.7.11): the field keeps word characters only, the operator
+    // and value are escaped as $('<div>').text(...).html() escapes them. (Without a field
+    // the stock handler throws on null; either way no filter is added.)
     const params = new URLSearchParams(window.location.hash.slice(1));
-    const [field, operator, value] = ["field", "operator", "value"].map(
-      (name) => params.get(name),
-    );
+    const field = (params.get("field") ?? "").replace(/\W/g, "");
+    const operator = htmlText(params.get("operator") ?? "");
+    const value = htmlText(params.get("value") ?? "");
     if (field && operator && value) {
       window.history.replaceState(null, "", window.location.pathname);
       return [{ field, operator: operator as Operator, value }];

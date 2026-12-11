@@ -108,6 +108,32 @@ test("the live view filters and pauses", async () => {
   expect(logReads(sent)).toHaveLength(reads);
 });
 
+test("the hash's first filter is cleaned as the stock page cleans it", async () => {
+  // GHSA-jc2q-xwmc-r3wh (26.7.11): the field keeps word characters only, the operator and
+  // value are HTML-escaped as $('<div>').text(...).html() escapes them.
+  window.history.replaceState(
+    {},
+    "",
+    "/ui/diagnostics/firewall/log#field=d-s%3Ct&operator=%3D&value=%3Cb%3E%26",
+  );
+  serve();
+  render(<DiagnosticsFwLog />);
+  expect(await screen.findByText("dst is “&lt;b&gt;&amp;”")).toBeVisible();
+  expect(window.location.hash).toBe("");
+});
+
+test("a hash without a field adds no filter", async () => {
+  window.history.replaceState(
+    {},
+    "",
+    "/ui/diagnostics/firewall/log#operator=%3D&value=x",
+  );
+  serve();
+  render(<DiagnosticsFwLog />);
+  expect(await screen.findByText("192.0.2.99:9")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Remove filter" })).toBeNull();
+});
+
 test("the live view shows a record's details and looks its hosts up", async () => {
   const sent = serve();
   render(<DiagnosticsFwLog />);

@@ -1,8 +1,8 @@
-TIMESTAMP = 1797025125
-SHA256 (ferrowall-0.2.1.tar.gz) = 2774dba66712b2af30cef40083311cdce800f6cf7c93556fdc13a1bc80e1d77f
-SIZE (ferrowall-0.2.1.tar.gz) = 5223873
-SHA256 (ferrowall-ui-0.2.1.tar.gz) = b7a91691812f60a73d8a618a3ef15a2d910e5debc75307e1011924e09a1acbc4
-SIZE (ferrowall-ui-0.2.1.tar.gz) = 435331
+TIMESTAMP = 1797027613
+SHA256 (ferrowall-0.2.1.tar.gz) = e240a3f6bc01979292baa2192b55ac7dab4e5d41b5bcb13891464556bfac951a
+SIZE (ferrowall-0.2.1.tar.gz) = 5223879
+SHA256 (ferrowall-ui-0.2.1.tar.gz) = 03925c7c28dee849fcf99463560a9374cc34d4f5fe692d4ec32ecc4354181555
+SIZE (ferrowall-ui-0.2.1.tar.gz) = 435363
 SHA256 (rust/crates/aes-0.9.4.crate) = fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1
 SIZE (rust/crates/aes-0.9.4.crate) = 113378
 SHA256 (rust/crates/aho-corasick-1.1.5.crate) = c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba

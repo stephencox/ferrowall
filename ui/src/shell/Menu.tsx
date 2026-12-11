@@ -5,6 +5,7 @@ import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import AreaChartIcon from "@mui/icons-material/AreaChart";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ExtensionIcon from "@mui/icons-material/Extension";
 import HelpIcon from "@mui/icons-material/Help";
 import LaptopIcon from "@mui/icons-material/Laptop";
 import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
@@ -131,9 +132,13 @@ function Item({
   // section holding one.
   if (!entry.isVisible) return null;
   const indent = { pl: 2 + depth * 2 };
+  // A top-level section's icon; a plugin's class the map doesn't know gets a plugin icon, so
+  // its name lines up with the others.
   const icon =
-    depth === 0 && ICONS[entry.CssClass] ? (
-      <ListItemIcon sx={{ minWidth: 36 }}>{ICONS[entry.CssClass]}</ListItemIcon>
+    depth === 0 ? (
+      <ListItemIcon sx={{ minWidth: 36 }}>
+        {ICONS[entry.CssClass] ?? <ExtensionIcon />}
+      </ListItemIcon>
     ) : null;
   if (isSection(entry, depth)) {
     const open = toggled ?? trail.includes(entry);

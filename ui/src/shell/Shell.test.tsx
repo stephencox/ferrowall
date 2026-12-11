@@ -177,6 +177,37 @@ describe("the shell", () => {
     expect(docs?.target).toBe("_blank");
   });
 
+  test("a plugin's section with an icon class the menu doesn't know still has an icon", async () => {
+    window.history.replaceState(null, "", "/ui/core/firmware");
+    const entry = (Id: string, Url: string, CssClass: string) => ({
+      Id,
+      VisibleName: Id,
+      Url,
+      CssClass,
+      Visibility: "all",
+      Selected: false,
+      Children: [],
+      isVisible: true,
+    });
+    const menu = [
+      {
+        ...entry("Zenarmor", "", "fa fa-binoculars"),
+        Children: [entry("Dashboard", "/ui/zenarmor/dashboard", "")],
+      },
+    ];
+    stubFetch(({ url }) =>
+      url === "/ferrowall/menu"
+        ? new Response(JSON.stringify(menu), { status: 200 })
+        : url === "/ferrowall/shell"
+          ? new Response(JSON.stringify(facts), { status: 200 })
+          : new Response("{}", { status: 200 }),
+    );
+    render(<Shell pages={pages} />);
+    const nav = await screen.findByRole("navigation", { name: "Menu" });
+    const section = within(nav).getByText("Zenarmor").closest("[role=button]");
+    expect(section?.querySelector(".MuiListItemIcon-root svg")).not.toBeNull();
+  });
+
   test("menu names and URLs are shown as the server sends them", async () => {
     window.history.replaceState(null, "", "/ui/core/firmware");
     const entry = {

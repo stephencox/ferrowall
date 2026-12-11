@@ -24,7 +24,7 @@ test("narrow, the root file system's gauge", async () => {
 test("three columns or wider, a bar per mount", async () => {
   renderWidget(Disk, answers, { translations: TRANSLATIONS, w: 3 });
   const root = await screen.findByRole("img", { name: "/ [ufs]" });
-  expect(root.querySelector('[title="Used: 2.89 GB"]')).not.toBeNull();
+  expect(root.querySelector('[title="Used: 2.90 GB"]')).not.toBeNull();
   expect(root.querySelector('[title="Free: 17.63 GB"]')).not.toBeNull();
   expect(
     screen.getByRole("img", { name: "/boot/efi [msdosfs]" }),

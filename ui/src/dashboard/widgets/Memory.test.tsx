@@ -22,13 +22,13 @@ test("used, ARC and free in MB, the share used", async () => {
     },
     { translations: TRANSLATIONS },
   );
-  // 622 of 4047 MB, no ARC.
-  expect(await screen.findByText("15.37%")).toBeVisible();
-  expect(screen.getByText("622 / 4047 MB")).toBeVisible();
+  // 582 of 4047 MB, no ARC.
+  expect(await screen.findByText("14.38%")).toBeVisible();
+  expect(screen.getByText("582 / 4047 MB")).toBeVisible();
   const titles = [...document.querySelectorAll("svg path title")].map(
     (title) => title.textContent,
   );
-  expect(titles).toEqual(["Used: 622 MB", "Free: 3425 MB"]);
+  expect(titles).toEqual(["Used: 582 MB", "Free: 3465 MB"]);
   expect(Memory.tickTimeout).toBe(60);
   expect(Memory.minW).toBe(1);
 });

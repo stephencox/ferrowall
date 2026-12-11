@@ -50,9 +50,9 @@ test("clients by server, busiest first", async () => {
   expect(row.textContent).toContain("Server lab_server");
   expect(row.textContent).toContain("Clients: 1");
   expect(row.textContent).toContain(
-    "udp4:127.0.0.1:32639 | 203.0.113.2 | 2001:db8:1195::1000",
+    "udp4:127.0.0.1:41912 | 203.0.113.2 | 2001:db8:1195::1000",
   );
-  expect(row.textContent).toContain("2026-12-03 22:50:37");
+  expect(row.textContent).toContain("2026-12-11 03:06:07");
   expect(row.textContent).toContain("4 KB");
   expect(within(row).getByRole("img", { name: "ok" })).toHaveClass(
     "MuiSvgIcon-colorSuccess",

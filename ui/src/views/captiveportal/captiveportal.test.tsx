@@ -183,7 +183,7 @@ test("Create vouchers downloads the generated vouchers as CSV", async () => {
       ]),
   });
   render(<CaptivePortalVouchers />);
-  expect(await screen.findByText(":fqvLP#y")).toBeVisible();
+  expect(await screen.findByText("@_7o_qDQ")).toBeVisible();
   await userEvent.click(
     screen.getByRole("button", { name: "Create vouchers" }),
   );
@@ -211,7 +211,7 @@ test("Expire selected vouchers posts each selected voucher", async () => {
     [`${V}expire_voucher/labvouchers`]: () => '{"status":"ok"}',
   });
   render(<CaptivePortalVouchers />);
-  const row = (await screen.findByText(":fqvLP#y")).closest("tr");
+  const row = (await screen.findByText("@_7o_qDQ")).closest("tr");
   if (!row) throw new Error("no row");
   await userEvent.click(within(row).getByRole("checkbox"));
   await userEvent.click(
@@ -222,7 +222,7 @@ test("Expire selected vouchers posts each selected voucher", async () => {
     expect(posted(sent, `${V}expire_voucher/labvouchers`)).toHaveLength(1),
   );
   expect(body(posted(sent, `${V}expire_voucher/labvouchers`)[0])).toEqual({
-    username: ":fqvLP#y",
+    username: "@_7o_qDQ",
   });
 });
 

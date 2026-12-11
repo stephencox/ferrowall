@@ -52,7 +52,7 @@ test("peers online first", async () => {
   expect(link).toHaveAttribute("target", "_blank");
   const row = link.closest('[role="row"]') as HTMLElement;
   expect(row.textContent).toContain("203.0.113.129/32");
-  expect(row.textContent).toContain("2026-12-03 22:37:11");
+  expect(row.textContent).toContain("2026-12-11 03:11:42");
   expect(row.textContent).toContain("304.00 B");
   expect(within(row).getByRole("img", { name: "Online" })).toHaveClass(
     "MuiSvgIcon-colorSuccess",

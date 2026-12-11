@@ -31,7 +31,7 @@ test("each client instance as stock shows it", async () => {
   const row = link.closest('[role="row"]') as HTMLElement;
   expect(row.textContent).toContain("127.0.0.1");
   expect(row.textContent).toContain("203.0.113.2");
-  expect(row.textContent).toContain("2026-12-03 22:50:37");
+  expect(row.textContent).toContain("2026-12-11 03:06:08");
   expect(row.textContent).toContain("4 KB");
   expect(within(row).getByRole("img", { name: "connected" })).toHaveClass(
     "MuiSvgIcon-colorSuccess",

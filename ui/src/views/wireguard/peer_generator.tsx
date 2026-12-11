@@ -1,16 +1,17 @@
-// general.volt's Peer generator tab (dialogConfigBuilder), as 26.7.10 has it. Each time the
-// tab is shown it starts over (`configbuilder_new()`): a new peer's defaults
+// general.volt's Peer generator tab (dialogConfigBuilder), as 26.7.11 has it. Each time
+// the tab is shown it starts over (`configbuilder_new()`): a new peer's defaults
 // (`client/get_client_builder`, whose instance choice, set as setFormData() sets it,
-// fetches that instance's details), a fresh key pair (`server/key_pair`), and "Store private
-// key" off. Choosing an instance fills the address, DNS, endpoint and allowed IPs (the
-// instance's, else `0.0.0.0/0,::/0`) from `client/get_server_info`. The client config is
-// rebuilt from the fields on every change, line by line as `buildPeerConfig()` builds it,
-// with its QR code in a row of its own. Save posts the peer (`client/add_client_builder`,
-// the address as its tunnel address, whose error is shown on the address, the private key
-// only when it is to be stored), saves the instance's endpoint, DNS and allowed IPs when
-// they were changed (`server/set_server`), and starts over; Cancel goes back to the peers.
-// A stored peer opened from the Peers grid ("Open in peer generator") is shown instead:
-// its keys, address and instance loaded, every input hidden, its name read-only.
+// fetches that instance's details), a fresh PSK (`client/psk`) and key pair
+// (`server/key_pair`), and "Store private key" off. Choosing an instance fills the
+// address, DNS, endpoint and allowed IPs (the instance's, else `0.0.0.0/0,::/0`) from
+// `client/get_server_info`. The client config is rebuilt from the fields on every change,
+// line by line as `buildPeerConfig()` builds it, with its QR code in a row of its own.
+// Save posts the peer (`client/add_client_builder`, the address as its tunnel address,
+// whose error is shown on the address, the private key only when it is to be stored),
+// saves the instance's endpoint, DNS and allowed IPs when they were changed
+// (`server/set_server`), and starts over; Cancel goes back to the peers. A stored peer
+// opened from the Peers grid ("Open in peer generator") is shown instead: its keys,
+// address and instance loaded, every input hidden, its name read-only.
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -39,7 +40,6 @@ import type { FieldValue, FormDefinition } from "../../forms/types";
 import { useForm } from "../../forms/useForm";
 import { useTranslations } from "../../i18n";
 import { QrCode } from "../../QrCode";
-import { generated } from "./keys";
 
 const API = "/api/wireguard/";
 const F = "configbuilder.";
@@ -105,10 +105,6 @@ const Actions = createContext<{ save: () => void; cancel: () => void }>({
   cancel: () => undefined,
 });
 
-const psk = generated("Generate new psk.", `${API}client/psk`, [
-  [`${F}psk`, "psk"],
-]);
-
 /** The config, wide and tall. */
 const output: FieldRenderer = function Output({ field, value, onChange }) {
   return (
@@ -166,7 +162,6 @@ const readonlyName: FieldRenderer = function Name({ field, value }) {
 };
 
 const RENDERERS = {
-  [`${F}psk`]: psk,
   [`${F}output`]: output,
   [`${F}qrcode`]: qrcode,
   [`${F}actions`]: actions,
@@ -258,6 +253,16 @@ function Generator({
           choose(server).catch((thrown: unknown) =>
             setFailure(describe(thrown)),
           );
+          // 26.7.11: a fresh PSK with each new peer (the generator's own button is gone).
+          call<Record<string, string>>("GET", `${API}client/psk`)
+            .then((generatedPsk) => {
+              if (generatedPsk.status === "ok")
+                setValues((current) => ({
+                  ...current,
+                  [`${F}psk`]: generatedPsk.psk ?? "",
+                }));
+            })
+            .catch((thrown: unknown) => setFailure(describe(thrown)));
           return call<Record<string, string>>("GET", `${API}server/key_pair`);
         })
         .then((pair) => {

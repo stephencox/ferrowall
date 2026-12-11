@@ -60,28 +60,26 @@ const CONFIG = [
   "",
   "[Peer]",
   "PublicKey = uMq+8r/suFx8ZZSFZvMJcBhqm0IXwnP3G9QVJyqXBFM=",
+  "PresharedKey = masked-key",
   "Endpoint = vpn.example.com:51830",
   "AllowedIPs = 0.0.0.0/0,::/0",
 ];
 
-test("the generator builds the config and its QR code", async () => {
+test("the generator builds the config with a fresh PSK and its QR code", async () => {
+  // 26.7.11: each new peer gets a PSK (`client/psk`) with its key pair; the generator's
+  // own "Generate new psk." button is gone.
   serve();
   render(<WireguardGeneral tab="configbuilder" />);
   const output = await screen.findByLabelText("Config");
   await waitFor(() => expect(output).toHaveValue(CONFIG.join("\n")));
   expect(screen.getByRole("img", { name: "QR code" })).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Generate new psk." }),
+  ).toBeNull();
   await userEvent.type(screen.getByLabelText("Keepalive interval"), "25");
-  await userEvent.click(
-    screen.getByRole("button", { name: "Generate new psk." }),
-  );
   await waitFor(() =>
     expect(output).toHaveValue(
-      [
-        ...CONFIG.slice(0, 7),
-        "PresharedKey = masked-key",
-        ...CONFIG.slice(7),
-        "PersistentKeepalive = 25",
-      ].join("\n"),
+      [...CONFIG, "PersistentKeepalive = 25"].join("\n"),
     ),
   );
 });
@@ -133,7 +131,7 @@ test("store remaps the address error", async () => {
     pubkey: "masked-key",
     // 26.7.10: not stored unless asked
     privkey: "",
-    psk: "",
+    psk: "masked-key",
     tunneladdress: "203.0.113.4/32,2001:db8:a::3/128",
     keepalive: "",
     server: "<uuid>",

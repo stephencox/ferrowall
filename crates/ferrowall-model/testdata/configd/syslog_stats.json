@@ -3,43 +3,43 @@ global;scratch_buffers_count;;a;queued;13
 dst.program;d_config_changed_event#0;/usr/local/sbin/configctl -e -t 0.5 system event config_changed;a;processed;0
 destination;d_local_portalauth;;a;processed;0
 destination;d_config_changed_event;;a;processed;0
-destination;d_local_ntpd;;a;processed;45
+destination;d_local_ntpd;;a;processed;24
 global;internal_source;;a;dropped;0
 global;internal_source;;a;processed;4
 global;internal_source;;a;queued;0
-destination;d_local_audit;;a;processed;217
+destination;d_local_audit;;a;processed;209
 destination;d_local_dnsmasq;;a;processed;13
 destination;d_local_firewall;;a;processed;0
 global;sdata_updates;;a;processed;0
-center;;received;a;processed;1315
-center;;queued;a;processed;968
+center;;received;a;processed;763
+center;;queued;a;processed;916
 destination;d_local_wireguard;;a;processed;0
-destination;d_local_lockout_auth;;a;processed;217
+destination;d_local_lockout_auth;;a;processed;209
 dst.program;d_config_changed_event#0;/usr/local/sbin/configctl -e -t 0.5 system event config_changed;a;msg_size_max;0
-source;s_all;;a;processed;1315
+source;s_all;;a;processed;763
 destination;d_local_resolver;;a;processed;11
-dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;processed;217
+dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;processed;209
 dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;truncated_bytes;0
 dst.program;d_config_changed_event#0;/usr/local/sbin/configctl -e -t 0.5 system event config_changed;a;memory_usage;0
-dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;msg_size_avg;122
+dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;msg_size_avg;123
 destination;d_local_kea;;a;processed;0
-dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;eps_last_24h;0
+dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;eps_last_24h;35
 destination;d_local_gateways;;a;processed;0
 dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;memory_usage;0
-global;msg_clones;;a;processed;28930
+global;msg_clones;;a;processed;16786
 destination;d_local_suricata;;a;processed;0
 destination;d_local_routing;;a;processed;0
 dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;dropped;0
 dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;queued;0
-dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;written;217
+dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;written;209
 dst.program;d_config_changed_event#0;/usr/local/sbin/configctl -e -t 0.5 system event config_changed;a;msg_size_avg;0
 destination;d_local_dhcrelay;;a;processed;0
 destination;d_local_vpn;;a;processed;0
 destination;d_local_hostwatch;;a;processed;15
-dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;eps_last_1h;0
+dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;eps_last_1h;35
 dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;truncated_count;0
-destination;d_local_filter;;a;processed;52
-destination;d_local_configd;;a;processed;161
+destination;d_local_filter;;a;processed;43
+destination;d_local_configd;;a;processed;155
 dst.program;d_config_changed_event#0;/usr/local/sbin/configctl -e -t 0.5 system event config_changed;a;eps_last_1h;0
 dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;msg_size_max;173
 destination;d_local_monit;;a;processed;0
@@ -53,9 +53,9 @@ dst.program;d_config_changed_event#0;/usr/local/sbin/configctl -e -t 0.5 system 
 destination;d_local_ipsec;;a;processed;0
 global;payload_reallocs;;a;processed;0
 global;scratch_buffers_bytes;;a;queued;0
-src.internal;s_all#0;;a;stamp;1796944521
+src.internal;s_all#0;;a;stamp;1796955214
 src.internal;s_all#0;;a;processed;4
-dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;eps_since_start;0
+dst.program;d_local_lockout_auth#0;/usr/local/opnsense/scripts/syslog/lockout_handler;a;eps_since_start;35
 destination;d_local_openvpn;;a;processed;0
 destination;d_local_pkg;;a;processed;0
 destination;d_local_lighttpd;;a;processed;1

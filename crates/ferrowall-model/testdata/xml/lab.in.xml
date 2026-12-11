@@ -477,7 +477,7 @@
         <interface/>
       </general>
     </Hostwatch>
-    <IDS version="1.1.2" persisted_at="1794739472.96" description="Intrusion detection">
+    <IDS version="1.1.3" persisted_at="1794739472.96" description="Intrusion detection">
       <rules/>
       <policies/>
       <userDefinedRules/>
@@ -516,6 +516,9 @@
             <sessionResumption>0</sessionResumption>
             <custom/>
           </tls>
+          <quic>
+            <enable>0</enable>
+          </quic>
         </eveLog>
       </general>
     </IDS>
@@ -563,7 +566,7 @@
           <server_port>53001</server_port>
         </general>
       </ddns>
-      <dhcp4 version="1.0.7" persisted_at="1796283947.91" description="Kea DHCPv4 configuration">
+      <dhcp4 version="1.0.8" persisted_at="1796283947.91" description="Kea DHCPv4 configuration">
         <general>
           <enabled>0</enabled>
           <manual_config>0</manual_config>
@@ -841,7 +844,7 @@
         <MinProtocol_DTLS/>
       </general>
     </trust>
-    <unboundplus version="1.0.15" persisted_at="1794775715.80" description="Unbound configuration">
+    <unboundplus version="1.0.16" persisted_at="1794775715.80" description="Unbound configuration">
       <general>
         <enabled>1</enabled>
         <port>53</port>
@@ -858,7 +861,7 @@
         <noregrecords>0</noregrecords>
         <txtsupport>0</txtsupport>
         <cacheflush>0</cacheflush>
-        <safesearch>0</safesearch>
+        <safesearch_providers/>
         <local_zone_type>transparent</local_zone_type>
         <outgoing_interface/>
         <enable_wpad>0</enable_wpad>

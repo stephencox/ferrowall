@@ -1,12 +1,267 @@
 {
     "parsed": {
-        "-----BEGIN CERTIFICATE-----\nMIIHEjCCBPqgAwIBAgIUCkHiIMheVXhrhU4Jwr+XIeDJTpUwDQYJKoZIhvcNAQEL\nBQAwgYYxGjAYBgNVBAMMEU9QTnNlbnNlLmludGVybmFsMQswCQYDVQQGEwJOTDEV\nMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRUwEwYDVQQHDAxNaWRkZWxoYXJuaXMxLTAr\nBgNVBAoMJE9QTnNlbnNlIHNlbGYtc2lnbmVkIHdlYiBjZXJ0aWZpY2F0ZTAeFw0y\nNjExMTUwNzMxMDVaFw0yNzEyMTcwNzMxMDVaMIGGMRowGAYDVQQDDBFPUE5zZW5z\nZS5pbnRlcm5hbDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEV\nMBMGA1UEBwwMTWlkZGVsaGFybmlzMS0wKwYDVQQKDCRPUE5zZW5zZSBzZWxmLXNp\nZ25lZCB3ZWIgY2VydGlmaWNhdGUwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIK\nAoICAQC4e8VryMSUjcUOuj5ndj6TIoPqs8jItUm7+mBEX5QhvBqHW6uy5H14mRTI\nPcnKPWRnD2/ZTnYJNFb0hXKAeKJZrnMblLpjZjFE+9Ch5jBzHXyxa7fYt1EimV8a\n8cwMpm9mOmbrp8fyJQyQY2Z55gNkPJUfMl+88p2cfOPyIH0vsbz6RnB4Y92NJ7p/\n4+uP+pG+Vf1ChR403L3UwXqsLaCN+n5fIGdlmE1ARzxaBLDJbjjnkVQh3CbYKaGh\nh3+gYQWzOjvzjmrn66/XjCgf3KKRcvWxi4gcFPA9R6F+1gXgWV4eeF1xZxpa/QIB\nQIJd9Lxsz1/lmsyzla70RzpoQqELNGgak2Z9vPfVcJAtCEdhYjkLbirmbZxEUEZO\nfYBnkFSOapENCCw2gYYyVTyA1098PPIAq/5gQ1KFpB1dT3OnkfVd1EMD6rEE/n0I\nVn+5iRDl1em9+81C0QvqsWJnr1CAz6q8I3juzcMiVVdToGz5iLTP6oTCsdCJnLRH\nKT9yo2wB7201ze00kaG/ZsQb3N5yQCD6pfzhaIywVAoLM4iBUfCnkvB3Sk0z/IYZ\naBNO5XVeBp7ULhpUx2kc75EB02Q7oXCd2dgI5V2RUi+DUPQaXNYHXFeVhc7oy+T4\n+RDi1ji3g/SYbSYdMROGPljSY4flYZI29Nj6K9Th8d2ZiKykeQIDAQABo4IBdDCC\nAXAwCQYDVR0TBAIwADARBglghkgBhvhCAQEEBAMCBkAwNAYJYIZIAYb4QgENBCcW\nJU9QTnNlbnNlIEdlbmVyYXRlZCBTZXJ2ZXIgQ2VydGlmaWNhdGUwHQYDVR0OBBYE\nFBaaXHJ63Z6wRe9fULrAvJhWWZzJMIGwBgNVHSMEgagwgaWhgYykgYkwgYYxGjAY\nBgNVBAMMEU9QTnNlbnNlLmludGVybmFsMQswCQYDVQQGEwJOTDEVMBMGA1UECAwM\nWnVpZC1Ib2xsYW5kMRUwEwYDVQQHDAxNaWRkZWxoYXJuaXMxLTArBgNVBAoMJE9Q\nTnNlbnNlIHNlbGYtc2lnbmVkIHdlYiBjZXJ0aWZpY2F0ZYIUCkHiIMheVXhrhU4J\nwr+XIeDJTpUwHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUFCAICMAsGA1UdDwQE\nAwIFoDAcBgNVHREEFTATghFPUE5zZW5zZS5pbnRlcm5hbDANBgkqhkiG9w0BAQsF\nAAOCAgEAWkX9N/x/ehJpupG39V4i81cZrCG+6By2OxwwaIeb+Uvf5AdhKshWavHm\nZ2gdz6zlu89yfAXAC6E10qHKRGpOtBUtHpu5B0Tsmi2MeeR+lnUrcvLTuHFD3meP\nq519zSzBF6KYrL3u+qUVo4vHDEnq97MDvi8qOZqElUXat+5PIipn7H6bVSVcRn2H\nZCRVJKo9g78yPdJOdSjdcgf8vwwN4bJWiFQyYMXFowm/o8+hbz0/PbKJAvLWz/Eq\nyzH22oCWHDq0aLNlxbz2L2eTDBeUbkSksKKdDnEfeLVSMvJ31aourfOGzHgsWBdk\n4oqDBkS9NEE+w6O6ugweXGTWxAOtVs2YzDoOIaXpckiAiWG3KuMNYgiENFuBrEj8\n+fq/UN4Kv51Bg+kgCR9tLp5cDMVO2osIRjNIdd+jTt204sj7ldtnhoiNL4sdlsQw\n75v0wJSVd27ni9Fc953GcPNRzykM6beJ4RXl1ARVsItVhYHyz9KQ50neajpCuIZ6\nDABpSN7Kt5ie6GMkGdD7nKMSyAJCvTSx6tTVkQf/F3l1f/en/TuTR35Ss9OoW4Xx\nrVfUScD2X49U5tnRYBjPk+kzi02v3SQJFxS73ArxsUaa85DCFd9SMkz6xgd6pPKh\nadgYEOEygycsMeSmd6Zu3kN/tv19c6HXXNgGdtvos/y8RQsophE=\n-----END CERTIFICATE-----\n": null
+        "-----BEGIN CERTIFICATE-----\nMIICAzCCAamgAwIBAgIBADAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAyWhcNMzYxMTE5MDUyNzAyWjA7MQswCQYDVQQGEwJOWjEWMBQGA1UE\nCgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAATQddQMffcwWXRU4eTyE2GdtcIq/2ItDBGYSZF8GyD4\ndvPO4fgjdSkhqAIFFcl9anGmVOTodmFqo3nzGwCnn0xlo4GdMIGaMDcGCWCGSAGG\n+EIBDQQqFihPUE5zZW5zZSBHZW5lcmF0ZWQgQ2VydGlmaWNhdGUgQXV0aG9yaXR5\nMB0GA1UdDgQWBBTvUY33+F+ooyxBgCvEBq9QOx64dTAfBgNVHSMEGDAWgBTvUY33\n+F+ooyxBgCvEBq9QOx64dTAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIB\nhjAKBggqhkjOPQQDAgNIADBFAiBj/sbWoTye7F5JA1Rr3GeDcee8TrSO7/TmjFM8\nUSs0EgIhAOCBPJ1sZuKL2AkbsI8fnWKitse5JdN4Kbi8/JEroG+1\n-----END CERTIFICATE-----\n": {
+            "parsed": {
+                "valid_from": 1795325222,
+                "valid_to": 2110685222,
+                "name": "/C=NZ/O=ferrowall lab/CN=lab_ovpn_ca",
+                "serialNumber": "0",
+                "organization": "ferrowall lab",
+                "issuer": {
+                    "organization": "ferrowall lab",
+                    "country": "NZ",
+                    "commonname": "lab_ovpn_ca"
+                },
+                "country": "NZ",
+                "commonname": "lab_ovpn_ca",
+                "rfc3280_purpose": "",
+                "cert_type": "",
+                "key_type": "prime256v1",
+                "digest": "sha256"
+            },
+            "subject": {
+                "C": "NZ",
+                "O": "ferrowall lab",
+                "CN": "lab_ovpn_ca"
+            },
+            "issuer": {
+                "C": "NZ",
+                "O": "ferrowall lab",
+                "CN": "lab_ovpn_ca"
+            }
+        },
+        "-----BEGIN CERTIFICATE-----\nMIICBTCCAaugAwIBAgIBADAKBggqhkjOPQQDAjA8MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEVMBMGA1UEAwwMbGFiX290aGVyX2NhMB4XDTI2\nMTEyMjA1MjcwMloXDTM2MTExOTA1MjcwMlowPDELMAkGA1UEBhMCTloxFjAUBgNV\nBAoMDWZlcnJvd2FsbCBsYWIxFTATBgNVBAMMDGxhYl9vdGhlcl9jYTBZMBMGByqG\nSM49AgEGCCqGSM49AwEHA0IABPuRinl/xhma3SjFCxv5SvfTj0xZSJla3DadnYmQ\niBGeynl7wqQTRCmWGb5wjTXJCBKhn91HUV7a/ckQNOxtP1yjgZ0wgZowNwYJYIZI\nAYb4QgENBCoWKE9QTnNlbnNlIEdlbmVyYXRlZCBDZXJ0aWZpY2F0ZSBBdXRob3Jp\ndHkwHQYDVR0OBBYEFP0nwgq6KPMeDTSC0tdFdjCqzj5ZMB8GA1UdIwQYMBaAFP0n\nwgq6KPMeDTSC0tdFdjCqzj5ZMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQD\nAgGGMAoGCCqGSM49BAMCA0gAMEUCIQDMhBQcH2hYZZ02a4KlStDTDgDWb2UXYUVl\nP+iW4spDOQIgcNyw4mqj6N4yaEoSzMuaeeTJteDk/uS/pK4Y0llN9Lo=\n-----END CERTIFICATE-----\n": {
+            "parsed": {
+                "valid_from": 1795325222,
+                "valid_to": 2110685222,
+                "name": "/C=NZ/O=ferrowall lab/CN=lab_other_ca",
+                "serialNumber": "0",
+                "organization": "ferrowall lab",
+                "issuer": {
+                    "organization": "ferrowall lab",
+                    "country": "NZ",
+                    "commonname": "lab_other_ca"
+                },
+                "country": "NZ",
+                "commonname": "lab_other_ca",
+                "rfc3280_purpose": "",
+                "cert_type": "",
+                "key_type": "prime256v1",
+                "digest": "sha256"
+            },
+            "subject": {
+                "C": "NZ",
+                "O": "ferrowall lab",
+                "CN": "lab_other_ca"
+            },
+            "issuer": {
+                "C": "NZ",
+                "O": "ferrowall lab",
+                "CN": "lab_other_ca"
+            }
+        },
+        "-----BEGIN CERTIFICATE-----\nMIIHEjCCBPqgAwIBAgIUCkHiIMheVXhrhU4Jwr+XIeDJTpUwDQYJKoZIhvcNAQEL\nBQAwgYYxGjAYBgNVBAMMEU9QTnNlbnNlLmludGVybmFsMQswCQYDVQQGEwJOTDEV\nMBMGA1UECAwMWnVpZC1Ib2xsYW5kMRUwEwYDVQQHDAxNaWRkZWxoYXJuaXMxLTAr\nBgNVBAoMJE9QTnNlbnNlIHNlbGYtc2lnbmVkIHdlYiBjZXJ0aWZpY2F0ZTAeFw0y\nNjExMTUwNzMxMDVaFw0yNzEyMTcwNzMxMDVaMIGGMRowGAYDVQQDDBFPUE5zZW5z\nZS5pbnRlcm5hbDELMAkGA1UEBhMCTkwxFTATBgNVBAgMDFp1aWQtSG9sbGFuZDEV\nMBMGA1UEBwwMTWlkZGVsaGFybmlzMS0wKwYDVQQKDCRPUE5zZW5zZSBzZWxmLXNp\nZ25lZCB3ZWIgY2VydGlmaWNhdGUwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIK\nAoICAQC4e8VryMSUjcUOuj5ndj6TIoPqs8jItUm7+mBEX5QhvBqHW6uy5H14mRTI\nPcnKPWRnD2/ZTnYJNFb0hXKAeKJZrnMblLpjZjFE+9Ch5jBzHXyxa7fYt1EimV8a\n8cwMpm9mOmbrp8fyJQyQY2Z55gNkPJUfMl+88p2cfOPyIH0vsbz6RnB4Y92NJ7p/\n4+uP+pG+Vf1ChR403L3UwXqsLaCN+n5fIGdlmE1ARzxaBLDJbjjnkVQh3CbYKaGh\nh3+gYQWzOjvzjmrn66/XjCgf3KKRcvWxi4gcFPA9R6F+1gXgWV4eeF1xZxpa/QIB\nQIJd9Lxsz1/lmsyzla70RzpoQqELNGgak2Z9vPfVcJAtCEdhYjkLbirmbZxEUEZO\nfYBnkFSOapENCCw2gYYyVTyA1098PPIAq/5gQ1KFpB1dT3OnkfVd1EMD6rEE/n0I\nVn+5iRDl1em9+81C0QvqsWJnr1CAz6q8I3juzcMiVVdToGz5iLTP6oTCsdCJnLRH\nKT9yo2wB7201ze00kaG/ZsQb3N5yQCD6pfzhaIywVAoLM4iBUfCnkvB3Sk0z/IYZ\naBNO5XVeBp7ULhpUx2kc75EB02Q7oXCd2dgI5V2RUi+DUPQaXNYHXFeVhc7oy+T4\n+RDi1ji3g/SYbSYdMROGPljSY4flYZI29Nj6K9Th8d2ZiKykeQIDAQABo4IBdDCC\nAXAwCQYDVR0TBAIwADARBglghkgBhvhCAQEEBAMCBkAwNAYJYIZIAYb4QgENBCcW\nJU9QTnNlbnNlIEdlbmVyYXRlZCBTZXJ2ZXIgQ2VydGlmaWNhdGUwHQYDVR0OBBYE\nFBaaXHJ63Z6wRe9fULrAvJhWWZzJMIGwBgNVHSMEgagwgaWhgYykgYkwgYYxGjAY\nBgNVBAMMEU9QTnNlbnNlLmludGVybmFsMQswCQYDVQQGEwJOTDEVMBMGA1UECAwM\nWnVpZC1Ib2xsYW5kMRUwEwYDVQQHDAxNaWRkZWxoYXJuaXMxLTArBgNVBAoMJE9Q\nTnNlbnNlIHNlbGYtc2lnbmVkIHdlYiBjZXJ0aWZpY2F0ZYIUCkHiIMheVXhrhU4J\nwr+XIeDJTpUwHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUFCAICMAsGA1UdDwQE\nAwIFoDAcBgNVHREEFTATghFPUE5zZW5zZS5pbnRlcm5hbDANBgkqhkiG9w0BAQsF\nAAOCAgEAWkX9N/x/ehJpupG39V4i81cZrCG+6By2OxwwaIeb+Uvf5AdhKshWavHm\nZ2gdz6zlu89yfAXAC6E10qHKRGpOtBUtHpu5B0Tsmi2MeeR+lnUrcvLTuHFD3meP\nq519zSzBF6KYrL3u+qUVo4vHDEnq97MDvi8qOZqElUXat+5PIipn7H6bVSVcRn2H\nZCRVJKo9g78yPdJOdSjdcgf8vwwN4bJWiFQyYMXFowm/o8+hbz0/PbKJAvLWz/Eq\nyzH22oCWHDq0aLNlxbz2L2eTDBeUbkSksKKdDnEfeLVSMvJ31aourfOGzHgsWBdk\n4oqDBkS9NEE+w6O6ugweXGTWxAOtVs2YzDoOIaXpckiAiWG3KuMNYgiENFuBrEj8\n+fq/UN4Kv51Bg+kgCR9tLp5cDMVO2osIRjNIdd+jTt204sj7ldtnhoiNL4sdlsQw\n75v0wJSVd27ni9Fc953GcPNRzykM6beJ4RXl1ARVsItVhYHyz9KQ50neajpCuIZ6\nDABpSN7Kt5ie6GMkGdD7nKMSyAJCvTSx6tTVkQf/F3l1f/en/TuTR35Ss9OoW4Xx\nrVfUScD2X49U5tnRYBjPk+kzi02v3SQJFxS73ArxsUaa85DCFd9SMkz6xgd6pPKh\nadgYEOEygycsMeSmd6Zu3kN/tv19c6HXXNgGdtvos/y8RQsophE=\n-----END CERTIFICATE-----\n": {
+            "parsed": {
+                "valid_from": 1794727865,
+                "valid_to": 1829028665,
+                "name": "/CN=OPNsense.internal/C=NL/ST=Zuid-Holland/L=Middelharnis/O=OPNsense self-signed web certificate",
+                "serialNumber": "0x0A41E220C85E55786B854E09C2BF9721E0C94E95",
+                "city": "Middelharnis",
+                "issuer": {
+                    "city": "Middelharnis",
+                    "state": "Zuid-Holland",
+                    "organization": "OPNsense self-signed web certificate",
+                    "country": "NL",
+                    "commonname": "OPNsense.internal"
+                },
+                "state": "Zuid-Holland",
+                "organization": "OPNsense self-signed web certificate",
+                "country": "NL",
+                "commonname": "OPNsense.internal",
+                "altnames_dns": "OPNsense.internal",
+                "rfc3280_purpose": "id-kp-serverAuth",
+                "cert_type": "server_cert",
+                "key_type": 4096,
+                "digest": "sha256"
+            },
+            "subject": {
+                "CN": "OPNsense.internal",
+                "C": "NL",
+                "ST": "Zuid-Holland",
+                "L": "Middelharnis",
+                "O": "OPNsense self-signed web certificate"
+            },
+            "issuer": {
+                "CN": "OPNsense.internal",
+                "C": "NL",
+                "ST": "Zuid-Holland",
+                "L": "Middelharnis",
+                "O": "OPNsense self-signed web certificate"
+            }
+        },
+        "-----BEGIN CERTIFICATE-----\nMIICWzCCAgKgAwIBAgIBATAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAzWhcNMjcxMjI0MDUyNzAzWjAoMQswCQYDVQQGEwJOWjEZMBcGA1UE\nAwwQdnBuLmxhYi5pbnRlcm5hbDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABLnS\n1wMZPEu5jPaf3OWZUMJd2tD4tudjhp38+xwaJ0BOR7MtMcqrLSWLWICIzL7lenWW\nW0j0RlZWaOE/LvhVY3ajggEIMIIBBDAJBgNVHRMEAjAAMBEGCWCGSAGG+EIBAQQE\nAwIGQDA0BglghkgBhvhCAQ0EJxYlT1BOc2Vuc2UgR2VuZXJhdGVkIFNlcnZlciBD\nZXJ0aWZpY2F0ZTAdBgNVHQ4EFgQUTaBB2Wn+2JYmwhaas/KqOqRwxHcwYwYDVR0j\nBFwwWoAU71GN9/hfqKMsQYArxAavUDseuHWhP6Q9MDsxCzAJBgNVBAYTAk5aMRYw\nFAYDVQQKDA1mZXJyb3dhbGwgbGFiMRQwEgYDVQQDDAtsYWJfb3Zwbl9jYYIBADAd\nBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUIAgIwCwYDVR0PBAQDAgWgMAoGCCqG\nSM49BAMCA0cAMEQCIGYqoNYV5zdDspFyEIskuKEix49Ml4ZJNe8z6Oh9DZALAiAU\nn9lAeBuL5telaSqMx4zl3EB5joVJToAWoFnSp3NCEg==\n-----END CERTIFICATE-----\n": {
+            "parsed": {
+                "valid_from": 1795325223,
+                "valid_to": 1829626023,
+                "name": "/C=NZ/CN=vpn.lab.internal",
+                "serialNumber": "1",
+                "issuer": {
+                    "organization": "ferrowall lab",
+                    "country": "NZ",
+                    "commonname": "lab_ovpn_ca"
+                },
+                "country": "NZ",
+                "commonname": "vpn.lab.internal",
+                "rfc3280_purpose": "id-kp-serverAuth",
+                "cert_type": "server_cert",
+                "key_type": "prime256v1",
+                "digest": "sha256"
+            },
+            "subject": {
+                "C": "NZ",
+                "CN": "vpn.lab.internal"
+            },
+            "issuer": {
+                "C": "NZ",
+                "O": "ferrowall lab",
+                "CN": "lab_ovpn_ca"
+            }
+        },
+        "-----BEGIN CERTIFICATE-----\nMIICOjCCAeCgAwIBAgIBAjAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAzWhcNMjcxMjI0MDUyNzAzWjAlMQswCQYDVQQGEwJOWjEWMBQGA1UE\nAwwNbGFiX292cG5fdXNlcjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJXXVSa2\n5Y6nNv/a0qu8BUGHcafkdYWLUasTTvVrdXUtAdRseU1ACPoJHQ1xjI1SMgGH4Urd\nVMF5decHkC7n4D+jgeowgecwCQYDVR0TBAIwADALBgNVHQ8EBAMCBeAwNAYJYIZI\nAYb4QgENBCcWJU9QTnNlbnNlIEdlbmVyYXRlZCBDbGllbnQgQ2VydGlmaWNhdGUw\nHQYDVR0OBBYEFF7o5dc7HMaIKQEE+ShRP1dsSUr2MGMGA1UdIwRcMFqAFO9Rjff4\nX6ijLEGAK8QGr1A7Hrh1oT+kPTA7MQswCQYDVQQGEwJOWjEWMBQGA1UECgwNZmVy\ncm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2GCAQAwEwYDVR0lBAwwCgYI\nKwYBBQUHAwIwCgYIKoZIzj0EAwIDSAAwRQIhAObo8IzsXRpukn0ioZboaNiLYOCL\nQ/Wer1+ewj9JMw0LAiAo4+7mJWuRLRE9fNtD3CwEPcj5dwCdB45a5gmLgoT2Kw==\n-----END CERTIFICATE-----\n": {
+            "parsed": {
+                "valid_from": 1795325223,
+                "valid_to": 1829626023,
+                "name": "/C=NZ/CN=lab_ovpn_user",
+                "serialNumber": "2",
+                "issuer": {
+                    "organization": "ferrowall lab",
+                    "country": "NZ",
+                    "commonname": "lab_ovpn_ca"
+                },
+                "country": "NZ",
+                "commonname": "lab_ovpn_user",
+                "rfc3280_purpose": "id-kp-clientAuth",
+                "cert_type": "usr_cert",
+                "key_type": "prime256v1",
+                "digest": "sha256"
+            },
+            "subject": {
+                "C": "NZ",
+                "CN": "lab_ovpn_user"
+            },
+            "issuer": {
+                "C": "NZ",
+                "O": "ferrowall lab",
+                "CN": "lab_ovpn_ca"
+            }
+        },
+        "-----BEGIN CERTIFICATE-----\nMIICQDCCAeegAwIBAgIBATAKBggqhkjOPQQDAjA8MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEVMBMGA1UEAwwMbGFiX290aGVyX2NhMB4XDTI2\nMTEyMjA1MjcwM1oXDTI3MTIyNDA1MjcwM1owKjELMAkGA1UEBhMCTloxGzAZBgNV\nBAMMEm90aGVyLmxhYi5pbnRlcm5hbDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IA\nBLTUOz9tgUBagqOp7wsBjBhyc4Ci36w6D+HWQdET12x2e5k81mNr9H/bUEsAwsXm\nIq1yEni0QpDiyKQSBp/OsfCjgeswgegwCQYDVR0TBAIwADALBgNVHQ8EBAMCBeAw\nNAYJYIZIAYb4QgENBCcWJU9QTnNlbnNlIEdlbmVyYXRlZCBDbGllbnQgQ2VydGlm\naWNhdGUwHQYDVR0OBBYEFD5AsGQjpfNAm0xenltwi8F51Xz8MGQGA1UdIwRdMFuA\nFP0nwgq6KPMeDTSC0tdFdjCqzj5ZoUCkPjA8MQswCQYDVQQGEwJOWjEWMBQGA1UE\nCgwNZmVycm93YWxsIGxhYjEVMBMGA1UEAwwMbGFiX290aGVyX2NhggEAMBMGA1Ud\nJQQMMAoGCCsGAQUFBwMCMAoGCCqGSM49BAMCA0cAMEQCIEcTkdfcF2bldvzHrFGN\n8h/Fo/BcEsfuAu+VswFw7N5pAiBPNmPv5T3V8Sa0/6Dy3keCt7xXIzipffI4vYjp\n7bvjVQ==\n-----END CERTIFICATE-----\n": {
+            "parsed": {
+                "valid_from": 1795325223,
+                "valid_to": 1829626023,
+                "name": "/C=NZ/CN=other.lab.internal",
+                "serialNumber": "1",
+                "issuer": {
+                    "organization": "ferrowall lab",
+                    "country": "NZ",
+                    "commonname": "lab_other_ca"
+                },
+                "country": "NZ",
+                "commonname": "other.lab.internal",
+                "rfc3280_purpose": "id-kp-clientAuth",
+                "cert_type": "usr_cert",
+                "key_type": "prime256v1",
+                "digest": "sha256"
+            },
+            "subject": {
+                "C": "NZ",
+                "CN": "other.lab.internal"
+            },
+            "issuer": {
+                "C": "NZ",
+                "O": "ferrowall lab",
+                "CN": "lab_other_ca"
+            }
+        }
     },
     "certificates": {
-        "6b10000000e01|6b10000000e02": null,
-        "6b10000000e01|6b10000000e03": null,
-        "6b10000000e01|6b10000000e01": null,
-        "6b10000000e01|nope": null,
-        "6b10000000e01|null": null
+        "6b10000000e01|6b10000000e02": {
+            "server": {
+                "is_server": true,
+                "name": "/C=NZ/CN=vpn.lab.internal",
+                "subject": {
+                    "C": "NZ",
+                    "CN": "vpn.lab.internal"
+                },
+                "ca_chain": "-----BEGIN CERTIFICATE-----\nMIICAzCCAamgAwIBAgIBADAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAyWhcNMzYxMTE5MDUyNzAyWjA7MQswCQYDVQQGEwJOWjEWMBQGA1UE\nCgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAATQddQMffcwWXRU4eTyE2GdtcIq/2ItDBGYSZF8GyD4\ndvPO4fgjdSkhqAIFFcl9anGmVOTodmFqo3nzGwCnn0xlo4GdMIGaMDcGCWCGSAGG\n+EIBDQQqFihPUE5zZW5zZSBHZW5lcmF0ZWQgQ2VydGlmaWNhdGUgQXV0aG9yaXR5\nMB0GA1UdDgQWBBTvUY33+F+ooyxBgCvEBq9QOx64dTAfBgNVHSMEGDAWgBTvUY33\n+F+ooyxBgCvEBq9QOx64dTAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIB\nhjAKBggqhkjOPQQDAgNIADBFAiBj/sbWoTye7F5JA1Rr3GeDcee8TrSO7/TmjFM8\nUSs0EgIhAOCBPJ1sZuKL2AkbsI8fnWKitse5JdN4Kbi8/JEroG+1\n-----END CERTIFICATE-----\n"
+            },
+            "client": {
+                "caref": "6b10000000c01",
+                "cert_type": "usr_cert",
+                "cn": "lab_ovpn_user",
+                "crt": "-----BEGIN CERTIFICATE-----\nMIICOjCCAeCgAwIBAgIBAjAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAzWhcNMjcxMjI0MDUyNzAzWjAlMQswCQYDVQQGEwJOWjEWMBQGA1UE\nAwwNbGFiX292cG5fdXNlcjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJXXVSa2\n5Y6nNv/a0qu8BUGHcafkdYWLUasTTvVrdXUtAdRseU1ACPoJHQ1xjI1SMgGH4Urd\nVMF5decHkC7n4D+jgeowgecwCQYDVR0TBAIwADALBgNVHQ8EBAMCBeAwNAYJYIZI\nAYb4QgENBCcWJU9QTnNlbnNlIEdlbmVyYXRlZCBDbGllbnQgQ2VydGlmaWNhdGUw\nHQYDVR0OBBYEFF7o5dc7HMaIKQEE+ShRP1dsSUr2MGMGA1UdIwRcMFqAFO9Rjff4\nX6ijLEGAK8QGr1A7Hrh1oT+kPTA7MQswCQYDVQQGEwJOWjEWMBQGA1UECgwNZmVy\ncm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2GCAQAwEwYDVR0lBAwwCgYI\nKwYBBQUHAwIwCgYIKoZIzj0EAwIDSAAwRQIhAObo8IzsXRpukn0ioZboaNiLYOCL\nQ/Wer1+ewj9JMw0LAiAo4+7mJWuRLRE9fNtD3CwEPcj5dwCdB45a5gmLgoT2Kw==\n-----END CERTIFICATE-----\n",
+                "prv": "<private key>"
+            }
+        },
+        "6b10000000e01|6b10000000e03": {
+            "server": {
+                "is_server": true,
+                "name": "/C=NZ/CN=vpn.lab.internal",
+                "subject": {
+                    "C": "NZ",
+                    "CN": "vpn.lab.internal"
+                },
+                "ca_chain": "-----BEGIN CERTIFICATE-----\nMIICAzCCAamgAwIBAgIBADAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAyWhcNMzYxMTE5MDUyNzAyWjA7MQswCQYDVQQGEwJOWjEWMBQGA1UE\nCgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAATQddQMffcwWXRU4eTyE2GdtcIq/2ItDBGYSZF8GyD4\ndvPO4fgjdSkhqAIFFcl9anGmVOTodmFqo3nzGwCnn0xlo4GdMIGaMDcGCWCGSAGG\n+EIBDQQqFihPUE5zZW5zZSBHZW5lcmF0ZWQgQ2VydGlmaWNhdGUgQXV0aG9yaXR5\nMB0GA1UdDgQWBBTvUY33+F+ooyxBgCvEBq9QOx64dTAfBgNVHSMEGDAWgBTvUY33\n+F+ooyxBgCvEBq9QOx64dTAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIB\nhjAKBggqhkjOPQQDAgNIADBFAiBj/sbWoTye7F5JA1Rr3GeDcee8TrSO7/TmjFM8\nUSs0EgIhAOCBPJ1sZuKL2AkbsI8fnWKitse5JdN4Kbi8/JEroG+1\n-----END CERTIFICATE-----\n"
+            },
+            "client": {
+                "caref": "6b10000000c02",
+                "cert_type": "usr_cert",
+                "cn": "other.lab.internal",
+                "crt": "-----BEGIN CERTIFICATE-----\nMIICQDCCAeegAwIBAgIBATAKBggqhkjOPQQDAjA8MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEVMBMGA1UEAwwMbGFiX290aGVyX2NhMB4XDTI2\nMTEyMjA1MjcwM1oXDTI3MTIyNDA1MjcwM1owKjELMAkGA1UEBhMCTloxGzAZBgNV\nBAMMEm90aGVyLmxhYi5pbnRlcm5hbDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IA\nBLTUOz9tgUBagqOp7wsBjBhyc4Ci36w6D+HWQdET12x2e5k81mNr9H/bUEsAwsXm\nIq1yEni0QpDiyKQSBp/OsfCjgeswgegwCQYDVR0TBAIwADALBgNVHQ8EBAMCBeAw\nNAYJYIZIAYb4QgENBCcWJU9QTnNlbnNlIEdlbmVyYXRlZCBDbGllbnQgQ2VydGlm\naWNhdGUwHQYDVR0OBBYEFD5AsGQjpfNAm0xenltwi8F51Xz8MGQGA1UdIwRdMFuA\nFP0nwgq6KPMeDTSC0tdFdjCqzj5ZoUCkPjA8MQswCQYDVQQGEwJOWjEWMBQGA1UE\nCgwNZmVycm93YWxsIGxhYjEVMBMGA1UEAwwMbGFiX290aGVyX2NhggEAMBMGA1Ud\nJQQMMAoGCCsGAQUFBwMCMAoGCCqGSM49BAMCA0cAMEQCIEcTkdfcF2bldvzHrFGN\n8h/Fo/BcEsfuAu+VswFw7N5pAiBPNmPv5T3V8Sa0/6Dy3keCt7xXIzipffI4vYjp\n7bvjVQ==\n-----END CERTIFICATE-----\n",
+                "prv": "<private key>"
+            }
+        },
+        "6b10000000e01|6b10000000e01": {
+            "server": {
+                "is_server": true,
+                "name": "/C=NZ/CN=vpn.lab.internal",
+                "subject": {
+                    "C": "NZ",
+                    "CN": "vpn.lab.internal"
+                },
+                "ca_chain": "-----BEGIN CERTIFICATE-----\nMIICAzCCAamgAwIBAgIBADAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAyWhcNMzYxMTE5MDUyNzAyWjA7MQswCQYDVQQGEwJOWjEWMBQGA1UE\nCgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAATQddQMffcwWXRU4eTyE2GdtcIq/2ItDBGYSZF8GyD4\ndvPO4fgjdSkhqAIFFcl9anGmVOTodmFqo3nzGwCnn0xlo4GdMIGaMDcGCWCGSAGG\n+EIBDQQqFihPUE5zZW5zZSBHZW5lcmF0ZWQgQ2VydGlmaWNhdGUgQXV0aG9yaXR5\nMB0GA1UdDgQWBBTvUY33+F+ooyxBgCvEBq9QOx64dTAfBgNVHSMEGDAWgBTvUY33\n+F+ooyxBgCvEBq9QOx64dTAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIB\nhjAKBggqhkjOPQQDAgNIADBFAiBj/sbWoTye7F5JA1Rr3GeDcee8TrSO7/TmjFM8\nUSs0EgIhAOCBPJ1sZuKL2AkbsI8fnWKitse5JdN4Kbi8/JEroG+1\n-----END CERTIFICATE-----\n"
+            },
+            "client": {
+                "caref": "6b10000000c01",
+                "cert_type": "server_cert",
+                "cn": "vpn.lab.internal",
+                "crt": "-----BEGIN CERTIFICATE-----\nMIICWzCCAgKgAwIBAgIBATAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAzWhcNMjcxMjI0MDUyNzAzWjAoMQswCQYDVQQGEwJOWjEZMBcGA1UE\nAwwQdnBuLmxhYi5pbnRlcm5hbDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABLnS\n1wMZPEu5jPaf3OWZUMJd2tD4tudjhp38+xwaJ0BOR7MtMcqrLSWLWICIzL7lenWW\nW0j0RlZWaOE/LvhVY3ajggEIMIIBBDAJBgNVHRMEAjAAMBEGCWCGSAGG+EIBAQQE\nAwIGQDA0BglghkgBhvhCAQ0EJxYlT1BOc2Vuc2UgR2VuZXJhdGVkIFNlcnZlciBD\nZXJ0aWZpY2F0ZTAdBgNVHQ4EFgQUTaBB2Wn+2JYmwhaas/KqOqRwxHcwYwYDVR0j\nBFwwWoAU71GN9/hfqKMsQYArxAavUDseuHWhP6Q9MDsxCzAJBgNVBAYTAk5aMRYw\nFAYDVQQKDA1mZXJyb3dhbGwgbGFiMRQwEgYDVQQDDAtsYWJfb3Zwbl9jYYIBADAd\nBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUIAgIwCwYDVR0PBAQDAgWgMAoGCCqG\nSM49BAMCA0cAMEQCIGYqoNYV5zdDspFyEIskuKEix49Ml4ZJNe8z6Oh9DZALAiAU\nn9lAeBuL5telaSqMx4zl3EB5joVJToAWoFnSp3NCEg==\n-----END CERTIFICATE-----\n",
+                "prv": "<private key>"
+            }
+        },
+        "6b10000000e01|nope": {
+            "server": {
+                "is_server": true,
+                "name": "/C=NZ/CN=vpn.lab.internal",
+                "subject": {
+                    "C": "NZ",
+                    "CN": "vpn.lab.internal"
+                },
+                "ca_chain": "-----BEGIN CERTIFICATE-----\nMIICAzCCAamgAwIBAgIBADAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAyWhcNMzYxMTE5MDUyNzAyWjA7MQswCQYDVQQGEwJOWjEWMBQGA1UE\nCgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAATQddQMffcwWXRU4eTyE2GdtcIq/2ItDBGYSZF8GyD4\ndvPO4fgjdSkhqAIFFcl9anGmVOTodmFqo3nzGwCnn0xlo4GdMIGaMDcGCWCGSAGG\n+EIBDQQqFihPUE5zZW5zZSBHZW5lcmF0ZWQgQ2VydGlmaWNhdGUgQXV0aG9yaXR5\nMB0GA1UdDgQWBBTvUY33+F+ooyxBgCvEBq9QOx64dTAfBgNVHSMEGDAWgBTvUY33\n+F+ooyxBgCvEBq9QOx64dTAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIB\nhjAKBggqhkjOPQQDAgNIADBFAiBj/sbWoTye7F5JA1Rr3GeDcee8TrSO7/TmjFM8\nUSs0EgIhAOCBPJ1sZuKL2AkbsI8fnWKitse5JdN4Kbi8/JEroG+1\n-----END CERTIFICATE-----\n"
+            },
+            "client": false
+        },
+        "6b10000000e01|null": {
+            "server": {
+                "is_server": true,
+                "name": "/C=NZ/CN=vpn.lab.internal",
+                "subject": {
+                    "C": "NZ",
+                    "CN": "vpn.lab.internal"
+                },
+                "ca_chain": "-----BEGIN CERTIFICATE-----\nMIICAzCCAamgAwIBAgIBADAKBggqhkjOPQQDAjA7MQswCQYDVQQGEwJOWjEWMBQG\nA1UECgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwHhcNMjYx\nMTIyMDUyNzAyWhcNMzYxMTE5MDUyNzAyWjA7MQswCQYDVQQGEwJOWjEWMBQGA1UE\nCgwNZmVycm93YWxsIGxhYjEUMBIGA1UEAwwLbGFiX292cG5fY2EwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAATQddQMffcwWXRU4eTyE2GdtcIq/2ItDBGYSZF8GyD4\ndvPO4fgjdSkhqAIFFcl9anGmVOTodmFqo3nzGwCnn0xlo4GdMIGaMDcGCWCGSAGG\n+EIBDQQqFihPUE5zZW5zZSBHZW5lcmF0ZWQgQ2VydGlmaWNhdGUgQXV0aG9yaXR5\nMB0GA1UdDgQWBBTvUY33+F+ooyxBgCvEBq9QOx64dTAfBgNVHSMEGDAWgBTvUY33\n+F+ooyxBgCvEBq9QOx64dTAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIB\nhjAKBggqhkjOPQQDAgNIADBFAiBj/sbWoTye7F5JA1Rr3GeDcee8TrSO7/TmjFM8\nUSs0EgIhAOCBPJ1sZuKL2AkbsI8fnWKitse5JdN4Kbi8/JEroG+1\n-----END CERTIFICATE-----\n"
+            },
+            "client": null
+        }
     }
 }

@@ -1,9 +1,7 @@
 {
- "status": 200,
- "content_type": "application/json; charset=UTF-8",
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
  "location": null,
- "cookies": [
-  "PHPSESSID"
- ],
- "body": "{\"result\":\"deleted\"}"
+ "cookies": [],
+ "body": "{\"errorMessage\":\"captiveportal - lab zone {captiveportal.zones.zone.<uuid>}\\n\",\"errorTitle\":\"Item templates.template {labtemplate} in use by:\",\"errorLevel\":\"error\"}"
 }

@@ -204,8 +204,9 @@ async fn reload_rules(call: Call) -> Reply {
     .await
 }
 
-/// `queryAlertsAction()`: on a POST, configd's alerts for the page, the phrase (over the
-/// alert, its action and addresses) and the log file, `total_rows` as `total`.
+/// `queryAlertsAction()`: on a POST, configd's alerts for the page, the phrase (26.7.11: the
+/// `query`-sanitised phrase alone, no longer scoped to fields) and the log file,
+/// `total_rows` as `total`.
 async fn query_alerts(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         if call.method != Method::POST {
@@ -215,10 +216,9 @@ async fn query_alerts(call: Call) -> Reply {
         let items = posted_int(post, "rowCount", 9999);
         let current = posted_int(post, "current", 1);
         let phrase = match post.get("searchPhrase") {
-            Some(value) if !crate::php::string(value).is_empty() => format!(
-                "alert,alert_action,src_ip,dest_ip/\"*{}*\"",
+            Some(value) if !crate::php::string(value).is_empty() => {
                 query(&crate::php::string(value))
-            ),
+            }
             _ => String::new(),
         };
         let fileid = match post.get("fileid") {

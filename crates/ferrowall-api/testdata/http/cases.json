@@ -14439,7 +14439,7 @@
  },
  {
   "name": "ids_settings_rules_sort_desc_configd4",
-  "configd": "ids query rules '-1' '0' '' 'msg desc '",
+  "configd": "ids query rules '-1' '0' '' 'msg desc'",
   "php": true,
   "exact": true
  },
@@ -14931,7 +14931,7 @@
  },
  {
   "name": "ids_service_alerts_phrase_configd33",
-  "configd": "ids query alerts '-1' '0' 'alert,alert_action,src_ip,dest_ip/\"*198.51.100.11*\"' ''",
+  "configd": "ids query alerts '-1' '0' '198.51.100.11' ''",
   "php": true,
   "exact": true
  },

@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"filters\":[],\"rows\":[],\"origin\":\"eve.json.1\",\"rowCount\":0,\"total\":1,\"current\":1}"
+ "body": "{\"rows\":[],\"origin\":\"eve.json.1\",\"rowCount\":0,\"total\":1,\"current\":1}"
 }

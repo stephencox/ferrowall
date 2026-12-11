@@ -1,4 +1,4 @@
 {
  "configd": "ids query alerts '-1' '0' '' ''",
- "body": "{\"filters\":{},\"rows\":[],\"total_rows\":1,\"origin\":\"eve.json\"}\n\n\n"
+ "body": "{\"rows\":[],\"total_rows\":1,\"origin\":\"eve.json\"}\n\n\n"
 }

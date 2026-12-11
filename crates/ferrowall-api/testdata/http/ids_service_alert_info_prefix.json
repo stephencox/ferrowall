@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"timestamp\":\"2026-12-01T10:00:00.123456+0000\",\"flow_id\":1000000009000001,\"in_iface\":\"vtnet1\",\"event_type\":\"alert\",\"src_ip\":\"198.51.100.10\",\"src_port\":40001,\"dest_ip\":\"192.0.2.1\",\"dest_port\":22,\"proto\":\"TCP\",\"alert\":\"LAB SSH probe\",\"filepos\":389,\"fileid\":\"\",\"alert_sid\":9000001,\"alert_action\":\"allowed\"}"
+ "body": "[]"
 }

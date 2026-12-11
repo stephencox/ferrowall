@@ -1,7 +1,9 @@
 {
- "status": 500,
- "content_type": "application/json;charset=utf-8",
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
  "location": null,
- "cookies": [],
- "body": "{\"errorMessage\":\"User readonly denied for write access (user-config-readonly set)\",\"errorTitle\":\"General access\",\"errorLevel\":\"error\"}"
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "{\"result\":\"ok\",\"changed\":false}"
 }

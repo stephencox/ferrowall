@@ -1,4 +1,4 @@
 {
- "configd": "ids query alerts '-1' '0' 'alert,alert_action,src_ip,dest_ip/\"*198.51.100.11*\"' ''",
- "body": "{\"filters\":{\"alert,alert_action,src_ip,dest_ip\":\"*198.51.100.11*\"},\"rows\":[],\"total_rows\":1,\"origin\":\"eve.json\"}\n\n\n"
+ "configd": "ids query alerts '-1' '0' '198.51.100.11' ''",
+ "body": "{\"rows\":[],\"total_rows\":1,\"origin\":\"eve.json\"}\n\n\n"
 }

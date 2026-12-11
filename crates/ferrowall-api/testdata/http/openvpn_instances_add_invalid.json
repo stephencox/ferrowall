@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"result\":\"failed\",\"validations\":{\"instance.remote\":\"hostname bad_host! is not a valid hostname.\",\"instance.cert\":\"When no certificate is provided a CA needs to be provided.\",\"instance.keepalive_timeout\":\"Timeout must be at least twice the interval value.\"}}"
+ "body": "{\"result\":\"failed\",\"validations\":{\"instance.remote\":\"hostname bad_host! is not a valid hostname.\",\"instance.cert\":\"When no certificate is provided a CA needs to be provided.\",\"instance.keepalive_timeout\":\"To configure keepalive, both interval and timout need to be specified.\"}}"
 }

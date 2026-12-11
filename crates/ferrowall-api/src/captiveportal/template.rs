@@ -1,10 +1,11 @@
 //! `CaptivePortal/Api/TemplateController.php`: the templates searched by name and file id,
-//! deleted (not refused while a zone uses one), downloaded (configd's `fetch_template` as a
+//! deleted (26.7.11: refused while a zone uses one), downloaded (configd's `fetch_template` as a
 //! zip, the default one without a file id), and saved: by name (an upsert) or by uuid, the
 //! posted zip (base64, read in the browser) stripped by configd's `strip_template` of the
 //! default files (from a 0600 file under the GUI's temporary directory, the only place the
 //! script reads), then the model validated and saved. A refusal answers the name and
-//! configd's error, `null` when the script gave no answer (content that isn't a zip).
+//! configd's error (26.7.11's script: "Not a zip file" for content that isn't one), `null`
+//! when the script gave no answer.
 
 use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
@@ -14,7 +15,7 @@ use serde_json::{json, Value};
 
 use super::{param, TEMPLATES};
 use crate::backend::configdp;
-use crate::base::api_mutable_model_controller_base::{read_only_refusal, Edit, Outcome};
+use crate::base::api_mutable_model_controller_base::{failed, read_only_refusal, Edit, Outcome};
 use crate::mvc::router::{required, Call, Endpoints, Reply};
 
 const PATH: &str = "templates.template";
@@ -34,7 +35,15 @@ pub(super) fn routes(api: &mut Endpoints) {
         let Some(uuid) = required(&call) else {
             return Box::pin(async { Reply::not_found() });
         };
-        Box::pin(TEMPLATES.del_base(call, PATH, uuid))
+        // 26.7.11's `$internalModelUseSafeDelete`: a template a zone uses is refused.
+        Box::pin(async move {
+            if call.method != Method::POST {
+                return Reply::Json(StatusCode::OK, failed());
+            }
+            TEMPLATES
+                .edit(call, move |edit| edit.del_base_safe(PATH, &uuid))
+                .await
+        })
     });
     api.route("captiveportal", "template", "get_template", |call| {
         Box::pin(get_template(call))

@@ -1,4 +1,4 @@
 {
  "configd": "ids query alerts '1' '0' 'filepos/3' ''",
- "body": "{\"filters\":{\"filepos\":\"3\"},\"rows\":[{\"timestamp\":\"2026-12-01T10:00:00.123456+0000\",\"flow_id\":1000000009000001,\"in_iface\":\"vtnet1\",\"event_type\":\"alert\",\"src_ip\":\"198.51.100.10\",\"src_port\":40001,\"dest_ip\":\"192.0.2.1\",\"dest_port\":22,\"proto\":\"TCP\",\"alert\":\"LAB SSH probe\",\"filepos\":389,\"fileid\":\"\",\"alert_sid\":9000001,\"alert_action\":\"allowed\"}],\"total_rows\":1,\"origin\":\"eve.json\"}\n\n\n"
+ "body": "{\"rows\":[],\"total_rows\":0,\"origin\":\"eve.json\"}\n\n\n"
 }

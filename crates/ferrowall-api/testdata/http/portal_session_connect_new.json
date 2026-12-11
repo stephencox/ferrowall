@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"zoneid\":\"0\",\"authenticated_via\":\"API\",\"userName\":\"apiuser\",\"ipAddress\":\"192.0.2.53\",\"macAddress\":null,\"startTime\":1796458112.5740855,\"sessionId\":\"GNi7OhgmH+iScliZsF7Xhg==\",\"clientState\":\"AUTHORIZED\"}\n\n\n"
+ "body": "{\"zoneid\":\"0\",\"authenticated_via\":\"API\",\"userName\":\"apiuser\",\"ipAddress\":\"192.0.2.53\",\"macAddress\":null,\"startTime\":1796958217.5374546,\"sessionId\":\"6qesS65wy4yr7wHrVPSTCg==\",\"clientState\":\"AUTHORIZED\"}\n\n\n"
 }

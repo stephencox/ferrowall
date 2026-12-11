@@ -119,6 +119,8 @@ fn export_lab(exports: Vec<Value>) -> (Lab, Arc<Mutex<Vec<Value>>>) {
 fn recorded_files() -> Vec<Value> {
     [
         "download_plain",
+        // 26.7.11: a read-only user's download stores nothing new, so it exports too.
+        "download_readonly",
         "download_plain_no_port",
         "download_no_cert",
         // 26.7.10 refuses the server's own certificate and one of another CA before any
@@ -145,7 +147,7 @@ async fn the_export_controller_answers_like_php_in_sequence() {
         .filter(|seen| seen["step"] == "export")
         .map(|seen| &seen["input"]["config"])
         .collect();
-    assert_eq!(exports.len(), 6);
+    assert_eq!(exports.len(), 7);
     // downloadAction()'s config: the instance, its certificates and every preset field.
     let plain = exports[0];
     // The preset's own vpnid (the server's uuid) is copied over the instance's too.
@@ -158,12 +160,14 @@ async fn the_export_controller_answers_like_php_in_sequence() {
         .as_str()
         .unwrap()
         .contains("BEGIN CERTIFICATE"));
+    // The read-only user's download: the same config as root's.
+    assert_eq!(exports[1], plain);
     // upstream-php-bugs #55: an empty preset port replaces the server's.
-    assert_eq!(exports[1]["local_port"], "");
+    assert_eq!(exports[2]["local_port"], "");
     // Without a client certificate, no client fields.
-    assert!(exports[2].get("client_cn").is_none());
+    assert!(exports[3].get("client_cn").is_none());
     // The PKCS#12 password goes to the helper, and isn't stored.
-    assert_eq!(exports[3]["p12_password"], "lab-p12-pass");
+    assert_eq!(exports[4]["p12_password"], "lab-p12-pass");
     let config = std::fs::read_to_string(lab.dir.path().join("config.xml")).unwrap();
     assert!(!config.contains("lab-p12-pass"));
 }

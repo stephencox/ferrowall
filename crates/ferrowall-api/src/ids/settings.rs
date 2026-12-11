@@ -245,7 +245,8 @@ fn search_installed_rules(state: &AppState, call: &Call, model: &Model, ctx: &Co
                 .unwrap_or_default();
             let order = if first == "desc" { "desc" } else { "asc" };
             sort.keys()
-                .map(|key| format!("{} {order} ", query(key)))
+                // 26.7.11: no space after each column's order.
+                .map(|key| format!("{} {order}", query(key)))
                 .collect::<Vec<_>>()
                 .join(",")
         }
@@ -253,7 +254,7 @@ fn search_installed_rules(state: &AppState, call: &Call, model: &Model, ctx: &Co
             let first = sort.first().map(crate::php::string).unwrap_or_default();
             let order = if first == "desc" { "desc" } else { "asc" };
             (0..sort.len())
-                .map(|key| format!("{key} {order} "))
+                .map(|key| format!("{key} {order}"))
                 .collect::<Vec<_>>()
                 .join(",")
         }
@@ -657,9 +658,9 @@ fn toggle_rule(edit: &mut Edit, sids: &str, enabled: Option<&Value>) -> Outcome 
         }
         let state = crate::php::string(info.get("enabled").unwrap_or(&Value::Null));
         let on = match enabled {
-            // `$enabled == null`: nothing, "", or the number 0.
+            // 26.7.11's `$enabled === null`: only no value flips the rule (setRule's integer 0
+            // now disables it).
             None => !crate::php::loose_eq(&state, "1"),
-            Some(value) if loosely_null(value) => !crate::php::loose_eq(&state, "1"),
             Some(value) if crate::php::loose_eq(&crate::php::string(value), "1") => true,
             Some(Value::String(text)) if text == "alert" || text == "drop" => {
                 action = Some(text.clone());
@@ -682,21 +683,9 @@ fn toggle_rule(edit: &mut Edit, sids: &str, enabled: Option<&Value>) -> Outcome 
     Ok(json!([]))
 }
 
-/// PHP's `$value == null`: null, false, 0, "" and an empty list.
-fn loosely_null(value: &Value) -> bool {
-    match value {
-        Value::Null | Value::Bool(false) => true,
-        Value::Number(number) => number.as_f64() == Some(0.0),
-        Value::String(text) => text.is_empty(),
-        Value::Array(list) => list.is_empty(),
-        Value::Object(map) => map.is_empty(),
-        Value::Bool(true) => false,
-    }
-}
-
 /// `setRuleAction($sid)`: with `action` posted, `enabled` (as an integer) through
-/// toggleRule first — where 0 counts as no value and flips the rule — then the action set,
-/// the model validated and saved.
+/// toggleRule first (26.7.11: 0 disables the rule, no longer flipping it), then the action
+/// set, the model validated and saved.
 fn set_rule(edit: &mut Edit, sid: &str) -> Outcome {
     let failed = json!({"result": "failed"});
     if edit.call.method != Method::POST || edit.call.post.get("action").is_none() {

@@ -425,15 +425,15 @@ fn validate(edit: &mut Edit, vpnid: &str) -> Result<Map<String, Value>, Failure>
     Ok(result)
 }
 
-/// `storePresetsAction($vpnid)`: refused to a read-only user (26.7.10), validated, and saved
-/// when valid and changed.
+/// `storePresetsAction($vpnid)`: validated, and saved when valid and changed; a read-only
+/// user is refused only then (26.7.11: an unchanged store answers as the validation does).
 fn store(edit: &mut Edit, vpnid: &str) -> Result<Map<String, Value>, Failure> {
-    {
-        let (_, _, state, call, _) = edit.parts();
-        crate::base::api_mutable_model_controller_base::throw_read_only(state, call)?;
-    }
     let result = validate(edit, vpnid)?;
     if result["result"] == "ok" && result["changed"] == true {
+        {
+            let (_, _, state, call, _) = edit.parts();
+            crate::base::api_mutable_model_controller_base::throw_read_only(state, call)?;
+        }
         edit.save()?;
     }
     Ok(result)

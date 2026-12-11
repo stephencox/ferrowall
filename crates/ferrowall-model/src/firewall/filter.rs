@@ -351,7 +351,12 @@ fn filter(rule: &Field, targets: &[(String, &'static str)], out: &mut Messages) 
     if set(rule, "divert-to") && value(rule, "action") != "pass" {
         out.add(rule, "divert-to", "Divert-to is only valid for pass rules.");
     }
-    // 26.7.11: routing (reply-to, a gateway) needs an explicit direction.
+    routing(rule, out);
+}
+
+/// A rule's reply-to and gateway: not both, and (26.7.11) either one only with an explicit
+/// direction.
+fn routing(rule: &Field, out: &mut Messages) {
     let any_direction = value(rule, "direction") == "any";
     if set(rule, "gateway") && set(rule, "replyto") {
         out.add(

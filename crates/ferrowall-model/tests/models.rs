@@ -604,3 +604,34 @@ fn with_ctx<T>(document: &Document, body: impl FnOnce(&Context) -> T) -> T {
     };
     body(&ctx)
 }
+
+/// `Core/InitialSetup.php`'s field at `path` once loaded over `config`.
+fn initial_setup_value(config: &str, path: &str) -> String {
+    let doc = Document::parse(config).unwrap();
+    let system = SystemFiles::at(&testdata("system"));
+    let models = InstalledModels::new(testdata("models"));
+    let ctx = Context {
+        document: &doc,
+        system: &system,
+        backend: &RecordedConfigd,
+        models: &models,
+        catalog: ferrowall_model::gettext::Catalog::english(),
+    };
+    let definition =
+        ModelDefinition::load(&testdata("models"), r"OPNsense\Core\InitialSetup").unwrap();
+    let model = Model::load(&definition, &ctx).unwrap();
+    model
+        .get_node_by_reference(path)
+        .map(|field| field.value().to_string())
+        .unwrap_or_default()
+}
+
+/// System: Configuration: Wizard's model: 26.7.11's init() reads system.dnsallowoverride (a
+/// missing one is '0'), where before the field kept its default.
+#[test]
+fn the_wizards_dns_override_is_the_configs_as_a_flag() {
+    let with = "<opnsense><system><hostname>h</hostname><dnsallowoverride>1</dnsallowoverride></system></opnsense>";
+    let without = "<opnsense><system><hostname>h</hostname></system></opnsense>";
+    assert_eq!(initial_setup_value(with, "dnsallowoverride"), "1");
+    assert_eq!(initial_setup_value(without, "dnsallowoverride"), "0");
+}

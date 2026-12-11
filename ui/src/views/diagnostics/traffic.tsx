@@ -103,10 +103,9 @@ export function rates(
  * interface it was first seen on); its current rates are this answer's, its totals add
  * up, its maxima keep the highest rate; a row not in this answer shows 0b, one unseen for
  * 120 s goes, as do rows of interfaces no longer shown. Sorted by current in + out, then by
- * when last seen. Stock stores the current rate from `rate_bits` + direction (without the
- * underscore: undefined, which jQuery's `.data()` ignores), so its rows only ever sort by
- * when last seen (upstream-php-bugs.md row 122); here the sort reads `rate_bits_in`/`_out`
- * as the code intends. */
+ * when last seen. The current rates are `rate_bits_in`/`_out`, as 26.7.11 stores them
+ * (opnsense/core#11414, upstream-php-bugs.md row 122; earlier releases read `rate_bits` +
+ * direction, undefined, so sorted only by when last seen). */
 export function talkers(
   rows: Talker[],
   answer: TopAnswer,

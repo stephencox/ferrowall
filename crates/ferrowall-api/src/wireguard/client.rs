@@ -272,18 +272,26 @@ async fn set_client(call: Call, uuid: Option<String>) -> Reply {
         .await
 }
 
-/// `delClientAction($uuid)`: for a POST, `$uuid` (as given, a list too) dropped from every
-/// instance listing it, then the base's delete, which saves both only when it deleted.
+/// `delClientAction($uuid)`: for a POST, each peer `$uuid` lists dropped from every instance
+/// listing one, then the base's delete, which saves both only when it deleted.
 async fn del_client(call: Call, uuid: String) -> Reply {
     if call.method != Method::POST {
         return Reply::Json(hyper::StatusCode::OK, json!({ "result": "failed" }));
     }
     CLIENT
         .edit(call, move |edit| {
+            // 26.7.11: every listed peer (`explode(',', $uuid)`) dropped from each instance
+            // that lists one of them (`array_intersect()`/`array_diff()`, string equality).
+            let uuids: Vec<String> = uuid.split(',').map(String::from).collect();
             let (_, doc, state, _, ctx) = edit.parts();
             edit_servers(state, ctx, doc, |_, peers| {
-                in_array(&uuid, peers)
-                    .then(|| peers.iter().filter(|p| **p != uuid).cloned().collect())
+                peers.iter().any(|peer| uuids.contains(peer)).then(|| {
+                    peers
+                        .iter()
+                        .filter(|peer| !uuids.contains(peer))
+                        .cloned()
+                        .collect()
+                })
             })?;
             edit.del_base(CLIENTS, &uuid)
         })

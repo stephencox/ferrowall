@@ -1,4 +1,4 @@
 {
  "configd": "netflow aggregate metadata json",
- "body": "{\"last_sync\":1796508600,\"aggregators\":{\"FlowInterfaceTotals\":{\"resolutions\":[30,300,3600,86400]},\"FlowDstPortTotals\":{\"resolutions\":[300,3600,86400]},\"FlowSourceAddrDetails\":{\"resolutions\":[86400]},\"FlowSourceAddrTotals\":{\"resolutions\":[300,3600,86400]}}}\n\n\n"
+ "body": "{\"last_sync\":1796951400,\"aggregators\":{\"FlowInterfaceTotals\":{\"resolutions\":[30,300,3600,86400]},\"FlowDstPortTotals\":{\"resolutions\":[300,3600,86400]},\"FlowSourceAddrDetails\":{\"resolutions\":[86400]},\"FlowSourceAddrTotals\":{\"resolutions\":[300,3600,86400]}}}\n\n\n"
 }

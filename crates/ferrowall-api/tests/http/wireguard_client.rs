@@ -140,7 +140,7 @@ async fn peer_links_answer_as_php_does() {
     .await;
     assert_eq!(deleted, json!({"result": "deleted"}));
     assert!(peers(&lab).iter().all(|(_, peers)| !peers.contains(&uuid)));
-    // A comma-separated delete, as PHP: the peers go, their uuids stay in the instances.
+    // A comma-separated delete, as 26.7.11: the peers go, and their uuids from the instances.
     let one = call(
         &lab,
         "POST",
@@ -164,7 +164,7 @@ async fn peer_links_answer_as_php_does() {
     )
     .await;
     assert_eq!(both, json!({"result": "deleted"}));
-    assert!(listed(&lab, A, one) && listed(&lab, B, two));
+    assert!(!listed(&lab, A, one) && !listed(&lab, B, two));
 }
 
 #[tokio::test]

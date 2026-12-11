@@ -100,30 +100,33 @@ fn set(call: Call) -> Action {
     Box::pin(CERT.set_base_with(call, "cert", "cert", uuid, saving()))
 }
 
-/// `delAction()`: refused while anything but a user or the list itself refers to it.
+/// `delAction($uuids)` (26.7.11: a list): refused while anything but a user or the list
+/// itself refers to any of them.
 fn del(call: Call) -> Action {
-    let uuid = param(&call, 0).unwrap_or_default();
+    let uuids = param(&call, 0).unwrap_or_default();
     Box::pin(async move {
-        if call.method != Method::POST || uuid.is_empty() {
+        if call.method != Method::POST || uuids.is_empty() {
             return json_reply(json!({"status": "failed"}));
         }
         CERT.edit(call, move |edit| {
             let (model, document, _, call, _) = edit.parts();
-            let refid = model
-                .get_node_by_reference(&format!("cert.{uuid}"))
-                .map(|node| field(node, "refid"));
-            if let Some(refid) = refid {
-                check_value_in_use(
-                    document,
-                    &call.catalog,
-                    &refid,
-                    false,
-                    false,
-                    &["cert", "system.user"],
-                    None,
-                )?;
+            for uuid in uuids.split(',') {
+                let refid = model
+                    .get_node_by_reference(&format!("cert.{uuid}"))
+                    .map(|node| field(node, "refid"));
+                if let Some(refid) = refid {
+                    check_value_in_use(
+                        document,
+                        &call.catalog,
+                        &refid,
+                        false,
+                        false,
+                        &["cert", "system.user"],
+                        None,
+                    )?;
+                }
             }
-            edit.del_base("cert", &uuid)
+            edit.del_base("cert", &uuids)
         })
         .await
     })

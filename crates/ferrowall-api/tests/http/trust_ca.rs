@@ -98,7 +98,7 @@ async fn the_ca_controller_answers_like_php_in_sequence() {
         crate::trust_ca_fixture::mask_keys,
     )
     .await;
-    assert_eq!(checked, 28);
+    assert_eq!(checked, 29);
     // Each internal CA was made by the helper, never with a key in its arguments.
     let creates: Vec<Value> = asked
         .lock()
@@ -123,26 +123,38 @@ async fn the_ca_controller_answers_like_php_in_sequence() {
     assert!(configured >= 7, "{sent:#?}");
 }
 
-/// A CA other CAs name as their issuer is deleted all the same, as 26.7 deletes it (the
-/// recording's `del_root_in_use`); the issuers left naming it are the stock page's too.
+/// A CA other CAs name as their issuer is refused (26.7.11, `CA in use`, each issuer named),
+/// alone and in a bulk delete, and stays listed: the recordings' `del_bulk_in_use`,
+/// `del_root_in_use` and `search_after_root`, which the sequence replays against ferrowall.
 #[tokio::test]
-async fn a_ca_in_use_is_deleted_as_php_deletes_it() {
-    let recorded = crate::lab::recording("trust_ca_del_root_in_use");
-    assert_eq!(recorded["body"], r#"{"result":"deleted"}"#);
+async fn a_ca_in_use_is_refused_as_php_refuses_it() {
+    for name in ["trust_ca_del_bulk_in_use", "trust_ca_del_root_in_use"] {
+        let recorded = crate::lab::recording(name);
+        assert_eq!(recorded["status"], 500, "{name}");
+        let body: Value = serde_json::from_str(recorded["body"].as_str().unwrap()).unwrap();
+        assert_eq!(body["errorTitle"], "CA in use", "{name}");
+        assert!(
+            body["errorMessage"]
+                .as_str()
+                .unwrap()
+                .contains("Lab Intermediate CA {ca}"),
+            "{name}"
+        );
+    }
     let after: Value = serde_json::from_str(
         crate::lab::recording("trust_ca_search_after_root")["body"]
             .as_str()
             .unwrap(),
     )
     .unwrap();
-    let carefs: Vec<&str> = after["rows"]
+    let refids: Vec<&str> = after["rows"]
         .as_array()
         .unwrap()
         .iter()
-        .map(|row| row["caref"].as_str().unwrap())
+        .map(|row| row["refid"].as_str().unwrap())
         .collect();
     assert!(
-        carefs.contains(&"6b1000000aaa1"),
-        "the intermediate still names the deleted root"
+        refids.contains(&"6b1000000aaa1"),
+        "the root is still listed"
     );
 }

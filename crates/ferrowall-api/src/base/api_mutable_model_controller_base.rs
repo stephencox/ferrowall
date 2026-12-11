@@ -1229,11 +1229,27 @@ impl ModelController {
     }
 }
 
-/// `checkAndThrowValueInUse($token, $contains, $only_mvc, $exclude_refs, $title)`: the
-/// places in the config holding `token` (text containing it, or text equal to it), each
-/// named by the path from its model's root (an MVC item, by uuid) or from the config's root
-/// (a legacy section), refused unless `exclude` lists that path.
+/// `checkAndThrowValueInUse($tokens, $contains, $only_mvc, $exclude_refs, $title)` (26.7.11:
+/// a comma-separated list, each token in turn, refused at the first one in use): the places
+/// in the config holding a token (text containing it, or text equal to it), each named by
+/// the path from its model's root (an MVC item, by uuid) or from the config's root (a legacy
+/// section), refused unless `exclude` lists that path, or that path and the item's uuid.
 pub fn check_value_in_use(
+    doc: &Document,
+    catalog: &ferrowall_model::gettext::Catalog,
+    tokens: &str,
+    contains: bool,
+    only_mvc: bool,
+    exclude: &[&str],
+    title: Option<&str>,
+) -> Result<(), Failure> {
+    for token in tokens.split(',') {
+        check_token_in_use(doc, catalog, token, contains, only_mvc, exclude, title)?;
+    }
+    Ok(())
+}
+
+fn check_token_in_use(
     doc: &Document,
     catalog: &ferrowall_model::gettext::Catalog,
     token: &str,
@@ -1315,12 +1331,15 @@ pub fn check_value_in_use(
             .find(|text| !text.is_empty() && text != "0")
             .unwrap_or_default();
         let uuid = referring.attr("uuid").filter(|uuid| !uuid.is_empty());
-        let usage = if is_mvc && uuid.is_some() && !exclude.contains(&backref.as_str()) {
+        // The path, and with the item's uuid (26.7.11), so one exact item can be excluded.
+        let excluded = exclude.contains(&backref.as_str())
+            || uuid.is_some_and(|uuid| exclude.contains(&format!("{backref}.{uuid}").as_str()));
+        let usage = if is_mvc && uuid.is_some() && !excluded {
             Some((
                 path[0].clone(),
                 format!("{backref}.{}", uuid.unwrap_or_default()),
             ))
-        } else if !only_mvc && !exclude.contains(&backref.as_str()) {
+        } else if !only_mvc && !excluded {
             Some((referring.name.clone(), backref))
         } else {
             None

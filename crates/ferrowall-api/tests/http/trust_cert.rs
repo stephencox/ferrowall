@@ -13,7 +13,7 @@ async fn the_cert_controller_answers_like_php_in_sequence() {
     let asked = install_cert(&lab);
     let checked =
         crate::lab::replay_masked(&lab, |name| name.starts_with("trust_cert_"), mask_keys).await;
-    assert_eq!(checked, 39);
+    assert_eq!(checked, 40);
     let steps: Vec<String> = asked
         .lock()
         .unwrap()

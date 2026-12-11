@@ -14,7 +14,9 @@ use hyper::{Method, StatusCode};
 use serde_json::{json, Map, Value};
 
 use super::helper::trust;
-use crate::base::api_mutable_model_controller_base::{Failure, Hooked, ModelController, Saving};
+use crate::base::api_mutable_model_controller_base::{
+    check_value_in_use, Failure, Hooked, ModelController, Saving,
+};
 use crate::mvc::router::{Call, Endpoints, Reply};
 
 pub(crate) const CA: ModelController = ModelController {
@@ -141,12 +143,49 @@ fn set(call: Call) -> Action {
     })
 }
 
+/// `delAction($uuids)` (26.7.11): POST only; refused (`CA in use`) while anything but the
+/// listed CAs themselves refers to one of them, then all removed and the trust store
+/// configured.
 fn del(call: Call) -> Action {
-    let uuid = param(&call, 0).unwrap_or_default();
+    let uuids = param(&call, 0).unwrap_or_default();
     let state = Arc::clone(&call.state);
     Box::pin(async move {
-        let reply = CA.del_base(call, "ca", uuid).await;
-        configure(state).await;
+        if call.method != Method::POST {
+            return Reply::Json(StatusCode::OK, json!({"result": "failed"}));
+        }
+        let reply = CA
+            .edit(call, move |edit| {
+                let (model, document, _, call, _) = edit.parts();
+                let mut refs = Vec::new();
+                let mut exclude = Vec::new();
+                for uuid in uuids.split(',').filter(|_| !uuids.is_empty()) {
+                    let Some(node) = model.get_node_by_reference(&format!("ca.{uuid}")) else {
+                        continue;
+                    };
+                    let refid = field(node, "refid");
+                    if php_empty(&refid) {
+                        continue;
+                    }
+                    refs.push(refid);
+                    // The targeted items themselves don't count as uses.
+                    exclude.push(format!("ca.{uuid}"));
+                }
+                let exclude: Vec<&str> = exclude.iter().map(String::as_str).collect();
+                check_value_in_use(
+                    document,
+                    &call.catalog,
+                    &refs.join(","),
+                    false,
+                    false,
+                    &exclude,
+                    Some(call.catalog.gettext("CA in use")),
+                )?;
+                edit.del_base("ca", &uuids)
+            })
+            .await;
+        if matches!(reply, Reply::Json(status, _) if status == StatusCode::OK) {
+            configure(state).await;
+        }
         reply
     })
 }

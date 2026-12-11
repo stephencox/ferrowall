@@ -180,5 +180,10 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    made `/ui/cron` (and only it) read-only, a cron job add was refused with `config.xml`
    unchanged, Tunables still saved, and restoring the file and touching
    `/usr/local/opnsense/version/core` cleared it within the 10 s check, without a restart.
+   Checked again on 26.7.11 (2026-12-11) with Trust's `CaController.php`: only `/ui/trust/ca`
+   went read-only, a CA add was refused with the guard's message, a Cron job add saved, and
+   restoring it cleared it. A file changed without an update is seen once the version file
+   is touched (or the snapshot ages out), and the first request after that answers the
+   previous snapshot while the new one is built: ask twice.
 
 `test_gui_diff.sh` checks `gui_diff.sh` on archives of its own; `tools/ci-local.sh` runs it.

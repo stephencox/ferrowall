@@ -88,25 +88,32 @@ interface Answer {
   input_errors?: string[];
 }
 
-type Mode = { act: "list" } | { act: "new" } | { act: "edit"; id: number };
+// An edit with no server (a missing or unknown id) is stock's empty form: it adds a server.
+type Mode = { act: "list" } | { act: "new" } | { act: "edit"; id?: number };
 
 type Value = string | boolean | string[];
 type Values = Record<string, Value>;
 
-/** `?act=new`, `?act=edit&id=<n>`, or the list. */
+/** `?act=new`, `?act=edit` with an id if it names a server, or the list. */
 function modeFrom(search: string, count: number): Mode {
   const query = new URLSearchParams(search);
   const act = query.get("act");
   if (act === "new") return { act: "new" };
-  const id = Number(query.get("id"));
-  if (act === "edit" && Number.isInteger(id) && id >= 0 && id < count)
-    return { act: "edit", id };
-  return { act: "list" };
+  if (act !== "edit") return { act: "list" };
+  // PHP's `isset($a_server[$id])`: only a canonical decimal string is an integer key.
+  const raw = query.get("id") ?? "";
+  const id = Number(raw);
+  return /^(0|[1-9][0-9]*)$/.test(raw) && id < count
+    ? { act: "edit", id }
+    : { act: "edit" };
 }
 
 function hrefOf(mode: Mode): string {
   if (mode.act === "new") return `${SELF}?act=new`;
-  if (mode.act === "edit") return `${SELF}?act=edit&id=${String(mode.id)}`;
+  if (mode.act === "edit")
+    return mode.id === undefined
+      ? `${SELF}?act=edit`
+      : `${SELF}?act=edit&id=${String(mode.id)}`;
   return SELF;
 }
 
@@ -164,6 +171,9 @@ function chosen(value: string, options: string[]): string {
 }
 
 /** The form as the page renders it from `$pconfig`, then its script's init. */
+/** Stock's `$pconfig` for an edit with no server: only the two group lists. */
+const EMPTY = { sync_memberof_groups: [], sync_default_groups: [] };
+
 function initial(p: Record<string, unknown>, kinds: Kind[]): Values {
   const values: Values = {};
   for (const name of TEXTS) values[name] = text(p[name]);
@@ -285,7 +295,7 @@ function body(
     } else out[field.name] = value;
   }
   out.save = "Save";
-  if (mode.act === "edit") out.id = String(mode.id);
+  if (mode.act === "edit" && mode.id !== undefined) out.id = String(mode.id);
   return out;
 }
 
@@ -409,8 +419,9 @@ export function SystemAuthservers() {
     setAccounting(true);
     setErrors(undefined);
     if (next.act === "new") setValues(initial(found.new, found.types));
-    const server = next.act === "edit" ? found.servers[next.id] : undefined;
-    if (server) setValues(initial(server.pconfig, found.types));
+    if (next.act !== "edit") return;
+    const server = next.id === undefined ? undefined : found.servers[next.id];
+    setValues(initial(server?.pconfig ?? EMPTY, found.types));
   }, []);
 
   useEffect(() => {
@@ -601,7 +612,7 @@ export function SystemAuthservers() {
     />
   );
   const groups: [string, string][] = data.groups.map((group) => [group, group]);
-  const editing = mode.act === "edit";
+  const editing = mode.act === "edit" && mode.id !== undefined;
 
   return (
     <Stack spacing={2}>

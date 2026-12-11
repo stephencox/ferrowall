@@ -184,6 +184,34 @@ test("the servers page edits each type and posts only its fields", async () => {
   expect(window.location.search).toBe("");
 });
 
+test("an unknown id opens an empty form that adds a server, as stock's edit with no server", async () => {
+  const sent = serve();
+  window.history.replaceState({}, "", "/system_authservers.php?act=edit&id=7");
+  render(<SystemAuthservers />);
+  // Stock fills nothing in: no "new" defaults, and the name and type can be chosen.
+  expect(await screen.findByLabelText("Descriptive name")).toHaveValue("");
+  expect(screen.getByLabelText("Type")).toHaveValue("ldap");
+  await userEvent.selectOptions(screen.getByLabelText("Type"), "radius");
+  expect(screen.getByLabelText("Authentication port value")).toHaveValue("");
+  await userEvent.type(
+    screen.getByLabelText("Descriptive name"),
+    "Corp RADIUS",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(posted(sent).name).toBe("Corp RADIUS"));
+  expect(posted(sent)).not.toHaveProperty("id");
+});
+
+test.each(["?act=edit", "?act=edit&id=", "?act=edit&id=01", "?act=edit&id=2"])(
+  "%s is the empty form, not a server",
+  async (search) => {
+    serve();
+    window.history.replaceState({}, "", `/system_authservers.php${search}`);
+    render(<SystemAuthservers />);
+    expect(await screen.findByLabelText("Descriptive name")).toHaveValue("");
+  },
+);
+
 test("a totp server shows its type's options", async () => {
   const sent = serve();
   window.history.replaceState({}, "", "/system_authservers.php?act=new");

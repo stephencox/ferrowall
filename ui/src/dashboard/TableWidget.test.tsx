@@ -39,3 +39,22 @@ test("headers on top, then the rows", () => {
     "10%",
   ]);
 });
+
+test("a headerless row wraps a cell that doesn't fit onto the next line, as stock's flextable", () => {
+  render(
+    <TableWidget
+      headerless
+      rows={[
+        {
+          key: "lan",
+          cells: { name: "HomeVPN", address: "192.168.100.1/24" },
+        },
+      ]}
+    />,
+  );
+  const row = screen.getByRole("row");
+  expect(row).toHaveStyle({ display: "flex", flexWrap: "wrap" });
+  // Whole addresses: a cell breaks inside a word only when the word alone is too wide.
+  for (const cell of within(row).getAllByRole("cell"))
+    expect(cell).toHaveStyle({ flexGrow: "1", overflowWrap: "break-word" });
+});

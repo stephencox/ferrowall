@@ -24,14 +24,39 @@ export function TableWidget(
     | { header: Cells; rows: GridRow[] }
     | { headerless: true; rows: GridRow[] },
 ) {
-  if ("header" in props || "headerless" in props) {
-    const header = "header" in props ? props.header : undefined;
-    const first = props.rows[0];
-    const columns = header
-      ? Object.keys(header).length
-      : first
-        ? Object.keys(first.cells).length
-        : 1;
+  // `none`: stock's flextable, each row a wrapping line, so a cell that doesn't fit moves under
+  // the one before it instead of breaking mid-word.
+  if ("headerless" in props)
+    return (
+      <Box role="table" sx={{ fontSize: "0.875rem" }}>
+        {props.rows.map((row) => (
+          <Box
+            role="row"
+            key={row.key}
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              columnGap: 1,
+              py: 0.5,
+            }}
+          >
+            {Object.entries(row.cells).map(([column, cell]) => (
+              <Box
+                role="cell"
+                key={column}
+                sx={{ flexGrow: 1, minWidth: 0, overflowWrap: "break-word" }}
+              >
+                {cell}
+              </Box>
+            ))}
+          </Box>
+        ))}
+      </Box>
+    );
+  if ("header" in props) {
+    const header = props.header;
+    const columns = Object.keys(header).length;
     return (
       <Box
         role="table"
@@ -43,15 +68,13 @@ export function TableWidget(
           fontSize: "0.875rem",
         }}
       >
-        {header && (
-          <Box role="row" sx={{ display: "contents", fontWeight: 600 }}>
-            {Object.entries(header).map(([column, cell]) => (
-              <Box role="columnheader" key={column}>
-                {cell}
-              </Box>
-            ))}
-          </Box>
-        )}
+        <Box role="row" sx={{ display: "contents", fontWeight: 600 }}>
+          {Object.entries(header).map(([column, cell]) => (
+            <Box role="columnheader" key={column}>
+              {cell}
+            </Box>
+          ))}
+        </Box>
         {props.rows.map((row) => (
           <Box role="row" key={row.key} sx={{ display: "contents" }}>
             {Object.entries(row.cells).map(([column, cell]) => (

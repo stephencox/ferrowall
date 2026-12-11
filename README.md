@@ -8,8 +8,7 @@ system it runs on.
 
 ## Status
 
-0.1.1, verified against OPNsense 26.7.10p1; the next release, 0.2.0, is verified against
-26.7.11.
+0.2.0, verified against OPNsense 26.7.11 (0.1.1 is 26.7.10p1's).
 
 This branch targets OPNsense 26.7.11: its recordings, form and model copies and parity runs are
 from that release (`docs/releases/26.7.11.md` lists what it changed and where ferrowall carried

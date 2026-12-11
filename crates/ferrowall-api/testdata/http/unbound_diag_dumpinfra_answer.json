@@ -1,4 +1,4 @@
 {
  "configd": "unbound dumpinfra",
- "body": "[{\"ip\": \"198.51.100.53@853\", \"host\": \".\", \"ttl\": \"890\", \"ping\": \"0\", \"var\": \"94\", \"rtt\": \"376\", \"rto\": \"3008\", \"tA\": \"0\", \"tAAAA\": \"3\", \"tother\": \"0\", \"ednsknown\": \"0\", \"edns\": \"0\", \"delay\": \"0\", \"lame\": true, \"dnssec\": \"0\", \"rec\": \"0\", \"A\": \"0\", \"other\": \"0\"}]\n\n\n"
+ "body": "[]\n\n\n"
 }

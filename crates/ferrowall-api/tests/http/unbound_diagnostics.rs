@@ -12,5 +12,5 @@ async fn the_diagnostics_answer_like_php() {
     let lab = lab_with(&[]);
     with_unbound_lab(&lab);
     let cases = |name: &str| name.starts_with("unbound_diag_");
-    assert_eq!(replay_masked(&lab, cases, live_numbers).await, 13);
+    assert_eq!(replay_masked(&lab, cases, live_numbers).await, 15);
 }

@@ -1,0 +1,9 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=UTF-8",
+ "location": null,
+ "cookies": [
+  "PHPSESSID"
+ ],
+ "body": "[{\"status\":\"OK\",\"action\":\"Block\",\"source_nets\":[],\"address\":\"0.0.0.0\",\"rcode\":0,\"description\":\"lab_policy\",\"id\":\"<uuid>\",\"passlist\":\"ok.lab.internal|.*localhost$\",\"prio\":3.402823669209385e+38,\"hidx\":0,\"bl\":\"Custom\",\"domain\":\"blocked.lab.internal\"},{\"status\":\"OK\",\"action\":\"Pass\",\"domain\":\"ok.lab.internal\"},{\"status\":\"OK\",\"action\":\"Pass\",\"domain\":\"lab-a.lab.internal\"}]"
+}

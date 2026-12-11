@@ -1,4 +1,4 @@
 {
- "configd": "unbound domain test 'lab-a.lab.internal' '127.0.0.1'",
- "body": "{\"status\": \"OK\", \"action\": \"Pass\"}\n\n\n"
+ "configd": "unbound domain test 'lab-a.lab.internal' ''",
+ "body": "{\"lab-a.lab.internal\": {\"status\": \"OK\", \"action\": \"Pass\"}}\n\n\n"
 }

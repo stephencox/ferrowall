@@ -1,7 +1,8 @@
 // views/OPNsense/Unbound/dnsbl.volt: Services: Unbound DNS: Blocklist. Two tabs, the URL's
 // hash picking one (each pick put in the history): Blocklists, the policies' grid over the
-// dnsbl form, and Tester, which asks `diagnostics/testBlocklist` about a domain and source
-// and shows its answer as JSON. Apply (`service/dnsbl`) is left off the Tester tab.
+// dnsbl form, and Tester (26.7.11), the dnsblTester form's domains and source posted to
+// `diagnostics/test_blocklist` (the domains comma-joined), each domain's answer a row of the
+// grid below it. Apply (`service/dnsbl`) is left off the Tester tab.
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -15,14 +16,16 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
-import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
+import { FormBody, type View } from "../../forms/FormBody";
+import { fromModel, type ModelData } from "../../forms/model";
+import type { FieldValue, FormDefinition } from "../../forms/types";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
+import { Expand } from "../interface/overview_cells";
 import { SETTINGS, UnboundService } from "./shared";
 
 const TABS = ["blocklists", "blocklist_tester"] as const;
@@ -31,96 +34,112 @@ type Kind = (typeof TABS)[number];
 const tabOf = (hash: string): Kind =>
   (TABS as readonly string[]).includes(hash) ? (hash as Kind) : "blocklists";
 
-/** The Tester tab: a domain and a source, and what the blocklist answers for them. */
-function Tester() {
+const TESTER = "dnsbltester.settings.";
+
+/** The answer grid's columns (dnsbl.volt's #grid-domains), each a row field and its title. */
+const COLUMNS: [string, string][] = [
+  ["domain", "Domain"],
+  ["status", "Status"],
+  ["action", "Action"],
+  ["bl", "Blocklist"],
+  ["category", "Category"],
+  ["description", "Description"],
+  ["prio", "Priority"],
+  ["source_nets", "Source nets"],
+  ["address", "Return address"],
+  ["rcode", "Rcode"],
+];
+
+const cell = (value: unknown) =>
+  value === undefined || value === null ? "" : String(value);
+
+/** The Tester tab (26.7.11): the dnsblTester form's domains and source, and one row per
+ * domain the blocklist answers for. */
+function Tester({ form }: { form: FormDefinition }) {
   const t = useTranslations();
-  const [domain, setDomain] = useState("");
-  const [src, setSrc] = useState("");
+  const [model, setModel] = useState<ModelData>(() => fromModel({}, form));
+  const [view, setView] = useState<View>({
+    advanced: false,
+    help: false,
+    tab: 0,
+  });
   const [busy, setBusy] = useState(false);
-  const [answer, setAnswer] = useState<Record<string, unknown> | null>();
+  const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [failure, setFailure] = useState<string>();
+  const change = (id: string, value: FieldValue) =>
+    setModel((current) => ({
+      ...current,
+      values: { ...current.values, [id]: value },
+    }));
   const test = async () => {
+    const domains = model.values[`${TESTER}domains`];
+    const source = model.values[`${TESTER}source`];
     setBusy(true);
     setFailure(undefined);
     try {
-      setAnswer(
-        await call<Record<string, unknown> | null>(
-          "POST",
-          "/api/unbound/diagnostics/testBlocklist",
-          { domain, src },
-        ),
+      const answer = await call<unknown>(
+        "POST",
+        "/api/unbound/diagnostics/test_blocklist",
+        {
+          domain: (Array.isArray(domains) ? domains : []).join(","),
+          src: typeof source === "string" ? source : "",
+        },
       );
+      // The rows are replaced only by an answer with some.
+      if (Array.isArray(answer) && answer.length > 0)
+        setRows(answer as Record<string, unknown>[]);
     } catch (thrown: unknown) {
       setFailure(describe(thrown));
     } finally {
       setBusy(false);
     }
   };
-  const shown =
-    answer && (answer.status !== undefined || answer.action !== undefined);
   return (
     <Stack spacing={2}>
+      <FormBody
+        form={form}
+        model={model}
+        errors={{}}
+        view={view}
+        onView={setView}
+        onChange={change}
+      />
+      <Box>
+        <Button
+          variant="contained"
+          disabled={busy}
+          onClick={() => void test()}
+          endIcon={busy ? <CircularProgress size={16} /> : null}
+        >
+          {t("Test")}
+        </Button>
+      </Box>
+      {failure && <Alert severity="error">{failure}</Alert>}
       <Table size="small">
         <TableHead>
           <TableRow>
-            <TableCell>{t("Property")}</TableCell>
-            <TableCell>{t("Value")}</TableCell>
+            {COLUMNS.map(([key, title]) => (
+              <TableCell key={key}>{t(title)}</TableCell>
+            ))}
           </TableRow>
         </TableHead>
         <TableBody>
-          <TableRow>
-            <TableCell>{t("Domain")}</TableCell>
-            <TableCell>
-              <TextField
-                size="small"
-                value={domain}
-                slotProps={{ htmlInput: { "aria-label": t("Domain") } }}
-                onChange={(event) => setDomain(event.target.value)}
-              />
-            </TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell>{t("Source")}</TableCell>
-            <TableCell>
-              <TextField
-                size="small"
-                value={src}
-                slotProps={{ htmlInput: { "aria-label": t("Source") } }}
-                onChange={(event) => setSrc(event.target.value)}
-              />
-            </TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell />
-            <TableCell>
-              <Button
-                variant="contained"
-                disabled={busy}
-                onClick={() => void test()}
-                endIcon={busy ? <CircularProgress size={16} /> : null}
-              >
-                {t("Test")}
-              </Button>
-            </TableCell>
-          </TableRow>
+          {/* One row per domain: the answer's keys, so each once. */}
+          {rows.map((row) => (
+            <TableRow key={cell(row.domain)}>
+              {COLUMNS.map(([key]) => (
+                <TableCell key={key}>
+                  {key === "source_nets" ? (
+                    <Expand value={row[key]} />
+                  ) : (
+                    cell(row[key])
+                  )}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
-      {failure && <Alert severity="error">{failure}</Alert>}
-      {answer !== undefined && (
-        <Box>
-          <Typography>{t("Result")}</Typography>
-          {shown ? (
-            <Box
-              component="pre"
-              sx={{ whiteSpace: "pre-wrap", wordBreak: "keep-all" }}
-            >
-              {JSON.stringify(answer, null, 2)}
-            </Box>
-          ) : (
-            <Typography>-</Typography>
-          )}
-        </Box>
-      )}
     </Stack>
   );
 }
@@ -131,10 +150,18 @@ export function UnboundDnsbl({ tab = "" }: { tab?: string }) {
   const [applied, setApplied] = useState(0);
   const dialog = useForm("OPNsense", "Unbound", "dnsbl");
   const grid = useFormGrid("OPNsense", "Unbound", "dnsbl", "dnsbl");
-  const failed = [dialog, grid].find((found) => found instanceof Error);
+  const tester = useForm("OPNsense", "Unbound", "dnsblTester");
+  const failed = [dialog, grid, tester].find((found) => found instanceof Error);
   if (failed instanceof Error)
     return <Alert severity="error">{failed.message}</Alert>;
-  if (!dialog || !grid || dialog instanceof Error || grid instanceof Error)
+  if (
+    !dialog ||
+    !grid ||
+    !tester ||
+    dialog instanceof Error ||
+    grid instanceof Error ||
+    tester instanceof Error
+  )
     return <LinearProgress />;
   return (
     <Stack spacing={2}>
@@ -167,7 +194,7 @@ export function UnboundDnsbl({ tab = "" }: { tab?: string }) {
         />
       </Box>
       <Box hidden={shown !== "blocklist_tester"}>
-        <Tester />
+        <Tester form={tester} />
       </Box>
     </Stack>
   );

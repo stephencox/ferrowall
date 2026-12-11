@@ -12067,7 +12067,7 @@
  },
  {
   "name": "unbound_diag_test_blocked_answer",
-  "configd": "unbound domain test 'blocked.lab.internal' '127.0.0.1'",
+  "configd": "unbound domain test 'blocked.lab.internal' ''",
   "php": true,
   "exact": true,
   "keep_uuids": true
@@ -12095,7 +12095,7 @@
  },
  {
   "name": "unbound_diag_test_passed_answer",
-  "configd": "unbound domain test 'lab-a.lab.internal' '127.0.0.1'",
+  "configd": "unbound domain test 'lab-a.lab.internal' ''",
   "php": true,
   "exact": true,
   "keep_uuids": true
@@ -12109,7 +12109,7 @@
  },
  {
   "name": "unbound_diag_test_allowed_answer",
-  "configd": "unbound domain test 'ok.lab.internal' '127.0.0.1'",
+  "configd": "unbound domain test 'ok.lab.internal' ''",
   "php": true,
   "exact": true,
   "keep_uuids": true
@@ -12120,6 +12120,27 @@
   "path": "/api/unbound/diagnostics/test_blocklist",
   "client": "root",
   "body": "{\"domain\": \"ok.lab.internal\"}"
+ },
+ {
+  "name": "unbound_diag_test_empty_src",
+  "method": "POST",
+  "path": "/api/unbound/diagnostics/test_blocklist",
+  "client": "root",
+  "body": "{\"domain\": \"ok.lab.internal\", \"src\": \"\"}"
+ },
+ {
+  "name": "unbound_diag_test_several_answer",
+  "configd": "unbound domain test 'blocked.lab.internal, ok.lab.internal,,lab-a.lab.internal' '192.0.2.5'",
+  "php": true,
+  "exact": true,
+  "keep_uuids": true
+ },
+ {
+  "name": "unbound_diag_test_several",
+  "method": "POST",
+  "path": "/api/unbound/diagnostics/test_blocklist",
+  "client": "root",
+  "body": "{\"domain\": \"blocked.lab.internal, ok.lab.internal,,lab-a.lab.internal\", \"src\": \"192.0.2.5\"}"
  },
  {
   "name": "unbound_diag_test_no_domain",

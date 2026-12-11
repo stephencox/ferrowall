@@ -1,7 +1,7 @@
 //! `controllers/OPNsense/Unbound/Api/DiagnosticsController.php`: Unbound's counters, cache
 //! and infrastructure dumps, local data, zones and insecure domains, each as configd answers
-//! it, and the blocklist tester (`unbound domain test`), its answers named from the model's
-//! blocklist types and policies.
+//! it, and the blocklist tester (`unbound domain test`, 26.7.11: several domains, one row
+//! each), its blocklists named from the model's blocklist types.
 
 use hyper::Method;
 use serde_json::{json, Map, Value};
@@ -82,10 +82,10 @@ async fn dump(call: Call, action: &'static str) -> Reply {
     .await
 }
 
-/// `testBlocklistAction()`: a posted `domain` (and `src`, `127.0.0.1` when not posted)
-/// given to `unbound domain test`; each answer's list code named (with its category) from
-/// the blocklist types and its policy uuid named by the policy's description. `error` when
-/// nothing came back.
+/// `testBlocklistAction()` (26.7.11): `unbound domain test` with the posted domains (the
+/// script splits them on commas) and source (none: an empty word, the script's default), each
+/// domain's answer one row: its policy's fields merged in, the blocklist named by the model's
+/// type (with its category), and the domain. Not a POST or no domain: `{"status":"error"}`.
 async fn test_blocklist(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let failed = json!({"status": "error"});
@@ -95,67 +95,78 @@ async fn test_blocklist(call: Call) -> Reply {
         let Some(domain) = call.post.get("domain").map(php::string) else {
             return Ok(failed);
         };
-        let src = call
-            .post
-            .get("src")
-            .map_or_else(|| "127.0.0.1".to_string(), php::string);
+        let src = call.post.get("src").map(php::string).unwrap_or_default();
         let answer = state
             .configd
             .configd_run(&configdp("unbound domain test", &[&domain, &src]))
             .unwrap_or_default();
-        let mut response = match serde_json::from_str::<Value>(&answer).map(php::assoc) {
-            Ok(value) if !php::empty(Some(&value)) => value,
-            _ => return Ok(failed),
-        };
+        // `json_decode(…, true) ?? []`
+        let result = serde_json::from_str::<Value>(&answer)
+            .map(php::assoc)
+            .unwrap_or(Value::Null);
         let doc = Config::open(&state.config_path)?.document;
-        let (policies, types) = with_context(state, &doc, &call.catalog, |ctx| {
+        let types = with_context(state, &doc, &call.catalog, |ctx| {
             let model = UNBOUND.load(state, ctx)?;
-            let blocklists = model.get_node_by_reference("dnsbl.blocklist");
-            let policies = blocklists.map(|array| array.get_node_content(ctx));
-            let types = model
-                .get_node_by_reference("dnsbl.blocklist")
-                .and_then(|array| array.template_item())
-                .and_then(|item| item.child("type"))
-                .map(|field| field.node_data(ctx));
-            Ok::<_, ferrowall_model::Error>((
-                policies.unwrap_or(Value::Null),
-                types.unwrap_or(Value::Null),
-            ))
+            Ok::<_, ferrowall_model::Error>(
+                model
+                    .get_node_by_reference("dnsbl.blocklist")
+                    .and_then(|array| array.template_item())
+                    .and_then(|item| item.child("type"))
+                    .map(|field| field.node_data(ctx))
+                    .unwrap_or(Value::Null),
+            )
         })?;
-        let entries: Vec<&mut Map<String, Value>> = match &mut response {
+        let entries: Vec<(Value, Value)> = match result {
             Value::Object(entries) => entries
-                .values_mut()
-                .filter_map(Value::as_object_mut)
+                .into_iter()
+                .map(|(key, value)| (php::key_value(&key), value))
                 .collect(),
-            Value::Array(entries) => entries
-                .iter_mut()
-                .filter_map(Value::as_object_mut)
+            Value::Array(items) => items
+                .into_iter()
+                .enumerate()
+                .map(|(at, value)| (json!(at), value))
                 .collect(),
             _ => Vec::new(),
         };
-        for entry in entries {
-            if let Some(code) = entry.get("bl").filter(|bl| !bl.is_null()).cloned() {
-                let key = php::string(&code);
-                if let Some(optgroup) = types[&key].get("optgroup").filter(|g| !g.is_null()) {
-                    entry.insert("category".into(), optgroup.clone());
+        let mut domains = Vec::new();
+        for (domain, response) in entries {
+            // `if (!is_array($response)) continue;`
+            let mut response: Map<String, Value> = match response {
+                Value::Object(fields) => fields,
+                Value::Array(items) => items
+                    .into_iter()
+                    .enumerate()
+                    .map(|(at, value)| (at.to_string(), value))
+                    .collect(),
+                _ => continue,
+            };
+            if let Some(Value::Object(policy)) = response.get_mut("policy") {
+                if let Some(code) = policy.get("bl").filter(|bl| !bl.is_null()).cloned() {
+                    let key = php::string(&code);
+                    if let Some(optgroup) = types[&key].get("optgroup").filter(|g| !g.is_null()) {
+                        policy.insert("category".into(), optgroup.clone());
+                    }
+                    let named = types[&key]
+                        .get("value")
+                        .filter(|value| !value.is_null())
+                        .cloned()
+                        .unwrap_or(code);
+                    policy.insert("bl".into(), named);
                 }
-                let named = types[&key]
-                    .get("value")
-                    .filter(|value| !value.is_null())
-                    .cloned()
-                    .unwrap_or(code);
-                entry.insert("bl".into(), named);
             }
-            if let Some(uuid) = entry.get("uuid").filter(|uuid| !uuid.is_null()) {
-                let description = policies[php::string(uuid)]
-                    .get("description")
-                    .filter(|value| !value.is_null())
-                    .cloned()
-                    .unwrap_or(json!(""));
-                entry.insert("policy".into(), description);
+            // `array_merge($response, $response['policy'])`, then the policy itself unset. The
+            // script writes the policy as an object; a list one (renumbered by array_merge in
+            // PHP) never comes and stays as it is here.
+            if let Some(Value::Object(policy)) = response.get("policy").cloned() {
+                for (key, value) in policy {
+                    response.insert(key, value);
+                }
+                response.shift_remove("policy");
             }
+            response.insert("domain".into(), domain);
+            domains.push(Value::Object(response));
         }
-        Ok(response)
+        Ok(Value::Array(domains))
     })
     .await
 }

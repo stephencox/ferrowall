@@ -1,4 +1,4 @@
 {
- "configd": "unbound domain test 'blocked.lab.internal' '127.0.0.1'",
- "body": "{\"status\": \"OK\", \"action\": \"Block\", \"policy\": {\"source_nets\": [], \"address\": \"0.0.0.0\", \"rcode\": 0, \"description\": \"lab_policy\", \"id\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"passlist\": \".*localhost$|ok.lab.internal\", \"prio\": 340282366920938463463374607431768211456, \"hidx\": 0, \"bl\": \"Custom\"}}\n\n\n"
+ "configd": "unbound domain test 'blocked.lab.internal' ''",
+ "body": "{\"blocked.lab.internal\": {\"status\": \"OK\", \"action\": \"Block\", \"policy\": {\"source_nets\": [], \"address\": \"0.0.0.0\", \"rcode\": 0, \"description\": \"lab_policy\", \"id\": \"015ac884-9e9f-44fa-9499-5ef07064bf70\", \"passlist\": \"ok.lab.internal|.*localhost$\", \"prio\": 340282366920938463463374607431768211456, \"hidx\": 0, \"bl\": \"Custom\"}}}\n\n\n"
 }

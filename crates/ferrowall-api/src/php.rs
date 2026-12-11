@@ -56,6 +56,15 @@ pub fn assoc(value: Value) -> Value {
     }
 }
 
+/// A PHP array key as `json_encode()` writes it back as a value: a canonical decimal integer
+/// (`zend_symtable_update()` makes it an integer key) as a number, anything else as text.
+pub fn key_value(key: &str) -> Value {
+    match key.parse::<i64>() {
+        Ok(number) if number.to_string() == key => Value::from(number),
+        _ => Value::String(key.to_string()),
+    }
+}
+
 /// `(string)$value`.
 pub fn string(value: &Value) -> String {
     match value {

@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"status\":\"OK\",\"action\":\"Pass\"}"
+ "body": "[{\"status\":\"OK\",\"action\":\"Pass\",\"domain\":\"lab-a.lab.internal\"}]"
 }

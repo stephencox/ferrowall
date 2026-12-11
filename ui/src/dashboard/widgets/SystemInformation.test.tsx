@@ -37,10 +37,7 @@ test("the box's facts in stock's rows, the time's on every tick", async () => {
     ]);
   expect(rows).toEqual([
     ["Name", "labgate.internal"],
-    [
-      "Versions",
-      "OPNsense 26.7.11-amd64FreeBSD 15.1-RELEASE-p8OpenSSL 3.5.10",
-    ],
+    ["Versions", "OPNsense 26.7.11-amd64FreeBSD 15.1-RELEASE-p8OpenSSL 3.5.10"],
     ["Updates", "Click to check for updates."],
     ["Uptime", "00:01:35"],
     ["Load average", "0.40, 0.15, 0.06"],

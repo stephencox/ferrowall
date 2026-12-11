@@ -53,9 +53,22 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
 done
 python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$WORK/keys.json"
 # The tunnel goes up once the setup's save (and sshd's restart) is over; its PID is kept to
-# end it alone.
-ssh_box -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1
-TUNNEL=$(pgrep -n -f -- "-L 127.0.0.1:$LOCAL:127.0.0.1:8441 -p $PORT" || true)
+# end it alone. The save's sshd restart can come a moment later and drop the tunnel, so it
+# counts as up only when it still answers five seconds on; else it is opened again.
+for try in 1 2 3 4 5 6 7 8 9 10; do
+  if ssh_box -f -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$LOCAL:127.0.0.1:8441" -p $PORT root@127.0.0.1; then
+    TUNNEL=$(pgrep -n -f -- "-L 127.0.0.1:$LOCAL:127.0.0.1:8441 -p $PORT" || true)
+    sleep 5
+    if [ -n "$TUNNEL" ] && kill -0 "$TUNNEL" 2>/dev/null &&
+      python3 -c "import socket, sys; socket.create_connection(('127.0.0.1', int(sys.argv[1])), 2)" "$LOCAL" 2>/dev/null; then
+      break
+    fi
+    [ -z "$TUNNEL" ] || kill "$TUNNEL" 2>/dev/null || true
+    TUNNEL=
+  fi
+  [ "$try" -lt 10 ] || { echo "no tunnel on $LOCAL" >&2; exit 1; }
+  sleep 3
+done
 
 python3 -I - "$CASES" "$OUT" "$BASE" "$WORK" "$USER_NAME" "$SSHPASS" "$LIMITED_PASS" "${1:-}" "$PORT" "$SSH_OPTS" "$ROOT/tools/goldens/wireguard_lab.public" <<'PY2'
 import base64, json, os, re, shlex, subprocess, sys, time

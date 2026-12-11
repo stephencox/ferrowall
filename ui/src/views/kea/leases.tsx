@@ -1,9 +1,11 @@
 // views/OPNsense/Kea/leases4.volt and leases6.volt: Services: Kea DHCP: Leases DHCPv4 /
 // DHCPv6. configd's leases grouped by interface, the interface filter (the interfaces the
-// answers named, posted as `selected_interfaces`), each lease's Add Reservation (the
-// family's Reservations tab with the lease's values) or Find Reservation (searching what
-// holds it) and Delete Lease (`del_lease/<address>`), and Delete for the selected ones.
+// answers named, posted as `selected_interfaces`), each lease's Add Reservation by each
+// identifier it has (26.7.11: the family's Reservations tab with the lease's subnet, address,
+// host name and that one identifier) or Find Reservation (searching what holds it) and Delete
+// Lease (`del_lease/<address>`), and Delete for the selected ones.
 import AddIcon from "@mui/icons-material/Add";
+import AddBoxIcon from "@mui/icons-material/AddBox";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SearchIcon from "@mui/icons-material/Search";
 import Alert from "@mui/material/Alert";
@@ -85,9 +87,18 @@ function timestamp(value: unknown): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
-/** The commands formatter's two links: Find Reservation for a reserved lease (searching its
- * client ID or DUID, else its MAC), else Add Reservation with the lease's values. */
-function reservationLink(row: Row, family: Family) {
+/** A command link: its title, target and icon. */
+interface Link {
+  title: string;
+  href: string;
+  icon: "search" | "plus" | "plus-square";
+}
+
+/** The commands formatter's links: Find Reservation for a reserved lease (searching its
+ * client ID or DUID, else its MAC), else (26.7.11) one Add Reservation per identifier the
+ * lease has (a reservation matches on exactly one), each with the lease's subnet, address and
+ * host name. The titles are untranslated msgids. */
+function reservationLinks(row: Row, family: Family): Link[] {
   const base = `/ui/kea/dhcp/${family}#reservations`;
   const reserved = Array.isArray(row.is_reserved)
     ? (row.is_reserved as string[])
@@ -99,36 +110,63 @@ function reservationLink(row: Row, family: Family) {
       : reserved.includes("hwaddr")
         ? text(row.hwaddr)
         : "";
-    return {
-      found: true,
-      href: `${base}&search=${encodeURIComponent(search)}`,
-    };
+    return [
+      {
+        title: "Find Reservation",
+        href: `${base}&search=${encodeURIComponent(search)}`,
+        icon: "search",
+      },
+    ];
   }
   const address = text(row.address);
+  const prefix = row.type === "IA_PD";
   const params: Record<string, string> =
     family === "v4"
       ? {
+          subnet_uuid: text(row.subnet_uuid),
           ip_address: address,
-          hw_address: text(row.hwaddr),
-          client_id: text(row.client_id),
           hostname: text(row.hostname),
         }
-      : (() => {
-          const prefix = row.type === "IA_PD";
-          return {
-            ip_address: prefix ? "" : address,
-            prefix: prefix
-              ? `${address}/${parseInt(text(row.prefix_len), 10)}`
-              : "",
-            duid: text(row.duid),
-            hw_address: text(row.hwaddr),
-            hostname: text(row.hostname),
-          };
-        })();
-  return {
-    found: false,
-    href: `${base}?${new URLSearchParams(params).toString()}`,
-  };
+      : {
+          subnet_uuid: text(row.subnet_uuid),
+          ip_address: prefix ? "" : address,
+          prefix: prefix
+            ? `${address}/${parseInt(text(row.prefix_len), 10)}`
+            : "",
+          hostname: text(row.hostname),
+        };
+  const identifiers: [string, string, Link["icon"], string][] =
+    family === "v4"
+      ? [
+          [
+            "hw_address",
+            text(row.hwaddr),
+            "plus",
+            "Add Reservation by MAC Address",
+          ],
+          [
+            "client_id",
+            text(row.client_id),
+            "plus-square",
+            "Add Reservation by Client ID",
+          ],
+        ]
+      : [
+          ["duid", text(row.duid), "plus-square", "Add Reservation by DUID"],
+          [
+            "hw_address",
+            text(row.hwaddr),
+            "plus",
+            "Add Reservation by MAC Address",
+          ],
+        ];
+  return identifiers
+    .filter(([, value]) => value !== "")
+    .map(([param, value, icon, title]) => ({
+      title,
+      href: `${base}?${new URLSearchParams({ ...params, [param]: value }).toString()}`,
+      icon,
+    }));
 }
 
 export function KeaLeases({ family }: { family: Family }) {
@@ -251,25 +289,27 @@ export function KeaLeases({ family }: { family: Family }) {
               : t("dynamic"),
           state: (row) => states[text(row.state)] ?? text(row.state),
           commands: (row) => {
-            const link = reservationLink(row, family);
-            const label = link.found
-              ? t("Find Reservation")
-              : t("Add Reservation");
+            const links = reservationLinks(row, family);
             return (
               <Stack direction="row">
-                <IconButton
-                  size="small"
-                  component="a"
-                  href={link.href}
-                  aria-label={label}
-                  title={label}
-                >
-                  {link.found ? (
-                    <SearchIcon fontSize="small" />
-                  ) : (
-                    <AddIcon fontSize="small" />
-                  )}
-                </IconButton>
+                {links.map((link) => (
+                  <IconButton
+                    key={link.title}
+                    size="small"
+                    component="a"
+                    href={link.href}
+                    aria-label={t(link.title)}
+                    title={t(link.title)}
+                  >
+                    {link.icon === "search" ? (
+                      <SearchIcon fontSize="small" />
+                    ) : link.icon === "plus-square" ? (
+                      <AddBoxIcon fontSize="small" />
+                    ) : (
+                      <AddIcon fontSize="small" />
+                    )}
+                  </IconButton>
+                ))}
                 <IconButton
                   size="small"
                   aria-label={t("Delete Lease")}

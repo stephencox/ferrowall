@@ -50,6 +50,9 @@ function reservationDefaults(
     const value = params.get(key);
     if (value !== null) defaults[`reservation.${key}`] = value;
   }
+  // 26.7.11: a lease's subnet preselected, when it names one.
+  const subnet = params.get("subnet_uuid");
+  if (subnet) defaults["reservation.subnet"] = [subnet];
   return defaults;
 }
 

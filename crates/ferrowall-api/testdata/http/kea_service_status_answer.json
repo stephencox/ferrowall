@@ -1,4 +1,4 @@
 {
  "configd": "'kea' status",
- "body": "kea-dhcp[v4] is running as pid 74862.\nkea-dhcp[v6] is running as pid 75505.\nkea-dhcp[ca] is running as pid 77068.\n"
+ "body": "kea-dhcp[v4] is running as pid 65084.\nkea-dhcp[v6] is running as pid 68147.\nkea-dhcp[ca] is running as pid 70891.\n\n\n\n"
 }

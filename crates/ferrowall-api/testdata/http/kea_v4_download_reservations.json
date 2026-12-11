@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "ip_address;hw_address;client_id;hostname;description;next_server;option_data.domain_name_servers;option_data.domain_search;option_data.routers;option_data.static_routes;option_data.classless_static_route;option_data.domain_name;option_data.ntp_servers;option_data.time_servers;option_data.tftp_server_name;option_data.boot_file_name;option\n192.0.2.10;02:00:00:00:00:10;;lab-res;\"lab by mac\";;;;;;;;;;;;\n192.0.2.11;;01:02:00:00:00:00:11;;\"lab by client id\";;;;;;;;;;;;\n198.51.100.10;02:00:00:00:02:10;;http-res-set;;;;;;;;;;;;;\n"
+ "body": "ip_address;hw_address;client_id;hostname;description;next_server;server_hostname;boot_file_name;option_data.domain_name_servers;option_data.domain_search;option_data.routers;option_data.static_routes;option_data.classless_static_route;option_data.domain_name;option_data.ntp_servers;option_data.time_servers;option_data.tftp_server_name;option_data.boot_file_name;option\n192.0.2.10;02:00:00:00:00:10;;lab-res;\"lab by mac\";;;;;;;;;;;;;;\n192.0.2.11;;01:02:00:00:00:00:11;;\"lab by client id\";;;;;;;;;;;;;;\n198.51.100.10;02:00:00:00:02:10;;http-res-set;;;;;;;;;;;;;;;\n"
 }

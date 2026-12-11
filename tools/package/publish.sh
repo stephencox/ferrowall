@@ -23,7 +23,8 @@ cat > "$WORK/index.html" <<'HTML'
 <body>
 <h1>ferrowall packages</h1>
 <p>The signed FreeBSD package repository for <a href="https://github.com/stephencox/ferrowall">ferrowall</a>, a web GUI for OPNsense. On the OPNsense box, as root:</p>
-<pre>fetch -o /usr/local/etc/pkg/keys/ferrowall.pub https://stephencox.github.io/ferrowall-pkg/ferrowall.pub
+<pre>mkdir -p /usr/local/etc/pkg/keys
+fetch -o /usr/local/etc/pkg/keys/ferrowall.pub https://stephencox.github.io/ferrowall-pkg/ferrowall.pub
 fetch -o /usr/local/etc/pkg/repos/ferrowall.conf https://stephencox.github.io/ferrowall-pkg/ferrowall.conf
 pkg install ferrowall
 sysrc -f /etc/rc.conf.d/ferrowall ferrowall_enable=YES

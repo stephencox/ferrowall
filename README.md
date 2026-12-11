@@ -186,6 +186,7 @@ ferrowall is a FreeBSD package in a signed repository on GitHub Pages
 26.7.11 for 0.2.0), as root, add the repository and its public key, then install:
 
 ```
+mkdir -p /usr/local/etc/pkg/keys
 fetch -o /usr/local/etc/pkg/keys/ferrowall.pub https://stephencox.github.io/ferrowall-pkg/ferrowall.pub
 fetch -o /usr/local/etc/pkg/repos/ferrowall.conf https://stephencox.github.io/ferrowall-pkg/ferrowall.conf
 pkg install ferrowall

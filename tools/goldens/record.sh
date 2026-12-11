@@ -270,6 +270,17 @@ EOF
   echo "goldens/defaults.php.json"
 }
 
+# Core's FirmwareController over stand-in configd answers for crates/ferrowall-api's
+# testdata/firmware; see firmware.php.
+record_firmware() {
+  dir=$ROOT/crates/ferrowall-api/testdata/firmware
+  to_guest "$ROOT/tools/goldens/firmware.php" /tmp/golden-firmware.php
+  to_guest "$dir/cases.json" /tmp/golden-firmware-cases.json
+  echo 'cd /tmp && php golden-firmware.php golden-firmware-cases.json > golden-out.json' | guest
+  from_guest /tmp/golden-out.json "$dir/golden.json"
+  echo "ferrowall-api firmware/golden.json"
+}
+
 # Password checks and the authenticators for crates/ferrowall-api; see auth.php.
 record_auth() {
   api=$ROOT/crates/ferrowall-api/testdata/goldens
@@ -665,6 +676,7 @@ case "${1:-}" in
   validate) record_validate ;;
   json) record_json ;;
   defaults) record_defaults ;;
+  firmware) record_firmware ;;
   auth) record_auth ;;
   acl) record_acl ;;
   menu) record_menu ;;

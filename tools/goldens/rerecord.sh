@@ -130,6 +130,8 @@ for prefix in $prefixes; do
     power_system_) sh "$GOLDENS/power_seed.sh" lab ;;
     # NetFlow's reconfigure starts the aggregator and its reset flushes the data: seed again.
     diagnostics_networkinsight_) sh "$GOLDENS/netflow_seed.sh" data ;;
+    # The history_seed case runs what history_seed.sh stages (known backups, fixed times).
+    history_) sh "$GOLDENS/history_seed.sh" ;;
   esac
   exclude=$(recipes | awk -v prefix="$prefix" \
     'index($2, prefix) == 1 && $2 != prefix { print $2 }' | tr '\n' ' ')
@@ -138,4 +140,6 @@ for prefix in $prefixes; do
   else
     echo "FAIL $prefix (see $LOGS/$prefix.log)"
   fi
+  # The box's own backups back after history_.
+  [ "$prefix" != history_ ] || sh "$GOLDENS/history_seed.sh" restore
 done

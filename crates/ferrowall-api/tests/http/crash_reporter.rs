@@ -120,7 +120,7 @@ async fn a_crash_shows_every_report_the_page_shows() {
         timeless(report(&page, "System Information")),
         "User-Agent Mozilla/5.0 test\n\
          FreeBSD 15.1-RELEASE-p7 stable/26.7-n284337-9d35d0d196e4 SMP amd64\n\
-         OPNsense 26.7 821598263\n\
+         OPNsense 26.7.11 92892df20\n\
          Plugins os-theme-rebellion\n\
          OpenSSL 3.0.16\n\
          Python 3.13.5\n\

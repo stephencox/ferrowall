@@ -176,7 +176,7 @@ async fn the_download_is_the_config_as_stored() {
     )
     .await;
     let armoured = encrypted["content"].as_str().unwrap();
-    assert!(armoured.starts_with("---- BEGIN config.xml ----\nVersion: OPNsense 26.7\n"));
+    assert!(armoured.starts_with("---- BEGIN config.xml ----\nVersion: OPNsense 26.7.11\n"));
     assert_eq!(
         ferrowall_api::backup::crypt::decrypt(armoured, "pass-1"),
         Some(stored.into_bytes())

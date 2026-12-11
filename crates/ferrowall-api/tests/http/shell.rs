@@ -151,7 +151,7 @@ async fn the_shell_names_the_user_and_host() {
         json!({"protocol": "http", "port": "8441"})
     );
     // The core's version (`opnsense-version -v`), for what a page renders from it.
-    assert_eq!(shell["product_version"], "26.7");
+    assert_eq!(shell["product_version"], "26.7.11");
 }
 
 #[tokio::test]

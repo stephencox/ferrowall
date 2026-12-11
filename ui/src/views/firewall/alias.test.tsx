@@ -58,7 +58,8 @@ function serve() {
       return ok("reconfigure");
     if (path === `${API}get_geo_ip`) return io("geoip");
     if (path === `${API}get_table_size`) return io("table_size");
-    if (path === `${API}set` && method === "POST") return io("set_geoip");
+    if (path === `${API}set_geo_ip` && method === "POST")
+      return io("set_geo_ip_only");
     if (path === `${API}export` && method === "POST") return io("export");
     if (path === `${API}import` && method === "POST")
       return io("import_partly_invalid");
@@ -228,7 +229,7 @@ test("the alias page imports, exports, updates and saves geoip", async () => {
     ),
   ).toBeVisible();
   await dismissNotice();
-  expect(await screen.findByText("0% (23/6070500)")).toBeVisible();
+  expect(await screen.findByText("0% (36/6070500)")).toBeVisible();
 
   // Every alias exported, then a file with an invalid alias refused with its message.
   await userEvent.click(screen.getByRole("button", { name: "download" }));
@@ -253,7 +254,8 @@ test("the alias page imports, exports, updates and saves geoip", async () => {
   });
   await userEvent.click(within(upload).getByRole("button", { name: "Close" }));
 
-  // The GeoIP source is saved with Apply, before the reconfigure.
+  // The GeoIP source is saved with Apply, before the reconfigure: 26.7.11 saves it with the
+  // GeoIP-only setter (`set_geo_ip`), never the whole model's.
   await userEvent.click(screen.getByRole("tab", { name: "GeoIP settings" }));
   const url = await screen.findByLabelText("Url");
   await userEvent.type(url, "https://192.0.2.1/geoip.zip");
@@ -266,13 +268,14 @@ test("the alias page imports, exports, updates and saves geoip", async () => {
   await waitFor(() =>
     expect(posted(sent, `${API}reconfigure`)).toHaveLength(1),
   );
-  expect(posted(sent, `${API}set`)[0]).toMatchObject({
+  expect(posted(sent, `${API}set_geo_ip`)[0]).toMatchObject({
     alias: { geoip: { url: "https://192.0.2.1/geoip.zip" } },
   });
   const order = sent
     .filter((request) => request.method === "POST")
     .map((request) => request.url.replace(/\/$/, ""));
-  expect(order.indexOf(`${API}set`)).toBeLessThan(
+  expect(order.indexOf(`${API}set_geo_ip`)).toBeLessThan(
     order.indexOf(`${API}reconfigure`),
   );
+  expect(order).not.toContain(`${API}set`);
 });

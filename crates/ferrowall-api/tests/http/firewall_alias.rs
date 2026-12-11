@@ -185,7 +185,7 @@ async fn a_failed_alias_refresh_reports_its_messages() {
 async fn alias_export_and_geoip_answer_like_php() {
     let lab = alias_lab();
     let io = |name: &str| name.starts_with("firewall_alias_io_");
-    assert_eq!(replay_masked(&lab, io, counters).await, 25);
+    assert_eq!(replay_masked(&lab, io, counters).await, 28);
 }
 
 /// POSTs `body` to `path` as root, the answer as its status and JSON.

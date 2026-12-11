@@ -36,12 +36,14 @@ const META: &[&str] = &[
     "local-port",
 ];
 
-/// `$export_ignore_extra`: what a port-forward export and import leave out besides the base's.
+/// `$export_ignore_extra`: what a port-forward export and import leave out besides the base's
+/// (26.7.11 adds the legacy rules' `created` stamp).
 const EXPORT_EXTRA: &[&str] = &[
-    "source.address",
-    "destination.address",
-    "categories",
     "associated-rule-id",
+    "categories",
+    "created",
+    "destination.address",
+    "source.address",
 ];
 
 pub(super) fn routes(api: &mut Endpoints) {

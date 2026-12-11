@@ -11,7 +11,9 @@
 //   hours; the credentials the authorization type asks for;
 // - `#aliases&edit=<uuid>` opens that alias (26.7.10's `triggerEditFor: getUrlHash('edit')`;
 //   `/ui/firewall/alias/index/<name>` no longer opens anything);
-// - "dynamic" content is a shuffle icon and the word.
+// - "dynamic" content is a shuffle icon and the word;
+// - Apply first saves the GeoIP settings with the GeoIP-only setter (26.7.11's
+//   `firewall/alias/set_geo_ip`).
 import ShuffleIcon from "@mui/icons-material/Shuffle";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
@@ -586,7 +588,11 @@ function GeoipSettings({
   form: FormDefinition;
   savingRef: RefObject<(() => Promise<boolean>) | undefined>;
 }) {
-  const { body, save } = useModelForm(form, `${API}get_geo_ip`, `${API}set`);
+  const { body, save } = useModelForm(
+    form,
+    `${API}get_geo_ip`,
+    `${API}set_geo_ip`,
+  );
   useEffect(() => {
     savingRef.current = save;
   });

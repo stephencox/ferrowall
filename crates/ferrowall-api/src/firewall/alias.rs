@@ -94,6 +94,9 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("firewall", "alias", "get_geo_i_p", |call| {
         Box::pin(get_geoip(call))
     });
+    api.route("firewall", "alias", "set_geo_i_p", |call| {
+        Box::pin(set_geoip(call))
+    });
     api.route("firewall", "alias", "update", |call| Box::pin(update(call)));
     api.route("firewall", "alias", "export", |call| Box::pin(export(call)));
     api.route("firewall", "alias", "import", |call| Box::pin(import(call)));
@@ -590,6 +593,34 @@ async fn get_geoip(call: Call) -> Reply {
         })
     })
     .await
+}
+
+/// `setGeoIPAction()` (26.7.11): only the posted GeoIP settings (`alias.geoip`) are set,
+/// validated under that prefix and saved without the model's own validation; anything else
+/// posted is left alone. Not a POST: `{"result":"failed"}`.
+async fn set_geoip(call: Call) -> Reply {
+    ALIAS
+        .edit(call, |edit| {
+            {
+                let (model, _, _, call, _) = edit.parts();
+                if call.method != Method::POST {
+                    return Ok(failed());
+                }
+                let geoip = call
+                    .post
+                    .get("alias")
+                    .and_then(|alias| alias.get("geoip"))
+                    .cloned()
+                    .unwrap_or_else(|| json!([]));
+                model.set_nodes(&json!({ "geoip": geoip }))?;
+            }
+            let result = edit.validate(Some("geoip"), Some("alias.geoip"));
+            if result["result"] == json!("") {
+                return edit.save_unvalidated();
+            }
+            Ok(Value::Object(result))
+        })
+        .await
 }
 
 /// `updateAction($action)`: `filter update` for GeoIP or the bogons, nothing else.

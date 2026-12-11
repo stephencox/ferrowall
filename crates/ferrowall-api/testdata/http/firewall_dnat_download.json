@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "@uuid;sequence;disabled;nordr;interface;ipprotocol;protocol;source.network;source.port;source.not;destination.network;destination.port;destination.not;target;local-port;poolopts;log;category;descr;tag;tagged;nosync;natreflection;pass;created\n<uuid>;100;0;0;lan;inet;tcp;;;0;;lab_ports;0;lab_hosts;80;;0;;\"Lab port forward\";;;0;;;\n<uuid>;200;0;0;lan;inet;tcp;any;;0;lanip;65001;0;192.0.2.10;22;;0;;lab_rdr;;;0;;pass;\n<uuid>;300;1;0;lan;inet;tcp;any;;0;lanip;65005;0;192.0.2.10;22;;1;lab_cat;\"rec_rdr edited\";;;0;;;\n<uuid>;1;0;0;lan;inet;tcp;any;;0;lanip;65006;0;192.0.2.10;22;;0;lab_cat;\"rec_rdr created\";;;0;;;\n"
+ "body": "@uuid;sequence;disabled;nordr;interface;ipprotocol;protocol;source.network;source.port;source.not;destination.network;destination.port;destination.not;target;local-port;poolopts;log;category;descr;tag;tagged;nosync;natreflection;pass\n<uuid>;100;0;0;lan;inet;tcp;;;0;;lab_ports;0;lab_hosts;80;;0;;\"Lab port forward\";;;0;;\n<uuid>;200;0;0;lan;inet;tcp;any;;0;lanip;65001;0;192.0.2.10;22;;0;;lab_rdr;;;0;;pass\n<uuid>;300;1;0;lan;inet;tcp;any;;0;lanip;65005;0;192.0.2.10;22;;1;lab_cat;\"rec_rdr edited\";;;0;;\n<uuid>;1;0;0;lan;inet;tcp;any;;0;lanip;65006;0;192.0.2.10;22;;0;lab_cat;\"rec_rdr created\";;;0;;\n"
 }

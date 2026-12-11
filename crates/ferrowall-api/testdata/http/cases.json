@@ -4780,6 +4780,26 @@
   "body": "{\"alias\": {\"geoip\": {\"url\": \"https://192.0.2.1/geoip.zip\"}}}"
  },
  {
+  "name": "firewall_alias_io_set_geo_ip_get",
+  "method": "GET",
+  "path": "/api/firewall/alias/set_geo_ip",
+  "client": "root"
+ },
+ {
+  "name": "firewall_alias_io_set_geo_ip_bad",
+  "method": "POST",
+  "path": "/api/firewall/alias/set_geo_ip",
+  "client": "root",
+  "body": "{\"alias\": {\"geoip\": {\"url\": \"not a url\"}}}"
+ },
+ {
+  "name": "firewall_alias_io_set_geo_ip_only",
+  "method": "POST",
+  "path": "/api/firewall/alias/set_geo_ip",
+  "client": "root",
+  "body": "{\"alias\": {\"geoip\": {\"url\": \"https://192.0.2.2/geoip.zip\"}, \"aliases\": {\"alias\": []}}}"
+ },
+ {
   "name": "firewall_alias_io_geoip_after",
   "method": "GET",
   "path": "/api/firewall/alias/get_geo_ip",
@@ -5085,6 +5105,13 @@
   "body": "{\"group\": {\"ifname\": \"system\", \"members\": \"lan\", \"nogroup\": \"0\", \"sequence\": \"0\", \"descr\": \"\"}}"
  },
  {
+  "name": "firewall_group_add_second",
+  "method": "POST",
+  "path": "/api/firewall/group/add_item",
+  "client": "root",
+  "body": "{\"group\": {\"ifname\": \"rec_grp2\", \"members\": \"lan\", \"nogroup\": \"0\", \"sequence\": \"6\", \"descr\": \"Second recorded group\"}}"
+ },
+ {
   "name": "firewall_group_set_rename",
   "method": "POST",
   "path": "/api/firewall/group/set_item/1bdbb104-a237-4eff-8fa0-9a55faac5d67",
@@ -5098,6 +5125,13 @@
   "client": "root"
  },
  {
+  "name": "firewall_group_del_bulk_in_use",
+  "method": "POST",
+  "path": "/api/firewall/group/del_item/{uuid1},1bdbb104-a237-4eff-8fa0-9a55faac5d67",
+  "client": "root",
+  "body": "{}"
+ },
+ {
   "name": "firewall_group_del_in_use",
   "method": "POST",
   "path": "/api/firewall/group/del_item/1bdbb104-a237-4eff-8fa0-9a55faac5d67",
@@ -5107,7 +5141,7 @@
  {
   "name": "firewall_group_del_unused",
   "method": "POST",
-  "path": "/api/firewall/group/del_item/{uuid0}",
+  "path": "/api/firewall/group/del_item/{uuid0},{uuid1}",
   "client": "root",
   "body": "{}"
  },

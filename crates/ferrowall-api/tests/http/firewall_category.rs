@@ -47,7 +47,7 @@ async fn the_group_controller_answers_like_php_in_sequence() {
     let lab = firewall_lab();
     assert_eq!(
         replay(&lab, |name| name.starts_with("firewall_group_")).await,
-        17
+        19
     );
     // The rename's registration ran, as PHP runs it after the save.
     assert!(lab

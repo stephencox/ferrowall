@@ -5,5 +5,5 @@
  "cookies": [
   "PHPSESSID"
  ],
- "body": "{\"alias\":{\"geoip\":{\"url\":\"https:\\/\\/192.0.2.1\\/geoip.zip\",\"usages\":1,\"address_count\":0,\"file_count\":0,\"timestamp\":null,\"locations_filename\":null,\"address_sources\":{\"IPv4\":null,\"IPv6\":null}}}}"
+ "body": "{\"alias\":{\"geoip\":{\"url\":\"https:\\/\\/192.0.2.2\\/geoip.zip\",\"usages\":1,\"address_count\":0,\"file_count\":0,\"timestamp\":null,\"locations_filename\":null,\"address_sources\":{\"IPv4\":null,\"IPv6\":null}}}}"
 }

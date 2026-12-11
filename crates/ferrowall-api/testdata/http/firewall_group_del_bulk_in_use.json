@@ -1,0 +1,7 @@
+{
+ "status": 500,
+ "content_type": "application/json;charset=utf-8",
+ "location": null,
+ "cookies": [],
+ "body": "{\"errorMessage\":\"Cannot delete group. Currently in use by \\n[filter.rule.0] Lab legacy rule\\n[nat.outbound.rule.0] Lab outbound from the group\\n[nat.outbound.rule.1] Lab outbound to the group\\n[OPNsense.Firewall.Filter.rules.rule.<uuid>] \",\"errorTitle\":\"Group in use\",\"errorLevel\":\"error\"}"
+}

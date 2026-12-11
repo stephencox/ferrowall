@@ -81,39 +81,49 @@ async fn set_item(call: Call) -> Reply {
         .await
 }
 
-/// `delItemAction($uuid)`: refused with every rule that uses the group, else the base's
-/// delete.
+/// `delItemAction($uuids)`: every listed group (comma-separated) checked first, the first one
+/// in use refusing the whole delete with every rule that uses it; else the base's delete of
+/// them all. An empty list (PHP's `empty()`, `"0"` too) checks nothing.
 async fn del_item(call: Call) -> Reply {
-    let uuid = param(&call, 0).unwrap_or_default();
+    let uuids = param(&call, 0).unwrap_or_default();
     GROUP
         .edit(call, move |edit| {
-            let name = edit
-                .model
-                .get_node_by_reference(&format!("{ITEMS}.{uuid}"))
-                .and_then(|item| item.child("ifname"))
-                .map(|name| name.value().to_string())
-                .filter(|name| !name.is_empty());
-            let uses = name
-                .map(|name| model::where_used(edit.ctx.document, &name))
-                .unwrap_or_default();
-            if !uses.is_empty() {
-                let listed: String = uses
-                    .iter()
-                    .map(|(path, description)| {
-                        crate::php::htmlspecialchars_noquotes(&format!("\n[{path}] {description}"))
-                    })
-                    .collect();
-                return Err(Failure::User {
-                    message: ferrowall_model::sprintf(
-                        edit.ctx
-                            .catalog
-                            .gettext("Cannot delete group. Currently in use by %s"),
-                        &[&listed],
-                    ),
-                    title: edit.ctx.catalog.gettext("Group in use").into(),
-                });
+            let listed: Vec<&str> = if crate::php::empty_text(&uuids) {
+                Vec::new()
+            } else {
+                uuids.split(',').collect()
+            };
+            for uuid in listed {
+                let name = edit
+                    .model
+                    .get_node_by_reference(&format!("{ITEMS}.{uuid}"))
+                    .and_then(|item| item.child("ifname"))
+                    .map(|name| name.value().to_string())
+                    .filter(|name| !name.is_empty());
+                let uses = name
+                    .map(|name| model::where_used(edit.ctx.document, &name))
+                    .unwrap_or_default();
+                if !uses.is_empty() {
+                    let listed: String = uses
+                        .iter()
+                        .map(|(path, description)| {
+                            crate::php::htmlspecialchars_noquotes(&format!(
+                                "\n[{path}] {description}"
+                            ))
+                        })
+                        .collect();
+                    return Err(Failure::User {
+                        message: ferrowall_model::sprintf(
+                            edit.ctx
+                                .catalog
+                                .gettext("Cannot delete group. Currently in use by %s"),
+                            &[&listed],
+                        ),
+                        title: edit.ctx.catalog.gettext("Group in use").into(),
+                    });
+                }
             }
-            edit.del_base(ITEMS, &uuid)
+            edit.del_base(ITEMS, &uuids)
         })
         .await
 }

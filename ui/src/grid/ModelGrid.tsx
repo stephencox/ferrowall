@@ -13,6 +13,7 @@ import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SquareIcon from "@mui/icons-material/Square";
 import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -32,7 +33,7 @@ import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Tooltip from "@mui/material/Tooltip";
 import TextField from "@mui/material/TextField";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe, refused } from "../forms/describe";
 import type { FieldRenderer, Opened, Shown } from "../forms/FormBody";
@@ -194,6 +195,25 @@ type Editing = (
   | { kind: "edit"; uuid: string }
   | { kind: "copy"; uuid: string }
 ) & { override?: Override };
+
+/** Plain text in a cell keeps to one line, cut off with an ellipsis as in stock's grid, and
+ * shows in full on hover; anything a formatter draws keeps its own layout. */
+function clipped(content: ReactNode): ReactNode {
+  if (typeof content !== "string" || content === "") return content;
+  return (
+    <Box component="span" title={content} sx={CLIPPED}>
+      {content}
+    </Box>
+  );
+}
+
+const CLIPPED = {
+  display: "block",
+  maxWidth: "20em",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+} as const;
 
 export function ModelGrid({
   grid,
@@ -546,6 +566,12 @@ export function ModelGrid({
     );
   // A grid has its commands column with a dialog, or when the page gives it commands.
   const commanded = Boolean(dialog || commands || rowCommands) && !editColumn;
+  // A view's own column with the "commands" formatter is the commands column, as in stock's
+  // grid; without one, the commands get a column of their own at the end.
+  const commandColumn = commanded
+    ? columns.find((column) => column.formatter === "commands")
+    : undefined;
+  const extraColumn = commanded && !commandColumn;
   const editEnds = editing?.override?.endpoints ?? endpoints;
   const editForm = editing?.override?.dialog ?? dialog;
   const edit = editing && editForm && (
@@ -667,7 +693,7 @@ export function ModelGrid({
                   {header(column)}
                 </TableCell>
               ))}
-              {commanded && <TableCell>{t("Commands")}</TableCell>}
+              {extraColumn && <TableCell>{t("Commands")}</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -675,7 +701,7 @@ export function ModelGrid({
               <TableRow>
                 <TableCell
                   colSpan={
-                    columns.length + (commanded ? 1 : 0) + (select ? 1 : 0)
+                    columns.length + (extraColumn ? 1 : 0) + (select ? 1 : 0)
                   }
                 >
                   {t("No results found")}
@@ -685,13 +711,58 @@ export function ModelGrid({
             {drawn.map(({ row, child }) => {
               const uuid = uuidOf(row);
               const own = override?.(row);
+              const commandCell = (
+                <TableCell sx={{ whiteSpace: "nowrap" }}>
+                  {rowCommands?.(row, (other) =>
+                    setEditing({ kind: "add", override: other }),
+                  )}
+                  {offered(row).includes("edit") && (
+                    <IconButton
+                      size="small"
+                      aria-label={own ? own.title : t("Edit")}
+                      onClick={() =>
+                        setEditing({ kind: "edit", uuid, override: own })
+                      }
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                  )}
+                  {offered(row).includes("copy") && (
+                    <IconButton
+                      size="small"
+                      aria-label={t("Clone")}
+                      onClick={() =>
+                        setEditing({ kind: "copy", uuid, override: own })
+                      }
+                    >
+                      <ContentCopyIcon fontSize="small" />
+                    </IconButton>
+                  )}
+                  {offered(row).includes("delete") && (
+                    <IconButton
+                      size="small"
+                      aria-label={t("Delete")}
+                      onClick={() =>
+                        setRemoving({
+                          uuids: [uuid],
+                          del: own?.endpoints.del,
+                        })
+                      }
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  )}
+                </TableCell>
+              );
               const group = groupRow?.(row);
               if (group)
                 return (
                   <TableRow key={`group-${uuid}`}>
                     <TableCell
                       colSpan={
-                        columns.length + (commanded ? 1 : 0) + (select ? 1 : 0)
+                        columns.length +
+                        (extraColumn ? 1 : 0) +
+                        (select ? 1 : 0)
                       }
                     >
                       {group}
@@ -717,66 +788,30 @@ export function ModelGrid({
                       />
                     </TableCell>
                   )}
-                  {columns.map((column) => (
-                    <TableCell
-                      key={column["column-id"]}
-                      sx={child ? { pl: 4, borderBottom: 0 } : undefined}
-                    >
-                      {editColumn === column["column-id"] && dialog && (
-                        <IconButton
-                          size="small"
-                          aria-label={t("Edit")}
-                          onClick={() => setEditing({ kind: "edit", uuid })}
-                        >
-                          <EditIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                      {cell(row, column, child)}
-                    </TableCell>
-                  ))}
-                  {commanded && (
-                    <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      {rowCommands?.(row, (other) =>
-                        setEditing({ kind: "add", override: other }),
-                      )}
-                      {offered(row).includes("edit") && (
-                        <IconButton
-                          size="small"
-                          aria-label={own ? own.title : t("Edit")}
-                          onClick={() =>
-                            setEditing({ kind: "edit", uuid, override: own })
-                          }
-                        >
-                          <EditIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                      {offered(row).includes("copy") && (
-                        <IconButton
-                          size="small"
-                          aria-label={t("Clone")}
-                          onClick={() =>
-                            setEditing({ kind: "copy", uuid, override: own })
-                          }
-                        >
-                          <ContentCopyIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                      {offered(row).includes("delete") && (
-                        <IconButton
-                          size="small"
-                          aria-label={t("Delete")}
-                          onClick={() =>
-                            setRemoving({
-                              uuids: [uuid],
-                              del: own?.endpoints.del,
-                            })
-                          }
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                    </TableCell>
+                  {columns.map((column) =>
+                    column === commandColumn ? (
+                      <Fragment key={column["column-id"]}>
+                        {commandCell}
+                      </Fragment>
+                    ) : (
+                      <TableCell
+                        key={column["column-id"]}
+                        sx={child ? { pl: 4, borderBottom: 0 } : undefined}
+                      >
+                        {editColumn === column["column-id"] && dialog && (
+                          <IconButton
+                            size="small"
+                            aria-label={t("Edit")}
+                            onClick={() => setEditing({ kind: "edit", uuid })}
+                          >
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        )}
+                        {clipped(cell(row, column, child))}
+                      </TableCell>
+                    ),
                   )}
+                  {extraColumn && commandCell}
                 </TableRow>
               );
             })}

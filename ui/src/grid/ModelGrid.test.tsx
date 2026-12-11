@@ -71,6 +71,60 @@ describe("the grid", () => {
     expect(within(table).queryByText("<uuid>")).toBeNull();
   });
 
+  test("a view's own commands column is where the commands go, as stock's: one Commands column", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    const withCommands: FormGrid = {
+      ...grid,
+      fields: [
+        ...grid.fields,
+        {
+          "column-id": "commands",
+          label: "Commands",
+          formatter: "commands",
+          sortable: "false",
+        } as FormGrid["fields"][number],
+      ],
+    };
+    render(
+      <ModelGrid
+        grid={withCommands}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        rowCommands={() => <span>row command</span>}
+      />,
+    );
+    const table = await screen.findByRole("table");
+    await within(table).findByText("zeta");
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers.filter((text) => text === "Commands")).toHaveLength(1);
+    expect(headers.at(-1)).toBe("Commands");
+    const row = within(table).getByText("zeta").closest("tr");
+    if (!row) throw new Error("no row");
+    const cells = within(row).getAllByRole("cell");
+    expect(cells).toHaveLength(headers.length);
+    expect(
+      within(cells.at(-1) as HTMLElement).getByText("row command"),
+    ).toBeVisible();
+    expect(
+      within(cells.at(-1) as HTMLElement).getByRole("button", { name: "Edit" }),
+    ).toBeVisible();
+  });
+
+  test("a text cell keeps to one line, cut off with an ellipsis, its full text on hover", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const text = await screen.findByText("zeta");
+    expect(text).toHaveAttribute("title", "zeta");
+    expect(text).toHaveStyle({
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+    });
+  });
+
   test("the search clears with its button; the grid maximizes and back", async () => {
     serve({ [endpoints.search]: () => recorded("cron_search_all") });
     show();

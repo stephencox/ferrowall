@@ -136,8 +136,8 @@ fn defaults_reset_writes_what_php_writes_for_each_section() {
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
-/// Two models at one mount, written in `order`, under `<dir>/OPNsense/<name>/<name>.{php,xml}`.
-fn two_models_at_one_mount(order: [&str; 2]) -> tempfile::TempDir {
+/// Models at one mount, written in `order`, under `<dir>/OPNsense/<name>/<name>.{php,xml}`.
+fn models_at_one_mount(order: &[String]) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     for name in order {
         let module = dir.path().join("OPNsense").join(name);
@@ -171,16 +171,22 @@ fn listed(dir: &Path) -> Vec<String> {
 #[test]
 fn a_shared_mount_goes_to_the_last_model_in_the_directorys_own_order() {
     // PHP's RecursiveDirectoryIterator reads the directory unsorted (readdir) and the last
-    // model at a mount wins. Pick a layout this file system lists out of name order, so a
-    // sorted walk would give the other model.
-    let dir = [["Zed", "Abe"], ["Abe", "Zed"]]
-        .into_iter()
-        .map(two_models_at_one_mount)
+    // model at a mount wins. Use a layout whose last listed model isn't the last by name, so a
+    // sorted walk would pick another: eight models written in a mixed order, so a file system
+    // that lists oldest or newest first fits at once, and fresh names until one fits for one
+    // that lists in hash order.
+    let dir = (0..20)
+        .map(|set| {
+            // Neither the first nor the last written is the largest name.
+            let names: Vec<String> = [3, 7, 0, 5, 1, 6, 2, 4]
+                .iter()
+                .map(|n| format!("M{set}x{n}"))
+                .collect();
+            models_at_one_mount(&names)
+        })
         .find(|dir| {
             let order = listed(&dir.path().join("OPNsense"));
-            let mut sorted = order.clone();
-            sorted.sort();
-            order != sorted
+            order.last() != order.iter().max()
         })
         .expect(
             "this file system lists directories in name order; the test needs one that doesn't",

@@ -33,7 +33,8 @@ impl FieldType for GatewayField {
     }
 
     fn configure(&mut self, setter: &str, data: &OptionData) -> Result<bool, Error> {
-        if setter == "Protocol" {
+        // Setters arrive lowercased (PHP method names ignore case): setProtocol().
+        if setter == "protocol" {
             self.protocol = setter_text(data).to_string();
             return Ok(true);
         }

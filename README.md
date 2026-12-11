@@ -8,7 +8,7 @@ system it runs on.
 
 ## Status
 
-0.2.0, verified against OPNsense 26.7.11 (0.1.1 is 26.7.10p1's).
+0.2.1, verified against OPNsense 26.7.11 (0.1.1 is 26.7.10p1's).
 
 This branch targets OPNsense 26.7.11: its recordings, form and model copies and parity runs are
 from that release (`docs/releases/26.7.11.md` lists what it changed and where ferrowall carried
@@ -183,7 +183,7 @@ updates `main` with it.
 
 ferrowall is a FreeBSD package in a signed repository on GitHub Pages
 (`https://stephencox.github.io/ferrowall-pkg/`). On the OPNsense box (26.7.10p1 for 0.1.1,
-26.7.11 for 0.2.0), as root, add the repository and its public key, then install:
+26.7.11 for 0.2.0 and 0.2.1), as root, add the repository and its public key, then install:
 
 ```
 mkdir -p /usr/local/etc/pkg/keys
@@ -195,9 +195,9 @@ configctl ferrowall start
 ```
 
 Update OPNsense first, then ferrowall: a release is verified against one OPNsense release.
-On an older box (0.2.0 on 26.7.10p1) its update guard finds the files 26.7.11 changed, among
-them the base controller and field types every MVC page stands on, so almost every page is
-read-only in ferrowall until OPNsense is updated (the stock GUI is unaffected).
+On an older box (0.2.0 or 0.2.1 on 26.7.10p1) its update guard finds the files 26.7.11
+changed, among them the base controller and field types every MVC page stands on, so almost
+every page is read-only in ferrowall until OPNsense is updated (the stock GUI is unaffected).
 
 Then open `https://<box>:8443` and sign in as you do in the stock GUI. ferrowall starts at boot
 from then on. `configctl ferrowall status|stop|restart` manage it, and `ferrowall_listen` in

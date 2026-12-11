@@ -17,9 +17,18 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    Update button does). The throwaway can't reach out by default, so for the update only
    start it with `SCRATCH_NET=open sh ~/vm/opn-26.7/scratch.sh start` (Stephen approves the
    download) and point `/etc/resolv.conf` at the user-mode network's resolver
-   (`nameserver 10.0.2.3`); the reboot writes it back. Once the box is up on the new version, archive it the same way
-   (`gui-NEW.tar.gz`, `pkg-NEW.txt`), shut it down, and make its disk the new golden
-   (`~/vm/opn-26.7/make-golden-*.sh`).
+   (`nameserver 10.0.2.3`). As run for 26.7.11 (2026-12-11):
+   - `configctl firmware check` twice: the first upgrades pkg itself (2.8.4_1 to 2.8.4_2)
+     and then reports the box up to date; the second shows the update;
+   - `configctl firmware update` fetches the packages and the base set (FreeBSD p8) and
+     reboots once;
+   - on the new version, `/etc/resolv.conf` is written back by
+     `php -r 'require_once("system.inc"); system_resolver_configure();'`.
+
+   Archive it the same way (`gui-NEW.tar.gz`, `pkg-NEW.txt`), shut it down, and make its
+   disk the new golden with `~/vm/opn-26.7/make-golden-<version>.sh` (the overlay converted
+   to `golden-<date>.qcow2`, its `SHA256SUMS-<date>`, and `scratch.sh` pointed at it). The
+   box is restricted again from its next start.
 
 3. **List the changes.** `sh tools/release/gui_diff.sh gui-OLD.tar.gz gui-NEW.tar.gz` names
    every changed file and the ferrowall files that port it. Its output becomes
@@ -34,7 +43,17 @@ throwaway VM (`~/vm/opn-26.7/scratch.sh`, never the reference VM), in this order
    `tools/goldens/rerecord.sh <state>` for each state in `recipes.txt`, and the legacy
    pages' cases with `legacy.sh`. A recording that changed is a failing test: port the
    change, or, when the release diff has nothing that explains it, re-record that prefix
-   alone after a reset before believing it.
+   alone after a reset before believing it. As 26.7.11 taught:
+   - the lab config (`lab.in.xml`, `lab.php.xml`) takes the sections the update migrated on
+     the golden (diff the box's `/conf/config.xml` against it), before the model recorders;
+   - pass `rerecord.sh` recipes.txt's own prefixes, never a shorter one that covers several
+     (`interfaces_` ran every interfaces prefix as one sequence, the overview seeing the
+     devices the earlier cases made); `ipsec_status_` goes alone, after the state's setup;
+   - `record.sh openvpn_trust` needs `openvpn_seed.sh lab` and `port/test/configure.sh`
+     first, and `portal_seed.sh strip` re-records the template script's answers;
+   - on the restricted box some answers carry no data (DNS lookups, traceroute, packet
+     capture, top talkers, Unbound's query statistics, the RADIUS tester): when their
+     controllers are unchanged, keep the older recordings and say so in the checklist.
 
 6. **Compare.** For each state below, `sh tools/release/state.sh <state>` builds it on a reset
    throwaway (seeds, the port's helpers, ferrowall deployed) and `sh tools/release/compare.sh

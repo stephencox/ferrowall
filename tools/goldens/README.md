@@ -5,7 +5,7 @@ classes. `record.sh` produces it on the throwaway VM (`~/vm/opn-26.7/scratch.sh 
 port 10122), never on the reference VM: it replaces that VM's `/conf/config.xml` while it
 records.
 
-    sh tools/goldens/record.sh xml|fields|php|openvpn|ipsec|wireguard|unbound|dhcp|configd|models|validate|defaults|gettext
+    sh tools/goldens/record.sh xml|fields|php|rules|openvpn|unbound|dhcp|monit|ids|ipsec|wireguard|cidr_range|openvpn_trust|filter_inc|configd|models|validate|json|defaults|firmware|auth|acl|menu|forms|gettext
 
 | Case | Input | What PHP records |
 |------|-------|------------------|
@@ -21,6 +21,8 @@ records.
 | `unbound` | `testdata/xml/unbound_lab.xml` in `lab.in.xml`, `testdata/goldens/unbound_rules.cases.json` | Unbound's `getNodes()`, `getNodeContent()` and configd's `service list` over the lab, and per case the aliases a host's set adds and deletes (AliasReflector) and `performValidation()`'s messages (`unbound_rules.php`, one process per case) |
 | `dhcp` | `testdata/xml/dhcp_lab.xml` in `lab.in.xml`, `testdata/goldens/dhcp_rules.cases.json` | each DHCP model's `getNodes()` and `getNodeContent()` and configd's `service list` over the lab, and per case `performValidation()`'s messages (`dhcp_rules.php`, one process per case) |
 | `defaults` | `testdata/xml/lab.in.xml` | ConfigMaintenance's installed models and sections, and each section's DefaultsController reset on its own (`defaults.php`) |
+| `openvpn_trust` | the OpenVPN lab on the guest (`openvpn_seed.sh lab`, then `port/test/configure.sh`) | what the port's Trust helper parses from each certificate and the OpenVPN helper's certificates, keys masked (`openvpn_trust.php`), into crates/ferrowall-api's `testdata/trust/openvpn.json` |
+| `firmware` | crates/ferrowall-api's `testdata/firmware/cases.json` | Core's FirmwareController over a stand-in Backend answering from the cases (`firmware.php`), into `testdata/firmware/golden.json` |
 | `gettext` | the installed menus, forms, models and field types | `gettext()` in German for every msgid the ported code translates (`gettext.php`), and the German catalog cut down to those msgids (`testdata/locale/`) |
 
 `fields` and `validate` record each case twice: in English, and in German as
@@ -112,5 +114,5 @@ RADIUS is UDP, which its forward can't carry), with Stephen's OK; `history_seed.
 box randomises per boot); and a fresh web GUI (`configctl webgui restart`) before the API key
 cases (upstream-php-bugs #73).
 
-Recorded on OPNsense 26.7.10 (PHP 8.5.13). ferrowall never runs these scripts; they exist so
+Recorded on OPNsense 26.7.11 (PHP 8.5.13_1). ferrowall never runs these scripts; they exist so
 anyone can re-record the golden files and see where they came from.

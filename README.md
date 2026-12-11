@@ -8,10 +8,11 @@ system it runs on.
 
 ## Status
 
-0.1.1, verified against OPNsense 26.7.10p1.
+0.1.1, verified against OPNsense 26.7.10p1; the next release, 0.2.0, is verified against
+26.7.11.
 
-This branch targets OPNsense 26.7.10: its recordings, form and model copies and parity runs are
-from that release (`docs/releases/26.7.10.md` lists what it changed and where ferrowall carried
+This branch targets OPNsense 26.7.11: its recordings, form and model copies and parity runs are
+from that release (`docs/releases/26.7.11.md` lists what it changed and where ferrowall carried
 it; `tools/release/README.md` is the procedure for the next one).
 
 The code is being rebuilt, one OPNsense area at a time, into a history that can be reviewed
@@ -166,7 +167,7 @@ menu has been ported.
 
 The update guard: each release carries the checksums of the OPNsense files it was verified
 with (`crates/ferrowall-api/guard/<version>.json`, recorded by `tools/guard/record.sh`; today
-26.7.10p1). On the box, ferrowall hashes the controllers, forms, models, views and legacy
+26.7.11). On the box, ferrowall hashes the controllers, forms, models, views and legacy
 pages it relies on and compares them with the closest verified version. A page standing on a
 changed file is read-only in ferrowall: its config writes are refused (for every user) with a
 message, and it shows a banner linking to the same page in the OPNsense GUI. Reads, searches
@@ -182,8 +183,8 @@ updates `main` with it.
 ## Install
 
 ferrowall is a FreeBSD package in a signed repository on GitHub Pages
-(`https://stephencox.github.io/ferrowall-pkg/`). On the OPNsense box (26.7.10), as root, add
-the repository and its public key, then install:
+(`https://stephencox.github.io/ferrowall-pkg/`). On the OPNsense box (26.7.10p1 for 0.1.1,
+26.7.11 for 0.2.0), as root, add the repository and its public key, then install:
 
 ```
 fetch -o /usr/local/etc/pkg/keys/ferrowall.pub https://stephencox.github.io/ferrowall-pkg/ferrowall.pub

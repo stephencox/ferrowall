@@ -682,5 +682,5 @@ case "${1:-}" in
   menu) record_menu ;;
   forms) record_forms ;;
   gettext) record_gettext ;;
-  *) echo "usage: $0 xml|fields|php|rules|openvpn|unbound|dhcp|monit|ids|ipsec|openvpn_trust|filter_inc|configd|models|validate|json|auth|acl|menu|forms" >&2; exit 2 ;;
+  *) echo "usage: $0 xml|fields|php|rules|openvpn|unbound|dhcp|monit|ids|ipsec|wireguard|cidr_range|openvpn_trust|filter_inc|configd|models|validate|json|defaults|firmware|auth|acl|menu|forms|gettext" >&2; exit 2 ;;
 esac

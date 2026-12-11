@@ -1,4 +1,4 @@
 {
  "configd": "filter find_table_references 192.0.2.250",
- "body": "{\"status\":\"ok\",\"matches\":[\"bogons\"]}\n"
+ "body": "{\"status\":\"ok\",\"matches\":[\"bogons\",\"lab_nested\",\"lab_nets\"]}\n"
 }

@@ -101,6 +101,33 @@ fn rules(lab: &Lab) -> Vec<(String, String, String, String)> {
         .collect()
 }
 
+/// The recorded address search found its rules through the alias tables (configd's
+/// `filter find_table_references`): a recording made while the box had no alias tables
+/// would replay an empty search, which any answer matches.
+#[test]
+fn the_recorded_address_search_finds_rules_through_the_aliases() {
+    let answer: Value = serde_json::from_str(
+        crate::lab::recording("firewall_filter_search_address")["body"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    let descriptions: Vec<&str> = answer["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|row| row["description"].as_str())
+        .collect();
+    assert!(descriptions.contains(&"Lab rule"), "{answer}");
+    let tables: Value = serde_json::from_str(
+        crate::lab::recording("firewall_filter_configd_find")["body"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    assert!(tables["matches"].as_array().unwrap().len() > 1, "{tables}");
+}
+
 #[tokio::test]
 async fn each_interface_tab_lists_the_rules_php_lists() {
     let lab = rules_lab();

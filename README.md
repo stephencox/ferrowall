@@ -194,6 +194,11 @@ sysrc -f /etc/rc.conf.d/ferrowall ferrowall_enable=YES
 configctl ferrowall start
 ```
 
+Update OPNsense first, then ferrowall: a release is verified against one OPNsense release.
+On an older box (0.2.0 on 26.7.10p1) its update guard finds the files 26.7.11 changed, among
+them the base controller and field types every MVC page stands on, so almost every page is
+read-only in ferrowall until OPNsense is updated (the stock GUI is unaffected).
+
 Then open `https://<box>:8443` and sign in as you do in the stock GUI. ferrowall starts at boot
 from then on. `configctl ferrowall status|stop|restart` manage it, and `ferrowall_listen` in
 `/etc/rc.conf.d/ferrowall` moves it to another address or port (default `0.0.0.0:8443`).

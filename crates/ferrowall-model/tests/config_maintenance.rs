@@ -135,3 +135,60 @@ fn defaults_reset_writes_what_php_writes_for_each_section() {
     assert_eq!(resets.len(), 50);
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
+
+/// Two models at one mount, written in `order`, under `<dir>/OPNsense/<name>/<name>.{php,xml}`.
+fn two_models_at_one_mount(order: [&str; 2]) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    for name in order {
+        let module = dir.path().join("OPNsense").join(name);
+        std::fs::create_dir_all(&module).unwrap();
+        std::fs::write(
+            module.join(format!("{name}.php")),
+            format!(
+                "<?php\n\nnamespace OPNsense\\{name};\n\nuse OPNsense\\Base\\BaseModel;\n\nclass {name} extends BaseModel\n{{\n}}\n"
+            ),
+        )
+        .unwrap();
+        std::fs::write(
+            module.join(format!("{name}.xml")),
+            format!(
+                "<model>\n  <mount>/OPNsense/shared</mount>\n  <description>from {name}</description>\n  <items/>\n</model>\n"
+            ),
+        )
+        .unwrap();
+    }
+    dir
+}
+
+fn listed(dir: &Path) -> Vec<String> {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .flatten()
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect()
+}
+
+#[test]
+fn a_shared_mount_goes_to_the_last_model_in_the_directorys_own_order() {
+    // PHP's RecursiveDirectoryIterator reads the directory unsorted (readdir) and the last
+    // model at a mount wins. Pick a layout this file system lists out of name order, so a
+    // sorted walk would give the other model.
+    let dir = [["Zed", "Abe"], ["Abe", "Zed"]]
+        .into_iter()
+        .map(two_models_at_one_mount)
+        .find(|dir| {
+            let order = listed(&dir.path().join("OPNsense"));
+            let mut sorted = order.clone();
+            sorted.sort();
+            order != sorted
+        })
+        .expect(
+            "this file system lists directories in name order; the test needs one that doesn't",
+        );
+    let last = listed(&dir.path().join("OPNsense")).pop().unwrap();
+    let cm = ConfigMaintenance::load(dir.path());
+    assert_eq!(
+        cm.map()["OPNsense.shared"].description,
+        format!("from {last}")
+    );
+}

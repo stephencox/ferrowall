@@ -104,9 +104,10 @@ impl ConfigMaintenance {
     /// `loadModels()`: each model whose class (`<path>.php` beside `<path>.xml`) extends
     /// BaseModel itself, by its mount (`/a/b+` as `a.b`); volatile models have none.
     pub fn load(models_dir: &Path) -> ConfigMaintenance {
+        // Unsorted, as PHP's RecursiveDirectoryIterator reads it: where two models share a
+        // mount, the last one in the directory's own order wins, as in PHP.
         let mut found = Vec::new();
         files(models_dir, &mut found);
-        found.sort();
         let mut map = BTreeMap::new();
         for php in found
             .iter()

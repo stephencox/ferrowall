@@ -1,6 +1,10 @@
-// The last answer of every read, for the session, so a list can show its last data at once
-// while it asks again. Every write empties it (`begin`, then again in `finish`), and a read
-// answered after a write was sent is not kept: it may be older than the write.
+// The last answer of every POST read (a search, or one of `READ_POSTS`), for the session, so
+// a list can show its last data at once while it asks again. A GET is a read too, so it
+// empties nothing, but its answer is never kept: nothing peeks at one, and GETs carry the
+// translations catalogue, config diffs and generated keys and OTP seeds, which have no
+// business sitting in memory. Every write empties the store (`begin`, then again in
+// `finish`), and a read answered after a write was sent is not kept: it may be older than
+// the write.
 //
 // Callers must not mutate what `peek` returns: the same object is handed out each time.
 
@@ -114,6 +118,8 @@ export function forgetAll(): void {
 export interface Started {
   readonly key: string;
   readonly read: boolean;
+  /** A POST read, whose answer is kept; a GET's never is. */
+  readonly keep: boolean;
   readonly generation: number;
 }
 
@@ -129,15 +135,21 @@ export function begin(
     generation += 1;
     forgetAll();
   }
-  return { key: keyOf(method, url, body), read, generation };
+  return {
+    key: keyOf(method, url, body),
+    read,
+    keep: read && method === "POST",
+    generation,
+  };
 }
 
 /**
  * Note that a call ended. A write empties the store again and counts as a new generation,
  * however it ended: call this for it on every path that ends (a sign-in never settles, so
  * it does not run there, which is harmless: the page navigates to the login screen). A read
- * passes its answer only when it was ok, and it is kept only if no write was sent or ended
- * since `begin`: such a read may have been served before the write took effect.
+ * passes its answer only when it was ok, and a POST read's is kept only if no write was sent
+ * or ended since `begin`: such a read may have been served before the write took effect. A
+ * GET's answer is never kept.
  */
 export function finish(started: Started, answer?: unknown): void {
   if (!started.read) {
@@ -145,7 +157,12 @@ export function finish(started: Started, answer?: unknown): void {
     forgetAll();
     return;
   }
-  if (answer === undefined || started.generation !== generation) return;
+  if (
+    !started.keep ||
+    answer === undefined ||
+    started.generation !== generation
+  )
+    return;
   kept.delete(started.key);
   kept.set(started.key, answer);
   if (kept.size > KEPT_MAX) {

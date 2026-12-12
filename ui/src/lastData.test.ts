@@ -32,6 +32,15 @@ describe("lastData", () => {
     expect(peek("POST", "/api/b/searchItem", { current: 1 })).toBeUndefined();
   });
 
+  test("a GET is a read that is never kept and drops nothing", () => {
+    keep("POST", "/api/a/searchItem", { current: 1 }, { rows: [1] });
+    keep("GET", "/ferrowall/translations", undefined, { Search: "Search" });
+    expect(peek("GET", "/ferrowall/translations")).toBeUndefined();
+    expect(peek("POST", "/api/a/searchItem", { current: 1 })).toEqual({
+      rows: [1],
+    });
+  });
+
   test("isRead", () => {
     expect(isRead("GET", "/api/x/y")).toBe(true);
     expect(isRead("POST", "/api/cron/settings/search_jobs")).toBe(true);
@@ -104,18 +113,20 @@ describe("lastData", () => {
     expect(isRead("POST", "/api/kea/leases4/del_lease/")).toBe(false);
   });
 
+  const u = (i: number) => `/u/${i}/search`;
+
   test("at most 200 kept, oldest first", () => {
-    for (let i = 0; i <= KEPT_MAX; i++) keep("GET", `/u/${i}`, undefined, i);
-    expect(peek("GET", "/u/0")).toBeUndefined();
-    expect(peek("GET", "/u/1")).toBe(1);
-    expect(peek("GET", `/u/${KEPT_MAX}`)).toBe(KEPT_MAX);
+    for (let i = 0; i <= KEPT_MAX; i++) keep("POST", u(i), undefined, i);
+    expect(peek("POST", u(0))).toBeUndefined();
+    expect(peek("POST", u(1))).toBe(1);
+    expect(peek("POST", u(KEPT_MAX))).toBe(KEPT_MAX);
   });
 
   test("an answer kept again counts as newest", () => {
-    for (let i = 0; i < KEPT_MAX; i++) keep("GET", `/u/${i}`, undefined, i);
-    keep("GET", "/u/0", undefined, "again");
-    keep("GET", `/u/${KEPT_MAX}`, undefined, KEPT_MAX);
-    expect(peek("GET", "/u/0")).toBe("again");
-    expect(peek("GET", "/u/1")).toBeUndefined();
+    for (let i = 0; i < KEPT_MAX; i++) keep("POST", u(i), undefined, i);
+    keep("POST", u(0), undefined, "again");
+    keep("POST", u(KEPT_MAX), undefined, KEPT_MAX);
+    expect(peek("POST", u(0))).toBe("again");
+    expect(peek("POST", u(1))).toBeUndefined();
   });
 });

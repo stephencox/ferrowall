@@ -52,9 +52,10 @@ function parse(text: string): unknown {
 }
 
 /**
- * A call to the API. A read's answer is kept under `keyBody` with its method and URL: the
- * body sent, unless the caller files it under another that names the same answer each time
- * (a search whose body carries the time it was sent).
+ * A call to the API. A POST read's answer (a search's, or one of `READ_POSTS`) is kept under
+ * `keyBody` with its method and URL: the body sent, unless the caller files it under another
+ * that names the same answer each time (a search whose body carries the time it was sent).
+ * A GET's answer is never kept.
  */
 export async function call<T>(
   method: "GET" | "POST",

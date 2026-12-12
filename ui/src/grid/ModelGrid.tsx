@@ -21,7 +21,6 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
-import Fab from "@mui/material/Fab";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
@@ -696,7 +695,17 @@ export function ModelGrid({
       {t("Delete selected")}
     </Button>
   );
-  const adds = Boolean(dialog && endpoints.add);
+  const addButton = dialog && endpoints.add && (
+    <Button
+      // Apply is the one primary action of a grid that has it.
+      variant={apply ? "outlined" : "contained"}
+      fullWidth={phone}
+      startIcon={<AddIcon />}
+      onClick={() => setEditing({ kind: "add" })}
+    >
+      {t("Add")}
+    </Button>
+  );
   const pagination = (
     <TablePagination
       component="div"
@@ -756,11 +765,12 @@ export function ModelGrid({
     });
   };
   const body = (
-    // On a phone the Add button floats over the end of the list; room is left for it.
-    <Stack spacing={2} sx={phone && adds ? { pb: 8 } : undefined}>
+    <Stack spacing={2}>
       {phone ? (
         <>
           {searchField}
+          {/* Each grid's own Add, in the grid: a page can show several grids at once. */}
+          {addButton}
           {(actions || deleteSelected) && (
             <Stack
               direction="row"
@@ -780,16 +790,7 @@ export function ModelGrid({
           <Box sx={{ flexGrow: 1 }} />
           {actions}
           {deleteSelected}
-          {adds && (
-            <Button
-              // Apply is the one primary action of a grid that has it.
-              variant={apply ? "outlined" : "contained"}
-              startIcon={<AddIcon />}
-              onClick={() => setEditing({ kind: "add" })}
-            >
-              {t("Add")}
-            </Button>
-          )}
+          {addButton}
           <IconButton
             aria-label={maximized ? t("Minimize grid") : t("Maximize grid")}
             onClick={() => setMaximized(!maximized)}
@@ -972,16 +973,6 @@ export function ModelGrid({
           </Button>
         </DialogActions>
       </Dialog>
-      {phone && adds && (
-        <Fab
-          color="primary"
-          aria-label={t("Add")}
-          onClick={() => setEditing({ kind: "add" })}
-          sx={{ position: "fixed", right: 16, bottom: 16 }}
-        >
-          <AddIcon />
-        </Fab>
-      )}
     </Stack>
   );
   // A phone has no Minimize button, so its grid is never maximized.

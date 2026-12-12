@@ -619,13 +619,51 @@ describe("on a phone", () => {
     );
   });
 
-  test("Add is a floating button", async () => {
-    serve({ [endpoints.search]: () => recorded("cron_search_all") });
-    show();
-    await screen.findByText("zeta");
-    expect(screen.getByRole("button", { name: "Add" })).toHaveClass(
-      "MuiFab-root",
+  test("Add is a button in the grid, one per grid on a page with several", async () => {
+    const other = { ...endpoints, get: "/api/cron/settings/get_other/" };
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.get]: () => recorded("cron_get_job_new"),
+      [other.get]: () => recorded("cron_get_job_new"),
+    });
+    render(
+      <>
+        <section aria-label="Jobs">
+          <ModelGrid
+            grid={grid}
+            dialog={dialog}
+            endpoints={endpoints}
+            title="Job"
+          />
+        </section>
+        <section aria-label="Others">
+          <ModelGrid
+            grid={grid}
+            dialog={dialog}
+            endpoints={other}
+            title="Other"
+          />
+        </section>
+      </>,
     );
+    const jobs = screen.getByRole("region", { name: "Jobs" });
+    const others = screen.getByRole("region", { name: "Others" });
+    await within(jobs).findByText("zeta");
+    await within(others).findByText("zeta");
+    const add = within(jobs).getByRole("button", { name: "Add" });
+    expect(add).not.toHaveClass("MuiFab-root");
+    expect(add).toHaveClass("MuiButton-contained");
+    expect(screen.getAllByRole("button", { name: "Add" })).toHaveLength(2);
+
+    await userEvent.click(add);
+    await screen.findByRole("dialog", { name: "Job" });
+    expect(sent.at(-1)?.url).toBe(endpoints.get);
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    await userEvent.click(within(others).getByRole("button", { name: "Add" }));
+    await screen.findByRole("dialog", { name: "Other" });
+    expect(sent.at(-1)?.url).toBe(other.get);
   });
 
   test("a long unbroken value stays inside the card", async () => {

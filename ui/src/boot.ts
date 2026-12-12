@@ -20,6 +20,12 @@ export function startBoot(pathname: string, registry?: Pages): Boot {
       "/ferrowall/translations",
     ),
   };
+  // A request that fails before anything waits on it (a network that is down) would be an
+  // "Uncaught (in promise)" in the console: each gets a handler that does nothing. It is
+  // added beside the promise, not in its place, so the shell, menu and catalogue still see
+  // the failure when they wait on it.
+  for (const promise of [boot.shell, boot.menu, boot.translations])
+    promise.catch(() => {});
   preloadPage(pathname, registry);
   return boot;
 }

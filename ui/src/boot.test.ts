@@ -43,3 +43,32 @@ test("a path with no page of its own loads no page code", () => {
   startBoot("/ui/cron", registry);
   expect(load).not.toHaveBeenCalled();
 });
+
+/** Node's `process`, where vitest runs, as far as the test below uses it: the UI's types are
+ * the browser's, which have none. */
+interface Rejections {
+  on(event: "unhandledRejection", listener: (reason: unknown) => void): void;
+  off(event: "unhandledRejection", listener: (reason: unknown) => void): void;
+}
+const { process } = globalThis as typeof globalThis & { process: Rejections };
+
+test("a failed boot request is handled, and still rejects for whoever waits on it", async () => {
+  const unhandled: unknown[] = [];
+  const note = (reason: unknown) => unhandled.push(reason);
+  process.on("unhandledRejection", note);
+  try {
+    // A network that fails at once, before anything waits on the answers.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+    const boot = startBoot("/ui/cron", new Map());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(unhandled).toEqual([]);
+    await expect(boot.shell).rejects.toThrow("Failed to fetch");
+    await expect(boot.menu).rejects.toThrow("Failed to fetch");
+    await expect(boot.translations).rejects.toThrow("Failed to fetch");
+  } finally {
+    process.off("unhandledRejection", note);
+  }
+});

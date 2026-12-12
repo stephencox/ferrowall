@@ -27,6 +27,7 @@ import { PageBoundary } from "./PageBoundary";
 import { PhpGuiPage } from "./PhpGuiPage";
 import { StatusBanner, StatusDot, useSystemStatus } from "./SystemStatus";
 import type { MenuEntry, ShellFacts } from "./types";
+import { APPBAR_HEIGHT, SIDEBAR } from "../theme";
 
 const DRAWER = 280;
 
@@ -77,7 +78,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
         position="fixed"
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       >
-        <Toolbar sx={{ gap: 2 }}>
+        <Toolbar sx={{ gap: 2, minHeight: APPBAR_HEIGHT }}>
           {!wide && (
             <IconButton
               color="inherit"
@@ -88,6 +89,13 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
               <MenuIcon />
             </IconButton>
           )}
+          {/* The product's own name, not a translated text. */}
+          <Typography
+            variant="caption"
+            sx={{ color: "text.secondary", fontWeight: 600 }}
+          >
+            ferrowall
+          </Typography>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }} noWrap>
             {facts?.hostname}
           </Typography>
@@ -107,10 +115,16 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
         sx={{
           width: DRAWER,
           flexShrink: 0,
-          "& .MuiDrawer-paper": { width: DRAWER, boxSizing: "border-box" },
+          "& .MuiDrawer-paper": {
+            width: DRAWER,
+            boxSizing: "border-box",
+            backgroundColor: SIDEBAR.background,
+            color: SIDEBAR.text,
+            border: 0,
+          },
         }}
       >
-        <Toolbar />
+        <Toolbar sx={{ minHeight: APPBAR_HEIGHT }} />
         {menu && facts && (
           <Menu
             entries={menu}
@@ -121,8 +135,16 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
           />
         )}
       </Drawer>
-      <Box component="main" sx={{ flexGrow: 1, p: 3, minWidth: 0 }}>
-        <Toolbar />
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          p: { xs: 2, md: 3 },
+          minWidth: 0,
+          backgroundColor: "background.default",
+        }}
+      >
+        <Toolbar sx={{ minHeight: APPBAR_HEIGHT }} />
         {failed && <Alert severity="error">{failed}</Alert>}
         {!facts || !menu ? (
           !failed && <LinearProgress />

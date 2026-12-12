@@ -18,7 +18,7 @@ export function Breadcrumbs({
   }, [title]);
   if (names.length === 0) return null;
   return (
-    <Typography variant="h5" component="h1" sx={{ mb: 2 }}>
+    <Typography variant="h5" component="h1" sx={{ mb: 2, fontWeight: 600 }}>
       {names.join(": ")}
     </Typography>
   );

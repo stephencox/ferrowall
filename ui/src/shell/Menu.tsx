@@ -23,6 +23,7 @@ import ListItemText from "@mui/material/ListItemText";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { destination, navigate } from "../navigation";
 import type { Pages } from "../pages";
+import { SIDEBAR } from "../theme";
 import { drawnLinks, isSection } from "./menu";
 import type { MenuEntry, ShellFacts } from "./types";
 
@@ -90,12 +91,12 @@ function Favorites({
   return (
     <>
       <ListItemButton
-        sx={{ pl: 2 }}
+        sx={{ pl: 2, color: SIDEBAR.text }}
         aria-expanded={open}
         data-menu-section
         onClick={() => setOpen(!open)}
       >
-        <ListItemIcon sx={{ minWidth: 36 }}>
+        <ListItemIcon sx={{ minWidth: 36, color: "inherit" }}>
           {ICONS[entry.CssClass] ?? <StarIcon />}
         </ListItemIcon>
         <ListItemText primary={entry.VisibleName} />
@@ -136,7 +137,7 @@ function Item({
   // its name lines up with the others.
   const icon =
     depth === 0 ? (
-      <ListItemIcon sx={{ minWidth: 36 }}>
+      <ListItemIcon sx={{ minWidth: 36, color: "inherit" }}>
         {ICONS[entry.CssClass] ?? <ExtensionIcon />}
       </ListItemIcon>
     ) : null;
@@ -145,7 +146,7 @@ function Item({
     return (
       <>
         <ListItemButton
-          sx={indent}
+          sx={{ ...indent, color: SIDEBAR.text }}
           aria-expanded={open}
           data-menu-section
           onClick={() => setToggled(!open)}
@@ -209,8 +210,17 @@ function Link({
     <ListItemButton
       component="a"
       href={href}
-      sx={{ pl: 2 + depth * 2 }}
+      sx={{
+        pl: 2 + depth * 2,
+        color: selected ? SIDEBAR.active : SIDEBAR.text,
+        borderLeft: "3px solid transparent",
+        ...(selected && {
+          borderLeftColor: SIDEBAR.activeBar,
+          backgroundColor: "rgba(242, 140, 40, 0.12)",
+        }),
+      }}
       selected={selected}
+      aria-current={selected ? "page" : undefined}
       data-menu-url={entry.Url}
       {...((target.kind === "php" || target.kind === "external") && {
         target: "_blank",

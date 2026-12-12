@@ -457,4 +457,32 @@ describe("the shell", () => {
       await screen.findByRole("button", { name: "Remove Favorite" }),
     ).toBeVisible();
   });
+
+  test("the header shows the host and the ferrowall mark, never OPNsense's", async () => {
+    await shown("/ui/core/firmware#status");
+    expect(await screen.findByText("labgate.internal")).toBeInTheDocument();
+    expect(screen.getByText("ferrowall")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("banner")).queryByText(/OPNsense/),
+    ).toBeNull();
+  });
+
+  test("the open page's menu item is marked current", async () => {
+    const menu = await shown("/ui/core/firmware#status");
+    const current = within(menu)
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("aria-current") === "page");
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveAttribute(
+      "data-menu-url",
+      "/ui/core/firmware#status",
+    );
+  });
+
+  test("the page title is the menu path as stock heads it", async () => {
+    await shown("/ui/core/firmware#status");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+      "System: Firmware: Status",
+    );
+  });
 });

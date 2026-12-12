@@ -109,6 +109,9 @@ export const theme = createTheme({
           backgroundColor: t.palette.background.paper,
           backgroundImage: "none",
           boxShadow: "none",
+          // A Paper draws the outlined variant's border all round; the bar keeps only its
+          // bottom one.
+          border: 0,
           borderBottom: `1px solid ${t.palette.divider}`,
         }),
       },

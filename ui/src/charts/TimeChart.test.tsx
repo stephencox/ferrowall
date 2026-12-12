@@ -93,11 +93,11 @@ test("a bubble's click names its series and point; a hidden one draws nothing", 
   expect(picked).toHaveBeenCalledTimes(2);
 });
 
-/** The chart's svg, sized as drawn (800 wide) so client x is chart x. */
-function svgOf(name: string): SVGSVGElement {
+/** The chart's svg, its box `width` wide: at 800 (as drawn), client x is chart x. */
+function svgOf(name: string, width = 800): SVGSVGElement {
   const svg = screen.getByRole("img", { name }) as unknown as SVGSVGElement;
   svg.getBoundingClientRect = () =>
-    ({ left: 0, top: 0, width: 800, height: 300 }) as DOMRect;
+    ({ left: 0, top: 0, width, height: 300 }) as DOMRect;
   return svg;
 }
 
@@ -240,6 +240,76 @@ test("dragging selects a range, narrower ones widen to minRange", () => {
   svg = svgOf("Zoom");
   // Neither point is inside the range: nothing is drawn.
   expect(svg.querySelector("path")?.getAttribute("d")).toBe("");
+});
+
+test("in a box wider than the drawing, the mouse picks the time under it", () => {
+  // The drawing keeps its shape (800 by 300), centered in a 1600 px box: it starts at 400.
+  const onRange = vi.fn();
+  const series: Series[] = [
+    {
+      label: "a",
+      points: [
+        { x: 0, y: 1 },
+        { x: 690_000, y: 2 },
+      ],
+    },
+  ];
+  render(
+    <TimeChart
+      title="Wide"
+      series={series}
+      logarithmic={false}
+      zoom={{ range: null, minRange: 100_000, onRange }}
+    />,
+  );
+  const svg = svgOf("Wide", 1600);
+  fireEvent.mouseDown(svg, { clientX: 400 + 160 });
+  fireEvent.mouseUp(svg, { clientX: 400 + 460 });
+  expect(onRange).toHaveBeenLastCalledWith([100_000, 400_000]);
+});
+
+test("the chart draws as wide as its box", () => {
+  // The svg measured 1490 px wide: the plot runs from x 60 to 1430, 2 px a second here.
+  class Observer {
+    constructor(private readonly report: ResizeObserverCallback) {}
+    observe(target: Element) {
+      this.report(
+        [
+          {
+            target,
+            contentRect: { width: 1490 },
+          } as unknown as ResizeObserverEntry,
+        ],
+        this,
+      );
+    }
+    disconnect() {}
+    unobserve() {}
+  }
+  vi.stubGlobal("ResizeObserver", Observer);
+  const onRange = vi.fn();
+  const series: Series[] = [
+    {
+      label: "a",
+      points: [
+        { x: 0, y: 1 },
+        { x: 690_000, y: 2 },
+      ],
+    },
+  ];
+  render(
+    <TimeChart
+      title="Full"
+      series={series}
+      logarithmic={false}
+      zoom={{ range: null, minRange: 100_000, onRange }}
+    />,
+  );
+  const svg = svgOf("Full", 1490);
+  expect(svg).toHaveAttribute("viewBox", "0 0 1490 300");
+  fireEvent.mouseDown(svg, { clientX: 260 });
+  fireEvent.mouseUp(svg, { clientX: 860 });
+  expect(onRange).toHaveBeenLastCalledWith([100_000, 400_000]);
 });
 
 test("the readout lists every series at the hovered time", () => {

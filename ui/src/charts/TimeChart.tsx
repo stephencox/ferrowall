@@ -8,7 +8,7 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { byteFormat } from "../grid/ModelGrid";
 
 /** One series: its label and its points, x a time in milliseconds; a bubble's radius
@@ -45,7 +45,10 @@ export const DARK_TWO = [
   "#666666",
 ];
 
+/** The width drawn until the svg is measured (and where it can't be). */
 const WIDTH = 800;
+/** The narrowest drawing: a narrower box scales it down rather than squeeze the plot. */
+const MIN_WIDTH = 240;
 const HEIGHT = 300;
 const PAD = { left: 60, right: 50, top: 10, bottom: 30 };
 
@@ -206,6 +209,18 @@ export function TimeChart({
   legend?: boolean;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
+  // Drawn as wide as the svg is, so its text keeps its size and the mouse its place.
+  const [width, setWidth] = useState(WIDTH);
+  useEffect(() => {
+    const element = svgRef.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const found = entries[entries.length - 1]?.contentRect.width;
+      if (found) setWidth(Math.max(MIN_WIDTH, Math.round(found)));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const dragFrom = useRef<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const drawn = stack && !logarithmic ? stacked(series) : series;
@@ -230,7 +245,7 @@ export function TimeChart({
   const leftMax = top ?? axisMax("y");
   const rightMax = axisMax("y1");
   const hasRight = shown.some((one) => one.axis === "y1");
-  const plotWidth = WIDTH - PAD.left - PAD.right;
+  const plotWidth = width - PAD.left - PAD.right;
   const x = (time: number) =>
     PAD.left + ((time - first) / (last - first || 1)) * plotWidth;
   const scales = {
@@ -243,7 +258,8 @@ export function TimeChart({
     return (value: number) =>
       scale(limit === undefined ? value : Math.min(value, limit));
   };
-  const ticks = 6;
+  // Six time ticks on the 800 px drawing, fewer where a narrower one would crowd them.
+  const ticks = Math.max(2, Math.min(6, Math.round(plotWidth / 115)));
   const xTicks = Array.from(
     { length: ticks + 1 },
     (_, index) => first + ((last - first) * index) / ticks,
@@ -258,8 +274,11 @@ export function TimeChart({
   /** The time under a mouse event's x. */
   const timeAt = (event: MouseEvent) => {
     const box = svgRef.current?.getBoundingClientRect();
-    if (!box || box.width === 0) return null;
-    const chartX = ((event.clientX - box.left) / box.width) * WIDTH;
+    if (!box || box.width === 0 || box.height === 0) return null;
+    // The viewBox keeps its shape (xMidYMid meet): scaled to fit the box, centered in it.
+    const scale = Math.min(box.width / width, box.height / height);
+    const left = box.left + (box.width - width * scale) / 2;
+    const chartX = (event.clientX - left) / scale;
     return first + ((chartX - PAD.left) / plotWidth) * (last - first || 1);
   };
   const endDrag = (event: MouseEvent) => {
@@ -311,7 +330,7 @@ export function TimeChart({
         ref={svgRef}
         role={bubbles && onPoint ? "group" : "img"}
         aria-label={title}
-        viewBox={`0 0 ${WIDTH} ${height}`}
+        viewBox={`0 0 ${width} ${height}`}
         sx={{ width: "100%", height, userSelect: "none" }}
         onMouseDown={(event: MouseEvent) => {
           if (zoom) dragFrom.current = timeAt(event);
@@ -327,7 +346,7 @@ export function TimeChart({
       >
         <line
           x1={PAD.left}
-          x2={WIDTH - PAD.right}
+          x2={width - PAD.right}
           y1={height - PAD.bottom}
           y2={height - PAD.bottom}
           stroke="currentColor"
@@ -339,6 +358,7 @@ export function TimeChart({
           y={scales.y}
           label={axisLabels?.y}
           height={height}
+          width={width}
         />
         {hasRight && (
           <Axis
@@ -347,6 +367,7 @@ export function TimeChart({
             y={scales.y1}
             label={axisLabels?.y1}
             height={height}
+            width={width}
           />
         )}
         {times.length > 0 &&
@@ -405,8 +426,8 @@ export function TimeChart({
         })}
         {bubbles && onPoint && (
           // Each bubble one can act on is a round button over it.
-          <foreignObject x={0} y={0} width={WIDTH} height={height}>
-            <Box sx={{ position: "relative", width: WIDTH, height }}>
+          <foreignObject x={0} y={0} width={width} height={height}>
+            <Box sx={{ position: "relative", width, height }}>
               {shown.flatMap((one) => {
                 const y = yOf(one);
                 return one.points
@@ -475,17 +496,19 @@ function Axis({
   y,
   label,
   height,
+  width,
 }: {
   side: "left" | "right";
   max: number;
   y: (value: number) => number;
   label?: string;
   height: number;
+  width: number;
 }) {
   const left = side === "left";
-  const tickX = left ? PAD.left - 8 : WIDTH - PAD.right + 8;
+  const tickX = left ? PAD.left - 8 : width - PAD.right + 8;
   const anchor = left ? "end" : "start";
-  const titleX = left ? 12 : WIDTH - 8;
+  const titleX = left ? 12 : width - 8;
   return (
     <>
       <text

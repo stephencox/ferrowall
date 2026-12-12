@@ -65,11 +65,14 @@ test("focusing the native select hands focus to the button", () => {
   expect(screen.getByRole("button", { name: /Interface/ })).toHaveFocus();
 });
 
-test("the open list is checkboxes in a listbox", async () => {
+test("the open list is a dialog of checkboxes in a group named by the field", async () => {
   const { onChange } = pick(["lan"]);
-  await userEvent.click(screen.getByRole("button", { name: /Interface/ }));
-  const list = screen.getByRole("listbox");
-  expect(list).toHaveAttribute("aria-multiselectable", "true");
+  const button = screen.getByRole("button", { name: /Interface/ });
+  expect(button).toHaveAttribute("aria-haspopup", "dialog");
+  await userEvent.click(button);
+  expect(screen.getByRole("dialog", { name: "Interface" })).toBeVisible();
+  const list = screen.getByRole("group", { name: "Interface" });
+  expect(screen.queryByRole("listbox")).toBeNull();
   const boxes = within(list).getAllByRole("checkbox");
   expect(boxes).toHaveLength(3);
   expect(within(list).getByRole("checkbox", { name: "LAN" })).toBeChecked();
@@ -83,18 +86,18 @@ test("the button opens on Enter and Space, Escape closes the list", async () => 
   const button = screen.getByRole("button", { name: /Interface/ });
   button.focus();
   await userEvent.keyboard("{Enter}");
-  expect(screen.getByRole("listbox")).toBeVisible();
+  expect(screen.getByRole("group", { name: "Interface" })).toBeVisible();
   await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+  await vi.waitFor(() => expect(screen.queryByRole("group")).toBeNull());
   button.focus();
   await userEvent.keyboard(" ");
-  expect(screen.getByRole("listbox")).toBeVisible();
+  expect(screen.getByRole("group", { name: "Interface" })).toBeVisible();
 });
 
 test("Select All and Clear All", async () => {
   const { onChange } = pick(["wan"]);
   await userEvent.click(screen.getByRole("button", { name: /Interface/ }));
-  const list = screen.getByRole("listbox");
+  const list = screen.getByRole("group", { name: "Interface" });
   await userEvent.click(
     within(list).getByRole("button", { name: "Select All" }),
   );
@@ -114,7 +117,7 @@ test("optgroups show as headings", async () => {
   const { native } = pick([], grouped);
   expect(native?.querySelector('optgroup[label="Interfaces"]')).not.toBeNull();
   await userEvent.click(screen.getByRole("button", { name: /Interface/ }));
-  const list = screen.getByRole("listbox");
+  const list = screen.getByRole("group", { name: "Interface" });
   expect(within(list).getByText("Interfaces")).toBeVisible();
   expect(within(list).getByText("Aliases")).toBeVisible();
 });
@@ -130,7 +133,7 @@ test("values not among the options are kept and shown", async () => {
   // Ticking another option keeps the free value; it is listed, so it can be unticked.
   const more = pick(["lan", "10.0.0.0/8"]);
   await userEvent.click(screen.getByRole("button", { name: /Interface/ }));
-  const list = screen.getByRole("listbox");
+  const list = screen.getByRole("group", { name: "Interface" });
   await userEvent.click(within(list).getByRole("checkbox", { name: "WAN" }));
   expect(more.onChange).toHaveBeenLastCalledWith(["lan", "wan", "10.0.0.0/8"]);
   await userEvent.click(
@@ -155,7 +158,9 @@ test("an error marks the field, not the options in the list", async () => {
   const button = screen.getByRole("button", { name: /Interface/ });
   expect(button).toHaveAttribute("aria-invalid", "true");
   await userEvent.click(button);
-  const lan = within(screen.getByRole("listbox")).getByText("LAN");
+  const lan = within(
+    screen.getByRole("group", { name: "Interface" }),
+  ).getByText("LAN");
   expect(lan.closest("label")).not.toHaveClass("Mui-error");
 });
 
@@ -200,21 +205,22 @@ test("deleting a chip removes its value", async () => {
   await userEvent.click(remove);
   expect(onChange).toHaveBeenLastCalledWith(["10.0.0.0/8"]);
   // Deleting doesn't open the list.
-  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(screen.queryByRole("group")).toBeNull();
 });
 
 test("a tokenize field still picks from its options", async () => {
   const { onChange } = tokens(["lan", "10.0.0.0/8"]);
   const field = screen.getByRole("combobox", { name: "Content" });
+  expect(field).toHaveAttribute("aria-haspopup", "dialog");
   field.focus();
   await userEvent.keyboard("{Enter}");
-  const list = screen.getByRole("listbox");
+  const list = screen.getByRole("group", { name: "Content" });
   await userEvent.click(within(list).getByRole("checkbox", { name: "WAN" }));
   expect(onChange).toHaveBeenLastCalledWith(["lan", "wan", "10.0.0.0/8"]);
   await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+  await vi.waitFor(() => expect(screen.queryByRole("group")).toBeNull());
   await userEvent.click(within(field).getByText("LAN"));
-  expect(screen.getByRole("listbox")).toBeVisible();
+  expect(screen.getByRole("group", { name: "Content" })).toBeVisible();
 });
 
 test("an empty tokenize field shows its placeholder", () => {

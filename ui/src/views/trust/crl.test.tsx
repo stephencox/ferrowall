@@ -62,9 +62,12 @@ test("the revocation and settings pages load and save", async () => {
     within(dialog).getByRole("button", { name: /Superseded/ }),
   );
   await userEvent.click(
-    within(screen.getByRole("listbox")).getByRole("checkbox", {
-      name: "revoked.lab.internal",
-    }),
+    within(screen.getByRole("group", { name: /Superseded/ })).getByRole(
+      "checkbox",
+      {
+        name: "revoked.lab.internal",
+      },
+    ),
   );
   await userEvent.keyboard("{Escape}");
   expect(key).toHaveTextContent("Nothing selected");

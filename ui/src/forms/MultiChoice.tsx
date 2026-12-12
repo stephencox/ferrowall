@@ -261,7 +261,9 @@ export function MultiChoice({
             id: controlId,
             // The button is named by its label and what it reads; the token list by its label.
             "aria-labelledby": tokenize ? labelId : `${labelId} ${controlId}`,
-            "aria-haspopup": "listbox",
+            // The list opens as a dialog: a group of checkboxes with its own buttons,
+            // which a listbox, holding only options, can't be.
+            "aria-haspopup": "dialog",
             "aria-expanded": anchor !== null,
             // A button opens on Enter and Space itself; the token list is told to.
             onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
@@ -326,12 +328,15 @@ export function MultiChoice({
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         slotProps={{
-          paper: { sx: { minWidth: anchor?.offsetWidth, maxHeight: 400 } },
+          paper: {
+            role: "dialog",
+            "aria-labelledby": labelId,
+            sx: { minWidth: anchor?.offsetWidth, maxHeight: 400 },
+          },
         }}
       >
         <Box
-          role="listbox"
-          aria-multiselectable="true"
+          role="group"
           aria-labelledby={labelId}
           sx={{ display: "flex", flexDirection: "column", pb: 1 }}
         >

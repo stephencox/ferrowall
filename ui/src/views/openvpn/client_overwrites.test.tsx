@@ -55,9 +55,12 @@ test("the override dialog lists the servers and saves", async () => {
   );
   // The recording's server options, both masked to one uuid key: the last label is left.
   await userEvent.click(
-    within(screen.getByRole("listbox")).getByRole("checkbox", {
-      name: "lab_tap (1196 / UDP)",
-    }),
+    within(screen.getByRole("group", { name: "Servers" })).getByRole(
+      "checkbox",
+      {
+        name: "lab_tap (1196 / UDP)",
+      },
+    ),
   );
   await userEvent.keyboard("{Escape}");
   await userEvent.type(

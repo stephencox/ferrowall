@@ -87,3 +87,24 @@ export function flightTracker(now = () => performance.now()) {
     },
   };
 }
+
+/**
+ * The page to load whole before measuring: the app has no page of its own at /ui/, so the
+ * first measured page is entered from the last, as the SPA is entered from another page.
+ * @param {string[]} urls the pages to measure, in order
+ */
+export function warmupUrl(urls) {
+  return urls.length > 1 ? urls[urls.length - 1] : urls[0];
+}
+
+/**
+ * Whether a request counts toward "the data is in": calls to the API and to ferrowall's own
+ * endpoints, but not the streams (`.../stream`, `.../stream/1`, `.../stream_log`) a page such as
+ * the dashboard holds open for as long as it is shown.
+ * @param {string} url
+ */
+export function countsAsData(url) {
+  const { pathname } = new URL(url, "http://host");
+  if (!/^\/(api|ferrowall)\//.test(pathname)) return false;
+  return !/\/stream(_[a-z]+)?(\/|$)/.test(pathname);
+}

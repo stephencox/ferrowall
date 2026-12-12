@@ -97,3 +97,28 @@ test("a request that ended unseen does not hide one still pending", async () => 
   assert.equal(flight.busy, false);
   assert.equal(flight.lastDone, 7);
 });
+
+test("the warm-up page is the last, so the first is entered by navigation", async () => {
+  const { warmupUrl } = await import("../src/timing.js");
+  assert.equal(warmupUrl(["/ui/a", "/ui/b", "/ui/c"]), "/ui/c");
+  assert.equal(warmupUrl(["/ui/a"]), "/ui/a");
+});
+
+test("API and ferrowall calls count as data; streams and assets do not", async () => {
+  const { countsAsData } = await import("../src/timing.js");
+  assert.equal(countsAsData("http://h:1/api/core/service/search"), true);
+  assert.equal(countsAsData("http://h:1/ferrowall/menu"), true);
+  assert.equal(
+    countsAsData("http://h:1/api/diagnostics/cpu_usage/stream"),
+    false,
+  );
+  assert.equal(
+    countsAsData("http://h:1/api/diagnostics/traffic/stream/1"),
+    false,
+  );
+  assert.equal(
+    countsAsData("http://h:1/api/diagnostics/firewall/stream_log"),
+    false,
+  );
+  assert.equal(countsAsData("http://h:1/ui/assets/app.js"), false);
+});

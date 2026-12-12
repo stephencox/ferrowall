@@ -10,23 +10,27 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { contextOptions } from "../src/context.js";
-import { DESKTOP, isSpaUrl } from "../src/phone.js";
+import { DESKTOP, isSpaUrl, quiet } from "../src/phone.js";
 import { selectPages } from "../src/select.js";
 import { login } from "../src/session.js";
 import {
+  countsAsData,
   flightTracker,
   LAYOUT_TARGET,
   markerPath,
   markerSelector,
   REVISIT_TARGET,
   summarize,
+  warmupUrl,
 } from "../src/timing.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PAGES = JSON.parse(readFileSync(join(here, "../pages.json"), "utf8"));
 const CAP_MS = 15000;
 const QUIET_MS = 500;
-const ROWS = "[data-grid] tbody tr, [data-card]";
+// Inside a grid: its data rows, not the one "No results found" row (a single colspan cell),
+// or its cards.
+const ROWS = "tbody tr:not(:has(> td[colspan])), [data-card]";
 
 const { values: args } = parseArgs({
   options: {
@@ -58,7 +62,7 @@ function usage(message) {
 /** Tracks the API requests in flight and when the last one finished. */
 function watchApi(page) {
   const flight = flightTracker();
-  const isApi = (request) => /\/(api|ferrowall)\//.test(request.url());
+  const isApi = (request) => countsAsData(request.url());
   page.on("request", (request) => {
     if (isApi(request)) flight.start(request);
   });
@@ -132,7 +136,12 @@ async function run() {
       .pages.map(({ url }) => url)
       .filter(isSpaUrl);
     const api = watchApi(page);
-    await page.goto(`${base}/ui/`, { waitUntil: "load" });
+    if (urls.length === 0) {
+      console.error("no ferrowall pages selected");
+      return 1;
+    }
+    await page.goto(base + warmupUrl(urls), { waitUntil: "load" });
+    await quiet(page);
     const samples = [];
     for (const [index, url] of urls.entries()) {
       const sample = { url, layout: null, data: null, revisit: null };

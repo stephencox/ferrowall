@@ -122,3 +122,13 @@ test("API and ferrowall calls count as data; streams and assets do not", async (
   );
   assert.equal(countsAsData("http://h:1/ui/assets/app.js"), false);
 });
+
+test("pages that show the PHP GUI placeholder are counted, not sampled", async () => {
+  const { tally } = await import("../src/timing.js");
+  const a = sample("/a.php", 10, 20, null);
+  const b = sample("/ui/b", null, null, null);
+  const result = tally([{ sample: a }, { skipped: true }, { sample: b }]);
+  assert.deepEqual(result.samples, [a, b]);
+  assert.equal(result.skipped, 1);
+  assert.equal(summarize(result.samples).pages, 2);
+});

@@ -108,3 +108,18 @@ export function countsAsData(url) {
   if (!/^\/(api|ferrowall)\//.test(pathname)) return false;
   return !/\/stream(_[a-z]+)?(\/|$)/.test(pathname);
 }
+
+/**
+ * Splits a run's outcomes into the samples and the count of pages ferrowall doesn't draw (its
+ * "This page opens in the PHP GUI." placeholder), which get no sample at all.
+ * @param {({sample: object} | {skipped: true})[]} outcomes
+ */
+export function tally(outcomes) {
+  const samples = [];
+  let skipped = 0;
+  for (const outcome of outcomes) {
+    if ("skipped" in outcome) skipped += 1;
+    else samples.push(outcome.sample);
+  }
+  return { samples, skipped };
+}

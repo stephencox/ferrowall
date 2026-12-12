@@ -9,7 +9,7 @@ import { useTranslations } from "../i18n";
 export function PhpGuiPage({ url }: { url: string }) {
   const t = useTranslations();
   return (
-    <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
+    <Stack spacing={2} data-php-gui="" sx={{ alignItems: "flex-start" }}>
       <Typography>{t("This page opens in the PHP GUI.")}</Typography>
       <Button
         variant="contained"

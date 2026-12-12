@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { contextOptions } from "../src/context.js";
-import { DESKTOP, isSpaUrl, quiet } from "../src/phone.js";
+import { DESKTOP, quiet } from "../src/phone.js";
 import { selectPages } from "../src/select.js";
 import { login } from "../src/session.js";
 import {
@@ -21,6 +21,7 @@ import {
   markerSelector,
   REVISIT_TARGET,
   summarize,
+  tally,
   warmupUrl,
 } from "../src/timing.js";
 
@@ -132,9 +133,11 @@ async function run() {
       console.error(error.message);
       return 1;
     }
-    const urls = selectPages(PAGES, args.only ?? [], args.except ?? [])
-      .pages.map(({ url }) => url)
-      .filter(isSpaUrl);
+    const urls = selectPages(
+      PAGES,
+      args.only ?? [],
+      args.except ?? [],
+    ).pages.map(({ url }) => url);
     const api = watchApi(page);
     if (urls.length === 0) {
       console.error("no ferrowall pages selected");
@@ -142,41 +145,49 @@ async function run() {
     }
     await page.goto(base + warmupUrl(urls), { waitUntil: "load" });
     await quiet(page);
-    const samples = [];
+    const outcomes = [];
     for (const [index, url] of urls.entries()) {
       const sample = { url, layout: null, data: null, revisit: null };
-      samples.push(sample);
       try {
-        await measurePage(page, api, urls, index, sample);
+        if (!(await measurePage(page, api, urls, index, sample))) {
+          outcomes.push({ skipped: true });
+          continue;
+        }
       } catch (error) {
         console.error(`${url}: ${error.message.split("\n")[0]}`);
       }
+      outcomes.push({ sample });
     }
-    report(samples);
+    report(tally(outcomes));
     return 0;
   } finally {
     await browser.close();
   }
 }
 
-/** Fills `sample` for page number `index` of `urls`. */
+/** Fills `sample` for page number `index` of `urls`; false for a PHP GUI placeholder page. */
 async function measurePage(page, api, urls, index, sample) {
   const url = urls[index];
   const path = markerPath(url);
   const start = await go(page, url);
   sample.layout = await layout(page, path, start);
   sample.data = await data(page, api, start, sample.layout);
+  if (
+    sample.layout !== null &&
+    (await page.locator("main [data-php-gui]").count())
+  )
+    return false;
   const first = page.locator("[data-grid]").first();
   const hasRows =
     sample.data !== null && (await first.locator(ROWS).count()) > 0;
   const away = urls[index + 1] ?? urls[index - 1];
-  if (!hasRows || !away) return;
+  if (!hasRows || !away) return true;
   const other = await go(page, away);
   await layout(page, markerPath(away), other);
   await data(page, api, other, null);
   const back = await go(page, url);
   // The away page's grid may still be mounted: wait for this page's marker first.
-  if ((await layout(page, path, back)) === null) return;
+  if ((await layout(page, path, back)) === null) return true;
   try {
     await page
       .locator("[data-grid]")
@@ -190,15 +201,20 @@ async function measurePage(page, api, urls, index, sample) {
   }
   // The refetch must not bleed into the next page's data sample.
   await data(page, api, back, null);
+  return true;
 }
 
-function report(samples) {
+function report({ samples, skipped }) {
   const summary = summarize(samples);
-  writeFileSync(args.out, `${JSON.stringify({ samples, summary }, null, 2)}\n`);
+  writeFileSync(
+    args.out,
+    `${JSON.stringify({ samples, skipped, summary }, null, 2)}\n`,
+  );
   const ms = (value) => (value === null ? "n/a" : Math.round(value));
   console.log(
     `timing: ${summary.pages} pages; layout p95 ${ms(summary.layout.p95)} ms (target ${LAYOUT_TARGET}); data p95 ${ms(summary.data.p95)} ms; revisit p95 ${ms(summary.revisit.p95)} ms (target ${REVISIT_TARGET})`,
   );
   for (const { url, what, ms: took } of summary.over)
     console.log(`over: ${url} ${what} ${ms(took)} ms`);
+  console.log(`skipped (PHP GUI): ${skipped}`);
 }

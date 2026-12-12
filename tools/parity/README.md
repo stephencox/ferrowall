@@ -148,15 +148,18 @@ and 390×844, light and dark, named `<slug>-<width>-<scheme>.png`.
 
 ## Timing
 
-`bin/timing.mjs` times ferrowall's pages at 1440×1000, moving inside the app as a menu link does
-(it only navigates and waits, and never clicks a control):
+`bin/timing.mjs` times every page of `pages.json` that ferrowall draws, at 1440×1000, moving
+inside the app as a menu link does (it only navigates and waits, and never clicks a control):
 
     PARITY_USER=… PARITY_PASS=… node bin/timing.mjs --rust <url> --out <file.json> [--only <url> ... | --except <url> ...]
 
-Per page it measures the layout (until `main[data-path]` names the page), the data (until no
-`/api/` or `/ferrowall/` request has been in flight for 500 ms and no loading spinner shows;
-capped at 15 s) and, for a page with a grid, the revisit (away to the next page and back, until
-the grid has rows again). `--out` gets every sample and the medians and 95th percentiles
-(nearest rank); the console gets one summary line, then a line per sample over the targets
-(layout 200 ms, revisit 100 ms). Exit status is 0: it measures, and the numbers are judged by
-whoever reads them.
+Per page it measures the layout (until `main[data-path]` names the page, path and query), the
+data (until no `/api/` or `/ferrowall/` request, streams apart, has been in flight for 500 ms
+and no loading spinner shows; capped at 15 s) and, for a page with a grid, the revisit (away to
+the next page and back, until the grid has rows again). A page ferrowall doesn't draw shows its
+"This page opens in the PHP GUI." placeholder (`[data-php-gui]`); it gets no sample and is
+counted in `skipped (PHP GUI)`, printed after the summary. A page that never shows its marker
+(a redirect, a timeout) keeps a sample of nulls. `--out` gets every sample, the skipped count
+and the medians and 95th percentiles (nearest rank); the console gets one summary line, a line
+per sample over the targets (layout 200 ms, revisit 100 ms), then the skipped count. Exit status
+is 0: it measures, and the numbers are judged by whoever reads them.

@@ -1,5 +1,6 @@
-import { describe, expect, test, vi } from "vitest";
-import { ApiError, browser, call } from "./api";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { ApiError, browser, call, form } from "./api";
+import { forgetAll, peek } from "./lastData";
 import { answer, opaqueRedirect, recording, stubFetch } from "./test/recorded";
 
 function setToken(token: string) {
@@ -75,5 +76,88 @@ describe("call", () => {
     );
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(403);
+  });
+});
+
+describe("the last-data store", () => {
+  beforeEach(forgetAll);
+
+  const search = "/api/cron/settings/search_jobs";
+
+  test("a search's answer is kept", async () => {
+    stubFetch(() => new Response('{"rows":[]}', { status: 200 }));
+    const value = await call("POST", search, { current: 1 });
+    expect(peek("POST", search, { current: 1 })).toBe(value);
+  });
+
+  test("a failed read is not kept", async () => {
+    stubFetch(() => new Response('{"x":1}', { status: 500 }));
+    await call("POST", search, { current: 1 }).catch(() => {});
+    expect(peek("POST", search, { current: 1 })).toBeUndefined();
+  });
+
+  async function keepTwo() {
+    stubFetch(() => new Response('{"rows":[]}', { status: 200 }));
+    await call("GET", "/api/a/get");
+    await call("POST", search, {});
+    expect(peek("GET", "/api/a/get")).toBeDefined();
+  }
+
+  test("any other POST drops everything, even a failed one", async () => {
+    await keepTwo();
+    await call("POST", "/api/x/set", {});
+    expect(peek("GET", "/api/a/get")).toBeUndefined();
+    expect(peek("POST", search, {})).toBeUndefined();
+
+    await keepTwo();
+    stubFetch(() => new Response("{}", { status: 500 }));
+    await call("POST", "/api/x/set", {}).catch(() => {});
+    expect(peek("GET", "/api/a/get")).toBeUndefined();
+    expect(peek("POST", search, {})).toBeUndefined();
+  });
+
+  test("a write that ends in an opaque redirect still drops everything", async () => {
+    await keepTwo();
+    stubFetch(({ url }) =>
+      url === "/ferrowall/shell"
+        ? new Response('{"user":"limited"}', { status: 200 })
+        : opaqueRedirect(),
+    );
+    await call("POST", "/api/x/set", {}).catch(() => {});
+    expect(peek("GET", "/api/a/get")).toBeUndefined();
+  });
+
+  test("a form POST drops everything", async () => {
+    await keepTwo();
+    stubFetch(() => new Response("ok", { status: 200 }));
+    await form("/legacy.php", { a: "1" });
+    expect(peek("GET", "/api/a/get")).toBeUndefined();
+  });
+
+  test("a form GET is a read and is kept", async () => {
+    stubFetch(() => new Response("text", { status: 200 }));
+    await form("/legacy.php");
+    expect(peek("GET", "/legacy.php")).toBe("text");
+  });
+
+  test("a read answered after a write was sent is not kept", async () => {
+    const resolvers: Array<(r: Response) => void> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolvers.push(resolve);
+          }),
+      ),
+    );
+    const read = call("POST", search, { current: 1 });
+    const write = call("POST", "/api/x/set", {});
+    resolvers[0]?.(new Response('{"rows":["old"]}', { status: 200 }));
+    await read;
+    expect(peek("POST", search, { current: 1 })).toBeUndefined();
+    resolvers[1]?.(new Response("{}", { status: 200 }));
+    await write;
+    expect(peek("POST", search, { current: 1 })).toBeUndefined();
   });
 });

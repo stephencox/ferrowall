@@ -1,6 +1,8 @@
 // Calls to ferrowall's API, as opnsense.js's ajaxCall() and friends make them to the stock
 // one: JSON both ways, the page's CSRF token on writes, and the login page when signed out.
 
+import { begin, finish } from "./lastData";
+
 /** An answer with an error status, and its body. */
 export class ApiError extends Error {
   constructor(
@@ -54,6 +56,21 @@ export async function call<T>(
   url: string,
   body?: unknown,
 ): Promise<T> {
+  const started = begin(method, url, body);
+  let value: T | undefined;
+  try {
+    value = await send<T>(method, url, body);
+    return value;
+  } finally {
+    finish(started, value);
+  }
+}
+
+async function send<T>(
+  method: "GET" | "POST",
+  url: string,
+  body?: unknown,
+): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (method === "POST") {
     headers["Content-Type"] = "application/json";
@@ -88,6 +105,25 @@ export async function call<T>(
  * a GET, or a form POST with the CSRF token; its answer as text.
  */
 export async function form(
+  url: string,
+  fields?: Record<string, string>,
+): Promise<string> {
+  const started = begin(
+    fields ? "POST" : "GET",
+    url,
+    fields,
+    fields !== undefined,
+  );
+  let text: string | undefined;
+  try {
+    text = await sendForm(url, fields);
+    return text;
+  } finally {
+    finish(started, text);
+  }
+}
+
+async function sendForm(
   url: string,
   fields?: Record<string, string>,
 ): Promise<string> {

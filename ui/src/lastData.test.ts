@@ -69,10 +69,12 @@ describe("lastData", () => {
       "/api/ids/settings/list_rulesets",
       "/api/ids/service/query_alerts",
       "/api/syslog/service/stats/",
+      "/api/firewall/migration/count_rules",
+      "/api/firewall/migration/count_outbound",
     ])
       expect([url, isRead("POST", url)]).toEqual([url, true]);
     // Each entry is covered above.
-    expect(READ_POSTS).toHaveLength(26);
+    expect(READ_POSTS).toHaveLength(28);
   });
 
   test("writes that look like them stay writes", () => {
@@ -85,6 +87,8 @@ describe("lastData", () => {
       "/api/firewall/alias_util/add/bogons",
       "/api/firewall/alias_util/flush/bogons",
       "/api/ipsec/legacy_subsystem/apply_config",
+      "/api/firewall/migration/flush",
+      "/api/firewall/migration/flush_outbound",
       // Not checked upstream: no core controller answers it.
       "/api/proxy/service/status",
       "/api/diagnostics/log/core",

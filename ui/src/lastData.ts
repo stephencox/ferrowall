@@ -70,6 +70,11 @@ export const READ_POSTS: readonly string[] = [
   "/api/ids/service/query_alerts",
   // Syslog ServiceController::statsAction: configd `syslog stats` (syslog-ng-ctl stats).
   "/api/syslog/service/stats",
+  // Firewall MigrationController::countRulesAction, countOutboundAction: the count of
+  // configd `filter list legacy_rules` and `filter list legacy_outbound_nat`
+  // (list_legacy_rules.php, list_legacy_outbound_nat.php read the config and save nothing).
+  "/api/firewall/migration/count_rules",
+  "/api/firewall/migration/count_outbound",
 ];
 
 /** Whether `path` is `pattern`, segment by segment, `*` matching any one segment. */

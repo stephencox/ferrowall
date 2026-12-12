@@ -27,6 +27,16 @@ import { SIDEBAR } from "../theme";
 import { drawnLinks, isSection } from "./menu";
 import type { MenuEntry, ShellFacts } from "./types";
 
+/** An item's hover and keyboard focus on the dark sidebar, in both modes. */
+const ITEM = {
+  "&:hover": { backgroundColor: SIDEBAR.hover },
+  "&.Mui-focusVisible": {
+    backgroundColor: SIDEBAR.hover,
+    outline: `2px solid ${SIDEBAR.focus}`,
+    outlineOffset: -2,
+  },
+};
+
 /** The stock menu's Font Awesome classes for its sections, as MUI icons. */
 const ICONS: Record<string, ReactNode> = {
   "fa fa-laptop": <LaptopIcon />,
@@ -91,7 +101,7 @@ function Favorites({
   return (
     <>
       <ListItemButton
-        sx={{ pl: 2, color: SIDEBAR.text }}
+        sx={{ ...ITEM, pl: 2, color: SIDEBAR.text }}
         aria-expanded={open}
         data-menu-section
         onClick={() => setOpen(!open)}
@@ -146,7 +156,7 @@ function Item({
     return (
       <>
         <ListItemButton
-          sx={{ ...indent, color: SIDEBAR.text }}
+          sx={{ ...ITEM, ...indent, color: SIDEBAR.text }}
           aria-expanded={open}
           data-menu-section
           onClick={() => setToggled(!open)}
@@ -211,13 +221,17 @@ function Link({
       component="a"
       href={href}
       sx={{
+        ...ITEM,
         pl: 2 + depth * 2,
         color: selected ? SIDEBAR.active : SIDEBAR.text,
         borderLeft: "3px solid transparent",
-        ...(selected && {
+        "&.Mui-selected": {
           borderLeftColor: SIDEBAR.activeBar,
-          backgroundColor: "rgba(242, 140, 40, 0.12)",
-        }),
+          backgroundColor: SIDEBAR.selectedBg,
+        },
+        "&.Mui-selected:hover, &.Mui-selected.Mui-focusVisible": {
+          backgroundColor: SIDEBAR.selectedBg,
+        },
       }}
       selected={selected}
       aria-current={selected ? "page" : undefined}

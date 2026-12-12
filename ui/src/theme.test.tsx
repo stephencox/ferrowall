@@ -1,6 +1,7 @@
 import IconButton from "@mui/material/IconButton";
 import {
   type CssVarsTheme,
+  decomposeColor,
   getContrastRatio,
   type Theme,
 } from "@mui/material/styles";
@@ -71,6 +72,31 @@ test("the sidebar is dark, and its text and active item read on it", () => {
   expect(
     getContrastRatio(SIDEBAR.activeBar, SIDEBAR.background),
   ).toBeGreaterThanOrEqual(3);
+});
+
+/** `overlay`, which may be translucent, drawn over the opaque `under`. */
+function over(overlay: string, under: string) {
+  const top = decomposeColor(overlay);
+  const bottom = decomposeColor(under).values;
+  const a = top.values[3] ?? 1;
+  const [r, g, b] = [0, 1, 2].map((i) =>
+    Math.round((top.values[i] ?? 0) * a + (bottom[i] ?? 0) * (1 - a)),
+  );
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+test("the sidebar's hover, keyboard focus and selected item show on it, and its text still reads", () => {
+  const hovered = over(SIDEBAR.hover, SIDEBAR.background);
+  expect(hovered).not.toBe(over(SIDEBAR.background, SIDEBAR.background));
+  expect(getContrastRatio(SIDEBAR.text, hovered)).toBeGreaterThanOrEqual(4.5);
+  // The focus ring is drawn on the sidebar and on a hovered item.
+  for (const under of [SIDEBAR.background, hovered])
+    expect(getContrastRatio(SIDEBAR.focus, under)).toBeGreaterThanOrEqual(3);
+  const selected = over(SIDEBAR.selectedBg, SIDEBAR.background);
+  expect(getContrastRatio(SIDEBAR.active, selected)).toBeGreaterThanOrEqual(
+    4.5,
+  );
+  expect(getContrastRatio(SIDEBAR.focus, selected)).toBeGreaterThanOrEqual(3);
 });
 
 test("shape, type and monospace come from the theme", () => {

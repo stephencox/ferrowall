@@ -6,12 +6,21 @@ import type { ReactNode } from "react";
 export const MONO =
   'ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
 
-/** The navigation sidebar is dark in both modes. */
-export const SIDEBAR = {
+const SIDEBAR_BASE = {
   background: "#1B2330",
   text: "#C5CCD6",
   active: "#FFFFFF",
   activeBar: "#F28C28",
+};
+
+/** The navigation sidebar is dark in both modes, so its items' hover, keyboard focus and
+ * selected states come from its own colours, not the light scheme's `action` ones. */
+export const SIDEBAR = {
+  ...SIDEBAR_BASE,
+  hover: alpha(SIDEBAR_BASE.text, 0.1),
+  /** The keyboard focus ring. */
+  focus: SIDEBAR_BASE.activeBar,
+  selectedBg: alpha(SIDEBAR_BASE.activeBar, 0.12),
 };
 
 /** Height of the top bar in px. */

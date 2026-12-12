@@ -59,6 +59,8 @@ export interface ModelFormState {
   tab: number;
   /** How many times the user changed a field, for a page that saves on each change. */
   changes: number;
+  /** Shows a field: its tab and the advanced fields, as after a failed save. */
+  reveal: (id: string) => void;
   /** The messages of the last save, by field id. */
   errors: Messages;
   /** The fields' values as they stand, by field id. */
@@ -153,6 +155,7 @@ export function useModelForm(
     tab: view.tab,
     changes,
     errors,
+    reveal: (id) => setView((view) => revealed(form, view, { [id]: "" })),
     values: model?.values,
   };
 }
@@ -167,7 +170,7 @@ export function ModelForm({
   onApplied,
 }: Props) {
   const t = useTranslations();
-  const { body, save, busy, errors } = useModelForm(
+  const { body, save, busy, errors, reveal } = useModelForm(
     form,
     get,
     set,
@@ -195,7 +198,11 @@ export function ModelForm({
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={3}>
-        <ErrorSummary errors={errors} labels={labelsOf(form)} />
+        <ErrorSummary
+          errors={errors}
+          labels={labelsOf(form)}
+          onSelect={reveal}
+        />
         {body}
         {failure && <Alert severity="error">{failure}</Alert>}
         {warning && <Alert severity="warning">{warning}</Alert>}

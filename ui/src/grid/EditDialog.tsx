@@ -147,7 +147,14 @@ export function EditDialog({
         />
       </DialogTitle>
       <DialogContent dividers>
-        <ErrorSummary errors={errors} labels={labelsOf(form)} />
+        <ErrorSummary
+          errors={errors}
+          labels={labelsOf(form)}
+          onSelect={(id) => {
+            setSearch("");
+            setView((current) => revealed(form, current, { [id]: "" }));
+          }}
+        />
         {model ? (
           <FormBody
             form={form}

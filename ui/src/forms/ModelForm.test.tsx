@@ -333,3 +333,62 @@ describe("the settings form on a phone", () => {
     expect(within(list).getAllByRole("button")).toHaveLength(2);
   });
 });
+
+describe("the error summary's entries", () => {
+  const field = (id: string, label: string) => ({
+    id,
+    type: "text",
+    label,
+    help: false,
+    hint: false,
+    advanced: false,
+    style: false,
+    readonly: false,
+    allownew: false,
+  });
+  const tab = (
+    id: string,
+    descr: string,
+    children: ReturnType<typeof field>[],
+  ) => ({
+    tab_id: id,
+    tab_descr: descr,
+    advanced: false,
+    help: false,
+    sections: [{ type: false as const, children }],
+  });
+  const tabbed: FormDefinition = {
+    advanced: false,
+    help: false,
+    sections: [],
+    tabs: [
+      tab("one", "First", [field("t.one", "Alpha")]),
+      tab("two", "Second", [field("t.two", "Beta")]),
+    ],
+  };
+
+  test("an entry for a field on another tab shows that tab and focuses the field", async () => {
+    stubFetch(({ url }) => {
+      if (url === "/api/t/get") return json({ t: { one: "", two: "" } });
+      return json({
+        result: "failed",
+        validations: { "t.one": "Bad one.", "t.two": "Bad two." },
+      });
+    });
+    render(<ModelForm form={tabbed} get="/api/t/get" set="/api/t/set" />);
+    await screen.findByLabelText("Alpha");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    const summary = (await screen.findByText("Errors")).closest(
+      "[role=alert]",
+    ) as HTMLElement;
+    // The first failed field's tab is the one shown; Beta's panel is hidden.
+    expect(field_("t.two")).not.toBeVisible();
+    await userEvent.click(
+      within(summary).getByRole("button", { name: "Beta" }),
+    );
+    expect(field_("t.two")).toBeVisible();
+    expect(field_("t.two")).toHaveFocus();
+  });
+});
+
+const field_ = (id: string) => document.getElementById(id) as HTMLInputElement;

@@ -106,4 +106,24 @@ describe("the edit dialog", () => {
       within(summary).getByRole("button", { name: "Minutes" }),
     ).toBeVisible();
   });
+
+  test("an entry the form search hides clears the search and focuses its field", async () => {
+    viewport(390);
+    stubFetch(({ url }) =>
+      url.includes("add_job")
+        ? reply("cron_add_invalid")
+        : reply("cron_get_job_new"),
+    );
+    render(dialog());
+    await screen.findByLabelText("Minutes");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    const summary = await screen.findByRole("alert");
+    await userEvent.type(screen.getByLabelText("Search form"), "zzzz");
+    expect(screen.queryByLabelText("Minutes")).toBeNull();
+    await userEvent.click(
+      within(summary).getByRole("button", { name: "Minutes" }),
+    );
+    expect(screen.getByLabelText("Search form")).toHaveValue("");
+    expect(screen.getByLabelText("Minutes")).toHaveFocus();
+  });
 });

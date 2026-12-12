@@ -131,7 +131,8 @@ test("a lease's Add Reservation by MAC opens #reservations with its subnet, MAC 
   const dialog = await screen.findByRole("dialog", {
     name: "Edit Reservation",
   });
-  expect(within(dialog).getByDisplayValue("192.0.2.100")).toBeVisible();
+  // The dialog opens at once and fills its fields when the reservation arrives.
+  expect(await within(dialog).findByDisplayValue("192.0.2.100")).toBeVisible();
   expect(within(dialog).getByDisplayValue("02:00:00:00:01:00")).toBeVisible();
   // dhcpv4.volt (26.7.11): the lease's subnet preselected.
   expect(within(dialog).getByRole("combobox", { name: "Subnet" })).toHaveValue(

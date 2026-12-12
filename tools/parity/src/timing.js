@@ -50,3 +50,40 @@ export function summarize(samples) {
     over,
   };
 }
+
+/**
+ * The value of `main[data-path]` for a page's URL: the Shell sets it to the pathname and the
+ * search, without the hash.
+ * @param {string} url
+ */
+export function markerPath(url) {
+  const { pathname, search } = new URL(url, "http://host");
+  return pathname + search;
+}
+
+/** The selector for the `main` showing `path`; the value is a quoted, escaped string. */
+export function markerSelector(path) {
+  return `main[data-path=${JSON.stringify(path)}]`;
+}
+
+/**
+ * The requests in flight. A request is tracked by the object itself, so one that began before
+ * tracking did (its end is then unmatched) can't push the count below what is really pending.
+ * @param {() => number} [now]
+ */
+export function flightTracker(now = () => performance.now()) {
+  const pending = new Set();
+  return {
+    lastDone: 0,
+    start(request) {
+      pending.add(request);
+    },
+    end(request) {
+      pending.delete(request);
+      this.lastDone = now();
+    },
+    get busy() {
+      return pending.size > 0;
+    },
+  };
+}

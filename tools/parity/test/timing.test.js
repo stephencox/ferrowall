@@ -65,3 +65,35 @@ test("over lists exactly the samples past a target", () => {
     { url: "/ui/d", what: "revisit", ms: 250 },
   ]);
 });
+
+test("the marker path keeps the search and drops the hash", async () => {
+  const { markerPath } = await import("../src/timing.js");
+  assert.equal(
+    markerPath("/interfaces.php?if=lan#x"),
+    "/interfaces.php?if=lan",
+  );
+  assert.equal(markerPath("/ui/cron#jobs"), "/ui/cron");
+  assert.equal(markerPath("/ui/cron"), "/ui/cron");
+});
+
+test("the marker selector quotes and escapes the path", async () => {
+  const { markerSelector } = await import("../src/timing.js");
+  assert.equal(
+    markerSelector('/a?x="y"&z=\\'),
+    'main[data-path="/a?x=\\"y\\"&z=\\\\"]',
+  );
+});
+
+test("a request that ended unseen does not hide one still pending", async () => {
+  const { flightTracker } = await import("../src/timing.js");
+  const early = {};
+  const later = {};
+  const flight = flightTracker(() => 7);
+  flight.start(later);
+  // `early` began before tracking: its end arrives with no start.
+  flight.end(early);
+  assert.equal(flight.busy, true);
+  flight.end(later);
+  assert.equal(flight.busy, false);
+  assert.equal(flight.lastDone, 7);
+});

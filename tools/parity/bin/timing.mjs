@@ -13,7 +13,14 @@ import { contextOptions } from "../src/context.js";
 import { DESKTOP, isSpaUrl } from "../src/phone.js";
 import { selectPages } from "../src/select.js";
 import { login } from "../src/session.js";
-import { LAYOUT_TARGET, REVISIT_TARGET, summarize } from "../src/timing.js";
+import {
+  flightTracker,
+  LAYOUT_TARGET,
+  markerPath,
+  markerSelector,
+  REVISIT_TARGET,
+  summarize,
+} from "../src/timing.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PAGES = JSON.parse(readFileSync(join(here, "../pages.json"), "utf8"));
@@ -48,21 +55,20 @@ function usage(message) {
   process.exit(2);
 }
 
-/** Counts requests to the API in flight, and when the last one finished. */
+/** Tracks the API requests in flight and when the last one finished. */
 function watchApi(page) {
-  const state = { inflight: 0, lastDone: 0 };
+  const flight = flightTracker();
   const isApi = (request) => /\/(api|ferrowall)\//.test(request.url());
-  const done = (request) => {
-    if (!isApi(request)) return;
-    state.inflight -= 1;
-    state.lastDone = performance.now();
-  };
   page.on("request", (request) => {
-    if (isApi(request)) state.inflight += 1;
+    if (isApi(request)) flight.start(request);
   });
-  page.on("requestfinished", done);
-  page.on("requestfailed", done);
-  return state;
+  page.on("requestfinished", (request) => {
+    if (isApi(request)) flight.end(request);
+  });
+  page.on("requestfailed", (request) => {
+    if (isApi(request)) flight.end(request);
+  });
+  return flight;
 }
 
 /** Moves inside the SPA, as a menu link does, and returns when it started. */
@@ -78,7 +84,7 @@ async function go(page, url) {
 /** Waits for `main` to show `path`; ms from `start`, or null on the cap. */
 async function layout(page, path, start) {
   try {
-    await page.waitForSelector(`main[data-path="${path}"]`, {
+    await page.waitForSelector(markerSelector(path), {
       timeout: CAP_MS,
     });
     return performance.now() - start;
@@ -92,7 +98,7 @@ async function data(page, api, start, shown) {
   const loading = 'main [role=progressbar][aria-label="Loading"]';
   let calm = performance.now();
   while (performance.now() - start < CAP_MS) {
-    const busy = api.inflight > 0 || (await page.locator(loading).count()) > 0;
+    const busy = api.busy || (await page.locator(loading).count()) > 0;
     const now = performance.now();
     if (busy) calm = now;
     else if (now - calm >= QUIET_MS)
@@ -110,58 +116,74 @@ async function run() {
       : {},
   );
   const base = args.rust.replace(/\/$/, "");
-  const context = await browser.newContext({
-    ...contextOptions(process.env),
-    viewport: DESKTOP,
-  });
-  const page = await context.newPage();
   try {
-    await login(page, "rust", base, user, pass);
-  } catch (error) {
-    console.error(error.message);
-    await browser.close();
-    return 1;
-  }
-  const urls = selectPages(PAGES, args.only ?? [], args.except ?? [])
-    .pages.map(({ url }) => url)
-    .filter(isSpaUrl);
-  await page.goto(`${base}/ui/`, { waitUntil: "load" });
-  const api = watchApi(page);
-  const samples = [];
-  for (const [index, url] of urls.entries()) {
-    const path = new URL(url, "http://host").pathname;
-    const sample = { url, layout: null, data: null, revisit: null };
-    samples.push(sample);
+    const context = await browser.newContext({
+      ...contextOptions(process.env),
+      viewport: DESKTOP,
+    });
+    const page = await context.newPage();
     try {
-      const start = await go(page, url);
-      sample.layout = await layout(page, path, start);
-      sample.data = await data(page, api, start, sample.layout);
-      const first = page.locator("[data-grid]").first();
-      const hasRows =
-        sample.data !== null && (await first.locator(ROWS).count()) > 0;
-      const away = urls[index + 1] ?? urls[index - 1];
-      if (hasRows && away) {
-        const other = await go(page, away);
-        await layout(page, new URL(away, "http://host").pathname, other);
-        await data(page, api, other, null);
-        const back = await go(page, url);
-        try {
-          await page
-            .locator("[data-grid]")
-            .first()
-            .locator(ROWS)
-            .first()
-            .waitFor({ timeout: CAP_MS });
-          sample.revisit = performance.now() - back;
-        } catch {
-          sample.revisit = null;
-        }
-      }
+      await login(page, "rust", base, user, pass);
     } catch (error) {
-      console.error(`${url}: ${error.message.split("\n")[0]}`);
+      console.error(error.message);
+      return 1;
     }
+    const urls = selectPages(PAGES, args.only ?? [], args.except ?? [])
+      .pages.map(({ url }) => url)
+      .filter(isSpaUrl);
+    const api = watchApi(page);
+    await page.goto(`${base}/ui/`, { waitUntil: "load" });
+    const samples = [];
+    for (const [index, url] of urls.entries()) {
+      const sample = { url, layout: null, data: null, revisit: null };
+      samples.push(sample);
+      try {
+        await measurePage(page, api, urls, index, sample);
+      } catch (error) {
+        console.error(`${url}: ${error.message.split("\n")[0]}`);
+      }
+    }
+    report(samples);
+    return 0;
+  } finally {
+    await browser.close();
   }
-  await browser.close();
+}
+
+/** Fills `sample` for page number `index` of `urls`. */
+async function measurePage(page, api, urls, index, sample) {
+  const url = urls[index];
+  const path = markerPath(url);
+  const start = await go(page, url);
+  sample.layout = await layout(page, path, start);
+  sample.data = await data(page, api, start, sample.layout);
+  const first = page.locator("[data-grid]").first();
+  const hasRows =
+    sample.data !== null && (await first.locator(ROWS).count()) > 0;
+  const away = urls[index + 1] ?? urls[index - 1];
+  if (!hasRows || !away) return;
+  const other = await go(page, away);
+  await layout(page, markerPath(away), other);
+  await data(page, api, other, null);
+  const back = await go(page, url);
+  // The away page's grid may still be mounted: wait for this page's marker first.
+  if ((await layout(page, path, back)) === null) return;
+  try {
+    await page
+      .locator("[data-grid]")
+      .first()
+      .locator(ROWS)
+      .first()
+      .waitFor({ timeout: CAP_MS });
+    sample.revisit = performance.now() - back;
+  } catch {
+    sample.revisit = null;
+  }
+  // The refetch must not bleed into the next page's data sample.
+  await data(page, api, back, null);
+}
+
+function report(samples) {
   const summary = summarize(samples);
   writeFileSync(args.out, `${JSON.stringify({ samples, summary }, null, 2)}\n`);
   const ms = (value) => (value === null ? "n/a" : Math.round(value));
@@ -170,5 +192,4 @@ async function run() {
   );
   for (const { url, what, ms: took } of summary.over)
     console.log(`over: ${url} ${what} ${ms(took)} ms`);
-  return 0;
 }

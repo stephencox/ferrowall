@@ -4,7 +4,7 @@
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Link from "@mui/material/Link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "../i18n";
 import { fieldsOf } from "./model";
 import type { FormDefinition } from "./types";
@@ -41,9 +41,18 @@ export function ErrorSummary({
     setTarget(undefined);
   }, [target]);
   const ids = Object.keys(errors);
-  if (ids.length === 0) return null;
+  // A failed save brings the summary into view and focus, once: at the top of a long phone
+  // dialog it is otherwise off screen. Later renders with errors still shown leave focus be.
+  const failed = ids.length > 0;
+  const alert = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!failed) return;
+    alert.current?.focus();
+    alert.current?.scrollIntoView?.({ block: "nearest" });
+  }, [failed]);
+  if (!failed) return null;
   return (
-    <Alert severity="error">
+    <Alert severity="error" ref={alert} tabIndex={-1}>
       <AlertTitle>{t("Errors")}</AlertTitle>
       <ul style={{ margin: 0, paddingLeft: "1.25em" }}>
         {ids.map((id) => (

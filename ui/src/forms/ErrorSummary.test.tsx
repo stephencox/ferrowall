@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { Themed } from "../theme";
 import { ErrorSummary } from "./ErrorSummary";
 
@@ -30,4 +30,33 @@ test("each failed field is listed by its label and focuses its input", async () 
   expect(screen.getByRole("button", { name: "First" })).toBeVisible();
   // No label: the id.
   expect(screen.getByRole("button", { name: "a.three" })).toBeVisible();
+});
+
+test("the summary takes focus and comes into view once, when errors appear", () => {
+  // jsdom has no scrollIntoView.
+  const scrolled = vi.fn();
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: scrolled,
+  });
+  try {
+    const summary = (errors: Record<string, string>) => (
+      <Themed>
+        <input aria-label="other" />
+        <ErrorSummary errors={errors} labels={{ "a.one": "First" }} />
+      </Themed>
+    );
+    const { rerender } = render(summary({}));
+    expect(scrolled).not.toHaveBeenCalled();
+    rerender(summary({ "a.one": "bad" }));
+    expect(screen.getByRole("alert")).toHaveFocus();
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    // A later render with errors still there leaves focus where the user put it.
+    screen.getByRole("textbox", { name: "other" }).focus();
+    rerender(summary({ "a.one": "bad" }));
+    expect(screen.getByRole("textbox", { name: "other" })).toHaveFocus();
+    expect(scrolled).toHaveBeenCalledTimes(1);
+  } finally {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  }
 });

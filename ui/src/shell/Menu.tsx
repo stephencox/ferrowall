@@ -20,9 +20,15 @@ import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { destination, navigate } from "../navigation";
-import type { Pages } from "../pages";
+import { preloadPage, type Pages } from "../pages";
 import { SIDEBAR } from "../theme";
 import { drawnLinks, isSection } from "./menu";
 import type { MenuEntry, ShellFacts } from "./types";
@@ -188,6 +194,9 @@ function Item({
   );
 }
 
+/** How long the pointer rests on a link before its page's code is fetched. */
+const PREFETCH_DELAY_MS = 100;
+
 /** A menu link: a page opened in place, else the PHP GUI's or an external page in a new
  * tab. */
 function Link({
@@ -210,6 +219,21 @@ function Link({
   onOpen?: () => void;
 }) {
   const target = destination(entry.Url, shell, pages);
+  const pending = useRef<number>(undefined);
+  const cancelPrefetch = () => {
+    window.clearTimeout(pending.current);
+    pending.current = undefined;
+  };
+  useEffect(
+    () => () => {
+      window.clearTimeout(pending.current);
+    },
+    [],
+  );
+  const prefetch = () => {
+    if (target.kind === "page")
+      preloadPage(target.path.split("?")[0] ?? "", pages);
+  };
   const href =
     target.kind === "page"
       ? target.tab
@@ -240,6 +264,12 @@ function Link({
         target: "_blank",
         rel: "noopener noreferrer",
       })}
+      onMouseEnter={() => {
+        cancelPrefetch();
+        pending.current = window.setTimeout(prefetch, PREFETCH_DELAY_MS);
+      }}
+      onMouseLeave={cancelPrefetch}
+      onFocus={prefetch}
       onClick={(event: MouseEvent) => {
         onOpen?.();
         if (target.kind !== "page") return;

@@ -167,8 +167,16 @@ export function DiagnosticsVip() {
             ])}
             reload={reload}
             actions={filter}
-            onResult={(answer) => {
-              if (typeof answer.carp === "object" && answer.carp !== null)
+            // Only a fresh answer's CARP state: its buttons act on it, and stock's
+            // maintenance is a flip (carp_set_status.php), so a kept answer, which may be
+            // hours old, would label it the wrong way round. Until then, and after a
+            // failed search, the panel shows "-" and no buttons.
+            onResult={(answer, { kept }) => {
+              if (
+                !kept &&
+                typeof answer.carp === "object" &&
+                answer.carp !== null
+              )
                 setCarp(answer.carp);
             }}
             requestHandler={withModes}

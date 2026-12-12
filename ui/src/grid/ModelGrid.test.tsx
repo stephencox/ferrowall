@@ -702,6 +702,29 @@ describe("a list's last data", () => {
     ]);
   });
 
+  test("the page is told which answer was kept and which is fresh", async () => {
+    const told: { kept: boolean }[] = [];
+    const onResult = (_answer: unknown, from: { kept: boolean }) =>
+      told.push(from);
+    await visited({ onResult });
+    expect(told).toEqual([{ kept: false }]);
+    told.length = 0;
+    const fetched = held();
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        onResult={onResult}
+      />,
+    );
+    await waitFor(() => expect(told).toEqual([{ kept: true }]));
+    fetched.answer(endpoints.search, renamed(["bravo", "yankee"]));
+    await screen.findByText("yankee");
+    expect(told).toEqual([{ kept: true }, { kept: false }]);
+  });
+
   test("the kept answer is the one for the page's own request", async () => {
     const handler = (extra: number) => (request: object) => ({
       ...request,

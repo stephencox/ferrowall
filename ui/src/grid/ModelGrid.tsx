@@ -140,8 +140,13 @@ interface Props {
   onPhrase?: (phrase: string) => void;
   /** The phrase searched for at first (`initialSearchPhrase`). */
   initialPhrase?: string;
-  /** Given each search's whole answer, as a page's `responseHandler` reads it. */
-  onResult?: (answer: SearchResult & Record<string, unknown>) => void;
+  /** Given each search's whole answer, as a page's `responseHandler` reads it, and whether
+   * it is the kept answer shown until the fresh one is in (`kept`): what a page takes from
+   * that one may be hours old, so nothing that acts may be drawn from it. */
+  onResult?: (
+    answer: SearchResult & Record<string, unknown>,
+    from: { kept: boolean },
+  ) => void;
   /** Answers the searches here instead of `endpoints.search`, as a grid with `ajax: false`
    * pages, sorts and searches the rows it was given. A new function is a new search too. */
   source?: (request: SearchRequest) => Promise<SearchResult>;
@@ -335,10 +340,12 @@ export function ModelGrid({
     resultHandler.current = onResult;
   }, [onResult]);
   // The page reads the kept answer as it would a fresh one, so what it shows beside the
-  // rows matches them.
+  // rows matches them; it is told the answer is kept, so it can leave out what acts.
   useEffect(() => {
     if (kept)
-      resultHandler.current?.(kept as SearchResult & Record<string, unknown>);
+      resultHandler.current?.(kept as SearchResult & Record<string, unknown>, {
+        kept: true,
+      });
   }, [kept]);
   const [typed, setTyped] = useState(initialPhrase);
   // 26.7.10's "Maximize grid": the grid over the whole page, until minimized.
@@ -440,6 +447,7 @@ export function ModelGrid({
       (found) => {
         resultHandler.current?.(
           found as SearchResult & Record<string, unknown>,
+          { kept: false },
         );
         setResult(found);
         setRefreshing(false);

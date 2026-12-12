@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { hexToRgb } from "@mui/material/styles";
-import { expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { recording, stubFetch, type Sent } from "../../test/recorded";
 import { Themed, theme } from "../../theme";
 import { DiagnosticsVip } from "./vip";
@@ -109,4 +109,76 @@ test("the page searches once, not again on each render its answer causes", async
   expect(searches()).toBe(1);
   await new Promise((resolve) => setTimeout(resolve, 500));
   expect(searches()).toBe(1);
+});
+
+describe("a revisit, with the last answer kept", () => {
+  const CARP_BUTTONS = [
+    "Temporarily Disable CARP",
+    "Enable CARP",
+    "Enter Persistent CARP Maintenance Mode",
+    "Leave Persistent CARP Maintenance Mode",
+  ];
+  const noCarpButtons = () => {
+    for (const name of CARP_BUTTONS)
+      expect(screen.queryByRole("button", { name })).toBeNull();
+  };
+
+  /** A first visit answered with the recording (CARP allowed, no maintenance), then left. */
+  async function visited() {
+    stubFetch(({ url }) =>
+      url === `${API}get_vip_status`
+        ? new Response(recording("diagnostics_vip_status").body, {
+            status: 200,
+          })
+        : new Response("", { status: 404 }),
+    );
+    const { unmount } = render(<DiagnosticsVip />);
+    await screen.findByRole("button", { name: "Temporarily Disable CARP" });
+    unmount();
+  }
+
+  /** The search held until the test answers it; anything else is a 404. */
+  function heldSearch() {
+    let reply: (response: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        url === `${API}get_vip_status`
+          ? new Promise<Response>((resolve) => {
+              reply = resolve;
+            })
+          : Promise.resolve(new Response("", { status: 404 })),
+      ),
+    );
+    return (response: Response) => reply(response);
+  }
+
+  test("the CARP panel waits for the fresh answer", async () => {
+    await visited();
+    const answer = heldSearch();
+    render(<DiagnosticsVip />);
+    // The kept rows show, but the kept CARP state drives no button: maintenance is a flip.
+    expect(await screen.findByText("MASTER")).toBeVisible();
+    noCarpButtons();
+    answer(
+      new Response(recording("diagnostics_vip_status_maintained").body, {
+        status: 200,
+      }),
+    );
+    expect(
+      await screen.findByRole("button", {
+        name: "Leave Persistent CARP Maintenance Mode",
+      }),
+    ).toBeVisible();
+  });
+
+  test("a failed refresh shows no CARP state from the kept answer", async () => {
+    await visited();
+    const answer = heldSearch();
+    render(<DiagnosticsVip />);
+    expect(await screen.findByText("MASTER")).toBeVisible();
+    answer(new Response("", { status: 500 }));
+    expect(await screen.findByRole("button", { name: "Retry" })).toBeVisible();
+    noCarpButtons();
+  });
 });

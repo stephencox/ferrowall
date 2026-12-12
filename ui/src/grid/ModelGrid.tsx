@@ -23,6 +23,7 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
+import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
@@ -40,6 +41,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe, refused } from "../forms/describe";
+import { peek } from "../lastData";
 import type { FieldRenderer, Opened, Shown } from "../forms/FormBody";
 import type {
   FieldValue,
@@ -205,6 +207,24 @@ export function byteFormat(
   return `${(value / base ** index).toFixed(index === 0 ? 0 : decimals)} ${units[index] ?? ""}`;
 }
 
+/** What a search asks: the stock request, and the body posted for it, which the page's
+ * `requestHandler` makes from it. The kept answer is looked up by the same body, so the two
+ * can't drift apart. */
+function searchCall(
+  current: number,
+  rowCount: number,
+  sort: { column: string; dir: "asc" | "desc" } | undefined,
+  phrase: string,
+  requestHandler?: (request: SearchRequest) => Record<string, unknown>,
+): { request: SearchRequest; body: unknown } {
+  const order = sort ? { [sort.column]: sort.dir } : {};
+  const request = searchRequest(current, rowCount, order, phrase);
+  return {
+    request,
+    body: requestHandler ? requestHandler(request) : request,
+  };
+}
+
 type Editing = (
   | { kind: "add" }
   | { kind: "edit"; uuid: string }
@@ -276,17 +296,38 @@ export function ModelGrid({
     defaultMatches: true,
     noSsr: true,
   });
-  const [result, setResult] = useState<SearchResult>();
   const [current, setCurrent] = useState(1);
   const [rowCount, setRowCount] = useState(
     rowCounts?.[0] ?? ROW_COUNTS[0] ?? 50,
   );
+  // A list seen before this session shows its last answer at once, while it is searched
+  // again: the answer kept for exactly the first search's body (first page, no order, the
+  // phrase it starts with). A grid with its own `source` keeps nothing.
+  const [kept] = useState(() =>
+    source
+      ? undefined
+      : peek<SearchResult>(
+          "POST",
+          endpoints.search,
+          searchCall(1, rowCount, undefined, initialPhrase, requestHandler)
+            .body,
+        ),
+  );
+  const [result, setResult] = useState<SearchResult | undefined>(kept);
+  // Until the first fresh answer, or failure, the rows shown are the kept ones.
+  const [refreshing, setRefreshing] = useState(kept !== undefined);
   const [sort, setSort] = useState<{ column: string; dir: "asc" | "desc" }>();
   // The page's responseHandler, kept current without searching again when it changes.
   const resultHandler = useRef(onResult);
   useEffect(() => {
     resultHandler.current = onResult;
   }, [onResult]);
+  // The page reads the kept answer as it would a fresh one, so what it shows beside the
+  // rows matches them.
+  useEffect(() => {
+    if (kept)
+      resultHandler.current?.(kept as SearchResult & Record<string, unknown>);
+  }, [kept]);
   const [typed, setTyped] = useState(initialPhrase);
   // 26.7.10's "Maximize grid": the grid over the whole page, until minimized.
   const [maximized, setMaximized] = useState(false);
@@ -370,26 +411,33 @@ export function ModelGrid({
       requestHandler,
       source,
     } = search;
-    const order = sort ? { [sort.column]: sort.dir } : {};
-    const request = searchRequest(current, rowCount, order, phrase);
+    const { request, body } = searchCall(
+      current,
+      rowCount,
+      sort,
+      phrase,
+      requestHandler,
+    );
     const searched = source
       ? source(request)
-      : call<SearchResult>(
-          "POST",
-          endpoint,
-          requestHandler ? requestHandler(request) : request,
-        );
+      : call<SearchResult>("POST", endpoint, body);
     searched.then(
       (found) => {
         resultHandler.current?.(
           found as SearchResult & Record<string, unknown>,
         );
         setResult(found);
+        setRefreshing(false);
         setFailure(undefined);
       },
-      (error: unknown) => setFailure(describe(error)),
+      (error: unknown) => {
+        // Kept rows not yet replaced give way to the failure, as on a first load.
+        setResult((shown) => (shown === kept ? undefined : shown));
+        setRefreshing(false);
+        setFailure(describe(error));
+      },
     );
-  }, [search]);
+  }, [search, kept]);
 
   const reload = () => {
     setSelected(new Set());
@@ -788,13 +836,24 @@ export function ModelGrid({
     });
   };
   // `data-grid` lets the parity tool's phone check find each grid on a page, and
-  // `data-grid-edit` tells a grid with an edit dialog from a read-only one.
+  // `data-grid-edit` tells a grid with an edit dialog from a read-only one;
+  // `data-refreshing` marks kept rows shown while the fresh ones are asked for.
   const body = (
     <Stack
       spacing={2}
+      // Gaps rather than margins: the bar below, out of the flow, takes no space.
+      useFlexGap
       data-grid=""
       data-grid-edit={dialog || override ? "" : undefined}
+      data-refreshing={refreshing ? "" : undefined}
+      sx={{ position: "relative" }}
     >
+      {refreshing && (
+        <LinearProgress
+          aria-label={t("Updating")}
+          sx={{ position: "absolute", top: 0, left: 0, right: 0, height: 2 }}
+        />
+      )}
       {phone ? (
         <>
           {searchField}

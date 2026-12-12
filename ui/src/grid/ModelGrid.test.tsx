@@ -8,6 +8,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { FormDefinition, FormGrid } from "../forms/types";
+import { forgetAll } from "../lastData";
 import {
   recordedForm,
   recording,
@@ -533,6 +534,226 @@ describe("the grid", () => {
         `${endpoints.del}00000000-0000-4000-8000-000000000001`,
         `${endpoints.del}00000000-0000-4000-8000-000000000002`,
       ]),
+    );
+  });
+});
+
+describe("a list's last data", () => {
+  // Each test starts from a session that has kept nothing.
+  beforeEach(forgetAll);
+
+  /** Fetch stubbed so each call waits until the test answers it, by its URL's start. */
+  function held() {
+    const pending: { url: string; reply: (response: Response) => void }[] = [];
+    const sent: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (url: string) =>
+          new Promise<Response>((reply) => {
+            sent.push(url);
+            pending.push({ url, reply });
+          }),
+      ),
+    );
+    return {
+      sent,
+      answer(prefix: string, response: Response) {
+        const at = pending.findIndex(({ url }) => url.startsWith(prefix));
+        const [found] = pending.splice(at, 1);
+        if (at < 0 || !found) throw new Error(`nothing sent to ${prefix}`);
+        found.reply(response);
+      },
+    };
+  }
+
+  /** The recorded rows, their descriptions renamed: another answer to the same search. */
+  function renamed(descriptions: string[]): Response {
+    const answer = JSON.parse(recording("cron_search_all").body) as {
+      rows: Row[];
+    };
+    return new Response(
+      JSON.stringify({
+        ...answer,
+        rows: answer.rows.map((row, at) => ({
+          ...row,
+          uuid: `00000000-0000-4000-8000-00000000010${at}`,
+          description: descriptions[at] ?? "",
+        })),
+      }),
+      { status: 200 },
+    );
+  }
+
+  const root = () => document.querySelector<HTMLElement>("[data-grid]");
+
+  /** A first visit: the grid answered with the recorded rows (zeta among them), then left. */
+  async function visited(props: Partial<Parameters<typeof ModelGrid>[0]> = {}) {
+    serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+    });
+    const { unmount } = render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        {...props}
+      />,
+    );
+    await screen.findByText("zeta");
+    unmount();
+  }
+
+  test("a revisited list shows its last rows at once, then fresh ones", async () => {
+    await visited();
+    const fetched = held();
+    show();
+    // At once: the last rows, marked as updating; nothing left as placeholders.
+    expect(screen.getByText("zeta")).toBeVisible();
+    expect(root()).toHaveAttribute("data-refreshing");
+    expect(
+      screen.getByRole("progressbar", { name: "Updating" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar", { name: "Loading" })).toBeNull();
+    expect(fetched.sent).toEqual([endpoints.search]);
+    fetched.answer(endpoints.search, renamed(["bravo", "yankee"]));
+    expect(await screen.findByText("yankee")).toBeVisible();
+    expect(screen.queryByText("zeta")).toBeNull();
+    expect(root()).not.toHaveAttribute("data-refreshing");
+    expect(screen.queryByRole("progressbar", { name: "Updating" })).toBeNull();
+  });
+
+  test("kept rows give way to the failure", async () => {
+    await visited();
+    const fetched = held();
+    show();
+    expect(screen.getByText("zeta")).toBeVisible();
+    fetched.answer(endpoints.search, new Response("", { status: 500 }));
+    expect(await screen.findByRole("button", { name: "Retry" })).toBeVisible();
+    expect(screen.queryByText("zeta")).toBeNull();
+    expect(root()).not.toHaveAttribute("data-refreshing");
+    expect(screen.queryByRole("progressbar", { name: "Updating" })).toBeNull();
+  });
+
+  test("an edit from kept rows loads the record fresh", async () => {
+    await visited();
+    const fetched = held();
+    show();
+    const row = screen.getByText("zeta").closest("tr") as HTMLElement;
+    await userEvent.click(within(row).getByRole("button", { name: "Edit" }));
+    const edit = await screen.findByRole("dialog", { name: "Job" });
+    const get = `${endpoints.get}00000000-0000-4000-8000-000000000002`;
+    expect(fetched.sent).toContain(get);
+    // Nothing to edit until the record's own answer is in.
+    expect(within(edit).getByRole("progressbar")).toBeInTheDocument();
+    expect(within(edit).queryByLabelText("Command")).toBeNull();
+    expect(within(edit).getByRole("button", { name: "Save" })).toBeDisabled();
+    fetched.answer(get, recorded("cron_get_job"));
+    const command =
+      await within(edit).findByLabelText<HTMLSelectElement>("Command");
+    expect(command).toBeEnabled();
+    expect(command.selectedOptions[0]?.text).toBe("Firmware update check");
+  });
+
+  test("a grid with `source` never shows kept data", async () => {
+    await visited();
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        source={() => new Promise(() => undefined)}
+      />,
+    );
+    expect(
+      screen.getByRole("progressbar", { name: "Loading" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("zeta")).toBeNull();
+    expect(root()).not.toHaveAttribute("data-refreshing");
+  });
+
+  test("the page is told the kept answer once, then the fresh one", async () => {
+    const told: string[][] = [];
+    const onResult = (answer: { rows: Row[] }) =>
+      told.push(answer.rows.map((row) => String(row.description)));
+    await visited({ onResult });
+    expect(told).toEqual([["alpha &amp; &lt;b&gt; job", "zeta"]]);
+    told.length = 0;
+    const fetched = held();
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        onResult={onResult}
+      />,
+    );
+    await waitFor(() =>
+      expect(told).toEqual([["alpha &amp; &lt;b&gt; job", "zeta"]]),
+    );
+    fetched.answer(endpoints.search, renamed(["bravo", "yankee"]));
+    await screen.findByText("yankee");
+    expect(told).toEqual([
+      ["alpha &amp; &lt;b&gt; job", "zeta"],
+      ["bravo", "yankee"],
+    ]);
+  });
+
+  test("the kept answer is the one for the page's own request", async () => {
+    const handler = (extra: number) => (request: object) => ({
+      ...request,
+      extra,
+    });
+    await visited({ requestHandler: handler(1) });
+    held();
+    const { unmount } = render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        requestHandler={handler(2)}
+      />,
+    );
+    // Another request: nothing kept for it.
+    expect(
+      screen.getByRole("progressbar", { name: "Loading" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("zeta")).toBeNull();
+    unmount();
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        requestHandler={handler(1)}
+      />,
+    );
+    expect(screen.getByText("zeta")).toBeVisible();
+  });
+
+  test("a phone's cards show that they are updating", async () => {
+    await visited();
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+    held();
+    show();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByText("zeta")).toBeVisible();
+    expect(root()).toContainElement(
+      screen.getByRole("progressbar", { name: "Updating" }),
     );
   });
 });

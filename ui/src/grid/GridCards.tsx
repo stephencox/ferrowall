@@ -14,6 +14,8 @@ import { useTranslations } from "../i18n";
 import { MONO } from "../theme";
 
 export interface CardCommand {
+  /** The command's kind (edit, copy, delete), whatever its label: the parity tool's handle. */
+  command?: string;
   label: string;
   run: () => void;
 }
@@ -150,6 +152,7 @@ function Actions({ commands }: { commands: CardCommand[] }) {
         {commands.map((command) => (
           <MenuItem
             key={command.label}
+            data-command={command.command}
             onClick={() => {
               setAnchor(undefined);
               command.run();

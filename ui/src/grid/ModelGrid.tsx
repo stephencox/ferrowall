@@ -875,6 +875,7 @@ export function ModelGrid({
                         key={command}
                         size="small"
                         aria-label={label}
+                        data-command={command}
                         onClick={run}
                       >
                         {COMMAND_ICONS[command]}

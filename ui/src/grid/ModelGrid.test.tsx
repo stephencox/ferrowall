@@ -530,6 +530,17 @@ describe("the grid", () => {
   });
 });
 
+describe("the commands' handle", () => {
+  test("a row's edit icon carries data-command on the desktop", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    await screen.findByRole("table");
+    const edit = document.querySelector('tbody [data-command="edit"]');
+    expect(edit).not.toBeNull();
+    expect(edit?.getAttribute("aria-label")).toBe("Edit");
+  });
+});
+
 describe("on a phone", () => {
   // Below MUI's `sm` breakpoint: `(min-width:600px)` doesn't match.
   beforeEach(() => {
@@ -574,6 +585,21 @@ describe("on a phone", () => {
     expect(document.querySelector("[data-grid]")).toContainElement(
       cardOf(zeta),
     );
+  });
+
+  test("a card's Edit menu item carries data-command", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const card = cardOf(await screen.findByText("zeta"));
+    await userEvent.click(
+      within(card).getByRole("button", { name: "Actions" }),
+    );
+    const menu = await screen.findByRole("menu");
+    expect(
+      [...menu.querySelectorAll("[data-command]")].map((item) =>
+        item.getAttribute("data-command"),
+      ),
+    ).toEqual(["edit", "copy", "delete"]);
   });
 
   test("a card's Actions menu has the row's commands", async () => {

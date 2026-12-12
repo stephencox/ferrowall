@@ -61,10 +61,16 @@ async function run() {
   }
   const { pages } = selectPages(PAGES, args.only ?? [], args.except ?? []);
   let failed = 0;
+  let skipped = 0;
   for (const { url } of pages) {
     let problems;
     try {
-      problems = phoneProblems(await collect(page, base, url));
+      const snapshot = await collect(page, base, url);
+      if (!snapshot) {
+        skipped += 1;
+        continue;
+      }
+      problems = phoneProblems(snapshot);
     } catch (error) {
       problems = [`check failed: ${error.message.split("\n")[0]}`];
     }
@@ -74,6 +80,7 @@ async function run() {
     }
   }
   await browser.close();
+  console.log(`skipped (not ferrowall pages): ${skipped}`);
   console.log(failed ? `phone: FAILED (${failed} pages)` : "phone: ok");
   return failed ? 1 : 0;
 }

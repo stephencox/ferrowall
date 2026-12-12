@@ -7,7 +7,8 @@ export const DESKTOP = { width: 1440, height: 1000 };
 /**
  * @param {{url: string, scrollWidth: number, innerWidth: number,
  *   grids: {tables: number, cards: number, rows: number}[],
- *   dialog: {phone: string[], desktop: string[]} | null}} snapshot
+ *   dialog: {phone: string[], desktop: string[]} | null,
+ *   dialogError?: string, dialogUnchecked?: boolean}} snapshot
  * @returns {string[]} what is wrong with the page on a phone
  */
 export function phoneProblems(snapshot) {
@@ -18,6 +19,9 @@ export function phoneProblems(snapshot) {
     problems.push("grid drawn as a table");
   if (snapshot.grids.some((grid) => grid.rows > 0 && grid.cards === 0))
     problems.push("rows without cards");
+  if (snapshot.dialogError)
+    problems.push(`dialog check failed: ${snapshot.dialogError}`);
+  if (snapshot.dialogUnchecked) problems.push("dialog not checked");
   if (snapshot.dialog) {
     const have = new Set(snapshot.dialog.phone);
     for (const id of snapshot.dialog.desktop)
@@ -54,23 +58,55 @@ async function measure(page) {
   }));
 }
 
+/** Only ferrowall's own routes are SPA pages; the `.php` pages are the stock GUI's. */
+export function isSpaUrl(url) {
+  const path = new URL(url, "http://host").pathname;
+  return path === "/ui" || path.startsWith("/ui/");
+}
+
 /**
- * The ids of the fields in the Edit dialog of the first row, or null when the page has no
- * such row. A phone opens it from the card's Actions menu, a desktop from the row's Edit button.
+ * A dialog's field ids. React's `useId()` ids (":r5:") depend on mount order, so the phone's
+ * and the desktop's differ for the same field; they say nothing and are left out.
  */
-async function editFields(page, phone) {
-  const trigger = phone
-    ? page.locator("[data-grid] [data-card]").first()
-    : page.locator('[data-grid] tbody tr button[aria-label="Edit"]').first();
-  if (!(await trigger.count())) return null;
+export function stableIds(ids) {
+  return ids.filter((id) => id !== "" && !id.startsWith(":"));
+}
+
+/** The index (among all `[data-grid]`) of the first grid with rows and an edit command. */
+async function editableGrid(page) {
+  return page
+    .locator("[data-grid]")
+    .evaluateAll((grids) =>
+      grids.findIndex((grid) =>
+        grid.querySelector('tbody [data-command="edit"]'),
+      ),
+    );
+}
+
+/**
+ * The ids of the fields in the Edit dialog of grid number `index`'s first row. A phone opens it
+ * from the card's Actions menu, a desktop from the row's edit icon; both by `data-command`, as
+ * a page's own edit label is its title.
+ */
+async function editFields(page, index, phone) {
+  const grid = page.locator("[data-grid]").nth(index);
   if (phone) {
-    await trigger.getByRole("button", { name: "Actions" }).click();
-    await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+    await grid
+      .locator("[data-card]")
+      .first()
+      .getByRole("button", { name: "Actions" })
+      .click({ timeout: 5000 });
+    await page.locator('[role=menu] [data-command="edit"]').click({
+      timeout: 5000,
+    });
   } else {
-    await trigger.click();
+    await grid
+      .locator('tbody [data-command="edit"]')
+      .first()
+      .click({ timeout: 5000 });
   }
   const dialog = page.getByRole("dialog").last();
-  await dialog.waitFor();
+  await dialog.waitFor({ timeout: 10000 });
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(500);
   const ids = await dialog
@@ -78,19 +114,39 @@ async function editFields(page, phone) {
     .evaluateAll((fields) => fields.map((field) => field.id));
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "detached" }).catch(() => undefined);
-  return ids;
+  return stableIds(ids);
 }
 
-/** The phone snapshot of one page; the dialog compares the phone's fields with the desktop's. */
+/**
+ * The phone snapshot of one page, or null for a page that is not a ferrowall route (a stock
+ * `.php` page, or a redirect out of /ui/). The dialog step never loses the measured findings.
+ */
 export async function collect(page, base, url) {
+  if (!isSpaUrl(url)) return null;
   await open(page, base, url, DESKTOP);
-  const desktop = await editFields(page, false);
+  if (!isSpaUrl(page.url())) return null;
+  const rows = (await measure(page)).grids.some((grid) => grid.rows > 0);
+  const index = await editableGrid(page);
+  const dialog = { phone: [], desktop: [] };
+  let dialogError;
+  try {
+    if (index >= 0) dialog.desktop = await editFields(page, index, false);
+  } catch (error) {
+    dialogError = `desktop: ${error.message.split("\n")[0]}`;
+  }
   await open(page, base, url, PHONE);
   const snapshot = await measure(page);
-  const phone = desktop ? await editFields(page, true) : null;
+  try {
+    if (index >= 0 && !dialogError)
+      dialog.phone = await editFields(page, index, true);
+  } catch (error) {
+    dialogError = `phone: ${error.message.split("\n")[0]}`;
+  }
   return {
     url,
     ...snapshot,
-    dialog: desktop ? { phone: phone ?? [], desktop } : null,
+    dialog: index >= 0 && !dialogError ? dialog : null,
+    dialogError,
+    dialogUnchecked: index < 0 && rows,
   };
 }

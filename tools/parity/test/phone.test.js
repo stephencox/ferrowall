@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { phoneProblems } from "../src/phone.js";
+import { isSpaUrl, phoneProblems, stableIds } from "../src/phone.js";
 
 const clean = {
   url: "/ui/cron",
@@ -50,4 +50,33 @@ test("a screenshot is named for its page, width and scheme", async () => {
     shotName("/ui/firewall/rules", 390, "dark"),
     "ui-firewall-rules-390-dark.png",
   );
+});
+
+test("a failed dialog step is reported beside the measured findings", () => {
+  assert.deepEqual(
+    phoneProblems({
+      ...clean,
+      scrollWidth: 400,
+      dialogError: "phone: timeout",
+    }),
+    ["sideways scroll", "dialog check failed: phone: timeout"],
+  );
+});
+
+test("rows with no edit command are reported as not checked", () => {
+  assert.deepEqual(phoneProblems({ ...clean, dialogUnchecked: true }), [
+    "dialog not checked",
+  ]);
+});
+
+test("useId ids are left out of a dialog's fields", () => {
+  assert.deepEqual(stableIds([":r5:", "name", "", ":r1:", "x"]), ["name", "x"]);
+});
+
+test("only /ui/ routes are ferrowall pages", () => {
+  assert.equal(isSpaUrl("/ui/cron"), true);
+  assert.equal(isSpaUrl("/ui"), true);
+  assert.equal(isSpaUrl("/system_general.php"), false);
+  assert.equal(isSpaUrl("http://h:1/index.php?x=/ui/"), false);
+  assert.equal(isSpaUrl("/uix/a"), false);
 });

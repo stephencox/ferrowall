@@ -917,3 +917,72 @@ describe("child rows", () => {
     expect(screen.queryByText("alias-a")).toBeNull();
   });
 });
+
+describe("the width crossing sm", () => {
+  /** `matchMedia` answering `(min-width:Npx)` queries for a viewport of `width`. */
+  function viewport(width: number) {
+    vi.stubGlobal("matchMedia", (query: string) => {
+      const min = /min-width:\s*([\d.]+)px/.exec(query);
+      return {
+        matches: min ? width >= Number(min[1]) : false,
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      };
+    });
+  }
+
+  const jobs = () => (
+    <ModelGrid grid={grid} dialog={dialog} endpoints={endpoints} title="Job" />
+  );
+
+  async function typeIntoEdit() {
+    const row = (await screen.findByText("zeta")).closest("tr") as HTMLElement;
+    await userEvent.click(within(row).getByRole("button", { name: "Edit" }));
+    const edit = await screen.findByRole("dialog", { name: "Job" });
+    const hours = await within(edit).findByLabelText("Hours");
+    await userEvent.clear(hours);
+    await userEvent.type(hours, "23");
+  }
+
+  test("an open edit dialog keeps what was typed when the width crosses sm", async () => {
+    viewport(1440);
+    serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.get]: () => recorded("cron_get_job"),
+    });
+    const { rerender } = render(jobs());
+    await typeIntoEdit();
+    viewport(390);
+    rerender(jobs());
+    expect(
+      within(screen.getByRole("dialog", { name: "Job" })).getByLabelText(
+        "Hours",
+      ),
+    ).toHaveValue("23");
+  });
+
+  test("a maximized grid's open edit dialog keeps what was typed when the width crosses sm", async () => {
+    viewport(1440);
+    serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.get]: () => recorded("cron_get_job"),
+    });
+    const { rerender } = render(jobs());
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Maximize grid" }),
+    );
+    await typeIntoEdit();
+    viewport(390);
+    rerender(jobs());
+    expect(
+      within(screen.getByRole("dialog", { name: "Job" })).getByLabelText(
+        "Hours",
+      ),
+    ).toHaveValue("23");
+  });
+});

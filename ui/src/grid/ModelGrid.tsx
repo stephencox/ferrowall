@@ -971,6 +971,20 @@ export function ModelGrid({
           </Button>
         </Stack>
       )}
+    </Stack>
+  );
+  // A phone has no Minimize button, so its grid is never maximized. The dialogs sit beside
+  // the switch, not in `body`: crossing `sm` swaps the element around `body`, which would
+  // remount an open edit dialog and lose what was typed.
+  return (
+    <>
+      {maximized && !phone ? (
+        <Dialog fullScreen open onClose={() => setMaximized(false)}>
+          <DialogContent>{body}</DialogContent>
+        </Dialog>
+      ) : (
+        body
+      )}
       {edit}
       <Dialog
         open={removing !== undefined}
@@ -989,14 +1003,6 @@ export function ModelGrid({
           </Button>
         </DialogActions>
       </Dialog>
-    </Stack>
-  );
-  // A phone has no Minimize button, so its grid is never maximized.
-  return maximized && !phone ? (
-    <Dialog fullScreen open onClose={() => setMaximized(false)}>
-      <DialogContent>{body}</DialogContent>
-    </Dialog>
-  ) : (
-    body
+    </>
   );
 }

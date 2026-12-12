@@ -313,3 +313,23 @@ test("on a desktop the type and category filters share a row", async () => {
   expect(row).toHaveStyle({ flexDirection: "row" });
   expect(row).toContainElement(screen.getByLabelText("Filter type"));
 });
+
+test("a revisit shows the last aliases at once, while they are asked for again", async () => {
+  serve();
+  const { unmount } = render(<FirewallAlias />);
+  await screen.findByText("lab_hosts");
+  unmount();
+  // The categories answer as before; the search waits.
+  const answered = globalThis.fetch;
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    url.startsWith(`${API}search_item`)
+      ? new Promise<Response>(() => undefined)
+      : answered(url, init),
+  );
+  render(<FirewallAlias />);
+  // The page's own list_categories, sent first, no longer drops the kept list.
+  expect(await screen.findByText("lab_hosts")).toBeVisible();
+  expect(document.querySelector("[data-grid]")).toHaveAttribute(
+    "data-refreshing",
+  );
+});

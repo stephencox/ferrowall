@@ -16,12 +16,80 @@ function keyOf(method: Method, url: string, body?: unknown): string {
   return `${method} ${url} ${JSON.stringify(body ?? null)}`;
 }
 
-/** A GET, or a POST to a search endpoint: `search_jobs`, `searchItem`, `search_item/`. */
+/**
+ * The POSTs that only read, besides the searches: those a page sends without being asked
+ * (on load or on a poll), each checked in OPNsense's controller. Exact paths, where `*` is
+ * one segment of any name. A read left off costs only kept data; a write put on would let a
+ * list show what it was before a save, so nothing goes on unchecked.
+ */
+export const READ_POSTS: readonly string[] = [
+  // ApiMutableServiceControllerBase::statusAction (none of these overrides it): configd
+  // `<service> status` and the model's enabled flag.
+  "/api/captiveportal/service/status",
+  "/api/dnsmasq/service/status",
+  "/api/hostdiscovery/service/status",
+  "/api/ids/service/status",
+  "/api/ipsec/service/status",
+  "/api/kea/service/status",
+  "/api/monit/service/status",
+  "/api/radvd/service/status",
+  "/api/syslog/service/status",
+  "/api/unbound/service/status",
+  // Ntpd ServiceController::statusAction: configd `ntpd status` (ntpd_status.php).
+  "/api/ntpd/service/status",
+  // Firewall AliasController::listCategoriesAction: reads the alias and category models.
+  "/api/firewall/alias/list_categories",
+  // IPsec LegacySubsystemController::statusAction: the config's enable flag, a dirty file.
+  "/api/ipsec/legacy_subsystem/status",
+  // Monit StatusController::getAction: configd `monit fetch` (status.php, curl to monit).
+  "/api/monit/status/get/html",
+  // Diagnostics LogController::__call, a POST with no action: configd `system diag log`
+  // (queryLog.py). With an action (`…/clear`) it is a write, and longer than this.
+  "/api/diagnostics/log/*/*",
+  // Diagnostics InterfaceController::getVipStatusAction: the VIP model and configd
+  // `interface list ifconfig`.
+  "/api/diagnostics/interface/get_vip_status",
+  // InterfaceController::getPfsyncNodesAction: configd `filter list pfsync` (pfctl -s).
+  "/api/diagnostics/interface/get_pfsync_nodes",
+  // Diagnostics FirewallController::queryPfTopAction: configd `filter diag top` (pftop.py).
+  "/api/diagnostics/firewall/query_pf_top",
+  // FirewallController::queryStatesAction: configd `filter list states` (list_states.py).
+  "/api/diagnostics/firewall/query_states",
+  // Core HasyncStatusController::servicesAction: configd `system ha services_cached`
+  // (ha_xmlrpc_exec.php services: the peer's list_services).
+  "/api/core/hasync_status/services",
+  // Firewall AliasUtilController::listAction: configd `filter list table` (pfctl -T show).
+  "/api/firewall/alias_util/list/*",
+  // Interfaces OverviewController::interfacesInfoAction: configd interface listings.
+  "/api/interfaces/overview/interfaces_info",
+  // Wireguard ServiceController::showAction: configd `wireguard show` (wg show all dump).
+  "/api/wireguard/service/show",
+  // IDS SettingsController::listRulesetsAction: configd `ids list installablerulesets`.
+  "/api/ids/settings/list_rulesets",
+  // IDS ServiceController::queryAlertsAction: configd `ids query alerts` (queryAlertLog.py).
+  "/api/ids/service/query_alerts",
+  // Syslog ServiceController::statsAction: configd `syslog stats` (syslog-ng-ctl stats).
+  "/api/syslog/service/stats",
+];
+
+/** Whether `path` is `pattern`, segment by segment, `*` matching any one segment. */
+function matches(pattern: string, path: string): boolean {
+  const want = pattern.split("/");
+  const have = path.split("/");
+  return (
+    want.length === have.length &&
+    want.every((part, at) => part === "*" || part === have[at])
+  );
+}
+
+/** A GET, a POST to a search endpoint (`search_jobs`, `searchItem`, `search_item/`), or one
+ * of `READ_POSTS`. */
 export function isRead(method: Method, url: string): boolean {
   if (method === "GET") return true;
-  // The last segment, past a trailing slash: most grids' URLs end in one.
+  // Past a trailing slash: most grids' URLs end in one.
   const path = (url.split("?")[0] ?? "").replace(/\/+$/, "");
-  return (path.split("/").pop() ?? "").startsWith("search");
+  if ((path.split("/").pop() ?? "").startsWith("search")) return true;
+  return READ_POSTS.some((pattern) => matches(pattern, path));
 }
 
 /** The last kept answer for exactly this method, URL and body. */

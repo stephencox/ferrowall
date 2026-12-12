@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { begin, finish, forgetAll, isRead, KEPT_MAX, peek } from "./lastData";
+import {
+  begin,
+  finish,
+  forgetAll,
+  isRead,
+  KEPT_MAX,
+  peek,
+  READ_POSTS,
+} from "./lastData";
 
 function keep(
   method: "GET" | "POST",
@@ -30,6 +38,58 @@ describe("lastData", () => {
     expect(isRead("POST", "/api/firewall/alias/searchItem?x=1")).toBe(true);
     expect(isRead("POST", "/api/cron/settings/set")).toBe(false);
     expect(isRead("POST", "/api/cron/service/reconfigure")).toBe(false);
+  });
+
+  test("the read-only POSTs the pages send unasked are reads", () => {
+    for (const url of [
+      "/api/captiveportal/service/status",
+      "/api/dnsmasq/service/status",
+      "/api/hostdiscovery/service/status",
+      "/api/ids/service/status",
+      "/api/ipsec/service/status",
+      "/api/kea/service/status",
+      "/api/monit/service/status",
+      "/api/radvd/service/status",
+      "/api/syslog/service/status",
+      "/api/unbound/service/status",
+      "/api/ntpd/service/status",
+      "/api/firewall/alias/list_categories",
+      "/api/ipsec/legacy_subsystem/status",
+      "/api/monit/status/get/html",
+      "/api/diagnostics/log/core/audit",
+      "/api/diagnostics/log/ipsec/ipsec",
+      "/api/diagnostics/interface/get_vip_status",
+      "/api/diagnostics/interface/get_pfsync_nodes",
+      "/api/diagnostics/firewall/query_pf_top",
+      "/api/diagnostics/firewall/query_states",
+      "/api/core/hasync_status/services/",
+      "/api/firewall/alias_util/list/bogons",
+      "/api/interfaces/overview/interfaces_info",
+      "/api/wireguard/service/show",
+      "/api/ids/settings/list_rulesets",
+      "/api/ids/service/query_alerts",
+      "/api/syslog/service/stats/",
+    ])
+      expect([url, isRead("POST", url)]).toEqual([url, true]);
+    // Each entry is covered above.
+    expect(READ_POSTS).toHaveLength(26);
+  });
+
+  test("writes that look like them stay writes", () => {
+    for (const url of [
+      "/api/core/service/restart",
+      "/api/firewall/alias/set",
+      "/api/ipsec/service/restart",
+      "/api/syslog/service/reconfigure",
+      "/api/diagnostics/log/core/audit/clear",
+      "/api/firewall/alias_util/add/bogons",
+      "/api/firewall/alias_util/flush/bogons",
+      "/api/ipsec/legacy_subsystem/apply_config",
+      // Not checked upstream: no core controller answers it.
+      "/api/proxy/service/status",
+      "/api/diagnostics/log/core",
+    ])
+      expect([url, isRead("POST", url)]).toEqual([url, false]);
   });
 
   test("a search URL ending in a slash is a read too", () => {

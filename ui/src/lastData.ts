@@ -59,12 +59,15 @@ export function begin(
 }
 
 /**
- * Note that a call ended. A write empties the store again, however it ended; call this
- * for it on every path. A read passes its answer only when it was ok, and it is kept only
- * if no write was sent since `begin`.
+ * Note that a call ended. A write empties the store again and counts as a new generation,
+ * however it ended: call this for it on every path that ends (a sign-in never settles, so
+ * it does not run there, which is harmless: the page navigates to the login screen). A read
+ * passes its answer only when it was ok, and it is kept only if no write was sent or ended
+ * since `begin`: such a read may have been served before the write took effect.
  */
 export function finish(started: Started, answer?: unknown): void {
   if (!started.read) {
+    generation += 1;
     forgetAll();
     return;
   }

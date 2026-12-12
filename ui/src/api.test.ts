@@ -140,6 +140,54 @@ describe("the last-data store", () => {
     expect(peek("GET", "/legacy.php")).toBe("text");
   });
 
+  function deferredFetch() {
+    const resolvers: Array<(r: Response) => void> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolvers.push(resolve);
+          }),
+      ),
+    );
+    return resolvers;
+  }
+
+  test.each([200, 500])(
+    "a write ending with %i drops what was kept while it was out",
+    async (status) => {
+      const resolvers = deferredFetch();
+      const write = call("POST", "/api/x/set", {}).catch(() => {});
+      const read = call("GET", "/api/a/get");
+      resolvers[1]?.(new Response('{"a":1}', { status: 200 }));
+      await read;
+      expect(peek("GET", "/api/a/get")).toBeDefined();
+      resolvers[0]?.(new Response("{}", { status }));
+      await write;
+      expect(peek("GET", "/api/a/get")).toBeUndefined();
+    },
+  );
+
+  test("a read in flight when a write ends is not kept", async () => {
+    const resolvers = deferredFetch();
+    const write = call("POST", "/api/x/set", {});
+    const read = call("GET", "/api/a/get");
+    resolvers[0]?.(new Response("{}", { status: 200 }));
+    await write;
+    resolvers[1]?.(new Response('{"a":1}', { status: 200 }));
+    await read;
+    expect(peek("GET", "/api/a/get")).toBeUndefined();
+  });
+
+  test("a form POST to a search URL is a write", async () => {
+    await keepTwo();
+    stubFetch(() => new Response("ok", { status: 200 }));
+    await form("/x/search", { a: "1" });
+    expect(peek("GET", "/api/a/get")).toBeUndefined();
+    expect(peek("POST", search, {})).toBeUndefined();
+  });
+
   test("a read answered after a write was sent is not kept", async () => {
     const resolvers: Array<(r: Response) => void> = [];
     vi.stubGlobal(

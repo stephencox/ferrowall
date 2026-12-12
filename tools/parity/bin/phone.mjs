@@ -4,13 +4,14 @@
 //
 //   PARITY_USER=… PARITY_PASS=… node bin/phone.mjs --rust <url> [--only <url> ... | --except <url> ...]
 //
-// Exit status 0 means every page passed.
+// Exit status 0 means every page passed. Notes (a page whose Edit dialog could not be looked
+// at, as a read-only grid has none) are listed after the problems and fail nothing.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { contextOptions } from "../src/context.js";
-import { collect, phoneProblems } from "../src/phone.js";
+import { collect, phoneNotes, phoneProblems } from "../src/phone.js";
 import { selectPages } from "../src/select.js";
 import { login } from "../src/session.js";
 
@@ -62,6 +63,7 @@ async function run() {
   const { pages } = selectPages(PAGES, args.only ?? [], args.except ?? []);
   let failed = 0;
   let skipped = 0;
+  const notes = [];
   for (const { url } of pages) {
     let problems;
     try {
@@ -71,6 +73,7 @@ async function run() {
         continue;
       }
       problems = phoneProblems(snapshot);
+      for (const note of phoneNotes(snapshot)) notes.push(`${url}: ${note}`);
     } catch (error) {
       problems = [`check failed: ${error.message.split("\n")[0]}`];
     }
@@ -80,6 +83,7 @@ async function run() {
     }
   }
   await browser.close();
+  for (const note of notes) console.log(`notes: ${note}`);
   console.log(`skipped (not ferrowall pages): ${skipped}`);
   console.log(failed ? `phone: FAILED (${failed} pages)` : "phone: ok");
   return failed ? 1 : 0;

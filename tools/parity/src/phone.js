@@ -4,11 +4,18 @@
 export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1440, height: 1000 };
 
+/** How long a page has to go quiet on the network; a page that polls never does. */
+const QUIET_MS = 15000;
+
 /**
- * @param {{url: string, scrollWidth: number, innerWidth: number,
- *   grids: {tables: number, cards: number, rows: number}[],
+ * @typedef {{url: string, scrollWidth: number, innerWidth: number,
+ *   grids: {tables: number, cards: number, groups?: number, rows: number}[],
  *   dialog: {phone: string[], desktop: string[]} | null,
- *   dialogError?: string, dialogUnchecked?: boolean}} snapshot
+ *   dialogError?: string, dialogUnchecked?: boolean}} Snapshot
+ */
+
+/**
+ * @param {Snapshot} snapshot
  * @returns {string[]} what is wrong with the page on a phone
  */
 export function phoneProblems(snapshot) {
@@ -17,11 +24,15 @@ export function phoneProblems(snapshot) {
     problems.push("sideways scroll");
   if (snapshot.grids.some((grid) => grid.tables > 0))
     problems.push("grid drawn as a table");
-  if (snapshot.grids.some((grid) => grid.rows > 0 && grid.cards === 0))
+  // A collapsed group shows its header and none of its rows' cards.
+  if (
+    snapshot.grids.some(
+      (grid) => grid.rows > 0 && grid.cards === 0 && !grid.groups,
+    )
+  )
     problems.push("rows without cards");
   if (snapshot.dialogError)
     problems.push(`dialog check failed: ${snapshot.dialogError}`);
-  if (snapshot.dialogUnchecked) problems.push("dialog not checked");
   if (snapshot.dialog) {
     const have = new Set(snapshot.dialog.phone);
     for (const id of snapshot.dialog.desktop)
@@ -30,11 +41,34 @@ export function phoneProblems(snapshot) {
   return problems;
 }
 
+/**
+ * What the check could not look at, which is no fault of the page: a read-only grid (a log,
+ * the firewall states) has no Edit dialog by design.
+ * @param {Snapshot} snapshot
+ * @returns {string[]}
+ */
+export function phoneNotes(snapshot) {
+  return snapshot.dialogUnchecked ? ["dialog not checked"] : [];
+}
+
+/**
+ * Waits for the network to go quiet, as long as `QUIET_MS`: a page that polls (WireGuard's
+ * status, IPsec's tunnels) never goes quiet and is measured as it stands, as the parity
+ * tool reads a page whose load never ends.
+ */
+export async function quiet(page) {
+  try {
+    await page.waitForLoadState("networkidle", { timeout: QUIET_MS });
+  } catch (error) {
+    if (!/Timeout/.test(error.message)) throw error;
+  }
+}
+
 /** Opens `url` on ferrowall and waits for its grids to have loaded. */
 export async function open(page, base, url, size) {
   await page.setViewportSize(size);
   await page.goto(base + url, { waitUntil: "load" });
-  await page.waitForLoadState("networkidle");
+  await quiet(page);
   await page.waitForTimeout(800);
 }
 
@@ -52,6 +86,7 @@ async function measure(page) {
       return {
         tables: grid.querySelectorAll("table").length,
         cards: grid.querySelectorAll("[data-card]").length,
+        groups: grid.querySelectorAll("[data-card-group]").length,
         rows: total ? Number(total[1]) : 0,
       };
     }),
@@ -64,23 +99,43 @@ export function isSpaUrl(url) {
   return path === "/ui" || path.startsWith("/ui/");
 }
 
+/** React 19's `useId()` ids: "_r_1r_". */
+const REACT_ID = /^_r_[0-9a-z]+_$/;
+
 /**
- * A dialog's field ids. React's `useId()` ids (":r5:") depend on mount order, so the phone's
- * and the desktop's differ for the same field; they say nothing and are left out.
+ * A dialog's field ids. React's `useId()` ids (":r5:", or "_r_5_" from React 19) depend on
+ * mount order, so the phone's and the desktop's differ for the same field; they say nothing
+ * and are left out.
  */
 export function stableIds(ids) {
-  return ids.filter((id) => id !== "" && !id.startsWith(":"));
+  return ids.filter(
+    (id) => id !== "" && !id.startsWith(":") && !REACT_ID.test(id),
+  );
 }
 
-/** The index (among all `[data-grid]`) of the first grid with rows and an edit command. */
+/**
+ * The index of the first grid that is on screen with an edit command on screen, or -1. A
+ * grid in a hidden tab is still in the page, but its Edit cannot be clicked.
+ * @param {{visible: boolean, edit: boolean}[]} grids
+ */
+export function firstEditable(grids) {
+  return grids.findIndex((grid) => grid.visible && grid.edit);
+}
+
+/** The index (among all `[data-grid]`) of the first visible grid with a visible edit command. */
 async function editableGrid(page) {
-  return page
-    .locator("[data-grid]")
-    .evaluateAll((grids) =>
-      grids.findIndex((grid) =>
-        grid.querySelector('tbody [data-command="edit"]'),
-      ),
-    );
+  const grids = await page.locator("[data-grid]").evaluateAll((all) =>
+    all.map((grid) => {
+      const shown = (element) => element.getClientRects().length > 0;
+      return {
+        visible: shown(grid),
+        edit: [...grid.querySelectorAll('tbody [data-command="edit"]')].some(
+          shown,
+        ),
+      };
+    }),
+  );
+  return firstEditable(grids);
 }
 
 /**
@@ -107,7 +162,7 @@ async function editFields(page, index, phone) {
   }
   const dialog = page.getByRole("dialog").last();
   await dialog.waitFor({ timeout: 10000 });
-  await page.waitForLoadState("networkidle");
+  await quiet(page);
   await page.waitForTimeout(500);
   const ids = await dialog
     .locator("input[id], select[id], textarea[id]")

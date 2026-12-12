@@ -91,7 +91,7 @@ test("the button opens on Enter and Space, Escape closes the list", async () => 
   expect(screen.getByRole("listbox")).toBeVisible();
 });
 
-test("Select All and Clear", async () => {
+test("Select All and Clear All", async () => {
   const { onChange } = pick(["wan"]);
   await userEvent.click(screen.getByRole("button", { name: /Interface/ }));
   const list = screen.getByRole("listbox");
@@ -99,7 +99,9 @@ test("Select All and Clear", async () => {
     within(list).getByRole("button", { name: "Select All" }),
   );
   expect(onChange).toHaveBeenLastCalledWith(["lan", "wan", "opt1"]);
-  await userEvent.click(within(list).getByRole("button", { name: "Clear" }));
+  await userEvent.click(
+    within(list).getByRole("button", { name: "Clear All" }),
+  );
   expect(onChange).toHaveBeenLastCalledWith([]);
 });
 
@@ -155,4 +157,69 @@ test("an error marks the field, not the options in the list", async () => {
   await userEvent.click(button);
   const lan = within(screen.getByRole("listbox")).getByText("LAN");
   expect(lan.closest("label")).not.toHaveClass("Mui-error");
+});
+
+const tokens = (value: string[], onChange = vi.fn()) => {
+  const view = render(
+    <MultiChoice
+      id="alias.content"
+      label="Content"
+      options={interfaces}
+      value={value}
+      placeholder="Nothing selected"
+      tokenize
+      onChange={onChange}
+    />,
+  );
+  return { ...view, onChange };
+};
+
+test("a tokenize field shows a chip per value and no toggle button", () => {
+  const { container } = tokens(["lan", "10.0.0.0/8"]);
+  const field = screen.getByRole("combobox", { name: "Content" });
+  const chips = field.querySelectorAll(".MuiChip-label");
+  expect([...chips].map((chip) => chip.textContent)).toEqual([
+    "LAN",
+    "10.0.0.0/8",
+  ]);
+  expect(container.querySelector("button")).toBeNull();
+  expect(
+    [...(container.querySelector("select")?.selectedOptions ?? [])].map(
+      (option) => option.value,
+    ),
+  ).toEqual(["lan", "10.0.0.0/8"]);
+});
+
+test("deleting a chip removes its value", async () => {
+  const { onChange } = tokens(["lan", "10.0.0.0/8"]);
+  const lan = within(screen.getByRole("combobox", { name: "Content" }))
+    .getByText("LAN")
+    .closest(".MuiChip-root");
+  const remove = lan?.querySelector(".MuiChip-deleteIcon");
+  if (!remove) throw new Error("no delete");
+  await userEvent.click(remove);
+  expect(onChange).toHaveBeenLastCalledWith(["10.0.0.0/8"]);
+  // Deleting doesn't open the list.
+  expect(screen.queryByRole("listbox")).toBeNull();
+});
+
+test("a tokenize field still picks from its options", async () => {
+  const { onChange } = tokens(["lan", "10.0.0.0/8"]);
+  const field = screen.getByRole("combobox", { name: "Content" });
+  field.focus();
+  await userEvent.keyboard("{Enter}");
+  const list = screen.getByRole("listbox");
+  await userEvent.click(within(list).getByRole("checkbox", { name: "WAN" }));
+  expect(onChange).toHaveBeenLastCalledWith(["lan", "wan", "10.0.0.0/8"]);
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+  await userEvent.click(within(field).getByText("LAN"));
+  expect(screen.getByRole("listbox")).toBeVisible();
+});
+
+test("an empty tokenize field shows its placeholder", () => {
+  tokens([]);
+  expect(screen.getByRole("combobox", { name: "Content" })).toHaveTextContent(
+    "Nothing selected",
+  );
 });

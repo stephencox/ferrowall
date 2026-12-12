@@ -139,7 +139,8 @@ export function Field({
     }
     case "select_multiple": {
       const selected = Array.isArray(value) ? value : [];
-      const free = styles.includes("tokenize") && isSet(field.allownew);
+      const tokenize = styles.includes("tokenize");
+      const free = tokenize && isSet(field.allownew);
       control = (
         <>
           <MultiChoice
@@ -150,6 +151,7 @@ export function Field({
             placeholder={none}
             disabled={readOnly}
             error={messages.length > 0}
+            tokenize={tokenize}
             onChange={onChange}
           />
           {free && (

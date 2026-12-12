@@ -1,11 +1,14 @@
-// A multi-select as stock's selectpicker (bootstrap-select, `selectedTextFormat: values`)
-// draws one: closed, the chosen labels joined ", ", or the placeholder; open, a checkbox per
-// option under its optgroup, with "Select All" and "Clear". The native select stays in the
-// page, clipped to 1x1 as bootstrap-select keeps its own, holding the options and selection.
+// A multi-select as stock draws one (form_input_tr.volt). A selectpicker (bootstrap-select,
+// `selectedTextFormat: values`) is a button reading the chosen labels joined ", ", or the
+// placeholder; a `tokenize` field (tokenize2) shows a token per value, each with its remove,
+// and no button. Either opens a checkbox per option under its optgroup, with "Select All" and
+// "Clear All". The native select stays in the page, clipped to 1x1 as both plugins keep it,
+// holding the options and selection.
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
+import Chip from "@mui/material/Chip";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import InputLabel from "@mui/material/InputLabel";
@@ -18,6 +21,7 @@ import {
   useRef,
   useState,
   type HTMLAttributes,
+  type KeyboardEvent,
   type ReactNode,
   type Ref,
 } from "react";
@@ -56,8 +60,24 @@ function grouped(options: Option[]): Map<string, Option[]> {
   return groups;
 }
 
-/** The closed control, in the outlined input's place so it has that field's size, border and
- * focus ring. Only a button's attributes are taken from what the input passes. */
+/** What the closed control takes from what the outlined input passes its input. */
+type ControlProps<E> = Pick<
+  HTMLAttributes<HTMLElement>,
+  | "id"
+  | "className"
+  | "children"
+  | "onFocus"
+  | "onBlur"
+  | "onKeyDown"
+  | "aria-invalid"
+  | "aria-describedby"
+  | "aria-labelledby"
+  | "aria-haspopup"
+  | "aria-expanded"
+> & { ref?: Ref<E>; disabled?: boolean };
+
+/** The selectpicker's button, in the outlined input's place so it has that field's size,
+ * border and focus ring. */
 function Summary({
   ref,
   id,
@@ -71,19 +91,7 @@ function Summary({
   "aria-labelledby": labelledBy,
   "aria-haspopup": popup,
   "aria-expanded": expanded,
-}: Pick<
-  HTMLAttributes<HTMLElement>,
-  | "id"
-  | "className"
-  | "children"
-  | "onFocus"
-  | "onBlur"
-  | "aria-invalid"
-  | "aria-describedby"
-  | "aria-labelledby"
-  | "aria-haspopup"
-  | "aria-expanded"
-> & { ref?: Ref<HTMLButtonElement>; disabled?: boolean }) {
+}: ControlProps<HTMLButtonElement>) {
   return (
     <button
       ref={ref}
@@ -101,6 +109,45 @@ function Summary({
     >
       {children}
     </button>
+  );
+}
+
+/** tokenize2's token list, in the outlined input's place: a combobox holding the tokens, so
+ * the page has no button stock doesn't. */
+function Tokens({
+  ref,
+  id,
+  className,
+  disabled,
+  children,
+  onFocus,
+  onBlur,
+  onKeyDown,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
+  "aria-labelledby": labelledBy,
+  "aria-haspopup": popup,
+  "aria-expanded": expanded,
+}: ControlProps<HTMLDivElement>) {
+  return (
+    <div
+      ref={ref}
+      role="combobox"
+      tabIndex={disabled ? -1 : 0}
+      id={id}
+      className={className}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onKeyDown={onKeyDown}
+      aria-disabled={disabled}
+      aria-invalid={invalid}
+      aria-describedby={describedBy}
+      aria-labelledby={labelledBy}
+      aria-haspopup={popup}
+      aria-expanded={expanded}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -122,6 +169,7 @@ export function MultiChoice({
   placeholder,
   disabled,
   error,
+  tokenize,
   onChange,
 }: {
   id: string;
@@ -131,13 +179,15 @@ export function MultiChoice({
   placeholder: string;
   disabled?: boolean;
   error?: boolean;
+  /** Drawn as tokenize2 draws a `tokenize` field, rather than as a selectpicker. */
+  tokenize?: boolean;
   onChange: (value: string[]) => void;
 }) {
   const t = useTranslations();
   const labelId = useId();
-  const buttonId = useId();
+  const controlId = useId();
   const control = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
+  const shown = useRef<HTMLElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   // Values that are no option (a tokenize field's typed entries) stay, listed after the
   // options, as stock's tokenizer adds an option to the select for each typed value.
@@ -147,19 +197,34 @@ export function MultiChoice({
     .map((item) => ({ value: item, label: item, optgroup: "" }));
   const all = [...options, ...free];
   const chosen = new Set(value);
-  const summary = all
-    .filter((option) => chosen.has(option.value))
-    .map((option) => option.label)
-    .join(", ");
+  const picked = all.filter((option) => chosen.has(option.value));
   const change = (next: Set<string>) =>
     onChange(
       all.map((option) => option.value).filter((item) => next.has(item)),
     );
+  const open = () => {
+    if (!disabled) setAnchor(control.current);
+  };
   const toggle = (item: string) => {
     const next = new Set(chosen);
     if (!next.delete(item)) next.add(item);
     change(next);
   };
+  const empty = (
+    <Box component="span" sx={{ color: "text.secondary" }}>
+      {placeholder}
+    </Box>
+  );
+  const reading = tokenize
+    ? picked.map((option) => (
+        <Chip
+          key={option.value}
+          size="small"
+          label={option.label}
+          onDelete={disabled ? undefined : () => toggle(option.value)}
+        />
+      ))
+    : picked.map((option) => option.label).join(", ");
   const row = (option: Option) => (
     <FormControlLabel
       key={option.value}
@@ -190,22 +255,28 @@ export function MultiChoice({
         <OutlinedInput
           label={label}
           notched
-          inputRef={button}
-          inputComponent={Summary}
+          inputRef={shown}
+          inputComponent={tokenize ? Tokens : Summary}
           inputProps={{
-            id: buttonId,
-            "aria-labelledby": `${labelId} ${buttonId}`,
+            id: controlId,
+            // The button is named by its label and what it reads; the token list by its label.
+            "aria-labelledby": tokenize ? labelId : `${labelId} ${controlId}`,
             "aria-haspopup": "listbox",
             "aria-expanded": anchor !== null,
-            children: summary || (
-              <Box component="span" sx={{ color: "text.secondary" }}>
-                {placeholder}
-              </Box>
-            ),
+            // A button opens on Enter and Space itself; the token list is told to.
+            onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+              if (
+                tokenize &&
+                event.target === event.currentTarget &&
+                (event.key === "Enter" || event.key === " ")
+              ) {
+                event.preventDefault();
+                open();
+              }
+            },
+            children: picked.length === 0 ? empty : reading,
           }}
-          onClick={() => {
-            if (!disabled) setAnchor(control.current);
-          }}
+          onClick={open}
           endAdornment={
             <ArrowDropDownIcon
               sx={{ pointerEvents: "none", color: "action.active" }}
@@ -213,13 +284,24 @@ export function MultiChoice({
           }
           sx={{
             cursor: disabled ? "default" : "pointer",
-            "& .MuiOutlinedInput-input": {
-              cursor: "inherit",
-              textAlign: "left",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            },
+            "& .MuiOutlinedInput-input": tokenize
+              ? {
+                  cursor: "inherit",
+                  height: "auto",
+                  minHeight: "1.4375em",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: 0.5,
+                  py: "6px",
+                }
+              : {
+                  cursor: "inherit",
+                  textAlign: "left",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                },
           }}
         />
         <select
@@ -231,7 +313,7 @@ export function MultiChoice({
           value={value}
           // A mirror of the dropdown: the list changes the value, never this select.
           onChange={() => undefined}
-          onFocus={() => button.current?.focus()}
+          onFocus={() => shown.current?.focus()}
           style={clipped}
         >
           {choices(all)}
@@ -261,7 +343,7 @@ export function MultiChoice({
               {t("Select All")}
             </Button>
             <Button size="small" onClick={() => change(new Set())}>
-              {t("Clear")}
+              {t("Clear All")}
             </Button>
           </Stack>
           {[...groups].map(([group, items]) =>

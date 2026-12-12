@@ -297,13 +297,23 @@ function Tokens({ changed }: { changed: FieldValue[] }) {
   );
 }
 
-test("a multi-select is a dropdown, and a tokenize field still adds a free value", async () => {
+test("a tokenize field shows its values as tokens and still adds a free value", async () => {
   const changed: FieldValue[] = [];
-  render(<Tokens changed={changed} />);
-  const hosts = screen.getByRole("button", { name: /Hosts/ });
+  const { container } = render(<Tokens changed={changed} />);
+  const hosts = screen.getByRole("combobox", { name: "Hosts" });
   expect(hosts).toHaveTextContent("A");
+  // tokenize2 draws tokens, not a selectpicker's button: only the Add row's button is there.
+  expect(
+    [...container.querySelectorAll("button")].map(
+      (button) => button.textContent,
+    ),
+  ).toEqual(["Add"]);
   await userEvent.type(screen.getByRole("textbox", { name: "Add" }), "c.test");
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(changed).toEqual([["a", "c.test"]]);
-  expect(hosts).toHaveTextContent("A, c.test");
+  expect(
+    [...hosts.querySelectorAll(".MuiChip-label")].map(
+      (chip) => chip.textContent,
+    ),
+  ).toEqual(["A", "c.test"]);
 });

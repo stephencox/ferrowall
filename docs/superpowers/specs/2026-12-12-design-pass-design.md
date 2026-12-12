@@ -175,12 +175,20 @@ states.
 - **Prefetch.** A menu item's page code is fetched when the pointer rests on it or it gets focus.
 - **Layout at once.** The page frame and placeholders render before data arrives.
 - **Last data per page.** Read responses are kept in memory for the session and shown at once on
-  return, marked as refreshing (with a stock string), then replaced. Reads are GETs and the
-  POSTs to `search*` endpoints (ModelGrid loads its rows with `POST …/search_*`). Forms and edit
-  dialogs always wait for fresh data before they can be edited (anti-goal). **Any other POST
-  (a save, delete, toggle, apply or action) drops everything kept**, not one area, because
-  saves change other areas' lists (an alias or interface edit changes firewall and NAT rows)
-  (my call).
+  return, marked as refreshing (with a stock string), then replaced. Reads are GETs, the POSTs
+  to `search*` endpoints (ModelGrid loads its rows with `POST …/search_*`), and an explicit
+  allowlist of exact paths (`READ_POSTS` in `ui/src/lastData.ts`), each verified read-only in
+  the upstream PHP. Only POST reads are kept: a GET is a read, so it drops nothing, but its
+  answer is never kept (nothing shows one from memory, and GETs carry the translations
+  catalogue, config diffs and generated keys and OTP seeds). A log search is keyed without
+  its `validFrom`, which is the time it is sent, so a revisit finds it. Forms and edit dialogs
+  always wait for fresh data before they can be edited (anti-goal). Data a page takes from a
+  kept answer never drives an action (the VIP status page's CARP buttons wait for a fresh
+  answer), and row actions (toggle, delete, selection and what acts on it) wait for fresh
+  data; edit and clone stay, as their dialogs load the record fresh. **Any other POST (a
+  save, delete, toggle, apply or action) drops everything kept**, not one area, because saves
+  change other areas' lists (an alias or interface edit changes firewall and NAT rows) (my
+  call).
 - **Measured.** A timing script (Playwright, beside the parity tool) loads every page and
   records time to layout and time to data, run on the throwaway and, read-only, on the gateway.
   Targets: layout under 200 ms after a click; a revisited page shows its last data under

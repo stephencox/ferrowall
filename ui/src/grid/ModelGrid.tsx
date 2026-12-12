@@ -21,6 +21,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
+import Fab from "@mui/material/Fab";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
@@ -34,6 +35,8 @@ import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Tooltip from "@mui/material/Tooltip";
 import TextField from "@mui/material/TextField";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { describe, refused } from "../forms/describe";
@@ -47,9 +50,11 @@ import type {
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
-import { Failure, Loading } from "../shell/states";
+import { Empty, Failure, Loading } from "../shell/states";
 import type { Saved } from "../forms/ModelForm";
+import { cardLayout } from "./cards";
 import { EditDialog } from "./EditDialog";
+import { GridCards, type CardItem } from "./GridCards";
 import {
   searchRequest,
   shownValue,
@@ -158,9 +163,17 @@ interface Props {
   getQuery?: string;
   /** Told after the page's Apply ran (the stock button's `data_service_widget` refresh). */
   onApplied?: () => void;
+  /** The columns a phone's card shows as its title and status, over `cardLayout()`'s rules. */
+  card?: { title?: string; status?: string };
 }
 
 export type Command = "edit" | "copy" | "delete";
+
+const COMMAND_ICONS: Record<Command, ReactNode> = {
+  edit: <EditIcon fontSize="small" />,
+  copy: <ContentCopyIcon fontSize="small" />,
+  delete: <DeleteIcon fontSize="small" />,
+};
 
 /** Another kind of item a grid's row or command works on: its endpoints, edit dialog and
  * title, and the query its get carries (the page's `requestHandler` for it). */
@@ -255,8 +268,14 @@ export function ModelGrid({
   toggleOn,
   addDefaults,
   startAdding,
+  card,
 }: Props) {
   const t = useTranslations();
+  // Below `sm` the rows are cards; the desktop layout is the one compared with stock's.
+  const phone = !useMediaQuery(useTheme().breakpoints.up("sm"), {
+    defaultMatches: true,
+    noSsr: true,
+  });
   const [result, setResult] = useState<SearchResult>();
   const [current, setCurrent] = useState(1);
   const [rowCount, setRowCount] = useState(
@@ -566,6 +585,35 @@ export function ModelGrid({
         (command === "copy" && endpoints.add) ||
         (command === "delete" && endpoints.del),
     );
+  // A row's commands in the order the desktop draws them, and what each does.
+  const commandsOf = (row: Row) => {
+    const uuid = uuidOf(row);
+    const own = override?.(row);
+    const label: Record<Command, string> = {
+      edit: own ? own.title : t("Edit"),
+      copy: t("Clone"),
+      delete: t("Delete"),
+    };
+    const run: Record<Command, () => void> = {
+      edit: () => setEditing({ kind: "edit", uuid, override: own }),
+      copy: () => setEditing({ kind: "copy", uuid, override: own }),
+      delete: () => setRemoving({ uuids: [uuid], del: own?.endpoints.del }),
+    };
+    return (["edit", "copy", "delete"] as Command[])
+      .filter((command) => offered(row).includes(command))
+      .map((command) => ({
+        command,
+        label: label[command],
+        run: run[command],
+      }));
+  };
+  const addOther = (other: Override) =>
+    setEditing({ kind: "add", override: other });
+  const flipSelected = (uuid: string) => {
+    const next = new Set(selected);
+    if (!next.delete(uuid)) next.add(uuid);
+    setSelected(next);
+  };
   // A grid has its commands column with a dialog, or when the page gives it commands.
   const commanded = Boolean(dialog || commands || rowCommands) && !editColumn;
   // A view's own column with the "commands" formatter is the commands column, as in stock's
@@ -611,244 +659,289 @@ export function ModelGrid({
       }}
     />
   );
+  const searchField = (
+    <TextField
+      type="search"
+      fullWidth={phone}
+      size="small"
+      placeholder={t("Search")}
+      value={typed}
+      onChange={(event) => setTyped(event.target.value)}
+      slotProps={{
+        input: {
+          // 26.7.10's clear button, shown while there is something to clear.
+          endAdornment:
+            typed !== "" ? (
+              <IconButton
+                size="small"
+                aria-label={t("Clear search")}
+                onClick={() => {
+                  setTyped("");
+                  setPhrase("");
+                }}
+              >
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            ) : undefined,
+        },
+      }}
+    />
+  );
+  const deleteSelected = select && endpoints.del && (
+    <Button
+      color="error"
+      disabled={selected.size === 0}
+      onClick={() => setRemoving({ uuids: [...selected] })}
+    >
+      {t("Delete selected")}
+    </Button>
+  );
+  const adds = Boolean(dialog && endpoints.add);
+  const pagination = (
+    <TablePagination
+      component="div"
+      count={result?.total ?? 0}
+      page={Math.max(0, current - 1)}
+      rowsPerPage={rowCount}
+      rowsPerPageOptions={(rowCounts ?? [...ROW_COUNTS, -1]).map((count) =>
+        count === -1 ? { label: t("All"), value: -1 } : count,
+      )}
+      onPageChange={(_, page) => setCurrent(page + 1)}
+      onRowsPerPageChange={(event) => {
+        setRowCount(Number(event.target.value));
+        setCurrent(1);
+      }}
+    />
+  );
+  // Each drawn row as a card: the cells the table would show, placed by `cardLayout()`.
+  const cardItems = (): CardItem[] => {
+    const tree = childRows
+      ? columns.find((column) => column["column-id"].endsWith("tree"))
+      : undefined;
+    const layout = cardLayout(
+      columns.filter((column) => column !== tree),
+      card,
+    );
+    return drawn.map(({ row, child }) => {
+      const uuid = uuidOf(row);
+      const group = groupRow?.(row);
+      if (group) return { kind: "group", key: `group-${uuid}`, content: group };
+      const offeredHere = commanded
+        ? commandsOf(row)
+        : editColumn && dialog
+          ? commandsOf(row).filter(({ command }) => command === "edit")
+          : [];
+      return {
+        kind: "card",
+        key: uuid,
+        child,
+        lead: tree && cell(row, tree, child),
+        title: layout.title && cell(row, layout.title, child),
+        status: layout.status && cell(row, layout.status, child),
+        rest: layout.rest.map((column) => ({
+          key: column["column-id"],
+          node: cell(row, column, child),
+        })),
+        extra: commanded ? rowCommands?.(row, addOther) : undefined,
+        commands: offeredHere,
+        open: offeredHere.find(({ command }) => command === "edit")?.run,
+        select:
+          select && canSelect(row)
+            ? {
+                checked: selected.has(uuid),
+                onChange: () => flipSelected(uuid),
+              }
+            : undefined,
+      };
+    });
+  };
   const body = (
-    <Stack spacing={2}>
-      {/* The desktop toolbar. */}
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-        <TextField
-          type="search"
-          size="small"
-          placeholder={t("Search")}
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          slotProps={{
-            input: {
-              // 26.7.10's clear button, shown while there is something to clear.
-              endAdornment:
-                typed !== "" ? (
-                  <IconButton
-                    size="small"
-                    aria-label={t("Clear search")}
-                    onClick={() => {
-                      setTyped("");
-                      setPhrase("");
-                    }}
-                  >
-                    <CloseIcon fontSize="small" />
-                  </IconButton>
-                ) : undefined,
-            },
-          }}
-        />
-        <Box sx={{ flexGrow: 1 }} />
-        {actions}
-        {select && endpoints.del && (
-          <Button
-            color="error"
-            disabled={selected.size === 0}
-            onClick={() => setRemoving({ uuids: [...selected] })}
+    // On a phone the Add button floats over the end of the list; room is left for it.
+    <Stack spacing={2} sx={phone && adds ? { pb: 8 } : undefined}>
+      {phone ? (
+        <>
+          {searchField}
+          {(actions || deleteSelected) && (
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{ flexWrap: "wrap", alignItems: "center" }}
+            >
+              {actions}
+              {deleteSelected}
+            </Stack>
+          )}
+        </>
+      ) : (
+        // The desktop toolbar.
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          {searchField}
+          <Box sx={{ flexGrow: 1 }} />
+          {actions}
+          {deleteSelected}
+          {adds && (
+            <Button
+              // Apply is the one primary action of a grid that has it.
+              variant={apply ? "outlined" : "contained"}
+              startIcon={<AddIcon />}
+              onClick={() => setEditing({ kind: "add" })}
+            >
+              {t("Add")}
+            </Button>
+          )}
+          <IconButton
+            aria-label={maximized ? t("Minimize grid") : t("Maximize grid")}
+            onClick={() => setMaximized(!maximized)}
           >
-            {t("Delete selected")}
-          </Button>
-        )}
-        {dialog && endpoints.add && (
-          <Button
-            // Apply is the one primary action of a grid that has it.
-            variant={apply ? "outlined" : "contained"}
-            startIcon={<AddIcon />}
-            onClick={() => setEditing({ kind: "add" })}
-          >
-            {t("Add")}
-          </Button>
-        )}
-        <IconButton
-          aria-label={maximized ? t("Minimize grid") : t("Maximize grid")}
-          onClick={() => setMaximized(!maximized)}
-        >
-          {maximized ? <CloseFullscreenIcon /> : <OpenInFullIcon />}
-        </IconButton>
-      </Stack>
+            {maximized ? <CloseFullscreenIcon /> : <OpenInFullIcon />}
+          </IconButton>
+        </Stack>
+      )}
       {failure && <Failure message={failure} onRetry={reload} />}
       {warning && (
         <Alert severity="warning" onClose={() => setWarning(undefined)}>
           {warning}
         </Alert>
       )}
-      <TableContainer component={Paper} variant="outlined">
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              {select && (
-                <TableCell padding="checkbox">
-                  <Checkbox
-                    size="small"
-                    checked={allSelected}
-                    slotProps={{ input: { "aria-label": t("Select all") } }}
-                    onChange={() =>
-                      setSelected(
-                        allSelected
-                          ? new Set()
-                          : new Set(selectableRows.map(uuidOf)),
-                      )
+      {phone ? (
+        <>
+          {!result && !failure && <Loading rows={3} />}
+          {result && rows.length === 0 && <Empty />}
+          {drawn.length > 0 && <GridCards items={cardItems()} />}
+          {pagination}
+        </>
+      ) : (
+        <TableContainer component={Paper} variant="outlined">
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                {select && (
+                  <TableCell padding="checkbox">
+                    <Checkbox
+                      size="small"
+                      checked={allSelected}
+                      slotProps={{ input: { "aria-label": t("Select all") } }}
+                      onChange={() =>
+                        setSelected(
+                          allSelected
+                            ? new Set()
+                            : new Set(selectableRows.map(uuidOf)),
+                        )
+                      }
+                    />
+                  </TableCell>
+                )}
+                {columns.map((column) => (
+                  <TableCell key={column["column-id"]}>
+                    {header(column)}
+                  </TableCell>
+                ))}
+                {extraColumn && <TableCell>{t("Commands")}</TableCell>}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {!result && !failure && (
+                <TableRow>
+                  <TableCell
+                    colSpan={
+                      columns.length + (extraColumn ? 1 : 0) + (select ? 1 : 0)
                     }
-                  />
-                </TableCell>
+                  >
+                    <Loading rows={3} />
+                  </TableCell>
+                </TableRow>
               )}
-              {columns.map((column) => (
-                <TableCell key={column["column-id"]}>
-                  {header(column)}
-                </TableCell>
-              ))}
-              {extraColumn && <TableCell>{t("Commands")}</TableCell>}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {!result && !failure && (
-              <TableRow>
-                <TableCell
-                  colSpan={
-                    columns.length + (extraColumn ? 1 : 0) + (select ? 1 : 0)
-                  }
-                >
-                  <Loading rows={3} />
-                </TableCell>
-              </TableRow>
-            )}
-            {result && rows.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={
-                    columns.length + (extraColumn ? 1 : 0) + (select ? 1 : 0)
-                  }
-                >
-                  {t("No results found")}
-                </TableCell>
-              </TableRow>
-            )}
-            {drawn.map(({ row, child }) => {
-              const uuid = uuidOf(row);
-              const own = override?.(row);
-              const commandCell = (
-                <TableCell sx={{ whiteSpace: "nowrap" }}>
-                  {rowCommands?.(row, (other) =>
-                    setEditing({ kind: "add", override: other }),
-                  )}
-                  {offered(row).includes("edit") && (
-                    <IconButton
-                      size="small"
-                      aria-label={own ? own.title : t("Edit")}
-                      onClick={() =>
-                        setEditing({ kind: "edit", uuid, override: own })
-                      }
-                    >
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                  )}
-                  {offered(row).includes("copy") && (
-                    <IconButton
-                      size="small"
-                      aria-label={t("Clone")}
-                      onClick={() =>
-                        setEditing({ kind: "copy", uuid, override: own })
-                      }
-                    >
-                      <ContentCopyIcon fontSize="small" />
-                    </IconButton>
-                  )}
-                  {offered(row).includes("delete") && (
-                    <IconButton
-                      size="small"
-                      aria-label={t("Delete")}
-                      onClick={() =>
-                        setRemoving({
-                          uuids: [uuid],
-                          del: own?.endpoints.del,
-                        })
-                      }
-                    >
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  )}
-                </TableCell>
-              );
-              const group = groupRow?.(row);
-              if (group)
+              {result && rows.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={
+                      columns.length + (extraColumn ? 1 : 0) + (select ? 1 : 0)
+                    }
+                  >
+                    {t("No results found")}
+                  </TableCell>
+                </TableRow>
+              )}
+              {drawn.map(({ row, child }) => {
+                const uuid = uuidOf(row);
+                const commandCell = (
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>
+                    {rowCommands?.(row, addOther)}
+                    {commandsOf(row).map(({ command, label, run }) => (
+                      <IconButton
+                        key={command}
+                        size="small"
+                        aria-label={label}
+                        onClick={run}
+                      >
+                        {COMMAND_ICONS[command]}
+                      </IconButton>
+                    ))}
+                  </TableCell>
+                );
+                const group = groupRow?.(row);
+                if (group)
+                  return (
+                    <TableRow key={`group-${uuid}`}>
+                      <TableCell
+                        colSpan={
+                          columns.length +
+                          (extraColumn ? 1 : 0) +
+                          (select ? 1 : 0)
+                        }
+                      >
+                        {group}
+                      </TableCell>
+                    </TableRow>
+                  );
                 return (
-                  <TableRow key={`group-${uuid}`}>
-                    <TableCell
-                      colSpan={
-                        columns.length +
-                        (extraColumn ? 1 : 0) +
-                        (select ? 1 : 0)
-                      }
-                    >
-                      {group}
-                    </TableCell>
+                  <TableRow key={uuid} hover selected={selected.has(uuid)}>
+                    {select && !canSelect(row) && (
+                      <TableCell padding="checkbox" />
+                    )}
+                    {select && canSelect(row) && (
+                      <TableCell padding="checkbox">
+                        <Checkbox
+                          size="small"
+                          checked={selected.has(uuid)}
+                          slotProps={{ input: { "aria-label": t("Select") } }}
+                          onChange={() => flipSelected(uuid)}
+                        />
+                      </TableCell>
+                    )}
+                    {columns.map((column) =>
+                      column === commandColumn ? (
+                        <Fragment key={column["column-id"]}>
+                          {commandCell}
+                        </Fragment>
+                      ) : (
+                        <TableCell
+                          key={column["column-id"]}
+                          sx={child ? { pl: 4, borderBottom: 0 } : undefined}
+                        >
+                          {editColumn === column["column-id"] && dialog && (
+                            <IconButton
+                              size="small"
+                              aria-label={t("Edit")}
+                              onClick={() => setEditing({ kind: "edit", uuid })}
+                            >
+                              <EditIcon fontSize="small" />
+                            </IconButton>
+                          )}
+                          {clipped(cell(row, column, child))}
+                        </TableCell>
+                      ),
+                    )}
+                    {extraColumn && commandCell}
                   </TableRow>
                 );
-              return (
-                <TableRow key={uuid} hover selected={selected.has(uuid)}>
-                  {select && !canSelect(row) && (
-                    <TableCell padding="checkbox" />
-                  )}
-                  {select && canSelect(row) && (
-                    <TableCell padding="checkbox">
-                      <Checkbox
-                        size="small"
-                        checked={selected.has(uuid)}
-                        slotProps={{ input: { "aria-label": t("Select") } }}
-                        onChange={() => {
-                          const next = new Set(selected);
-                          if (!next.delete(uuid)) next.add(uuid);
-                          setSelected(next);
-                        }}
-                      />
-                    </TableCell>
-                  )}
-                  {columns.map((column) =>
-                    column === commandColumn ? (
-                      <Fragment key={column["column-id"]}>
-                        {commandCell}
-                      </Fragment>
-                    ) : (
-                      <TableCell
-                        key={column["column-id"]}
-                        sx={child ? { pl: 4, borderBottom: 0 } : undefined}
-                      >
-                        {editColumn === column["column-id"] && dialog && (
-                          <IconButton
-                            size="small"
-                            aria-label={t("Edit")}
-                            onClick={() => setEditing({ kind: "edit", uuid })}
-                          >
-                            <EditIcon fontSize="small" />
-                          </IconButton>
-                        )}
-                        {clipped(cell(row, column, child))}
-                      </TableCell>
-                    ),
-                  )}
-                  {extraColumn && commandCell}
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-        <TablePagination
-          component="div"
-          count={result?.total ?? 0}
-          page={Math.max(0, current - 1)}
-          rowsPerPage={rowCount}
-          rowsPerPageOptions={(rowCounts ?? [...ROW_COUNTS, -1]).map((count) =>
-            count === -1 ? { label: t("All"), value: -1 } : count,
-          )}
-          onPageChange={(_, page) => setCurrent(page + 1)}
-          onRowsPerPageChange={(event) => {
-            setRowCount(Number(event.target.value));
-            setCurrent(1);
-          }}
-        />
-      </TableContainer>
+              })}
+            </TableBody>
+          </Table>
+          {pagination}
+        </TableContainer>
+      )}
       {apply && (
         <Stack direction="row">
           <Button
@@ -879,9 +972,20 @@ export function ModelGrid({
           </Button>
         </DialogActions>
       </Dialog>
+      {phone && adds && (
+        <Fab
+          color="primary"
+          aria-label={t("Add")}
+          onClick={() => setEditing({ kind: "add" })}
+          sx={{ position: "fixed", right: 16, bottom: 16 }}
+        >
+          <AddIcon />
+        </Fab>
+      )}
     </Stack>
   );
-  return maximized ? (
+  // A phone has no Minimize button, so its grid is never maximized.
+  return maximized && !phone ? (
     <Dialog fullScreen open onClose={() => setMaximized(false)}>
       <DialogContent>{body}</DialogContent>
     </Dialog>

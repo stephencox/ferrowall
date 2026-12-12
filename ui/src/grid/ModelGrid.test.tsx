@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { FormDefinition, FormGrid } from "../forms/types";
 import {
   recordedForm,
@@ -527,6 +527,150 @@ describe("the grid", () => {
         `${endpoints.del}00000000-0000-4000-8000-000000000002`,
       ]),
     );
+  });
+});
+
+describe("on a phone", () => {
+  // Below MUI's `sm` breakpoint: `(min-width:600px)` doesn't match.
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+  });
+
+  const cardOf = (element: HTMLElement) => {
+    const card = element.closest<HTMLElement>("[data-card]");
+    if (!card) throw new Error("no card");
+    return card;
+  };
+
+  test("on a phone each row is a card", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const zeta = await screen.findByText("zeta");
+    expect(zeta).toBeVisible();
+    expect(screen.getByText("alpha & <b> job")).toBeVisible();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(
+      within(cardOf(zeta)).getByText(
+        "Firmware update check · 30 · 1 · * · * · *",
+      ),
+    ).toBeVisible();
+  });
+
+  test("a card's Actions menu has the row's commands", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const card = cardOf(await screen.findByText("zeta"));
+    await userEvent.click(
+      within(card).getByRole("button", { name: "Actions" }),
+    );
+    const menu = await screen.findByRole("menu");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Edit", "Clone", "Delete"]);
+  });
+
+  test("a card's Delete asks first, then deletes the row", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.del]: () => recorded("cron_del"),
+    });
+    show();
+    const card = cardOf(await screen.findByText("zeta"));
+    await userEvent.click(
+      within(card).getByRole("button", { name: "Actions" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Delete" }),
+    );
+    const confirm = await screen.findByRole("dialog");
+    expect(within(confirm).getByText("Remove selected item(s)?")).toBeVisible();
+    await userEvent.click(
+      within(confirm).getByRole("button", { name: "Delete" }),
+    );
+    await waitFor(() =>
+      expect(sent.map(({ url }) => url)).toContain(
+        `${endpoints.del}00000000-0000-4000-8000-000000000002`,
+      ),
+    );
+  });
+
+  test("tapping a card opens its editor", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.get]: () => recorded("cron_get_job"),
+    });
+    show();
+    await userEvent.click(await screen.findByText("zeta"));
+    const edit = await screen.findByRole("dialog", { name: "Job" });
+    expect(await within(edit).findByLabelText("Hours")).toHaveValue("1");
+    expect(sent.at(-1)?.url).toBe(
+      `${endpoints.get}00000000-0000-4000-8000-000000000002`,
+    );
+  });
+
+  test("Add is a floating button", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    await screen.findByText("zeta");
+    expect(screen.getByRole("button", { name: "Add" })).toHaveClass(
+      "MuiFab-root",
+    );
+  });
+
+  test("a long unbroken value stays inside the card", async () => {
+    const description = "x".repeat(200);
+    const address = "2001:0db8:85a3:0000:0000:8a2e:0370:7334";
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        source={() =>
+          Promise.resolve({
+            rows: [{ uuid: "u1", enabled: "1", description, command: address }],
+            rowCount: 1,
+            total: 1,
+            current: 1,
+          })
+        }
+      />,
+    );
+    const title = await screen.findByText(description);
+    const rest = screen.getByText(address);
+    expect(title).toHaveStyle({ overflowWrap: "anywhere" });
+    expect(rest).toHaveStyle({ overflowWrap: "anywhere" });
+    expect(cardOf(title)).toHaveStyle({ minWidth: "0" });
+  });
+
+  test("the row toggle still works in a card", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+      [endpoints.toggle]: () => recorded("cron_toggle"),
+    });
+    show();
+    const card = cardOf(await screen.findByText("zeta"));
+    const toggle = within(card).getByRole("checkbox", { name: "Enabled" });
+    expect(toggle.closest("[data-rowtoggle]")).not.toBeNull();
+    await userEvent.click(toggle);
+    await waitFor(() =>
+      expect(sent.map(({ url }) => url)).toContain(
+        `${endpoints.toggle}00000000-0000-4000-8000-000000000002`,
+      ),
+    );
+    // The toggle is not a tap on the card: no editor.
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 

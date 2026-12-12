@@ -131,3 +131,17 @@ fix, never something to mask.
 ## Adding a page
 
 Add its URL to `pages.json` in menu order, and run with `--only <url>` until it matches.
+
+## Phones and screenshots
+
+`bin/phone.mjs` checks ferrowall alone at 390×844:
+
+    PARITY_USER=… PARITY_PASS=… node bin/phone.mjs --rust <url> [--only <url> ... | --except <url> ...]
+
+A page fails when it scrolls sideways, draws a grid (`[data-grid]`) as a table, shows rows
+without cards, or has an Edit dialog on a phone (opened from a card's Actions menu) that lacks a
+field the desktop dialog (1440×1000) has. One line per failing page, then `phone: ok` or
+`phone: FAILED (<n> pages)`; exit status 1 on failure.
+
+`bin/shots.mjs --rust <url> --out <dir> [--only <url> ...]` writes a PNG per page at 1440×1000
+and 390×844, light and dark, named `<slug>-<width>-<scheme>.png`.

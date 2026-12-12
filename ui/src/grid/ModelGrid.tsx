@@ -764,8 +764,9 @@ export function ModelGrid({
       };
     });
   };
+  // `data-grid` lets the parity tool's phone check find each grid on a page.
   const body = (
-    <Stack spacing={2}>
+    <Stack spacing={2} data-grid="">
       {phone ? (
         <>
           {searchField}

@@ -565,6 +565,17 @@ describe("on a phone", () => {
     ).toBeVisible();
   });
 
+  test("the grid and each card carry the markers the parity tool reads", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const zeta = await screen.findByText("zeta");
+    expect(document.querySelectorAll("[data-grid]")).toHaveLength(1);
+    expect(cardOf(zeta).hasAttribute("data-card")).toBe(true);
+    expect(document.querySelector("[data-grid]")).toContainElement(
+      cardOf(zeta),
+    );
+  });
+
   test("a card's Actions menu has the row's commands", async () => {
     serve({ [endpoints.search]: () => recorded("cron_search_all") });
     show();

@@ -18,6 +18,8 @@ export interface CardCommand {
   command?: string;
   label: string;
   run: () => void;
+  /** Shown but not offered: a delete while the rows are kept ones. */
+  disabled?: boolean;
 }
 
 /** A bucket row, drawn as a subheader between the cards, or a row's card. */
@@ -39,7 +41,7 @@ export type CardItem =
       commands: CardCommand[];
       /** What a tap on the card does: open its editor. */
       open?: () => void;
-      select?: { checked: boolean; onChange: () => void };
+      select?: { checked: boolean; disabled?: boolean; onChange: () => void };
     };
 
 /** Long addresses and descriptions wrap anywhere rather than widen the card. */
@@ -104,6 +106,7 @@ function Card({ item }: { item: Extract<CardItem, { kind: "card" }> }) {
         <Checkbox
           size="small"
           checked={item.select.checked}
+          disabled={item.select.disabled}
           onChange={item.select.onChange}
           slotProps={{ input: { "aria-label": t("Select") } }}
         />
@@ -160,6 +163,7 @@ function Actions({ commands }: { commands: CardCommand[] }) {
           <MenuItem
             key={command.label}
             data-command={command.command}
+            disabled={command.disabled}
             onClick={() => {
               setAnchor(undefined);
               command.run();

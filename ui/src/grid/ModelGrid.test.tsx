@@ -791,6 +791,78 @@ describe("a list's last data", () => {
       screen.getByRole("progressbar", { name: "Updating" }),
     );
   });
+
+  test("kept rows can't be toggled, deleted or selected until fresh", async () => {
+    await visited();
+    const fetched = held();
+    show();
+    const row = () => screen.getByText("zeta").closest("tr") as HTMLElement;
+    const toggle = () =>
+      row().querySelector<HTMLInputElement>("[data-rowtoggle] input");
+    const locked = () => [
+      toggle(),
+      within(row()).getByRole("button", { name: "Delete" }),
+      within(row()).getByRole("checkbox", { name: "Select" }),
+      screen.getByRole("checkbox", { name: "Select all" }),
+    ];
+    expect(toggle()).not.toBeNull();
+    for (const control of locked()) expect(control).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Delete selected" }),
+    ).toBeDisabled();
+    // Edit and Clone load the record fresh, so they stay.
+    expect(within(row()).getByRole("button", { name: "Edit" })).toBeEnabled();
+    expect(within(row()).getByRole("button", { name: "Clone" })).toBeEnabled();
+    fetched.answer(endpoints.search, recorded("cron_search_all"));
+    await waitFor(() => expect(root()).not.toHaveAttribute("data-refreshing"));
+    for (const control of locked()) expect(control).toBeEnabled();
+  });
+
+  test("a phone's kept cards can't be toggled, deleted or selected until fresh", async () => {
+    await visited();
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+    const fetched = held();
+    show();
+    const card = () =>
+      screen.getByText("zeta").closest("[data-card]") as HTMLElement;
+    const toggle = () =>
+      card().querySelector<HTMLInputElement>("[data-rowtoggle] input");
+    const selects = () => [
+      within(card()).getByRole("checkbox", { name: "Select" }),
+      screen.getByRole("checkbox", { name: "Select All" }),
+    ];
+    const deleteCommand = async () => {
+      await userEvent.click(
+        within(card()).getByRole("button", { name: "Actions" }),
+      );
+      const menu = await screen.findByRole("menu");
+      const item = within(menu).getByRole("menuitem", { name: "Delete" });
+      const edit = within(menu).getByRole("menuitem", { name: "Edit" });
+      return { item, edit };
+    };
+    expect(toggle()).toBeDisabled();
+    for (const control of selects()) expect(control).toBeDisabled();
+    const before = await deleteCommand();
+    expect(before.item).toHaveAttribute("aria-disabled", "true");
+    expect(before.edit).not.toHaveAttribute("aria-disabled");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    fetched.answer(endpoints.search, recorded("cron_search_all"));
+    await waitFor(() => expect(root()).not.toHaveAttribute("data-refreshing"));
+    expect(toggle()).toBeEnabled();
+    for (const control of selects()) expect(control).toBeEnabled();
+    const after = await deleteCommand();
+    expect(after.item).not.toHaveAttribute("aria-disabled");
+  });
 });
 
 describe("a grid without a dialog", () => {

@@ -331,7 +331,8 @@ export function ModelGrid({
         ),
   );
   const [result, setResult] = useState<SearchResult | undefined>(kept);
-  // Until the first fresh answer, or failure, the rows shown are the kept ones.
+  // Until the first fresh answer, or failure, the rows shown are the kept ones, which may be
+  // gone or changed since: meanwhile nothing acts on them (toggles, deletes, selection).
   const [refreshing, setRefreshing] = useState(kept !== undefined);
   const [sort, setSort] = useState<{ column: string; dir: "asc" | "desc" }>();
   // The page's responseHandler, kept current without searching again when it changes.
@@ -590,6 +591,7 @@ export function ModelGrid({
             size="small"
             title={label}
             aria-label={label}
+            disabled={refreshing}
             onClick={() => void act(`${url}/${own.value}`)}
           >
             <PlayArrowIcon
@@ -607,6 +609,7 @@ export function ModelGrid({
           <Checkbox
             size="small"
             checked={on}
+            disabled={refreshing}
             slotProps={{ input: { "aria-label": column.label } }}
             onChange={() => void act(url)}
           />
@@ -688,6 +691,9 @@ export function ModelGrid({
         command,
         label: label[command],
         run: run[command],
+        // Kept rows may be gone or changed: no delete until the fresh ones are in. Edit and
+        // Clone stay, as their dialogs load the record fresh.
+        disabled: command === "delete" && refreshing,
       }));
   };
   const addOther = (other: Override) =>
@@ -776,14 +782,19 @@ export function ModelGrid({
       sx={{ mx: 0 }}
       label={t("Select All")}
       control={
-        <Checkbox size="small" checked={allSelected} onChange={flipAll} />
+        <Checkbox
+          size="small"
+          checked={allSelected}
+          disabled={refreshing}
+          onChange={flipAll}
+        />
       }
     />
   );
   const deleteSelected = select && endpoints.del && (
     <Button
       color="error"
-      disabled={selected.size === 0}
+      disabled={refreshing || selected.size === 0}
       onClick={() => setRemoving({ uuids: [...selected] })}
     >
       {t("Delete selected")}
@@ -852,6 +863,7 @@ export function ModelGrid({
           select && canSelect(row)
             ? {
                 checked: selected.has(uuid),
+                disabled: refreshing,
                 onChange: () => flipSelected(uuid),
               }
             : undefined,
@@ -946,6 +958,7 @@ export function ModelGrid({
                     <Checkbox
                       size="small"
                       checked={allSelected}
+                      disabled={refreshing}
                       slotProps={{ input: { "aria-label": t("Select all") } }}
                       onChange={flipAll}
                     />
@@ -987,17 +1000,20 @@ export function ModelGrid({
                 const commandCell = (
                   <TableCell sx={{ whiteSpace: "nowrap" }}>
                     {rowCommands?.(row, addOther)}
-                    {commandsOf(row).map(({ command, label, run }) => (
-                      <IconButton
-                        key={command}
-                        size="small"
-                        aria-label={label}
-                        data-command={command}
-                        onClick={run}
-                      >
-                        {COMMAND_ICONS[command]}
-                      </IconButton>
-                    ))}
+                    {commandsOf(row).map(
+                      ({ command, label, run, disabled }) => (
+                        <IconButton
+                          key={command}
+                          size="small"
+                          aria-label={label}
+                          data-command={command}
+                          disabled={disabled}
+                          onClick={run}
+                        >
+                          {COMMAND_ICONS[command]}
+                        </IconButton>
+                      ),
+                    )}
                   </TableCell>
                 );
                 const group = groupRow?.(row);
@@ -1025,6 +1041,7 @@ export function ModelGrid({
                         <Checkbox
                           size="small"
                           checked={selected.has(uuid)}
+                          disabled={refreshing}
                           slotProps={{ input: { "aria-label": t("Select") } }}
                           onChange={() => flipSelected(uuid)}
                         />

@@ -334,6 +334,36 @@ test("a revisit shows the last aliases at once, while they are asked for again",
   );
 });
 
+test("a revisit draws the kept aliases while the categories are asked for again", async () => {
+  serve();
+  const { unmount } = render(<FirewallAlias />);
+  await screen.findByText("lab_hosts");
+  unmount();
+  // Neither the categories nor the search answer yet.
+  const answered = globalThis.fetch;
+  const sent: string[] = [];
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+    sent.push(url);
+    return url.startsWith(`${API}search_item`) ||
+      url.startsWith(`${API}list_categories`)
+      ? new Promise<Response>(() => undefined)
+      : answered(url, init);
+  });
+  render(<FirewallAlias />);
+  // At once, with the kept categories among the filter's choices.
+  expect(screen.getByText("lab_hosts")).toBeVisible();
+  expect(document.querySelector("[data-grid]")).toHaveAttribute(
+    "data-refreshing",
+  );
+  expect(
+    within(screen.getByLabelText("Categories")).getByRole("option", {
+      name: "lab_cat",
+    }),
+  ).toBeInTheDocument();
+  // The categories are still asked for, fresh.
+  expect(sent).toContain(`${API}list_categories`);
+});
+
 test("the search sends the phrase, page and size with the filters, as stock's adds them", async () => {
   const sent = serve();
   render(<FirewallAlias />);

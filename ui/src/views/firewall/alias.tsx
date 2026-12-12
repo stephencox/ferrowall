@@ -65,6 +65,7 @@ import type {
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { peek } from "../../lastData";
 import { useRequest } from "../../request";
 import { download } from "../trust/shared";
 
@@ -92,6 +93,11 @@ interface Category {
   name: string;
   color: string;
   used: number;
+}
+
+/** AliasController::listCategoriesAction()'s answer. */
+interface CategoryList {
+  rows?: Category[];
 }
 
 type Countries = Record<string, { name: string; region: string | null }>;
@@ -730,7 +736,13 @@ export function FirewallAlias() {
     noSsr: true,
   });
   const [types, setTypes] = useState<string[]>([]);
-  const [categories, setCategories] = useState<Category[]>();
+  // The categories kept from the last visit draw the page at once (they colour the rows'
+  // dots and fill the filter); the fresh answer below replaces them. The edit dialog's own
+  // category choices come from its get_item, never from these.
+  const [categories, setCategories] = useState<Category[] | undefined>(() => {
+    const kept = peek<CategoryList>("POST", `${API}list_categories`, {});
+    return kept && (kept.rows ?? []);
+  });
   const [chosen, setChosen] = useState<string[]>([]);
   const [countries, setCountries] = useState<Countries>({});
   const [networks, setNetworks] = useState<Named>({});
@@ -797,7 +809,7 @@ export function FirewallAlias() {
   useEffect(() => {
     const failed = (error: unknown) =>
       setFailure(error instanceof Error ? error.message : String(error));
-    call<{ rows?: Category[] }>("POST", lists.categories, {}).then(
+    call<CategoryList>("POST", lists.categories, {}).then(
       (found) => setCategories(found.rows ?? []),
       failed,
     );

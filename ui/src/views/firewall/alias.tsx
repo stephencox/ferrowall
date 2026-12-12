@@ -41,6 +41,7 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -750,6 +751,15 @@ export function FirewallAlias() {
   const [notice, setNotice] = useState(false);
   const [importing, setImporting] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
+  // One handler while the filters stay: a new one is a new search, and each selection (and
+  // the one each reload clears) re-renders the page.
+  const withFilters = useCallback(
+    () => ({
+      ...(types.length > 0 ? { type: types } : {}),
+      ...(chosen.length > 0 ? { category: chosen } : {}),
+    }),
+    [types, chosen],
+  );
   const [applying, setApplying] = useState(false);
   const saving = useRef<() => Promise<boolean>>(undefined);
   const geoipForm = useForm("OPNsense", "Firewall", "geoIPSettings");
@@ -956,10 +966,7 @@ export function FirewallAlias() {
             }}
             formatters={formatters}
             commands={(row) => (dynamic(row) ? [] : ["edit", "copy", "delete"])}
-            requestHandler={() => ({
-              ...(types.length > 0 ? { type: types } : {}),
-              ...(chosen.length > 0 ? { category: chosen } : {}),
-            })}
+            requestHandler={withFilters}
             reload={reload}
             onSaved={() => setReload((count) => count + 1)}
             onSelect={setSelection}

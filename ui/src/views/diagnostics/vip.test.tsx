@@ -90,3 +90,23 @@ test("a BACKUP state's icon is drawn in text.disabled, not the disabled colour",
     hexToRgb(theme.palette.text.disabled),
   );
 });
+
+test("the page searches once, not again on each render its answer causes", async () => {
+  const sent = stubFetch(({ url }) =>
+    url === `${API}get_vip_status`
+      ? new Response(recording("diagnostics_vip_status").body, {
+          status: 200,
+        })
+      : new Response("", { status: 404 }),
+  );
+  render(<DiagnosticsVip />);
+  // The answer's CARP status is shown: the page has set its state from it.
+  expect(
+    await screen.findByRole("button", { name: "Temporarily Disable CARP" }),
+  ).toBeVisible();
+  const searches = () => posted(sent, `${API}get_vip_status`).length;
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(searches()).toBe(1);
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  expect(searches()).toBe(1);
+});

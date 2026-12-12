@@ -127,7 +127,8 @@ interface Props {
   reload?: number;
   /** Whether rows can be selected; a page's `templates: {select: ''}` turns it off. */
   select?: boolean;
-  /** The page's `requestHandler`: what it adds to each search request. */
+  /** The page's `requestHandler`: what it adds to each search request. A new function is a
+   * new search, so keep one between renders (`useCallback`, or a module-level function). */
   requestHandler?: (request: SearchRequest) => Record<string, unknown>;
   /** The page's own `rowCount` choices; -1 is "All". */
   rowCounts?: number[];
@@ -138,7 +139,7 @@ interface Props {
   /** Given each search's whole answer, as a page's `responseHandler` reads it. */
   onResult?: (answer: SearchResult & Record<string, unknown>) => void;
   /** Answers the searches here instead of `endpoints.search`, as a grid with `ajax: false`
-   * pages, sorts and searches the rows it was given. */
+   * pages, sorts and searches the rows it was given. A new function is a new search too. */
   source?: (request: SearchRequest) => Promise<SearchResult>;
   /** A row to turn to (`setPageByRowId`), by its 1-based number; a new object each time. */
   jump?: { row: number };

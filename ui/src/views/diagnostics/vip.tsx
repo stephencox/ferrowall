@@ -22,11 +22,11 @@ import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
-import { useState, type ChangeEvent } from "react";
+import { useCallback, useState, type ChangeEvent } from "react";
 import { call } from "../../api";
 import type { FormGrid } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
-import type { Row } from "../../grid/search";
+import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 
 const API = "/api/diagnostics/interface/";
@@ -113,6 +113,12 @@ export function DiagnosticsVip() {
   const [shown, setShown] = useState(0);
   const [modes, setModes] = useState<string[]>(["carp"]);
   const [carp, setCarp] = useState<Carp>();
+  // One handler while the modes stay: a new one is a new search, and each answer sets `carp`.
+  const withModes = useCallback(
+    (request: SearchRequest) =>
+      modes.length > 0 ? { ...request, mode: modes } : { ...request },
+    [modes],
+  );
   const [reload, setReload] = useState(0);
   const again = () => setReload((count) => count + 1);
   const maintenance =
@@ -165,9 +171,7 @@ export function DiagnosticsVip() {
               if (typeof answer.carp === "object" && answer.carp !== null)
                 setCarp(answer.carp);
             }}
-            requestHandler={(request) =>
-              modes.length > 0 ? { ...request, mode: modes } : { ...request }
-            }
+            requestHandler={withModes}
             formatters={{ vhid: (row) => text(row.vhid_txt), status }}
             endpoints={{ search: `${API}get_vip_status`, get: "" }}
           />

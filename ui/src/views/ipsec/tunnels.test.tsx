@@ -101,3 +101,26 @@ test("the apply bar shows while dirty", async () => {
     1,
   );
 });
+
+test("the view searches and asks the status once per answer, not on every render", async () => {
+  const sent = serve({ dirty: false });
+  render(<IpsecTunnels />);
+  expect(await screen.findByText("lab_legacy_tunnel")).toBeVisible();
+  const counts = () => ({
+    phase1: sent.filter(({ url }) =>
+      url.startsWith(`${API}tunnel/search_phase1`),
+    ).length,
+    phase2: phase2Searches(sent).length,
+    status: sent.filter(
+      ({ url, method }) =>
+        url.startsWith(`${API}legacy_subsystem/status`) && method === "POST",
+    ).length,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const settled = counts();
+  // Phase 1 once; phase 2 before a phase 1 is picked and for the first one; the status on
+  // load and after each of those three answers.
+  expect(settled).toEqual({ phase1: 1, phase2: 2, status: 4 });
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  expect(counts()).toEqual(settled);
+});

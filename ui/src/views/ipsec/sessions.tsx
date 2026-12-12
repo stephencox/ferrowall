@@ -15,12 +15,12 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import type { GridColumn } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
-import type { Row } from "../../grid/search";
+import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { keyer } from "../../unique";
 import { ServiceControl } from "../../service/ServiceControl";
@@ -35,6 +35,16 @@ export function IpsecSessions() {
   }>();
   const [phase1, setPhase1] = useState(0);
   const [phase2, setPhase2] = useState(0);
+  // One handler per phase 1 picked: a new one is a new search, and each phase 1 answer sets
+  // the page's state.
+  const phase1Name = selected?.name;
+  const withPhase1 = useCallback(
+    (request: SearchRequest) => ({
+      ...request,
+      id: phase1Name ?? "__not_found__",
+    }),
+    [phase1Name],
+  );
   const [failure, setFailure] = useState<string>();
   // The phase 1 picked last, kept over the reloads its connect or disconnect makes
   // (26.7.10).
@@ -223,10 +233,7 @@ export function IpsecSessions() {
           select={false}
           reload={phase2}
           formatters={{ addresses }}
-          requestHandler={(request) => ({
-            ...request,
-            id: selected?.name ?? "__not_found__",
-          })}
+          requestHandler={withPhase1}
           endpoints={{ search: "/api/ipsec/sessions/search_phase2", get: "" }}
         />
       </Paper>

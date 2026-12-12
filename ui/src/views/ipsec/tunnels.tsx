@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import { ModelGrid } from "../../grid/ModelGrid";
-import type { Row } from "../../grid/search";
+import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { ServiceControl } from "../../service/ServiceControl";
 import type { ShellFacts } from "../../shell/types";
@@ -59,6 +59,15 @@ export function IpsecTunnels() {
   const [applied, setApplied] = useState(0);
   const [selected, setSelected] = useState<number>();
   const [phase2, setPhase2] = useState(0);
+  // One handler per phase 1: a new one is a new search, and each answer re-renders the page
+  // (the status it asks for).
+  const withPhase1 = useCallback(
+    (request: SearchRequest) => ({
+      ...request,
+      ikeid: selected ?? "__not_found__",
+    }),
+    [selected],
+  );
   const [failure, setFailure] = useState<string>();
   const refresh = useCallback(() => {
     call<Status>("POST", `${API}legacy_subsystem/status`, {}).then(
@@ -272,10 +281,7 @@ export function IpsecTunnels() {
           formatters={{
             mode_type: (row) => `${text(row.protocol)} ${text(row.mode)}`,
           }}
-          requestHandler={(request) => ({
-            ...request,
-            ikeid: selected ?? "__not_found__",
-          })}
+          requestHandler={withPhase1}
           onResult={refresh}
           endpoints={{
             search: `${API}tunnel/search_phase2`,

@@ -22,11 +22,23 @@ import { useModelForm } from "../../forms/ModelForm";
 import type { FormDefinition, FormGrid } from "../../forms/types";
 import { useForm } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
-import { shownValue, type Row } from "../../grid/search";
+import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { ServiceControl } from "../../service/ServiceControl";
 
 const TABS = ["settings", "hosts"];
+
+/** "sort on last_seen by default"; one function for the page's life, as a new one is a new
+ * search, and each answer's lookups re-render the page. */
+function lastSeenFirst(request: SearchRequest) {
+  return {
+    ...request,
+    sort:
+      Object.keys(request.sort).length === 0
+        ? { last_seen: "desc" }
+        : request.sort,
+  };
+}
 
 function hostsGrid(t: (text: string) => string): FormGrid {
   const column = (id: string, label: string, extra = {}) => ({
@@ -187,14 +199,7 @@ export function HostdiscoverySettings({ tab }: { tab: string }) {
           <ModelGrid
             grid={hostsGrid(t)}
             reload={searched}
-            // "sort on last_seen by default"
-            requestHandler={(request) => ({
-              ...request,
-              sort:
-                Object.keys(request.sort).length === 0
-                  ? { last_seen: "desc" }
-                  : request.sort,
-            })}
+            requestHandler={lastSeenFirst}
             endpoints={{ search: "/api/hostdiscovery/service/search", get: "" }}
             onResult={(answer) => resolve(answer.rows)}
             formatters={{

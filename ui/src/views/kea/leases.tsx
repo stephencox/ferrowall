@@ -19,12 +19,12 @@ import ListItemText from "@mui/material/ListItemText";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import type { FormGrid } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
-import type { Row } from "../../grid/search";
+import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { hashParam } from "../firewall/rules_common";
 import type { Family } from "./dhcp";
@@ -174,6 +174,12 @@ export function KeaLeases({ family }: { family: Family }) {
   const api = `/api/kea/leases${family === "v4" ? "4" : "6"}/`;
   const [interfaces, setInterfaces] = useState<[string, string][]>([]);
   const [chosen, setChosen] = useState<string[]>([]);
+  // One handler while the interfaces chosen stay: a new one is a new search, and an answer
+  // can set `interfaces`.
+  const withInterfaces = useCallback(
+    (request: SearchRequest) => ({ ...request, selected_interfaces: chosen }),
+    [chosen],
+  );
   const [reload, setReload] = useState(0);
   const [removing, setRemoving] = useState<string[]>();
   const [selected, setSelected] = useState<string[]>([]);
@@ -246,10 +252,7 @@ export function KeaLeases({ family }: { family: Family }) {
         reload={reload}
         initialPhrase={phrase}
         onSelect={setSelected}
-        requestHandler={(request) => ({
-          ...request,
-          selected_interfaces: chosen,
-        })}
+        requestHandler={withInterfaces}
         onResult={(answer) => {
           const found = answer.interfaces;
           if (found && typeof found === "object" && !Array.isArray(found))

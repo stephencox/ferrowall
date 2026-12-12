@@ -8,11 +8,11 @@ import Tooltip from "@mui/material/Tooltip";
 import Alert from "@mui/material/Alert";
 import LinearProgress from "@mui/material/LinearProgress";
 import TextField from "@mui/material/TextField";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { call } from "../../api";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
-import type { Row } from "../../grid/search";
+import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { generated } from "./keys";
 
@@ -42,6 +42,13 @@ export function Peers({
   const [servers, setServers] = useState<{ uuid: string; name: string }[]>([]);
   const [chosen, setChosen] = useState<string[]>([]);
   const [filtered, setFiltered] = useState(0);
+  // One handler while the servers chosen stay: a new one is a new search, and an answer
+  // can set `servers`.
+  const withServers = useCallback(
+    (request: SearchRequest) =>
+      chosen.length > 0 ? { ...request, servers: chosen } : { ...request },
+    [chosen],
+  );
   const failed = [dialog, grid].find((found) => found instanceof Error);
   if (failed instanceof Error)
     return <Alert severity="error">{failed.message}</Alert>;
@@ -63,9 +70,7 @@ export function Peers({
       title={t("Edit peer")}
       reload={reload + filtered}
       renderers={{ "client.psk": psk }}
-      requestHandler={(request) =>
-        chosen.length > 0 ? { ...request, servers: chosen } : { ...request }
-      }
+      requestHandler={withServers}
       onResult={listServers}
       rowCommands={(row) =>
         typeof row.privkey === "string" && row.privkey !== "" ? (

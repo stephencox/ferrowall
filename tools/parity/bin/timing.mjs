@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Times ferrowall's pages inside the SPA at 1440x1000: until the layout shows, until the data
-// is in, and until a grid is back on a revisit. It only navigates and waits.
+// is in, and until a grid is back on a revisit. It only navigates and waits. The layout and
+// the revisit are stamped inside the page (`navigateAndStamp`); the data is timed from here.
 //
 //   PARITY_USER=… PARITY_PASS=… node bin/timing.mjs --rust <url> --out <file.json> [--only <url> ... | --except <url> ...]
 //
@@ -16,10 +17,15 @@ import { login } from "../src/session.js";
 import {
   countsAsData,
   flightTracker,
+  GRID,
+  gridSelector,
   LAYOUT_TARGET,
   markerPath,
   markerSelector,
+  navigateAndStamp,
   REVISIT_TARGET,
+  ROWS,
+  sinceStart,
   summarize,
   tally,
   warmupUrl,
@@ -29,9 +35,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const PAGES = JSON.parse(readFileSync(join(here, "../pages.json"), "utf8"));
 const CAP_MS = 15000;
 const QUIET_MS = 500;
-// Inside a grid: its data rows, not the one "No results found" row (a single colspan cell),
-// or its cards.
-const ROWS = "tbody tr:not(:has(> td[colspan])), [data-card]";
 
 const { values: args } = parseArgs({
   options: {
@@ -76,26 +79,37 @@ function watchApi(page) {
   return flight;
 }
 
-/** Moves inside the SPA, as a menu link does, and returns when it started. */
+/**
+ * Moves inside the SPA, as a menu link does, with the page stamping what it shows; returns
+ * when it started, on this side's clock, for the data.
+ */
 async function go(page, url) {
   const start = performance.now();
-  await page.evaluate((target) => {
-    history.pushState(null, "", target);
-    dispatchEvent(new Event("ferrowall:navigate"));
-  }, url);
+  await page.evaluate(navigateAndStamp, {
+    target: url,
+    marker: markerSelector(markerPath(url)),
+    grid: GRID,
+    rows: ROWS,
+  });
   return start;
 }
 
-/** Waits for `main` to show `path`; ms from `start`, or null on the cap. */
-async function layout(page, path, start) {
+/**
+ * Waits for the page's stamp of the last `go`, `layout` or `rows`; ms from its pushState, or
+ * null on the cap.
+ */
+async function stamped(page, which) {
   try {
-    await page.waitForSelector(markerSelector(path), {
-      timeout: CAP_MS,
-    });
-    return performance.now() - start;
+    await page.waitForFunction(
+      (key) => window.ferrowallTiming.stamps[key] !== null,
+      which,
+      { timeout: CAP_MS },
+    );
   } catch {
     return null;
   }
+  const stamps = await page.evaluate(() => window.ferrowallTiming.stamps);
+  return sinceStart(stamps)[which];
 }
 
 /** Waits for the data: no API call in flight for QUIET_MS and no spinner. */
@@ -168,37 +182,25 @@ async function run() {
 /** Fills `sample` for page number `index` of `urls`; false for a PHP GUI placeholder page. */
 async function measurePage(page, api, urls, index, sample) {
   const url = urls[index];
-  const path = markerPath(url);
   const start = await go(page, url);
-  sample.layout = await layout(page, path, start);
+  sample.layout = await stamped(page, "layout");
   sample.data = await data(page, api, start, sample.layout);
   if (
     sample.layout !== null &&
     (await page.locator("main [data-php-gui]").count())
   )
     return false;
-  const first = page.locator("[data-grid]").first();
+  const first = page.locator(gridSelector(markerPath(url))).first();
   const hasRows =
     sample.data !== null && (await first.locator(ROWS).count()) > 0;
   const away = urls[index + 1] ?? urls[index - 1];
   if (!hasRows || !away) return true;
   const other = await go(page, away);
-  await layout(page, markerPath(away), other);
+  await stamped(page, "layout");
   await data(page, api, other, null);
   const back = await go(page, url);
-  // The away page's grid may still be mounted: wait for this page's marker first.
-  if ((await layout(page, path, back)) === null) return true;
-  try {
-    await page
-      .locator("[data-grid]")
-      .first()
-      .locator(ROWS)
-      .first()
-      .waitFor({ timeout: CAP_MS });
-    sample.revisit = performance.now() - back;
-  } catch {
-    sample.revisit = null;
-  }
+  // Rows of this page's own grid: the away page's may still be mounted.
+  sample.revisit = await stamped(page, "rows");
   // The refetch must not bleed into the next page's data sample.
   await data(page, api, back, null);
   return true;

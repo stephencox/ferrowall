@@ -132,3 +132,160 @@ test("pages that show the PHP GUI placeholder are counted, not sampled", async (
   assert.equal(result.skipped, 1);
   assert.equal(summarize(result.samples).pages, 2);
 });
+
+test("stamps give the layout and the rows in ms from the pushState", async () => {
+  const { sinceStart } = await import("../src/timing.js");
+  assert.deepEqual(sinceStart({ start: 1000, layout: 1037.5, rows: 1061 }), {
+    layout: 37.5,
+    rows: 61,
+  });
+  assert.deepEqual(sinceStart({ start: 1000, layout: 1040, rows: null }), {
+    layout: 40,
+    rows: null,
+  });
+  assert.deepEqual(sinceStart({ start: 1000, layout: null, rows: null }), {
+    layout: null,
+    rows: null,
+  });
+});
+
+test("a page's first grid is looked for inside its own main", async () => {
+  const { gridSelector, ROWS } = await import("../src/timing.js");
+  assert.equal(
+    gridSelector("/ui/cron"),
+    'main[data-path="/ui/cron"] [data-grid]',
+  );
+  // Data rows, not the one "No results found" row, or cards.
+  assert.equal(ROWS, "tbody tr:not(:has(> td[colspan])), [data-card]");
+});
+
+/**
+ * Just enough of a browser for the in-page probe: the test puts the page's `main` and its
+ * grid's row in by hand, then runs the observers as the browser does after a change.
+ */
+function fakeBrowser({ marker, grid, rows }) {
+  const page = { main: null, row: null, pushed: [], events: [] };
+  const observers = [];
+  const frames = [];
+  const gridElement = {
+    querySelector: (selector) => (selector === rows ? page.row : null),
+  };
+  const mainElement = {
+    querySelector: (selector) => (selector === grid ? gridElement : null),
+  };
+  const globals = {
+    window: {},
+    document: {
+      querySelector: (selector) => (selector === marker ? page.main : null),
+    },
+    history: { pushState: (_state, _title, url) => page.pushed.push(url) },
+    dispatchEvent: (event) => page.events.push(event.type),
+    requestAnimationFrame: (callback) => frames.push(callback),
+    MutationObserver: class {
+      constructor(callback) {
+        this.callback = callback;
+        this.on = false;
+        observers.push(this);
+      }
+      observe() {
+        this.on = true;
+      }
+      disconnect() {
+        this.on = false;
+      }
+    },
+  };
+  const saved = {};
+  for (const [name, value] of Object.entries(globals)) {
+    saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, {
+      value,
+      configurable: true,
+      writable: true,
+    });
+  }
+  return {
+    page,
+    observers,
+    showMain() {
+      page.main = mainElement;
+    },
+    showRow() {
+      page.row = {};
+    },
+    mutate() {
+      for (const observer of observers) if (observer.on) observer.callback([]);
+    },
+    /** Runs the callbacks waiting for the next frame. */
+    frame() {
+      for (const callback of frames.splice(0)) callback(0);
+    },
+    restore() {
+      for (const [name, descriptor] of Object.entries(saved)) {
+        if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+        else delete globalThis[name];
+      }
+    },
+  };
+}
+
+test("the in-page probe stamps the pushState, the marker and the grid's first row", async (t) => {
+  const { navigateAndStamp, GRID, ROWS, markerSelector } = await import(
+    "../src/timing.js"
+  );
+  const probe = {
+    target: "/ui/cron#jobs",
+    marker: markerSelector("/ui/cron"),
+    grid: GRID,
+    rows: ROWS,
+  };
+  const browser = fakeBrowser(probe);
+  t.after(() => browser.restore());
+  navigateAndStamp(probe);
+  const { stamps } = globalThis.window.ferrowallTiming;
+  assert.deepEqual(browser.page.pushed, ["/ui/cron#jobs"]);
+  assert.deepEqual(browser.page.events, ["ferrowall:navigate"]);
+  assert.equal(typeof stamps.start, "number");
+  // A change before the page's main is there stamps nothing.
+  browser.mutate();
+  assert.equal(stamps.layout, null);
+  // The main, its grid still without rows: the layout only.
+  browser.showMain();
+  browser.mutate();
+  assert.ok(stamps.layout >= stamps.start);
+  assert.equal(stamps.rows, null);
+  const layout = stamps.layout;
+  // A row: stamped, the layout kept, and the observer stops.
+  browser.showRow();
+  browser.mutate();
+  assert.ok(stamps.rows >= layout);
+  assert.equal(stamps.layout, layout);
+  assert.equal(browser.observers[0].on, false);
+});
+
+test("a new probe stops the last one's observer", async (t) => {
+  const { navigateAndStamp, GRID, ROWS } = await import("../src/timing.js");
+  const probe = { target: "/ui/a", marker: "main", grid: GRID, rows: ROWS };
+  const browser = fakeBrowser(probe);
+  t.after(() => browser.restore());
+  navigateAndStamp(probe);
+  navigateAndStamp({ ...probe, target: "/ui/b" });
+  assert.deepEqual(
+    browser.observers.map((observer) => observer.on),
+    [false, true],
+  );
+});
+
+test("a hash tab of the page shown, with nothing to change, is stamped at the next frame", async (t) => {
+  const { navigateAndStamp, GRID, ROWS } = await import("../src/timing.js");
+  const probe = { target: "/a.php#b", marker: "main", grid: GRID, rows: ROWS };
+  const browser = fakeBrowser(probe);
+  t.after(() => browser.restore());
+  browser.showMain();
+  navigateAndStamp(probe);
+  const { stamps } = globalThis.window.ferrowallTiming;
+  // Not at the pushState itself: a render the navigation starts may still be due.
+  assert.equal(stamps.layout, null);
+  browser.frame();
+  assert.ok(stamps.layout >= stamps.start);
+});

@@ -1,5 +1,6 @@
 // The arithmetic of the timing script: medians, nearest-rank 95th percentiles and the samples
-// past the spec's targets. The browser side is bin/timing.mjs.
+// past the spec's targets, and the probe it runs in the page. The browser side is
+// bin/timing.mjs.
 
 /** The spec's targets, in milliseconds. */
 export const LAYOUT_TARGET = 200;
@@ -64,6 +65,63 @@ export function markerPath(url) {
 /** The selector for the `main` showing `path`; the value is a quoted, escaped string. */
 export function markerSelector(path) {
   return `main[data-path=${JSON.stringify(path)}]`;
+}
+
+/** A page's grid, and its data rows: not the one "No results found" row (a single colspan
+ * cell), or its cards. */
+export const GRID = "[data-grid]";
+export const ROWS = "tbody tr:not(:has(> td[colspan])), [data-card]";
+
+/** The first grid inside the `main` showing `path`. */
+export function gridSelector(path) {
+  return `${markerSelector(path)} ${GRID}`;
+}
+
+/**
+ * Runs in the page, through `page.evaluate`, so it uses nothing from this module. Moves the
+ * SPA to `target` as a menu link does, and stamps `performance.now()` at the pushState
+ * (`start`), when `marker` first matches (`layout`) and when the first `grid` inside it first
+ * holds one of `rows` (`rows`). The page's own clock, so the time Playwright takes to poll and
+ * to queue behind the page's rendering is not counted. The stamps are on
+ * `window.ferrowallTiming`; a new call stops the last one's observer.
+ * @param {{target: string, marker: string, grid: string, rows: string}} probe
+ */
+export function navigateAndStamp({ target, marker, grid, rows }) {
+  window.ferrowallTiming?.observer.disconnect();
+  const stamps = { start: 0, layout: null, rows: null };
+  const check = () => {
+    const main = document.querySelector(marker);
+    if (!main) return;
+    const now = performance.now();
+    stamps.layout ??= now;
+    if (stamps.rows === null && main.querySelector(grid)?.querySelector(rows)) {
+      stamps.rows = now;
+      observer.disconnect();
+    }
+  };
+  // Checked after each change, and once at the next frame: a hash tab of the page already
+  // shown keeps its marker and may change nothing, and the frame waits for any render the
+  // navigation set off, so that render is counted.
+  const observer = new MutationObserver(check);
+  observer.observe(document, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["data-path"],
+  });
+  window.ferrowallTiming = { stamps, observer };
+  stamps.start = performance.now();
+  history.pushState(null, "", target);
+  dispatchEvent(new Event("ferrowall:navigate"));
+  requestAnimationFrame(check);
+}
+
+/**
+ * The probe's stamps as milliseconds from the pushState; null for one not stamped.
+ * @param {{start: number, layout: number | null, rows: number | null}} stamps
+ */
+export function sinceStart({ start, layout, rows }) {
+  const since = (stamp) => (stamp === null ? null : stamp - start);
+  return { layout: since(layout), rows: since(rows) };
 }
 
 /**

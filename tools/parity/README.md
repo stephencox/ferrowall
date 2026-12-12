@@ -156,7 +156,13 @@ inside the app as a menu link does (it only navigates and waits, and never click
 Per page it measures the layout (until `main[data-path]` names the page, path and query), the
 data (until no `/api/` or `/ferrowall/` request, streams apart, has been in flight for 500 ms
 and no loading spinner shows; capped at 15 s) and, for a page with a grid, the revisit (away to
-the next page and back, until the grid has rows again). A page ferrowall doesn't draw shows its
+the next page and back, until the first `[data-grid]` inside that `main` has a data row or card
+again). The layout and the revisit are timed inside the page, as the user sees them: before each
+move a probe (`navigateAndStamp` in `src/timing.js`) stamps `performance.now()` at the
+`pushState`, and a MutationObserver, with one more check at the next animation frame, stamps
+when the marker and the grid's first row first exist. The script reads the stamps back, waiting
+at most 15 s, so Playwright's polling and its round trips are not counted. The data is timed
+from the script, from the move until the network is quiet. A page ferrowall doesn't draw shows its
 "This page opens in the PHP GUI." placeholder (`[data-php-gui]`); it gets no sample and is
 counted in `skipped (PHP GUI)`, printed after the summary. A page that never shows its marker
 (a redirect, a timeout) keeps a sample of nulls. `--out` gets every sample, the skipped count

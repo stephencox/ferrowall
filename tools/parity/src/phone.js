@@ -11,7 +11,7 @@ const QUIET_MS = 15000;
  * @typedef {{url: string, scrollWidth: number, innerWidth: number,
  *   grids: {tables: number, cards: number, groups?: number, rows: number}[],
  *   dialog: {phone: string[], desktop: string[]} | null,
- *   dialogError?: string, dialogUnchecked?: boolean}} Snapshot
+ *   dialogError?: string, dialogUnchecked?: "read-only" | "first page"}} Snapshot
  */
 
 /**
@@ -43,12 +43,49 @@ export function phoneProblems(snapshot) {
 
 /**
  * What the check could not look at, which is no fault of the page: a read-only grid (a log,
- * the firewall states) has no Edit dialog by design.
+ * the firewall states) has no Edit dialog by design, and an editable grid may have no row
+ * offering Edit on its first page (only the system's own aliases or groups).
  * @param {Snapshot} snapshot
  * @returns {string[]}
  */
 export function phoneNotes(snapshot) {
-  return snapshot.dialogUnchecked ? ["dialog not checked"] : [];
+  if (snapshot.dialogUnchecked === "read-only") return ["read-only grid"];
+  if (snapshot.dialogUnchecked === "first page")
+    return ["no editable row on the first page"];
+  return [];
+}
+
+/**
+ * @typedef {{visible: boolean, editable: boolean, edits: boolean[]}} DesktopGrid
+ *   a `[data-grid]` on the desktop: whether it is on screen, whether it has an edit dialog
+ *   (`data-grid-edit`), and per row of its table body whether that row's Edit is on screen.
+ */
+
+/**
+ * Why a page with rows had no dialog checked: no grid on screen has an edit dialog, or one
+ * has but no row on its first page offers Edit.
+ * @param {DesktopGrid[]} grids
+ * @returns {"read-only" | "first page"}
+ */
+export function uncheckedReason(grids) {
+  return grids.some((grid) => grid.visible && grid.editable)
+    ? "first page"
+    : "read-only";
+}
+
+/**
+ * The phone's card for the desktop's row number `row`, as an index among the grid's
+ * `[data-card]`, or -1. ModelGrid draws the same rows in the same order both ways: a group
+ * header is a table row on the desktop and a `[data-card-group]` on the phone, every other
+ * row (an open row's children too) a table row and a `[data-card]`. So when the phone draws
+ * as many items as the desktop drew rows, row n is item n.
+ * @param {number} row
+ * @param {number} rowCount the desktop table body's rows
+ * @param {("card" | "group")[]} items the phone's cards and group headers, in order
+ */
+export function cardFor(row, rowCount, items) {
+  if (items.length !== rowCount || items[row] !== "card") return -1;
+  return items.slice(0, row).filter((item) => item === "card").length;
 }
 
 /**
@@ -122,44 +159,78 @@ export function firstEditable(grids) {
   return grids.findIndex((grid) => grid.visible && grid.edit);
 }
 
-/** The index (among all `[data-grid]`) of the first visible grid with a visible edit command. */
-async function editableGrid(page) {
-  const grids = await page.locator("[data-grid]").evaluateAll((all) =>
+/** Each `[data-grid]` on the desktop, as `DesktopGrid`. */
+async function desktopGrids(page) {
+  return page.locator("[data-grid]").evaluateAll((all) =>
     all.map((grid) => {
       const shown = (element) => element.getClientRects().length > 0;
+      const body = grid.querySelector("table > tbody");
       return {
         visible: shown(grid),
-        edit: [...grid.querySelectorAll('tbody [data-command="edit"]')].some(
-          shown,
+        editable: grid.hasAttribute("data-grid-edit"),
+        edits: [...(body?.children ?? [])].map((row) =>
+          [...row.querySelectorAll('[data-command="edit"]')].some(shown),
         ),
       };
     }),
   );
-  return firstEditable(grids);
+}
+
+/** The phone's cards and group headers of grid number `index`, in order. */
+async function phoneItems(page, index) {
+  return page
+    .locator("[data-grid]")
+    .nth(index)
+    .locator("[data-card], [data-card-group]")
+    .evaluateAll((items) =>
+      items.map((item) => (item.hasAttribute("data-card") ? "card" : "group")),
+    );
+}
+
+/** Opens a card's Actions menu; true when it offers Edit, else the menu is closed again. */
+async function offersEdit(page, card) {
+  const actions = card.getByRole("button", { name: "Actions" });
+  if ((await actions.count()) === 0) return false;
+  await actions.click({ timeout: 5000 });
+  const menu = page.locator("[role=menu]");
+  await menu.waitFor({ timeout: 5000 });
+  if ((await menu.locator('[data-command="edit"]').count()) > 0) return true;
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "detached" }).catch(() => undefined);
+  return false;
 }
 
 /**
- * The ids of the fields in the Edit dialog of grid number `index`'s first row. A phone opens it
- * from the card's Actions menu, a desktop from the row's edit icon; both by `data-command`, as
- * a page's own edit label is its title.
+ * Opens the Edit dialog of row number `row` of grid number `index`: on the desktop by the
+ * row's edit icon; on a phone from the Actions menu of the card `cardFor()` pairs with that
+ * row, or when rows and cards don't pair up, of the first card whose menu offers Edit. Both
+ * go by `data-command`, as a page's own edit label is its title.
  */
-async function editFields(page, index, phone) {
+async function openEdit(page, index, row, phone) {
   const grid = page.locator("[data-grid]").nth(index);
-  if (phone) {
+  if (!phone) {
     await grid
-      .locator("[data-card]")
-      .first()
-      .getByRole("button", { name: "Actions" })
-      .click({ timeout: 5000 });
-    await page.locator('[role=menu] [data-command="edit"]').click({
-      timeout: 5000,
-    });
-  } else {
-    await grid
-      .locator('tbody [data-command="edit"]')
+      .locator("table > tbody > tr")
+      .nth(row.index)
+      .locator('[data-command="edit"]')
       .first()
       .click({ timeout: 5000 });
+    return;
   }
+  const cards = grid.locator("[data-card]");
+  const paired = cardFor(row.index, row.count, await phoneItems(page, index));
+  let opened = paired >= 0 && (await offersEdit(page, cards.nth(paired)));
+  for (let card = 0; !opened && card < (await cards.count()); card += 1)
+    if (card !== paired) opened = await offersEdit(page, cards.nth(card));
+  if (!opened) throw new Error("no card offers Edit");
+  await page.locator('[role=menu] [data-command="edit"]').click({
+    timeout: 5000,
+  });
+}
+
+/** The ids of the fields in the Edit dialog that `openEdit()` opens. */
+async function editFields(page, index, row, phone) {
+  await openEdit(page, index, row, phone);
   const dialog = page.getByRole("dialog").last();
   await dialog.waitFor({ timeout: 10000 });
   await quiet(page);
@@ -181,19 +252,30 @@ export async function collect(page, base, url) {
   await open(page, base, url, DESKTOP);
   if (!isSpaUrl(page.url())) return null;
   const rows = (await measure(page)).grids.some((grid) => grid.rows > 0);
-  const index = await editableGrid(page);
+  const grids = await desktopGrids(page);
+  const index = firstEditable(
+    grids.map((grid) => ({
+      visible: grid.visible,
+      edit: grid.edits.some(Boolean),
+    })),
+  );
+  // The same row both ways: the first on the desktop whose Edit is on screen.
+  const row = index >= 0 && {
+    index: grids[index].edits.indexOf(true),
+    count: grids[index].edits.length,
+  };
   const dialog = { phone: [], desktop: [] };
   let dialogError;
   try {
-    if (index >= 0) dialog.desktop = await editFields(page, index, false);
+    if (row) dialog.desktop = await editFields(page, index, row, false);
   } catch (error) {
     dialogError = `desktop: ${error.message.split("\n")[0]}`;
   }
   await open(page, base, url, PHONE);
   const snapshot = await measure(page);
   try {
-    if (index >= 0 && !dialogError)
-      dialog.phone = await editFields(page, index, true);
+    if (row && !dialogError)
+      dialog.phone = await editFields(page, index, row, true);
   } catch (error) {
     dialogError = `phone: ${error.message.split("\n")[0]}`;
   }
@@ -202,6 +284,6 @@ export async function collect(page, base, url) {
     ...snapshot,
     dialog: index >= 0 && !dialogError ? dialog : null,
     dialogError,
-    dialogUnchecked: index < 0 && rows,
+    dialogUnchecked: index < 0 && rows ? uncheckedReason(grids) : undefined,
   };
 }

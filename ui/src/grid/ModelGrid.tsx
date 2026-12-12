@@ -770,9 +770,14 @@ export function ModelGrid({
       };
     });
   };
-  // `data-grid` lets the parity tool's phone check find each grid on a page.
+  // `data-grid` lets the parity tool's phone check find each grid on a page, and
+  // `data-grid-edit` tells a grid with an edit dialog from a read-only one.
   const body = (
-    <Stack spacing={2} data-grid="">
+    <Stack
+      spacing={2}
+      data-grid=""
+      data-grid-edit={dialog || override ? "" : undefined}
+    >
       {phone ? (
         <>
           {searchField}
@@ -945,6 +950,7 @@ export function ModelGrid({
                             <IconButton
                               size="small"
                               aria-label={t("Edit")}
+                              data-command="edit"
                               onClick={() => setEditing({ kind: "edit", uuid })}
                             >
                               <EditIcon fontSize="small" />

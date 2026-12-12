@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cardFor,
   firstEditable,
   isSpaUrl,
+  uncheckedReason,
   phoneNotes,
   phoneProblems,
   quiet,
@@ -70,10 +72,62 @@ test("a failed dialog step is reported beside the measured findings", () => {
   );
 });
 
-test("rows with no edit command are a note, not a problem", () => {
-  const unchecked = { ...clean, dialog: null, dialogUnchecked: true };
+test("a read-only grid is a note, not a problem", () => {
+  const unchecked = { ...clean, dialog: null, dialogUnchecked: "read-only" };
   assert.deepEqual(phoneProblems(unchecked), []);
-  assert.deepEqual(phoneNotes(unchecked), ["dialog not checked"]);
+  assert.deepEqual(phoneNotes(unchecked), ["read-only grid"]);
+});
+
+test("an editable grid with no editable row on its first page is its own note", () => {
+  const unchecked = { ...clean, dialog: null, dialogUnchecked: "first page" };
+  assert.deepEqual(phoneProblems(unchecked), []);
+  assert.deepEqual(phoneNotes(unchecked), [
+    "no editable row on the first page",
+  ]);
+});
+
+test("a grid with an edit dialog is not read-only, though no row on screen offers Edit", () => {
+  // Firewall: Groups, where only the system's own groups are on the first page.
+  assert.equal(
+    uncheckedReason([{ visible: true, editable: true, edits: [false] }]),
+    "first page",
+  );
+});
+
+test("a grid without an edit dialog is read-only", () => {
+  assert.equal(
+    uncheckedReason([
+      { visible: true, editable: false, edits: [false, false] },
+      // A hidden tab's grid is not one the check could have opened.
+      { visible: false, editable: true, edits: [true] },
+    ]),
+    "read-only",
+  );
+});
+
+test("the phone opens the card of the desktop's row, past rows without Edit", () => {
+  // Aliases: the system's own rows first, without commands; the fourth row is the first
+  // with Edit, and it is the fourth card.
+  assert.equal(
+    cardFor(3, 6, ["card", "card", "card", "card", "card", "card"]),
+    3,
+  );
+});
+
+test("a group header is a row on the desktop and no card on the phone", () => {
+  // Rules: a group header row, two rules, another header, a rule.
+  assert.equal(cardFor(4, 5, ["group", "card", "card", "group", "card"]), 2);
+  assert.equal(cardFor(1, 5, ["group", "card", "card", "group", "card"]), 0);
+});
+
+test("child rows are cards in the same order as their rows", () => {
+  // An open row's children follow it both ways.
+  assert.equal(cardFor(2, 4, ["card", "card", "card", "card"]), 2);
+});
+
+test("rows and cards that do not pair up have no card", () => {
+  assert.equal(cardFor(1, 3, ["card", "card"]), -1);
+  assert.equal(cardFor(0, 2, ["group", "card"]), -1);
 });
 
 test("a checked page has no notes", () => {

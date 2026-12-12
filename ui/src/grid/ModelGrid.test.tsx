@@ -564,10 +564,40 @@ describe("a grid without a dialog", () => {
     expect(within(row).getByRole("button", { name: "Delete" })).toBeVisible();
     expect(within(row).queryByRole("button", { name: "Edit" })).toBeNull();
     expect(row.querySelector("[data-command]")).toBeNull();
+    // The parity tool's phone check tells a read-only grid by this.
+    expect(document.querySelector("[data-grid]")).not.toHaveAttribute(
+      "data-grid-edit",
+    );
   });
 });
 
 describe("the commands' handle", () => {
+  test("a grid with an edit dialog says so to the parity tool", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    await screen.findByRole("table");
+    expect(document.querySelector("[data-grid]")).toHaveAttribute(
+      "data-grid-edit",
+    );
+  });
+
+  test("an edit column's button carries data-command too", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        editColumn="description"
+      />,
+    );
+    const row = (await screen.findByText("zeta")).closest("tr") as HTMLElement;
+    expect(within(row).getByRole("button", { name: "Edit" })).toHaveAttribute(
+      "data-command",
+      "edit",
+    );
+  });
+
   test("a row's edit icon carries data-command on the desktop", async () => {
     serve({ [endpoints.search]: () => recorded("cron_search_all") });
     show();

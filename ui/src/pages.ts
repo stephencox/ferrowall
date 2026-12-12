@@ -5,10 +5,37 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 /** A page, given its tab: the URL's fragment, as the stock pages read it. */
 export type Page = ComponentType<{ tab: string }>;
 
-export type Pages = ReadonlyMap<string, LazyExoticComponent<Page>>;
+/** A page's component, and, for one built with `page()`, a way to start its import early. */
+export type PageEntry = LazyExoticComponent<Page> & {
+  preload?: () => Promise<void>;
+};
 
-const page = (load: () => Promise<Page>) =>
-  lazy(() => load().then((component) => ({ default: component })));
+export type Pages = ReadonlyMap<string, PageEntry>;
+
+/**
+ * A page whose code `load` imports. `preload` starts the import (once: later calls give the
+ * same promise) and never throws; the component renders from that same import, so a page
+ * preloaded while the boot's requests are out shows without loading again.
+ */
+export function page(
+  load: () => Promise<Page>,
+): LazyExoticComponent<Page> & { preload: () => Promise<void> } {
+  let imported: Promise<{ default: Page }> | undefined;
+  const start = () => {
+    imported ??= load().then((component) => ({ default: component }));
+    return imported;
+  };
+  let preloaded: Promise<void> | undefined;
+  // A failed import shows when the page renders, in its boundary.
+  const preload = () => {
+    preloaded ??= start().then(
+      () => undefined,
+      () => undefined,
+    );
+    return preloaded;
+  };
+  return Object.assign(lazy(start), { preload });
+}
 
 const authUser = page(() =>
   import("./views/auth/user").then((view) => view.AuthUser),
@@ -663,7 +690,7 @@ export const pages: Pages = new Map([
 export function pageFor(
   pathname: string,
   registry: Pages = pages,
-): LazyExoticComponent<Page> | undefined {
+): PageEntry | undefined {
   const path =
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)
@@ -678,4 +705,9 @@ export function pageFor(
       return found;
   }
   return undefined;
+}
+
+/** Starts the import of `pathname`'s page, if it has one of ours. */
+export function preloadPage(pathname: string, registry: Pages = pages): void {
+  void pageFor(pathname, registry)?.preload?.();
 }

@@ -7,13 +7,15 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
+import Skeleton from "@mui/material/Skeleton";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { Suspense, useEffect, useState, type LazyExoticComponent } from "react";
 import { call } from "../api";
-import { useTranslations } from "../i18n";
+import type { Boot } from "../boot";
+import { useTranslations, useTranslationsReady } from "../i18n";
 import { phpGuiUrl, useLocation } from "../navigation";
 import { pageFor, pages as installed, type Page, type Pages } from "../pages";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -31,8 +33,17 @@ import { APPBAR_HEIGHT, SIDEBAR } from "../theme";
 
 const DRAWER = 280;
 
-export function Shell({ pages = installed }: { pages?: Pages }) {
+/** `boot`: the shell's and the menu's requests, already started (main.tsx); without it the
+ * shell makes them. */
+export function Shell({
+  pages = installed,
+  boot,
+}: {
+  pages?: Pages;
+  boot?: Boot;
+}) {
   const t = useTranslations();
+  const translated = useTranslationsReady();
   const location = useLocation();
   const [facts, setFacts] = useState<ShellFacts>();
   const [menu, setMenu] = useState<MenuEntry[]>();
@@ -53,17 +64,23 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
   const hiddenOnPhone = phone ? "none" : undefined;
   useEffect(() => {
     const fail = (error: unknown) => setFailed(String(error));
-    call<ShellFacts>("GET", "/ferrowall/shell").then((found) => {
-      setFacts(found);
-      setFavorites(
-        (found.favorites ?? []).filter(
-          (url): url is string => typeof url === "string",
-        ),
-      );
-    }, fail);
+    (boot?.shell ?? call<ShellFacts>("GET", "/ferrowall/shell")).then(
+      (found) => {
+        setFacts(found);
+        setFavorites(
+          (found.favorites ?? []).filter(
+            (url): url is string => typeof url === "string",
+          ),
+        );
+      },
+      fail,
+    );
     // /ferrowall/menu is not escaped (shell.rs), so its texts are used as they come.
-    call<MenuEntry[]>("GET", "/ferrowall/menu").then(setMenu, fail);
-  }, []);
+    (boot?.menu ?? call<MenuEntry[]>("GET", "/ferrowall/menu")).then(
+      setMenu,
+      fail,
+    );
+  }, [boot]);
   // A link followed closes the narrow screen's menu: a new page does, and 26.7.10's layout
   // closes it for another tab of the same page too.
   const href = `${location.path}#${location.tab}`;
@@ -167,31 +184,51 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
       >
         <Toolbar sx={{ minHeight: APPBAR_HEIGHT }} />
         {failed && <Alert severity="error">{failed}</Alert>}
-        {!facts || !menu ? (
-          !failed && <Loading />
-        ) : (
-          <>
-            <Stack direction="row" sx={{ alignItems: "flex-start" }}>
-              <Breadcrumbs trail={trail} hostname={facts.hostname} />
-              {starred && (
-                <FavoriteStar
-                  url={starred}
-                  favorites={favorites}
-                  onChange={setFavorites}
-                />
-              )}
-            </Stack>
-            <StatusBanner status={system.status} />
-            <GuardBanner facts={facts} path={here} />
-            <PageBoundary key={location.path}>
-              {page ? (
-                <PageView page={page} tab={location.tab} />
-              ) : (
-                <PhpGuiPage url={phpGuiUrl(here, facts)} />
-              )}
-            </PageBoundary>
-          </>
-        )}
+        <Stack
+          direction="row"
+          data-breadcrumbs=""
+          sx={{ alignItems: "flex-start" }}
+        >
+          {menu ? (
+            <Breadcrumbs trail={trail} hostname={facts?.hostname} />
+          ) : (
+            !failed && (
+              // The title's own height, so the page below doesn't move when it comes.
+              <Typography
+                variant="h5"
+                component="div"
+                aria-hidden
+                sx={{ mb: 2, width: "40%" }}
+              >
+                <Skeleton />
+              </Typography>
+            )
+          )}
+          {starred && facts && (
+            <FavoriteStar
+              url={starred}
+              favorites={favorites}
+              onChange={setFavorites}
+            />
+          )}
+        </Stack>
+        <StatusBanner status={system.status} />
+        {facts && <GuardBanner facts={facts} path={here} />}
+        <PageBoundary key={location.path}>
+          {/* A page waits only for the catalog, so it draws in the user's language from
+              the start; the PHP GUI's link needs the facts' port too. */}
+          {page ? (
+            translated ? (
+              <PageView page={page} tab={location.tab} />
+            ) : (
+              <Loading />
+            )
+          ) : translated && facts ? (
+            <PhpGuiPage url={phpGuiUrl(here, facts)} />
+          ) : (
+            !failed && <Loading />
+          )}
+        </PageBoundary>
       </Box>
     </Box>
   );

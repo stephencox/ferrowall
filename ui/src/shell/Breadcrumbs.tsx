@@ -9,10 +9,14 @@ export function Breadcrumbs({
   hostname,
 }: {
   trail: MenuEntry[];
-  hostname: string;
+  /** Left out of the browser tab's title until the shell's facts are in. */
+  hostname?: string;
 }) {
   const names = trail.map((entry) => entry.VisibleName);
-  const title = [...names].reverse().concat(hostname).join(" | ");
+  const title = [...names]
+    .reverse()
+    .concat(hostname ?? [])
+    .join(" | ");
   useEffect(() => {
     document.title = title;
   }, [title]);

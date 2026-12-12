@@ -1,13 +1,16 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { lazy } from "react";
+import { lazy, StrictMode } from "react";
+import type { Boot } from "../boot";
+import { TranslationsProvider, useTranslations } from "../i18n";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { navigate } from "../navigation";
 import type { Page } from "../pages";
 import { answer, recording, stubFetch } from "../test/recorded";
 import { Shell } from "./Shell";
+import type { MenuEntry, ShellFacts } from "./types";
 
-const facts = {
+const facts: ShellFacts = {
   user: "root",
   hostname: "labgate.internal",
   language: "en_US",
@@ -21,6 +24,24 @@ let favorites: string[] = [];
 let guard: unknown;
 let favoriteAnswer = { result: "saved" };
 
+/** Root's menu as the stock GUI gave it unescaped (to an API key), every entry visible to
+ * root, as /ferrowall/menu gives it, with the Favorites section it adds. */
+function rootMenu(): MenuEntry[] {
+  return [
+    {
+      Id: "Favorites",
+      VisibleName: "Favorites",
+      Url: "",
+      CssClass: "fa fa-star",
+      Visibility: "all",
+      Selected: false,
+      Children: [],
+      isVisible: false,
+    },
+    ...(JSON.parse(recording("api_key_ok").body) as MenuEntry[]),
+  ];
+}
+
 function serve() {
   return stubFetch(({ url }) => {
     if (url === "/ferrowall/shell")
@@ -29,25 +50,8 @@ function serve() {
       });
     if (url === "/ferrowall/translations")
       return new Response("{}", { status: 200 });
-    // Root's menu as the stock GUI gave it unescaped (to an API key), every entry
-    // visible to root, as /ferrowall/menu gives it, with the Favorites section it adds.
     if (url === "/ferrowall/menu")
-      return new Response(
-        JSON.stringify([
-          {
-            Id: "Favorites",
-            VisibleName: "Favorites",
-            Url: "",
-            CssClass: "fa fa-star",
-            Visibility: "all",
-            Selected: false,
-            Children: [],
-            isVisible: false,
-          },
-          ...(JSON.parse(recording("api_key_ok").body) as unknown[]),
-        ]),
-        { status: 200 },
-      );
+      return new Response(JSON.stringify(rootMenu()), { status: 200 });
     if (url.startsWith("/api/core/menu/search"))
       return answer("api_session_menu_search");
     if (url === "/api/core/menu/set_favorite/")
@@ -67,8 +71,23 @@ function Firmware({ tab }: { tab: string }) {
 function Broken(): never {
   throw new Error("the page broke");
 }
+/** What the searching page drew, render by render. */
+let drawn: string[] = [];
+function Searching() {
+  const t = useTranslations();
+  drawn.push(t("Search"));
+  return <p>{t("Search")}</p>;
+}
+function Body() {
+  return <p>page body</p>;
+}
 const pages = new Map([
   ["/ui/core/firmware", lazy(() => Promise.resolve({ default: Firmware }))],
+  ["/ui/body", lazy(() => Promise.resolve({ default: Body as Page }))],
+  [
+    "/ui/searching",
+    lazy(() => Promise.resolve({ default: Searching as Page })),
+  ],
   [
     "/ui/core/tunables",
     lazy(() => Promise.resolve({ default: Broken as Page })),
@@ -528,5 +547,146 @@ describe("the shell", () => {
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
       "System: Firmware: Status",
     );
+  });
+});
+
+/** A promise and its resolvers, for an answer that comes when the test says. */
+function deferred<T>() {
+  let resolve: (value: T) => void = () => {};
+  let reject: (reason: unknown) => void = () => {};
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+/** The shell as main.tsx boots it, each of the boot's answers given by the test. */
+function booted(path: string, boot: Boot) {
+  window.history.replaceState(null, "", path);
+  const sent = serve();
+  render(
+    <StrictMode>
+      <TranslationsProvider boot={boot.translations}>
+        <Shell boot={boot} pages={pages} />
+      </TranslationsProvider>
+    </StrictMode>,
+  );
+  return sent;
+}
+
+describe("the shell while it boots", () => {
+  beforeEach(() => {
+    document.title = "";
+    favorites = [];
+    guard = undefined;
+    drawn = [];
+  });
+
+  test("a page mounts before the shell's facts arrive", async () => {
+    window.history.replaceState(null, "", "/ui/body");
+    serve();
+    const served = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) =>
+        url === "/ferrowall/shell" || url === "/ferrowall/menu"
+          ? new Promise<Response>(() => {})
+          : served(url, init),
+      ),
+    );
+    render(
+      <TranslationsProvider>
+        <Shell pages={pages} />
+      </TranslationsProvider>,
+    );
+    expect(await screen.findByText("page body")).toBeVisible();
+    expect(screen.getByRole("main")).toHaveAttribute("data-path", "/ui/body");
+    expect(screen.queryByRole("navigation", { name: "Menu" })).toBeNull();
+  });
+
+  test("the main area names its path while the shell loads", () => {
+    booted("/ui/body", {
+      shell: new Promise<ShellFacts>(() => {}),
+      menu: new Promise<MenuEntry[]>(() => {}),
+      translations: new Promise<Record<string, string>>(() => {}),
+    });
+    expect(screen.getByRole("main")).toHaveAttribute("data-path", "/ui/body");
+  });
+
+  test("the breadcrumb row holds a placeholder until the menu is in", async () => {
+    const menu = deferred<MenuEntry[]>();
+    booted("/ui/core/firmware#status", {
+      shell: Promise.resolve(facts),
+      menu: menu.promise,
+      translations: Promise.resolve({}),
+    });
+    const row = () =>
+      screen.getByRole("main").querySelector("[data-breadcrumbs]");
+    expect(await screen.findByText("firmware page, tab status")).toBeVisible();
+    expect(row()?.querySelector(".MuiSkeleton-root")).not.toBeNull();
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    await act(async () => menu.resolve(rootMenu()));
+    expect(
+      await screen.findByRole("heading", { name: "System: Firmware: Status" }),
+    ).toBeVisible();
+    expect(row()?.querySelector(".MuiSkeleton-root")).toBeNull();
+  });
+
+  test("a PHP GUI page waits for the facts", async () => {
+    const shell = deferred<ShellFacts>();
+    booted("/ui/cron", {
+      shell: shell.promise,
+      menu: Promise.resolve(rootMenu()),
+      translations: Promise.resolve({}),
+    });
+    expect(
+      await screen.findByRole("heading", { name: "System: Settings: Cron" }),
+    ).toBeVisible();
+    expect(screen.queryByText("This page opens in the PHP GUI.")).toBeNull();
+    await act(async () => shell.resolve(facts));
+    expect(
+      await screen.findByText("This page opens in the PHP GUI."),
+    ).toBeVisible();
+  });
+
+  test("a page waits for the catalogue", async () => {
+    const translations = deferred<Record<string, string>>();
+    booted("/ui/searching", {
+      shell: Promise.resolve(facts),
+      menu: Promise.resolve(rootMenu()),
+      translations: translations.promise,
+    });
+    await screen.findByRole("navigation", { name: "Menu" });
+    expect(drawn).toEqual([]);
+    await act(async () => translations.resolve({ Search: "Suchen" }));
+    const main = screen.getByRole("main");
+    expect(await within(main).findByText("Suchen")).toBeVisible();
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(drawn.every((text) => text === "Suchen")).toBe(true);
+  });
+
+  test("a failed catalogue lets the page mount in English", async () => {
+    const translations = deferred<Record<string, string>>();
+    booted("/ui/searching", {
+      shell: Promise.resolve(facts),
+      menu: Promise.resolve(rootMenu()),
+      translations: translations.promise,
+    });
+    await screen.findByRole("navigation", { name: "Menu" });
+    await act(async () => translations.reject(new Error("HTTP 500")));
+    const main = screen.getByRole("main");
+    expect(await within(main).findByText("Search")).toBeVisible();
+  });
+
+  test("with a boot the shell asks for nothing the boot started", async () => {
+    const sent = booted("/ui/core/firmware#status", {
+      shell: Promise.resolve(facts),
+      menu: Promise.resolve(rootMenu()),
+      translations: Promise.resolve({}),
+    });
+    await screen.findByRole("navigation", { name: "Menu" });
+    expect(await screen.findByText("firmware page, tab status")).toBeVisible();
+    expect(sent.filter(({ url }) => url.startsWith("/ferrowall/"))).toEqual([]);
   });
 });

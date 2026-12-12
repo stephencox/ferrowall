@@ -13,27 +13,56 @@ import { call } from "./api";
 type Translate = (msgid: string) => string;
 
 const Translations = createContext<Translate>((msgid) => msgid);
+/** Whether the catalog is in, or failed: outside a provider there is none to wait for. */
+const Ready = createContext(true);
 
-export function TranslationsProvider({ children }: { children: ReactNode }) {
-  const [catalog, setCatalog] = useState<ReadonlyMap<string, string>>(
-    () => new Map(),
-  );
+interface Catalog {
+  entries: ReadonlyMap<string, string>;
+  ready: boolean;
+}
+
+/** `boot`: the catalog's request, already started (main.tsx); without it, one is made. */
+export function TranslationsProvider({
+  children,
+  boot,
+}: {
+  children: ReactNode;
+  boot?: Promise<Record<string, string>>;
+}) {
+  const [catalog, setCatalog] = useState<Catalog>(() => ({
+    entries: new Map(),
+    ready: false,
+  }));
   useEffect(() => {
-    call<Record<string, string>>("GET", "/ferrowall/translations").then(
-      (entries) => setCatalog(new Map(Object.entries(entries))),
+    (
+      boot ?? call<Record<string, string>>("GET", "/ferrowall/translations")
+    ).then(
+      // The entries and readiness change together, so a page waiting on readiness draws
+      // in the user's language from its first render.
+      (entries) =>
+        setCatalog({ entries: new Map(Object.entries(entries)), ready: true }),
       // Without a catalog the msgids, which are English, show.
-      () => {},
+      () => setCatalog((current) => ({ ...current, ready: true })),
     );
-  }, []);
+  }, [boot]);
   const translate = useCallback<Translate>(
-    (msgid) => catalog.get(msgid) ?? msgid,
-    [catalog],
+    (msgid) => catalog.entries.get(msgid) ?? msgid,
+    [catalog.entries],
   );
   return (
-    <Translations.Provider value={translate}>{children}</Translations.Provider>
+    <Ready.Provider value={catalog.ready}>
+      <Translations.Provider value={translate}>
+        {children}
+      </Translations.Provider>
+    </Ready.Provider>
   );
 }
 
 export function useTranslations(): Translate {
   return useContext(Translations);
+}
+
+/** True once the catalog is in or its request failed: a page waits for it before drawing. */
+export function useTranslationsReady(): boolean {
+  return useContext(Ready);
 }

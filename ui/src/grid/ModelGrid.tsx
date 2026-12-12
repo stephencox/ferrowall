@@ -571,7 +571,11 @@ export function ModelGrid({
       return on ? (
         <CheckIcon fontSize="small" color="success" data-value="1" />
       ) : (
-        <CloseIcon fontSize="small" color="disabled" data-value="0" />
+        <CloseIcon
+          fontSize="small"
+          sx={{ color: "text.disabled" }}
+          data-value="0"
+        />
       );
     }
     return decodeEntities(shownValue(row, id));

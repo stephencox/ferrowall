@@ -1,5 +1,6 @@
 import FormControl from "@mui/material/FormControl";
 import IconButton from "@mui/material/IconButton";
+import { hexToRgb } from "@mui/material/styles";
 import InputLabel from "@mui/material/InputLabel";
 import NativeSelect from "@mui/material/NativeSelect";
 import Stack from "@mui/material/Stack";
@@ -13,6 +14,7 @@ import {
   stubFetch,
   type Sent,
 } from "../test/recorded";
+import { Themed, theme } from "../theme";
 import { ModelGrid } from "./ModelGrid";
 import type { Row } from "./search";
 
@@ -984,5 +986,58 @@ describe("the width crossing sm", () => {
         "Hours",
       ),
     ).toHaveValue("23");
+  });
+});
+
+describe("a boolean column", () => {
+  const flags: FormGrid = {
+    edit_dialog_id: "",
+    table_id: "",
+    fields: [
+      {
+        "column-id": "name",
+        label: "Name",
+        type: "string",
+        visible: "true",
+        sortable: "true",
+        identifier: "true",
+      },
+      {
+        "column-id": "flag",
+        label: "Flag",
+        type: "string",
+        visible: "true",
+        sortable: "true",
+        identifier: "false",
+        formatter: "boolean",
+      },
+    ],
+  };
+
+  test("an off value's cross is drawn in the theme's text.disabled, which reads on paper", async () => {
+    render(
+      <Themed>
+        <ModelGrid
+          grid={flags}
+          endpoints={{ search: "", get: "" }}
+          source={() =>
+            Promise.resolve({
+              rows: [{ name: "off", flag: "0" }],
+              rowCount: 1,
+              total: 1,
+              current: 1,
+            })
+          }
+        />
+      </Themed>,
+    );
+    await screen.findByText("off");
+    const cross = document.querySelector('svg[data-value="0"]');
+    if (!cross) throw new Error("no cross");
+    // The light scheme's, as jsdom matches no `prefers-color-scheme: dark`; theme.test.tsx
+    // checks text.disabled reaches 3:1 on paper in both schemes.
+    expect(getComputedStyle(cross).color).toBe(
+      hexToRgb(theme.palette.text.disabled),
+    );
   });
 });

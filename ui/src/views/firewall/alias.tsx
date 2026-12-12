@@ -63,7 +63,7 @@ import type {
   GridColumn,
 } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
-import type { Row } from "../../grid/search";
+import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { useRequest } from "../../request";
 import { download } from "../trust/shared";
@@ -751,10 +751,12 @@ export function FirewallAlias() {
   const [notice, setNotice] = useState(false);
   const [importing, setImporting] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
-  // One handler while the filters stay: a new one is a new search, and each selection (and
-  // the one each reload clears) re-renders the page.
+  // The filters added to the grid's request, as alias.volt's requestHandler adds them. One
+  // handler while the filters stay: a new one is a new search, and each selection (and the
+  // one each reload clears) re-renders the page.
   const withFilters = useCallback(
-    () => ({
+    (request: SearchRequest) => ({
+      ...request,
       ...(types.length > 0 ? { type: types } : {}),
       ...(chosen.length > 0 ? { category: chosen } : {}),
     }),

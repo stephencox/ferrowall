@@ -333,3 +333,27 @@ test("a revisit shows the last aliases at once, while they are asked for again",
     "data-refreshing",
   );
 });
+
+test("the search sends the phrase, page and size with the filters, as stock's adds them", async () => {
+  const sent = serve();
+  render(<FirewallAlias />);
+  await dismissNotice();
+  await screen.findByText("lab_hosts");
+  await userEvent.selectOptions(screen.getByLabelText("Filter type"), ["host"]);
+  await userEvent.selectOptions(screen.getByLabelText("Categories"), [
+    "lab_cat",
+  ]);
+  await userEvent.type(screen.getByRole("searchbox"), "lab");
+  await waitFor(
+    () =>
+      expect(posted(sent, `${API}search_item`).at(-1)).toEqual({
+        current: 1,
+        rowCount: 50,
+        sort: {},
+        searchPhrase: "lab",
+        type: ["host"],
+        category: ["<uuid>"],
+      }),
+    { timeout: 3000 },
+  );
+});

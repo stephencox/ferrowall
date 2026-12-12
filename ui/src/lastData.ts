@@ -16,10 +16,11 @@ function keyOf(method: Method, url: string, body?: unknown): string {
   return `${method} ${url} ${JSON.stringify(body ?? null)}`;
 }
 
-/** A GET, or a POST to a search endpoint: `search_jobs`, `searchItem`. */
+/** A GET, or a POST to a search endpoint: `search_jobs`, `searchItem`, `search_item/`. */
 export function isRead(method: Method, url: string): boolean {
   if (method === "GET") return true;
-  const path = url.split("?")[0] ?? "";
+  // The last segment, past a trailing slash: most grids' URLs end in one.
+  const path = (url.split("?")[0] ?? "").replace(/\/+$/, "");
   return (path.split("/").pop() ?? "").startsWith("search");
 }
 

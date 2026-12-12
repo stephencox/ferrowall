@@ -32,6 +32,14 @@ describe("lastData", () => {
     expect(isRead("POST", "/api/cron/service/reconfigure")).toBe(false);
   });
 
+  test("a search URL ending in a slash is a read too", () => {
+    expect(isRead("POST", "/api/kea/leases4/search/")).toBe(true);
+    expect(isRead("POST", "/api/core/tunables/search_item/")).toBe(true);
+    expect(isRead("POST", "/api/dnsmasq/leases/search/?x=1")).toBe(true);
+    expect(isRead("POST", "/api/core/menu/set_favorite/")).toBe(false);
+    expect(isRead("POST", "/api/kea/leases4/del_lease/")).toBe(false);
+  });
+
   test("at most 200 kept, oldest first", () => {
     for (let i = 0; i <= KEPT_MAX; i++) keep("GET", `/u/${i}`, undefined, i);
     expect(peek("GET", "/u/0")).toBeUndefined();

@@ -736,6 +736,18 @@ describe("a list's last data", () => {
     expect(screen.getByText("zeta")).toBeVisible();
   });
 
+  test("a search URL ending in a slash keeps its answer too", async () => {
+    // As most grids' URLs do (`search_item/`, `search/`).
+    const slashed = { ...endpoints, search: `${endpoints.search}/` };
+    await visited({ endpoints: slashed });
+    held();
+    render(
+      <ModelGrid grid={grid} dialog={dialog} endpoints={slashed} title="Job" />,
+    );
+    expect(screen.getByText("zeta")).toBeVisible();
+    expect(root()).toHaveAttribute("data-refreshing");
+  });
+
   test("a phone's cards show that they are updating", async () => {
     await visited();
     vi.stubGlobal("matchMedia", (query: string) => ({

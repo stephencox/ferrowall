@@ -26,7 +26,14 @@ import DownloadIcon from "@mui/icons-material/CloudDownload";
 import InfoIcon from "@mui/icons-material/Info";
 import LogoutIcon from "@mui/icons-material/Logout";
 import PersonIcon from "@mui/icons-material/PersonOutlined";
-import { useEffect, useId, useMemo, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ChangeEvent,
+} from "react";
 import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import { Field } from "../../forms/Field";
@@ -34,6 +41,7 @@ import type { FieldRenderer } from "../../forms/FormBody";
 import type { FieldValue } from "../../forms/types";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
+import type { SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import {
   byAction,
@@ -244,6 +252,18 @@ export function TrustCert() {
     [userFilter],
   );
 
+  // The filters added to the grid's request, as cert.volt's requestHandler adds them to the
+  // stock request (phrase, sort and page). One handler while the filters stay: a new one is
+  // a new search.
+  const withFilters = useCallback(
+    (request: SearchRequest) => ({
+      ...request,
+      ...(caFilter.length > 0 ? { carefs: caFilter } : {}),
+      ...(userFilter.length > 0 ? { user: userFilter } : {}),
+    }),
+    [caFilter, userFilter],
+  );
+
   const showInfo = (uuid: string) => {
     call<{ stdout?: string }>("GET", `${API}raw_dump/${uuid}`).then(
       (data) => {
@@ -282,10 +302,7 @@ export function TrustCert() {
                 "cert.action": method(offered),
                 "cert.commonname": commonname,
               }}
-              requestHandler={() => ({
-                ...(caFilter.length > 0 ? { carefs: caFilter } : {}),
-                ...(userFilter.length > 0 ? { user: userFilter } : {}),
-              })}
+              requestHandler={withFilters}
               actions={
                 <Stack direction="row" spacing={1}>
                   <Filter

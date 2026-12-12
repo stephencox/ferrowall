@@ -140,3 +140,26 @@ test("the certificates page creates, signs and downloads", async () => {
     password: "lab-only-pass",
   });
 });
+
+test("the search sends its phrase, sort and page with the page's filters", async () => {
+  const sent = serve();
+  render(<TrustCert />);
+  expect(await screen.findByText("Lab server")).toBeVisible();
+  // As cert.volt's requestHandler: the stock request, the filters added to it.
+  expect(searches(sent)[0]).toEqual({ current: 1, rowCount: 50, sort: {} });
+  await userEvent.selectOptions(
+    await screen.findByLabelText("Authority"),
+    "6b2000000aaa1",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Description" }));
+  await userEvent.type(screen.getByPlaceholderText("Search"), "Lab");
+  await waitFor(() =>
+    expect(searches(sent).at(-1)).toMatchObject({
+      current: 1,
+      rowCount: 50,
+      sort: { descr: "asc" },
+      searchPhrase: "Lab",
+      carefs: ["6b2000000aaa1"],
+    }),
+  );
+});

@@ -145,3 +145,18 @@ field the desktop dialog (1440×1000) has. One line per failing page, then `phon
 
 `bin/shots.mjs --rust <url> --out <dir> [--only <url> ...]` writes a PNG per page at 1440×1000
 and 390×844, light and dark, named `<slug>-<width>-<scheme>.png`.
+
+## Timing
+
+`bin/timing.mjs` times ferrowall's pages at 1440×1000, moving inside the app as a menu link does
+(it only navigates and waits, and never clicks a control):
+
+    PARITY_USER=… PARITY_PASS=… node bin/timing.mjs --rust <url> --out <file.json> [--only <url> ... | --except <url> ...]
+
+Per page it measures the layout (until `main[data-path]` names the page), the data (until no
+`/api/` or `/ferrowall/` request has been in flight for 500 ms and no loading spinner shows;
+capped at 15 s) and, for a page with a grid, the revisit (away to the next page and back, until
+the grid has rows again). `--out` gets every sample and the medians and 95th percentiles
+(nearest rank); the console gets one summary line, then a line per sample over the targets
+(layout 200 ms, revisit 100 ms). Exit status is 0: it measures, and the numbers are judged by
+whoever reads them.

@@ -326,6 +326,16 @@ describe("the shell", () => {
     );
   });
 
+  test("the main area names the path it shows", async () => {
+    await shown("/ui/cron");
+    const main = screen.getByRole("main");
+    expect(main).toHaveAttribute("data-path", "/ui/cron");
+    act(() => navigate("/ui/firewall/alias"));
+    await waitFor(() =>
+      expect(main).toHaveAttribute("data-path", "/ui/firewall/alias"),
+    );
+  });
+
   test("the shell asks the status with the page's path on each page change", async () => {
     window.history.replaceState(null, "", "/ui/core/firmware#status");
     const sent = serve();

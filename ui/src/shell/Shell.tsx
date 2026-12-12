@@ -157,6 +157,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
       </Drawer>
       <Box
         component="main"
+        data-path={location.path}
         sx={{
           flexGrow: 1,
           p: { xs: 2, md: 3 },

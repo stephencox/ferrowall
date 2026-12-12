@@ -21,6 +21,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
@@ -450,6 +451,8 @@ export function ModelGrid({
   const allSelected =
     selectableRows.length > 0 &&
     selectableRows.every((row) => selected.has(uuidOf(row)));
+  const flipAll = () =>
+    setSelected(allSelected ? new Set() : new Set(selectableRows.map(uuidOf)));
   const header = (column: GridColumn) => {
     const heading = headerLabel(column);
     return column.help ? (
@@ -692,6 +695,16 @@ export function ModelGrid({
       }}
     />
   );
+  // A phone's cards have no header row: the header's select-all checkbox, in the toolbar.
+  const selectAll = select && (
+    <FormControlLabel
+      sx={{ mx: 0 }}
+      label={t("Select All")}
+      control={
+        <Checkbox size="small" checked={allSelected} onChange={flipAll} />
+      }
+    />
+  );
   const deleteSelected = select && endpoints.del && (
     <Button
       color="error"
@@ -783,7 +796,7 @@ export function ModelGrid({
           {searchField}
           {/* Each grid's own Add, in the grid: a page can show several grids at once. */}
           {addButton}
-          {(actions || deleteSelected) && (
+          {(actions || selectAll || deleteSelected) && (
             <Stack
               direction="row"
               spacing={1}
@@ -802,6 +815,7 @@ export function ModelGrid({
                 "& .MuiFormControl-root": { minWidth: 0, maxWidth: "100%" },
               }}
             >
+              {selectAll}
               {actions}
               {deleteSelected}
             </Stack>
@@ -847,13 +861,7 @@ export function ModelGrid({
                       size="small"
                       checked={allSelected}
                       slotProps={{ input: { "aria-label": t("Select all") } }}
-                      onChange={() =>
-                        setSelected(
-                          allSelected
-                            ? new Set()
-                            : new Set(selectableRows.map(uuidOf)),
-                        )
-                      }
+                      onChange={flipAll}
                     />
                   </TableCell>
                 )}

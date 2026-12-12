@@ -709,6 +709,24 @@ describe("on a phone", () => {
     );
   });
 
+  test("Select All in the phone's toolbar selects every row on the page", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    await screen.findByText("zeta");
+    expect(
+      screen.getByRole("button", { name: "Delete selected" }),
+    ).toBeDisabled();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select All" }));
+    const rows = screen.getAllByRole("checkbox", { name: "Select" });
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of rows) expect(row).toBeChecked();
+    expect(
+      screen.getByRole("button", { name: "Delete selected" }),
+    ).toBeEnabled();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select All" }));
+    for (const row of rows) expect(row).not.toBeChecked();
+  });
+
   test("tapping a card opens its editor", async () => {
     const sent = serve({
       [endpoints.search]: () => recorded("cron_search_all"),

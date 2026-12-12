@@ -39,10 +39,18 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
   const [failed, setFailed] = useState<string>();
   const [favorites, setFavorites] = useState<string[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const wide = useMediaQuery(useTheme().breakpoints.up("md"), {
+  const theme = useTheme();
+  const wide = useMediaQuery(theme.breakpoints.up("md"), {
     defaultMatches: true,
     noSsr: true,
   });
+  // Below `sm` the header keeps the menu button, the host, the search and the status: the
+  // product mark and the user name have no room on a phone.
+  const phone = !useMediaQuery(theme.breakpoints.up("sm"), {
+    defaultMatches: true,
+    noSsr: true,
+  });
+  const hiddenOnPhone = phone ? "none" : undefined;
   useEffect(() => {
     const fail = (error: unknown) => setFailed(String(error));
     call<ShellFacts>("GET", "/ferrowall/shell").then((found) => {
@@ -78,7 +86,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
         position="fixed"
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       >
-        <Toolbar sx={{ gap: 2, minHeight: APPBAR_HEIGHT }}>
+        <Toolbar sx={{ gap: phone ? 1 : 2, minHeight: APPBAR_HEIGHT }}>
           {!wide && (
             <IconButton
               color="inherit"
@@ -92,15 +100,27 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
           {/* The product's own name, not a translated text. */}
           <Typography
             variant="caption"
-            sx={{ color: "text.secondary", fontWeight: 600 }}
+            sx={{
+              color: "text.secondary",
+              fontWeight: 600,
+              display: hiddenOnPhone,
+            }}
           >
             ferrowall
           </Typography>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }} noWrap>
+          <Typography
+            variant="h6"
+            component="div"
+            // On a phone the host gives way to the search, cut short with an ellipsis.
+            sx={{ flexGrow: 1, minWidth: phone ? 0 : undefined }}
+            noWrap
+          >
             {facts?.hostname}
           </Typography>
-          {facts && <MenuSearch shell={facts} pages={pages} />}
-          <Typography noWrap>{facts?.user}</Typography>
+          {facts && <MenuSearch shell={facts} pages={pages} phone={phone} />}
+          <Typography noWrap sx={{ display: hiddenOnPhone }}>
+            {facts?.user}
+          </Typography>
           <StatusDot
             status={system.status}
             refused={system.refused}

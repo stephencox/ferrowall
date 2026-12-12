@@ -350,6 +350,40 @@ describe("the shell", () => {
     expect(within(banner).getByText("root")).toBeVisible();
   });
 
+  test("on a phone the header keeps the host and the search, not the mark or the user", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+    window.history.replaceState(null, "", "/ui/core/firmware#status");
+    serve();
+    render(<Shell pages={pages} />);
+    const banner = screen.getByRole("banner");
+    const host = await within(banner).findByText("labgate.internal");
+    expect(host).toBeVisible();
+    expect(host).toHaveStyle({ minWidth: "0", textOverflow: "ellipsis" });
+    expect(within(banner).getByText("ferrowall")).not.toBeVisible();
+    expect(within(banner).getByText("root")).not.toBeVisible();
+    const search = within(banner)
+      .getByLabelText("Search")
+      .closest<HTMLElement>(".MuiAutocomplete-root");
+    expect(search).toHaveStyle({ minWidth: "120px", flexGrow: "1" });
+  });
+
+  test("on a desktop the header shows the mark and the user", async () => {
+    await shown("/ui/core/firmware#status");
+    const banner = screen.getByRole("banner");
+    await within(banner).findByText("labgate.internal");
+    expect(within(banner).getByText("ferrowall")).toBeVisible();
+    expect(within(banner).getByText("root")).toBeVisible();
+  });
+
   test("the search lists matching entries", async () => {
     await shown("/ui/core/firmware#status");
     const search = screen.getByRole("combobox", { name: "Search" });

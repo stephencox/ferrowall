@@ -13,9 +13,13 @@ import type { MenuSearchItem, ShellFacts } from "./types";
 export function MenuSearch({
   shell,
   pages,
+  phone = false,
 }: {
   shell: ShellFacts;
   pages: Pages;
+  /** Below `sm`: the search takes the header's room left over, never so little that its
+   * arrow covers the "Search" label. */
+  phone?: boolean;
 }) {
   const t = useTranslations();
   const [items, setItems] = useState<MenuSearchItem[] | null>(null);
@@ -38,7 +42,11 @@ export function MenuSearch({
   return (
     <Autocomplete
       size="small"
-      sx={{ width: { xs: 160, sm: 320 } }}
+      sx={
+        phone
+          ? { flexGrow: 1, flexBasis: 0, minWidth: 120 }
+          : { width: { xs: 160, sm: 320 } }
+      }
       options={items ?? []}
       loading={items === null}
       onOpen={load}

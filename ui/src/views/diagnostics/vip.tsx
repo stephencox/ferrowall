@@ -66,7 +66,7 @@ function status(row: Row) {
     row.status === "MASTER" ? (
       <PlayArrowIcon fontSize="small" color="success" />
     ) : row.status === "BACKUP" ? (
-      <PlayArrowIcon fontSize="small" color="disabled" />
+      <PlayArrowIcon fontSize="small" sx={{ color: "text.disabled" }} />
     ) : row.status === "DISABLED" ? (
       <CloseIcon fontSize="small" color="error" />
     ) : (

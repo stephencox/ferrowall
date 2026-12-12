@@ -203,7 +203,12 @@ export function StatusDot({
               {entries.length === 0 && (
                 <Paper variant="outlined" sx={{ p: 1.5 }}>
                   <Typography variant="h6" component="h4">
-                    <CircleIcon fontSize="small" color="disabled" /> System
+                    <CircleIcon
+                      fontSize="small"
+                      sx={{ color: "text.disabled" }}
+                      aria-hidden
+                    />{" "}
+                    System
                   </Typography>
                   <Typography>No pending messages.</Typography>
                 </Paper>

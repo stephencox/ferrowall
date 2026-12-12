@@ -1089,3 +1089,56 @@ describe("a boolean column", () => {
     );
   });
 });
+
+describe("a statusled column", () => {
+  const leds: FormGrid = {
+    edit_dialog_id: "",
+    table_id: "",
+    fields: [
+      {
+        "column-id": "name",
+        label: "Name",
+        type: "string",
+        visible: "true",
+        sortable: "true",
+        identifier: "true",
+      },
+      {
+        "column-id": "led",
+        label: "Led",
+        type: "string",
+        visible: "true",
+        sortable: "true",
+        identifier: "false",
+        formatter: "statusled",
+      },
+    ],
+  };
+
+  test("a muted status square reads at 3:1", async () => {
+    render(
+      <Themed>
+        <ModelGrid
+          grid={leds}
+          endpoints={{ search: "", get: "" }}
+          source={() =>
+            Promise.resolve({
+              rows: [{ name: "idle", led: "grey" }],
+              rowCount: 1,
+              total: 1,
+              current: 1,
+            })
+          }
+        />
+      </Themed>,
+    );
+    await screen.findByText("idle");
+    const square = document.querySelector('svg[data-value="muted"]');
+    if (!square) throw new Error("no square");
+    expect(square).not.toHaveClass("MuiSvgIcon-colorDisabled");
+    // The light scheme's, as jsdom matches no `prefers-color-scheme: dark`.
+    expect(getComputedStyle(square).color).toBe(
+      hexToRgb(theme.palette.text.disabled),
+    );
+  });
+});

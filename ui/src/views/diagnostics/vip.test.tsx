@@ -1,7 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { hexToRgb } from "@mui/material/styles";
 import { expect, test } from "vitest";
 import { recording, stubFetch, type Sent } from "../../test/recorded";
+import { Themed, theme } from "../../theme";
 import { DiagnosticsVip } from "./vip";
 
 const API = "/api/diagnostics/interface/";
@@ -57,4 +59,34 @@ test("the vip status page lists and enters maintenance", async () => {
   await userEvent.click(screen.getByRole("tab", { name: "pfSync nodes" }));
   expect(await screen.findByText("67f6ff3b")).toBeVisible();
   expect(document.querySelector('[data-value="1"]')).not.toBeNull();
+});
+
+test("a BACKUP state's icon is drawn in text.disabled, not the disabled colour", async () => {
+  stubFetch(({ url }) => {
+    if (url === `${API}get_vip_status`) {
+      const body = JSON.parse(recording("diagnostics_vip_status").body) as {
+        rows: Record<string, string>[];
+      };
+      body.rows = body.rows.map((row) => ({
+        ...row,
+        status: "BACKUP",
+        status_txt: "BACKUP",
+      }));
+      return new Response(JSON.stringify(body), { status: 200 });
+    }
+    return new Response("", { status: 404 });
+  });
+  render(
+    <Themed>
+      <DiagnosticsVip />
+    </Themed>,
+  );
+  const cell = (await screen.findByText("BACKUP")).closest("div");
+  const icon = cell?.querySelector("svg");
+  if (!icon) throw new Error("no icon");
+  expect(icon).not.toHaveClass("MuiSvgIcon-colorDisabled");
+  // The light scheme's, as jsdom matches no `prefers-color-scheme: dark`.
+  expect(getComputedStyle(icon).color).toBe(
+    hexToRgb(theme.palette.text.disabled),
+  );
 });

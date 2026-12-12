@@ -555,12 +555,16 @@ export function ModelGrid({
     if (column.formatter === "statusled") {
       // A square: red danger, green success, anything else muted.
       const raw = row[id];
-      const color =
-        raw === "red" ? "error" : raw === "green" ? "success" : "disabled";
+      const tone =
+        raw === "red"
+          ? { color: "error" as const }
+          : raw === "green"
+            ? { color: "success" as const }
+            : { sx: { color: "text.disabled" } };
       return (
         <SquareIcon
           fontSize="small"
-          color={color}
+          {...tone}
           data-value={raw === "red" || raw === "green" ? raw : "muted"}
         />
       );

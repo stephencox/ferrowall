@@ -7,7 +7,6 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
-import LinearProgress from "@mui/material/LinearProgress";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
@@ -25,6 +24,7 @@ import { favoriteUrl, selectedTrail } from "./menu";
 import { MenuSearch } from "./MenuSearch";
 import { PageBoundary } from "./PageBoundary";
 import { PhpGuiPage } from "./PhpGuiPage";
+import { Loading } from "./states";
 import { StatusBanner, StatusDot, useSystemStatus } from "./SystemStatus";
 import type { MenuEntry, ShellFacts } from "./types";
 import { APPBAR_HEIGHT, SIDEBAR } from "../theme";
@@ -147,7 +147,7 @@ export function Shell({ pages = installed }: { pages?: Pages }) {
         <Toolbar sx={{ minHeight: APPBAR_HEIGHT }} />
         {failed && <Alert severity="error">{failed}</Alert>}
         {!facts || !menu ? (
-          !failed && <LinearProgress />
+          !failed && <Loading />
         ) : (
           <>
             <Stack direction="row" sx={{ alignItems: "flex-start" }}>
@@ -184,7 +184,7 @@ function PageView({
   tab: string;
 }) {
   return (
-    <Suspense fallback={<LinearProgress />}>
+    <Suspense fallback={<Loading />}>
       <View tab={tab} />
     </Suspense>
   );

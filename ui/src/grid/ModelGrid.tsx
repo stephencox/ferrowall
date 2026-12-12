@@ -1,6 +1,7 @@
 // A grid over a model's items, as opnsense_bootgrid.js's UIBootgrid draws the stock ones:
 // the columns of the form's grid (getFormGrid()), server-side paging, sorting and search,
 // a toggle for `rowtoggle` columns, and add, edit, clone and delete through the edit dialog.
+import AddIcon from "@mui/icons-material/Add";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -46,6 +47,7 @@ import type {
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
+import { Failure, Loading } from "../shell/states";
 import type { Saved } from "../forms/ModelForm";
 import { EditDialog } from "./EditDialog";
 import {
@@ -549,9 +551,9 @@ export function ModelGrid({
         typeof raw === "string" || typeof raw === "number" ? String(raw) : "";
       const on = /^\+?0*1(?![01])/.test(shown.trim());
       return on ? (
-        <CheckIcon fontSize="small" data-value="1" />
+        <CheckIcon fontSize="small" color="success" data-value="1" />
       ) : (
-        <CloseIcon fontSize="small" data-value="0" />
+        <CloseIcon fontSize="small" color="disabled" data-value="0" />
       );
     }
     return decodeEntities(shownValue(row, id));
@@ -611,6 +613,7 @@ export function ModelGrid({
   );
   const body = (
     <Stack spacing={2}>
+      {/* The desktop toolbar. */}
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         <TextField
           type="search"
@@ -637,14 +640,8 @@ export function ModelGrid({
             },
           }}
         />
-        {dialog && endpoints.add && (
-          <Button
-            variant="outlined"
-            onClick={() => setEditing({ kind: "add" })}
-          >
-            {t("Add")}
-          </Button>
-        )}
+        <Box sx={{ flexGrow: 1 }} />
+        {actions}
         {select && endpoints.del && (
           <Button
             color="error"
@@ -654,7 +651,16 @@ export function ModelGrid({
             {t("Delete selected")}
           </Button>
         )}
-        {actions}
+        {dialog && endpoints.add && (
+          <Button
+            // Apply is the one primary action of a grid that has it.
+            variant={apply ? "outlined" : "contained"}
+            startIcon={<AddIcon />}
+            onClick={() => setEditing({ kind: "add" })}
+          >
+            {t("Add")}
+          </Button>
+        )}
         <IconButton
           aria-label={maximized ? t("Minimize grid") : t("Maximize grid")}
           onClick={() => setMaximized(!maximized)}
@@ -662,7 +668,7 @@ export function ModelGrid({
           {maximized ? <CloseFullscreenIcon /> : <OpenInFullIcon />}
         </IconButton>
       </Stack>
-      {failure && <Alert severity="error">{failure}</Alert>}
+      {failure && <Failure message={failure} onRetry={reload} />}
       {warning && (
         <Alert severity="warning" onClose={() => setWarning(undefined)}>
           {warning}
@@ -697,6 +703,17 @@ export function ModelGrid({
             </TableRow>
           </TableHead>
           <TableBody>
+            {!result && !failure && (
+              <TableRow>
+                <TableCell
+                  colSpan={
+                    columns.length + (extraColumn ? 1 : 0) + (select ? 1 : 0)
+                  }
+                >
+                  <Loading rows={3} />
+                </TableCell>
+              </TableRow>
+            )}
             {result && rows.length === 0 && (
               <TableRow>
                 <TableCell

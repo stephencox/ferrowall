@@ -235,6 +235,73 @@ describe("the grid", () => {
     expect(await screen.findByText("No results found")).toBeVisible();
   });
 
+  test("before the first answer the grid shows its header and placeholder rows", async () => {
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        source={() => new Promise(() => undefined)}
+      />,
+    );
+    const table = await screen.findByRole("table");
+    expect(within(table).getAllByRole("columnheader").length).toBeGreaterThan(
+      0,
+    );
+    expect(
+      within(table).getByRole("progressbar", { name: "Loading" }),
+    ).toBeInTheDocument();
+  });
+
+  test("a failed search offers Retry, which searches again", async () => {
+    const answer = JSON.parse(recording("cron_search_all").body) as never;
+    let calls = 0;
+    const source = () => {
+      calls += 1;
+      return calls === 1
+        ? Promise.reject(new Error("search broke"))
+        : Promise.resolve(answer);
+    };
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        source={source}
+      />,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("alpha & <b> job")).toBeVisible();
+    expect(calls).toBe(2);
+  });
+
+  test("one primary button: Apply when the grid has it, else Add", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    const { unmount } = render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        apply="/api/cron/service/reconfigure"
+      />,
+    );
+    await screen.findByRole("table");
+    expect(screen.getByRole("button", { name: "Apply" })).toHaveClass(
+      "MuiButton-contained",
+    );
+    expect(screen.getByRole("button", { name: "Add" })).not.toHaveClass(
+      "MuiButton-contained",
+    );
+    unmount();
+    show();
+    expect(await screen.findByRole("button", { name: "Add" })).toHaveClass(
+      "MuiButton-contained",
+    );
+  });
+
   test("the edit dialog shows the recorded job", async () => {
     const sent = serve({
       [endpoints.search]: () => recorded("cron_search_all"),

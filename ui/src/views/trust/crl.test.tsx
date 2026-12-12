@@ -53,13 +53,22 @@ test("the revocation and settings pages load and save", async () => {
   expect(await within(dialog).findByLabelText("Serial")).toBeVisible();
   expect(within(dialog).queryByLabelText("CRL data")).toBeNull();
   // A certificate chosen under one reason leaves the others.
-  const key = within(dialog).getByLabelText("Key Compromise");
-  expect(key).toHaveValue(["6b3000000bbb1"]);
-  await userEvent.selectOptions(
-    within(dialog).getByLabelText("Superseded"),
+  const key = within(dialog).getByRole("button", { name: /Key Compromise/ });
+  expect(key).toHaveTextContent("revoked.lab.internal");
+  expect(document.getElementById("crl.revoked_reason_1")).toHaveValue([
     "6b3000000bbb1",
+  ]);
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: /Superseded/ }),
   );
-  expect(key).toHaveValue([]);
+  await userEvent.click(
+    within(screen.getByRole("listbox")).getByRole("checkbox", {
+      name: "revoked.lab.internal",
+    }),
+  );
+  await userEvent.keyboard("{Escape}");
+  expect(key).toHaveTextContent("Nothing selected");
+  expect(document.getElementById("crl.revoked_reason_1")).toHaveValue([]);
   await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
   await waitFor(() =>
     expect(

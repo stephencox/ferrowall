@@ -18,6 +18,7 @@ import Typography from "@mui/material/Typography";
 import { useState, type ChangeEvent, type ReactNode } from "react";
 import { useTranslations } from "../i18n";
 import { Markup } from "./markup";
+import { choices, MultiChoice } from "./MultiChoice";
 import {
   isSet,
   type FieldDefinition,
@@ -36,33 +37,6 @@ interface Props {
 }
 
 const text = (value: FieldValue) => (typeof value === "string" ? value : "");
-
-/** A select's options, in their optgroups when they have them. */
-function choices(options: Option[]): ReactNode {
-  const groups = new Map<string, Option[]>();
-  for (const option of options) {
-    groups.set(option.optgroup, [
-      ...(groups.get(option.optgroup) ?? []),
-      option,
-    ]);
-  }
-  const list = (items: Option[]) =>
-    items.map((option) => (
-      <option key={option.value} value={option.value}>
-        {option.label}
-      </option>
-    ));
-  if (groups.size === 1 && groups.has("")) return list(options);
-  return [...groups].map(([group, items]) =>
-    group === "" ? (
-      list(items)
-    ) : (
-      <optgroup key={group} label={group}>
-        {list(items)}
-      </optgroup>
-    ),
-  );
-}
 
 export function Field({
   field,
@@ -120,6 +94,8 @@ export function Field({
       inputLabel: { shrink: true },
     },
   };
+  // 26.7.10's data-none-selected-text: the field's hint, else "Nothing selected".
+  const none = isSet(field.hint) ? String(field.hint) : t("Nothing selected");
   let control: ReactNode;
   switch (field.type) {
     case "checkbox":
@@ -137,37 +113,45 @@ export function Field({
         />
       );
       break;
-    case "dropdown":
-    case "select_multiple": {
-      const multiple = field.type === "select_multiple";
+    case "dropdown": {
       const selected = Array.isArray(value) ? value : [];
       const pick = (event: ChangeEvent<HTMLSelectElement>) =>
         onChange(
           [...event.target.selectedOptions].map((option) => option.value),
         );
-      const free =
-        multiple && styles.includes("tokenize") && isSet(field.allownew);
+      control = (
+        <FormControl fullWidth size="small" error={messages.length > 0}>
+          <InputLabel shrink htmlFor={field.id}>
+            {label}
+          </InputLabel>
+          <NativeSelect
+            value={selected[0] ?? ""}
+            onChange={pick}
+            input={<OutlinedInput label={label} notched />}
+            inputProps={{ id: field.id, disabled: readOnly }}
+          >
+            {choices(options)}
+          </NativeSelect>
+          {selected.length === 0 && <FormHelperText>{none}</FormHelperText>}
+        </FormControl>
+      );
+      break;
+    }
+    case "select_multiple": {
+      const selected = Array.isArray(value) ? value : [];
+      const free = styles.includes("tokenize") && isSet(field.allownew);
       control = (
         <>
-          <FormControl fullWidth size="small" error={messages.length > 0}>
-            <InputLabel shrink htmlFor={field.id}>
-              {label}
-            </InputLabel>
-            <NativeSelect
-              value={multiple ? selected : (selected[0] ?? "")}
-              onChange={pick}
-              input={<OutlinedInput label={label} notched />}
-              inputProps={{ id: field.id, multiple, disabled: readOnly }}
-            >
-              {choices(options)}
-            </NativeSelect>
-            {selected.length === 0 && (
-              // 26.7.10's data-none-selected-text: the field's hint, else "Nothing selected".
-              <FormHelperText>
-                {isSet(field.hint) ? String(field.hint) : t("Nothing selected")}
-              </FormHelperText>
-            )}
-          </FormControl>
+          <MultiChoice
+            id={field.id}
+            label={label}
+            options={options}
+            value={selected}
+            placeholder={none}
+            disabled={readOnly}
+            error={messages.length > 0}
+            onChange={onChange}
+          />
           {free && (
             <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
               <TextField

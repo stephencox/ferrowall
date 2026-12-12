@@ -80,7 +80,12 @@ describe("the settings form", () => {
     expect(
       screen.getByLabelText("Disconnect dialup interfaces"),
     ).not.toBeChecked();
-    const services = screen.getByLabelText<HTMLSelectElement>("Services");
+    expect(
+      screen.getByRole("button", { name: "Services Nothing selected" }),
+    ).toBeVisible();
+    const services = document.getElementById(
+      "hasync.syncitems",
+    ) as HTMLSelectElement;
     expect(services.multiple).toBe(true);
     expect(services.options.length).toBeGreaterThan(10);
     expect(services.selectedOptions).toHaveLength(0);

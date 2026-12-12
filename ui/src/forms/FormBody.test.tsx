@@ -4,7 +4,7 @@ import { useState } from "react";
 import { expect, test } from "vitest";
 import { FormBody, type Messages, type Opened, type View } from "./FormBody";
 import { fromModel } from "./model";
-import type { FieldDefinition, FormDefinition } from "./types";
+import type { FieldDefinition, FieldValue, FormDefinition } from "./types";
 
 const field = (id: string, label: string): FieldDefinition => ({
   id,
@@ -247,4 +247,63 @@ test("a search shows the fields matching it, their sections opened", () => {
   second.unmount();
   searched("nowhere to be found");
   expect(screen.getByText("No matches found")).toBeVisible();
+});
+
+// A tokenize multi-select taking typed values (26.7.10's `allownew`).
+const tokens: FormDefinition = {
+  advanced: false,
+  help: false,
+  sections: [
+    {
+      type: false,
+      children: [
+        {
+          ...field("rule.hosts", "Hosts"),
+          type: "select_multiple",
+          style: "tokenize",
+          allownew: "true",
+        },
+      ],
+    },
+  ],
+};
+
+function Tokens({ changed }: { changed: FieldValue[] }) {
+  const [model, setModel] = useState(() =>
+    fromModel(
+      {
+        rule: {
+          hosts: {
+            a: { value: "A", selected: 1 },
+            b: { value: "B", selected: 0 },
+          },
+        },
+      },
+      tokens,
+    ),
+  );
+  return (
+    <FormBody
+      form={tokens}
+      model={model}
+      errors={{}}
+      view={{ advanced: false, help: false, tab: 0 }}
+      onView={() => undefined}
+      onChange={(id, value) => {
+        changed.push(value);
+        setModel({ ...model, values: { ...model.values, [id]: value } });
+      }}
+    />
+  );
+}
+
+test("a multi-select is a dropdown, and a tokenize field still adds a free value", async () => {
+  const changed: FieldValue[] = [];
+  render(<Tokens changed={changed} />);
+  const hosts = screen.getByRole("button", { name: /Hosts/ });
+  expect(hosts).toHaveTextContent("A");
+  await userEvent.type(screen.getByRole("textbox", { name: "Add" }), "c.test");
+  await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  expect(changed).toEqual([["a", "c.test"]]);
+  expect(hosts).toHaveTextContent("A, c.test");
 });

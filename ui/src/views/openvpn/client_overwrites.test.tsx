@@ -50,12 +50,16 @@ test("the override dialog lists the servers and saves", async () => {
   expect(within(row).getByText("lab_cso")).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Add" }));
   const dialog = await screen.findByRole("dialog");
-  const servers = await within(dialog).findByLabelText("Servers");
+  await userEvent.click(
+    await within(dialog).findByRole("button", { name: /Servers/ }),
+  );
   // The recording's server options, both masked to one uuid key: the last label is left.
-  expect(
-    within(servers).getByRole("option", { name: "lab_tap (1196 / UDP)" }),
-  ).toBeInTheDocument();
-  await userEvent.selectOptions(servers, "lab_tap (1196 / UDP)");
+  await userEvent.click(
+    within(screen.getByRole("listbox")).getByRole("checkbox", {
+      name: "lab_tap (1196 / UDP)",
+    }),
+  );
+  await userEvent.keyboard("{Escape}");
   await userEvent.type(
     within(dialog).getByLabelText("Common name"),
     "rec_user",

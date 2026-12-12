@@ -1,3 +1,8 @@
+import FormControl from "@mui/material/FormControl";
+import IconButton from "@mui/material/IconButton";
+import InputLabel from "@mui/material/InputLabel";
+import NativeSelect from "@mui/material/NativeSelect";
+import Stack from "@mui/material/Stack";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -530,6 +535,36 @@ describe("the grid", () => {
   });
 });
 
+describe("a grid without a dialog", () => {
+  test("offers no Edit beside the page's own row commands, as stock's needs get and set", async () => {
+    render(
+      <ModelGrid
+        grid={grid}
+        endpoints={{ search: endpoints.search, get: "" }}
+        select={false}
+        rowCommands={() => (
+          <IconButton size="small" aria-label="Delete">
+            x
+          </IconButton>
+        )}
+        source={() =>
+          Promise.resolve({
+            rows: [{ uuid: "u1", description: "only" }],
+            rowCount: 1,
+            total: 1,
+            current: 1,
+          })
+        }
+      />,
+    );
+    const row = (await screen.findByText("only")).closest("tr");
+    if (!row) throw new Error("no row");
+    expect(within(row).getByRole("button", { name: "Delete" })).toBeVisible();
+    expect(within(row).queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(row.querySelector("[data-command]")).toBeNull();
+  });
+});
+
 describe("the commands' handle", () => {
   test("a row's edit icon carries data-command on the desktop", async () => {
     serve({ [endpoints.search]: () => recorded("cron_search_all") });
@@ -727,6 +762,61 @@ describe("on a phone", () => {
     expect(title).toHaveStyle({ overflowWrap: "anywhere" });
     expect(rest).toHaveStyle({ overflowWrap: "anywhere" });
     expect(cardOf(title)).toHaveStyle({ minWidth: "0" });
+  });
+
+  test("a page's own toolbar row wraps, and its selects shrink to the screen", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        actions={
+          <Stack direction="row" spacing={1} data-testid="filters">
+            <FormControl size="small" sx={{ width: 200 }}>
+              <InputLabel htmlFor="severity">Severity</InputLabel>
+              <NativeSelect inputProps={{ id: "severity" }}>
+                <option value="a">a</option>
+              </NativeSelect>
+            </FormControl>
+          </Stack>
+        }
+      />,
+    );
+    await screen.findByText("zeta");
+    const filters = screen.getByTestId("filters");
+    expect(filters).toHaveStyle({ flexWrap: "wrap" });
+    expect(filters.parentElement).toHaveStyle({ flexWrap: "wrap" });
+    const control = screen
+      .getByLabelText("Severity")
+      .closest<HTMLElement>(".MuiFormControl-root");
+    expect(control).toHaveStyle({ minWidth: "0", maxWidth: "100%" });
+  });
+
+  test("a group's header carries the marker the parity tool reads", async () => {
+    render(
+      <ModelGrid
+        grid={grid}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+        groupRow={(row) =>
+          row.uuid === "bucket" ? "Automatically generated rules" : undefined
+        }
+        source={() =>
+          Promise.resolve({
+            rows: [{ uuid: "bucket" }],
+            rowCount: 1,
+            total: 1,
+            current: 1,
+          })
+        }
+      />,
+    );
+    const header = await screen.findByText("Automatically generated rules");
+    expect(header.closest("[data-card-group]")).not.toBeNull();
+    expect(document.querySelector("[data-card]")).toBeNull();
   });
 
   test("the row toggle still works in a card", async () => {

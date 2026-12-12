@@ -279,3 +279,37 @@ test("the alias page imports, exports, updates and saves geoip", async () => {
   );
   expect(order).not.toContain(`${API}set`);
 });
+
+test("on a phone the type and category filters stack, as wide as the screen", async () => {
+  // Below MUI's `sm` breakpoint: `(min-width:600px)` doesn't match.
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  }));
+  serve();
+  render(<FirewallAlias />);
+  await dismissNotice();
+  const row = (await screen.findByLabelText("Categories")).closest<HTMLElement>(
+    ".MuiStack-root",
+  );
+  expect(row).toHaveStyle({ flexDirection: "column" });
+  expect(row).toContainElement(screen.getByLabelText("Filter type"));
+});
+
+test("on a desktop the type and category filters share a row", async () => {
+  serve();
+  render(<FirewallAlias />);
+  await dismissNotice();
+  await screen.findByText("lab_hosts");
+  const row = screen
+    .getByLabelText("Categories")
+    .closest<HTMLElement>(".MuiStack-root");
+  expect(row).toHaveStyle({ flexDirection: "row" });
+  expect(row).toContainElement(screen.getByLabelText("Filter type"));
+});

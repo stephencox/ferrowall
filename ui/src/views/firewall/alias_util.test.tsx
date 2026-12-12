@@ -43,6 +43,12 @@ test("the alias tables page lists, adds, deletes and flushes", async () => {
   await userEvent.selectOptions(table, "lab_hosts");
   const row = (await screen.findByText("192.0.2.11")).closest("tr");
   if (!row) throw new Error("no row");
+  // Stock's row has Delete only: its grid has no get or set to edit with.
+  expect(
+    within(row)
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label")),
+  ).toEqual(["Delete"]);
 
   await userEvent.type(
     screen.getByPlaceholderText("Quick add address"),

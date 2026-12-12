@@ -55,7 +55,14 @@ export function GridCards({ items }: { items: CardItem[] }) {
         item.kind === "card" ? (
           <Card key={item.key} item={item} />
         ) : (
-          <ListSubheader key={item.key} component="div" disableSticky>
+          // `data-card-group` tells the parity tool's phone check that a collapsed group's
+          // rows are behind its header, not missing their cards.
+          <ListSubheader
+            key={item.key}
+            component="div"
+            disableSticky
+            data-card-group=""
+          >
             {item.content}
           </ListSubheader>
         ),

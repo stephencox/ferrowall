@@ -38,6 +38,8 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import {
   useEffect,
   useRef,
@@ -721,6 +723,11 @@ const TABS = ["aliases", "geoip", "actions"] as const;
 
 export function FirewallAlias() {
   const t = useTranslations();
+  // Stock's filters sit side by side; on a phone they stack, so neither widens the page.
+  const phone = !useMediaQuery(useTheme().breakpoints.up("sm"), {
+    defaultMatches: true,
+    noSsr: true,
+  });
   const [types, setTypes] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>();
   const [chosen, setChosen] = useState<string[]>([]);
@@ -844,7 +851,7 @@ export function FirewallAlias() {
     />
   );
   const filters = (
-    <Stack direction="row" spacing={1}>
+    <Stack direction={phone ? "column" : "row"} spacing={1}>
       <FormControl size="small" sx={{ minWidth: 200 }}>
         <InputLabel shrink htmlFor="type_filter">
           {t("Filter type")}

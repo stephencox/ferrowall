@@ -576,11 +576,13 @@ export function ModelGrid({
     }
     return decodeEntities(shownValue(row, id));
   };
+  // Stock's edit needs the grid's get and set; here, a dialog for the row to open, or the
+  // grid's page-drawn row commands (alias_util's Delete) would come with a dead Edit.
   const offered = (row: Row): Command[] =>
     commands?.(row) ??
     (["edit", "copy", "delete"] as Command[]).filter(
       (command) =>
-        command === "edit" ||
+        (command === "edit" && (dialog || override?.(row))) ||
         (command === "copy" && endpoints.add) ||
         (command === "delete" && endpoints.del),
     );
@@ -777,7 +779,19 @@ export function ModelGrid({
               direction="row"
               spacing={1}
               useFlexGap
-              sx={{ flexWrap: "wrap", alignItems: "center" }}
+              sx={{
+                flexWrap: "wrap",
+                alignItems: "center",
+                // A page's own row of filters (a log's Severity and History) wraps with
+                // this one, spaced by gaps rather than its leading margins, and its selects
+                // shrink to the screen rather than widen the page.
+                "& .MuiStack-root": {
+                  flexWrap: "wrap",
+                  gap: 1,
+                  "& > *": { margin: 0 },
+                },
+                "& .MuiFormControl-root": { minWidth: 0, maxWidth: "100%" },
+              }}
             >
               {actions}
               {deleteSelected}

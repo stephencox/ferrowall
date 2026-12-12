@@ -10,6 +10,8 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import LinearProgress from "@mui/material/LinearProgress";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
 import { useEffect, useId, useRef, useState } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
@@ -22,6 +24,7 @@ import {
   type Shown,
   type View,
 } from "../forms/FormBody";
+import { ErrorSummary, labelsOf } from "../forms/ErrorSummary";
 import { fromModel, toModel, type ModelData } from "../forms/model";
 import type { Saved } from "../forms/ModelForm";
 import type { FieldValue, FormDefinition } from "../forms/types";
@@ -56,6 +59,13 @@ export function EditDialog({
   defaults,
 }: Props) {
   const t = useTranslations();
+  const theme = useTheme();
+  // Below `sm` the dialog fills the screen. The state is this component's, above the Dialog,
+  // and Dialog keeps its content mounted when `fullScreen` flips, so rotating keeps the input.
+  const phone = !useMediaQuery(theme.breakpoints.up("sm"), {
+    defaultMatches: true,
+    noSsr: true,
+  });
   const titleId = useId();
   const [model, setModel] = useState<ModelData>();
   const [errors, setErrors] = useState<Messages>({});
@@ -115,6 +125,7 @@ export function EditDialog({
       open
       onClose={onClose}
       fullWidth
+      fullScreen={phone}
       maxWidth="md"
       aria-labelledby={titleId}
     >
@@ -136,6 +147,7 @@ export function EditDialog({
         />
       </DialogTitle>
       <DialogContent dividers>
+        <ErrorSummary errors={errors} labels={labelsOf(form)} />
         {model ? (
           <FormBody
             form={form}

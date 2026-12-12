@@ -3,7 +3,6 @@
 // posts it with saveFormToEndpoint() to `set` and shows handleFormValidation()'s messages,
 // and `apply` (base_apply_button.volt) saves first and reconfigures only when that worked.
 import Alert from "@mui/material/Alert";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import LinearProgress from "@mui/material/LinearProgress";
@@ -13,6 +12,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import { useTranslations } from "../i18n";
 import { describe, refused } from "./describe";
+import { ActionBar } from "./ActionBar";
+import { ErrorSummary, labelsOf } from "./ErrorSummary";
 import {
   FormBody,
   revealed,
@@ -58,6 +59,8 @@ export interface ModelFormState {
   tab: number;
   /** How many times the user changed a field, for a page that saves on each change. */
   changes: number;
+  /** The messages of the last save, by field id. */
+  errors: Messages;
   /** The fields' values as they stand, by field id. */
   values?: Record<string, FieldValue>;
 }
@@ -149,6 +152,7 @@ export function useModelForm(
     busy,
     tab: view.tab,
     changes,
+    errors,
     values: model?.values,
   };
 }
@@ -163,7 +167,13 @@ export function ModelForm({
   onApplied,
 }: Props) {
   const t = useTranslations();
-  const { body, save, busy } = useModelForm(form, get, set, shown, renderers);
+  const { body, save, busy, errors } = useModelForm(
+    form,
+    get,
+    set,
+    shown,
+    renderers,
+  );
   const [applying, setApplying] = useState(false);
   const [failure, setFailure] = useState<string>();
   const [warning, setWarning] = useState<string>();
@@ -185,10 +195,11 @@ export function ModelForm({
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={3}>
+        <ErrorSummary errors={errors} labels={labelsOf(form)} />
         {body}
         {failure && <Alert severity="error">{failure}</Alert>}
         {warning && <Alert severity="warning">{warning}</Alert>}
-        <Box>
+        <ActionBar>
           <Button
             variant="contained"
             disabled={busy || applying}
@@ -197,7 +208,7 @@ export function ModelForm({
           >
             {apply ? t("Apply") : t("Save")}
           </Button>
-        </Box>
+        </ActionBar>
       </Stack>
     </Paper>
   );

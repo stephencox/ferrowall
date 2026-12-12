@@ -139,7 +139,8 @@ describe("the settings form", () => {
     await userEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(await screen.findByText("Not allowed here.")).toBeVisible();
     expect(screen.getByLabelText("Disable preempt")).toBeInTheDocument();
-    expect(screen.getByText("Disable preempt")).toBeVisible();
+    // The field's label and its entry in the error summary.
+    expect(screen.getAllByText("Disable preempt")).toHaveLength(2);
     expect(
       screen.getByRole("checkbox", { name: "advanced mode" }),
     ).toBeChecked();
@@ -306,5 +307,29 @@ describe("the settings form", () => {
         "Specify valid list of applications to sync.",
       ),
     ).toBeNull();
+  });
+});
+
+describe("the settings form on a phone", () => {
+  test("Save sits in the action bar", async () => {
+    serve(() => answer("hasync_set_ok"));
+    show();
+    await screen.findByLabelText("Sync compatibility");
+    expect(
+      screen.getByRole("button", { name: "Apply" }).closest("[data-actionbar]"),
+    ).not.toBeNull();
+  });
+
+  test("a save with validation errors lists the failing fields", async () => {
+    serve(() => answer("hasync_set_invalid"));
+    show();
+    await screen.findByLabelText("Sync compatibility");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    const summary = await screen.findByText("Errors");
+    const list = summary.closest("[role=alert]") as HTMLElement;
+    expect(
+      within(list).getByRole("button", { name: "Synchronize Peer IP" }),
+    ).toBeVisible();
+    expect(within(list).getAllByRole("button")).toHaveLength(2);
   });
 });

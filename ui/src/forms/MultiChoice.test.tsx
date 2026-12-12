@@ -164,6 +164,69 @@ test("an error marks the field, not the options in the list", async () => {
   expect(lan.closest("label")).not.toHaveClass("Mui-error");
 });
 
+test("the open list has a search, focused, that narrows the options by label or value", async () => {
+  const grouped: Option[] = [
+    { value: "lan", label: "LAN", optgroup: "Interfaces" },
+    { value: "wan", label: "WAN", optgroup: "Interfaces" },
+    { value: "web", label: "web_hosts", optgroup: "Aliases" },
+  ];
+  pick([], grouped);
+  await userEvent.click(screen.getByRole("button", { name: /Interface/ }));
+  const list = screen.getByRole("group", { name: "Interface" });
+  const search = within(list).getByRole("searchbox", { name: "Search" });
+  expect(search).toHaveFocus();
+  await userEvent.type(search, "La");
+  expect(
+    within(list)
+      .getAllByRole("checkbox")
+      .map((box) => box.closest("label")?.textContent),
+  ).toEqual(["LAN"]);
+  // A group with no row left is hidden.
+  expect(within(list).queryByText("Aliases")).toBeNull();
+  await userEvent.clear(search);
+  await userEvent.type(search, "WEB");
+  expect(
+    within(list).getByRole("checkbox", { name: "web_hosts" }),
+  ).toBeInTheDocument();
+  expect(within(list).queryByText("Interfaces")).toBeNull();
+});
+
+test("Select All picks the options the search shows, keeping those already picked", async () => {
+  const { onChange } = pick(["opt1"]);
+  await userEvent.click(screen.getByRole("button", { name: /Interface/ }));
+  const list = screen.getByRole("group", { name: "Interface" });
+  await userEvent.type(
+    within(list).getByRole("searchbox", { name: "Search" }),
+    "an",
+  );
+  await userEvent.click(
+    within(list).getByRole("button", { name: "Select All" }),
+  );
+  expect(onChange).toHaveBeenLastCalledWith(["lan", "wan", "opt1"]);
+  await userEvent.click(
+    within(list).getByRole("button", { name: "Clear All" }),
+  );
+  expect(onChange).toHaveBeenLastCalledWith([]);
+});
+
+test("values not among the options are searched too", async () => {
+  pick(["10.0.0.0/8"]);
+  await userEvent.click(screen.getByRole("button", { name: /Interface/ }));
+  const list = screen.getByRole("group", { name: "Interface" });
+  expect(
+    within(list).getByRole("checkbox", { name: "10.0.0.0/8" }),
+  ).toBeChecked();
+  await userEvent.type(
+    within(list).getByRole("searchbox", { name: "Search" }),
+    "10.",
+  );
+  expect(
+    within(list)
+      .getAllByRole("checkbox")
+      .map((box) => box.closest("label")?.textContent),
+  ).toEqual(["10.0.0.0/8"]);
+});
+
 const tokens = (value: string[], onChange = vi.fn()) => {
   const view = render(
     <MultiChoice

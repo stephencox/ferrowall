@@ -1,8 +1,8 @@
 // A multi-select as stock draws one (form_input_tr.volt). A selectpicker (bootstrap-select,
 // `selectedTextFormat: values`) is a button reading the chosen labels joined ", ", or the
 // placeholder; a `tokenize` field (tokenize2) shows a token per value, each with its remove,
-// and no button. Either opens a checkbox per option under its optgroup, with "Select All" and
-// "Clear All". The native select stays in the page, clipped to 1x1 as both plugins keep it,
+// and no button. Either opens a checkbox per option under its optgroup, with the
+// selectpicker's live search (`data-live-search`), "Select All" and "Clear All". The native select stays in the page, clipped to 1x1 as both plugins keep it,
 // holding the options and selection.
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import Box from "@mui/material/Box";
@@ -16,6 +16,7 @@ import ListSubheader from "@mui/material/ListSubheader";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import Popover from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 import {
   useId,
   useRef,
@@ -189,6 +190,7 @@ export function MultiChoice({
   const control = useRef<HTMLDivElement>(null);
   const shown = useRef<HTMLElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [search, setSearch] = useState("");
   // Values that are no option (a tokenize field's typed entries) stay, listed after the
   // options, as stock's tokenizer adds an option to the select for each typed value.
   const known = new Set(options.map((option) => option.value));
@@ -203,8 +205,17 @@ export function MultiChoice({
       all.map((option) => option.value).filter((item) => next.has(item)),
     );
   const open = () => {
-    if (!disabled) setAnchor(control.current);
+    if (disabled) return;
+    setSearch("");
+    setAnchor(control.current);
   };
+  // bootstrap-select's live search: the options whose label or value holds the phrase.
+  const phrase = search.trim().toLowerCase();
+  const listed = all.filter(
+    (option) =>
+      option.label.toLowerCase().includes(phrase) ||
+      option.value.toLowerCase().includes(phrase),
+  );
   const toggle = (item: string) => {
     const next = new Set(chosen);
     if (!next.delete(item)) next.add(item);
@@ -239,7 +250,7 @@ export function MultiChoice({
       }
     />
   );
-  const groups = grouped(all);
+  const groups = grouped(listed);
   return (
     <>
       <FormControl
@@ -340,10 +351,25 @@ export function MultiChoice({
           aria-labelledby={labelId}
           sx={{ display: "flex", flexDirection: "column", pb: 1 }}
         >
+          <TextField
+            type="search"
+            size="small"
+            autoFocus
+            placeholder={t("Search")}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            slotProps={{ htmlInput: { "aria-label": t("Search") } }}
+            sx={{ mx: 1, mt: 1 }}
+          />
           <Stack direction="row" spacing={1} sx={{ px: 1, py: 0.5 }}>
+            {/* As bootstrap-select's: the options shown, added to those picked. */}
             <Button
               size="small"
-              onClick={() => change(new Set(all.map((option) => option.value)))}
+              onClick={() =>
+                change(
+                  new Set([...chosen, ...listed.map((option) => option.value)]),
+                )
+              }
             >
               {t("Select All")}
             </Button>

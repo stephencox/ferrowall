@@ -130,6 +130,10 @@ interface Props {
   /** The page's `requestHandler`: what it adds to each search request. A new function is a
    * new search, so keep one between renders (`useCallback`, or a module-level function). */
   requestHandler?: (request: SearchRequest) => Record<string, unknown>;
+  /** What the search's answer is kept under, when not the body `requestHandler` makes: one
+   * that names the same rows each time, for a body that carries the time it is sent. The
+   * body sent is unchanged. A new function is a new search, as with `requestHandler`. */
+  searchKey?: (request: SearchRequest) => unknown;
   /** The page's own `rowCount` choices; -1 is "All". */
   rowCounts?: number[];
   /** Told the search phrase each time it is searched for. */
@@ -208,22 +212,22 @@ export function byteFormat(
   return `${(value / base ** index).toFixed(index === 0 ? 0 : decimals)} ${units[index] ?? ""}`;
 }
 
-/** What a search asks: the stock request, and the body posted for it, which the page's
- * `requestHandler` makes from it. The kept answer is looked up by the same body, so the two
- * can't drift apart. */
+/** What a search asks: the stock request, the body posted for it, which the page's
+ * `requestHandler` makes from it, and the key its answer is kept under (the body, or the
+ * page's `searchKey`). The kept answer is looked up by the same key, so the two can't drift
+ * apart. */
 function searchCall(
   current: number,
   rowCount: number,
   sort: { column: string; dir: "asc" | "desc" } | undefined,
   phrase: string,
   requestHandler?: (request: SearchRequest) => Record<string, unknown>,
-): { request: SearchRequest; body: unknown } {
+  searchKey?: (request: SearchRequest) => unknown,
+): { request: SearchRequest; body: unknown; key: unknown } {
   const order = sort ? { [sort.column]: sort.dir } : {};
   const request = searchRequest(current, rowCount, order, phrase);
-  return {
-    request,
-    body: requestHandler ? requestHandler(request) : request,
-  };
+  const body = requestHandler ? requestHandler(request) : request;
+  return { request, body, key: searchKey ? searchKey(request) : body };
 }
 
 type Editing = (
@@ -272,6 +276,7 @@ export function ModelGrid({
   reload: outside = 0,
   select = true,
   requestHandler,
+  searchKey,
   rowCounts,
   onPhrase,
   initialPhrase = "",
@@ -302,7 +307,7 @@ export function ModelGrid({
     rowCounts?.[0] ?? ROW_COUNTS[0] ?? 50,
   );
   // A list seen before this session shows its last answer at once, while it is searched
-  // again: the answer kept for exactly the first search's body (first page, no order, the
+  // again: the answer kept for exactly the first search's key (first page, no order, the
   // phrase it starts with). A grid with its own `source` keeps nothing.
   const [kept] = useState(() =>
     source
@@ -310,8 +315,14 @@ export function ModelGrid({
       : peek<SearchResult>(
           "POST",
           endpoints.search,
-          searchCall(1, rowCount, undefined, initialPhrase, requestHandler)
-            .body,
+          searchCall(
+            1,
+            rowCount,
+            undefined,
+            initialPhrase,
+            requestHandler,
+            searchKey,
+          ).key,
         ),
   );
   const [result, setResult] = useState<SearchResult | undefined>(kept);
@@ -400,6 +411,7 @@ export function ModelGrid({
     phrase,
     outside,
     requestHandler,
+    searchKey,
     source,
   });
   useEffect(() => {
@@ -410,18 +422,20 @@ export function ModelGrid({
       sort,
       phrase,
       requestHandler,
+      searchKey,
       source,
     } = search;
-    const { request, body } = searchCall(
+    const { request, body, key } = searchCall(
       current,
       rowCount,
       sort,
       phrase,
       requestHandler,
+      searchKey,
     );
     const searched = source
       ? source(request)
-      : call<SearchResult>("POST", endpoint, body);
+      : call<SearchResult>("POST", endpoint, body, key);
     searched.then(
       (found) => {
         resultHandler.current?.(

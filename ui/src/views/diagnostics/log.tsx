@@ -116,6 +116,17 @@ function sent(filter: Filter): string[] {
   return SEVERITIES.slice(0, SEVERITIES.indexOf(chosen) + 1);
 }
 
+/** What a search sends beyond the grid's request, but for `validFrom`: the severities. */
+function filtered(
+  request: SearchRequest,
+  filter: Filter,
+): Record<string, unknown> {
+  const extra: Record<string, unknown> = { ...request };
+  const severities = sent(filter);
+  if (severities.length > 0) extra.severity = severities;
+  return extra;
+}
+
 function logGrid(t: (text: string) => string): FormGrid {
   const column = (id: string, label: string, visible = true) => ({
     "column-id": id,
@@ -167,13 +178,20 @@ export function DiagnosticsLog() {
   };
   const requestHandler = useCallback(
     (request: SearchRequest) => {
-      const extra: Record<string, unknown> = { ...request };
-      const severities = sent(filter);
-      if (severities.length > 0) extra.severity = severities;
+      const extra = filtered(request, filter);
       const back = HISTORY[filter.history];
       if (back !== undefined) extra.validFrom = Date.now() / 1000 - back;
       return extra;
     },
+    [filter],
+  );
+  // `validFrom` is from the moment the search is sent, so no two bodies are alike: the lines
+  // are kept under the History choice it stands for instead.
+  const searchKey = useCallback(
+    (request: SearchRequest) => ({
+      ...filtered(request, filter),
+      history: filter.history,
+    }),
     [filter],
   );
   const onPhrase = useCallback((searched: string) => setPhrase(searched), []);
@@ -320,6 +338,7 @@ export function DiagnosticsLog() {
         reload={reload}
         jump={jump}
         requestHandler={requestHandler}
+        searchKey={searchKey}
         onPhrase={onPhrase}
         formatters={{ page }}
         actions={filters}

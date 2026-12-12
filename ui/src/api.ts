@@ -51,12 +51,18 @@ function parse(text: string): unknown {
   }
 }
 
+/**
+ * A call to the API. A read's answer is kept under `keyBody` with its method and URL: the
+ * body sent, unless the caller files it under another that names the same answer each time
+ * (a search whose body carries the time it was sent).
+ */
 export async function call<T>(
   method: "GET" | "POST",
   url: string,
   body?: unknown,
+  keyBody: unknown = body,
 ): Promise<T> {
-  const started = begin(method, url, body);
+  const started = begin(method, url, keyBody);
   let value: T | undefined;
   try {
     value = await send<T>(method, url, body);

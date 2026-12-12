@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { call } from "../../api";
 import { recording, stubFetch, type Sent } from "../../test/recorded";
 import { DiagnosticsLog } from "./log";
 
@@ -159,3 +160,101 @@ test("a log without a service asks for none", async () => {
   await waitFor(() => expect(searches(sent).length).toBeGreaterThan(0));
   expect(sent.some(({ url }) => url.includes("/service/status"))).toBe(false);
 });
+
+describe("a revisited log", () => {
+  const SYSTEM = "/api/diagnostics/log/core/system";
+
+  /** A first visit to the system log, answered with the recorded lines, then left. */
+  async function visited() {
+    at("/ui/diagnostics/log/core/system");
+    serve();
+    const { unmount } = render(<DiagnosticsLog />);
+    await screen.findAllByText(FIRST);
+    unmount();
+  }
+
+  /** Fetch stubbed so the searches wait until the test answers them. */
+  function held() {
+    const bodies: Record<string, unknown>[] = [];
+    const replies: ((response: Response) => void)[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (url: string, init: RequestInit = {}) =>
+          new Promise<Response>((reply) => {
+            if (url !== SYSTEM) return;
+            bodies.push(
+              JSON.parse(String(init.body)) as Record<string, unknown>,
+            );
+            replies.push(reply);
+          }),
+      ),
+    );
+    return {
+      bodies,
+      answer(response: Response) {
+        replies.shift()?.(response);
+      },
+    };
+  }
+
+  const root = () => document.querySelector<HTMLElement>("[data-grid]");
+
+  test("shows its last lines at once, though its validFrom moved on", async () => {
+    await visited();
+    // A second later: the search's validFrom is not the first visit's.
+    const later = Date.now() + 1000;
+    vi.spyOn(Date, "now").mockReturnValue(later);
+    const fetched = held();
+    render(<DiagnosticsLog />);
+    expect(screen.getAllByText(FIRST)[0]).toBeVisible();
+    expect(root()).toHaveAttribute("data-refreshing");
+    expect(
+      screen.getByRole("progressbar", { name: "Updating" }),
+    ).toBeInTheDocument();
+    // What is sent is stock's search, from now.
+    expect(fetched.bodies).toHaveLength(1);
+    expect(fetched.bodies[0]?.validFrom).toBe(later / 1000 - 86400);
+    expect(fetched.bodies[0]?.severity).toEqual(RANGE.slice(0, 6));
+    fetched.answer(
+      new Response(
+        JSON.stringify({ rows: [], rowCount: 0, total: 0, current: 1 }),
+        { status: 200 },
+      ),
+    );
+    await waitFor(() => expect(root()).not.toHaveAttribute("data-refreshing"));
+    expect(screen.queryByText(FIRST)).toBeNull();
+  });
+
+  test("kept lines are those of the same History choice", async () => {
+    await visited();
+    store("log_validFrom_filter_core_system", "week");
+    held();
+    render(<DiagnosticsLog />);
+    expect(
+      screen.getByRole("progressbar", { name: "Loading" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(FIRST)).toBeNull();
+  });
+
+  test("a write drops the kept lines", async () => {
+    await visited();
+    serve();
+    await call("POST", `${SYSTEM}/clear`, {});
+    held();
+    render(<DiagnosticsLog />);
+    expect(
+      screen.getByRole("progressbar", { name: "Loading" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(FIRST)).toBeNull();
+    expect(root()).not.toHaveAttribute("data-refreshing");
+  });
+});
+
+function store(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // no storage in this environment
+  }
+}

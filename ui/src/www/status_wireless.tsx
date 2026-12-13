@@ -58,6 +58,8 @@ function Listing({
           (column, at): ListColumn<string[]> => ({
             id: column,
             header: column,
+            // Past the first, the values are bare numbers and codes: each says what it is.
+            card: at === 0 ? undefined : "labelled",
             cell: (row) => row[at] ?? "",
           }),
         )}

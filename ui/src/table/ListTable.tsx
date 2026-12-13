@@ -21,13 +21,14 @@ export interface ListColumn<T> {
   id: string;
   header: ReactNode;
   cell: (row: T, index: number) => ReactNode;
-  /** The desktop cells' props as the page drew them (align, sx, width); a function for
-   * props that follow the row (a diff line's colour). */
-  cellProps?: TableCellProps | ((row: T, index: number) => TableCellProps);
+  /** The desktop cells' props as the page drew them (align, sx, width). */
+  cellProps?: TableCellProps;
   headerProps?: TableCellProps;
   /** Its place on a phone's card. Default: the first column is the title, the rest go on
-   * line two. "hide" is for a column whose actions `commands` gives. */
-  card?: "title" | "status" | "hide";
+   * line two. "hide" is for a column whose actions `commands` gives. "labelled" is line
+   * two as "header: value" (a bare number); an empty value keeps its header, so the
+   * values after it stay in place. */
+  card?: "title" | "status" | "hide" | "labelled";
 }
 
 /** One table cell as the page draws it: its content and its props (colSpan, align, sx). */
@@ -177,12 +178,7 @@ function DesktopTable<T>({
           <Fragment key={rowKey(row, index)}>
             <TableRow {...rowProps?.(row, index)}>
               {columns.map((column) => (
-                <TableCell
-                  key={column.id}
-                  {...(typeof column.cellProps === "function"
-                    ? column.cellProps(row, index)
-                    : column.cellProps)}
-                >
+                <TableCell key={column.id} {...column.cellProps}>
                   {column.cell(row, index)}
                 </TableCell>
               ))}
@@ -263,7 +259,14 @@ function PhoneList<T>({
       status: status?.cell(row, index),
       rest: rest.map((column) => ({
         key: column.id,
-        node: column.cell(row, index),
+        node:
+          column.card === "labelled" ? (
+            <>
+              {column.header}: {column.cell(row, index)}
+            </>
+          ) : (
+            column.cell(row, index)
+          ),
       })),
       extra: detail?.(row),
       commands: commands?.(row) ?? [],

@@ -154,9 +154,10 @@ function Small({ data }: { data: Record<string, unknown> }) {
       rows={[data]}
       rowKey={() => "values"}
       columns={Object.keys(data).map(
-        (key): ListColumn<typeof data> => ({
+        (key, at): ListColumn<typeof data> => ({
           id: key,
           header: key,
+          card: at === 0 ? undefined : "labelled",
           cell: (row) => {
             const value = row[key];
             return Array.isArray(value) ? (

@@ -117,5 +117,6 @@ test("on a phone the captured packets are cards", async () => {
   expect(list?.querySelector("table")).toBeNull();
   const cards = cardsOf(list);
   expect(cards.length).toBeGreaterThan(0);
-  expect(cards[0]?.textContent).toContain("52:54:00:12:34:56");
+  expect(cards[0]?.textContent).toContain("SRC: 52:54:00:12:34:56");
+  expect(cards[0]?.textContent).toContain("DST: ");
 });

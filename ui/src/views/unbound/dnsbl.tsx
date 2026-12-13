@@ -46,6 +46,16 @@ const COLUMNS: [string, string][] = [
   ["rcode", "Rcode"],
 ];
 
+/** Where a column goes on a card: the domain is the title and the status its state; the
+ * action says itself; the rest are bare values (a priority, an Rcode), so they carry
+ * their header. */
+const cardOf = (key: string) =>
+  key === "domain" || key === "action"
+    ? undefined
+    : key === "status"
+      ? ("status" as const)
+      : ("labelled" as const);
+
 const cell = (value: unknown) =>
   value === undefined || value === null ? "" : String(value);
 
@@ -120,7 +130,7 @@ function Tester({ form }: { form: FormDefinition }) {
           ([key, title]): ListColumn<Record<string, unknown>> => ({
             id: key,
             header: t(title),
-            card: key === "status" ? "status" : undefined,
+            card: cardOf(key),
             cell: (row) =>
               key === "source_nets" ? (
                 <Expand value={row[key]} />

@@ -270,25 +270,6 @@ describe("on a desktop", () => {
     expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
   });
 
-  test("cellProps can follow the row", () => {
-    render(
-      <ListTable
-        columns={[
-          {
-            id: "name",
-            header: "Name",
-            cell: (row: Item) => row.name,
-            cellProps: (row) => ({ title: row.state }),
-          },
-        ]}
-        rows={items}
-        rowKey={(row) => row.name}
-      />,
-    );
-    expect(screen.getByText("alpha")).toHaveAttribute("title", "up");
-    expect(screen.getByText("beta")).toHaveAttribute("title", "down");
-  });
-
   test("bare draws no header row, and bodyProps reaches the body", () => {
     render(
       <ListTable
@@ -315,6 +296,55 @@ describe("on a desktop", () => {
       />,
     );
     expect(screen.getByText("Nothing")).not.toHaveAttribute("colspan");
+  });
+});
+
+describe("labelled columns", () => {
+  const cols: ListColumn<Item>[] = [
+    { id: "name", header: "Name", cell: (row) => row.name },
+    { id: "size", header: "Size", cell: (row) => row.size, card: "labelled" },
+    {
+      id: "state",
+      header: "State",
+      cell: (row) => row.state,
+      card: "labelled",
+    },
+  ];
+
+  test("on a phone a labelled value reads header: value", () => {
+    viewport(false);
+    render(
+      <ListTable columns={cols} rows={items} rowKey={(row) => row.name} />,
+    );
+    const [first] = document.querySelectorAll<HTMLElement>("[data-card]");
+    expect(first).toHaveTextContent("Size: 10");
+    expect(first).toHaveTextContent("State: up");
+  });
+
+  test("an empty labelled value keeps its header, so the next stays put", () => {
+    viewport(false);
+    render(
+      <ListTable
+        columns={cols}
+        rows={[{ name: "gamma", state: "up", size: "" }]}
+        rowKey={(row) => row.name}
+      />,
+    );
+    const [card] = document.querySelectorAll<HTMLElement>("[data-card]");
+    expect(card?.textContent).toContain("Size: ");
+    expect(card?.textContent).toContain("State: up");
+    expect(card?.textContent?.indexOf("Size")).toBeLessThan(
+      card?.textContent?.indexOf("State") ?? 0,
+    );
+  });
+
+  test("on a desktop the cell is the value alone", () => {
+    viewport(true);
+    render(
+      <ListTable columns={cols} rows={items} rowKey={(row) => row.name} />,
+    );
+    expect(screen.getByText("10").tagName).toBe("TD");
+    expect(screen.queryByText(/Size: /)).toBeNull();
   });
 });
 

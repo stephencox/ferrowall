@@ -88,4 +88,8 @@ test("on a phone the scan and the stations are cards, the flags after them", asy
   expect(cardsOf(stations)).toHaveLength(2);
   expect(stations).toHaveTextContent("Flags:");
   expect(scan).not.toHaveTextContent("Flags:");
+  // A bare number says what it is: its column's name beside it.
+  expect(cardsOf(stations)[0]).toHaveTextContent("RSSI: -50");
+  expect(cardsOf(stations)[0]).toHaveTextContent("AID: 1");
+  expect(cardsOf(scan)[0]).toHaveTextContent("CHAN: 6");
 });

@@ -100,4 +100,6 @@ test("on a phone the Tester's answers are cards", async () => {
   const tester = grids().find((list) => list.textContent?.includes("0.0.0.0"));
   expect(tester?.querySelector("table")).toBeNull();
   expect(cardsOf(tester).length).toBeGreaterThan(1);
+  expect(tester).toHaveTextContent("Rcode: ");
+  expect(tester).toHaveTextContent("Priority: ");
 });

@@ -150,11 +150,13 @@ function Capture({ captured }: { captured: Captured }) {
         {
           id: "src",
           header: t("SRC"),
+          card: "labelled",
           cell: ({ line }) => mac(line.esrc, text(line.fam)),
         },
         {
           id: "dst",
           header: t("DST"),
+          card: "labelled",
           cell: ({ line }) => mac(line.edst, text(line.fam)),
         },
         {

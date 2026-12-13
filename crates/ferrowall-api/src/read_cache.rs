@@ -392,8 +392,9 @@ mod tests {
         held.release.send(()).unwrap();
         refreshes_done(&cache).await;
         assert_eq!(held.calls.load(Ordering::SeqCst), 2);
-        // Kept from 3 s: still served at 6 s, past the first value's 5 s.
-        clock.set(6000);
+        // Kept from 3 s: still served at 5.4 s, past the first value's 5 s and short of half
+        // its own age, so no further refresh starts.
+        clock.set(5400);
         assert_eq!(cache.get_or_run("k", run).unwrap(), "v1");
         assert_eq!(held.calls.load(Ordering::SeqCst), 2);
     }

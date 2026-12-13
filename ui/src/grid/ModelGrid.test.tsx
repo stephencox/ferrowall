@@ -1274,6 +1274,10 @@ describe("on a phone", () => {
     ).not.toBeNull();
     expect(chip("Command")).toHaveAttribute("aria-pressed", "false");
     expect(chip("Command")).toHaveClass("MuiChip-outlined");
+    // A full touch target, as the theme makes buttons below `sm`.
+    expect(
+      chips().every((each) => getComputedStyle(each).height === "44px"),
+    ).toBe(true);
     await userEvent.click(chip("Description"));
     await waitFor(() =>
       expect(searches(sent).at(-1)).toBe(

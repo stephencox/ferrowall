@@ -908,6 +908,8 @@ export function ModelGrid({
               )
             }
             onClick={() => sortBy(id)}
+            // A full touch target, as the theme makes buttons below `sm`.
+            sx={{ height: 44 }}
           />
         );
       })}

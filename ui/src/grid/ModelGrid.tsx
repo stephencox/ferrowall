@@ -2,6 +2,8 @@
 // the columns of the form's grid (getFormGrid()), server-side paging, sorting and search,
 // a toggle for `rowtoggle` columns, and add, edit, clone and delete through the edit dialog.
 import AddIcon from "@mui/icons-material/Add";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -17,6 +19,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
+import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -31,14 +34,23 @@ import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
-import TablePagination from "@mui/material/TablePagination";
+import TablePagination, {
+  tablePaginationClasses,
+} from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Tooltip from "@mui/material/Tooltip";
 import TextField from "@mui/material/TextField";
-import { useTheme } from "@mui/material/styles";
+import { alpha, useTheme, type CSSProperties } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { call } from "../api";
 import { describe, refused } from "../forms/describe";
 import { peek } from "../lastData";
@@ -260,6 +272,40 @@ const CLIPPED = {
   whiteSpace: "nowrap",
 } as const;
 
+/** A style's `top`s, at each width (media query) it gives one for. */
+interface Tops {
+  [key: string]: number | string | Tops;
+}
+
+/** The app bar's height at each width, as `top`: its Toolbar takes its height from the
+ * theme's toolbar mixin (56px, 48px on a phone held sideways, 64px from `sm` up), so a
+ * header row kept in view sits just under it. */
+function underBar(mixin: CSSProperties): Tops {
+  const tops: Tops = {};
+  for (const [key, value] of Object.entries(mixin)) {
+    if (
+      key === "minHeight" &&
+      (typeof value === "number" || typeof value === "string")
+    )
+      tops.top = value;
+    else if (typeof value === "object" && value !== null)
+      tops[key] = underBar(value as CSSProperties);
+  }
+  return tops;
+}
+
+/** On a phone the pagination wraps onto a second line rather than run past the screen. Its
+ * spacer (`flex: 1 1 100%`) would take a line of its own, so it goes. */
+const PHONE_PAGINATION = {
+  [`& .${tablePaginationClasses.toolbar}`]: {
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    pl: 0,
+  },
+  [`& .${tablePaginationClasses.spacer}`]: { display: "none" },
+  [`& .${tablePaginationClasses.actions}`]: { ml: 1 },
+} as const;
+
 export function ModelGrid({
   grid,
   dialog,
@@ -303,7 +349,8 @@ export function ModelGrid({
 }: Props) {
   const t = useTranslations();
   // Below `sm` the rows are cards; the desktop layout is the one compared with stock's.
-  const phone = !useMediaQuery(useTheme().breakpoints.up("sm"), {
+  const theme = useTheme();
+  const phone = !useMediaQuery(theme.breakpoints.up("sm"), {
     defaultMatches: true,
     noSsr: true,
   });
@@ -525,6 +572,14 @@ export function ModelGrid({
     selectableRows.every((row) => selected.has(uuidOf(row)));
   const flipAll = () =>
     setSelected(allSelected ? new Set() : new Set(selectableRows.map(uuidOf)));
+  // The header's sort, from a label's click or a phone's chip: by the column, ascending, or
+  // descending when it already is.
+  const sortBy = (id: string) =>
+    setSort(
+      sort?.column === id && sort.dir === "asc"
+        ? { column: id, dir: "desc" }
+        : { column: id, dir: "asc" },
+    );
   const header = (column: GridColumn) => {
     const heading = headerLabel(column);
     return column.help ? (
@@ -542,13 +597,7 @@ export function ModelGrid({
       <TableSortLabel
         active={sort?.column === id}
         direction={sort?.column === id ? sort.dir : "asc"}
-        onClick={() =>
-          setSort(
-            sort?.column === id && sort.dir === "asc"
-              ? { column: id, dir: "desc" }
-              : { column: id, dir: "asc" },
-          )
-        }
+        onClick={() => sortBy(id)}
       >
         {column.label}
       </TableSortLabel>
@@ -825,8 +874,79 @@ export function ModelGrid({
         setRowCount(Number(event.target.value));
         setCurrent(1);
       }}
+      sx={phone ? PHONE_PAGINATION : undefined}
     />
   );
+  // A phone's cards have no header row: its sortable columns, as chips that sort as the
+  // header's labels do, in a row that scrolls sideways. `data-sort-chip` marks each.
+  const sortable = columns.filter(
+    (column) => column.sortable !== "false" && column.label !== "",
+  );
+  const sortChips = sortable.length > 0 && (
+    <Stack
+      direction="row"
+      spacing={1}
+      useFlexGap
+      sx={{ overflowX: "auto", pb: 0.5, "& > *": { flexShrink: 0 } }}
+    >
+      {sortable.map((column) => {
+        const id = column["column-id"];
+        const active = sort?.column === id;
+        return (
+          <Chip
+            key={id}
+            data-sort-chip=""
+            label={column.label}
+            variant={active ? "filled" : "outlined"}
+            color={active ? "primary" : "default"}
+            aria-pressed={active}
+            icon={
+              !active ? undefined : sort.dir === "asc" ? (
+                <ArrowUpwardIcon />
+              ) : (
+                <ArrowDownwardIcon />
+              )
+            }
+            onClick={() => sortBy(id)}
+          />
+        );
+      })}
+    </Stack>
+  );
+  // The table's box scrolls sideways only while the table is wider than it: a box that
+  // scrolls (any overflow but visible) would hold the header row, which otherwise stays in
+  // view as the page scrolls. Without a ResizeObserver to watch it, the box scrolls as before.
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const [scrolls, setScrolls] = useState(true);
+  useLayoutEffect(() => {
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() =>
+      setScrolls(box.scrollWidth > box.clientWidth),
+    );
+    observer.observe(box);
+    const table = box.querySelector("table");
+    if (table) observer.observe(table);
+    return () => observer.disconnect();
+  }, [box]);
+  // Each render too: new rows, columns or an opened row can widen the table before either
+  // is seen to resize.
+  useLayoutEffect(() => {
+    if (!box || typeof ResizeObserver === "undefined") return;
+    setScrolls(box.scrollWidth > box.clientWidth);
+  });
+  // The header cells, kept in view: under the app bar, or at the top of the maximized
+  // grid's dialog, which scrolls itself and has no bar. Opaque, so the rows don't show
+  // through: the head's tint (theme.tsx) over the paper.
+  const tint = alpha(theme.palette.text.primary, 0.04);
+  const headCell = scrolls
+    ? undefined
+    : {
+        position: "sticky",
+        zIndex: 2,
+        backgroundColor: "background.paper",
+        backgroundImage: `linear-gradient(${tint}, ${tint})`,
+        ...(maximized ? { top: 0 } : underBar(theme.mixins.toolbar)),
+      };
   // Each drawn row as a card: the cells the table would show, placed by `cardLayout()`.
   const cardItems = (): CardItem[] => {
     const tree = childRows
@@ -945,16 +1065,22 @@ export function ModelGrid({
         <>
           {!result && !failure && <Loading rows={3} />}
           {result && rows.length === 0 && <Empty />}
+          {drawn.length > 0 && sortChips}
           {drawn.length > 0 && <GridCards items={cardItems()} />}
           {pagination}
         </>
       ) : (
-        <TableContainer component={Paper} variant="outlined">
+        <TableContainer
+          component={Paper}
+          variant="outlined"
+          ref={setBox}
+          sx={{ overflowX: scrolls ? "auto" : "visible" }}
+        >
           <Table size="small">
             <TableHead>
               <TableRow>
                 {select && (
-                  <TableCell padding="checkbox">
+                  <TableCell padding="checkbox" sx={headCell}>
                     <Checkbox
                       size="small"
                       checked={allSelected}
@@ -965,11 +1091,13 @@ export function ModelGrid({
                   </TableCell>
                 )}
                 {columns.map((column) => (
-                  <TableCell key={column["column-id"]}>
+                  <TableCell key={column["column-id"]} sx={headCell}>
                     {header(column)}
                   </TableCell>
                 ))}
-                {extraColumn && <TableCell>{t("Commands")}</TableCell>}
+                {extraColumn && (
+                  <TableCell sx={headCell}>{t("Commands")}</TableCell>
+                )}
               </TableRow>
             </TableHead>
             <TableBody>

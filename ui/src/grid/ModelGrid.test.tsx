@@ -4,6 +4,7 @@ import { hexToRgb } from "@mui/material/styles";
 import InputLabel from "@mui/material/InputLabel";
 import NativeSelect from "@mui/material/NativeSelect";
 import Stack from "@mui/material/Stack";
+import Toolbar from "@mui/material/Toolbar";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -15,7 +16,7 @@ import {
   stubFetch,
   type Sent,
 } from "../test/recorded";
-import { Themed, theme } from "../theme";
+import { APPBAR_HEIGHT, Themed, theme } from "../theme";
 import { ModelGrid } from "./ModelGrid";
 import type { Row } from "./search";
 
@@ -1214,6 +1215,214 @@ describe("on a phone", () => {
     );
     // The toggle is not a tap on the card: no editor.
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("on a phone the sortable columns are chips", async () => {
+    const sent = serve({
+      [endpoints.search]: () => recorded("cron_search_all"),
+    });
+    const unsortable: FormGrid = {
+      ...grid,
+      fields: grid.fields.map((column) =>
+        column["column-id"] === "minutes"
+          ? { ...column, sortable: "false" }
+          : column,
+      ),
+    };
+    render(
+      <ModelGrid
+        grid={unsortable}
+        dialog={dialog}
+        endpoints={endpoints}
+        title="Job"
+      />,
+    );
+    await screen.findByText("zeta");
+    const chips = () => [
+      ...document.querySelectorAll<HTMLElement>("[data-sort-chip]"),
+    ];
+    const chip = (label: string) => {
+      const found = chips().find((each) => each.textContent === label);
+      if (!found) throw new Error(`no chip ${label}`);
+      return found;
+    };
+    // The visible columns the desktop header can sort by, in its order: not Minutes, which
+    // isn't sortable, nor the hidden ID and Parameters.
+    expect(chips().map((each) => each.textContent)).toEqual([
+      "Enabled",
+      "Description",
+      "Command",
+      "Hours",
+      "Day of the month",
+      "Months",
+      "Days of the week",
+    ]);
+    expect(chips().every((each) => each.closest("[data-grid]"))).toBe(true);
+    expect(
+      chips().every((each) => each.getAttribute("aria-pressed") === "false"),
+    ).toBe(true);
+    await userEvent.click(chip("Description"));
+    await waitFor(() =>
+      expect(searches(sent).at(-1)).toBe(
+        '{"current":1,"rowCount":50,"sort":{"description":"asc"}}',
+      ),
+    );
+    expect(chip("Description")).toHaveAttribute("aria-pressed", "true");
+    expect(chip("Description")).toHaveClass("MuiChip-filled");
+    expect(
+      chip("Description").querySelector('[data-testid="ArrowUpwardIcon"]'),
+    ).not.toBeNull();
+    expect(chip("Command")).toHaveAttribute("aria-pressed", "false");
+    expect(chip("Command")).toHaveClass("MuiChip-outlined");
+    await userEvent.click(chip("Description"));
+    await waitFor(() =>
+      expect(searches(sent).at(-1)).toBe(
+        '{"current":1,"rowCount":50,"sort":{"description":"desc"}}',
+      ),
+    );
+    expect(
+      chip("Description").querySelector('[data-testid="ArrowDownwardIcon"]'),
+    ).not.toBeNull();
+  });
+
+  test("on a phone the pagination wraps to the screen rather than running past it", async () => {
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    await screen.findByText("zeta");
+    const toolbar = document.querySelector<HTMLElement>(
+      ".MuiTablePagination-toolbar",
+    );
+    expect(toolbar).toHaveStyle({ flexWrap: "wrap" });
+    // The spacer's `flex: 1 1 100%` would take a whole line of its own once it wraps.
+    expect(document.querySelector(".MuiTablePagination-spacer")).toHaveStyle({
+      display: "none",
+    });
+    // Every control is still there: the page size and both page buttons.
+    expect(within(toolbar as HTMLElement).getByRole("combobox")).toBeVisible();
+    expect(
+      within(toolbar as HTMLElement).getByRole("button", {
+        name: /next page/i,
+      }),
+    ).toBeVisible();
+  });
+});
+
+describe("the header row", () => {
+  /** A ResizeObserver that never reports, and the table's box `scrollWidth` wide in a box
+   * 800 px wide; what it was told to watch, and whether it was disconnected. */
+  function measured(scrollWidth: () => number) {
+    const watching = { observed: 0, disconnected: 0 };
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {
+          watching.observed += 1;
+        }
+        unobserve() {
+          return undefined;
+        }
+        disconnect() {
+          watching.disconnected += 1;
+        }
+      },
+    );
+    vi.spyOn(Element.prototype, "scrollWidth", "get").mockImplementation(
+      scrollWidth,
+    );
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
+    return watching;
+  }
+
+  const headerCell = async () => {
+    const table = await screen.findByRole("table");
+    await within(table).findByText("zeta");
+    return within(table).getByRole("columnheader", { name: "Description" });
+  };
+
+  test("the header stays in view when the grid fits", async () => {
+    const watching = measured(() => 800);
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    // The shell's app bar Toolbar, as Shell.tsx draws it, beside the grid.
+    const { unmount } = render(
+      <Themed>
+        <Toolbar data-testid="bar" sx={{ minHeight: APPBAR_HEIGHT }} />
+        <ModelGrid
+          grid={grid}
+          dialog={dialog}
+          endpoints={endpoints}
+          title="Job"
+        />
+      </Themed>,
+    );
+    const th = await headerCell();
+    // Just under the bar: jsdom's 1024 px window is past `sm`, where the toolbar mixin
+    // makes the bar 64 px high.
+    const bar = getComputedStyle(screen.getByTestId("bar")).minHeight;
+    expect(bar).toBe("64px");
+    expect(th).toHaveStyle({ position: "sticky", top: bar });
+    expect(screen.getByRole("table").parentElement).toHaveStyle({
+      overflowX: "visible",
+    });
+    expect(watching.observed).toBeGreaterThan(0);
+    unmount();
+    expect(watching.disconnected).toBeGreaterThan(0);
+  });
+
+  test("a grid wider than its box scrolls and its header doesn't stick", async () => {
+    measured(() => 1200);
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const th = await headerCell();
+    expect(screen.getByRole("table").parentElement).toHaveStyle({
+      overflowX: "auto",
+    });
+    expect(th).not.toHaveStyle({ position: "sticky" });
+  });
+
+  test("new rows that widen the grid are measured again", async () => {
+    let width = 800;
+    measured(() => width);
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const th = await headerCell();
+    expect(th).toHaveStyle({ position: "sticky" });
+    // The next answer's rows are wider; the stub observer reports nothing.
+    width = 1200;
+    await userEvent.click(screen.getByRole("button", { name: "Description" }));
+    await waitFor(() =>
+      expect(screen.getByRole("table").parentElement).toHaveStyle({
+        overflowX: "auto",
+      }),
+    );
+    expect(
+      screen.getByRole("columnheader", { name: "Description" }),
+    ).not.toHaveStyle({ position: "sticky" });
+  });
+
+  test("without a ResizeObserver the grid scrolls sideways as before", async () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    const th = await headerCell();
+    expect(screen.getByRole("table").parentElement).toHaveStyle({
+      overflowX: "auto",
+    });
+    expect(th).not.toHaveStyle({ position: "sticky" });
+  });
+
+  test("a maximized grid's header sticks to the top of its dialog, which has no app bar", async () => {
+    measured(() => 800);
+    serve({ [endpoints.search]: () => recorded("cron_search_all") });
+    show();
+    await headerCell();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Maximize grid" }),
+    );
+    const maximized = await screen.findByRole("dialog");
+    await within(maximized).findByText("zeta");
+    expect(
+      within(maximized).getByRole("columnheader", { name: "Description" }),
+    ).toHaveStyle({ position: "sticky", top: "0px" });
   });
 });
 

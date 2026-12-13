@@ -25,7 +25,10 @@ OPNsense VM (`~/vm/opn-26.7/scratch.sh`) is where the package is installed and t
 
 ## Building a release's package
 
-1. Add the release's section to `CHANGELOG.md` in the Release commit.
+1. Add the release's section to `CHANGELOG.md` in the Release commit. The site renders a small
+   Markdown subset: paragraphs, `**bold**` lines and `## Name` lines as subheadings, `- ` lists
+   (wrapped or nested lines indented by two spaces), `` `code` `` and `**bold**`. Anything else
+   shows as literal text on the site.
 2. Tag the release, then `sh tools/package/build.sh <tag> sums` if the crates changed, and
    commit `port/Makefile.crates` and `port/distinfo`.
 3. `sh tools/package/buildvm.sh start`, then `sh tools/package/build.sh <tag>`. The package
@@ -35,6 +38,8 @@ OPNsense VM (`~/vm/opn-26.7/scratch.sh`) is where the package is installed and t
    `sh tools/package/test_install.sh`: every check ok.
 5. `sh tools/package/buildvm.sh start` and `sh tools/package/repo.sh`; stop the VM, then on a
    reset throwaway `sh tools/package/test_repo.sh`: both checks ok.
-6. `sh ~/vm/opn-26.7/scratch.sh reset`, then, with Stephen's OK, `sh tools/package/publish.sh`, then
-   `sh tools/package/notes.sh <version> > build/notes.md` and
-   `gh release create <tag> --notes-file build/notes.md` with both distfiles.
+6. `sh ~/vm/opn-26.7/scratch.sh reset`, then `sh tools/package/notes.sh <version> > build/notes.md`
+   (a cheap check that the section exists). With Stephen's OK: `git push origin <tag>`, then
+   `GH_TOKEN=$(gh auth token -u stephencox) gh release create <tag> -R stephencox/ferrowall --verify-tag --title "ferrowall <version>" --notes-file build/notes.md`
+   with both distfiles, then `sh tools/package/publish.sh`. The release comes before the site, as
+   earlier releases did; `--verify-tag` stops `gh` making the tag from the default branch's head.

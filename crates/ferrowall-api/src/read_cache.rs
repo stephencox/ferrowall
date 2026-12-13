@@ -7,7 +7,10 @@
 //! - a failed answer is never kept: the next read asks again;
 //! - every request that isn't a read (`is_read_request`) empties it, before it is routed and
 //!   again once it is answered, and an answer computed while one was sent is not kept, so the
-//!   next read after a save or action shows its effect.
+//!   next read after a save or action shows its effect;
+//! - it holds no more than the last `max_age`'s keys: each value kept first drops every
+//!   entry too old to be served (one still being refreshed in the background stays until its
+//!   refresh ends).
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
@@ -139,9 +142,17 @@ impl Inner {
     }
 
     /// Keeps `value`, computed from `at`, unless a `forget_all` came since `generation` or a
-    /// newer value is kept.
+    /// newer value is kept. Every entry `max_age` old or older leaves first (none would be
+    /// served again), so keys asked once (a log page's search, a phrase) don't pile up while
+    /// no write empties the cache; one whose background refresh still runs stays until that
+    /// refresh ends, so the refresh clears its mark on the entry it set it on.
     fn keep(&self, key: &str, value: &str, at: Instant, generation: u64) {
+        let now = (self.clock)();
         let mut state = self.lock();
+        let max_age = self.max_age;
+        state.entries.retain(|_, entry| {
+            entry.refreshing || now.saturating_duration_since(entry.at) < max_age
+        });
         if state.generation != generation {
             return;
         }
@@ -397,6 +408,74 @@ mod tests {
         clock.set(5400);
         assert_eq!(cache.get_or_run("k", run).unwrap(), "v1");
         assert_eq!(held.calls.load(Ordering::SeqCst), 2);
+    }
+
+    /// The keys a cache holds, in any order.
+    fn keys(cache: &ReadCache) -> Vec<String> {
+        let mut keys: Vec<String> = cache.inner.lock().entries.keys().cloned().collect();
+        keys.sort();
+        keys
+    }
+
+    #[test]
+    fn an_aged_value_leaves_the_cache_when_another_is_kept() {
+        let (clock, cache) = FakeClock::cache();
+        let (_calls, run) = counting();
+        for key in 0..100 {
+            cache.get_or_run(&format!("k{key}"), run.clone()).unwrap();
+        }
+        assert_eq!(keys(&cache).len(), 100);
+        clock.set(5000);
+        cache.get_or_run("last", run).unwrap();
+        assert_eq!(keys(&cache), ["last"]);
+    }
+
+    #[test]
+    fn a_value_younger_than_max_age_stays_when_another_is_kept() {
+        let (clock, cache) = FakeClock::cache();
+        let (_calls, run) = counting();
+        cache.get_or_run("old", run.clone()).unwrap();
+        clock.set(1000);
+        cache.get_or_run("young", run.clone()).unwrap();
+        clock.set(5900);
+        cache.get_or_run("last", run).unwrap();
+        assert_eq!(keys(&cache), ["last", "young"]);
+    }
+
+    /// An aged entry whose background refresh still runs stays until the refresh ends, so the
+    /// refresh's end clears the mark on the entry it set it on, and a key never has two
+    /// refreshes at once.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn an_entry_being_refreshed_stays_until_its_refresh_ends() {
+        let (clock, cache) = FakeClock::cache();
+        let (held, run) = held(1);
+        cache.get_or_run("k", run.clone()).unwrap();
+        clock.set(3000);
+        assert_eq!(cache.get_or_run("k", run.clone()).unwrap(), "v0");
+        held.wait_started();
+        // Aged past max_age, its refresh still under way: another key's keep leaves it.
+        clock.set(5100);
+        let (_calls, other) = counting();
+        cache.get_or_run("other", other).unwrap();
+        assert_eq!(keys(&cache), ["k", "other"]);
+        // Served fresh at 5.1 s, then past half that value's age with the first refresh still
+        // running: no second refresh starts.
+        assert_eq!(cache.get_or_run("k", run.clone()).unwrap(), "v2");
+        clock.set(7700);
+        assert_eq!(cache.get_or_run("k", run.clone()).unwrap(), "v2");
+        assert_eq!(held.calls.load(Ordering::SeqCst), 3);
+        held.release.send(()).unwrap();
+        refreshes_done(&cache).await;
+        // That refresh ended: the next read past half the age refreshes again.
+        clock.set(7800);
+        assert_eq!(cache.get_or_run("k", run).unwrap(), "v2");
+        refreshes_done(&cache).await;
+        assert_eq!(held.calls.load(Ordering::SeqCst), 4);
+        // An aged entry whose refresh has ended leaves with the next keep.
+        clock.set(20_000);
+        let (_calls, other) = counting();
+        cache.get_or_run("other", other).unwrap();
+        assert_eq!(keys(&cache), ["other"]);
     }
 
     #[test]

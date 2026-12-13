@@ -38,10 +38,18 @@ import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+  WRAP_HELP,
+} from "../../table/stack";
+import { ListTable } from "../../table/ListTable";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
@@ -280,8 +288,8 @@ function Details({
     <Dialog open onClose={onClose} aria-labelledby="rule-info" maxWidth="md">
       <DialogTitle id="rule-info">{t("Detailed rule info")}</DialogTitle>
       <DialogContent>
-        <Table size="small">
-          <TableBody>
+        <Table size="small" sx={STACKED_TABLE}>
+          <TableBody sx={STACKED_BODY}>
             {keys.map((key) => {
               const value = record[key] ?? "";
               const Icon = ["dir", "action"].includes(key)
@@ -307,9 +315,9 @@ function Details({
                   </>
                 );
               return (
-                <TableRow key={key}>
-                  <TableCell>{key}</TableCell>
-                  <TableCell>{shown}</TableCell>
+                <TableRow key={key} sx={STACKED_ROW}>
+                  <TableCell sx={stackedLabel()}>{key}</TableCell>
+                  <TableCell sx={[STACKED_CELL, WRAP_HELP]}>{shown}</TableCell>
                 </TableRow>
               );
             })}
@@ -883,45 +891,81 @@ export function DiagnosticsFwLog() {
       </Stack>
       <Box sx={{ position: "relative" }}>
         {loading && <CircularProgress size={24} />}
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              {Object.entries(headings).map(([column, heading]) => (
-                <TableCell key={column}>{heading}</TableCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {shown.map((record) => (
-              <TableRow
-                key={record.__digest__}
-                sx={{ bgcolor: STATUS_COLORS[record.status ?? ""] }}
-              >
-                <TableCell>
-                  {interfaces?.[record.interface ?? ""] ?? record.interface}
-                </TableCell>
-                <TableCell>
-                  {record.dir === "in" ? t("In") : t("Out")}
-                </TableCell>
-                <TableCell>{record.__timestamp__}</TableCell>
-                <TableCell>{(record.protoname ?? "").toUpperCase()}</TableCell>
-                <TableCell>{address(record, "src")}</TableCell>
-                <TableCell>{address(record, "dst")}</TableCell>
-                <TableCell>{record.action}</TableCell>
-                <TableCell>{record.label}</TableCell>
-                <TableCell>
-                  <IconButton
-                    size="small"
-                    aria-label={t("Detailed rule info")}
-                    onClick={() => setDetails(record)}
-                  >
-                    <InfoIcon fontSize="small" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ListTable
+          size="small"
+          rows={shown}
+          rowKey={(record) => record.__digest__ ?? ""}
+          rowProps={(record) => ({
+            sx: { bgcolor: STATUS_COLORS[record.status ?? ""] },
+          })}
+          open={setDetails}
+          commands={(record) => [
+            {
+              label: t("Detailed rule info"),
+              run: () => setDetails(record),
+            },
+          ]}
+          columns={[
+            {
+              id: "interface",
+              header: headings.interface,
+              cell: (record) =>
+                interfaces?.[record.interface ?? ""] ?? record.interface,
+            },
+            {
+              id: "direction",
+              header: headings.direction,
+              cell: (record) => (record.dir === "in" ? t("In") : t("Out")),
+            },
+            {
+              id: "time",
+              header: headings.time,
+              card: "title",
+              cell: (record) => record.__timestamp__,
+            },
+            {
+              id: "protocol",
+              header: headings.protocol,
+              cell: (record) => (record.protoname ?? "").toUpperCase(),
+            },
+            {
+              id: "source",
+              header: headings.source,
+              cell: (record) => address(record, "src"),
+            },
+            {
+              id: "destination",
+              header: headings.destination,
+              cell: (record) => address(record, "dst"),
+            },
+            {
+              id: "action",
+              header: headings.action,
+              card: "status",
+              cell: (record) => record.action,
+            },
+            {
+              id: "label",
+              header: headings.label,
+              cell: (record) => record.label,
+            },
+            {
+              id: "details",
+              header: headings.details,
+              // The card's tap and Actions menu open the details.
+              card: "hide",
+              cell: (record) => (
+                <IconButton
+                  size="small"
+                  aria-label={t("Detailed rule info")}
+                  onClick={() => setDetails(record)}
+                >
+                  <InfoIcon fontSize="small" />
+                </IconButton>
+              ),
+            },
+          ]}
+        />
       </Box>
       {details && (
         <Details

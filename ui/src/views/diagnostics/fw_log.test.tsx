@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { stubFetch, type Sent } from "../../test/recorded";
 import { DiagnosticsFwLog } from "./fw_log";
 
@@ -157,4 +157,87 @@ test("the live view shows a record's details and looks its hosts up", async () =
   expect(
     sent.some((request) => request.url.startsWith(`${API}dns/reverse_lookup`)),
   ).toBe(true);
+});
+
+/** `matchMedia` answering MUI's queries as a phone (below `sm`) does. */
+function phone() {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  }));
+}
+
+const cards = () => document.querySelectorAll<HTMLElement>("[data-card]");
+
+test("on a phone each log line is a card", async () => {
+  phone();
+  serve();
+  render(<DiagnosticsFwLog />);
+  await waitFor(() => expect(cards()).toHaveLength(2));
+  expect(document.querySelector("table")).toBeNull();
+  const block = cards()[0];
+  if (!block) throw new Error("no card");
+  // Time is the title; interface, direction, protocol, addresses and label are on it.
+  expect(within(block).getByText("2026-11-21T13:10:16")).toBeVisible();
+  for (const text of ["LAN", "Out", "TCP", "10.0.2.15:44012", "192.0.2.99:9"])
+    expect(block.textContent).toContain(text);
+  expect(block.textContent).toContain("lab_block_log");
+  expect(within(block).getByText("block")).toBeVisible();
+  // A tap on the card opens the details, as does the Actions menu's command.
+  await userEvent.click(within(block).getByText("2026-11-21T13:10:16"));
+  const dialog = await screen.findByRole("dialog", {
+    name: "Detailed rule info",
+  });
+  await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+  await userEvent.click(within(block).getByRole("button", { name: "Actions" }));
+  await userEvent.click(
+    await screen.findByRole("menuitem", { name: "Detailed rule info" }),
+  );
+  expect(
+    await screen.findByRole("dialog", { name: "Detailed rule info" }),
+  ).toBeVisible();
+});
+
+test("new lines arrive without closing the open details", async () => {
+  phone();
+  const errors = vi.spyOn(console, "error");
+  const fresh = (digest: string, dst: string) =>
+    record(digest, { dst, label: `fresh_${digest}` });
+  stubFetch(({ url }) => {
+    const json = (value: unknown) =>
+      new Response(JSON.stringify(value), { status: 200 });
+    if (url.startsWith(`${API}interface/get_interface_names`))
+      return json({ vtnet0: "LAN" });
+    if (url.startsWith(`${API}firewall/log`)) {
+      // The poll after the newest digest: two new lines, then that digest itself.
+      if (url.includes("digest=d2"))
+        return json([
+          fresh("n2", "198.51.100.2"),
+          fresh("n1", "198.51.100.1"),
+          BLOCK,
+        ]);
+      return json([BLOCK, PASS]);
+    }
+    return json({ rows: [], rowCount: 0, total: 0, current: 1 });
+  });
+  render(<DiagnosticsFwLog />);
+  await waitFor(() => expect(cards()).toHaveLength(2));
+  const first = cards()[0];
+  if (!first) throw new Error("no card");
+  await userEvent.click(within(first).getByText("2026-11-21T13:10:16"));
+  const dialog = await screen.findByRole("dialog", {
+    name: "Detailed rule info",
+  });
+  await waitFor(() => expect(cards()).toHaveLength(4), { timeout: 3000 });
+  const open = screen.getByRole("dialog", { name: "Detailed rule info" });
+  expect(open).toBe(dialog);
+  expect(within(open).getByText("lab_block_log")).toBeVisible();
+  expect(within(open).queryByText("fresh_n2")).toBeNull();
+  expect(errors).not.toHaveBeenCalled();
 });

@@ -4,6 +4,7 @@
 // when the page opens is followed without starting another.
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
+import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
@@ -30,6 +31,9 @@ import {
 const PATH = "/ui/core/firmware";
 
 const tabIndex = (tab: string) => TABS.indexOf(tab as (typeof TABS)[number]);
+
+/** The tabs drawn from the info answer. */
+const FROM_INFO = ["status", "changelog", "plugins", "packages"].map(tabIndex);
 
 export function CoreFirmware({ tab }: { tab: string }) {
   const t = useTranslations();
@@ -79,6 +83,7 @@ export function CoreFirmware({ tab }: { tab: string }) {
     <StatusTab
       key="status"
       info={state.info}
+      kept={state.kept}
       control={control}
       logCleared={state.logCleared}
       onPlugins={() => control.show(PLUGINS)}
@@ -101,11 +106,13 @@ export function CoreFirmware({ tab }: { tab: string }) {
       key="updates"
       log={state.log}
       list={state.list}
+      kept={state.kept}
       control={control}
     />,
     <PluginsTab
       key="plugins"
       info={state.info}
+      kept={state.kept}
       control={control}
       search={pluginSearch}
       onSearch={setPluginSearch}
@@ -115,6 +122,7 @@ export function CoreFirmware({ tab }: { tab: string }) {
     <PackagesTab
       key="packages"
       info={state.info}
+      kept={state.kept}
       control={control}
       search={packageSearch}
       onSearch={setPackageSearch}
@@ -141,7 +149,16 @@ export function CoreFirmware({ tab }: { tab: string }) {
           />
         ))}
       </Tabs>
-      <Box role="tabpanel">{panels[state.shown]}</Box>
+      {/* The tabs drawn from the info answer mark a kept one while the fresh one is asked. */}
+      <Box role="tabpanel" sx={{ position: "relative" }}>
+        {state.kept && FROM_INFO.includes(state.shown) && (
+          <LinearProgress
+            aria-label={t("Updating")}
+            sx={{ position: "absolute", top: 0, left: 0, right: 0, height: 2 }}
+          />
+        )}
+        {panels[state.shown]}
+      </Box>
       <FirmwareDialog dialog={state.dialog} onDone={() => control.dismiss()} />
     </Stack>
   );

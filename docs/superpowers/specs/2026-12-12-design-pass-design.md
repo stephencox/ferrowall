@@ -178,9 +178,14 @@ states.
   return, marked as refreshing (with a stock string), then replaced. Reads are GETs, the POSTs
   to `search*` endpoints (ModelGrid loads its rows with `POST …/search_*`), and an explicit
   allowlist of exact paths (`READ_POSTS` in `ui/src/lastData.ts`), each verified read-only in
-  the upstream PHP. Only POST reads are kept: a GET is a read, so it drops nothing, but its
-  answer is never kept (nothing shows one from memory, and GETs carry the translations
-  catalogue, config diffs and generated keys and OTP seeds). A log search is keyed without
+  the upstream PHP. POST reads and the GETs in `READ_GETS` are kept: a GET in `READ_GETS` is
+  listed by exact path and carries no secret (firmware info, the firewall live log, the
+  firewall statistics); every other GET's answer is never kept (a GET is a read, so it drops
+  nothing, but GETs carry the translations catalogue, config diffs and generated keys and OTP
+  seeds). The live log keeps only its seed (an empty `digest`), never a poll for the entries
+  after one. While the firmware page shows a kept answer, its Install, Remove, Reinstall,
+  Lock and Unlock, its audit and conflict menus and the updates tab's buttons wait for the
+  fresh one. A log search is keyed without
   its `validFrom`, which is the time it is sent, so a revisit finds it. Forms and edit dialogs
   always wait for fresh data before they can be edited (anti-goal). Data a page takes from a
   kept answer never drives an action (the VIP status page's CARP buttons wait for a fresh

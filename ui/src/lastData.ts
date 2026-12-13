@@ -1,13 +1,14 @@
-// The last answer of every POST read (a search, or one of `READ_POSTS`), for the session, so
-// a list can show its last data at once while it asks again. A GET is a read too, so it
-// empties nothing, but its answer is never kept: nothing peeks at one, and GETs carry the
-// translations catalogue, config diffs and generated keys and OTP seeds, which have no
+// The last answer of every POST read (a search, or one of `READ_POSTS`) and of the GETs in
+// `READ_GETS`, for the session, so a page can show its last data at once while it asks again.
+// Any other GET is a read too, so it empties nothing, but its answer is never kept: GETs carry
+// the translations catalogue, config diffs and generated keys and OTP seeds, which have no
 // business sitting in memory. Every write empties the store (`begin`, then again in
 // `finish`), and a read answered after a write was sent is not kept: it may be older than
 // the write.
 //
 // Callers must not mutate what `peek` returns: the same object is handed out each time.
 
+import readGets from "./readGets.json";
 import readPosts from "./readPosts.json";
 
 type Method = "GET" | "POST";
@@ -31,6 +32,24 @@ function keyOf(method: Method, url: string, body?: unknown): string {
  * read the same file.
  */
 export const READ_POSTS: readonly string[] = Object.keys(readPosts);
+
+/**
+ * The GETs whose answer is kept, by exact path (no query, no trailing slash): each a page
+ * that is slow to answer and carries no secret (firmware info, the firewall live log, the
+ * firewall statistics). The list is `readGets.json`, which maps each path to what answers it.
+ * A query is part of the key, so each answer is its own (a statistics tab's, a log's limit).
+ */
+export const READ_GETS: readonly string[] = Object.keys(readGets);
+
+/** A GET in `READ_GETS`, unless it asks for the log after a point (a non-empty `digest`, the
+ * live log's poll): those few rows are not the page, and kept they would hide its seed. */
+function keptGet(url: string): boolean {
+  const [path = "", query = ""] = url.split("?");
+  return (
+    READ_GETS.includes(path.replace(/\/+$/, "")) &&
+    !new URLSearchParams(query).get("digest")
+  );
+}
 
 /** Whether `path` is `pattern`, segment by segment, `*` matching any one segment. */
 function matches(pattern: string, path: string): boolean {
@@ -69,7 +88,7 @@ export function forgetAll(): void {
 export interface Started {
   readonly key: string;
   readonly read: boolean;
-  /** A POST read, whose answer is kept; a GET's never is. */
+  /** A POST read, or a GET in `READ_GETS`: its answer is kept. */
   readonly keep: boolean;
   readonly generation: number;
 }
@@ -89,7 +108,7 @@ export function begin(
   return {
     key: keyOf(method, url, body),
     read,
-    keep: read && method === "POST",
+    keep: read && (method === "POST" || keptGet(url)),
     generation,
   };
 }
@@ -100,7 +119,7 @@ export function begin(
  * it does not run there, which is harmless: the page navigates to the login screen). A read
  * passes its answer only when it was ok, and a POST read's is kept only if no write was sent
  * or ended since `begin`: such a read may have been served before the write took effect. A
- * GET's answer is never kept.
+ * GET's answer is kept only if it is in `READ_GETS`.
  */
 export function finish(started: Started, answer?: unknown): void {
   if (!started.read) {

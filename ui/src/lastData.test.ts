@@ -6,8 +6,10 @@ import {
   isRead,
   KEPT_MAX,
   peek,
+  READ_GETS,
   READ_POSTS,
 } from "./lastData";
+import readGets from "./readGets.json";
 import readPosts from "./readPosts.json";
 
 function keep(
@@ -33,13 +35,69 @@ describe("lastData", () => {
     expect(peek("POST", "/api/b/searchItem", { current: 1 })).toBeUndefined();
   });
 
-  test("a GET is a read that is never kept and drops nothing", () => {
+  test("a GET is a read that drops nothing, kept only if listed", () => {
     keep("POST", "/api/a/searchItem", { current: 1 }, { rows: [1] });
     keep("GET", "/ferrowall/translations", undefined, { Search: "Search" });
     expect(peek("GET", "/ferrowall/translations")).toBeUndefined();
     expect(peek("POST", "/api/a/searchItem", { current: 1 })).toEqual({
       rows: [1],
     });
+  });
+
+  test("a GET in READ_GETS is kept", () => {
+    keep("GET", "/api/core/firmware/info", undefined, { package: [] });
+    expect(peek("GET", "/api/core/firmware/info")).toEqual({ package: [] });
+    keep("GET", "/api/diagnostics/firewall/stats?group_by=action", undefined, [
+      { label: "pass", value: 1 },
+    ]);
+    expect(
+      peek("GET", "/api/diagnostics/firewall/stats?group_by=action"),
+    ).toEqual([{ label: "pass", value: 1 }]);
+    // Each query is its own answer.
+    expect(
+      peek("GET", "/api/diagnostics/firewall/stats?group_by=dst"),
+    ).toBeUndefined();
+  });
+
+  test("a GET not in READ_GETS is not kept", () => {
+    keep("GET", "/api/core/firmware/status", undefined, { status: "none" });
+    expect(peek("GET", "/api/core/firmware/status")).toBeUndefined();
+    keep("GET", "/api/core/firmware/info/x", undefined, {});
+    expect(peek("GET", "/api/core/firmware/info/x")).toBeUndefined();
+  });
+
+  test("the log's seed is kept; a poll is not, and leaves the seed", () => {
+    const seed = "/api/diagnostics/firewall/log/?digest=&limit=10000";
+    keep("GET", seed, undefined, [{ __digest__: "abc" }, { __digest__: "z" }]);
+    expect(peek("GET", seed)).toEqual([
+      { __digest__: "abc" },
+      { __digest__: "z" },
+    ]);
+    const poll = "/api/diagnostics/firewall/log/?digest=abc&limit=";
+    keep("GET", poll, undefined, [
+      { __digest__: "new" },
+      { __digest__: "abc" },
+    ]);
+    expect(peek("GET", poll)).toBeUndefined();
+    expect(peek("GET", seed)).toEqual([
+      { __digest__: "abc" },
+      { __digest__: "z" },
+    ]);
+  });
+
+  test("READ_GETS is the keys of readGets.json, exact paths", () => {
+    expect([...READ_GETS]).toEqual(Object.keys(readGets));
+    expect([...READ_GETS].sort()).toEqual([
+      "/api/core/firmware/info",
+      "/api/diagnostics/firewall/log",
+      "/api/diagnostics/firewall/stats",
+    ]);
+  });
+
+  test("a write drops a kept GET", () => {
+    keep("GET", "/api/core/firmware/info", undefined, { package: [] });
+    finish(begin("POST", "/api/core/firmware/lock/base", {}));
+    expect(peek("GET", "/api/core/firmware/info")).toBeUndefined();
   });
 
   test("isRead", () => {

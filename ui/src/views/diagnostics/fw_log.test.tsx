@@ -241,3 +241,38 @@ test("new lines arrive without closing the open details", async () => {
   expect(within(open).queryByText("fresh_n2")).toBeNull();
   expect(errors).not.toHaveBeenCalled();
 });
+
+test("a revisit shows the last seed at once, then the fresh one", async () => {
+  serve();
+  const first = render(<DiagnosticsFwLog />);
+  await screen.findByText("192.0.2.99:9");
+  first.unmount();
+
+  // The seed waits until the test answers it; the rest answers at once.
+  const seeds: ((response: Response) => void)[] = [];
+  const json = (value: unknown) =>
+    new Response(JSON.stringify(value), { status: 200 });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      (url: string) =>
+        new Promise<Response>((reply) => {
+          if (url.startsWith(`${API}firewall/log`)) seeds.push(reply);
+          else if (url.startsWith(`${API}interface/get_interface_names`))
+            reply(json({ vtnet0: "LAN" }));
+          else reply(json({ rows: [], rowCount: 0, total: 0, current: 1 }));
+        }),
+    ),
+  );
+  render(<DiagnosticsFwLog />);
+  expect(screen.getByText("192.0.2.99:9")).toBeVisible();
+  expect(screen.getByText("192.0.2.1:443")).toBeVisible();
+  expect(
+    screen.getByRole("progressbar", { name: "Updating" }),
+  ).toBeInTheDocument();
+  await waitFor(() => expect(seeds).toHaveLength(1));
+  seeds[0]?.(json([record("d9", { dst: "198.51.100.7", dstport: "25" })]));
+  expect(await screen.findByText("198.51.100.7:25")).toBeVisible();
+  expect(screen.queryByText("192.0.2.99:9")).toBeNull();
+  expect(screen.queryByRole("progressbar", { name: "Updating" })).toBeNull();
+});

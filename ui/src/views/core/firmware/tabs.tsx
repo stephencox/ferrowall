@@ -60,17 +60,26 @@ function Action({
   title,
   icon,
   onClick,
+  disabled,
 }: {
   title: string;
   icon: ReactNode;
   onClick: () => void;
+  disabled?: boolean;
 }) {
+  const button = (
+    <IconButton
+      size="small"
+      aria-label={title}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {icon}
+    </IconButton>
+  );
+  // A disabled button fires no events: its tooltip listens on a span around it.
   return (
-    <Tooltip title={title}>
-      <IconButton size="small" aria-label={title} onClick={onClick}>
-        {icon}
-      </IconButton>
-    </Tooltip>
+    <Tooltip title={title}>{disabled ? <span>{button}</span> : button}</Tooltip>
   );
 }
 
@@ -78,15 +87,18 @@ function Action({
 function Dropdown({
   label,
   items,
+  disabled,
 }: {
   label: string;
   items: [string, () => void][];
+  disabled?: boolean;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
     <>
       <Button
         variant="outlined"
+        disabled={disabled}
         onClick={(event) => setAnchor(event.currentTarget)}
       >
         {label}
@@ -127,11 +139,14 @@ export function conflicts(info: Info | undefined) {
 
 export function StatusTab({
   info,
+  kept,
   control,
   logCleared,
   onPlugins,
 }: {
   info: Info | undefined;
+  /** `info` is a kept answer: the menus drawn from it wait for the fresh one. */
+  kept: boolean;
   control: Controller;
   logCleared: boolean;
   onPlugins: () => void;
@@ -217,11 +232,18 @@ export function StatusTab({
               >
                 {t("Check for updates")}
               </Button>
-              {info && <Dropdown label={t("Run an audit")} items={audits} />}
+              {info && (
+                <Dropdown
+                  label={t("Run an audit")}
+                  items={audits}
+                  disabled={kept}
+                />
+              )}
               {(misconfigured || missing) && (
                 <Dropdown
                   label={t("Resolve plugin conflicts")}
                   items={resolve}
+                  disabled={kept}
                 />
               )}
             </Stack>
@@ -238,6 +260,8 @@ interface RowAction {
   title: string;
   icon: ReactNode;
   run: () => void;
+  /** Shown but not offered: an install, removal or lock while the rows are kept ones. */
+  disabled?: boolean;
 }
 
 /** The commands column: the desktop draws its icons; a phone's card has them in its
@@ -252,8 +276,14 @@ function actionColumn<T>(
     cellProps,
     card: "hide",
     cell: (row) =>
-      actions(row).map(({ command, title, icon, run }) => (
-        <Action key={command} title={title} icon={icon} onClick={run} />
+      actions(row).map(({ command, title, icon, run, disabled }) => (
+        <Action
+          key={command}
+          title={title}
+          icon={icon}
+          onClick={run}
+          disabled={disabled}
+        />
       )),
   };
 }
@@ -261,10 +291,11 @@ function actionColumn<T>(
 const commandsOf =
   <T,>(actions: (row: T) => RowAction[]) =>
   (row: T): CardCommand[] =>
-    actions(row).map(({ command, title, run }) => ({
+    actions(row).map(({ command, title, run, disabled }) => ({
       command,
       label: title,
       run,
+      disabled,
     }));
 
 /** A link showing the rest of a list, as the page's `href="#"` links do. */
@@ -287,10 +318,13 @@ const UPDATE_WIDTH = { sx: { width: "20%" } };
 export function UpdatesTab({
   log,
   list,
+  kept,
   control,
 }: {
   log: string | null;
   list: UpdateList | undefined;
+  /** The info shown is a kept answer: the buttons wait for the fresh one. */
+  kept: boolean;
   control: Controller;
 }) {
   const t = useTranslations();
@@ -317,6 +351,7 @@ export function UpdatesTab({
           <Button
             variant="contained"
             color="warning"
+            disabled={kept}
             onClick={() => control.upgrade(true)}
           >
             {t("Upgrade")}
@@ -325,12 +360,15 @@ export function UpdatesTab({
           <Button
             variant="contained"
             color="info"
+            disabled={kept}
             onClick={() => control.upgrade(false)}
           >
             {t("Update")}
           </Button>
         )}
-        <Button onClick={() => control.cancel()}>{t("Cancel")}</Button>
+        <Button disabled={kept} onClick={() => control.cancel()}>
+          {t("Cancel")}
+        </Button>
       </Stack>
     );
     return (
@@ -450,6 +488,7 @@ const supported = (row: Package) =>
 
 export function PluginsTab({
   info,
+  kept,
   control,
   search,
   onSearch,
@@ -457,6 +496,8 @@ export function PluginsTab({
   onFull,
 }: {
   info: Info | undefined;
+  /** `info` is a kept answer: installs and removals wait for the fresh one. */
+  kept: boolean;
   control: Controller;
   search: string;
   onSearch: (search: string) => void;
@@ -507,12 +548,14 @@ export function PluginsTab({
           title: t("Remove"),
           icon: <DeleteIcon fontSize="small" />,
           run: () => control.remove(row.name),
+          disabled: kept,
         }
       : {
           command: "install",
           title: t("Install"),
           icon: <AddIcon fontSize="small" />,
           run: () => control.install(row.name, row.repository),
+          disabled: kept,
         },
   ];
   const field = <SearchField search={search} onSearch={onSearch} />;
@@ -561,11 +604,14 @@ const NO_PACKAGES: Package[] = [];
 
 export function PackagesTab({
   info,
+  kept,
   control,
   search,
   onSearch,
 }: {
   info: Info | undefined;
+  /** `info` is a kept answer: reinstalls and locks wait for the fresh one. */
+  kept: boolean;
   control: Controller;
   search: string;
   onSearch: (search: string) => void;
@@ -606,6 +652,7 @@ export function PackagesTab({
       title: t("Reinstall"),
       icon: <RecyclingIcon fontSize="small" />,
       run: () => control.reinstall(row.name),
+      disabled: kept,
     },
     row.locked === "1"
       ? {
@@ -613,12 +660,14 @@ export function PackagesTab({
           title: t("Unlock"),
           icon: <LockIcon fontSize="small" />,
           run: () => control.backend(`unlock/${row.name}`),
+          disabled: kept,
         }
       : {
           command: "lock",
           title: t("Lock"),
           icon: <LockOpenIcon fontSize="small" />,
           run: () => control.backend(`lock/${row.name}`),
+          disabled: kept,
         },
   ];
   const field = <SearchField search={search} onSearch={onSearch} />;

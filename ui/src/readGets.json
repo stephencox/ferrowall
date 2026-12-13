@@ -1,0 +1,5 @@
+{
+  "/api/core/firmware/info": "Core FirmwareController::infoAction: `opnsense-version`, configd `firmware tiers`, `firmware remote`, `firmware local` and `firmware changelog list`, and the configured plugins: versions and package lists, no secret.",
+  "/api/diagnostics/firewall/log": "Diagnostics FirewallController::logAction: configd `filter read log` (the filter log's last entries). Kept only with an empty `digest` (the page's seed); a poll for the entries after one is not.",
+  "/api/diagnostics/firewall/stats": "Diagnostics FirewallController::statsAction: configd `filter read log`, counted by `group_by`, interfaces named from the config."
+}

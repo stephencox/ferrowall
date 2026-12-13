@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { cardsOf, grids, phone } from "../../test/phone";
 import { stubFetch } from "../../test/recorded";
 import { DiagnosticsFwStatistics } from "./treeview";
@@ -93,4 +93,30 @@ test("on a phone the counts are cards", async () => {
   const cards = cardsOf(list);
   expect(cards).toHaveLength(2);
   expect(cards[0]?.textContent).toContain("1607");
+});
+
+test("a revisit shows the last counts at once, then the fresh ones", async () => {
+  const json = (value: unknown) =>
+    new Response(JSON.stringify(value), { status: 200 });
+  stubFetch(() => json([{ label: "pass", value: 1607 }]));
+  const first = render(<DiagnosticsFwStats />);
+  await within(await screen.findByRole("table")).findByText("pass");
+  first.unmount();
+
+  const replies: ((response: Response) => void)[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => new Promise<Response>((reply) => replies.push(reply))),
+  );
+  render(<DiagnosticsFwStats />);
+  const table = screen.getByRole("table");
+  expect(within(table).getByText("pass")).toBeVisible();
+  expect(
+    screen.getByRole("progressbar", { name: "Updating" }),
+  ).toBeInTheDocument();
+  expect(replies).toHaveLength(1);
+  replies[0]?.(json([{ label: "block", value: 3 }]));
+  expect(await within(table).findByText("block")).toBeVisible();
+  expect(within(table).queryByText("pass")).toBeNull();
+  expect(screen.queryByRole("progressbar", { name: "Updating" })).toBeNull();
 });

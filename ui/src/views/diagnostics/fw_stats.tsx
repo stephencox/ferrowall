@@ -3,6 +3,7 @@
 // at first, each pick put in the history): a donut of the counts, each slice of 5% or more
 // labelled with its share, a legend, and the counts in a table headed by the tab's name.
 import Box from "@mui/material/Box";
+import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
@@ -11,6 +12,7 @@ import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 import { call } from "../../api";
 import { useTranslations } from "../../i18n";
+import { peek } from "../../lastData";
 import { ListTable } from "../../table/ListTable";
 
 const API = "/api/diagnostics/firewall/";
@@ -52,6 +54,12 @@ function arc(start: number, end: number, outer: number, inner: number): string {
     `A ${inner} ${inner} 0 ${large} 0 ${point(start, inner)}`,
     "Z",
   ].join(" ");
+}
+
+/** The counts kept from this session's last answer for `group`. */
+function kept(group: string): Count[] | undefined {
+  const found = peek<Count[] | null>("GET", `${API}stats?group_by=${group}`);
+  return Array.isArray(found) ? found : undefined;
 }
 
 /** nvd3's pieChart: donut (ratio .35), percent labels over .05, the legend beside it. */
@@ -137,17 +145,41 @@ export function DiagnosticsFwStats() {
     return tabs.some(([key]) => key === hash) ? hash : "action";
   };
   const [tab, setTab] = useState(fromHash);
-  const [counts, setCounts] = useState<Count[]>([]);
+  // A tab seen before this session shows its last counts at once, marked as updating, until
+  // the fresh ones replace them.
+  const [counts, setCounts] = useState<Count[]>(() => kept(tab) ?? []);
+  const [refreshing, setRefreshing] = useState(() => kept(tab) !== undefined);
   useEffect(() => {
     const changed = () => setTab(fromHash());
     window.addEventListener("hashchange", changed);
     return () => window.removeEventListener("hashchange", changed);
   });
+  const [asked, setAsked] = useState(tab);
+  if (tab !== asked) {
+    setAsked(tab);
+    const found = kept(tab);
+    if (found) setCounts(found);
+    setRefreshing(found !== undefined);
+  }
   useEffect(() => {
+    let current = true;
+    // Kept counts shown give way to the failure: none rather than old ones as if fresh.
+    const showingKept = kept(tab) !== undefined;
     call<Count[] | null>("GET", `${API}stats?group_by=${tab}`).then(
-      (found) => setCounts(Array.isArray(found) ? found : []),
-      () => undefined,
+      (found) => {
+        if (!current) return;
+        setCounts(Array.isArray(found) ? found : []);
+        setRefreshing(false);
+      },
+      () => {
+        if (!current) return;
+        if (showingKept) setCounts([]);
+        setRefreshing(false);
+      },
     );
+    return () => {
+      current = false;
+    };
   }, [tab]);
   const heading = tabs.find(([key]) => key === tab)?.[1] ?? "";
   return (
@@ -164,7 +196,13 @@ export function DiagnosticsFwStats() {
           <Tab key={key} value={key} label={caption} />
         ))}
       </Tabs>
-      <Paper sx={{ p: 2 }}>
+      <Paper sx={{ p: 2, position: "relative" }}>
+        {refreshing && (
+          <LinearProgress
+            aria-label={t("Updating")}
+            sx={{ position: "absolute", top: 0, left: 0, right: 0, height: 2 }}
+          />
+        )}
         <Donut counts={counts} />
         <ListTable
           size="small"

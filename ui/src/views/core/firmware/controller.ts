@@ -3,6 +3,7 @@
 // detail dialogs, and the wait for a reboot (rebootWait). It keeps the page's state and
 // hands every change to `update`.
 import { call } from "../../../api";
+import { peek } from "../../../lastData";
 
 export const TABS = [
   "status",
@@ -100,6 +101,9 @@ export interface UpdateList {
 export interface State {
   shown: number;
   info?: Info;
+  /** `info` is this session's last answer, shown while the fresh one is asked for: nothing
+   * drawn from it acts (installs, removals, locks, audits) until the fresh one arrives. */
+  kept: boolean;
   loading: boolean;
   /** The action's output; `null` when no earlier action left one. */
   log: string | null;
@@ -110,15 +114,21 @@ export interface State {
   logCleared: boolean;
 }
 
-export const initial = (shown: number): State => ({
-  shown,
-  loading: false,
-  log: "",
-  busy: false,
-  logCleared: false,
-});
-
 const API = "/api/core/firmware/";
+
+/** The page as it opens: the last info answer this session, if any, shown at once. */
+export const initial = (shown: number): State => {
+  const info = peek<Info>("GET", `${API}info`);
+  return {
+    shown,
+    info,
+    kept: info !== undefined,
+    loading: false,
+    log: "",
+    busy: false,
+    logCleared: false,
+  };
+};
 
 const rows = (listed: Status["all_packages"]): UpdateRow[] =>
   listed ? Object.values(listed) : [];
@@ -355,7 +365,7 @@ export class Controller {
     this.set({ loading: true });
     this.request<Info>("GET", "info").then(
       (info) => {
-        this.set({ info, loading: false });
+        this.set({ info, kept: false, loading: false });
         if (reset) {
           this.request<{ log?: string }>(
             "GET",
@@ -367,7 +377,13 @@ export class Controller {
           this.set({ list: undefined });
         }
       },
-      () => this.set({ loading: false }),
+      // A kept answer gives way to the failure rather than stand in for a fresh one.
+      () =>
+        this.update((state) =>
+          state.kept
+            ? { ...state, info: undefined, kept: false, loading: false }
+            : { ...state, loading: false },
+        ),
     );
   }
 

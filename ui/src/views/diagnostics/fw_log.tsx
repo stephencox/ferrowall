@@ -32,6 +32,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
+import LinearProgress from "@mui/material/LinearProgress";
 import Link from "@mui/material/Link";
 import NativeSelect from "@mui/material/NativeSelect";
 import Stack from "@mui/material/Stack";
@@ -54,6 +55,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
+import { peek } from "../../lastData";
 
 const API = "/api/diagnostics/";
 const SEED = 10000;
@@ -196,6 +198,26 @@ async function fetchLog(
   limit: number | null,
   hostnames: Record<string, string>,
 ): Promise<LogRecord[] | undefined> {
+  const found = await call<LogRecord[] | null>(
+    "GET",
+    logUrl(digest, limit),
+  ).catch(() => null);
+  return decodeLog(found, hostnames);
+}
+
+/** The log's URL: entries after `digest` (all, without), at most `limit`. */
+const logUrl = (digest: string | null, limit: number | null) =>
+  `${API}firewall/log/?digest=${encodeURIComponent(digest ?? "")}&limit=${limit === null ? "" : String(limit)}`;
+
+/** The seed's last answer this session (the seed is the same URL each visit), decoded. */
+const keptSeed = () =>
+  decodeLog(peek<LogRecord[] | null>("GET", logUrl(null, SEED)), {});
+
+/** The entries found, each with its status, hostnames and entities decoded. */
+function decodeLog(
+  found: LogRecord[] | null | undefined,
+  hostnames: Record<string, string>,
+): LogRecord[] | undefined {
   const status: Record<string, string> = {
     pass: "0",
     nat: "1",
@@ -203,11 +225,6 @@ async function fetchLog(
     binat: "1",
     block: "2",
   };
-  const query = `digest=${encodeURIComponent(digest ?? "")}&limit=${limit === null ? "" : String(limit)}`;
-  const found = await call<LogRecord[] | null>(
-    "GET",
-    `${API}firewall/log/?${query}`,
-  ).catch(() => null);
   if (!Array.isArray(found) || found.length === 0) return undefined;
   return found.map((record) => {
     const decoded: LogRecord = {};
@@ -381,8 +398,12 @@ export function DiagnosticsFwLog() {
     ["tcpflags", t("tcpflags")],
   ];
 
-  const [records, setRecords] = useState<LogRecord[]>([]);
+  // The last seed this session shows at once, marked as updating, until the fresh seed
+  // replaces it; the polls start from the fresh one.
+  const [kept] = useState(keptSeed);
+  const [records, setRecords] = useState<LogRecord[]>(kept ?? []);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(kept !== undefined);
   const [interfaces, setInterfaces] = useState<Record<string, string>>();
   const [filters, setFilters] = useState<Filter[]>(() => {
     // GHSA-jc2q-xwmc-r3wh (26.7.11): the field keeps word characters only, the operator
@@ -448,9 +469,15 @@ export function DiagnosticsFwLog() {
         void fetchLog(null, SEED, namesRef.current).then((found) => {
           setRecords(found ?? []);
           setLoading(false);
+          setRefreshing(false);
         });
       },
-      () => setInterfaces({}),
+      () => {
+        setInterfaces({});
+        // No seed follows: kept lines give way rather than wait for one.
+        setRecords([]);
+        setRefreshing(false);
+      },
     );
   }, []);
 
@@ -875,6 +902,7 @@ export function DiagnosticsFwLog() {
                 void fetchLog(null, size, namesRef.current).then((found) => {
                   setRecords(found ?? []);
                   setLoading(false);
+                  setRefreshing(false);
                 });
               }}
               inputProps={{ "aria-label": t("History size") }}
@@ -890,7 +918,14 @@ export function DiagnosticsFwLog() {
         </Stack>
       </Stack>
       <Box sx={{ position: "relative" }}>
-        {loading && <CircularProgress size={24} />}
+        {refreshing ? (
+          <LinearProgress
+            aria-label={t("Updating")}
+            sx={{ position: "absolute", top: 0, left: 0, right: 0, height: 2 }}
+          />
+        ) : (
+          loading && <CircularProgress size={24} />
+        )}
         <ListTable
           size="small"
           rows={shown}

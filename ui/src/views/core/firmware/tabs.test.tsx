@@ -200,6 +200,7 @@ test("a refreshed package list draws its new state at once", async () => {
     <Profiler id="packages" onRender={record}>
       <PackagesTab
         info={info}
+        kept={false}
         control={control}
         search=""
         onSearch={() => undefined}
@@ -252,4 +253,123 @@ test("a plugin search matching no plugin keeps the community link", async () => 
       name: "Click to view the community plugins.",
     }),
   ).toBeVisible();
+});
+
+/** A visit to `tab` answered as recorded, then left: the info answer is kept. Then the
+ * page served as recorded again, but info's answer waits until the test gives it. */
+async function revisit(tab: string, shown: string) {
+  serve();
+  const first = render(<CoreFirmware tab={tab} />);
+  await within(panel()).findByText(shown);
+  first.unmount();
+  serve();
+  const served = globalThis.fetch;
+  const held: (() => void)[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) =>
+      url.replace(/[?].*$/, "") === `${API}info`
+        ? new Promise<Response>((reply) =>
+            held.push(() => reply(served(url, init))),
+          )
+        : served(url, init),
+    ),
+  );
+  render(<CoreFirmware tab={tab} />);
+  return {
+    answer() {
+      held.shift()?.();
+    },
+  };
+}
+
+const rowOf = (name: string) => {
+  const row = within(panel()).getByText(name).closest("tr");
+  if (!row) throw new Error(`no row for ${name}`);
+  return within(row);
+};
+
+const updating = () => screen.queryByRole("progressbar", { name: "Updating" });
+
+test("kept packages show at once, their commands waiting for the fresh list", async () => {
+  const page = await revisit("packages", "base");
+  await within(panel()).findByText("base");
+  expect(updating()).toBeInTheDocument();
+  for (const name of ["Lock", "Reinstall"])
+    expect(rowOf("base").getByRole("button", { name })).toBeDisabled();
+  // A license is the package's own text: it acts on nothing.
+  expect(rowOf("base").getByRole("button", { name: "License" })).toBeEnabled();
+  page.answer();
+  await waitFor(() => expect(updating()).toBeNull());
+  for (const name of ["Lock", "Reinstall"])
+    expect(rowOf("base").getByRole("button", { name })).toBeEnabled();
+});
+
+test("kept plugins show at once, Install and Remove waiting for the fresh list", async () => {
+  const page = await revisit("plugins", "os-acme-client (missing)");
+  expect(within(panel()).getByText("os-acme-client (missing)")).toBeVisible();
+  expect(updating()).toBeInTheDocument();
+  expect(
+    rowOf("os-acme-client (missing)").getByRole("button", { name: "Install" }),
+  ).toBeDisabled();
+  expect(
+    rowOf("os-theme-rebellion (misconfigured)").getByRole("button", {
+      name: "Remove",
+    }),
+  ).toBeDisabled();
+  page.answer();
+  await waitFor(() => expect(updating()).toBeNull());
+  expect(
+    rowOf("os-acme-client (missing)").getByRole("button", { name: "Install" }),
+  ).toBeEnabled();
+  expect(
+    rowOf("os-theme-rebellion (misconfigured)").getByRole("button", {
+      name: "Remove",
+    }),
+  ).toBeEnabled();
+});
+
+test("kept rows' commands wait on a phone too", async () => {
+  phone();
+  const page = await revisit("packages", "base");
+  await within(panel()).findByText("base");
+  await userEvent.click(
+    within(cardOf("base")).getByRole("button", { name: "Actions" }),
+  );
+  const menu = await screen.findByRole("menu");
+  expect(within(menu).getByRole("menuitem", { name: "Lock" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await userEvent.keyboard("{Escape}");
+  page.answer();
+  await waitFor(() => expect(updating()).toBeNull());
+});
+
+test("the status tab shows the kept product at once", async () => {
+  const page = await revisit("status", "opnsense");
+  expect(within(panel()).getByText("opnsense")).toBeVisible();
+  expect(updating()).toBeInTheDocument();
+  // What the kept product offers (its audits, its conflicts) waits for the fresh one.
+  expect(
+    within(panel()).getByRole("button", { name: "Run an audit" }),
+  ).toBeDisabled();
+  page.answer();
+  await waitFor(() => expect(updating()).toBeNull());
+  expect(
+    within(panel()).getByRole("button", { name: "Run an audit" }),
+  ).toBeEnabled();
+});
+
+test("an action forgets the kept list", async () => {
+  serve();
+  const first = render(<CoreFirmware tab="packages" />);
+  await within(panel()).findByText("base");
+  await userEvent.click(rowOf("base").getByRole("button", { name: "Lock" }));
+  first.unmount();
+  serve();
+  render(<CoreFirmware tab="packages" />);
+  // Nothing kept: no rows until the fresh answer, and no marker.
+  expect(updating()).toBeNull();
+  expect(within(panel()).queryByText("base")).toBeNull();
 });

@@ -43,6 +43,7 @@ import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import {
   byAction,
   pemOpened,
@@ -136,6 +137,7 @@ function DownloadDialog({
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const id = useId();
   const [type, setType] = useState("pkcs12");
   const [password, setPassword] = useState("");
@@ -156,7 +158,12 @@ function DownloadDialog({
     );
   };
   return (
-    <Dialog open onClose={onClose} aria-labelledby={`${id}-title`}>
+    <Dialog
+      fullScreen={phone}
+      open
+      onClose={onClose}
+      aria-labelledby={`${id}-title`}
+    >
       <DialogTitle id={`${id}-title`}>{t("Certificate download")}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>

@@ -55,6 +55,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { peek } from "../../lastData";
 
 const API = "/api/diagnostics/";
@@ -275,6 +276,7 @@ function Details({
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const [names, setNames] = useState<Record<string, string>>({});
   const lookup = () => {
     for (const side of ["src", "dst"]) {
@@ -302,7 +304,13 @@ function Details({
     .filter((key) => !["__spec__", "__host__", "__digest__"].includes(key))
     .sort();
   return (
-    <Dialog open onClose={onClose} aria-labelledby="rule-info" maxWidth="md">
+    <Dialog
+      fullScreen={phone}
+      open
+      onClose={onClose}
+      aria-labelledby="rule-info"
+      maxWidth="md"
+    >
       <DialogTitle id="rule-info">{t("Detailed rule info")}</DialogTitle>
       <DialogContent>
         <Table size="small" sx={STACKED_TABLE}>

@@ -32,6 +32,7 @@ import {
   type ReactNode,
 } from "react";
 import { call } from "../api";
+import { ActionBar } from "../forms/ActionBar";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
@@ -511,7 +512,7 @@ export function SystemGeneral() {
           </TableBody>
         </Table>
       </Paper>
-      <Box>
+      <ActionBar>
         <Button
           variant="contained"
           disabled={busy}
@@ -520,7 +521,7 @@ export function SystemGeneral() {
         >
           {t("Save")}
         </Button>
-      </Box>
+      </ActionBar>
     </Stack>
   );
 }

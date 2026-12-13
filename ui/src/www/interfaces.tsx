@@ -11,6 +11,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import { useEffect, useState } from "react";
 import { call } from "../api";
+import { ActionBar } from "../forms/ActionBar";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
@@ -416,14 +417,14 @@ export function Interfaces() {
           )}
         </>
       )}
-      <Box>
+      <ActionBar>
         <Button variant="contained" disabled={busy} onClick={() => void save()}>
           {t("Save")}
-        </Button>{" "}
+        </Button>
         <Button variant="outlined" onClick={() => navigate("/interfaces.php")}>
           {t("Cancel")}
         </Button>
-      </Box>
+      </ActionBar>
     </Stack>
   );
 }

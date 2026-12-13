@@ -17,6 +17,7 @@ import { call } from "../api";
 import type { Boot } from "../boot";
 import { useTranslations, useTranslationsReady } from "../i18n";
 import { phpGuiUrl, useLocation } from "../navigation";
+import { usePhone } from "../phone";
 import { pageFor, pages as installed, type Page, type Pages } from "../pages";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { FavoriteStar } from "./FavoriteStar";
@@ -57,10 +58,7 @@ export function Shell({
   });
   // Below `sm` the header keeps the menu button, the host, the search and the status: the
   // product mark and the user name have no room on a phone.
-  const phone = !useMediaQuery(theme.breakpoints.up("sm"), {
-    defaultMatches: true,
-    noSsr: true,
-  });
+  const phone = usePhone();
   const hiddenOnPhone = phone ? "none" : undefined;
   useEffect(() => {
     const fail = (error: unknown) => setFailed(String(error));

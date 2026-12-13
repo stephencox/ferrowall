@@ -36,6 +36,7 @@ import { Choice } from "../../forms/Choice";
 import { ModelForm } from "../../forms/ModelForm";
 import { useForm } from "../../forms/useForm";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { useRequest } from "../../request";
 
 const API = "/api/diagnostics/systemhealth/";
@@ -238,6 +239,7 @@ function Reports({
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const titleId = useId();
   const [search, setSearch] = useState("");
   const [gone, setGone] = useState<string[]>([]);
@@ -247,7 +249,13 @@ function Reports({
       !gone.includes(file.filename) && file.key.toLowerCase().includes(query),
   );
   return (
-    <Dialog open onClose={onClose} aria-labelledby={titleId} fullWidth>
+    <Dialog
+      fullScreen={phone}
+      open
+      onClose={onClose}
+      aria-labelledby={titleId}
+      fullWidth
+    >
       <DialogTitle id={titleId}>{t("Collected Reports")}</DialogTitle>
       <DialogContent>
         <TextField

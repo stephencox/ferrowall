@@ -21,6 +21,7 @@ import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useState } from "react";
 import { call } from "../../api";
+import { ActionBar } from "../../forms/ActionBar";
 import { describe } from "../../forms/describe";
 import { Field } from "../../forms/Field";
 import type { FieldRenderer, Shown } from "../../forms/FormBody";
@@ -159,7 +160,7 @@ function ConnectionEditor({
     <Stack spacing={2}>
       <Paper sx={{ p: 2 }}>
         {editor.body}
-        <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
+        <ActionBar sx={{ justifyContent: "flex-end" }}>
           <Button onClick={onCancel}>{t("Cancel")}</Button>
           <Button
             variant="contained"
@@ -168,7 +169,7 @@ function ConnectionEditor({
           >
             {t("Save")}
           </Button>
-        </Stack>
+        </ActionBar>
       </Paper>
       {failure && <Alert severity="error">{failure}</Alert>}
     </Stack>

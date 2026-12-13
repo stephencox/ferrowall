@@ -27,6 +27,7 @@ import {
   type ReactNode,
 } from "react";
 import { call } from "../api";
+import { ActionBar } from "../forms/ActionBar";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { keyer } from "../unique";
@@ -365,14 +366,14 @@ export function DiagBackup() {
           {data.space_used !== null &&
             ` ${t("Current space used:")} ${data.space_used}`}
         </Typography>
-        <div>
+        <ActionBar>
           <Button
             variant="contained"
             onClick={() => void send({ backupcount: count, save: "Save" })}
           >
             {t("Save")}
           </Button>
-        </div>
+        </ActionBar>
       </Section>
       <Section title={t("Download")}>
         <Flag

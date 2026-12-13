@@ -44,6 +44,7 @@ import {
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { usePhone } from "../phone";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
 import { ListTable } from "../table/ListTable";
@@ -52,6 +53,7 @@ import {
   STACKED_CELL,
   STACKED_ROW,
   STACKED_TABLE,
+  STICKY_SAVE,
   WRAP_HELP,
   stackedLabel,
 } from "../table/stack";
@@ -311,13 +313,16 @@ function Row({
   title,
   help,
   children,
+  sticky,
 }: {
   title: string;
   help?: ReactNode;
   children: ReactNode;
+  /** The form's Save row, kept in reach on a phone. */
+  sticky?: boolean;
 }) {
   return (
-    <TableRow sx={STACKED_ROW}>
+    <TableRow sx={sticky ? { ...STACKED_ROW, ...STICKY_SAVE } : STACKED_ROW}>
       <TableCell sx={{ ...stackedLabel("22%"), verticalAlign: "top" }}>
         {title}
       </TableCell>
@@ -397,14 +402,18 @@ function Question({
   children,
   actions,
   onClose,
+  list = false,
 }: {
   title: string;
   children: ReactNode;
   actions: [string, () => void][];
   onClose: () => void;
+  /** A list to choose from rather than a question: it fills a phone's screen. */
+  list?: boolean;
 }) {
+  const phone = usePhone();
   return (
-    <Dialog open onClose={onClose}>
+    <Dialog open onClose={onClose} fullScreen={list && phone}>
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>{children}</DialogContent>
       <DialogActions>
@@ -1134,7 +1143,7 @@ export function SystemAuthservers() {
                 )}
               </Row>
             ))}
-            <Row title="">
+            <Row title="" sticky>
               <Box>
                 <Button variant="contained" onClick={() => void save()}>
                   {t("Save")}
@@ -1157,6 +1166,7 @@ export function SystemAuthservers() {
         <Question
           title={t("Please select which containers to Authenticate against:")}
           onClose={() => setPicked(undefined)}
+          list
           actions={[
             [
               t("Save"),

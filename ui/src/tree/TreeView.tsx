@@ -16,6 +16,7 @@ import TextField from "@mui/material/TextField";
 import { useEffect, useId, useRef, useState } from "react";
 import { call } from "../api";
 import { useTranslations } from "../i18n";
+import { usePhone } from "../phone";
 import { useRequest } from "../request";
 import { type ListColumn, ListTable } from "../table/ListTable";
 import { dictToTree, leafText, nodeToTable, walk, type TreeNode } from "./tree";
@@ -93,6 +94,7 @@ function Nodes({
 
 function Tree({ endpoint, fetches }: { endpoint: string; fetches: number }) {
   const t = useTranslations();
+  const phone = usePhone();
   const titleId = useId();
   const [nodes, setNodes] = useState<TreeNode[]>();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -166,6 +168,7 @@ function Tree({ endpoint, fetches }: { endpoint: string; fetches: number }) {
         )}
       </Box>
       <Dialog
+        fullScreen={phone}
         open={shown !== undefined}
         onClose={() => setTable(undefined)}
         aria-labelledby={titleId}

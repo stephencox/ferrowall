@@ -25,6 +25,7 @@ import {
   STACKED_CELL,
   STACKED_ROW,
   STACKED_TABLE,
+  STICKY_SAVE,
   stackedLabel,
 } from "../../../table/stack";
 
@@ -195,8 +196,16 @@ export function SettingsTab({
       ))}
     </NativeSelect>
   );
-  const row = (title: ReactNode, body: ReactNode, key: string) => (
-    <TableRow key={key} sx={STACKED_ROW}>
+  const row = (
+    title: ReactNode,
+    body: ReactNode,
+    key: string,
+    sticky = false,
+  ) => (
+    <TableRow
+      key={key}
+      sx={sticky ? { ...STACKED_ROW, ...STICKY_SAVE } : STACKED_ROW}
+    >
       <TableCell sx={stackedLabel("150px")}>{title}</TableCell>
       <TableCell sx={STACKED_CELL}>{body}</TableCell>
     </TableRow>
@@ -397,6 +406,7 @@ export function SettingsTab({
             </Stack>
           </Box>,
           "save",
+          true,
         )}
       </TableBody>
     </Table>

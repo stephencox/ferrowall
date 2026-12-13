@@ -12,6 +12,7 @@ import { Field } from "../../forms/Field";
 import type { FieldRenderer, Opened, Shown } from "../../forms/FormBody";
 import type { FieldValue } from "../../forms/types";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 
 /** A dropdown's chosen key. */
 export function chosen(value: FieldValue | undefined): string {
@@ -140,9 +141,16 @@ export function InfoDialog({
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const id = useId();
   return (
-    <Dialog open onClose={onClose} maxWidth="lg" aria-labelledby={id}>
+    <Dialog
+      fullScreen={phone}
+      open
+      onClose={onClose}
+      maxWidth="lg"
+      aria-labelledby={id}
+    >
       <DialogTitle id={id}>{t("Certificate info")}</DialogTitle>
       <DialogContent>
         <Box

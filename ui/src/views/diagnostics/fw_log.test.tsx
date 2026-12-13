@@ -145,6 +145,7 @@ test("the live view shows a record's details and looks its hosts up", async () =
   const dialog = await screen.findByRole("dialog", {
     name: "Detailed rule info",
   });
+  expect(dialog).not.toHaveClass("MuiDialog-paperFullScreen");
   expect(within(dialog).getByRole("link", { name: BLOCK.rid })).toHaveAttribute(
     "href",
     `/ui/diagnostics/firewall/rule_lookup?rid=${BLOCK.rid}`,
@@ -194,6 +195,7 @@ test("on a phone each log line is a card", async () => {
   const dialog = await screen.findByRole("dialog", {
     name: "Detailed rule info",
   });
+  expect(dialog).toHaveClass("MuiDialog-paperFullScreen");
   await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
   await userEvent.click(within(block).getByRole("button", { name: "Actions" }));
   await userEvent.click(

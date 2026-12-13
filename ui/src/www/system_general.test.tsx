@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
+import { mediaStyle } from "../test/phone";
 import { stubFetch, type Sent } from "../test/recorded";
 import { SystemGeneral } from "./system_general";
 
@@ -135,4 +136,13 @@ test("a step that failed after the save is said so", async () => {
   await screen.findByLabelText("Hostname");
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText(/pluginctl -c dns_reload/)).toBeVisible();
+});
+
+test("the Save row sticks to the bottom below md, and only there", async () => {
+  serve({});
+  render(<SystemGeneral />);
+  const save = await screen.findByRole("button", { name: "Save" });
+  const bar = save.closest("[data-actionbar]");
+  expect(mediaStyle(bar, "max-width:899.95px")).toContain("position: sticky");
+  expect(mediaStyle(bar, "min-width:900px")).not.toContain("sticky");
 });

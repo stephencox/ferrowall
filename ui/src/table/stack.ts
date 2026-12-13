@@ -61,3 +61,19 @@ export function stackedLabel(width?: string) {
 export const WRAP_HELP = {
   overflowWrap: { xs: "anywhere", md: "normal" },
 } satisfies SxProps<Theme>;
+
+/**
+ * A legacy form's Save row: below `md` it sticks to the bottom of the screen, so Save stays
+ * in reach however long the form is, with `ActionBar`'s look. From `md` the row is the
+ * table's own.
+ */
+export const STICKY_SAVE = {
+  [BELOW_MD]: {
+    position: "sticky",
+    bottom: 0,
+    zIndex: 1,
+    bgcolor: "background.paper",
+    borderTop: 1,
+    borderColor: "divider",
+  },
+} satisfies SxProps<Theme>;

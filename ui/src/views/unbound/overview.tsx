@@ -39,6 +39,7 @@ import type { FormGrid } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { useRequest } from "../../request";
 import { ListTable } from "../../table/ListTable";
 import { SETTINGS, UnboundService } from "./shared";
@@ -204,6 +205,7 @@ function PoliciesDialog({
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const [policies, setPolicies] = useState<Policies>();
   const [failure, setFailure] = useState<string>();
   const domain = asked.domain.replace(/\.$/, "");
@@ -248,7 +250,7 @@ function PoliciesDialog({
     };
   };
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="md">
+    <Dialog fullScreen={phone} open onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>{asked.domain}</DialogTitle>
       <DialogContent>
         {failure && <Alert severity="error">{failure}</Alert>}

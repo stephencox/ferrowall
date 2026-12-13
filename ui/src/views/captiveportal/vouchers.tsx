@@ -24,6 +24,7 @@ import { localSearch } from "../../grid/local";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { useRequest } from "../../request";
 
 const V = "/api/captiveportal/voucher/";
@@ -165,6 +166,7 @@ function GenerateDialog({
   onGenerated: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const [picked, setPicked] = useState({
     validity: "14400",
     expiry: "0",
@@ -214,7 +216,7 @@ function GenerateDialog({
     onGenerated();
   };
   return (
-    <Dialog open onClose={onClose}>
+    <Dialog fullScreen={phone} open onClose={onClose}>
       <DialogTitle>{t("Generate vouchers")}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>

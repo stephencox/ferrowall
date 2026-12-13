@@ -44,6 +44,7 @@ import {
   type ReactNode,
 } from "react";
 import { call } from "../../api";
+import { ActionBar } from "../../forms/ActionBar";
 import { describe, refused } from "../../forms/describe";
 import type { FieldRenderer, Shown } from "../../forms/FormBody";
 import { useModelForm } from "../../forms/ModelForm";
@@ -52,6 +53,7 @@ import { useForm } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { keyer } from "../../unique";
 import { ServiceControl } from "../../service/ServiceControl";
 import {
@@ -441,7 +443,7 @@ function Download({ dialog }: { dialog: FormDefinition }) {
           </Alert>
         )}
         {entries.length > 0 && (
-          <Box>
+          <ActionBar>
             <Button
               variant="contained"
               onClick={() =>
@@ -455,7 +457,7 @@ function Download({ dialog }: { dialog: FormDefinition }) {
             >
               <b>{t("Save")}</b>
             </Button>
-          </Box>
+          </ActionBar>
         )}
         <ActionButton
           endpoint={`${V}update_rules`}
@@ -969,6 +971,7 @@ function AlertInfo({
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const selected = Object.entries(rule.action ?? {}).find(
     ([, option]) => String(option.selected) === "1",
   );
@@ -997,6 +1000,7 @@ function AlertInfo({
   const payload = alert.payload_printable;
   return (
     <Dialog
+      fullScreen={phone}
       open
       maxWidth="lg"
       fullWidth

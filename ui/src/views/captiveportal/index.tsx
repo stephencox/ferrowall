@@ -32,6 +32,7 @@ import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { ServiceControl } from "../../service/ServiceControl";
 
 const S = "/api/captiveportal/settings/";
@@ -101,6 +102,7 @@ function TemplateDialog({
   onSaved: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const [name, setName] = useState(upload.name);
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
@@ -130,7 +132,7 @@ function TemplateDialog({
     }
   };
   return (
-    <Dialog open onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog fullScreen={phone} open onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{t("Upload file")}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>

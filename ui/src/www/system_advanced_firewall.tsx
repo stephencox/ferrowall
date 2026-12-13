@@ -21,6 +21,7 @@ import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
+import { ActionBar } from "../forms/ActionBar";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { FailedSteps } from "./FailedSteps";
@@ -471,11 +472,11 @@ export function SystemAdvancedFirewall() {
             ]
           : []),
       ])}
-      <Box>
+      <ActionBar>
         <Button variant="contained" disabled={busy} onClick={() => void save()}>
           {t("Save")}
         </Button>
-      </Box>
+      </ActionBar>
     </Stack>
   );
 }

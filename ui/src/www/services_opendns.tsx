@@ -36,6 +36,7 @@ import {
   STACKED_HEAD,
   STACKED_ROW,
   STACKED_TABLE,
+  STICKY_SAVE,
   WRAP_HELP,
   stackedLabel,
 } from "../table/stack";
@@ -330,7 +331,7 @@ export function ServicesOpendns() {
                 ))}
               </Row>
             )}
-            <TableRow sx={STACKED_ROW}>
+            <TableRow sx={{ ...STACKED_ROW, ...STICKY_SAVE }}>
               <TableCell sx={{ display: { xs: "none", md: "table-cell" } }} />
               <TableCell sx={STACKED_CELL}>
                 <Stack direction="row" spacing={1}>

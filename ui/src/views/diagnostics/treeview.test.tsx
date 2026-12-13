@@ -62,6 +62,7 @@ test("a section opens as a table on double click", async () => {
   const dialog = await screen.findByRole("dialog", {
     name: "vmstat.memory-zone-statistics.zone",
   });
+  expect(dialog).not.toHaveClass("MuiDialog-paperFullScreen");
   expect(
     within(dialog).getByRole("columnheader", { name: "name" }),
   ).toBeVisible();
@@ -79,6 +80,7 @@ test("on a phone a section opens as cards", async () => {
   const dialog = await screen.findByRole("dialog", {
     name: "vmstat.memory-zone-statistics.zone",
   });
+  expect(dialog).toHaveClass("MuiDialog-paperFullScreen");
   const [list] = grids(dialog);
   expect(list?.querySelector("table")).toBeNull();
   expect(cardsOf(list).length).toBeGreaterThan(0);

@@ -237,6 +237,7 @@ test("the alias page imports, exports, updates and saves geoip", async () => {
   await waitFor(() => expect(posted(sent, `${API}export`)).toHaveLength(1));
   await userEvent.click(screen.getByRole("button", { name: "upload" }));
   const upload = await screen.findByRole("dialog", { name: "Import aliases" });
+  expect(upload).not.toHaveClass("MuiDialog-paperFullScreen");
   const file = new File(
     [JSON.stringify({ aliases: { alias: { "file-e": { name: "imp_e" } } } })],
     "aliases.json",
@@ -397,6 +398,7 @@ test("on a phone the import errors are cards under the note", async () => {
   await dismissNotice();
   await userEvent.click(await screen.findByRole("button", { name: "upload" }));
   const upload = await screen.findByRole("dialog", { name: "Import aliases" });
+  expect(upload).toHaveClass("MuiDialog-paperFullScreen");
   const file = new File(
     [JSON.stringify({ aliases: { alias: { "file-e": { name: "imp_e" } } } })],
     "aliases.json",

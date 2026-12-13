@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "vitest";
-import { mediaStyle } from "../../test/phone";
+import { mediaStyle, phone } from "../../test/phone";
 import { recording } from "../../test/recorded";
 import { posted, serveRecorded } from "../../test/serve";
 import { Ids } from "./index";
@@ -126,6 +126,7 @@ test("an alert's info shows the alert and its rule, and its action posts set_rul
   const info = (await screen.findAllByRole("button", { name: "View" }))[0];
   await userEvent.click(info as HTMLElement);
   const dialog = await screen.findByRole("dialog", { name: "Alert info" });
+  expect(dialog).not.toHaveClass("MuiDialog-paperFullScreen");
   expect(within(dialog).getByText("198.51.100.13")).toBeVisible();
   // The Configured action row stacks like the rows above it.
   const action = within(dialog).getByText("Configured action").closest("tr");
@@ -147,6 +148,26 @@ test("an alert's info shows the alert and its rule, and its action posts set_rul
     action: "drop",
     enabled: 1,
   });
+});
+
+test("on a phone an alert's info fills the screen", async () => {
+  phone();
+  window.location.hash = "#alerts";
+  serveRecorded(RECORDED, {
+    [`${V}get_alert_info/1686`]: () =>
+      JSON.stringify({
+        alert: "LAB DNS oddity",
+        alert_sid: 9000002,
+        src_ip: "198.51.100.13",
+        filepos: 1686,
+      }),
+  });
+  render(<Ids />);
+  const info = (await screen.findAllByRole("button", { name: "View" }))[0];
+  await userEvent.click(info as HTMLElement);
+  const dialog = await screen.findByRole("dialog", { name: "Alert info" });
+  expect(dialog).toHaveClass("MuiDialog-paperFullScreen");
+  expect(within(dialog).getByText("198.51.100.13")).toBeVisible();
 });
 
 test("the Download tab updates rules and saves the ruleset properties", async () => {

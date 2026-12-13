@@ -41,6 +41,7 @@ test("the query log's quick action blocks a passed domain with type=blocklists",
     within(row).getByRole("button", { name: "Quick action" }),
   );
   const dialog = await screen.findByRole("dialog");
+  expect(dialog).not.toHaveClass("MuiDialog-paperFullScreen");
   await userEvent.click(
     await within(dialog).findByRole("button", { name: "Block" }),
   );
@@ -123,6 +124,7 @@ test("on a phone the policies are cards, Block one tap away", async () => {
     within(card).getByRole("button", { name: "Quick action" }),
   );
   const dialog = await screen.findByRole("dialog");
+  expect(dialog).toHaveClass("MuiDialog-paperFullScreen");
   await within(dialog).findByText("lab_policy");
   const [list] = grids(dialog);
   expect(list?.querySelector("table")).toBeNull();

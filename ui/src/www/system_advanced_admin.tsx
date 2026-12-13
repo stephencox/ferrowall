@@ -3,7 +3,6 @@
 // Shell, Authentication, Deployment) with the fields the stock form posts; after a save the
 // saved message, or, when the web GUI restarts, the page's reload notice with its address.
 import Alert from "@mui/material/Alert";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -38,6 +37,7 @@ import {
   type ReactNode,
 } from "react";
 import { call } from "../api";
+import { ActionBar } from "../forms/ActionBar";
 import { describe } from "../forms/describe";
 import { Markup } from "../forms/markup";
 import { useTranslations } from "../i18n";
@@ -586,7 +586,7 @@ export function SystemAdvancedAdmin() {
           )}
         </Row>
       </Section>
-      <Box>
+      <ActionBar>
         <Button
           variant="contained"
           disabled={busy}
@@ -595,7 +595,7 @@ export function SystemAdvancedAdmin() {
         >
           {t("Save")}
         </Button>
-      </Box>
+      </ActionBar>
       <Dialog open={Boolean(restart)} aria-labelledby={noticeId}>
         <DialogTitle id={noticeId}>{answer?.savemsg}</DialogTitle>
         <DialogContent>

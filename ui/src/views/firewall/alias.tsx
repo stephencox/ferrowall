@@ -37,8 +37,6 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useTheme } from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import {
   useCallback,
   useEffect,
@@ -66,6 +64,7 @@ import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { ListTable } from "../../table/ListTable";
 import { peek } from "../../lastData";
+import { usePhone } from "../../phone";
 import { useRequest } from "../../request";
 import { download } from "../trust/shared";
 
@@ -655,6 +654,7 @@ function ImportDialog({
   onImported: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const [file, setFile] = useState<File>();
   const [messages, setMessages] = useState<[string, string][]>();
   const upload = async () => {
@@ -680,7 +680,12 @@ function ImportDialog({
     }
   };
   return (
-    <Dialog open onClose={onClose} aria-labelledby="import-aliases">
+    <Dialog
+      fullScreen={phone}
+      open
+      onClose={onClose}
+      aria-labelledby="import-aliases"
+    >
       <DialogTitle id="import-aliases">{t("Import aliases")}</DialogTitle>
       <DialogContent>
         <input
@@ -733,10 +738,7 @@ const TABS = ["aliases", "geoip", "actions"] as const;
 export function FirewallAlias() {
   const t = useTranslations();
   // Stock's filters sit side by side; on a phone they stack, so neither widens the page.
-  const phone = !useMediaQuery(useTheme().breakpoints.up("sm"), {
-    defaultMatches: true,
-    noSsr: true,
-  });
+  const phone = usePhone();
   const [types, setTypes] = useState<string[]>([]);
   // The categories kept from the last visit draw the page at once (they colour the rows'
   // dots and fill the filter); the fresh answer below replaces them. The edit dialog's own

@@ -27,6 +27,7 @@ import type { FormGrid, GridColumn } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import {
   addresses,
   detail,
@@ -122,6 +123,7 @@ function Command({
 
 export function InterfaceOverview() {
   const t = useTranslations();
+  const phone = usePhone();
   const [reload, setReload] = useState(0);
   const [details, setDetails] = useState<Detail>();
   const [failure, setFailure] = useState<string>();
@@ -222,12 +224,13 @@ export function InterfaceOverview() {
         endpoints={{ search: `${API}interfaces_info`, get: "" }}
       />
       <Dialog
+        fullScreen={phone}
         open={details !== undefined}
         onClose={() => setDetails(undefined)}
         maxWidth="md"
       >
         <DialogTitle>{text(details?.description?.value)}</DialogTitle>
-        <DialogContent sx={{ maxHeight: "60vh" }}>
+        <DialogContent sx={phone ? undefined : { maxHeight: "60vh" }}>
           <Table sx={STACKED_TABLE} size="small">
             <TableBody sx={STACKED_BODY}>
               {rows.map(({ key, label, shown }) => (

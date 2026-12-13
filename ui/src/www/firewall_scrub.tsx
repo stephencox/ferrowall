@@ -407,7 +407,7 @@ export function FirewallScrub() {
             />
           </>
         )}
-        <Row title="">
+        <Row title="" sticky>
           <Button variant="contained" onClick={saveGeneral}>
             {t("Save")}
           </Button>
@@ -1113,7 +1113,7 @@ export function FirewallScrubEdit() {
                 {`${data.updated.time} (${data.updated.username})`}
               </Row>
             )}
-            <Row title="">
+            <Row title="" sticky>
               <Box sx={{ display: "flex", gap: 1 }}>
                 <Button
                   variant="contained"

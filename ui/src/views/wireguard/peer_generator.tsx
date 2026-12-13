@@ -26,6 +26,7 @@ import {
   useState,
 } from "react";
 import { call } from "../../api";
+import { ActionBar } from "../../forms/ActionBar";
 import { describe } from "../../forms/describe";
 import { Field } from "../../forms/Field";
 import {
@@ -138,14 +139,14 @@ const actions: FieldRenderer = function ActionButtons() {
   const t = useTranslations();
   const { save, cancel } = useContext(Actions);
   return (
-    <Stack direction="row" spacing={1}>
+    <ActionBar>
       <Button variant="contained" onClick={save}>
         {t("Save")}
       </Button>
       <Button variant="outlined" onClick={cancel}>
         {t("Cancel")}
       </Button>
-    </Stack>
+    </ActionBar>
   );
 };
 

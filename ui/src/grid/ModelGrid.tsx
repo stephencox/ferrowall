@@ -42,7 +42,6 @@ import TableSortLabel from "@mui/material/TableSortLabel";
 import Tooltip from "@mui/material/Tooltip";
 import TextField from "@mui/material/TextField";
 import { alpha, useTheme, type CSSProperties } from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import {
   Fragment,
   useEffect,
@@ -54,6 +53,7 @@ import {
 import { call } from "../api";
 import { describe, refused } from "../forms/describe";
 import { peek } from "../lastData";
+import { usePhone } from "../phone";
 import type { FieldRenderer, Opened, Shown } from "../forms/FormBody";
 import type {
   FieldValue,
@@ -350,10 +350,7 @@ export function ModelGrid({
   const t = useTranslations();
   // Below `sm` the rows are cards; the desktop layout is the one compared with stock's.
   const theme = useTheme();
-  const phone = !useMediaQuery(theme.breakpoints.up("sm"), {
-    defaultMatches: true,
-    noSsr: true,
-  });
+  const phone = usePhone();
   const [current, setCurrent] = useState(1);
   const [rowCount, setRowCount] = useState(
     rowCounts?.[0] ?? ROW_COUNTS[0] ?? 50,

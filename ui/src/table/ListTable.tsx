@@ -6,16 +6,15 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import { useTheme } from "@mui/material/styles";
 import Table, { type TableProps } from "@mui/material/Table";
 import TableBody, { type TableBodyProps } from "@mui/material/TableBody";
 import TableCell, { type TableCellProps } from "@mui/material/TableCell";
 import TableFooter from "@mui/material/TableFooter";
 import TableHead from "@mui/material/TableHead";
 import TableRow, { type TableRowProps } from "@mui/material/TableRow";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { Fragment, type JSX, type ReactNode } from "react";
 import { type CardCommand, type CardItem, GridCards } from "../grid/GridCards";
+import { usePhone } from "../phone";
 
 export interface ListColumn<T> {
   id: string;
@@ -119,10 +118,7 @@ const drawnRows = (rows: ListCell[][] | undefined) =>
 export function ListTable<T>(props: ListTableProps<T>): JSX.Element {
   // Below `sm` the rows are cards, as ModelGrid's are; the desktop layout is the one
   // compared with stock's.
-  const phone = !useMediaQuery(useTheme().breakpoints.up("sm"), {
-    defaultMatches: true,
-    noSsr: true,
-  });
+  const phone = usePhone();
   // `data-grid` lets the parity tool's phone check count this list's tables and cards.
   return phone ? (
     <Stack spacing={1} useFlexGap data-grid="">

@@ -10,6 +10,7 @@ import { useId } from "react";
 import { decodeEntities } from "../../../html";
 import { useTranslations } from "../../../i18n";
 import { Markup } from "../../../markup";
+import { usePhone } from "../../../phone";
 import type { Dialog as Shown } from "./controller";
 
 /** The message of a dialog: markup the project signed, or text. */
@@ -30,15 +31,20 @@ export function FirmwareDialog({
   onDone: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const titleId = useId();
   if (!dialog) return null;
+  // A list or a document (a changelog, upgrade instructions) fills a phone's screen; a
+  // question or a notice stays a dialog.
   const frame = (
     title: string,
     body: React.ReactNode,
     actions?: React.ReactNode,
+    long = false,
   ) => (
     <Dialog
       open
+      fullScreen={long && phone}
       aria-labelledby={titleId}
       onClose={actions ? onDone : undefined}
     >
@@ -66,6 +72,7 @@ export function FirmwareDialog({
           ))}
         </ul>,
         <Button onClick={onDone}>{t("Close")}</Button>,
+        true,
       );
     case "confirm":
       return frame(
@@ -107,6 +114,7 @@ export function FirmwareDialog({
         >
           {t(dialog.close)}
         </Button>,
+        dialog.html,
       );
   }
 }

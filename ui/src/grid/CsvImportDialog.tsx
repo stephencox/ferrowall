@@ -11,6 +11,7 @@ import { useId, useState } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { usePhone } from "../phone";
 
 /** `SimpleFileUploadDlg`: a CSV file sent as `payload`, and what the import found. */
 export function CsvImportDialog({
@@ -28,6 +29,7 @@ export function CsvImportDialog({
   onDone: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const titleId = useId();
   const inputId = useId();
   const [content, setContent] = useState<string>();
@@ -54,7 +56,12 @@ export function CsvImportDialog({
     }
   };
   return (
-    <Dialog open={open} onClose={onClose} aria-labelledby={titleId}>
+    <Dialog
+      fullScreen={phone}
+      open={open}
+      onClose={onClose}
+      aria-labelledby={titleId}
+    >
       <DialogTitle id={titleId}>{title}</DialogTitle>
       <DialogContent>
         <Stack spacing={2}>

@@ -3,7 +3,6 @@
 // this system has), power savings, disk and memory, and system sounds, with the fields the
 // stock form posts; after a save its message, a refused one PHP's input errors.
 import Alert from "@mui/material/Alert";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -31,6 +30,7 @@ import {
   type ReactNode,
 } from "react";
 import { call } from "../api";
+import { ActionBar } from "../forms/ActionBar";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
@@ -354,7 +354,7 @@ export function SystemAdvancedMisc() {
           {flag("disablebeep", t("Disable the startup/shutdown beep"))}
         </Row>
       </Section>
-      <Box>
+      <ActionBar>
         <Button
           variant="contained"
           disabled={busy}
@@ -363,7 +363,7 @@ export function SystemAdvancedMisc() {
         >
           {t("Save")}
         </Button>
-      </Box>
+      </ActionBar>
     </Stack>
   );
 }

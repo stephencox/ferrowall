@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { recording, stubFetch } from "../../test/recorded";
 import { InterfaceOverview } from "./overview";
 
@@ -51,6 +52,7 @@ test("the overview lists, shows details and offers the export", async () => {
   expect(within(lan).queryByRole("button", { name: "Reload" })).toBeNull();
   await userEvent.click(within(lan).getByRole("button", { name: "Details" }));
   const dialog = await screen.findByRole("dialog");
+  expect(dialog).not.toHaveClass("MuiDialog-paperFullScreen");
   expect(within(dialog).getByText("MAC Address")).toBeVisible();
   expect(within(dialog).getByText("Flags")).toBeVisible();
   await waitFor(() =>
@@ -63,4 +65,28 @@ test("the overview lists, shows details and offers the export", async () => {
   expect(
     screen.getByRole("button", { name: "Download overview (json)" }),
   ).toBeVisible();
+});
+
+test("on a phone an interface's details fill the screen", async () => {
+  phone();
+  stubFetch(({ url, method }) => {
+    const ok = (name: string) =>
+      new Response(recording(`interfaces_overview_${name}`).body, {
+        status: 200,
+      });
+    if (url === `${API}interfaces_info` && method === "POST")
+      return ok("info_assigned");
+    if (url === `${API}get_interface/vtnet0`) return ok("get_lan");
+    return new Response("", { status: 404 });
+  });
+  render(<InterfaceOverview />);
+  await screen.findAllByText("LAN (lan)");
+  const lan = cardsOf(grids()[0]).find((card) =>
+    card.textContent?.includes("LAN (lan)"),
+  );
+  if (!lan) throw new Error("no card");
+  await userEvent.click(within(lan).getByRole("button", { name: "Details" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(dialog).toHaveClass("MuiDialog-paperFullScreen");
+  expect(within(dialog).getByText("MAC Address")).toBeVisible();
 });

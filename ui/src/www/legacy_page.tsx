@@ -22,6 +22,7 @@ import {
   STACKED_CELL,
   STACKED_HEAD,
   STACKED_ROW,
+  STICKY_SAVE,
   WRAP_HELP,
   stackedLabel,
 } from "../table/stack";
@@ -192,7 +193,7 @@ export function Advanced({
   );
 }
 
-/** The Save button. */
+/** The Save button, in a row that stays in reach on a phone. */
 export function SaveRow({
   busy,
   onSave,
@@ -202,7 +203,7 @@ export function SaveRow({
 }) {
   const t = useTranslations();
   return (
-    <TableRow sx={STACKED_ROW}>
+    <TableRow sx={{ ...STACKED_ROW, ...STICKY_SAVE }}>
       {/* Nothing to put above the button on a phone, so the empty title goes. */}
       <TableCell
         sx={{ display: { xs: "none", md: "table-cell" }, width: "22%" }}

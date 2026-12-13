@@ -24,6 +24,7 @@ import {
   STACKED_HEAD,
   STACKED_ROW,
   STACKED_TABLE,
+  STICKY_SAVE,
   WRAP_HELP,
   stackedLabel,
 } from "../../table/stack";
@@ -78,12 +79,15 @@ export function Section({
 export function Row({
   title,
   children,
+  sticky,
 }: {
   title: string;
   children: ReactNode;
+  /** The form's Save row, kept in reach on a phone. */
+  sticky?: boolean;
 }) {
   return (
-    <TableRow sx={STACKED_ROW}>
+    <TableRow sx={sticky ? { ...STACKED_ROW, ...STICKY_SAVE } : STACKED_ROW}>
       <TableCell sx={stackedLabel("22%")}>{title}</TableCell>
       <TableCell sx={STACKED_CELL}>{children}</TableCell>
     </TableRow>

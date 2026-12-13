@@ -1,10 +1,15 @@
+import Box from "@mui/material/Box";
+import { render, screen } from "@testing-library/react";
+import { createElement } from "react";
 import { describe, expect, test } from "vitest";
+import { mediaStyle } from "../test/phone";
 import {
   STACKED_BODY,
   STACKED_CELL,
   STACKED_HEAD,
   STACKED_ROW,
   STACKED_TABLE,
+  STICKY_SAVE,
   stackedLabel,
 } from "./stack";
 
@@ -53,5 +58,26 @@ describe("stack", () => {
     expect(stackedLabel("22%")).toMatchObject({
       height: { xs: "auto", md: 36 },
     });
+  });
+
+  test("a Save row sticks to the bottom below md, and nothing changes from md", () => {
+    expect(STICKY_SAVE).toEqual({
+      "@media (max-width:899.95px)": {
+        position: "sticky",
+        bottom: 0,
+        zIndex: 1,
+        bgcolor: "background.paper",
+        borderTop: 1,
+        borderColor: "divider",
+      },
+    });
+  });
+
+  test("a Save row's CSS is sticky under max-width:899.95px and has no rule from min-width:900px", () => {
+    render(createElement(Box, { sx: STICKY_SAVE }, "Save"));
+    const row = screen.getByText("Save");
+    expect(mediaStyle(row, "max-width:899.95px")).toContain("position: sticky");
+    expect(mediaStyle(row, "max-width:899.95px")).toContain("bottom: 0");
+    expect(mediaStyle(row, "min-width:900px")).toBe("");
   });
 });

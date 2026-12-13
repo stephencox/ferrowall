@@ -23,6 +23,7 @@ import { useEffect, useId, useState } from "react";
 import { form } from "../api";
 import { decodeEntities } from "../html";
 import { useTranslations } from "../i18n";
+import { usePhone } from "../phone";
 import { useRequest } from "../request";
 
 const STATUS = "/api/core/system/status";
@@ -163,6 +164,7 @@ export function StatusDot({
   onDismissed: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const titleId = useId();
   const [open, setOpen] = useState(false);
   const top = status?.metadata.system.status;
@@ -190,6 +192,7 @@ export function StatusDot({
       </IconButton>
       {status && (
         <Dialog
+          fullScreen={phone}
           open={open}
           onClose={() => setOpen(false)}
           aria-labelledby={titleId}

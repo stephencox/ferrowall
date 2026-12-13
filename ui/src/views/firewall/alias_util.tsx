@@ -27,6 +27,7 @@ import type { FormGrid, GridColumn } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 
 const API = "/api/firewall/alias_util/";
 
@@ -75,6 +76,7 @@ function References({
   onPick: (table: string) => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const [ip, setIp] = useState("");
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<{
@@ -114,7 +116,12 @@ function References({
       </List>
     );
   return (
-    <Dialog open onClose={onClose} aria-labelledby="find-references">
+    <Dialog
+      fullScreen={phone}
+      open
+      onClose={onClose}
+      aria-labelledby="find-references"
+    >
       <DialogTitle id="find-references">{t("Find references")}</DialogTitle>
       <DialogContent>
         <Typography>

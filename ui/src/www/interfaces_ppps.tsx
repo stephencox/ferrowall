@@ -36,6 +36,7 @@ import {
   type ReactNode,
 } from "react";
 import { call, form } from "../api";
+import { ActionBar } from "../forms/ActionBar";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { navigate } from "../navigation";
@@ -721,7 +722,7 @@ export function InterfacesPppsEdit() {
             </TableBody>
           </Table>
         )}
-        <Box sx={{ p: 2, display: "flex", gap: 1 }}>
+        <ActionBar sx={{ p: 2 }}>
           <Button
             variant="contained"
             disabled={busy}
@@ -732,7 +733,7 @@ export function InterfacesPppsEdit() {
           <Button variant="outlined" onClick={() => navigate(LIST_PAGE)}>
             {t("Cancel")}
           </Button>
-        </Box>
+        </ActionBar>
       </Paper>
     </Stack>
   );

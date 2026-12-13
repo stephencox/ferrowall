@@ -17,6 +17,7 @@ import { useState } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { ListTable } from "../../table/ListTable";
 import { keyer } from "../../unique";
 import { column, JobCommand, JobsPage, text } from "./jobs";
@@ -173,6 +174,7 @@ function Capture({ captured }: { captured: Captured }) {
 
 export function DiagnosticsPacketCapture() {
   const t = useTranslations();
+  const phone = usePhone();
   const [captured, setCaptured] = useState<Captured>();
   const view = async (id: string, detail: string) => {
     const found = await call<{ interfaces?: Captured }>(
@@ -222,6 +224,7 @@ export function DiagnosticsPacketCapture() {
         }}
       />
       <Dialog
+        fullScreen={phone}
         open={captured !== undefined}
         onClose={() => setCaptured(undefined)}
         maxWidth="xl"

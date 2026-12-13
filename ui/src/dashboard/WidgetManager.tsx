@@ -28,6 +28,7 @@ import { call } from "../api";
 import { Choice } from "../forms/Choice";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
+import { usePhone } from "../phone";
 import {
   columnsFor,
   layoutFor,
@@ -198,6 +199,7 @@ function OptionsDialog({
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   // As the dialog's updateOptions() runs once when drawn: a select whose saved value is no
   // longer among its choices shows (and saves) its first, parents before their dependents.
   const [values, setValues] = useState(() => {
@@ -227,7 +229,7 @@ function OptionsDialog({
       return next;
     });
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog fullScreen={phone} open onClose={onClose} fullWidth maxWidth="sm">
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
@@ -349,6 +351,7 @@ function AddDialog({
   onClose: () => void;
 }) {
   const t = useTranslations();
+  const phone = usePhone();
   const [chosen, setChosen] = useState<string[]>([]);
   const count = (id: string) =>
     instances.filter((instance) => instance.type === id).length;
@@ -357,7 +360,7 @@ function AddDialog({
     .filter((module) => module.multiple || count(module.id) === 0)
     .sort((a, b) => title(a).localeCompare(title(b)));
   return (
-    <Dialog open onClose={onClose}>
+    <Dialog fullScreen={phone} open onClose={onClose}>
       <DialogTitle>{t("Add Widget")}</DialogTitle>
       <DialogContent>
         <FormGroup>

@@ -25,13 +25,12 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
-import { useTheme } from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { navigate } from "../navigation";
+import { usePhone } from "../phone";
 import type { Answer } from "./firewall_scrub";
 import { InputErrors } from "./InputErrors";
 import { Row } from "./interfaces/common";
@@ -84,10 +83,7 @@ function Lines({ text }: { text: string }) {
 /** A schedule's time ranges: the page's nested table on a desktop, and a phone's card has
  * them as lines (a table inside a card would scroll sideways). */
 function Ranges({ ranges }: { ranges: ScheduleRow["ranges"] }) {
-  const phone = !useMediaQuery(useTheme().breakpoints.up("sm"), {
-    defaultMatches: true,
-    noSsr: true,
-  });
+  const phone = usePhone();
   if (phone)
     return (
       <>
@@ -717,7 +713,7 @@ export function FirewallScheduleEdit() {
                 </Table>
               </Box>
             </Row>
-            <Row title="">
+            <Row title="" sticky>
               <Box sx={{ display: "flex", gap: 1 }}>
                 <Button variant="contained" onClick={() => void save()}>
                   {t("Save")}

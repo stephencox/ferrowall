@@ -18,15 +18,33 @@ import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
-import TableFooter from "@mui/material/TableFooter";
-import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
-import { useState, type ReactNode } from "react";
+import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
+import type { CardCommand } from "../../../grid/GridCards";
 import { decodeEntities } from "../../../html";
 import { useTranslations } from "../../../i18n";
-import type { Controller, Info, Package, UpdateList } from "./controller";
+import {
+  type ListCell,
+  type ListColumn,
+  ListTable,
+} from "../../../table/ListTable";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+  WRAP_HELP,
+} from "../../../table/stack";
+import type {
+  Controller,
+  Info,
+  Package,
+  UpdateList,
+  UpdateRow,
+} from "./controller";
 import { releaseOf } from "./version";
 
 /** A value as jQuery's text() shows it: a list joined with commas. */
@@ -163,25 +181,36 @@ export function StatusTab({
     t("Reset all local conflicts"),
     () => control.backend("resyncPlugins"),
   ]);
+  // A phone puts each title above its value, as the settings tab's rows do.
   return (
-    <Table size="small">
-      <TableBody>
+    <Table size="small" sx={STACKED_TABLE}>
+      <TableBody sx={STACKED_BODY}>
         {rows.map(([title, value]) => (
-          <TableRow key={title}>
-            <TableCell sx={{ width: 150 }}>{title}</TableCell>
-            <TableCell>{value}</TableCell>
+          <TableRow key={title} sx={STACKED_ROW}>
+            <TableCell sx={stackedLabel("150px")}>{title}</TableCell>
+            <TableCell sx={[STACKED_CELL, WRAP_HELP]}>{value}</TableCell>
           </TableRow>
         ))}
         {license?.valid_to !== undefined && (
-          <TableRow>
-            <TableCell sx={{ width: 150 }}>{t("Licensed until")}</TableCell>
-            <TableCell>{text(license.valid_to)}</TableCell>
+          <TableRow sx={STACKED_ROW}>
+            <TableCell sx={stackedLabel("150px")}>
+              {t("Licensed until")}
+            </TableCell>
+            <TableCell sx={[STACKED_CELL, WRAP_HELP]}>
+              {text(license.valid_to)}
+            </TableCell>
           </TableRow>
         )}
-        <TableRow>
-          <TableCell />
-          <TableCell>
-            <Stack direction="row" spacing={1}>
+        <TableRow sx={STACKED_ROW}>
+          {/* The buttons have no title: a phone leaves the empty cell out. */}
+          <TableCell sx={{ display: { xs: "none", md: "table-cell" } }} />
+          <TableCell sx={STACKED_CELL}>
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{ flexWrap: "wrap" }}
+            >
               <Button
                 variant="contained"
                 onClick={() => control.backend("check")}
@@ -203,6 +232,58 @@ export function StatusTab({
   );
 }
 
+/** A row's command: an icon button on a desktop, an Actions menu item on a phone. */
+interface RowAction {
+  command: string;
+  title: string;
+  icon: ReactNode;
+  run: () => void;
+}
+
+/** The commands column: the desktop draws its icons; a phone's card has them in its
+ * Actions menu. */
+function actionColumn<T>(
+  actions: (row: T) => RowAction[],
+  cellProps?: ListColumn<T>["cellProps"],
+): ListColumn<T> {
+  return {
+    id: "commands",
+    header: null,
+    cellProps,
+    card: "hide",
+    cell: (row) =>
+      actions(row).map(({ command, title, icon, run }) => (
+        <Action key={command} title={title} icon={icon} onClick={run} />
+      )),
+  };
+}
+
+const commandsOf =
+  <T,>(actions: (row: T) => RowAction[]) =>
+  (row: T): CardCommand[] =>
+    actions(row).map(({ command, title, run }) => ({
+      command,
+      label: title,
+      run,
+    }));
+
+/** A link showing the rest of a list, as the page's `href="#"` links do. */
+function MoreLink({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Link
+      href="#"
+      onClick={(event) => {
+        event.preventDefault();
+        onClick();
+      }}
+    >
+      {label}
+    </Link>
+  );
+}
+
+const UPDATE_WIDTH = { sx: { width: "20%" } };
+
 export function UpdatesTab({
   log,
   list,
@@ -214,66 +295,62 @@ export function UpdatesTab({
 }) {
   const t = useTranslations();
   if (list) {
+    const columns = (
+      [
+        ["name", t("Package name")],
+        ["old", t("Current version")],
+        ["new", t("New version")],
+        ["reason", t("Required action")],
+        ["repository", t("Repository")],
+      ] as const
+    ).map(
+      ([id, header]): ListColumn<UpdateRow> => ({
+        id,
+        header,
+        headerProps: UPDATE_WIDTH,
+        cell: (row) => text(row[id]),
+      }),
+    );
+    const buttons = (
+      <Stack direction="row" spacing={1}>
+        {list.major ? (
+          <Button
+            variant="contained"
+            color="warning"
+            onClick={() => control.upgrade(true)}
+          >
+            {t("Upgrade")}
+          </Button>
+        ) : (
+          <Button
+            variant="contained"
+            color="info"
+            onClick={() => control.upgrade(false)}
+          >
+            {t("Update")}
+          </Button>
+        )}
+        <Button onClick={() => control.cancel()}>{t("Cancel")}</Button>
+      </Stack>
+    );
     return (
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            {[
-              t("Package name"),
-              t("Current version"),
-              t("New version"),
-              t("Required action"),
-              t("Repository"),
-            ].map((heading) => (
-              <TableCell key={heading} sx={{ width: "20%" }}>
-                {heading}
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {list.rows.map((row) => (
-            <TableRow key={row.name}>
-              <TableCell>{text(row.name)}</TableCell>
-              <TableCell>{text(row.old)}</TableCell>
-              <TableCell>{text(row.new)}</TableCell>
-              <TableCell>{text(row.reason)}</TableCell>
-              <TableCell>{text(row.repository)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-        <TableFooter>
-          <TableRow>
-            <TableCell />
-            <TableCell>
-              <Stack direction="row" spacing={1}>
-                {list.major ? (
-                  <Button
-                    variant="contained"
-                    color="warning"
-                    onClick={() => control.upgrade(true)}
-                  >
-                    {t("Upgrade")}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="contained"
-                    color="info"
-                    onClick={() => control.upgrade(false)}
-                  >
-                    {t("Update")}
-                  </Button>
-                )}
-                <Button onClick={() => control.cancel()}>{t("Cancel")}</Button>
-              </Stack>
-            </TableCell>
-            <TableCell colSpan={2}>
-              <strong>{text(list.message)}</strong>
-            </TableCell>
-            <TableCell />
-          </TableRow>
-        </TableFooter>
-      </Table>
+      <ListTable
+        size="small"
+        columns={columns}
+        rows={list.rows}
+        rowKey={(row) => row.name}
+        footer={[
+          [
+            { node: null },
+            { node: buttons },
+            {
+              node: <strong>{text(list.message)}</strong>,
+              props: { colSpan: 2 },
+            },
+            { node: null },
+          ],
+        ]}
+      />
     );
   }
   const output = log === null ? t("No previous action log found.") : text(log);
@@ -310,36 +387,45 @@ export function UpdatesTab({
 const matches = (search: string, cells: string[]) =>
   search === "" || cells.join(",").toLowerCase().includes(search.toLowerCase());
 
-function SearchHeading({
+/** generic_search()'s field, heading the name column (and above a phone's cards). */
+function SearchField({
   search,
   onSearch,
-  rest,
 }: {
   search: string;
   onSearch: (search: string) => void;
-  rest: string[];
 }) {
   const t = useTranslations();
   return (
-    <TableHead>
-      <TableRow>
-        <TableCell>
-          <TextField
-            size="small"
-            placeholder={t("Name")}
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            slotProps={{ htmlInput: { autoComplete: "off" } }}
-          />
-        </TableCell>
-        {rest.map((heading) => (
-          <TableCell key={heading}>{heading}</TableCell>
-        ))}
-        <TableCell />
-      </TableRow>
-    </TableHead>
+    <TextField
+      size="small"
+      placeholder={t("Name")}
+      value={search}
+      onChange={(event) => onSearch(event.target.value)}
+      slotProps={{ htmlInput: { autoComplete: "off" } }}
+    />
   );
 }
+
+/** A searched list's row: its package and its cells' texts, in column order. */
+interface Listed {
+  row: Package;
+  cells: string[];
+}
+
+/** A searched list's text columns, the search field heading the first. */
+function textColumns(
+  headers: ReactNode[],
+  draw: (listed: Listed, value: string) => ReactNode,
+): ListColumn<Listed>[] {
+  return headers.map((header, at) => ({
+    id: `text-${String(at)}`,
+    header,
+    cell: (listed) => draw(listed, listed.cells[at] ?? ""),
+  }));
+}
+
+const NOWRAP = { sx: { whiteSpace: "nowrap" } };
 
 /** A plugin's state after its name, and whether it shows bold (or red). */
 function pluginState(row: Package, t: (text: string) => string) {
@@ -355,6 +441,12 @@ function pluginState(row: Package, t: (text: string) => string) {
     };
   return { status: "", bold: false, danger: false };
 }
+
+/** Tier 1 and 2 plugins, and any installed or configured, show before the community's. */
+const supported = (row: Package) =>
+  ["1", "2"].includes(row.tier ?? "") ||
+  row.installed === "1" ||
+  row.configured === "1";
 
 export function PluginsTab({
   info,
@@ -375,103 +467,97 @@ export function PluginsTab({
   const plugins = info?.plugin ?? [];
   const provided = plugins.filter((row) => row.provided === "1").length;
   const more = t("Click to view the community plugins.");
+  const shown = plugins
+    .map((row) => ({
+      row,
+      cells: [
+        text(row.name) + pluginState(row, t).status,
+        text(row.version),
+        text(row.flatsize),
+        text(row.tier),
+        text(row.repository),
+        text(row.comment),
+      ],
+    }))
+    .filter(
+      ({ row, cells }) => (supported(row) || full) && matches(search, cells),
+    );
+  const mark = ({ row }: Listed, value: string) => {
+    const state = pluginState(row, t);
+    return !state.bold ? (
+      value
+    ) : state.danger ? (
+      <Box component="span" sx={{ color: "error.main" }}>
+        <b>{value}</b>
+      </Box>
+    ) : (
+      <b>{value}</b>
+    );
+  };
+  const actions = ({ row }: Listed): RowAction[] => [
+    {
+      command: "info",
+      title: t("Info"),
+      icon: <InfoIcon fontSize="small" />,
+      run: () => control.details(row.name),
+    },
+    row.installed === "1"
+      ? {
+          command: "remove",
+          title: t("Remove"),
+          icon: <DeleteIcon fontSize="small" />,
+          run: () => control.remove(row.name),
+        }
+      : {
+          command: "install",
+          title: t("Install"),
+          icon: <AddIcon fontSize="small" />,
+          run: () => control.install(row.name, row.repository),
+        },
+  ];
+  const field = <SearchField search={search} onSearch={onSearch} />;
+  const tail: ListCell[][] = [];
+  if (info && provided === 0)
+    tail.push([
+      {
+        node: t("Check for updates to view available plugins."),
+        props: { colSpan: 7 },
+      },
+    ]);
+  if (info && provided > 0 && !full && matches(search, [more]))
+    tail.push([
+      {
+        node: <MoreLink label={more} onClick={onFull} />,
+        props: { colSpan: 7 },
+      },
+    ]);
   return (
-    <Table size="small">
-      <SearchHeading
-        search={search}
-        onSearch={onSearch}
-        rest={[
-          t("Version"),
-          t("Size"),
-          t("Tier"),
-          t("Repository"),
-          t("Comment"),
-        ]}
-      />
-      <TableBody>
-        {plugins.map((row) => {
-          const state = pluginState(row, t);
-          const supported =
-            ["1", "2"].includes(row.tier ?? "") ||
-            row.installed === "1" ||
-            row.configured === "1";
-          const columns = {
-            name: text(row.name) + state.status,
-            version: text(row.version),
-            size: text(row.flatsize),
-            tier: text(row.tier),
-            repository: text(row.repository),
-            comment: text(row.comment),
-          };
-          const cells = Object.values(columns);
-          const shown = (supported || full) && matches(search, cells);
-          const mark = (value: string) =>
-            !state.bold ? (
-              value
-            ) : state.danger ? (
-              <Box component="span" sx={{ color: "error.main" }}>
-                <b>{value}</b>
-              </Box>
-            ) : (
-              <b>{value}</b>
-            );
-          return (
-            <TableRow
-              key={row.name}
-              sx={shown ? undefined : { display: "none" }}
-            >
-              {Object.entries(columns).map(([column, cell]) => (
-                <TableCell key={column}>{mark(cell)}</TableCell>
-              ))}
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
-                <Action
-                  title={t("Info")}
-                  icon={<InfoIcon fontSize="small" />}
-                  onClick={() => control.details(row.name)}
-                />
-                {row.installed === "1" ? (
-                  <Action
-                    title={t("Remove")}
-                    icon={<DeleteIcon fontSize="small" />}
-                    onClick={() => control.remove(row.name)}
-                  />
-                ) : (
-                  <Action
-                    title={t("Install")}
-                    icon={<AddIcon fontSize="small" />}
-                    onClick={() => control.install(row.name, row.repository)}
-                  />
-                )}
-              </TableCell>
-            </TableRow>
-          );
-        })}
-        {info && provided === 0 && (
-          <TableRow>
-            <TableCell colSpan={7}>
-              {t("Check for updates to view available plugins.")}
-            </TableCell>
-          </TableRow>
-        )}
-        {info && provided > 0 && !full && matches(search, [more]) && (
-          <TableRow>
-            <TableCell colSpan={7}>
-              <Link
-                href="#"
-                onClick={(event) => {
-                  event.preventDefault();
-                  onFull();
-                }}
-              >
-                {more}
-              </Link>
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
+    <ListTable
+      size="small"
+      columns={[
+        ...textColumns(
+          [
+            field,
+            t("Version"),
+            t("Size"),
+            t("Tier"),
+            t("Repository"),
+            t("Comment"),
+          ],
+          mark,
+        ),
+        actionColumn(actions, NOWRAP),
+      ]}
+      rows={shown}
+      rowKey={({ row }) => row.name}
+      commands={commandsOf(actions)}
+      phoneHead={field}
+      tail={tail}
+    />
   );
 }
+
+const NO_PACKAGES: Package[] = [];
 
 export function PackagesTab({
   info,
@@ -485,85 +571,87 @@ export function PackagesTab({
   onSearch: (search: string) => void;
 }) {
   const t = useTranslations();
-  const installed = (info?.package ?? []).filter(
-    (row) => row.installed === "1",
+  const installed = useMemo(
+    () => (info?.package ?? []).filter((row) => row.installed === "1"),
+    [info],
   );
+  // A box has hundreds of packages: the tab's frame shows first, its rows after.
+  const drawn = useDeferredValue(installed, NO_PACKAGES);
+  const shown = drawn
+    .map((row) => ({
+      row,
+      cells: [
+        text(row.name),
+        text(row.version),
+        text(row.flatsize),
+        text(row.repository),
+        text(row.license),
+        text(row.comment),
+      ],
+    }))
+    .filter(({ cells }) => matches(search, cells));
+  const actions = ({ row }: Listed): RowAction[] => [
+    {
+      command: "license",
+      title: t("License"),
+      icon: <BalanceIcon fontSize="small" />,
+      run: () => control.license(row.name),
+    },
+    {
+      command: "reinstall",
+      title: t("Reinstall"),
+      icon: <RecyclingIcon fontSize="small" />,
+      run: () => control.reinstall(row.name),
+    },
+    row.locked === "1"
+      ? {
+          command: "unlock",
+          title: t("Unlock"),
+          icon: <LockIcon fontSize="small" />,
+          run: () => control.backend(`unlock/${row.name}`),
+        }
+      : {
+          command: "lock",
+          title: t("Lock"),
+          icon: <LockOpenIcon fontSize="small" />,
+          run: () => control.backend(`lock/${row.name}`),
+        },
+  ];
+  const field = <SearchField search={search} onSearch={onSearch} />;
   return (
-    <Table size="small">
-      <SearchHeading
-        search={search}
-        onSearch={onSearch}
-        rest={[
-          t("Version"),
-          t("Size"),
-          t("Repository"),
-          t("License"),
-          t("Comment"),
-        ]}
-      />
-      <TableBody>
-        {installed.map((row) => {
-          const columns = {
-            name: text(row.name),
-            version: text(row.version),
-            size: text(row.flatsize),
-            repository: text(row.repository),
-            license: text(row.license),
-            comment: text(row.comment),
-          };
-          const cells = Object.values(columns);
-          return (
-            <TableRow
-              key={row.name}
-              sx={matches(search, cells) ? undefined : { display: "none" }}
-            >
-              {Object.entries(columns).map(([column, cell]) => (
-                <TableCell key={column}>{cell}</TableCell>
-              ))}
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
-                <Action
-                  title={t("License")}
-                  icon={<BalanceIcon fontSize="small" />}
-                  onClick={() => control.license(row.name)}
-                />
-                <Action
-                  title={t("Reinstall")}
-                  icon={<RecyclingIcon fontSize="small" />}
-                  onClick={() => control.reinstall(row.name)}
-                />
-                {row.locked === "1" ? (
-                  <Action
-                    title={t("Unlock")}
-                    icon={<LockIcon fontSize="small" />}
-                    onClick={() => control.backend(`unlock/${row.name}`)}
-                  />
-                ) : (
-                  <Action
-                    title={t("Lock")}
-                    icon={<LockOpenIcon fontSize="small" />}
-                    onClick={() => control.backend(`lock/${row.name}`)}
-                  />
-                )}
-              </TableCell>
-            </TableRow>
-          );
-        })}
-        {info && installed.length === 0 && (
-          <TableRow>
-            <TableCell colSpan={7}>
-              {t(
-                "No packages were found on your system. Please call for help.",
-              )}
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
+    <ListTable
+      size="small"
+      columns={[
+        ...textColumns(
+          [
+            field,
+            t("Version"),
+            t("Size"),
+            t("Repository"),
+            t("License"),
+            t("Comment"),
+          ],
+          (_, value) => value,
+        ),
+        actionColumn(actions, NOWRAP),
+      ]}
+      rows={shown}
+      rowKey={({ row }) => row.name}
+      commands={commandsOf(actions)}
+      phoneHead={field}
+      empty={
+        info && installed.length === 0
+          ? t("No packages were found on your system. Please call for help.")
+          : undefined
+      }
+    />
   );
 }
 
 /** The changelogs shown before the rest is asked for. */
 const CHANGELOG_MAX = 15;
+
+type Changelog = Info["changelog"][number];
 
 export function ChangelogTab({
   info,
@@ -580,62 +668,62 @@ export function ChangelogTab({
   if (!info) return null;
   const installed = releaseOf(info.product_version);
   const max = full ? 9999 : CHANGELOG_MAX;
+  const bold = (row: Changelog, value: string) =>
+    installed === row.version ? <b>{value}</b> : value;
+  const actions = (row: Changelog): RowAction[] => [
+    {
+      command: "view",
+      title: t("View"),
+      icon: <MenuBookIcon fontSize="small" />,
+      run: () => control.changelog(row.version),
+    },
+  ];
   return (
-    <Table size="small">
-      <TableHead>
-        <TableRow>
-          <TableCell>{t("Version")}</TableCell>
-          <TableCell>{t("Date")}</TableCell>
-          <TableCell />
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {info.changelog.map((row, index) => {
-          const bold = installed === row.version;
-          const version =
-            text(row.version) + (bold ? ` (${t("installed")})` : "");
-          return (
-            <TableRow
-              key={row.version}
-              sx={index + 1 > max ? { display: "none" } : undefined}
-            >
-              <TableCell>{bold ? <b>{version}</b> : version}</TableCell>
-              <TableCell>
-                {bold ? <b>{text(row.date)}</b> : text(row.date)}
-              </TableCell>
-              <TableCell>
-                <Action
-                  title={t("View")}
-                  icon={<MenuBookIcon fontSize="small" />}
-                  onClick={() => control.changelog(row.version)}
-                />
-              </TableCell>
-            </TableRow>
-          );
-        })}
-        {info.changelog.length === 0 && (
-          <TableRow>
-            <TableCell colSpan={3}>
-              {t("Check for updates to view changelog history.")}
-            </TableCell>
-          </TableRow>
-        )}
-        {info.changelog.length > max && (
-          <TableRow>
-            <TableCell colSpan={3}>
-              <Link
-                href="#"
-                onClick={(event) => {
-                  event.preventDefault();
-                  onFull();
-                }}
-              >
-                {t("Click to view full changelog history.")}
-              </Link>
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
+    <ListTable
+      size="small"
+      columns={[
+        {
+          id: "version",
+          header: t("Version"),
+          cell: (row) =>
+            bold(
+              row,
+              text(row.version) +
+                (installed === row.version ? ` (${t("installed")})` : ""),
+            ),
+        },
+        {
+          id: "date",
+          header: t("Date"),
+          cell: (row) => bold(row, text(row.date)),
+        },
+        actionColumn(actions),
+      ]}
+      rows={info.changelog.slice(0, max)}
+      rowKey={(row) => row.version}
+      commands={commandsOf(actions)}
+      empty={
+        info.changelog.length === 0
+          ? t("Check for updates to view changelog history.")
+          : undefined
+      }
+      tail={
+        info.changelog.length > max
+          ? [
+              [
+                {
+                  node: (
+                    <MoreLink
+                      label={t("Click to view full changelog history.")}
+                      onClick={onFull}
+                    />
+                  ),
+                  props: { colSpan: 3 },
+                },
+              ],
+            ]
+          : undefined
+      }
+    />
   );
 }

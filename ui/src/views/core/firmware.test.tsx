@@ -95,7 +95,7 @@ test("each firmware tab loads its data", async () => {
   expect(screen.getByText("os-orphan (orphaned)")).toBeVisible();
   expect(screen.getByText("os-theme-rebellion (misconfigured)")).toBeVisible();
   // A community plugin shows once asked for.
-  expect(screen.getByText("os-community")).not.toBeVisible();
+  expect(screen.queryByText("os-community")).toBeNull();
   await userEvent.click(
     screen.getByRole("link", { name: "Click to view the community plugins." }),
   );

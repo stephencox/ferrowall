@@ -122,9 +122,12 @@ export function CoreFirmware({ tab }: { tab: string }) {
   ];
   return (
     <Stack spacing={2}>
+      {/* Six tabs are wider than a phone: the bar scrolls rather than the page. */}
       <Tabs
         value={state.shown}
         onChange={(_, next: number) => control.show(next)}
+        variant="scrollable"
+        allowScrollButtonsMobile
       >
         {labels.map(([label, progress]) => (
           <Tab

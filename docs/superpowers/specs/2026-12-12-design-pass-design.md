@@ -184,8 +184,10 @@ states.
   its `validFrom`, which is the time it is sent, so a revisit finds it. Forms and edit dialogs
   always wait for fresh data before they can be edited (anti-goal). Data a page takes from a
   kept answer never drives an action (the VIP status page's CARP buttons wait for a fresh
-  answer), and row actions (toggle, delete, selection and what acts on it) wait for fresh
-  data; edit and clone stay, as their dialogs load the record fresh. **Any other POST (a
+  answer), and the grid's own row actions (toggle, delete, selection and what acts on it) wait
+  for fresh data; a page's own row commands (an alias table entry's delete, a state's kill,
+  IPsec connect/disconnect) act on the item they name and stay; edit and clone stay, as their
+  dialogs load the record fresh. **Any other POST (a
   save, delete, toggle, apply or action) drops everything kept**, not one area, because saves
   change other areas' lists (an alias or interface edit changes firewall and NAT rows) (my
   call).

@@ -130,10 +130,12 @@ async function measure(page) {
   }));
 }
 
-/** Only ferrowall's own routes are SPA pages; the `.php` pages are the stock GUI's. */
-export function isSpaUrl(url) {
+/** The pages ferrowall draws: its /ui/ routes and the legacy `/<name>.php` pages. */
+export function isOwnUrl(url) {
   const path = new URL(url, "http://host").pathname;
-  return path === "/ui" || path.startsWith("/ui/");
+  return (
+    path === "/ui" || path.startsWith("/ui/") || /^\/[^/]+\.php$/.test(path)
+  );
 }
 
 /** React 19's `useId()` ids: "_r_1r_". */
@@ -244,13 +246,15 @@ async function editFields(page, index, row, phone) {
 }
 
 /**
- * The phone snapshot of one page, or null for a page that is not a ferrowall route (a stock
- * `.php` page, or a redirect out of /ui/). The dialog step never loses the measured findings.
+ * The phone snapshot of one page, or null for a page ferrowall does not draw (an address that is
+ * not /ui/ or `.php`, a redirect off ferrowall, or the "opens in the PHP GUI" placeholder). The
+ * dialog step never loses the measured findings.
  */
 export async function collect(page, base, url) {
-  if (!isSpaUrl(url)) return null;
+  if (!isOwnUrl(url)) return null;
   await open(page, base, url, DESKTOP);
-  if (!isSpaUrl(page.url())) return null;
+  if (!isOwnUrl(page.url())) return null;
+  if (await page.locator("main [data-php-gui]").count()) return null;
   const rows = (await measure(page)).grids.some((grid) => grid.rows > 0);
   const grids = await desktopGrids(page);
   const index = firstEditable(

@@ -84,7 +84,7 @@ async function run() {
   }
   await browser.close();
   for (const note of notes) console.log(`notes: ${note}`);
-  console.log(`skipped (not ferrowall pages): ${skipped}`);
+  console.log(`skipped (PHP GUI): ${skipped}`);
   console.log(failed ? `phone: FAILED (${failed} pages)` : "phone: ok");
   return failed ? 1 : 0;
 }

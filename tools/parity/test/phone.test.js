@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   cardFor,
   firstEditable,
-  isSpaUrl,
+  isOwnUrl,
   uncheckedReason,
   phoneNotes,
   phoneProblems,
@@ -197,10 +197,11 @@ test("React 19's useId ids are left out too", () => {
   ]);
 });
 
-test("only /ui/ routes are ferrowall pages", () => {
-  assert.equal(isSpaUrl("/ui/cron"), true);
-  assert.equal(isSpaUrl("/ui"), true);
-  assert.equal(isSpaUrl("/system_general.php"), false);
-  assert.equal(isSpaUrl("http://h:1/index.php?x=/ui/"), false);
-  assert.equal(isSpaUrl("/uix/a"), false);
+test("ferrowall draws the /ui/ routes and the legacy .php pages", () => {
+  assert.equal(isOwnUrl("/system_general.php"), true);
+  assert.equal(isOwnUrl("/interfaces.php?if=lan"), true);
+  assert.equal(isOwnUrl("/ui/cron"), true);
+  assert.equal(isOwnUrl("/ui"), true);
+  assert.equal(isOwnUrl("/api/core/menu/tree"), false);
+  assert.equal(isOwnUrl("/uix/a"), false);
 });

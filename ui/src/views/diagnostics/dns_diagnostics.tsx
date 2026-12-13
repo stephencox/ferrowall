@@ -12,6 +12,7 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { Fragment, useState } from "react";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { ListTable } from "../../table/ListTable";
 import { keyer } from "../../unique";
 import { Tool } from "./tool";
@@ -43,6 +44,7 @@ const answers = (entry: unknown) => {
 
 function Results({ response }: { response: unknown }) {
   const t = useTranslations();
+  const phone = usePhone();
   const found = (response ?? {}) as Record<string, unknown>;
   const [failure, setFailure] = useState(
     found.error_message !== undefined ? text(found.error_message) : undefined,
@@ -63,7 +65,7 @@ function Results({ response }: { response: unknown }) {
       </Dialog>
     );
   return (
-    <Paper variant="outlined">
+    <Paper variant={phone ? "elevation" : "outlined"} elevation={0}>
       <ListTable
         size="small"
         rows={Object.entries(found)}

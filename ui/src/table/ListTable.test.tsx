@@ -338,6 +338,35 @@ describe("labelled columns", () => {
     );
   });
 
+  test("a labelled column with no header shows its bare value", () => {
+    viewport(false);
+    render(
+      <ListTable
+        columns={[
+          { id: "name", header: "Name", cell: (row: Item) => row.name },
+          {
+            id: "size",
+            header: null,
+            cell: (row: Item) => row.size,
+            card: "labelled",
+          },
+          {
+            id: "state",
+            header: "",
+            cell: (row: Item) => row.state,
+            card: "labelled",
+          },
+        ]}
+        rows={items}
+        rowKey={(row) => row.name}
+      />,
+    );
+    const [first] = document.querySelectorAll<HTMLElement>("[data-card]");
+    expect(first?.textContent).toContain("10");
+    expect(first?.textContent).toContain("up");
+    expect(first?.textContent).not.toContain(": ");
+  });
+
   test("on a desktop the cell is the value alone", () => {
     viewport(true);
     render(
@@ -570,6 +599,26 @@ describe("on a phone", () => {
     await userEvent.click(beta);
     expect(flip).toHaveBeenCalledWith(items[1]);
   });
+  test("select-all is not drawn when there are no rows", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={[]}
+        rowKey={(row) => row.name}
+        select={{
+          checked: () => false,
+          onChange: () => undefined,
+          all: {
+            checked: false,
+            onChange: () => undefined,
+            label: "Select / deselect all",
+          },
+        }}
+      />,
+    );
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
   test("the phone footer puts each footer row on its own line", () => {
     render(
       <ListTable

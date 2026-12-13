@@ -88,7 +88,17 @@ export function Row({
 }) {
   return (
     <TableRow sx={sticky ? { ...STACKED_ROW, ...STICKY_SAVE } : STACKED_ROW}>
-      <TableCell sx={stackedLabel("22%")}>{title}</TableCell>
+      <TableCell
+        sx={{
+          ...stackedLabel("22%"),
+          // An empty title has no block of its own below `md`, as `legacy_page`'s SaveRow.
+          ...(title === "" && {
+            display: { xs: "none", md: "table-cell" },
+          }),
+        }}
+      >
+        {title}
+      </TableCell>
       <TableCell sx={STACKED_CELL}>{children}</TableCell>
     </TableRow>
   );

@@ -342,6 +342,7 @@ export function UpdatesTab({
         id,
         header,
         headerProps: UPDATE_WIDTH,
+        card: id === "old" || id === "new" ? "labelled" : undefined,
         cell: (row) => text(row[id]),
       }),
     );

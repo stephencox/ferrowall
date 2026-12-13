@@ -315,3 +315,18 @@ test("Refresh waits for the fresh seed, not the kept one", async () => {
   );
   expect(screen.getAllByText("192.0.2.99:9")).toHaveLength(1);
 });
+
+test("on a phone the card's status is the action as a coloured chip", async () => {
+  phone();
+  serve();
+  render(<DiagnosticsFwLog />);
+  await waitFor(() => expect(cards()).toHaveLength(2));
+  const [block, pass] = [...cards()];
+  if (!block || !pass) throw new Error("no cards");
+  const chip = within(block).getByText("block").closest(".MuiChip-root");
+  expect(chip).not.toBeNull();
+  expect(
+    within(pass).getByText("pass").closest(".MuiChip-root"),
+  ).not.toBeNull();
+  expect(chip).toHaveStyle({ backgroundColor: "rgba(235, 9, 9, 0.3)" });
+});

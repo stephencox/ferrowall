@@ -138,3 +138,38 @@ describe("interfaces Row", () => {
     }
   });
 });
+
+describe("interfaces Row with no title", () => {
+  test("draws no label block below md, and keeps it from md", () => {
+    render(
+      <Section title="Basic">
+        <Row title="">
+          <p>Only the control</p>
+        </Row>
+        <Row title="Named">
+          <p>Another</p>
+        </Row>
+      </Section>,
+    );
+    const cell = (text: string) => {
+      const found = screen
+        .getByText(text)
+        .closest("td")?.previousElementSibling;
+      if (!found) throw new Error("no title cell");
+      return found;
+    };
+    const classOf = (element: Element) =>
+      [...element.classList].find((name) => name.startsWith("css-"));
+    const empty = `.${classOf(cell("Only the control"))}`;
+    const named = `.${classOf(cell("Another"))}`;
+    expect(inMedia("(min-width:0px)", empty).join(" ")).toContain(
+      "display: none",
+    );
+    expect(inMedia("(min-width:900px)", empty).join(" ")).toContain(
+      "display: table-cell",
+    );
+    expect(inMedia("(min-width:0px)", named).join(" ")).toContain(
+      "display: block",
+    );
+  });
+});

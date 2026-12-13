@@ -8,6 +8,7 @@ import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "../../i18n";
+import { usePhone } from "../../phone";
 import { ListTable } from "../../table/ListTable";
 import { keyer } from "../../unique";
 import { Tool } from "./tool";
@@ -25,6 +26,7 @@ interface Hop {
 
 function Results({ response }: { response: unknown }) {
   const t = useTranslations();
+  const phone = usePhone();
   const found = (response ?? {}) as {
     notice?: unknown;
     rows?: Hop[];
@@ -39,7 +41,7 @@ function Results({ response }: { response: unknown }) {
     </>
   );
   return (
-    <Paper variant="outlined">
+    <Paper variant={phone ? "elevation" : "outlined"} elevation={0}>
       <ListTable
         size="small"
         rows={Array.isArray(found.rows) ? found.rows : []}

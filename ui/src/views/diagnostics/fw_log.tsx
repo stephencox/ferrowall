@@ -944,6 +944,15 @@ export function DiagnosticsFwLog() {
             sx: { bgcolor: STATUS_COLORS[record.status ?? ""] },
           })}
           open={setDetails}
+          status={(record) =>
+            record.action ? (
+              <Chip
+                size="small"
+                label={record.action}
+                sx={{ bgcolor: STATUS_COLORS[record.status ?? ""] }}
+              />
+            ) : undefined
+          }
           commands={(record) => [
             {
               label: t("Detailed rule info"),

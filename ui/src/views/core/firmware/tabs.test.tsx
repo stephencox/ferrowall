@@ -373,3 +373,17 @@ test("an action forgets the kept list", async () => {
   expect(updating()).toBeNull();
   expect(within(panel()).queryByText("base")).toBeNull();
 });
+
+test("an update's versions are labelled on a phone's card", async () => {
+  phone();
+  serve();
+  render(<CoreFirmware tab="status" />);
+  await screen.findByText("opnsense");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Check for updates" }),
+  );
+  await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+  const card = cardOf("curl");
+  expect(card.textContent).toContain("Current version: ");
+  expect(card.textContent).toContain("New version: ");
+});

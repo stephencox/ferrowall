@@ -260,7 +260,7 @@ function PhoneList<T>({
       rest: rest.map((column) => ({
         key: column.id,
         node:
-          column.card === "labelled" ? (
+          column.card === "labelled" && drawn(column.header) ? (
             <>
               {column.header}: {column.cell(row, index)}
             </>
@@ -282,7 +282,7 @@ function PhoneList<T>({
   return (
     <>
       {phoneHead}
-      {all && (
+      {all && rows.length > 0 && (
         <FormControlLabel
           label={all.label}
           sx={{ ml: 0 }}

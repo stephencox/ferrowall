@@ -35,6 +35,7 @@ import {
   STACKED_ROW,
   STACKED_TABLE,
   stackedLabel,
+  WRAP_HELP,
 } from "../table/stack";
 
 const PAGE = "/ferrowall/www/diag_authentication.php";
@@ -85,7 +86,7 @@ function Passed({ tested }: { tested: Tested }) {
           {tested.masks.map(([mask, networks], index) => (
             <TableRow key={`${mask}-${String(index)}`}>
               <TableCell>{mask}</TableCell>
-              <TableCell>{networks.join(",")}</TableCell>
+              <TableCell sx={WRAP_HELP}>{networks.join(",")}</TableCell>
             </TableRow>
           ))}
         </TableBody>

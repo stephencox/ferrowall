@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
+import { mediaStyle } from "../test/phone";
 import { stubFetch, type Sent } from "../test/recorded";
 import { SystemAdvancedFirewall } from "./system_advanced_firewall";
 
@@ -158,4 +159,25 @@ test("an address naming no setting leaves the syncookie values shown, as the sto
   render(<SystemAdvancedFirewall />);
   expect(await screen.findByText("Statetable usage")).toBeInTheDocument();
   expect(screen.queryByTestId("highlighted")).not.toBeInTheDocument();
+});
+
+test("a setting's row stacks its label above its field below md", async () => {
+  stubFetch(() => new Response(JSON.stringify(page), { status: 200 }));
+  const { container } = render(<SystemAdvancedFirewall />);
+  await screen.findByRole("checkbox", { name: "Keep counters" });
+  const setting = container.querySelector("tr[data-setting='keepcounters']");
+  const [label, control] = [...(setting?.querySelectorAll("td") ?? [])];
+  expect(mediaStyle(setting, "(min-width:0px)")).toContain("display: block");
+  expect(mediaStyle(setting, "(min-width:900px)")).toContain(
+    "display: table-row",
+  );
+  expect(mediaStyle(label ?? null, "(min-width:0px)")).toContain(
+    "display: block",
+  );
+  expect(mediaStyle(label ?? null, "(min-width:900px)")).toContain(
+    "width: 22%",
+  );
+  expect(mediaStyle(control ?? null, "(min-width:0px)")).toContain(
+    "display: block",
+  );
 });

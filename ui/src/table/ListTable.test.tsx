@@ -653,3 +653,49 @@ describe("on a phone", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 });
+
+describe("the status prop", () => {
+  const status = (row: Item) => <b>{`is ${row.state}`}</b>;
+
+  test("a phone's card shows it in place of a status column", () => {
+    viewport(false);
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        status={status}
+      />,
+    );
+    const card = cardOf(screen.getByText("alpha"));
+    expect(within(card).getByText("is up")).toBeVisible();
+    expect(within(card).queryByText("up")).toBeNull();
+  });
+
+  test("without it the status column is the card's status", () => {
+    viewport(false);
+    render(
+      <ListTable columns={columns} rows={items} rowKey={(row) => row.name} />,
+    );
+    expect(
+      within(cardOf(screen.getByText("alpha"))).getByText("up"),
+    ).toBeVisible();
+  });
+
+  test("a desktop draws the same table with it", () => {
+    viewport(true);
+    const plain = render(
+      <ListTable columns={columns} rows={items} rowKey={(row) => row.name} />,
+    ).container.innerHTML;
+    document.body.replaceChildren();
+    const withStatus = render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        status={status}
+      />,
+    ).container.innerHTML;
+    expect(withStatus).toBe(plain);
+  });
+});

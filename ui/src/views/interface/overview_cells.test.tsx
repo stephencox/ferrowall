@@ -15,7 +15,7 @@ test("on a phone a details object is one card under its keys", () => {
   const [card] = cardsOf(list);
   expect(cardsOf(list)).toHaveLength(1);
   expect(card).toHaveTextContent("errors: 0");
-  expect(card).toHaveTextContent("12");
+  expect(card).toHaveTextContent("packets: 12");
   expect(card).toHaveTextContent("a");
 });
 

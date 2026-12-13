@@ -47,6 +47,9 @@ export interface ListTableProps<T> {
   commands?: (row: T) => CardCommand[];
   /** A tap on the card. */
   open?: (row: T) => void;
+  /** A phone card's status, drawn by the page: it takes the place of a `card: "status"`
+   * column's, for a status whose desktop cell is also a control (a toggle). Desktop: unused. */
+  status?: (row: T) => ReactNode;
   /** A child row: indented on a phone (the desktop draws whatever its cells draw). */
   isChild?: (row: T) => boolean;
   /** What an open row shows under it. Desktop: a full-width row, unless `detailCells`
@@ -244,6 +247,7 @@ function PhoneList<T>({
   isChild,
   detail,
   select,
+  status: cardStatus,
   phoneHead,
   tail,
   footer,
@@ -256,7 +260,7 @@ function PhoneList<T>({
       key: rowKey(row, index),
       child: isChild?.(row) ?? false,
       title: title?.cell(row, index),
-      status: status?.cell(row, index),
+      status: cardStatus?.(row) ?? status?.cell(row, index),
       rest: rest.map((column) => ({
         key: column.id,
         node:

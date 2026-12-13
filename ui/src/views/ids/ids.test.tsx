@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "vitest";
+import { mediaStyle } from "../../test/phone";
 import { recording } from "../../test/recorded";
 import { posted, serveRecorded } from "../../test/serve";
 import { Ids } from "./index";
@@ -126,6 +127,15 @@ test("an alert's info shows the alert and its rule, and its action posts set_rul
   await userEvent.click(info as HTMLElement);
   const dialog = await screen.findByRole("dialog", { name: "Alert info" });
   expect(within(dialog).getByText("198.51.100.13")).toBeVisible();
+  // The Configured action row stacks like the rows above it.
+  const action = within(dialog).getByText("Configured action").closest("tr");
+  expect(mediaStyle(action, "(min-width:0px)")).toContain("display: block");
+  expect(mediaStyle(action, "(min-width:900px)")).toContain(
+    "display: table-row",
+  );
+  expect(
+    mediaStyle(action?.querySelector("td") ?? null, "(min-width:0px)"),
+  ).toContain("display: block");
   await userEvent.selectOptions(
     within(dialog).getByRole("combobox", { name: "Configured action" }),
     "drop",

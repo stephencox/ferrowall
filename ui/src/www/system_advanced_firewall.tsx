@@ -32,6 +32,7 @@ import {
   STACKED_HEAD,
   STACKED_ROW,
   STACKED_TABLE,
+  stackedLabel,
   WRAP_HELP,
 } from "../table/stack";
 
@@ -203,8 +204,8 @@ export function SystemAdvancedFirewall() {
 
   /** A row: its title (and the stock page's arrow when the address names it), its control. */
   const row = (setting: string, title: string, control: ReactNode) => (
-    <TableRow key={setting} data-setting={setting}>
-      <TableCell sx={{ width: "22%" }}>
+    <TableRow key={setting} data-setting={setting} sx={STACKED_ROW}>
+      <TableCell sx={stackedLabel("22%")}>
         {title}
         {pointed === setting && (
           <ArrowForwardIcon
@@ -214,7 +215,7 @@ export function SystemAdvancedFirewall() {
           />
         )}
       </TableCell>
-      <TableCell>{control}</TableCell>
+      <TableCell sx={STACKED_CELL}>{control}</TableCell>
     </TableRow>
   );
   const box = (name: string, title: string, label = "", help?: ReactNode) =>

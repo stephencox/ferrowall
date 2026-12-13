@@ -311,12 +311,12 @@ export function TrafficShaperStatistics() {
   const columns = (
     [
       { id: "icon", header: null, headerProps: { sx: { width: 40 } } },
-      { id: "id", header: t("#") },
+      { id: "id", header: t("#"), card: "labelled" },
       { id: "description", header: t("Description"), card: "title" },
-      { id: "bandwidth", header: t("Bandwidth") },
-      { id: "packets", header: t("Packets") },
-      { id: "bytes", header: t("Bytes") },
-      { id: "accessed", header: t("Accessed") },
+      { id: "bandwidth", header: t("Bandwidth"), card: "labelled" },
+      { id: "packets", header: t("Packets"), card: "labelled" },
+      { id: "bytes", header: t("Bytes"), card: "labelled" },
+      { id: "accessed", header: t("Accessed"), card: "labelled" },
     ] as const
   ).map(
     (column, at): ListColumn<Row> => ({

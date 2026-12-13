@@ -1020,9 +1020,11 @@ function AlertInfo({
               );
             })}
             {rule.action !== undefined && (
-              <TableRow>
-                <TableCell>{t("Configured action")}</TableCell>
-                <TableCell>
+              <TableRow sx={STACKED_ROW}>
+                <TableCell sx={stackedLabel("150px")}>
+                  {t("Configured action")}
+                </TableCell>
+                <TableCell sx={STACKED_CELL}>
                   <FormControlLabel
                     label={<strong>{t("Enabled")}</strong>}
                     control={

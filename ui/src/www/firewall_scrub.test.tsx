@@ -468,6 +468,24 @@ test("on a phone the rules are cards, the bulk buttons and Add above them", asyn
   expect(cardOf("lab_scrub2")).toHaveTextContent("Source:");
 });
 
+test("on a phone a card shows whether its rule is enabled", async () => {
+  phone();
+  serve();
+  render(<FirewallScrub />);
+  await screen.findByText(/Lab scrub/);
+  const on = within(cardOf("Lab scrub")).getByTestId("PlayArrowIcon");
+  const off = within(cardOf("lab_hosts")).getByTestId("PlayArrowIcon");
+  expect(on.getAttribute("class")).toContain("colorSuccess");
+  expect(off.getAttribute("class")).toContain("colorDisabled");
+  // The desktop button's own label: what a tap would do.
+  expect(within(cardOf("Lab scrub")).getByTitle("Disable").closest("svg")).toBe(
+    on,
+  );
+  expect(within(cardOf("lab_hosts")).getByTitle("Enable").closest("svg")).toBe(
+    off,
+  );
+});
+
 test("on a phone two selected cards are deleted together, after the question", async () => {
   phone();
   const sent = serve();

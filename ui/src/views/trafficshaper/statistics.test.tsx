@@ -124,3 +124,38 @@ test("a shaper with nothing to list draws no loading row, Loading shows first", 
   await waitFor(() => expect(screen.queryByText("Loading")).toBeNull());
   expect(cards()).toHaveLength(0);
 });
+
+test("on a phone a card names its counts, and an empty one keeps its place", async () => {
+  phone();
+  serve([
+    ...ITEMS,
+    {
+      type: "queue",
+      id: "1.2",
+      description: "Idle",
+      weight: "10",
+      queue_params: "p",
+      rules: [
+        {
+          description: "r",
+          pkts: 0,
+          bytes: 4000,
+          accessed: "now",
+          accessed_epoch: 5,
+        },
+      ],
+    },
+  ]);
+  render(<TrafficShaperStatistics />);
+  await waitFor(() => expect(cards()).toHaveLength(3));
+  const [pipe, bulk, idle] = [...cards()];
+  if (!pipe || !bulk || !idle) throw new Error("no cards");
+  expect(pipe.textContent).toContain("Packets:");
+  expect(pipe.textContent).toContain("Bytes:");
+  expect(pipe.textContent).toContain("#: 1");
+  expect(bulk.textContent).toContain("Packets: 40");
+  expect(bulk.textContent).toContain("Bytes: 4.00k");
+  // Packets is empty (no packets counted), and bytes stays bytes.
+  expect(idle.textContent).toMatch(/Packets:\s*·\s*Bytes: 4\.00k/);
+  expect(idle.textContent).toContain("Accessed: now");
+});

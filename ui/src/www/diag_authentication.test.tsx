@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
+import { mediaStyle } from "../test/phone";
 import { stubFetch, type Sent } from "../test/recorded";
 import { DiagAuthentication } from "./diag_authentication";
 
@@ -63,7 +64,15 @@ test("the tester shows groups and properties", async () => {
   expect(within(info).getByText("admins staff")).toBeVisible();
   const row = within(info).getByText("ui/core/*").closest("tr");
   if (!row) throw new Error("no row");
-  expect(within(row).getByText("192.0.2.0/24,198.51.100.0/24")).toBeVisible();
+  const networks = within(row).getByText("192.0.2.0/24,198.51.100.0/24");
+  expect(networks).toBeVisible();
+  // The unbroken list wraps anywhere on a phone, and is as it was from md.
+  expect(mediaStyle(networks, "(min-width:0px)")).toContain(
+    "overflow-wrap: anywhere",
+  );
+  expect(mediaStyle(networks, "(min-width:900px)")).toContain(
+    "overflow-wrap: normal",
+  );
   expect(
     within(info).getByText("dn => uid=lisa,ou=people,dc=lab,dc=internal"),
   ).toBeVisible();

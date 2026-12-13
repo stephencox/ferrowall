@@ -420,6 +420,14 @@ export function FirewallScrub() {
           rowKey={(rule) => String(rule.id)}
           open={edit}
           columns={columns}
+          // A phone's card shows the toggle's icon: the card's Actions hold the toggle.
+          status={(rule) => (
+            <PlayArrowIcon
+              fontSize="small"
+              color={rule.disabled ? "disabled" : "success"}
+              titleAccess={rule.disabled ? t("Enable") : t("Disable")}
+            />
+          )}
           commands={(rule) => [
             {
               command: "toggle",

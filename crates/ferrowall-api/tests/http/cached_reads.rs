@@ -363,6 +363,36 @@ async fn the_firewall_log_shows_changes() {
     .await;
 }
 
+/// The live log's polls (`filter read log '<limit>' '<digest>'`, the entries after the
+/// newest one shown) always reach configd: a quiet log keeps its digest, and a kept empty
+/// answer would hold the next entries back for seconds.
+#[tokio::test]
+async fn the_live_logs_polls_are_never_cached() {
+    let lab = lab_with(&[]);
+    let answer = answering(&lab, "filter read log");
+    let poll = Read {
+        method: "GET",
+        uri: "/api/diagnostics/firewall/log/?digest=a1b2c3&limit=1000",
+        body: "",
+        action: "filter read log",
+    };
+    *answer.lock().unwrap() = "[]".into();
+    assert_eq!(body(&lab, &poll).await, "[]");
+    *answer.lock().unwrap() = r#"[{"rid":"b","digest":"d4e5f6"}]"#.into();
+    lab.advance(1000);
+    assert_eq!(
+        body(&lab, &poll).await,
+        r#"[{"rid":"b","digest":"d4e5f6"}]"#
+    );
+    let polls = lab
+        .configd
+        .sent()
+        .iter()
+        .filter(|sent| *sent == "filter read log '1000' 'a1b2c3'")
+        .count();
+    assert_eq!(polls, 2);
+}
+
 /// The firewall's statistics, counted from `filter read log 5000`.
 #[tokio::test]
 async fn the_firewall_statistics_show_changes() {
@@ -636,7 +666,10 @@ fn the_cached_actions_are_the_read_only_list() {
         "filter list states '' '50' '0' '' ''",
         "filter list non_mvc_rules",
         "filter diag top",
+        // The statistics' read, and the live log's seed (no digest yet).
         "filter read log '5000'",
+        "filter read log '1000' ''",
+        "filter read log",
         "system list locales",
         "system list timezones",
         "system sysctl gather",
@@ -682,6 +715,12 @@ fn the_cached_actions_are_the_read_only_list() {
         "system diag disk",
         "service listing",
         "interface addresses",
+        // The live log's polls: the entries after a digest.
+        "filter read log '1000' 'a1b2c3'",
+        "filter read log '1000' ' '",
+        "filter read log '1000' 'x'\\'' '\\'''",
+        "filter read log '1000'\\''' ''",
+        "filter read logs",
     ] {
         assert!(!is_cached_action(action), "{action}");
     }

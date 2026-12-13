@@ -340,6 +340,7 @@ const CACHED_ACTIONS: &[&str] = &[
     "filter list states",
     "filter list non_mvc_rules",
     "filter diag top",
+    // Without a digest only: see `is_live_log_poll`.
     "filter read log",
     "system list locales",
     "system list timezones",
@@ -367,10 +368,30 @@ const CACHED_ACTIONS: &[&str] = &[
     "firmware feed",
 ];
 
+/// Whether `action` is the live log's poll: `filter read log` with a digest, the entries after
+/// the newest one shown (`'<limit>' '<digest>'`, as `logAction()` sends it). Only the log
+/// without one (the live log's seed, `'<limit>' ''`, and the statistics' `'<limit>'`) may be
+/// cached: a quiet log keeps its digest, and a kept empty answer would hold the next entries
+/// back for seconds. Any other spelling counts as a poll.
+fn is_live_log_poll(action: &str) -> bool {
+    let Some(args) = action.strip_prefix("filter read log ") else {
+        return false;
+    };
+    let args = args.strip_suffix(" ''").unwrap_or(args);
+    let plain_limit = args
+        .strip_prefix('\'')
+        .and_then(|args| args.strip_suffix('\''))
+        .is_some_and(|limit| !limit.contains('\''));
+    !plain_limit
+}
+
 /// Whether a read request may take `action`'s answer from the read cache: one of
-/// [`CACHED_ACTIONS`], or a service's status as `ApiMutableServiceControllerBase` asks it
-/// (`'<service>' status`).
+/// [`CACHED_ACTIONS`] (the live log's polls aside), or a service's status as
+/// `ApiMutableServiceControllerBase` asks it (`'<service>' status`).
 pub fn is_cached_action(action: &str) -> bool {
+    if is_live_log_poll(action) {
+        return false;
+    }
     let service_status = action
         .strip_suffix(" status")
         .and_then(|service| service.strip_prefix('\''))

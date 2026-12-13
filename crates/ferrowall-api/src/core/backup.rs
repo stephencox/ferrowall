@@ -98,20 +98,59 @@ fn child_text(element: Option<&Element>, name: &str) -> String {
         .unwrap_or_default()
 }
 
+/// A backup's `<revision>`: its time, description and user.
+struct Revision {
+    time: String,
+    description: String,
+    username: String,
+}
+
+/// Each backup's revision, none for one that doesn't parse or has none. Parsing is the slow
+/// part, so the files are parsed at once, spread over the CPUs; the answers keep their order.
+fn revisions(paths: &[PathBuf]) -> Vec<Option<Revision>> {
+    let revision = |path: &PathBuf| {
+        let doc = load(path)?;
+        let revision = doc.root.child("revision")?;
+        Some(Revision {
+            time: child_text(Some(revision), "time"),
+            description: child_text(Some(revision), "description"),
+            username: child_text(Some(revision), "username"),
+        })
+    };
+    let workers = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
+    let share = paths.len().div_ceil(workers).max(1);
+    std::thread::scope(|scope| {
+        let running: Vec<_> = paths
+            .chunks(share)
+            .map(|part| scope.spawn(move || part.iter().map(revision).collect::<Vec<_>>()))
+            .collect();
+        running
+            .into_iter()
+            .flat_map(|thread| {
+                thread
+                    .join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+            })
+            .collect()
+    })
+}
+
 /// `backupsAction($host)`: each backup with a revision, newest first.
 async fn backups(call: Call) -> Reply {
     let host = param(&call, 0);
     ModelController::run(call, move |state, _| {
         let mut items: Vec<(f64, Value)> = Vec::new();
         if host == THIS {
-            for path in backup_files(state) {
-                let Some(doc) = load(&path) else {
+            let paths = backup_files(state);
+            for (path, revision) in paths.iter().zip(revisions(&paths)) {
+                let Some(Revision {
+                    time,
+                    description,
+                    username,
+                }) = revision
+                else {
                     continue;
                 };
-                let Some(revision) = doc.root.child("revision") else {
-                    continue;
-                };
-                let time = child_text(Some(revision), "time");
                 // `(int)` of the time: its leading digits.
                 let seconds: i64 = time
                     .trim()
@@ -127,16 +166,16 @@ async fn backups(call: Call) -> Reply {
                             .to_string()
                     })
                     .unwrap_or_default();
-                let size = std::fs::metadata(&path).map_or(0, |meta| meta.len());
+                let size = std::fs::metadata(path).map_or(0, |meta| meta.len());
                 items.push((
                     crate::php::number(Some(&json!(time))),
                     json!({
                         "time": time,
                         "time_iso": iso,
-                        "description": child_text(Some(revision), "description"),
-                        "username": child_text(Some(revision), "username"),
+                        "description": description,
+                        "username": username,
                         "filesize": size,
-                        "id": basename(&path),
+                        "id": basename(path),
                     }),
                 ));
             }

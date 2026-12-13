@@ -117,7 +117,7 @@ describe("on a desktop", () => {
         rows={[]}
         rowKey={(row) => row.name}
         empty="No results found!"
-        footer={["Total", "3"]}
+        footer={[[{ node: "Total" }, { node: "3" }]]}
       />,
     );
     const empty = screen.getByText("No results found!");
@@ -130,6 +130,144 @@ describe("on a desktop", () => {
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
     ).toEqual(["Total", "3"]);
+  });
+
+  test("rowProps reaches the desktop row", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        rowProps={(row) => ({
+          className: row.state === "down" ? "blocked" : undefined,
+        })}
+      />,
+    );
+    expect(screen.getByText("beta").closest("tr")).toHaveClass("blocked");
+    expect(screen.getByText("alpha").closest("tr")).not.toHaveClass("blocked");
+  });
+
+  test("footer cells carry their props, one footer row each", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        footer={[
+          [
+            { node: "Total", props: { colSpan: 2 } },
+            { node: "30", props: { align: "right" } },
+          ],
+          [{ node: "Upgrade" }],
+        ]}
+      />,
+    );
+    const footer = document.querySelector("tfoot");
+    if (!footer) throw new Error("no footer");
+    expect(within(footer).getAllByRole("row")).toHaveLength(2);
+    expect(within(footer).getByText("Total")).toHaveAttribute("colspan", "2");
+    expect(within(footer).getByText("30")).toHaveClass(
+      "MuiTableCell-alignRight",
+    );
+    expect(within(footer).getByText("Upgrade").tagName).toBe("TD");
+  });
+
+  test("a null footer entry still draws an empty desktop cell", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        footer={[[{ node: null }, { node: "Upgrade" }]]}
+      />,
+    );
+    const footer = document.querySelector("tfoot");
+    if (!footer) throw new Error("no footer");
+    expect(
+      within(footer)
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent),
+    ).toEqual(["", "Upgrade"]);
+  });
+
+  test("detailCells draws the detail row's own cells", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        detail={(row) => (row.name === "alpha" ? "phone queues" : undefined)}
+        detailCells={(row) =>
+          row.name === "alpha"
+            ? [
+                { node: null, props: { colSpan: 3 } },
+                { node: "alpha queues", props: { colSpan: 4 } },
+              ]
+            : undefined
+        }
+      />,
+    );
+    const nested = screen.getByText("alpha queues");
+    expect(nested).toHaveAttribute("colspan", "4");
+    expect(nested.previousElementSibling).toHaveAttribute("colspan", "3");
+    expect(nested.closest("tr")?.children).toHaveLength(2);
+    expect(screen.queryByText("phone queues")).toBeNull();
+  });
+
+  test("detail drawing nothing adds no row", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        detail={(row) => (row.name === "alpha" ? false : "")}
+      />,
+    );
+    expect(screen.getAllByRole("row")).toHaveLength(1 + 2);
+  });
+
+  test("tail rows follow the data rows", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        tail={[
+          [
+            {
+              node: <a href="/plugins">Click to view the community plugins.</a>,
+              props: { colSpan: 4 },
+            },
+          ],
+        ]}
+      />,
+    );
+    const link = screen.getByRole("link", {
+      name: "Click to view the community plugins.",
+    });
+    const cell = link.closest("td");
+    expect(cell).toHaveAttribute("colspan", "4");
+    const body = document.querySelector("tbody");
+    expect(body?.lastElementChild).toBe(cell?.parentElement);
+    expect(body?.children).toHaveLength(3);
+  });
+
+  test("head is on a desktop and phoneHead is not", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        head={
+          <tr>
+            <td>search heading</td>
+          </tr>
+        }
+        phoneHead={<button type="button">Add</button>}
+      />,
+    );
+    expect(screen.getByText("search heading").closest("thead")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
   });
 });
 
@@ -255,7 +393,7 @@ describe("on a phone", () => {
         rows={[]}
         rowKey={(row) => row.name}
         empty="No results found!"
-        footer={["Total", "3"]}
+        footer={[[{ node: "Total" }, { node: "3" }]]}
       />,
     );
     expect(screen.queryByRole("table")).toBeNull();
@@ -354,5 +492,87 @@ describe("on a phone", () => {
     ).toBeChecked();
     await userEvent.click(beta);
     expect(flip).toHaveBeenCalledWith(items[1]);
+  });
+  test("the phone footer puts each footer row on its own line", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        footer={[
+          [{ node: "Total", props: { colSpan: 2 } }, { node: "30" }],
+          [{ node: null }, { node: "Upgrade" }],
+        ]}
+      />,
+    );
+    const total = screen.getByText("Total");
+    const upgrade = screen.getByText("Upgrade");
+    expect(screen.getByText("30").parentElement).toBe(total.parentElement);
+    expect(upgrade.parentElement).not.toBe(total.parentElement);
+    expect(upgrade.parentElement?.children).toHaveLength(1);
+    expect(total.closest("[data-card]")).toBeNull();
+  });
+
+  test("detailCells are the desktop's; the card shows detail", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        detail={(row) => (row.name === "alpha" ? "phone queues" : undefined)}
+        detailCells={() => [{ node: "alpha queues" }]}
+      />,
+    );
+    expect(cardOf(screen.getByText("phone queues"))).toBe(
+      cardOf(screen.getByText("alpha")),
+    );
+    expect(screen.queryByText("alpha queues")).toBeNull();
+  });
+
+  test("a tail row's link stays a link after the cards", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        tail={[
+          [
+            {
+              node: <a href="/plugins">Click to view the community plugins.</a>,
+              props: { colSpan: 4 },
+            },
+          ],
+        ]}
+      />,
+    );
+    const link = screen.getByRole("link", {
+      name: "Click to view the community plugins.",
+    });
+    expect(link.tagName).toBe("A");
+    expect(link).toHaveAttribute("href", "/plugins");
+    expect(link.closest("[data-card]")).toBeNull();
+    expect(link.closest("[data-grid]")).not.toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  test("phoneHead is on a phone and head is not", () => {
+    render(
+      <ListTable
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+        head={
+          <tr>
+            <td>search heading</td>
+          </tr>
+        }
+        phoneHead={<button type="button">Add</button>}
+      />,
+    );
+    const add = screen.getByRole("button", { name: "Add" });
+    expect(add.closest("[data-grid]")).not.toBeNull();
+    expect(add.closest("[data-card]")).toBeNull();
+    expect(screen.queryByText("search heading")).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });

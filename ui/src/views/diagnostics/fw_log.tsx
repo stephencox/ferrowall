@@ -447,9 +447,11 @@ export function DiagnosticsFwLog() {
   }, [names]);
 
   /** Those after the newest digest (configd ends them with that one, left out), newest
-   * first before those kept, up to the history size. */
+   * first before those kept, up to the history size. Nothing while a seed is loading: the
+   * rows shown are then a kept seed's, and entries after it would land on the fresh seed
+   * twice. */
   const fetchNewer = (newest: string | undefined) => {
-    if (newest === undefined) return Promise.resolve();
+    if (newest === undefined || loading) return Promise.resolve();
     return fetchLog(newest, null, namesRef.current).then((found) => {
       if (!found || found[0]?.__digest__ === newest) return;
       setRecords((kept) =>

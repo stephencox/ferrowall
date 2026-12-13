@@ -276,3 +276,40 @@ test("a revisit shows the last seed at once, then the fresh one", async () => {
   expect(screen.queryByText("192.0.2.99:9")).toBeNull();
   expect(screen.queryByRole("progressbar", { name: "Updating" })).toBeNull();
 });
+
+test("Refresh waits for the fresh seed, not the kept one", async () => {
+  serve();
+  const first = render(<DiagnosticsFwLog />);
+  await screen.findByText("192.0.2.99:9");
+  first.unmount();
+
+  const json = (value: unknown) =>
+    new Response(JSON.stringify(value), { status: 200 });
+  const asked: string[] = [];
+  const seeds: ((response: Response) => void)[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      (url: string) =>
+        new Promise<Response>((reply) => {
+          if (url.startsWith(`${API}firewall/log`)) {
+            asked.push(url);
+            if (url.includes("digest=&")) seeds.push(reply);
+            else reply(json([record("d3", {}), BLOCK]));
+          } else if (url.startsWith(`${API}interface/get_interface_names`))
+            reply(json({ vtnet0: "LAN" }));
+          else reply(json({ rows: [], rowCount: 0, total: 0, current: 1 }));
+        }),
+    ),
+  );
+  render(<DiagnosticsFwLog />);
+  await waitFor(() => expect(seeds).toHaveLength(1));
+  // The kept rows show; a click asks for nothing after their newest entry.
+  await userEvent.click(screen.getByRole("button", { name: "Refresh" }));
+  expect(asked.filter((url) => !url.includes("digest=&"))).toEqual([]);
+  seeds[0]?.(json([BLOCK, PASS]));
+  await waitFor(() =>
+    expect(screen.queryByRole("progressbar", { name: "Updating" })).toBeNull(),
+  );
+  expect(screen.getAllByText("192.0.2.99:9")).toHaveLength(1);
+});

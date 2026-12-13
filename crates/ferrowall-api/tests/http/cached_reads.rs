@@ -686,3 +686,38 @@ fn the_cached_actions_are_the_read_only_list() {
         assert!(!is_cached_action(action), "{action}");
     }
 }
+
+/// Prefetched reads (`interfaces_info` asks its three together) are refreshed in the
+/// background past half their age, as any cached read is.
+#[tokio::test]
+async fn prefetched_reads_are_refreshed_in_the_background() {
+    let lab = lab_with(&[]);
+    let read = Read {
+        method: "GET",
+        uri: "/api/interfaces/overview/interfaces_info",
+        body: "",
+        action: "interface list ifconfig",
+    };
+    let actions = [
+        "interface list ifconfig",
+        "interface routes list -n json",
+        "interface address",
+    ];
+    let asked = |lab: &Lab| -> Vec<usize> {
+        let sent = lab.configd.sent();
+        actions
+            .iter()
+            .map(|action| sent.iter().filter(|sent| sent.starts_with(action)).count())
+            .collect()
+    };
+    body(&lab, &read).await;
+    assert_eq!(asked(&lab), [1, 1, 1]);
+    lab.advance(3000);
+    body(&lab, &read).await;
+    // The refreshes run on the blocking pool, after the kept answers were served.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while asked(&lab) != [2, 2, 2] && std::time::Instant::now() < deadline {
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(asked(&lab), [2, 2, 2]);
+}

@@ -93,12 +93,17 @@ impl FakeConfigd {
         self.handlers.lock().unwrap().push(Arc::new(handler));
     }
 
-    /// Takes `millis` over every answer from now on, each action on its own.
+    /// Takes `millis` over every answer from now on, each action on its own. Setting a delay
+    /// starts the count of [`FakeConfigd::most_at_once`] again; ending one (`0`) keeps it.
     pub fn delay(&self, millis: u64) {
         self.delay.store(millis, Ordering::SeqCst);
+        if millis > 0 {
+            let mut answering = self.answering.lock().unwrap();
+            answering.1 = answering.0;
+        }
     }
 
-    /// The most actions answered at once so far.
+    /// The most actions answered at once since a delay was last set.
     pub fn most_at_once(&self) -> usize {
         self.answering.lock().unwrap().1
     }

@@ -433,12 +433,21 @@ impl Backend for RequestConfigd {
 }
 
 /// `actions` asked of `backend` together, each on its own thread; their answers in the
-/// same order.
+/// same order. Each thread runs in the caller's tokio runtime, if any, so the read cache
+/// can refresh what it serves in the background as it does for the caller.
 fn run_together(backend: &dyn Backend, actions: &[&str]) -> Vec<Result<String, Error>> {
+    let runtime = tokio::runtime::Handle::try_current().ok();
+    let runtime = runtime.as_ref();
     thread::scope(|scope| {
         let running: Vec<_> = actions
             .iter()
-            .map(|action| (action, scope.spawn(move || backend.configd_run(action))))
+            .map(|action| {
+                let thread = scope.spawn(move || {
+                    let _entered = runtime.map(tokio::runtime::Handle::enter);
+                    backend.configd_run(action)
+                });
+                (action, thread)
+            })
             .collect();
         running
             .into_iter()

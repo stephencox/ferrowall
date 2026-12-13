@@ -33,4 +33,5 @@ async fn the_leases_interfaces_and_vendors_are_asked_together() {
         .answer("interface list macdb", &crate::lab::vendors_of(&leases));
     replay(&lab, |name| name == "dnsmasq_leases_answer").await;
     crate::lab::replay_together(&lab, "dnsmasq_leases_search", str::to_string).await;
+    assert_eq!(lab.configd.most_at_once(), 3);
 }

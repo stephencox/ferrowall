@@ -167,4 +167,5 @@ async fn the_wizard_answers_like_php() {
 async fn the_wizards_lists_and_the_tunables_are_asked_together() {
     let lab = crate::lab::lab_with(&[]);
     crate::lab::replay_together(&lab, "initial_setup_get", str::to_string).await;
+    assert_eq!(lab.configd.most_at_once(), 4);
 }

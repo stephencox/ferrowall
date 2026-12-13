@@ -7,6 +7,7 @@ import {
   stubFetch,
   type Sent,
 } from "../../test/recorded";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { FirewallAlias } from "./alias";
 
 const API = "/api/firewall/alias/";
@@ -386,4 +387,26 @@ test("the search sends the phrase, page and size with the filters, as stock's ad
       }),
     { timeout: 3000 },
   );
+});
+
+test("on a phone the import errors are cards under the note", async () => {
+  phone();
+  serve();
+  render(<FirewallAlias />);
+  await screen.findByRole("dialog", { name: "GeoIP" });
+  await dismissNotice();
+  await userEvent.click(await screen.findByRole("button", { name: "upload" }));
+  const upload = await screen.findByRole("dialog", { name: "Import aliases" });
+  const file = new File(
+    [JSON.stringify({ aliases: { alias: { "file-e": { name: "imp_e" } } } })],
+    "aliases.json",
+    { type: "application/json" },
+  );
+  await userEvent.upload(within(upload).getByLabelText("Import file"), file);
+  await userEvent.click(within(upload).getByRole("button", { name: "Import" }));
+  await within(upload).findByText("file-e.content");
+  const [list] = grids(upload);
+  expect(list?.querySelector("table")).toBeNull();
+  expect(cardsOf(list)).toHaveLength(1);
+  expect(list).toHaveTextContent("Please note that none of the aliases");
 });

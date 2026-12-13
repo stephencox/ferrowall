@@ -11,17 +11,13 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import { useEffect, useId, useRef, useState } from "react";
 import { call } from "../api";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
+import { type ListColumn, ListTable } from "../table/ListTable";
 import { dictToTree, leafText, nodeToTable, walk, type TreeNode } from "./tree";
 
 export interface TreeTab {
@@ -178,27 +174,21 @@ function Tree({ endpoint, fetches }: { endpoint: string; fetches: number }) {
         <DialogTitle id={titleId}>{table?.id}</DialogTitle>
         <DialogContent>
           {shown && (
-            <Table size="small">
-              {shown.fields.length > 0 && (
-                <TableHead>
-                  <TableRow>
-                    <TableCell />
-                    {shown.fields.map((field) => (
-                      <TableCell key={field}>{field}</TableCell>
-                    ))}
-                  </TableRow>
-                </TableHead>
+            <ListTable
+              size="small"
+              rows={shown.rows}
+              rowKey={(row) => row[0] ?? ""}
+              // Without fields the table is a name and its value, with no header row.
+              bare={shown.fields.length === 0}
+              columns={Array.from(
+                { length: shown.rows[0]?.length ?? 0 },
+                (_, at): ListColumn<string[]> => ({
+                  id: `column-${String(at)}`,
+                  header: at === 0 ? null : shown.fields[at - 1],
+                  cell: (row) => row[at],
+                }),
               )}
-              <TableBody>
-                {shown.rows.map((row) => (
-                  <TableRow key={row[0]}>
-                    {row.map((cell, at) => (
-                      <TableCell key={`${String(at)}`}>{cell}</TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            />
           )}
         </DialogContent>
       </Dialog>

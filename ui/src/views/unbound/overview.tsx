@@ -27,11 +27,6 @@ import Paper from "@mui/material/Paper";
 import NativeSelect from "@mui/material/NativeSelect";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useState } from "react";
@@ -45,6 +40,7 @@ import { ModelGrid } from "../../grid/ModelGrid";
 import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { useRequest } from "../../request";
+import { ListTable } from "../../table/ListTable";
 import { SETTINGS, UnboundService } from "./shared";
 
 const API = "/api/unbound/overview/";
@@ -234,6 +230,23 @@ function PoliciesDialog({
   const any = Object.values(policies ?? {}).some(
     (policy) => policy.enabled === "1",
   );
+  /** A policy's quick action: its label and colour, and the update it posts. */
+  const actionOf = (uuid: string, policy: Policies[string]) => {
+    const action = quickAction(
+      policy,
+      uuid,
+      domain,
+      asked.applied,
+      asked.uuid,
+      asked.blocklist,
+    );
+    return {
+      label: action === "block" ? t("Block") : t("Allow"),
+      color: action === "block" ? ("error" as const) : ("info" as const),
+      run: () =>
+        void act(uuid, action === "block" ? "blocklists" : "allowlists"),
+    };
+  };
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>{asked.domain}</DialogTitle>
@@ -266,54 +279,50 @@ function PoliciesDialog({
                   : asked.blocklist}
               </Typography>
             )}
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>{t("Policy")}</TableCell>
-                  <TableCell>{t("Source net(s)")}</TableCell>
-                  <TableCell>{t("Action")}</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {enabled.map(([uuid, policy]) => {
-                  const action = quickAction(
-                    policy,
-                    uuid,
-                    domain,
-                    asked.applied,
-                    asked.uuid,
-                    asked.blocklist,
-                  );
-                  const label = action === "block" ? t("Block") : t("Allow");
-                  return (
-                    <TableRow key={uuid}>
-                      <TableCell>
-                        {uuid === asked.uuid
-                          ? `${policy.description ?? ""} (${t("matched")})`
-                          : policy.description}
-                      </TableCell>
-                      <TableCell>{policy.source_nets}</TableCell>
-                      <TableCell>
-                        <Button
-                          size="small"
-                          color={action === "block" ? "error" : "info"}
-                          aria-label={label}
-                          title={label}
-                          onClick={() =>
-                            void act(
-                              uuid,
-                              action === "block" ? "blocklists" : "allowlists",
-                            )
-                          }
-                        >
-                          {label}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            <ListTable
+              size="small"
+              rows={enabled}
+              rowKey={([uuid]) => uuid}
+              columns={[
+                {
+                  id: "policy",
+                  header: t("Policy"),
+                  cell: ([uuid, policy]) =>
+                    uuid === asked.uuid
+                      ? `${policy.description ?? ""} (${t("matched")})`
+                      : policy.description,
+                },
+                {
+                  id: "nets",
+                  header: t("Source net(s)"),
+                  cell: ([, policy]) => policy.source_nets,
+                },
+                {
+                  id: "action",
+                  header: t("Action"),
+                  // On a phone the action is the card's Actions menu.
+                  card: "hide",
+                  cell: ([uuid, policy]) => {
+                    const { label, color, run } = actionOf(uuid, policy);
+                    return (
+                      <Button
+                        size="small"
+                        color={color}
+                        aria-label={label}
+                        title={label}
+                        onClick={run}
+                      >
+                        {label}
+                      </Button>
+                    );
+                  },
+                },
+              ]}
+              commands={([uuid, policy]) => {
+                const { label, run } = actionOf(uuid, policy);
+                return [{ command: "action", label, run }];
+              }}
+            />
           </Stack>
         )}
       </DialogContent>

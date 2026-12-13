@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { UnboundDnsbl } from "./dnsbl";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { recording } from "../../test/recorded";
 import { posted, serveUnbound } from "./testing";
 
@@ -78,4 +79,25 @@ test("an empty answer keeps the rows shown", async () => {
   expect(
     screen.getByText("blocked.lab.internal", { selector: "td" }),
   ).toBeVisible();
+});
+
+test("on a phone the Tester's answers are cards", async () => {
+  phone();
+  serveUnbound({
+    "/api/unbound/diagnostics/test_blocklist": () =>
+      recording("unbound_diag_test_several").body,
+  });
+  render(<UnboundDnsbl tab="blocklist_tester" />);
+  const add = await screen.findByLabelText("Add");
+  for (const domain of ["blocked.lab.internal", "ok.lab.internal"]) {
+    await userEvent.type(add, domain);
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  }
+  await userEvent.click(screen.getByRole("button", { name: "Test" }));
+  await screen.findByText("blocked.lab.internal", {
+    selector: "[data-card] *",
+  });
+  const tester = grids().find((list) => list.textContent?.includes("0.0.0.0"));
+  expect(tester?.querySelector("table")).toBeNull();
+  expect(cardsOf(tester).length).toBeGreaterThan(1);
 });

@@ -6,18 +6,13 @@ import Button from "@mui/material/Button";
 import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableFooter from "@mui/material/TableFooter";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { navigate, useLocation } from "../navigation";
+import { type ListColumn, ListTable } from "../table/ListTable";
 import { keyer } from "../unique";
 
 const PAGE = "/ferrowall/www/status_wireless.php";
@@ -55,31 +50,23 @@ function Listing({
         {title}
         {action}
       </Typography>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            {columns.map((column) => (
-              <TableCell key={column}>{column}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={rowKey(row.join("\u0000"))}>
-              {columns.map((column, at) => (
-                <TableCell key={column}>{row[at] ?? ""}</TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-        {footer && (
-          <TableFooter>
-            <TableRow>
-              <TableCell colSpan={columns.length}>{footer}</TableCell>
-            </TableRow>
-          </TableFooter>
+      <ListTable
+        size="small"
+        rows={rows}
+        rowKey={(row) => rowKey(row.join("\u0000"))}
+        columns={columns.map(
+          (column, at): ListColumn<string[]> => ({
+            id: column,
+            header: column,
+            cell: (row) => row[at] ?? "",
+          }),
         )}
-      </Table>
+        footer={
+          footer
+            ? [[{ node: footer, props: { colSpan: columns.length } }]]
+            : undefined
+        }
+      />
     </Paper>
   );
 }

@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../test/phone";
 import { stubFetch } from "../test/recorded";
 import { StatusWireless } from "./status_wireless";
 
@@ -40,4 +41,51 @@ test("a rescan or a missing interface follows the page's redirect", async () => 
   window.history.replaceState({}, "", "/status_wireless.php");
   render(<StatusWireless />);
   await waitFor(() => expect(window.location.pathname).toBe("/index.php"));
+});
+
+test("on a phone the scan and the stations are cards, the flags after them", async () => {
+  phone();
+  stubFetch(
+    () =>
+      new Response(
+        JSON.stringify({
+          if: "opt3",
+          scan: [["lab", "aa:bb:cc:dd:ee:01", "6", "54M", "-40", "100", "EP"]],
+          stations: [
+            [
+              "aa:bb:cc:dd:ee:02",
+              "1",
+              "6",
+              "54M",
+              "-50",
+              "0",
+              "1",
+              "2",
+              "ES",
+              "b",
+            ],
+            [
+              "aa:bb:cc:dd:ee:03",
+              "2",
+              "6",
+              "54M",
+              "-60",
+              "0",
+              "1",
+              "2",
+              "ES",
+              "b",
+            ],
+          ],
+        }),
+      ),
+  );
+  render(<StatusWireless />);
+  await screen.findByText("Associated or ad-hoc peers");
+  const [scan, stations] = grids();
+  expect(document.querySelector("table")).toBeNull();
+  expect(cardsOf(scan)).toHaveLength(1);
+  expect(cardsOf(stations)).toHaveLength(2);
+  expect(stations).toHaveTextContent("Flags:");
+  expect(scan).not.toHaveTextContent("Flags:");
 });

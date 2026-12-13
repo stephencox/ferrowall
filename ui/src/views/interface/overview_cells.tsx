@@ -4,14 +4,10 @@
 import PowerIcon from "@mui/icons-material/Power";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import { Fragment, useState, type ReactNode } from "react";
 import type { Row } from "../../grid/search";
+import { type ListColumn, ListTable } from "../../table/ListTable";
 import { keyer } from "../../unique";
 
 export const text = (value: unknown) =>
@@ -152,33 +148,26 @@ export function lineRate(value: string) {
 
 /** `createTable()`: an object as one row under its keys. */
 function Small({ data }: { data: Record<string, unknown> }) {
-  const keys = Object.keys(data);
   return (
-    <Table size="small">
-      <TableHead>
-        <TableRow>
-          {keys.map((key) => (
-            <TableCell key={key}>{key}</TableCell>
-          ))}
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        <TableRow>
-          {keys.map((key) => {
-            const value = data[key];
-            return (
-              <TableCell key={key}>
-                {Array.isArray(value) ? (
-                  <Lines lines={value.map(text)} />
-                ) : (
-                  text(value)
-                )}
-              </TableCell>
+    <ListTable
+      size="small"
+      rows={[data]}
+      rowKey={() => "values"}
+      columns={Object.keys(data).map(
+        (key): ListColumn<typeof data> => ({
+          id: key,
+          header: key,
+          cell: (row) => {
+            const value = row[key];
+            return Array.isArray(value) ? (
+              <Lines lines={value.map(text)} />
+            ) : (
+              text(value)
             );
-          })}
-        </TableRow>
-      </TableBody>
-    </Table>
+          },
+        }),
+      )}
+    />
   );
 }
 

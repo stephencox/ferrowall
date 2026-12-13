@@ -10,11 +10,6 @@ import CircularProgress from "@mui/material/CircularProgress";
 import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
 import { useState } from "react";
 import { call } from "../../api";
@@ -25,6 +20,7 @@ import type { FieldValue, FormDefinition } from "../../forms/types";
 import { useForm, useFormGrid } from "../../forms/useForm";
 import { ModelGrid } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
+import { type ListColumn, ListTable } from "../../table/ListTable";
 import { Expand } from "../interface/overview_cells";
 import { SETTINGS, UnboundService } from "./shared";
 
@@ -115,31 +111,25 @@ function Tester({ form }: { form: FormDefinition }) {
         </Button>
       </Box>
       {failure && <Alert severity="error">{failure}</Alert>}
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            {COLUMNS.map(([key, title]) => (
-              <TableCell key={key}>{t(title)}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {/* One row per domain: the answer's keys, so each once. */}
-          {rows.map((row) => (
-            <TableRow key={cell(row.domain)}>
-              {COLUMNS.map(([key]) => (
-                <TableCell key={key}>
-                  {key === "source_nets" ? (
-                    <Expand value={row[key]} />
-                  ) : (
-                    cell(row[key])
-                  )}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      {/* One row per domain: the answer's keys, so each once. */}
+      <ListTable
+        size="small"
+        rows={rows}
+        rowKey={(row) => cell(row.domain)}
+        columns={COLUMNS.map(
+          ([key, title]): ListColumn<Record<string, unknown>> => ({
+            id: key,
+            header: t(title),
+            card: key === "status" ? "status" : undefined,
+            cell: (row) =>
+              key === "source_nets" ? (
+                <Expand value={row[key]} />
+              ) : (
+                cell(row[key])
+              ),
+          }),
+        )}
+      />
     </Stack>
   );
 }

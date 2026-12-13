@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { diagnosticsAnswer, stubFetch } from "../../test/recorded";
 import { DiagnosticsMemory } from "./treeview";
 
@@ -65,4 +66,21 @@ test("a section opens as a table on double click", async () => {
     within(dialog).getByRole("columnheader", { name: "name" }),
   ).toBeVisible();
   expect(within(dialog).getByText("kstack_cache")).toBeVisible();
+});
+
+test("on a phone a section opens as cards", async () => {
+  phone();
+  serve();
+  render(<DiagnosticsMemory tab="" />);
+  const tree = await screen.findByRole("tree");
+  await userEvent.click(within(tree).getByText("vmstat"));
+  await userEvent.click(within(tree).getByText("memory-zone-statistics"));
+  await userEvent.dblClick(within(tree).getByText("zone"));
+  const dialog = await screen.findByRole("dialog", {
+    name: "vmstat.memory-zone-statistics.zone",
+  });
+  const [list] = grids(dialog);
+  expect(list?.querySelector("table")).toBeNull();
+  expect(cardsOf(list).length).toBeGreaterThan(0);
+  expect(list).toHaveTextContent("kstack_cache");
 });

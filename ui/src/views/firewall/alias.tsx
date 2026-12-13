@@ -32,7 +32,6 @@ import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
-import TableFooter from "@mui/material/TableFooter";
 import TableRow from "@mui/material/TableRow";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
@@ -65,6 +64,7 @@ import type {
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { ListTable } from "../../table/ListTable";
 import { peek } from "../../lastData";
 import { useRequest } from "../../request";
 import { download } from "../trust/shared";
@@ -689,31 +689,33 @@ function ImportDialog({
           onChange={(event) => setFile(event.target.files?.[0])}
         />
         {messages && (
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>{t("source")}</TableCell>
-                <TableCell>{t("message")}</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {messages.map(([source, message]) => (
-                <TableRow key={source}>
-                  <TableCell>{source}</TableCell>
-                  <TableCell>{message}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-            <TableFooter>
-              <TableRow>
-                <TableCell colSpan={2}>
-                  {t(
+          <ListTable
+            size="small"
+            rows={messages}
+            rowKey={([source]) => source}
+            columns={[
+              {
+                id: "source",
+                header: t("source"),
+                cell: ([source]) => source,
+              },
+              {
+                id: "message",
+                header: t("message"),
+                cell: ([, message]) => message,
+              },
+            ]}
+            footer={[
+              [
+                {
+                  props: { colSpan: 2 },
+                  node: t(
                     "Please note that none of the aliases provided are imported due to the errors above",
-                  )}
-                </TableCell>
-              </TableRow>
-            </TableFooter>
-          </Table>
+                  ),
+                },
+              ],
+            ]}
+          />
         )}
       </DialogContent>
       <DialogActions>

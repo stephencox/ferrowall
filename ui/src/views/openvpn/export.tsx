@@ -9,11 +9,6 @@ import IconButton from "@mui/material/IconButton";
 import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
@@ -31,6 +26,7 @@ import { toModel, type ModelData } from "../../forms/model";
 import type { FieldValue, FormDefinition } from "../../forms/types";
 import { useForm } from "../../forms/useForm";
 import { useTranslations } from "../../i18n";
+import { ListTable } from "../../table/ListTable";
 import { chosen, download } from "../trust/shared";
 
 const API = "/api/openvpn/export/";
@@ -288,32 +284,37 @@ export function OpenVpnExport() {
             onChange={(event) => setNeedle(event.target.value)}
           />
         </Stack>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>{t("Certificate")}</TableCell>
-              <TableCell>{t("Linked user")}</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map(([certref, account]) => (
-              <TableRow key={certref}>
-                <TableCell>{account.description}</TableCell>
-                <TableCell>{account.users.join(",")}</TableCell>
-                <TableCell>
-                  <IconButton
-                    size="small"
-                    aria-label={t("Download")}
-                    onClick={() => void exportFor(certref)}
-                  >
-                    <DownloadIcon fontSize="small" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ListTable
+          size="small"
+          rows={rows}
+          rowKey={([certref]) => certref}
+          columns={[
+            {
+              id: "certificate",
+              header: t("Certificate"),
+              cell: ([, account]) => account.description,
+            },
+            {
+              id: "user",
+              header: t("Linked user"),
+              cell: ([, account]) => account.users.join(","),
+            },
+            {
+              // Stock's download is its own button; on a card it stays one tap away.
+              id: "download",
+              header: null,
+              cell: ([certref]) => (
+                <IconButton
+                  size="small"
+                  aria-label={t("Download")}
+                  onClick={() => void exportFor(certref)}
+                >
+                  <DownloadIcon fontSize="small" />
+                </IconButton>
+              ),
+            },
+          ]}
+        />
       </Paper>
     </Stack>
   );

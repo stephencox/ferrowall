@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { recording } from "../../test/recorded";
 import {
   clientSeries,
@@ -108,4 +109,32 @@ test("the quick action allows what a policy blocks and blocks the rest", () => {
   expect(quickAction(policy, "p", "z.lab", "Block", "p", "")).toBe("allow");
   expect(quickAction(policy, "p", "z.lab", "Block", "q", "ag")).toBe("allow");
   expect(quickAction(policy, "p", "z.lab", "Block", "q", "")).toBe("block");
+});
+
+test("on a phone the policies are cards, Block one tap away", async () => {
+  phone();
+  const sent = serve();
+  render(<UnboundOverview />);
+  await userEvent.click(await screen.findByRole("tab", { name: "Details" }));
+  const [first] = await screen.findAllByText(/lab-a\.lab\.internal\./);
+  const card = first?.closest<HTMLElement>("[data-card]");
+  if (!card) throw new Error("no query card");
+  await userEvent.click(
+    within(card).getByRole("button", { name: "Quick action" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByText("lab_policy");
+  const [list] = grids(dialog);
+  expect(list?.querySelector("table")).toBeNull();
+  const cards = cardsOf(list);
+  expect(cards).toHaveLength(1);
+  await userEvent.click(
+    within(cards[0] as HTMLElement).getByRole("button", { name: "Actions" }),
+  );
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Block" }));
+  await waitFor(() =>
+    expect(posted(sent, "/api/unbound/settings/update_blocklist")).toHaveLength(
+      1,
+    ),
+  );
 });

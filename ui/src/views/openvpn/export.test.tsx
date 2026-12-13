@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import {
   recordedForm,
   recording,
@@ -97,4 +98,22 @@ test("the accounts search filters the rows", async () => {
   await userEvent.type(screen.getByPlaceholderText("Search"), "server");
   expect(screen.queryByText("lab_ovpn_user", { selector: "td" })).toBeNull();
   expect(screen.getByText("lab_ovpn_server")).toBeVisible();
+});
+
+test("on a phone the accounts are cards, Download on each", async () => {
+  phone();
+  const sent = serve();
+  render(<OpenVpnExport />);
+  await waitFor(() => expect(cardsOf(grids()[0]).length).toBeGreaterThan(0));
+  const [list] = grids();
+  expect(list?.querySelector("table")).toBeNull();
+  const first = cardsOf(list).find((card) =>
+    card.textContent?.includes("lab_ovpn_user"),
+  );
+  if (!first) throw new Error("no account card");
+  // The download button is in the card, not behind its Actions menu.
+  await userEvent.click(
+    within(first).getByRole("button", { name: "Download" }),
+  );
+  await waitFor(() => expect(downloads(sent)).toHaveLength(1));
 });

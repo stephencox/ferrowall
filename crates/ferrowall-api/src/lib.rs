@@ -32,6 +32,7 @@ pub mod ntpd;
 pub mod openvpn;
 pub mod php;
 pub mod radvd;
+pub mod read_cache;
 pub mod routes;
 pub mod routing;
 pub mod server;
@@ -140,6 +141,8 @@ pub struct AppState {
     pub locale_dir: PathBuf,
     /// The box's time zone (`/etc/localtime`), as PHP's `date()` and diff print times.
     pub zone: jiff::tz::TimeZone,
+    /// Slow reads' answers, kept a few seconds and emptied by every request that isn't a read.
+    pub reads: read_cache::ReadCache,
     acl: Mutex<(Instant, Arc<acl::Acl>)>,
     catalogs: Mutex<HashMap<String, Arc<Catalog>>>,
 }
@@ -197,6 +200,7 @@ impl AppState {
             auth: auth::authentication_factory::AuthenticationFactory::new(),
             locale_dir: PathBuf::from("/usr/local/share/locale"),
             zone: jiff::tz::TimeZone::system(),
+            reads: read_cache::ReadCache::installed(),
             acl: Mutex::new((Instant::now(), acl)),
             catalogs: Mutex::new(HashMap::new()),
         }
@@ -354,17 +358,40 @@ impl Incoming {
 }
 
 impl Router {
+    /// A request that isn't a read empties the read cache before it is routed, whatever its
+    /// route (API, legacy page, upload) and even if it is then refused, and again once it is
+    /// answered, so a read sent while it ran keeps nothing that predates it.
     pub async fn handle<B>(&self, request: Request<B>, remote: SocketAddr) -> Response<AnyBody>
     where
         B: Body + Send + 'static,
         B::Data: Send,
         B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
     {
-        let remote = remote.ip().to_canonical();
         let uri = request.uri().path_and_query().map_or_else(
             || request.uri().path().to_string(),
             |raw| raw.as_str().to_string(),
         );
+        if read_cache::is_read_request(request.method(), &uri) {
+            return self.route(request, remote, uri).await;
+        }
+        self.state.reads.forget_all();
+        let answer = self.route(request, remote, uri).await;
+        self.state.reads.forget_all();
+        answer
+    }
+
+    async fn route<B>(
+        &self,
+        request: Request<B>,
+        remote: SocketAddr,
+        uri: String,
+    ) -> Response<AnyBody>
+    where
+        B: Body + Send + 'static,
+        B::Data: Send,
+        B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
+    {
+        let remote = remote.ip().to_canonical();
         let path = request.uri().path().to_string();
         let local = request
             .extensions()

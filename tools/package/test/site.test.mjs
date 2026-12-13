@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseChangelog, renderMarkdown, renderPage } from "../site.mjs";
 
 const FIXTURE = `What changed.
@@ -213,6 +217,64 @@ test("the real changelog renders", () => {
   const outside = html.replace(/<details[\s\S]*?<\/details>/g, "");
   assert.match(outside, new RegExp(`<h2>${first.replaceAll(".", "\\.")} \\(`));
   assert.equal(html.match(/<details/g).length, headings.length);
-  assert.match(html, /OPNsense 26\.7\.11</);
+  const opnsense =
+    /verified against OPNsense ([0-9][0-9A-Za-z._]*[0-9A-Za-z])/.exec(
+      releases[0].body,
+    )[1];
+  assert.match(
+    html,
+    new RegExp(`OPNsense ${opnsense.replaceAll(".", "\\.")}<`),
+  );
   assert.doesNotMatch(html, /<a href="https:\/\/stephencox\.github\.io/);
+});
+
+test("the newest release's summary is italic", () => {
+  const html = renderPage(parseChangelog(FIXTURE));
+  assert.match(html, /<p><em>Third\.<\/em><\/p>/);
+  assert.doesNotMatch(html, /<em>Second\./);
+});
+
+test("a malformed release heading throws", () => {
+  assert.throws(
+    () =>
+      parseChangelog(
+        "## 0.5.0 (2027-01-01\n\nBody.\n\n## 0.4.0 (2026-12-13)\n\nOld.\n",
+      ),
+    /0\.5\.0 \(2027-01-01/,
+  );
+});
+
+const SITE = fileURLToPath(new URL("../site.mjs", import.meta.url));
+function cli(content) {
+  const file = join(mkdtempSync(join(tmpdir(), "site-")), "CHANGELOG.md");
+  if (content !== null) writeFileSync(file, content);
+  return spawnSync("node", [SITE, file], { encoding: "utf8" });
+}
+
+test("the CLI exits 2 for a malformed heading", () => {
+  const run = cli("## 0.5.0 (2027-01-01\n\nBody.\n");
+  assert.equal(run.status, 2);
+  assert.equal(run.stdout, "");
+  assert.match(run.stderr, /^site: /);
+});
+
+test("the CLI exits 2 when no release parses", () => {
+  for (const text of ["", "Just text.\n"]) {
+    const run = cli(text);
+    assert.equal(run.status, 2);
+    assert.equal(run.stdout, "");
+    assert.match(run.stderr, /no releases/);
+  }
+});
+
+test("the CLI exits 2 for an unreadable changelog", () => {
+  const run = cli(null);
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /^site: cannot read .*CHANGELOG\.md\n$/);
+});
+
+test("the CLI renders a good changelog", () => {
+  const run = cli(FIXTURE);
+  assert.equal(run.status, 0);
+  assert.match(run.stdout, /^<!doctype html>/);
 });

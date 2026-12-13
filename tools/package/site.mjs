@@ -110,7 +110,7 @@ export function parseChangelog(text) {
       current = { version: heading[1], date: heading[2], lines: [] };
       releases.push(current);
     } else if (/^## [0-9]/.test(line)) {
-      current = null;
+      throw new Error(`malformed release heading: ${line}`);
     } else if (current) {
       current.lines.push(line);
     }
@@ -164,7 +164,9 @@ pre.after(button);
 
 function renderRelease(release, level) {
   const body = release.body ? renderMarkdown(release.body) : "";
-  const summary = release.summary ? `<p>${inline(release.summary)}</p>` : "";
+  const summary = release.summary
+    ? `<p><em>${inline(release.summary)}</em></p>`
+    : "";
   return `<h${level}>${escapeHtml(release.version)} (${escapeHtml(release.date)})</h${level}>\n${summary}\n${body}`;
 }
 
@@ -236,7 +238,24 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error("usage: node site.mjs <changelog>");
     process.exit(2);
   }
-  process.stdout.write(
-    renderPage(parseChangelog(readFileSync(process.argv[2], "utf8"))),
-  );
+  const file = process.argv[2];
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    console.error(`site: cannot read ${file}`);
+    process.exit(2);
+  }
+  let releases;
+  try {
+    releases = parseChangelog(text);
+  } catch (error) {
+    console.error(`site: ${file}: ${error.message}`);
+    process.exit(2);
+  }
+  if (releases.length === 0) {
+    console.error(`site: no releases in ${file}`);
+    process.exit(2);
+  }
+  process.stdout.write(renderPage(releases));
 }

@@ -309,7 +309,12 @@ export function TimeChart({
   return (
     <Stack spacing={1}>
       {!bubbles && legend && (
-        <Stack direction="row" spacing={2} sx={{ justifyContent: "center" }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          useFlexGap
+          sx={{ justifyContent: "center", flexWrap: "wrap" }}
+        >
           {shown.map((one, index) => (
             <Stack
               key={one.label}

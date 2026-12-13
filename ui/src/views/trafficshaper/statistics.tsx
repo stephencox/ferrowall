@@ -18,14 +18,19 @@ import Tab from "@mui/material/Tab";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
-import TableFooter from "@mui/material/TableFooter";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
 import Tooltip from "@mui/material/Tooltip";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import Typography from "@mui/material/Typography";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { call } from "../../api";
 import { useTranslations } from "../../i18n";
+import {
+  type ListCell,
+  type ListColumn,
+  ListTable,
+} from "../../table/ListTable";
 import { keyer } from "../../unique";
 
 interface Flow {
@@ -45,6 +50,11 @@ interface Rule {
   accessed?: string;
   accessed_epoch?: number;
 }
+
+/** An item, or one of its rules when they are shown: the list's flat rows. */
+type Row =
+  | { kind: "item"; key: string; item: Item }
+  | { kind: "rule"; key: string; rule: Rule };
 
 interface Item {
   type: string;
@@ -140,12 +150,13 @@ export function TrafficShaperStatistics() {
   useEffect(load, [load]);
   const totals = pipeTotals(items ?? []);
 
-  const row = (item: Item) => {
+  /** An item's row: its icon, number, description, bandwidth or weight, and counts. */
+  const itemCells = (item: Item): ReactNode[] => {
     const id = String(item.id);
     const pipe = totals.get(id.split(".")[0] ?? "");
     let icon = <QuestionMarkIcon fontSize="small" />;
-    let property: React.ReactNode = null;
-    let counts: React.ReactNode[] = [null, null, ""];
+    let property: ReactNode = null;
+    let counts: ReactNode[] = [null, null, ""];
     if (item.type === "pipe") {
       icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
       property = (
@@ -187,76 +198,133 @@ export function TrafficShaperStatistics() {
         ];
       }
     }
-    return (
-      <TableRow
-        sx={
-          item.type === "pipe"
-            ? { bgcolor: "rgba(73, 173, 255, 0.1)" }
-            : undefined
-        }
-      >
-        <TableCell>{icon}</TableCell>
-        <TableCell>{id}</TableCell>
-        <TableCell>{item.description}</TableCell>
-        <TableCell>{property}</TableCell>
-        <TableCell>{counts[0]}</TableCell>
-        <TableCell>{counts[1]}</TableCell>
-        <TableCell>{counts[2]}</TableCell>
-      </TableRow>
-    );
+    return [icon, id, item.description, property, ...counts];
   };
 
-  const flows = (item: Item) => {
-    // A flow is its protocol, source and destination.
+  const ruleCells = (rule: Rule): ReactNode[] => [
+    <SwapHorizIcon key="icon" fontSize="small" />,
+    null,
+    rule.description,
+    null,
+    formatSizeUnits(rule.pkts),
+    formatSizeUnits(rule.bytes),
+    rule.accessed,
+  ];
+
+  const headings = [
+    t("Proto"),
+    t("Source"),
+    t("Destination"),
+    t("Pkt"),
+    t("Bytes"),
+    t("Drop Pkt"),
+    t("Drop Bytes"),
+  ];
+  const flowValues = (flow: Flow) => [
+    flow.Prot,
+    flow.Source,
+    flow.Destination,
+    formatSizeUnits(flow.pkt),
+    formatSizeUnits(flow.bytes),
+    formatSizeUnits(flow.drop_pkt),
+    formatSizeUnits(flow.drop_bytes),
+  ];
+  // A flow is its protocol, source and destination (a repeat numbered).
+  const flowKeyOf = (flow: Flow, flowKey: (text: string) => string) =>
+    flowKey(`${flow.Prot} ${flow.Source} ${flow.Destination}`);
+
+  /** The flows as stock's nested table: desktop only, as the row's own two cells. */
+  const flowCells = (item: Item): ListCell[] | undefined => {
+    if (!showFlows || (item.flows ?? []).length === 0) return undefined;
     const flowKey = keyer();
-    return (
-      <TableRow>
-        <TableCell colSpan={3} />
-        <TableCell colSpan={4}>
+    return [
+      { node: null, props: { colSpan: 3 } },
+      {
+        props: { colSpan: 4 },
+        node: (
           <Table size="small">
             <TableHead>
               <TableRow>
                 <TableCell colSpan={7}>{t("Current Activity")}</TableCell>
               </TableRow>
               <TableRow>
-                {[
-                  t("Proto"),
-                  t("Source"),
-                  t("Destination"),
-                  t("Pkt"),
-                  t("Bytes"),
-                  t("Drop Pkt"),
-                  t("Drop Bytes"),
-                ].map((heading) => (
+                {headings.map((heading) => (
                   <TableCell key={heading}>{heading}</TableCell>
                 ))}
               </TableRow>
             </TableHead>
             <TableBody>
               {(item.flows ?? []).map((flow) => (
-                <TableRow
-                  key={flowKey(
-                    `${flow.Prot} ${flow.Source} ${flow.Destination}`,
-                  )}
-                >
-                  <TableCell>{flow.Prot}</TableCell>
-                  <TableCell>{flow.Source}</TableCell>
-                  <TableCell>{flow.Destination}</TableCell>
-                  <TableCell>{formatSizeUnits(flow.pkt)}</TableCell>
-                  <TableCell>{formatSizeUnits(flow.bytes)}</TableCell>
-                  <TableCell>{formatSizeUnits(flow.drop_pkt)}</TableCell>
-                  <TableCell>{formatSizeUnits(flow.drop_bytes)}</TableCell>
+                <TableRow key={flowKeyOf(flow, flowKey)}>
+                  {flowValues(flow).map((value, at) => (
+                    <TableCell key={headings[at]}>{value}</TableCell>
+                  ))}
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </TableCell>
-      </TableRow>
+        ),
+      },
+    ];
+  };
+
+  /** The flows on a card: each as "header: value" lines. */
+  const flowLines = (item: Item): ReactNode => {
+    if (!showFlows || (item.flows ?? []).length === 0) return undefined;
+    const flowKey = keyer();
+    return (
+      <Stack spacing={1} useFlexGap sx={{ mt: 1 }}>
+        <Typography variant="subtitle2">{t("Current Activity")}</Typography>
+        {(item.flows ?? []).map((flow) => (
+          <Box
+            key={flowKeyOf(flow, flowKey)}
+            sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+          >
+            {flowValues(flow).map((value, at) => (
+              <Typography key={headings[at]} variant="body2">
+                {`${headings[at]}: ${String(value ?? "")}`}
+              </Typography>
+            ))}
+          </Box>
+        ))}
+      </Stack>
     );
   };
 
-  // A pipe or queue is its id (a repeat numbered).
+  // A pipe or queue is its id (a repeat numbered), then its rules when asked; a rule is
+  // its description (a repeat numbered).
   const itemKey = keyer();
+  const rows: Row[] = (items ?? []).flatMap((item) => {
+    const ruleKey = keyer();
+    const key = itemKey(String(item.id));
+    return [
+      { kind: "item" as const, key, item },
+      ...(showRules ? (item.rules ?? []) : []).map((rule) => ({
+        kind: "rule" as const,
+        key: `${key} rule ${ruleKey(rule.description ?? "")}`,
+        rule,
+      })),
+    ];
+  });
+  const cellsOf = (row: Row) =>
+    row.kind === "item" ? itemCells(row.item) : ruleCells(row.rule);
+  const columns = (
+    [
+      { id: "icon", header: null, headerProps: { sx: { width: 40 } } },
+      { id: "id", header: t("#") },
+      { id: "description", header: t("Description"), card: "title" },
+      { id: "bandwidth", header: t("Bandwidth") },
+      { id: "packets", header: t("Packets") },
+      { id: "bytes", header: t("Bytes") },
+      { id: "accessed", header: t("Accessed") },
+    ] as const
+  ).map(
+    (column, at): ListColumn<Row> => ({
+      ...column,
+      cell: (row) => cellsOf(row)[at],
+    }),
+  );
+
   return (
     <Stack spacing={2}>
       <Tabs value={0}>
@@ -289,58 +357,33 @@ export function TrafficShaperStatistics() {
           </IconButton>
         </Box>
       </Stack>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell sx={{ width: 40 }} />
-            <TableCell>{t("#")}</TableCell>
-            <TableCell>{t("Description")}</TableCell>
-            <TableCell>{t("Bandwidth")}</TableCell>
-            <TableCell>{t("Packets")}</TableCell>
-            <TableCell>{t("Bytes")}</TableCell>
-            <TableCell>{t("Accessed")}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items === undefined && (
-            <TableRow>
-              <TableCell colSpan={7}>
-                <CircularProgress size={12} /> {t("Loading")}
-              </TableCell>
-            </TableRow>
-          )}
-          {(items ?? []).map((item) => {
-            // A rule is its description (a repeat numbered).
-            const ruleKey = keyer();
-            return (
-              <Fragment key={itemKey(String(item.id))}>
-                {row(item)}
-                {showFlows && (item.flows ?? []).length > 0 && flows(item)}
-                {showRules &&
-                  (item.rules ?? []).map((rule) => (
-                    <TableRow key={ruleKey(rule.description ?? "")}>
-                      <TableCell>
-                        <SwapHorizIcon fontSize="small" />
-                      </TableCell>
-                      <TableCell />
-                      <TableCell>{rule.description}</TableCell>
-                      <TableCell />
-                      <TableCell>{formatSizeUnits(rule.pkts)}</TableCell>
-                      <TableCell>{formatSizeUnits(rule.bytes)}</TableCell>
-                      <TableCell>{rule.accessed}</TableCell>
-                    </TableRow>
-                  ))}
-              </Fragment>
-            );
-          })}
-        </TableBody>
-        <TableFooter>
-          <TableRow>
-            <TableCell colSpan={7}>
-              <strong>{t("Legend")}</strong>
-            </TableCell>
-          </TableRow>
-          {(
+      <ListTable
+        size="small"
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.key}
+        rowProps={(row) =>
+          row.kind === "item" && row.item.type === "pipe"
+            ? { sx: { bgcolor: "rgba(73, 173, 255, 0.1)" } }
+            : {}
+        }
+        isChild={(row) => row.kind === "rule" || row.item.type === "queue"}
+        detail={(row) =>
+          row.kind === "item" ? flowLines(row.item) : undefined
+        }
+        detailCells={(row) =>
+          row.kind === "item" ? flowCells(row.item) : undefined
+        }
+        empty={
+          items === undefined ? (
+            <>
+              <CircularProgress size={12} /> {t("Loading")}
+            </>
+          ) : undefined
+        }
+        footer={[
+          [{ node: <strong>{t("Legend")}</strong>, props: { colSpan: 7 } }],
+          ...(
             [
               [
                 <CheckBoxOutlineBlankIcon key="pipe" fontSize="small" />,
@@ -349,15 +392,13 @@ export function TrafficShaperStatistics() {
               [<AddIcon key="queue" fontSize="small" />, t("Queue")],
               [<SwapHorizIcon key="rule" fontSize="small" />, t("Rule")],
             ] as const
-          ).map(([icon, label]) => (
-            <TableRow key={label}>
-              <TableCell>{icon}</TableCell>
-              <TableCell>{label}</TableCell>
-              <TableCell colSpan={5} />
-            </TableRow>
-          ))}
-        </TableFooter>
-      </Table>
+          ).map(([icon, label]) => [
+            { node: icon },
+            { node: label },
+            { node: null, props: { colSpan: 5 } },
+          ]),
+        ]}
+      />
     </Stack>
   );
 }

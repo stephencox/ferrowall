@@ -425,3 +425,14 @@ test("the axis text takes the page's text colour, so it reads in dark mode too",
   for (const text of texts)
     expect(text).toHaveAttribute("fill", "currentColor");
 });
+
+test("a long legend wraps instead of running past the chart", () => {
+  render(<TimeChart title="Queries" series={two} logarithmic={false} />);
+  const legend = screen.getByText("Total").closest("div")?.parentElement;
+  if (!legend) throw new Error("no legend");
+  const style = getComputedStyle(legend);
+  expect(style.flexWrap).toBe("wrap");
+  // Gaps, not margins: margins between wrapped rows would misplace them.
+  expect(style.columnGap).not.toBe("");
+  expect(style.columnGap).not.toBe("normal");
+});

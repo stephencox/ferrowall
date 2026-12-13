@@ -6,3 +6,4 @@
 /.superpowers
 /build/
 /node_modules
+*.tsbuildinfo

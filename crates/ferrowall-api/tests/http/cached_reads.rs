@@ -45,7 +45,13 @@ async fn body(lab: &Lab, read: &Read) -> String {
 
 /// The body `read` gets with configd answering `answer`, in a lab of its own.
 async fn fresh(read: &Read, answer: &str) -> String {
+    fresh_in(read, answer, |_| {}).await
+}
+
+/// [`fresh`] in a lab `setup` has prepared.
+async fn fresh_in(read: &Read, answer: &str, setup: fn(&Lab)) -> String {
     let lab = lab_with(&[]);
+    setup(&lab);
     *answering(&lab, read.action).lock().unwrap() = answer.to_string();
     body(&lab, read).await
 }
@@ -66,9 +72,14 @@ async fn write(lab: &Lab) {
 /// `read` with configd answering each of `answers` in turn: the first is kept while configd's
 /// answer changes, the second shows after a write, the third once the clock is 5 s on.
 async fn shows_changes(read: Read, answers: [&str; 3]) {
+    shows_changes_in(read, answers, |_| {}).await;
+}
+
+/// [`shows_changes`] in labs `setup` has prepared.
+async fn shows_changes_in(read: Read, answers: [&str; 3], setup: fn(&Lab)) {
     let mut expected = Vec::new();
     for answer in answers {
-        expected.push(fresh(&read, answer).await);
+        expected.push(fresh_in(&read, answer, setup).await);
     }
     assert_ne!(
         expected[0], expected[1],
@@ -82,6 +93,7 @@ async fn shows_changes(read: Read, answers: [&str; 3]) {
     );
 
     let lab = lab_with(&[]);
+    setup(&lab);
     let answer = answering(&lab, read.action);
     *answer.lock().unwrap() = answers[0].to_string();
     assert_eq!(body(&lab, &read).await, expected[0], "{}", read.uri);
@@ -483,6 +495,146 @@ async fn the_health_list_shows_changes() {
             r#"{"system-a":{"topic":"system","itemName":"a","filename":"system-a.rrd"}}"#,
             r#"{"system-b":{"topic":"system","itemName":"b","filename":"system-b.rrd"}}"#,
             r#"{"system-c":{"topic":"system","itemName":"c","filename":"system-c.rrd"}}"#,
+        ],
+    )
+    .await;
+}
+
+/// A health graph's data (`health fetch` of the report's file).
+#[tokio::test]
+async fn a_health_graph_shows_changes() {
+    shows_changes(
+        Read {
+            method: "GET",
+            uri: "/api/diagnostics/systemhealth/get_system_health/system-a/0",
+            body: "",
+            action: "health fetch",
+        },
+        [
+            r#"{"sets":[{"ds":[{"key":"a","values":[[0,1]]}],"step_size":60}]}"#,
+            r#"{"sets":[{"ds":[{"key":"b","values":[[0,2]]}],"step_size":60}]}"#,
+            r#"{"sets":[{"ds":[{"key":"c","values":[[0,3]]}],"step_size":60}]}"#,
+        ],
+    )
+    .await;
+}
+
+/// The system information widget's OpenSSL version (`system openssl version`).
+#[tokio::test]
+async fn the_openssl_version_shows_changes() {
+    shows_changes(
+        Read {
+            method: "GET",
+            uri: "/api/diagnostics/system/system_information",
+            body: "",
+            action: "system openssl version",
+        },
+        [
+            "OpenSSL 3.0.1 14 Dec 2021",
+            "OpenSSL 3.0.2 15 Mar 2022",
+            "OpenSSL 3.0.3 3 May 2022",
+        ],
+    )
+    .await;
+}
+
+/// The DHCP relays' statuses (`service list 'dhcrelay'`), over the DHCP lab's two relays.
+#[tokio::test]
+async fn the_relay_statuses_show_changes() {
+    shows_changes_in(
+        Read {
+            method: "POST",
+            uri: "/api/dhcrelay/settings/search_relay",
+            body: r#"{"current":1,"rowCount":-1,"sort":{},"searchPhrase":""}"#,
+            action: "service list 'dhcrelay'",
+        },
+        [
+            r#"[{"id":"178f70ba-2fc6-45db-979f-c8f79b72a13c","status":"dhcrelay is running."}]"#,
+            r#"[{"id":"178f70ba-2fc6-45db-979f-c8f79b72a13c","status":"dhcrelay is not running."}]"#,
+            "[]",
+        ],
+        crate::lab::with_dhcp_lab,
+    )
+    .await;
+}
+
+/// The tunables' system values (`system sysctl gather`), which fill in a default's value and
+/// description where OPNsense's defaults leave them out.
+#[tokio::test]
+async fn the_tunables_system_values_show_changes() {
+    fn defaults(lab: &Lab) {
+        lab.configd
+            .answer("system sysctl defaults", r#"{"kern.lab":{"default":"1"}}"#);
+    }
+    shows_changes_in(
+        Read {
+            method: "POST",
+            uri: "/api/core/tunables/search_item",
+            body: r#"{"current":1,"rowCount":-1,"sort":{},"searchPhrase":"kern.lab"}"#,
+            action: "system sysctl gather",
+        },
+        [
+            r#"{"kern.lab":{"name":"kern.lab","value":"1","type":"w","description":"a"}}"#,
+            r#"{"kern.lab":{"name":"kern.lab","value":"2","type":"w","description":"b"}}"#,
+            r#"{"kern.lab":{"name":"kern.lab","value":"3","type":"w","description":"c"}}"#,
+        ],
+        defaults,
+    )
+    .await;
+}
+
+/// OPNsense's default tunables (`system sysctl defaults`), each listed beside the stored ones.
+#[tokio::test]
+async fn the_default_tunables_show_changes() {
+    shows_changes(
+        Read {
+            method: "POST",
+            uri: "/api/core/tunables/search_item",
+            body: r#"{"current":1,"rowCount":-1,"sort":{},"searchPhrase":"kern.lab"}"#,
+            action: "system sysctl defaults",
+        },
+        [
+            r#"{"kern.lab":{"default":"1","description":"a","type":"w"}}"#,
+            r#"{"kern.lab":{"default":"2","description":"b","type":"w"}}"#,
+            r#"{"kern.lab":{"default":"3","description":"c","type":"w"}}"#,
+        ],
+    )
+    .await;
+}
+
+/// The wizard's languages (`system list locales`).
+#[tokio::test]
+async fn the_wizards_languages_show_changes() {
+    shows_changes(
+        Read {
+            method: "GET",
+            uri: "/api/core/initial_setup/get",
+            body: "",
+            action: "system list locales",
+        },
+        [
+            r#"{"en_US":"English (a)"}"#,
+            r#"{"en_US":"English (b)"}"#,
+            r#"{"en_US":"English (c)"}"#,
+        ],
+    )
+    .await;
+}
+
+/// The wizard's time zones (`system list timezones`).
+#[tokio::test]
+async fn the_wizards_time_zones_show_changes() {
+    shows_changes(
+        Read {
+            method: "GET",
+            uri: "/api/core/initial_setup/get",
+            body: "",
+            action: "system list timezones",
+        },
+        [
+            r#"{"Etc/UTC":"UTC (a)"}"#,
+            r#"{"Etc/UTC":"UTC (b)"}"#,
+            r#"{"Etc/UTC":"UTC (c)"}"#,
         ],
     )
     .await;

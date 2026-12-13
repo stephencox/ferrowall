@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../test/phone";
 import { stubFetch, type Sent } from "../test/recorded";
 import { InterfacesPpps, InterfacesPppsEdit } from "./interfaces_ppps";
 
@@ -249,4 +250,39 @@ test("a saved link whose reconfigure fails stays on the page and says so", async
     await screen.findByText(/ferrowall interfaces ppps 'opt2'/),
   ).toBeVisible();
   expect(window.location.pathname).toBe("/interfaces_ppps_edit.php");
+});
+
+test("on a phone the links are cards: a tap edits, Delete asks as a desktop does", async () => {
+  phone();
+  const sent = serve();
+  render(<InterfacesPpps />);
+  await screen.findByText("pppoe0");
+  expect(document.querySelector("table")).toBeNull();
+  const [card] = cardsOf(grids()[0]);
+  if (!card) throw new Error("no card");
+  expect(card).toHaveTextContent("vtnet2");
+  // The header's Add is kept above the cards.
+  expect(screen.getByRole("link", { name: "Add" })).toHaveAttribute(
+    "href",
+    "/interfaces_ppps_edit.php",
+  );
+  await userEvent.click(within(card).getByRole("button", { name: "Actions" }));
+  expect(
+    screen.getAllByRole("menuitem").map((item) => item.textContent),
+  ).toEqual(["Edit", "Delete"]);
+  await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(
+    within(dialog).getByText(
+      "Do you really want to delete this PPP interface?",
+    ),
+  ).toBeVisible();
+  await userEvent.click(within(dialog).getByRole("button", { name: "Yes" }));
+  await waitFor(() =>
+    expect(posted(sent, LIST)).toEqual({ action: "del", id: "0" }),
+  );
+  await userEvent.click(screen.getByText(/pppoe0/));
+  expect(window.location.pathname + window.location.search).toBe(
+    "/interfaces_ppps_edit.php?id=0",
+  );
 });

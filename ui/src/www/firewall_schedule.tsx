@@ -25,6 +25,8 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { call } from "../api";
 import { describe } from "../forms/describe";
@@ -44,6 +46,7 @@ import {
   type Calendar,
   type Range,
 } from "./schedule_calendar";
+import { type ListColumn, ListTable } from "../table/ListTable";
 import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
 
 const LIST = "/ferrowall/www/firewall_schedule.php";
@@ -70,6 +73,43 @@ function Lines({ text }: { text: string }) {
         </Fragment>
       ))}
     </>
+  );
+}
+
+/** A schedule's time ranges: the page's nested table on a desktop, and a phone's card has
+ * them as lines (a table inside a card would scroll sideways). */
+function Ranges({ ranges }: { ranges: ScheduleRow["ranges"] }) {
+  const phone = !useMediaQuery(useTheme().breakpoints.up("sm"), {
+    defaultMatches: true,
+    noSsr: true,
+  });
+  if (phone)
+    return (
+      <>
+        {ranges.map((range, at) => (
+          <Box
+            key={`${String(at)}:${range.days}`}
+            sx={{ mt: at > 0 ? 0.5 : 0 }}
+          >
+            <Lines text={range.days} /> {range.time} {range.descr}
+          </Box>
+        ))}
+      </>
+    );
+  return (
+    <Table size="small">
+      <TableBody>
+        {ranges.map((range, at) => (
+          <TableRow key={`${String(at)}:${range.days}`}>
+            <TableCell>
+              <Lines text={range.days} />
+            </TableCell>
+            <TableCell>{range.time}</TableCell>
+            <TableCell>{range.descr}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 
@@ -103,6 +143,73 @@ export function FirewallSchedule() {
     }
   };
 
+  const edit = (schedule: ScheduleRow) =>
+    navigate(`${EDIT_PAGE}?id=${String(schedule.id)}`);
+  const add = (
+    <PageLink
+      href={EDIT_PAGE}
+      label={t("Add")}
+      icon={<AddIcon fontSize="small" />}
+    />
+  );
+  const columns: ListColumn<ScheduleRow>[] = [
+    {
+      id: "name",
+      header: t("Name"),
+      cell: (schedule) => (
+        <>
+          {schedule.name}{" "}
+          {schedule.active && (
+            <AccessTimeIcon
+              fontSize="small"
+              titleAccess={t("Schedule is currently active")}
+              aria-label={t("Schedule is currently active")}
+            />
+          )}
+        </>
+      ),
+    },
+    {
+      id: "ranges",
+      header: t("Time Range(s)"),
+      cell: (schedule) => <Ranges ranges={schedule.ranges} />,
+    },
+    {
+      id: "descr",
+      header: t("Description"),
+      cell: (schedule) => schedule.descr,
+    },
+    {
+      id: "commands",
+      header: add,
+      headerProps: { sx: { whiteSpace: "nowrap" } },
+      cellProps: { sx: { whiteSpace: "nowrap" } },
+      card: "hide",
+      cell: (schedule) => (
+        <>
+          <PageLink
+            href={`${EDIT_PAGE}?id=${String(schedule.id)}`}
+            label={t("Edit")}
+            icon={<EditIcon fontSize="small" />}
+          />
+          <IconButton
+            size="small"
+            aria-label={t("Delete")}
+            title={t("Delete")}
+            onClick={() => setDeleting(schedule.id)}
+          >
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+          <PageLink
+            href={`${EDIT_PAGE}?dup=${String(schedule.id)}`}
+            label={t("Clone")}
+            icon={<ContentCopyIcon fontSize="small" />}
+          />
+        </>
+      ),
+    },
+  ];
+
   if (!schedules)
     return failure ? (
       <Alert severity="error">{failure}</Alert>
@@ -114,79 +221,35 @@ export function FirewallSchedule() {
       {savemsg && <Alert severity="info">{savemsg}</Alert>}
       {failure && <Alert severity="error">{failure}</Alert>}
       <Paper variant="outlined">
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>{t("Name")}</TableCell>
-              <TableCell>{t("Time Range(s)")}</TableCell>
-              <TableCell>{t("Description")}</TableCell>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
-                <PageLink
-                  href={EDIT_PAGE}
-                  label={t("Add")}
-                  icon={<AddIcon fontSize="small" />}
-                />
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {schedules.map((schedule) => (
-              <TableRow
-                key={schedule.id}
-                onDoubleClick={() =>
-                  navigate(`${EDIT_PAGE}?id=${String(schedule.id)}`)
-                }
-              >
-                <TableCell>
-                  {schedule.name}{" "}
-                  {schedule.active && (
-                    <AccessTimeIcon
-                      fontSize="small"
-                      titleAccess={t("Schedule is currently active")}
-                      aria-label={t("Schedule is currently active")}
-                    />
-                  )}
-                </TableCell>
-                <TableCell>
-                  <Table size="small">
-                    <TableBody>
-                      {schedule.ranges.map((range, at) => (
-                        <TableRow key={`${String(at)}:${range.days}`}>
-                          <TableCell>
-                            <Lines text={range.days} />
-                          </TableCell>
-                          <TableCell>{range.time}</TableCell>
-                          <TableCell>{range.descr}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableCell>
-                <TableCell>{schedule.descr}</TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap" }}>
-                  <PageLink
-                    href={`${EDIT_PAGE}?id=${String(schedule.id)}`}
-                    label={t("Edit")}
-                    icon={<EditIcon fontSize="small" />}
-                  />
-                  <IconButton
-                    size="small"
-                    aria-label={t("Delete")}
-                    title={t("Delete")}
-                    onClick={() => setDeleting(schedule.id)}
-                  >
-                    <DeleteIcon fontSize="small" />
-                  </IconButton>
-                  <PageLink
-                    href={`${EDIT_PAGE}?dup=${String(schedule.id)}`}
-                    label={t("Clone")}
-                    icon={<ContentCopyIcon fontSize="small" />}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ListTable
+          size="small"
+          rows={schedules}
+          rowKey={(schedule) => String(schedule.id)}
+          rowProps={(schedule) => ({
+            onDoubleClick: () => edit(schedule),
+          })}
+          open={edit}
+          columns={columns}
+          commands={(schedule) => [
+            {
+              command: "edit",
+              label: t("Edit"),
+              run: () => edit(schedule),
+            },
+            {
+              command: "delete",
+              label: t("Delete"),
+              run: () => setDeleting(schedule.id),
+            },
+            {
+              command: "copy",
+              label: t("Clone"),
+              run: () => navigate(`${EDIT_PAGE}?dup=${String(schedule.id)}`),
+            },
+          ]}
+          // The stock header's Add link has no column on a phone's cards.
+          phoneHead={add}
+        />
       </Paper>
       {deleting !== undefined && (
         <Confirm

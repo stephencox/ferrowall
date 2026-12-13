@@ -30,8 +30,6 @@ import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
-import TableFooter from "@mui/material/TableFooter";
-import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import {
@@ -59,6 +57,7 @@ import {
   type Form,
 } from "./interfaces/common";
 import { Confirm, PageLink } from "./links";
+import { type ListColumn, ListTable } from "../table/ListTable";
 import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
 
 const LIST = "/ferrowall/www/firewall_scrub.php";
@@ -226,6 +225,139 @@ export function FirewallScrub() {
     setSelected((current) =>
       on ? [...current, id] : current.filter((other) => other !== id),
     );
+  const allChosen =
+    data.rules.length > 0 && selected.length === data.rules.length;
+  const chooseAll = (on: boolean) =>
+    setSelected(on ? data.rules.map((rule) => rule.id) : []);
+  const edit = (rule: Rule) => navigate(`${EDIT_PAGE}?id=${String(rule.id)}`);
+  // The header's last cell: Add, and the bulk move and delete.
+  const bulk = (
+    <>
+      <PageLink
+        href={EDIT_PAGE}
+        label={t("Add")}
+        icon={<AddIcon fontSize="small" />}
+      />
+      <IconButton
+        size="small"
+        aria-label={t("Move selected rules to end")}
+        title={t("Move selected rules to end")}
+        onClick={() => void act("move", data.rules.length)}
+      >
+        <KeyboardDoubleArrowDownIcon fontSize="small" />
+      </IconButton>
+      <IconButton
+        size="small"
+        aria-label={t("delete selected rules")}
+        title={t("delete selected rules")}
+        onClick={() => setDeleting("x")}
+      >
+        <DeleteIcon fontSize="small" />
+      </IconButton>
+    </>
+  );
+  const columns: ListColumn<Rule>[] = [
+    {
+      id: "select",
+      header: (
+        <Checkbox
+          size="small"
+          slotProps={{ input: { "aria-label": t("Select all") } }}
+          checked={allChosen}
+          onChange={(event) => chooseAll(event.target.checked)}
+        />
+      ),
+      cellProps: { sx: { whiteSpace: "nowrap" } },
+      // A phone's card has the checkbox itself, and the toggle in its Actions.
+      card: "hide",
+      cell: (rule) => (
+        <>
+          <Checkbox
+            size="small"
+            slotProps={{ input: { "aria-label": t("Select") } }}
+            checked={selected.includes(rule.id)}
+            onChange={(event) => choose(rule.id, event.target.checked)}
+          />
+          <IconButton
+            size="small"
+            aria-label={rule.disabled ? t("Enable") : t("Disable")}
+            title={rule.disabled ? t("Enable") : t("Disable")}
+            onClick={() => void act("toggle", rule.id)}
+          >
+            <PlayArrowIcon
+              fontSize="small"
+              color={rule.disabled ? "disabled" : "success"}
+            />
+          </IconButton>
+        </>
+      ),
+    },
+    {
+      id: "interfaces",
+      header: t("Interfaces"),
+      card: "title",
+      cellProps: {
+        sx: {
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          maxWidth: "30ch",
+        },
+      },
+      cell: (rule) => rule.interfaces,
+    },
+    {
+      id: "src",
+      header: t("Source"),
+      card: "labelled",
+      cell: (rule) => <NetworkCell cell={rule.src} />,
+    },
+    {
+      id: "dst",
+      header: t("Destination"),
+      card: "labelled",
+      cell: (rule) => <NetworkCell cell={rule.dst} />,
+    },
+    { id: "descr", header: t("Description"), cell: (rule) => rule.descr },
+    {
+      id: "commands",
+      header: bulk,
+      headerProps: { sx: { whiteSpace: "nowrap" } },
+      cellProps: { sx: { whiteSpace: "nowrap" } },
+      card: "hide",
+      cell: (rule) => (
+        <>
+          <IconButton
+            size="small"
+            aria-label={t("Move selected rules before this rule")}
+            title={t("Move selected rules before this rule")}
+            onClick={() => void act("move", rule.id)}
+          >
+            <WestIcon fontSize="small" />
+          </IconButton>
+          <PageLink
+            href={`${EDIT_PAGE}?id=${String(rule.id)}`}
+            label={t("Edit")}
+            icon={<EditIcon fontSize="small" />}
+          />
+          <IconButton
+            size="small"
+            aria-label={t("Delete")}
+            title={t("Delete")}
+            onClick={() => setDeleting(rule.id)}
+          >
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+          <PageLink
+            href={`${EDIT_PAGE}?dup=${String(rule.id)}`}
+            label={t("Clone")}
+            icon={<ContentCopyIcon fontSize="small" />}
+          />
+        </>
+      ),
+    },
+  ];
+
   const saveGeneral = () => {
     const body: Record<string, unknown> = { act: "edit", Submit: "Save" };
     for (const name of ["scrubnodf", "scrubrnid", "scrub_interface_disable"])
@@ -277,139 +409,75 @@ export function FirewallScrub() {
         </Row>
       </Section>
       <Paper variant="outlined">
-        <Table size="small">
-          <TableHead>
+        <ListTable
+          size="small"
+          rows={data.rules}
+          rowKey={(rule) => String(rule.id)}
+          open={edit}
+          columns={columns}
+          commands={(rule) => [
+            {
+              command: "toggle",
+              label: rule.disabled ? t("Enable") : t("Disable"),
+              run: () => void act("toggle", rule.id),
+            },
+            {
+              command: "move",
+              label: t("Move selected rules before this rule"),
+              run: () => void act("move", rule.id),
+            },
+            { command: "edit", label: t("Edit"), run: () => edit(rule) },
+            {
+              command: "delete",
+              label: t("Delete"),
+              run: () => setDeleting(rule.id),
+            },
+            {
+              command: "copy",
+              label: t("Clone"),
+              run: () => navigate(`${EDIT_PAGE}?dup=${String(rule.id)}`),
+            },
+          ]}
+          select={{
+            checked: (rule) => selected.includes(rule.id),
+            onChange: (rule) => choose(rule.id, !selected.includes(rule.id)),
+            all: {
+              label: t("Select all"),
+              checked: allChosen,
+              onChange: () => chooseAll(!allChosen),
+            },
+          }}
+          head={
             <TableRow>
               <TableCell colSpan={6}>
                 <strong>{t("Detailed settings")}</strong>
               </TableCell>
             </TableRow>
-            <TableRow>
-              <TableCell>
-                <Checkbox
-                  size="small"
-                  slotProps={{ input: { "aria-label": t("Select all") } }}
-                  checked={
-                    data.rules.length > 0 &&
-                    selected.length === data.rules.length
-                  }
-                  onChange={(event) =>
-                    setSelected(
-                      event.target.checked
-                        ? data.rules.map((rule) => rule.id)
-                        : [],
-                    )
-                  }
-                />
-              </TableCell>
-              <TableCell>{t("Interfaces")}</TableCell>
-              <TableCell>{t("Source")}</TableCell>
-              <TableCell>{t("Destination")}</TableCell>
-              <TableCell>{t("Description")}</TableCell>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
-                <PageLink
-                  href={EDIT_PAGE}
-                  label={t("Add")}
-                  icon={<AddIcon fontSize="small" />}
-                />
-                <IconButton
-                  size="small"
-                  aria-label={t("Move selected rules to end")}
-                  title={t("Move selected rules to end")}
-                  onClick={() => void act("move", data.rules.length)}
-                >
-                  <KeyboardDoubleArrowDownIcon fontSize="small" />
-                </IconButton>
-                <IconButton
-                  size="small"
-                  aria-label={t("delete selected rules")}
-                  title={t("delete selected rules")}
-                  onClick={() => setDeleting("x")}
-                >
-                  <DeleteIcon fontSize="small" />
-                </IconButton>
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {data.rules.map((rule) => (
-              <TableRow key={rule.id}>
-                <TableCell sx={{ whiteSpace: "nowrap" }}>
-                  <Checkbox
-                    size="small"
-                    slotProps={{ input: { "aria-label": t("Select") } }}
-                    checked={selected.includes(rule.id)}
-                    onChange={(event) => choose(rule.id, event.target.checked)}
-                  />
-                  <IconButton
-                    size="small"
-                    aria-label={rule.disabled ? t("Enable") : t("Disable")}
-                    title={rule.disabled ? t("Enable") : t("Disable")}
-                    onClick={() => void act("toggle", rule.id)}
-                  >
-                    <PlayArrowIcon
+          }
+          // The header's Add and bulk buttons have no column on a phone's cards.
+          phoneHead={
+            <>
+              <strong>{t("Detailed settings")}</strong>
+              <Box>{bulk}</Box>
+            </>
+          }
+          footer={[
+            [
+              {
+                node: (
+                  <>
+                    <ListIcon
                       fontSize="small"
-                      color={rule.disabled ? "disabled" : "success"}
-                    />
-                  </IconButton>
-                </TableCell>
-                <TableCell
-                  sx={{
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    maxWidth: "30ch",
-                  }}
-                >
-                  {rule.interfaces}
-                </TableCell>
-                <TableCell>
-                  <NetworkCell cell={rule.src} />
-                </TableCell>
-                <TableCell>
-                  <NetworkCell cell={rule.dst} />
-                </TableCell>
-                <TableCell>{rule.descr}</TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap" }}>
-                  <IconButton
-                    size="small"
-                    aria-label={t("Move selected rules before this rule")}
-                    title={t("Move selected rules before this rule")}
-                    onClick={() => void act("move", rule.id)}
-                  >
-                    <WestIcon fontSize="small" />
-                  </IconButton>
-                  <PageLink
-                    href={`${EDIT_PAGE}?id=${String(rule.id)}`}
-                    label={t("Edit")}
-                    icon={<EditIcon fontSize="small" />}
-                  />
-                  <IconButton
-                    size="small"
-                    aria-label={t("Delete")}
-                    title={t("Delete")}
-                    onClick={() => setDeleting(rule.id)}
-                  >
-                    <DeleteIcon fontSize="small" />
-                  </IconButton>
-                  <PageLink
-                    href={`${EDIT_PAGE}?dup=${String(rule.id)}`}
-                    label={t("Clone")}
-                    icon={<ContentCopyIcon fontSize="small" />}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell colSpan={6}>
-                <ListIcon fontSize="small" sx={{ verticalAlign: "middle" }} />{" "}
-                {t("Alias (click to view/edit)")}
-              </TableCell>
-            </TableRow>
-          </TableFooter>
-        </Table>
+                      sx={{ verticalAlign: "middle" }}
+                    />{" "}
+                    {t("Alias (click to view/edit)")}
+                  </>
+                ),
+                props: { colSpan: 6 },
+              },
+            ],
+          ]}
+        />
       </Paper>
       {deleting !== undefined && (
         <Confirm

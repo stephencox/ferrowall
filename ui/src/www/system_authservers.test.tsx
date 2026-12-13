@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../test/phone";
 import { stubFetch, type Sent } from "../test/recorded";
 import { SystemAuthservers } from "./system_authservers";
 
@@ -329,4 +330,46 @@ test("the accounting port shows on load, as the stock script's init leaves it", 
     "auth",
   );
   expect(screen.queryByLabelText("Accounting port value")).toBeNull();
+});
+
+test("on a phone the servers are cards: Add stays, a tap edits, Delete asks as a desktop does", async () => {
+  phone();
+  const sent = serve();
+  render(<SystemAuthservers />);
+  await screen.findByText("Seed LDAP");
+  expect(document.querySelector("table")).toBeNull();
+  const [first, ...others] = cardsOf(grids()[0]);
+  const last = others.at(-1);
+  if (!first || !last) throw new Error("no cards");
+  expect(first).toHaveTextContent("ldap.example.test");
+  expect(screen.getByRole("link", { name: "Add" })).toHaveAttribute(
+    "href",
+    "/system_authservers.php?act=new",
+  );
+  // Local Database, the last, has no delete, as on a desktop.
+  await userEvent.click(within(last).getByRole("button", { name: "Actions" }));
+  expect(
+    screen.getAllByRole("menuitem").map((item) => item.textContent),
+  ).toEqual(["Edit"]);
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(within(first).getByRole("button", { name: "Actions" }));
+  expect(
+    screen.getAllByRole("menuitem").map((item) => item.textContent),
+  ).toEqual(["Edit", "Delete"]);
+  await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(
+    within(dialog).getByText("Do you really want to delete this Server?"),
+  ).toBeVisible();
+  await userEvent.click(within(dialog).getByRole("button", { name: "Yes" }));
+  await waitFor(() => expect(posted(sent)).toEqual({ act: "del", id: "0" }));
+});
+
+test("on a phone a tap on a server's card opens its editor, as the Edit link does", async () => {
+  phone();
+  serve();
+  render(<SystemAuthservers />);
+  await userEvent.click(await screen.findByText("Seed LDAP"));
+  expect(window.location.search).toBe("?act=edit&id=0");
+  expect(await screen.findByRole("button", { name: "Save" })).toBeVisible();
 });

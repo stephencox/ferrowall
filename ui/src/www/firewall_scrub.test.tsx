@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../test/phone";
 import { stubFetch, type Sent } from "../test/recorded";
 import { FirewallScrub, FirewallScrubEdit } from "./firewall_scrub";
 
@@ -89,6 +90,23 @@ const posts = (sent: Sent[], url: string) =>
     .map(
       (request) => JSON.parse(request.body ?? "{}") as Record<string, unknown>,
     );
+
+const serve = () =>
+  stubFetch(({ method }) =>
+    method === "GET"
+      ? new Response(JSON.stringify(list), { status: 200 })
+      : new Response(
+          JSON.stringify({ result: "saved", location: "/firewall_scrub.php" }),
+        ),
+  );
+
+const cardOf = (text: string) => {
+  const found = grids()
+    .flatMap((grid) => cardsOf(grid))
+    .find((card) => card.textContent?.includes(text));
+  if (!found) throw new Error(`no card for ${text}`);
+  return found;
+};
 
 const row = async (text: string) => {
   const found = (await screen.findByText(text)).closest("tr");
@@ -427,4 +445,120 @@ test("a new scrub rule saves its protocol as the select shows it", async () => {
   expect(posts(sent, EDIT)[0]?.proto).toBe(
     Object.fromEntries(stock("add_after_unknown").posted).proto,
   );
+});
+
+test("on a phone the rules are cards, the bulk buttons and Add above them", async () => {
+  phone();
+  serve();
+  render(<FirewallScrub />);
+  await screen.findByText(/Lab scrub/);
+  expect(grids()[0]?.querySelector("table")).toBeNull();
+  expect(cardsOf(grids()[0])).toHaveLength(3);
+  expect(screen.getByText("Detailed settings")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Add" })).toHaveAttribute(
+    "href",
+    "/firewall_scrub_edit.php",
+  );
+  expect(
+    screen.getByRole("button", { name: "Move selected rules to end" }),
+  ).toBeVisible();
+  // The footer's alias legend stays under the cards.
+  expect(grids()[0]).toHaveTextContent("Alias (click to view/edit)");
+  // A bare source says what it is.
+  expect(cardOf("lab_scrub2")).toHaveTextContent("Source:");
+});
+
+test("on a phone two selected cards are deleted together, after the question", async () => {
+  phone();
+  const sent = serve();
+  render(<FirewallScrub />);
+  await screen.findByText(/Lab scrub/);
+  await userEvent.click(
+    within(cardOf("Lab scrub")).getByRole("checkbox", { name: "Select" }),
+  );
+  await userEvent.click(
+    within(cardOf("lab_scrub2")).getByRole("checkbox", { name: "Select" }),
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "delete selected rules" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  expect(
+    within(dialog).getByText(
+      "Do you really want to delete the selected rules?",
+    ),
+  ).toBeInTheDocument();
+  await userEvent.click(within(dialog).getByRole("button", { name: "Yes" }));
+  await waitFor(() => expect(posts(sent, LIST)).toHaveLength(1));
+  expect(posts(sent, LIST)[0]).toEqual({
+    ...posted("delete_selected"),
+    id: "",
+  });
+  expect(posts(sent, LIST)[0]?.rule).toEqual(["0", "2"]);
+});
+
+test("on a phone Select all picks every card, and a card's tap edits", async () => {
+  phone();
+  const sent = serve();
+  render(<FirewallScrub />);
+  await screen.findByText(/Lab scrub/);
+  await userEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
+  for (const card of cardsOf(grids()[0]))
+    expect(
+      within(card).getByRole("checkbox", { name: "Select" }),
+    ).toBeChecked();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Move selected rules to end" }),
+  );
+  await waitFor(() => expect(posts(sent, LIST)).toHaveLength(1));
+  expect(posts(sent, LIST)[0]).toMatchObject({
+    act: "move",
+    id: "3",
+    rule: ["0", "1", "2"],
+  });
+  await userEvent.click(screen.getByText(/Lab scrub/));
+  expect(window.location.pathname + window.location.search).toBe(
+    "/firewall_scrub_edit.php?id=0",
+  );
+});
+
+test("on a phone a card's Actions are the desktop's row buttons", async () => {
+  phone();
+  const sent = serve();
+  render(<FirewallScrub />);
+  await screen.findByText(/Lab scrub/);
+  await userEvent.click(
+    within(cardOf("lab_scrub2")).getByRole("checkbox", { name: "Select" }),
+  );
+  await userEvent.click(
+    within(cardOf("Lab scrub")).getByRole("button", { name: "Actions" }),
+  );
+  expect(
+    screen.getAllByRole("menuitem").map((item) => item.textContent),
+  ).toEqual([
+    "Disable",
+    "Move selected rules before this rule",
+    "Edit",
+    "Delete",
+    "Clone",
+  ]);
+  await userEvent.click(
+    screen.getByRole("menuitem", {
+      name: "Move selected rules before this rule",
+    }),
+  );
+  await waitFor(() => expect(posts(sent, LIST)).toHaveLength(1));
+  expect(posts(sent, LIST)[0]).toMatchObject({
+    act: "move",
+    id: "0",
+    rule: ["2"],
+  });
+  await userEvent.click(
+    within(cardOf("Lab scrub")).getByRole("button", { name: "Actions" }),
+  );
+  await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(
+    within(dialog).getByText("Do you really want to delete this rule?"),
+  ).toBeInTheDocument();
 });

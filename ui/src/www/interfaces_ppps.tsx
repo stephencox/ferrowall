@@ -42,6 +42,7 @@ import { navigate } from "../navigation";
 import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
 import { Confirm, PageLink } from "./links";
+import { type ListColumn, ListTable } from "../table/ListTable";
 import {
   STACKED_BODY,
   STACKED_CELL,
@@ -95,6 +96,48 @@ export function InterfacesPpps() {
     }
   };
 
+  const edit = (ppp: Row) => navigate(`${EDIT_PAGE}?id=${String(ppp.id)}`);
+  const add = (
+    <PageLink
+      href={EDIT_PAGE}
+      label={t("Add")}
+      icon={<AddIcon fontSize="small" />}
+    />
+  );
+  const columns: ListColumn<Row>[] = [
+    { id: "if", header: t("Interface"), cell: (ppp) => ppp.if },
+    {
+      id: "ports",
+      header: t("Interface(s)/Port(s)"),
+      cell: (ppp) => ppp.ports,
+    },
+    { id: "descr", header: t("Description"), cell: (ppp) => ppp.descr },
+    {
+      id: "commands",
+      header: add,
+      headerProps: { sx: { whiteSpace: "nowrap" } },
+      cellProps: { sx: { whiteSpace: "nowrap" } },
+      card: "hide",
+      cell: (ppp) => (
+        <>
+          <PageLink
+            href={`${EDIT_PAGE}?id=${String(ppp.id)}`}
+            label={t("Edit")}
+            icon={<EditIcon fontSize="small" />}
+          />
+          <IconButton
+            aria-label={t("Delete")}
+            title={t("Delete")}
+            size="small"
+            onClick={() => setDeleting(ppp.id)}
+          >
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </>
+      ),
+    },
+  ];
+
   if (!ppps)
     return failure ? (
       <Alert severity="error">{failure}</Alert>
@@ -105,46 +148,23 @@ export function InterfacesPpps() {
     <Stack spacing={2}>
       {failure && <Alert severity="error">{failure}</Alert>}
       <Paper variant="outlined">
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>{t("Interface")}</TableCell>
-              <TableCell>{t("Interface(s)/Port(s)")}</TableCell>
-              <TableCell>{t("Description")}</TableCell>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
-                <PageLink
-                  href={EDIT_PAGE}
-                  label={t("Add")}
-                  icon={<AddIcon fontSize="small" />}
-                />
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {ppps.map((ppp) => (
-              <TableRow key={ppp.id}>
-                <TableCell>{ppp.if}</TableCell>
-                <TableCell>{ppp.ports}</TableCell>
-                <TableCell>{ppp.descr}</TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap" }}>
-                  <PageLink
-                    href={`${EDIT_PAGE}?id=${String(ppp.id)}`}
-                    label={t("Edit")}
-                    icon={<EditIcon fontSize="small" />}
-                  />
-                  <IconButton
-                    aria-label={t("Delete")}
-                    title={t("Delete")}
-                    size="small"
-                    onClick={() => setDeleting(ppp.id)}
-                  >
-                    <DeleteIcon fontSize="small" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ListTable
+          size="small"
+          rows={ppps}
+          rowKey={(ppp) => String(ppp.id)}
+          open={edit}
+          columns={columns}
+          commands={(ppp) => [
+            { command: "edit", label: t("Edit"), run: () => edit(ppp) },
+            {
+              command: "delete",
+              label: t("Delete"),
+              run: () => setDeleting(ppp.id),
+            },
+          ]}
+          // The stock header's Add link has no column on a phone's cards.
+          phoneHead={add}
+        />
       </Paper>
       {deleting !== undefined && (
         <Confirm

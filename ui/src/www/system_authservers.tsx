@@ -26,7 +26,6 @@ import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -47,6 +46,7 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
+import { ListTable } from "../table/ListTable";
 import {
   STACKED_BODY,
   STACKED_CELL,
@@ -526,41 +526,58 @@ export function SystemAuthservers() {
     </>
   );
 
+  const add = (
+    <IconButton
+      component={Link}
+      href={hrefOf({ act: "new" })}
+      aria-label={t("Add")}
+      title={t("Add")}
+      size="small"
+      onClick={(event: MouseEvent) => {
+        event.preventDefault();
+        go({ act: "new" });
+      }}
+    >
+      <AddIcon fontSize="small" />
+    </IconButton>
+  );
+
   if (mode.act === "list")
     return (
       <Stack spacing={2}>
         {failed}
         <Paper variant="outlined">
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>{t("Server Name")}</TableCell>
-                <TableCell sx={{ width: "25%" }}>{t("Type")}</TableCell>
-                <TableCell sx={{ width: "35%" }}>{t("Host Name")}</TableCell>
-                <TableCell sx={{ width: "10%" }}>
-                  <IconButton
-                    component={Link}
-                    href={hrefOf({ act: "new" })}
-                    aria-label={t("Add")}
-                    title={t("Add")}
-                    size="small"
-                    onClick={(event: MouseEvent) => {
-                      event.preventDefault();
-                      go({ act: "new" });
-                    }}
-                  >
-                    <AddIcon fontSize="small" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {data.servers.map((server, index) => (
-                <TableRow key={server.id}>
-                  <TableCell>{server.name}</TableCell>
-                  <TableCell>{server.description}</TableCell>
-                  <TableCell>{server.host}</TableCell>
-                  <TableCell sx={{ whiteSpace: "nowrap" }}>
+          <ListTable
+            size="small"
+            rows={data.servers}
+            rowKey={(server) => String(server.id)}
+            open={(server) => go({ act: "edit", id: server.id })}
+            columns={[
+              {
+                id: "name",
+                header: t("Server Name"),
+                cell: (server) => server.name,
+              },
+              {
+                id: "description",
+                header: t("Type"),
+                headerProps: { sx: { width: "25%" } },
+                cell: (server) => server.description,
+              },
+              {
+                id: "host",
+                header: t("Host Name"),
+                headerProps: { sx: { width: "35%" } },
+                cell: (server) => server.host,
+              },
+              {
+                id: "commands",
+                header: add,
+                headerProps: { sx: { width: "10%" } },
+                cellProps: { sx: { whiteSpace: "nowrap" } },
+                card: "hide",
+                cell: (server, index) => (
+                  <>
                     <IconButton
                       component={Link}
                       href={hrefOf({ act: "edit", id: server.id })}
@@ -584,11 +601,30 @@ export function SystemAuthservers() {
                         <DeleteIcon fontSize="small" />
                       </IconButton>
                     )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                  </>
+                ),
+              },
+            ]}
+            // The last server (Local Database) has no delete, as the desktop's.
+            commands={(server) => [
+              {
+                command: "edit",
+                label: t("Edit"),
+                run: () => go({ act: "edit", id: server.id }),
+              },
+              ...(server.id === data.servers.at(-1)?.id
+                ? []
+                : [
+                    {
+                      command: "delete",
+                      label: t("Delete"),
+                      run: () => setDeleting(server.id),
+                    },
+                  ]),
+            ]}
+            // The stock header's Add link has no column on a phone's cards.
+            phoneHead={add}
+          />
         </Paper>
         {deleting !== undefined && (
           <Question

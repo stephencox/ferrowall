@@ -52,7 +52,9 @@ const CONTROLS = "a, button, input, label, [data-rowtoggle]";
 
 export function GridCards({ items }: { items: CardItem[] }) {
   return (
-    <Stack spacing={1}>
+    // Gaps rather than margins: Stack's margin reset on its children would undo a child
+    // card's indent.
+    <Stack spacing={1} useFlexGap>
       {items.map((item) =>
         item.kind === "card" ? (
           <Card key={item.key} item={item} />

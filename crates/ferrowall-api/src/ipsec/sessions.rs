@@ -56,7 +56,7 @@ fn later(current: &Value, next: &Value) -> Value {
 
 fn search_phase1(state: &AppState, call: &Call) -> Outcome {
     let doc = Config::open(&state.config_path)?.document;
-    let data = configd_json(state, "ipsec list status");
+    let data = configd_json(call, "ipsec list status");
     let mut descriptions: Map<String, Value> = Map::new();
     for phase1 in legacy(&doc, "phase1") {
         let ikeid = text(phase1, "ikeid");
@@ -145,7 +145,7 @@ fn search_phase2(state: &AppState, call: &Call) -> Outcome {
         .get("id")
         .map(crate::php::string)
         .unwrap_or_default();
-    let data = configd_json(state, "ipsec list status");
+    let data = configd_json(call, "ipsec list status");
     let mut reqids: Map<String, Value> = Map::new();
     for phase2 in legacy(&doc, "phase2") {
         let reqid = text(phase2, "reqid");

@@ -10,8 +10,7 @@ use crate::mvc::router::{Call, Reply};
 pub fn get_activity(call: Call) -> Pin<Box<dyn Future<Output = Reply> + Send>> {
     Box::pin(async move {
         let answer = call
-            .state
-            .configd
+            .configd()
             .run_async("system diag activity json")
             .await
             .unwrap_or_default();

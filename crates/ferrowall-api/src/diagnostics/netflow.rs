@@ -57,7 +57,7 @@ fn value(
     path: &str,
 ) -> Result<String, crate::base::api_mutable_model_controller_base::Failure> {
     let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-    with_context(state, &doc, &call.catalog, |ctx| {
+    with_context(call, &doc, |ctx| {
         let model = NETFLOW.load(state, ctx)?;
         Ok(model
             .get_node_by_reference(path)

@@ -11,9 +11,8 @@ use crate::mvc::router::Call;
 use crate::AppState;
 
 /// `json_decode(configdRun($action), true)`: null when configd answers nothing or no JSON.
-pub(super) fn configd_json(state: &AppState, action: &str) -> Value {
-    state
-        .configd
+pub(super) fn configd_json(call: &Call, action: &str) -> Value {
+    call.configd()
         .configd_run(action)
         .ok()
         .and_then(|answer| serde_json::from_str(&answer).ok())
@@ -47,7 +46,7 @@ pub(super) fn swanctl_items(
     doc: &Document,
     path: &str,
 ) -> Result<Items, crate::base::api_mutable_model_controller_base::Failure> {
-    with_context(state, doc, &call.catalog, |ctx| {
+    with_context(call, doc, |ctx| {
         let model = SWANCTL.load(state, ctx)?;
         Ok(model
             .get_node_by_reference(path)
@@ -139,7 +138,7 @@ pub(super) fn key_of(value: &Value) -> String {
 /// The SAD's or SPD's records (`ipsec list sad|spd`), each with its reqid's ikeid and
 /// descriptions, or nulls for an unknown one, as a recordset search.
 pub(super) fn linked_records(state: &AppState, call: &Call, action: &str) -> Outcome {
-    let data = configd_json(state, action);
+    let data = configd_json(call, action);
     let mut records: Vec<Value> = if !empty(&data) && !empty(&data["records"]) {
         data["records"].as_array().cloned().unwrap_or_default()
     } else {

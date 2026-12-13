@@ -161,12 +161,7 @@ async fn search(
             valid_from,
         ],
     );
-    let response = call
-        .state
-        .configd
-        .run_async(&event)
-        .await
-        .unwrap_or_default();
+    let response = call.configd().run_async(&event).await.unwrap_or_default();
     match serde_json::from_str::<Value>(&response) {
         // `$result != null`: an empty array is null to PHP's loose comparison.
         Ok(Value::Object(mut result)) if !result.is_empty() => {

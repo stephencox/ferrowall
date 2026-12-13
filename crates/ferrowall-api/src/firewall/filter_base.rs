@@ -279,7 +279,7 @@ impl RuleSet {
                 Some(&filter),
             )?;
             let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, &call.catalog, |ctx| {
+            with_context(call, &doc, |ctx| {
                 let networks = (!meta.is_empty()).then(|| Networks::new(ctx, &call.catalog));
                 if let Some(Value::Array(rows)) = result.get_mut("rows") {
                     for row in rows.iter_mut() {
@@ -331,7 +331,7 @@ impl RuleSet {
     pub async fn list_categories(self, call: Call) -> Reply {
         ModelController::run(call, move |state, call| {
             let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, &call.catalog, |ctx| {
+            with_context(call, &doc, |ctx| {
                 let mut counts: Vec<(String, i64)> = Vec::new();
                 if let Some(source) = self.categories {
                     let model = self.controller.load(state, ctx)?;
@@ -512,7 +512,7 @@ impl RuleSet {
         }
         let text = ModelController::run(call, move |state, call| {
             let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, &call.catalog, |ctx| {
+            with_context(call, &doc, |ctx| {
                 let model = self.controller.load(state, ctx)?;
                 let categories =
                     names_by_uuid(ctx, r"OPNsense\Firewall\Category", "/categories/category");
@@ -750,7 +750,7 @@ fn apply_sequences(model: &mut Model, path: &str, changes: &[(String, String)]) 
 pub async fn network_options(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let gettext = |msgid| call.catalog.gettext(msgid).to_string();
             let mut networks: Vec<(String, String)> = Vec::new();
             for interface in interfaces(&doc) {
@@ -797,7 +797,7 @@ pub async fn network_options(call: Call) -> Reply {
 pub async fn port_options(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let gettext = |msgid| call.catalog.gettext(msgid).to_string();
             let mut aliases: Vec<(String, String)> = Vec::new();
             for alias in alias_items(&alias_content(ctx)) {

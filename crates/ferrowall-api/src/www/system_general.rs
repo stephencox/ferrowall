@@ -65,7 +65,7 @@ struct Gateway {
 /// `(new Gateways())->gatewaysIndexedByName()`: the enabled, active gateways, read from the
 /// config as it now is (configd's gateway list is cached for 20 seconds).
 fn gateways(visit: &Visit) -> Vec<Gateway> {
-    crate::base::api_mutable_model_controller_base::with_context(
+    crate::base::api_mutable_model_controller_base::with_fresh_context(
         visit.state,
         visit.doc,
         visit.catalog,

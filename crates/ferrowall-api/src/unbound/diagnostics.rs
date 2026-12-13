@@ -105,7 +105,7 @@ async fn test_blocklist(call: Call) -> Reply {
             .map(php::assoc)
             .unwrap_or(Value::Null);
         let doc = Config::open(&state.config_path)?.document;
-        let types = with_context(state, &doc, &call.catalog, |ctx| {
+        let types = with_context(call, &doc, |ctx| {
             let model = UNBOUND.load(state, ctx)?;
             Ok::<_, ferrowall_model::Error>(
                 model

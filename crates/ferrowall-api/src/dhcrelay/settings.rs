@@ -98,8 +98,8 @@ async fn search_relay(call: Call) -> Reply {
             ]),
             Some("interface"),
         )?;
-        let answer = state
-            .configd
+        let answer = call
+            .configd()
             .configd_run(&configdp("service list", &["dhcrelay"]))
             .unwrap_or_default();
         let type_error = || {

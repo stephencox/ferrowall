@@ -298,7 +298,7 @@ async fn search_host_override(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let mut result = UNBOUND.search_value(state, call, HOSTS, None, None)?;
         let doc = Config::open(&state.config_path)?.document;
-        let aliases = with_context(state, &doc, &call.catalog, |ctx| {
+        let aliases = with_context(call, &doc, |ctx| {
             let model = UNBOUND.load(state, ctx)?;
             Ok::<_, Failure>(host_aliases(&model))
         })?;
@@ -396,7 +396,7 @@ async fn download_host_overrides(call: Call) -> Reply {
     }
     let reply = ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = UNBOUND.load(state, ctx)?;
             let records: Vec<Vec<(String, String)>> = model
                 .get_node_by_reference(HOSTS)

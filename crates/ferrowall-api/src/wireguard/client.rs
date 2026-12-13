@@ -94,27 +94,22 @@ async fn list_servers(call: Call) -> Reply {
             return Ok(json!({ "status": "failed" }));
         }
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        crate::base::api_mutable_model_controller_base::with_context(
-            state,
-            &doc,
-            &call.catalog,
-            |ctx| {
-                let servers = SERVER.load(state, ctx)?;
-                let rows: Vec<Value> = servers
-                    .get_node_by_reference("servers.server")
-                    .map(|array| {
-                        array
-                            .items()
-                            .map(|(uuid, node)| {
-                                let name = node.child("name").map(|n| n.value()).unwrap_or("");
-                                json!({ "uuid": uuid, "name": name })
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                Ok(json!({ "rows": rows, "status": "ok" }))
-            },
-        )
+        crate::base::api_mutable_model_controller_base::with_context(call, &doc, |ctx| {
+            let servers = SERVER.load(state, ctx)?;
+            let rows: Vec<Value> = servers
+                .get_node_by_reference("servers.server")
+                .map(|array| {
+                    array
+                        .items()
+                        .map(|(uuid, node)| {
+                            let name = node.child("name").map(|n| n.value()).unwrap_or("");
+                            json!({ "uuid": uuid, "name": name })
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            Ok(json!({ "rows": rows, "status": "ok" }))
+        })
     })
     .await
 }
@@ -366,66 +361,60 @@ async fn get_server_info(call: Call, uuid: Option<String>) -> Reply {
             return Ok(Value::Object(result));
         }
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        crate::base::api_mutable_model_controller_base::with_context(
-            state,
-            &doc,
-            &call.catalog,
-            |ctx| {
-                let servers = SERVER.load(state, ctx)?;
-                let clients = CLIENT.load(state, ctx)?;
-                let uuid = uuid.unwrap_or_default();
-                let Some(array) = servers.get_node_by_reference("servers.server") else {
-                    return Ok(Value::Object(result));
-                };
-                let Some((_, node)) = array.items().find(|(key, _)| php::loose_eq(key, &uuid))
-                else {
-                    return Ok(Value::Object(result));
-                };
-                let value = |name: &str| node.child(name).map_or("", |field| field.value());
-                // 26.7.10 adds the instance's `allowed_ips`.
-                for name in ["endpoint", "peer_dns", "allowed_ips", "mtu", "pubkey"] {
-                    result.insert(name.into(), json!(value(name)));
+        crate::base::api_mutable_model_controller_base::with_context(call, &doc, |ctx| {
+            let servers = SERVER.load(state, ctx)?;
+            let clients = CLIENT.load(state, ctx)?;
+            let uuid = uuid.unwrap_or_default();
+            let Some(array) = servers.get_node_by_reference("servers.server") else {
+                return Ok(Value::Object(result));
+            };
+            let Some((_, node)) = array.items().find(|(key, _)| php::loose_eq(key, &uuid)) else {
+                return Ok(Value::Object(result));
+            };
+            let value = |name: &str| node.child(name).map_or("", |field| field.value());
+            // 26.7.10 adds the instance's `allowed_ips`.
+            for name in ["endpoint", "peer_dns", "allowed_ips", "mtu", "pubkey"] {
+                result.insert(name.into(), json!(value(name)));
+            }
+            // `$subnets[$proto]`: each family's first, in the order they are listed.
+            let mut subnets: Vec<String> = Vec::new();
+            let mut used: Vec<String> = Vec::new();
+            for address in listed(value("tunneladdress")) {
+                let v6 = address.contains(':');
+                if !subnets.iter().any(|subnet| subnet.contains(':') == v6) {
+                    subnets.push(address.clone());
                 }
-                // `$subnets[$proto]`: each family's first, in the order they are listed.
-                let mut subnets: Vec<String> = Vec::new();
-                let mut used: Vec<String> = Vec::new();
-                for address in listed(value("tunneladdress")) {
-                    let v6 = address.contains(':');
-                    if !subnets.iter().any(|subnet| subnet.contains(':') == v6) {
-                        subnets.push(address.clone());
-                    }
-                    used.extend(canonical(address.split('/').next().unwrap_or_default()));
-                }
-                for peer in listed(value("peers")) {
-                    let reference = format!("clients.client.{peer}");
-                    if let Some(found) = clients.get_node_by_reference(&reference) {
-                        let addresses = found.child("tunneladdress").map_or("", |f| f.value());
-                        for address in listed(addresses) {
-                            used.extend(canonical(address.split('/').next().unwrap_or_default()));
-                        }
+                used.extend(canonical(address.split('/').next().unwrap_or_default()));
+            }
+            for peer in listed(value("peers")) {
+                let reference = format!("clients.client.{peer}");
+                if let Some(found) = clients.get_node_by_reference(&reference) {
+                    let addresses = found.child("tunneladdress").map_or("", |f| f.value());
+                    for address in listed(addresses) {
+                        used.extend(canonical(address.split('/').next().unwrap_or_default()));
                     }
                 }
-                let mut free = Vec::new();
-                for subnet in &subnets {
-                    for address in cidr_range(subnet) {
-                        let address = address.map_err(|()| {
-                            Failure::Other(Error::Model(
-                                "Unsupported operand types: string | bool".into(),
-                            ))
-                        })?;
-                        let text = address.to_string();
-                        if !used.contains(&text) {
-                            let prefix = if address.is_ipv6() { 128 } else { 32 };
-                            free.push(format!("{text}/{prefix}"));
-                            break;
-                        }
+            }
+            let mut free = Vec::new();
+            for subnet in &subnets {
+                for address in cidr_range(subnet) {
+                    let address = address.map_err(|()| {
+                        Failure::Other(Error::Model(
+                            "Unsupported operand types: string | bool".into(),
+                        ))
+                    })?;
+                    let text = address.to_string();
+                    if !used.contains(&text) {
+                        let prefix = if address.is_ipv6() { 128 } else { 32 };
+                        free.push(format!("{text}/{prefix}"));
+                        break;
                     }
                 }
-                result.insert("address".into(), json!(free.join(",")));
-                result.insert("status".into(), json!("ok"));
-                Ok(Value::Object(result))
-            },
-        )
+            }
+            result.insert("address".into(), json!(free.join(",")));
+            result.insert("status".into(), json!("ok"));
+            Ok(Value::Object(result))
+        })
     })
     .await
 }

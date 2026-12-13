@@ -43,7 +43,7 @@ fn reserved(
     call: &Call,
 ) -> Result<(HashSet<String>, HashSet<String>), Failure> {
     let doc = Config::open(&state.config_path)?.document;
-    Ok(with_context(state, &doc, &call.catalog, |ctx| {
+    Ok(with_context(call, &doc, |ctx| {
         let model = DNSMASQ.load(state, ctx)?;
         let mut client_ids = HashSet::new();
         let mut macs = HashSet::new();
@@ -175,18 +175,17 @@ async fn search(call: Call) -> Reply {
             .get("selected_protocol")
             .cloned()
             .unwrap_or(json!(""));
+        let configd = call.configd();
         let leases: Value = serde_json::from_str(
-            &state
-                .configd
+            &configd
                 .configd_run("dnsmasq list leases")
                 .unwrap_or_default(),
         )
         .unwrap_or(Value::Null);
         // Asked, and decoded, as PHP does; nothing uses it.
-        let _ = state.configd.configd_run("interface list ifconfig");
+        let _ = configd.configd_run("interface list ifconfig");
         let mac_db: Value = serde_json::from_str(
-            &state
-                .configd
+            &configd
                 .configd_run("interface list macdb")
                 .unwrap_or_default(),
         )

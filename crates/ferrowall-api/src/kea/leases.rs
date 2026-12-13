@@ -188,15 +188,15 @@ fn selected(call: &Call, any_records: bool) -> Result<Vec<String>, Failure> {
 /// `searchAction()`.
 async fn search(call: Call, fetch: &'static str) -> Reply {
     ModelController::run(call, move |state, call| {
-        let answer = state.configd.configd_run(fetch).unwrap_or_default();
+        let configd = call.configd();
+        let answer = configd.configd_run(fetch).unwrap_or_default();
         // json_decode(...) ?? [], then $leases['records'] ?? [].
         let records = serde_json::from_str::<Value>(&answer)
             .ok()
             .and_then(|leases| leases.get("records").cloned())
             .unwrap_or(json!([]));
         let mac_db: Value = serde_json::from_str(
-            &state
-                .configd
+            &configd
                 .configd_run("interface list macdb")
                 .unwrap_or_default(),
         )

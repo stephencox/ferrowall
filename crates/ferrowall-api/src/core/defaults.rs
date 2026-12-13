@@ -90,7 +90,7 @@ async fn reset(call: Call) -> Reply {
         config.lock()?;
         let maintenance = maintenance(state);
         let current = config.document.clone();
-        with_context(state, &current, &call.catalog, |ctx| {
+        with_context(call, &current, |ctx| {
             items
                 .iter()
                 .try_for_each(|section| maintenance.reset(&mut config.document, section, ctx))

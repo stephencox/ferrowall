@@ -54,7 +54,7 @@ pub(super) fn routes(api: &mut Endpoints) {
     api.route("monit", "settings", "get_general", |call| {
         Box::pin(ModelController::run(call, |state, call| {
             let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-            with_context(state, &doc, &call.catalog, |ctx| {
+            with_context(call, &doc, |ctx| {
                 let model = MONIT.load(state, ctx)?;
                 let general = model
                     .get_node_by_reference("general")

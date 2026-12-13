@@ -10,8 +10,8 @@ use crate::mvc::router::Endpoints;
 
 pub(super) fn routes(api: &mut Endpoints) {
     api.route("ipsec", "leases", "search", |call| {
-        Box::pin(ModelController::run(call, |state, call| {
-            let data = configd_json(state, "ipsec list leases");
+        Box::pin(ModelController::run(call, |_, call| {
+            let data = configd_json(call, "ipsec list leases");
             let records = if !empty(&data) && !empty(&data["leases"]) {
                 data["leases"].clone()
             } else {
@@ -46,8 +46,8 @@ pub(super) fn routes(api: &mut Endpoints) {
         }))
     });
     api.route("ipsec", "leases", "pools", |call| {
-        Box::pin(ModelController::run(call, |state, _| {
-            let data = configd_json(state, "ipsec list leases");
+        Box::pin(ModelController::run(call, |_, call| {
+            let data = configd_json(call, "ipsec list leases");
             Ok(if !empty(&data) && !empty(&data["pools"]) {
                 data
             } else {

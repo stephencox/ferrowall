@@ -91,15 +91,10 @@ pub(super) async fn read_model(
 ) -> Reply {
     ModelController::run(call, move |state, call| {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        crate::base::api_mutable_model_controller_base::with_context(
-            state,
-            &doc,
-            &call.catalog,
-            |ctx| {
-                let model = controller.load(state, ctx)?;
-                work(state, &model)
-            },
-        )
+        crate::base::api_mutable_model_controller_base::with_context(call, &doc, |ctx| {
+            let model = controller.load(state, ctx)?;
+            work(state, &model)
+        })
     })
     .await
 }

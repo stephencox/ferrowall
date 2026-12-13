@@ -341,7 +341,7 @@ fn types(visit: &Visit, name: &str) -> (Choices, Choices) {
 
 /// `(new Gateways())->gatewayIterator()`.
 fn gateways(visit: &Visit) -> Vec<Map<String, Value>> {
-    crate::base::api_mutable_model_controller_base::with_context(
+    crate::base::api_mutable_model_controller_base::with_fresh_context(
         visit.state,
         visit.doc,
         visit.catalog,

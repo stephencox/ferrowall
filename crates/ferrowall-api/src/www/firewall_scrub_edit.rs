@@ -54,32 +54,37 @@ const FIELDS: [&str; 19] = [
 pub(super) fn choices(visit: &Visit) -> Value {
     let doc = &*visit.doc;
     let catalog = visit.catalog;
-    crate::base::api_mutable_model_controller_base::with_context(visit.state, doc, catalog, |ctx| {
-        let names = |kind: &str| -> Vec<String> {
-            list_aliases(ctx, kind)
-                .into_iter()
-                .map(|(name, _)| name)
-                .collect()
-        };
-        let interfaces: Vec<Value> = legacy_config_get_enabled_interfaces(doc)
-            .iter()
-            .map(|(name, iface)| json!([name, field(iface, "descr")]))
-            .collect();
-        let pairs = |list: Vec<(String, String)>| -> Vec<Value> {
-            list.into_iter()
-                .map(|(key, label)| json!([key, label]))
-                .collect()
-        };
-        json!({
-            "interfaces": interfaces,
-            "protocols": protocols(ctx.system),
-            "network_aliases": names("network"),
-            "port_aliases": names("port"),
-            "networks": [["any", catalog.gettext("any")]],
-            "wkports": pairs(wkports()),
-            "tos": pairs(tos_values(catalog, catalog.gettext("Do not change"))),
-        })
-    })
+    crate::base::api_mutable_model_controller_base::with_fresh_context(
+        visit.state,
+        doc,
+        catalog,
+        |ctx| {
+            let names = |kind: &str| -> Vec<String> {
+                list_aliases(ctx, kind)
+                    .into_iter()
+                    .map(|(name, _)| name)
+                    .collect()
+            };
+            let interfaces: Vec<Value> = legacy_config_get_enabled_interfaces(doc)
+                .iter()
+                .map(|(name, iface)| json!([name, field(iface, "descr")]))
+                .collect();
+            let pairs = |list: Vec<(String, String)>| -> Vec<Value> {
+                list.into_iter()
+                    .map(|(key, label)| json!([key, label]))
+                    .collect()
+            };
+            json!({
+                "interfaces": interfaces,
+                "protocols": protocols(ctx.system),
+                "network_aliases": names("network"),
+                "port_aliases": names("port"),
+                "networks": [["any", catalog.gettext("any")]],
+                "wkports": pairs(wkports()),
+                "tos": pairs(tos_values(catalog, catalog.gettext("Do not change"))),
+            })
+        },
+    )
 }
 
 fn get(visit: &Visit) -> Result<Value, Error> {
@@ -140,7 +145,7 @@ fn get(visit: &Visit) -> Result<Value, Error> {
 fn validate(visit: &Visit, post: &Value) -> Vec<String> {
     let gettext = |msgid| visit.catalog.gettext(msgid).to_string();
     let mut errors = Vec::new();
-    crate::base::api_mutable_model_controller_base::with_context(
+    crate::base::api_mutable_model_controller_base::with_fresh_context(
         visit.state,
         visit.doc,
         visit.catalog,

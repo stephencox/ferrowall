@@ -181,7 +181,7 @@ async fn search(call: Call, path: &'static str, by_uuid: bool) -> Reply {
             Tags::List(wanted) => wanted,
             Tags::Text => {
                 let doc = Config::open(&state.config_path)?.document;
-                let any = with_context(state, &doc, &call.catalog, |ctx| {
+                let any = with_context(call, &doc, |ctx| {
                     let model = DNSMASQ.load(state, ctx)?;
                     Ok::<_, Error>(
                         model
@@ -243,7 +243,7 @@ async fn download_hosts(call: Call) -> Reply {
     }
     let reply = ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = DNSMASQ.load(state, ctx)?;
             let records: Vec<Record> = model
                 .get_node_by_reference("hosts")
@@ -335,7 +335,7 @@ async fn tag_list(call: Call) -> Reply {
                     .collect()
             })
             .unwrap_or_default();
-        let mut tags: Vec<Value> = with_context(state, &doc, &call.catalog, |ctx| {
+        let mut tags: Vec<Value> = with_context(call, &doc, |ctx| {
             let model = DNSMASQ.load(state, ctx)?;
             Ok::<_, Error>(
                 model

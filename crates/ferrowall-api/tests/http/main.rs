@@ -6,6 +6,7 @@ mod auth_group_priv;
 mod auth_user;
 mod authenticators;
 mod backup;
+mod cached_reads;
 mod captiveportal;
 mod captiveportal_session;
 mod captiveportal_voucher;

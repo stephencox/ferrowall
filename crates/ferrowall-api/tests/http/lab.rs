@@ -6,7 +6,9 @@
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use bytes::Bytes;
@@ -15,6 +17,7 @@ use ferrowall_api::backend::Configd;
 use ferrowall_api::guard::state::Guard;
 use ferrowall_api::mvc::router::Endpoints;
 use ferrowall_api::mvc::session::SessionStore;
+use ferrowall_api::read_cache::ReadCache;
 use ferrowall_api::{router, AppState, Router};
 use http_body_util::{BodyExt, Full};
 use hyper::Request;
@@ -157,6 +160,16 @@ pub struct Lab {
     pub root_key: String,
     pub limited_key: String,
     pub configd: FakeConfigd,
+    /// The read cache's clock, in milliseconds from the lab's start: it stands still until a
+    /// test moves it.
+    clock: Arc<AtomicU64>,
+}
+
+impl Lab {
+    /// Moves the read cache's clock on by `millis`.
+    pub fn advance(&self, millis: u64) {
+        self.clock.fetch_add(millis, Ordering::SeqCst);
+    }
 }
 
 /// A local user signing in with `LIMITED_PASSWORD`, with `fields` besides.
@@ -410,6 +423,13 @@ fn lab_built(
     state.zone = jiff::tz::TimeZone::UTC;
     state.locale_dir =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ferrowall-model/testdata/locale");
+    let clock = Arc::new(AtomicU64::new(0));
+    let start = Instant::now();
+    let now = Arc::clone(&clock);
+    state.reads = ReadCache::new(
+        Duration::from_secs(5),
+        Arc::new(move || start + Duration::from_millis(now.load(Ordering::SeqCst))),
+    );
     let state = Arc::new(state);
     let mut api: Endpoints = ferrowall_api::endpoints();
     for (module, controller, action, handler) in extra {
@@ -421,6 +441,7 @@ fn lab_built(
         root_key,
         limited_key,
         configd: fake,
+        clock,
         dir,
     }
 }
@@ -622,6 +643,26 @@ pub async fn replay_with_guests(
     replay_guided(lab, wanted, |text| text.to_string(), on_guest).await
 }
 
+/// configd's answer on the VM to `action` from this point of the sequence on, as `case`
+/// recorded it.
+fn set_answer(lab: &Lab, case: &Value, action: &str, php: &Value, made: &[String]) {
+    let mut action = action.to_string();
+    for (index, uuid) in made.iter().enumerate() {
+        action = action.replace(&format!("{{uuid{index}}}"), uuid);
+    }
+    let body = php["body"].as_str().unwrap();
+    // `exact`: PHP's own answer, asked through its Backend (`php`), kept whole;
+    // configctl's printing adds or drops line ends.
+    let body = if case["exact"] == true {
+        body
+    } else {
+        body.trim_end()
+    };
+    lab.configd.answer(&action, body);
+    // A change on the box shows within the read cache's 5 s.
+    lab.advance(5000);
+}
+
 /// `replay_masked()` and `replay_with_guests()` together.
 pub async fn replay_guided(
     lab: &Lab,
@@ -654,22 +695,8 @@ pub async fn replay_guided(
             continue;
         }
         let php = recording(name);
-        // configd's answer on the VM from this point of the sequence on.
         if let Some(action) = case["configd"].as_str() {
-            let mut action = action.to_string();
-            for (index, uuid) in made.iter().enumerate() {
-                action = action.replace(&format!("{{uuid{index}}}"), uuid);
-            }
-            lab.configd.answer(&action, {
-                let body = php["body"].as_str().unwrap();
-                // `exact`: PHP's own answer, asked through its Backend (`php`), kept
-                // whole; configctl's printing adds or drops line ends.
-                if case["exact"] == true {
-                    body
-                } else {
-                    body.trim_end()
-                }
-            });
+            set_answer(lab, case, action, &php, &made);
             continue;
         }
         let (session, token) = &sessions[case["client"].as_str().unwrap_or("root")];

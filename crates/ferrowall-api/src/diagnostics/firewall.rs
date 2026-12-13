@@ -109,7 +109,7 @@ fn pf_statistics(
 
 /// `logAction()`: the log's newest `limit` entries (1000) after `digest`, for a GET.
 fn log(
-    state: &crate::AppState,
+    _: &crate::AppState,
     call: &Call,
 ) -> crate::base::api_mutable_model_controller_base::Outcome {
     if call.method != Method::GET {
@@ -117,8 +117,8 @@ fn log(
     }
     let digest = requested_or(call, "digest", "");
     let limit = requested_or(call, "limit", "1000");
-    let answer = state
-        .configd
+    let answer = call
+        .configd()
         .configd_run(&configdp("filter read log", &[&limit, &digest]))
         .unwrap_or_default();
     Ok(decoded(&answer))
@@ -201,8 +201,8 @@ fn stats(
     }
     let limit = requested_or(call, "limit", "5000");
     let group_by = requested_or(call, "group_by", "interface");
-    let answer = state
-        .configd
+    let answer = call
+        .configd()
         .configd_run(&configdp("filter read log", &[&limit]))
         .unwrap_or_default();
     let records = decoded(&answer);
@@ -356,8 +356,8 @@ async fn query_states(call: Call) -> Reply {
             _ => String::new(),
         };
         let offset = (current - 1) * per_page;
-        let answer = state
-            .configd
+        let answer = call
+            .configd()
             .configd_run(&configdp(
                 "filter list states",
                 &[
@@ -397,12 +397,12 @@ async fn query_states(call: Call) -> Reply {
 /// `queryPfTopAction()`: pftop's sessions with each rule's label and description, those
 /// of the rule asked for and in the networks the phrase names, searched by its other words.
 async fn query_pf_top(call: Call) -> Reply {
-    ModelController::run(call, |state, call| {
+    ModelController::run(call, |_, call| {
         if call.method != Method::POST {
             return Ok(Value::Null);
         }
-        let answer = state
-            .configd
+        let answer = call
+            .configd()
             .configd_run("filter diag top")
             .unwrap_or_default();
         let pftop: Value = serde_json::from_str(&answer).unwrap_or(json!([]));
@@ -519,12 +519,12 @@ async fn kill_states(call: Call) -> Reply {
 
 /// `listRuleIdsAction()`: the running rules' ids and descriptions.
 async fn list_rule_ids(call: Call) -> Reply {
-    ModelController::run(call, |state, call| {
+    ModelController::run(call, |_, call| {
         if call.method != Method::GET {
             return Ok(json!({ "items": [] }));
         }
-        let answer = state
-            .configd
+        let answer = call
+            .configd()
             .configd_run("filter list rule_ids")
             .unwrap_or_default();
         Ok(match serde_json::from_str::<Value>(&answer) {

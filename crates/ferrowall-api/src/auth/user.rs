@@ -477,7 +477,7 @@ async fn download(call: Call) -> Reply {
     let catalog = std::sync::Arc::clone(&call.catalog);
     let csv = tokio::task::spawn_blocking(move || -> Result<String, ferrowall_model::Error> {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        crate::base::api_mutable_model_controller_base::with_context(
+        crate::base::api_mutable_model_controller_base::with_fresh_context(
             &state,
             &doc,
             &catalog,

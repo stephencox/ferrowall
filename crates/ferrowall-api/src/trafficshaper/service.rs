@@ -133,7 +133,7 @@ fn statistics(state: &crate::AppState, call: &Call) -> Outcome {
     let pipes_given = !crate::php::empty(stats.get("pipes"));
     if pipes_given {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        let shaped = with_context(state, &doc, &call.catalog, |ctx| {
+        let shaped = with_context(call, &doc, |ctx| {
             let model = SHAPER.load(state, ctx)?;
             Ok::<_, ferrowall_model::Error>(shape(&model, &stats))
         })?;

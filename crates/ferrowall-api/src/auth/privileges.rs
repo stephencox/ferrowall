@@ -89,43 +89,36 @@ fn privilege_list(
 async fn search(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        crate::base::api_mutable_model_controller_base::with_context(
-            state,
-            &doc,
-            &call.catalog,
-            |ctx| {
-                let users = holders(&USER.load(state, ctx)?, "user");
-                let groups = holders(&GROUP.load(state, ctx)?, "group");
-                let holding = |list: &[(String, String, Vec<String>)], id: &str| -> Vec<String> {
-                    list.iter()
-                        .filter(|(_, _, privileges)| {
-                            privileges.iter().any(|privilege| privilege == id)
-                        })
-                        .map(|(_, name, _)| name.clone())
-                        .collect()
-                };
-                let records: Vec<Value> = privilege_list(state, &call.catalog)
-                    .into_iter()
-                    .map(|entry| {
-                        json!({
-                            "id": entry.id,
-                            "name": entry.name,
-                            "match": entry.patterns.unwrap_or_default().join("\n"),
-                            "users": holding(&users, &entry.id),
-                            "groups": holding(&groups, &entry.id),
-                            "authority": entry.authority,
-                        })
+        crate::base::api_mutable_model_controller_base::with_context(call, &doc, |ctx| {
+            let users = holders(&USER.load(state, ctx)?, "user");
+            let groups = holders(&GROUP.load(state, ctx)?, "group");
+            let holding = |list: &[(String, String, Vec<String>)], id: &str| -> Vec<String> {
+                list.iter()
+                    .filter(|(_, _, privileges)| privileges.iter().any(|privilege| privilege == id))
+                    .map(|(_, name, _)| name.clone())
+                    .collect()
+            };
+            let records: Vec<Value> = privilege_list(state, &call.catalog)
+                .into_iter()
+                .map(|entry| {
+                    json!({
+                        "id": entry.id,
+                        "name": entry.name,
+                        "match": entry.patterns.unwrap_or_default().join("\n"),
+                        "users": holding(&users, &entry.id),
+                        "groups": holding(&groups, &entry.id),
+                        "authority": entry.authority,
                     })
-                    .collect();
-                Ok(crate::base::search_recordset_base::search_recordset_base(
-                    &call.post,
-                    &Value::Array(records),
-                    None,
-                    None,
-                    None,
-                ))
-            },
-        )
+                })
+                .collect();
+            Ok(crate::base::search_recordset_base::search_recordset_base(
+                &call.post,
+                &Value::Array(records),
+                None,
+                None,
+                None,
+            ))
+        })
     })
     .await
 }
@@ -138,35 +131,30 @@ async fn get_item(call: Call) -> Reply {
             return Ok(json!([]));
         }
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        crate::base::api_mutable_model_controller_base::with_context(
-            state,
-            &doc,
-            &call.catalog,
-            |ctx| {
-                let model = PRIV.load(state, ctx)?;
-                let Value::Object(mut privilege) = model.get_nodes(ctx) else {
-                    return Ok(json!([]));
+        crate::base::api_mutable_model_controller_base::with_context(call, &doc, |ctx| {
+            let model = PRIV.load(state, ctx)?;
+            let Value::Object(mut privilege) = model.get_nodes(ctx) else {
+                return Ok(json!([]));
+            };
+            privilege.insert("id".into(), json!(id));
+            for (key, list) in [
+                ("users", holders(&USER.load(state, ctx)?, "user")),
+                ("groups", holders(&GROUP.load(state, ctx)?, "group")),
+            ] {
+                let Some(Value::Object(options)) = privilege.get_mut(key) else {
+                    continue;
                 };
-                privilege.insert("id".into(), json!(id));
-                for (key, list) in [
-                    ("users", holders(&USER.load(state, ctx)?, "user")),
-                    ("groups", holders(&GROUP.load(state, ctx)?, "group")),
-                ] {
-                    let Some(Value::Object(options)) = privilege.get_mut(key) else {
+                for (uuid, _, privileges) in list {
+                    if !privileges.contains(&id) {
                         continue;
-                    };
-                    for (uuid, _, privileges) in list {
-                        if !privileges.contains(&id) {
-                            continue;
-                        }
-                        if let Some(Value::Object(option)) = options.get_mut(&uuid) {
-                            option.insert("selected".into(), json!(1));
-                        }
+                    }
+                    if let Some(Value::Object(option)) = options.get_mut(&uuid) {
+                        option.insert("selected".into(), json!(1));
                     }
                 }
-                Ok(json!({ "priv": Value::Object(privilege) }))
-            },
-        )
+            }
+            Ok(json!({ "priv": Value::Object(privilege) }))
+        })
     })
     .await
 }

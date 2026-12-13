@@ -10,7 +10,7 @@ use serde_json::{json, Map, Value};
 use super::{param, query, IDS};
 use crate::backend::configdp;
 use crate::base::api_mutable_model_controller_base::{
-    with_context, Edit, Failure, ModelController, Outcome,
+    with_context, with_fresh_context, Edit, Failure, ModelController, Outcome,
 };
 use crate::base::search_recordset_base::{posted_int, search_recordset_base};
 use crate::mvc::response::htmlspecialchars_quotes;
@@ -149,7 +149,7 @@ type Reader = fn(&AppState, &Call, &Model, &Context) -> Outcome;
 async fn read(call: Call, reader: Reader) -> Reply {
     ModelController::run(call, move |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = IDS.load(state, ctx)?;
             reader(state, call, &model, ctx)
         })
@@ -715,7 +715,7 @@ async fn check_policy_rule(call: Call) -> Reply {
     let catalog = std::sync::Arc::clone(&call.catalog);
     let counted = tokio::task::spawn_blocking(move || -> Result<usize, Error> {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(&state, &doc, &catalog, |ctx| {
+        with_fresh_context(&state, &doc, &catalog, |ctx| {
             let model = IDS.load(&state, ctx)?;
             Ok(model
                 .get_node_by_reference("rules.rule")

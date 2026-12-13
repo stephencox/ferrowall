@@ -46,7 +46,7 @@ fn decoded(answer: &str) -> Option<Value> {
 /// The zones' ids and descriptions, from the stored model.
 fn zone_list(state: &AppState, call: &Call) -> Result<Vec<(String, String)>, Failure> {
     let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-    with_context(state, &doc, &call.catalog, |ctx| {
+    with_context(call, &doc, |ctx| {
         let model = ZONES.load(state, ctx)?;
         let value = |item: &ferrowall_model::Field, tag: &str| {
             item.child(tag)

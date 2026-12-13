@@ -16,7 +16,7 @@ use super::ZONES;
 /// `serviceEnabled()`: the model's `isEnabled()`, any zone enabled.
 fn enabled(state: &AppState, call: &Call) -> Result<bool, ferrowall_model::Error> {
     let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-    with_context(state, &doc, &call.catalog, |ctx| {
+    with_context(call, &doc, |ctx| {
         let model = ZONES.load(state, ctx)?;
         Ok(ferrowall_model::captiveportal::is_enabled(&model))
     })

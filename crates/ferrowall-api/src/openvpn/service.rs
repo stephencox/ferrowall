@@ -107,7 +107,7 @@ fn configs(state: &AppState, call: &Call, role: &str) -> Result<Vec<Configured>,
             });
         }
     }
-    with_context(state, &doc, &call.catalog, |ctx| {
+    with_context(call, &doc, |ctx| {
         let model = OPENVPN.load(state, ctx)?;
         if let Some(instances) = model.get_node_by_reference("Instances.Instance") {
             for (uuid, node) in instances.items() {

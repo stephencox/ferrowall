@@ -84,9 +84,8 @@ fn search(call: Call) -> Action {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
         let tiers: Vec<(String, Vec<Vec<String>>)> =
             crate::base::api_mutable_model_controller_base::with_context(
-                state,
+                call,
                 &doc,
-                &call.catalog,
                 |ctx| -> Result<_, Failure> {
                     let model = GROUPS.load(state, ctx)?;
                     Ok(model

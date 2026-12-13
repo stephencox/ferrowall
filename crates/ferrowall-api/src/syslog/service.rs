@@ -99,7 +99,7 @@ type Records = Vec<(String, Map<String, Value>)>;
 fn stats(call: Call) -> Action {
     Box::pin(ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        let destinations = with_context(state, &doc, &call.catalog, |ctx| {
+        let destinations = with_context(call, &doc, |ctx| {
             let model = SYSLOG.load(state, ctx)?;
             Ok::<_, ferrowall_model::Error>(descriptions(&model))
         })?;

@@ -18,6 +18,8 @@ use ferrowall_model::syslog::{self, Facility, Severity};
 use ferrowall_model::{Backend, Error};
 use tokio::sync::mpsc::Receiver;
 
+use crate::read_cache::ReadCache;
+
 const SOCKET: &str = "/var/run/configd.socket";
 const END_OF_STREAM: &str = "\0\0\0";
 const LOG_SOCKET: &str = "/var/run/log";
@@ -81,16 +83,7 @@ impl Configd {
     /// `configdRun($event)` as PHP returns it: the answer, `Execute error…` as configd said
     /// it, nothing for any other failure (a timeout, configd not there).
     pub fn php_answer(&self, event: &str) -> String {
-        use ferrowall_model::Backend;
-        match self.configd_run(event) {
-            Ok(answer) => answer,
-            Err(Error::Model(message)) => message
-                .strip_prefix(&format!("configd: {event}: "))
-                .filter(|text| text.starts_with("Execute error"))
-                .map(String::from)
-                .unwrap_or_default(),
-            Err(_) => String::new(),
-        }
+        php_answer(self, event)
     }
 
     /// `configdRun($action, true)`: starts the action and returns its job id line.
@@ -274,6 +267,19 @@ impl Backend for Configd {
     }
 }
 
+/// `configdRun($event)` as PHP returns it, from `backend`.
+fn php_answer(backend: &dyn Backend, event: &str) -> String {
+    match backend.configd_run(event) {
+        Ok(answer) => answer,
+        Err(Error::Model(message)) => message
+            .strip_prefix(&format!("configd: {event}: "))
+            .filter(|text| text.starts_with("Execute error"))
+            .map(String::from)
+            .unwrap_or_default(),
+        Err(_) => String::new(),
+    }
+}
+
 /// `htmlspecialchars($text, ENT_NOQUOTES)`: `&`, `<` and `>`, on bytes.
 fn escape_noquotes(text: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
@@ -311,6 +317,119 @@ pub fn configdp(action: &str, params: &[&str]) -> String {
         event.push_str(&escapeshellarg(param));
     }
     event
+}
+
+/// The read-only actions whose answers a read request may take from the read cache: each
+/// one exactly, or followed by its arguments. A detached firmware or IDS job changes its
+/// actions' answers after the request that started it emptied the cache, and the UI reads
+/// them again the moment the job ends, so none of theirs is here (`firmware feed` is the
+/// forum's news).
+const CACHED_ACTIONS: &[&str] = &[
+    "service list",
+    "interface list ifconfig",
+    "interface list macdb",
+    "interface list assign-opts",
+    "interface list stats",
+    "interface routes list -n json",
+    "interface address",
+    "interface gateways list",
+    "interface gateways status",
+    "interface show top",
+    "filter list diverts",
+    "filter list rule_ids",
+    "filter list states",
+    "filter list non_mvc_rules",
+    "filter diag top",
+    "filter read log",
+    "system list locales",
+    "system list timezones",
+    "system sysctl gather",
+    "system sysctl defaults",
+    "system sysctl values",
+    "system show mbuf",
+    "system show vmstat_mem",
+    "system sensors",
+    "system diag activity json",
+    "system diag log",
+    "system openssl version",
+    "health list",
+    "health fetch",
+    "unbound qstats rolling",
+    "unbound qstats clients",
+    "unbound qstats totals",
+    "unbound qstats query",
+    "unbound qstats details",
+    "ipsec list spd",
+    "ipsec list sad",
+    "kea list leases4",
+    "kea list leases6",
+    "dnsmasq list leases",
+    "firmware feed",
+];
+
+/// Whether a read request may take `action`'s answer from the read cache: one of
+/// [`CACHED_ACTIONS`], or a service's status as `ApiMutableServiceControllerBase` asks it
+/// (`'<service>' status`).
+pub fn is_cached_action(action: &str) -> bool {
+    let service_status = action
+        .strip_suffix(" status")
+        .and_then(|service| service.strip_prefix('\''))
+        .and_then(|service| service.strip_suffix('\''))
+        .is_some_and(|service| !service.is_empty() && !service.contains(['\'', ' ']));
+    service_status
+        || CACHED_ACTIONS.iter().any(|cached| {
+            action
+                .strip_prefix(cached)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
+        })
+}
+
+/// configd as one request reaches it: in a read request ([`crate::read_cache::is_read_request`])
+/// the answers to [`CACHED_ACTIONS`] come from the read cache, keyed by the action's text, as
+/// configd gave them (translation happens after, in the caller). Any other request asks
+/// configd every time: it empties the cache as it starts, so an answer it kept would be
+/// served again later in that same request, a status read after its own stop included.
+#[derive(Debug, Clone)]
+pub struct RequestConfigd {
+    configd: Configd,
+    reads: Option<ReadCache>,
+}
+
+impl RequestConfigd {
+    /// configd for a request: `reads` is the read cache for a read request, `None` otherwise.
+    pub fn new(configd: &Configd, reads: Option<&ReadCache>) -> RequestConfigd {
+        RequestConfigd {
+            configd: configd.clone(),
+            reads: reads.cloned(),
+        }
+    }
+
+    /// `configd_run()` from async code, on tokio's blocking pool as [`Configd::run_async`].
+    pub async fn run_async(&self, action: &str) -> Result<String, Error> {
+        let configd = self.clone();
+        let owned = action.to_string();
+        tokio::task::spawn_blocking(move || configd.configd_run(&owned))
+            .await
+            .map_err(|_| Error::Model(format!("configd call {action} did not finish")))?
+    }
+
+    /// [`Configd::php_answer`], the answer taken from the read cache where it may be.
+    pub fn php_answer(&self, event: &str) -> String {
+        php_answer(self, event)
+    }
+}
+
+impl Backend for RequestConfigd {
+    fn configd_run(&self, action: &str) -> Result<String, Error> {
+        match &self.reads {
+            Some(reads) if is_cached_action(action) => {
+                let configd = self.configd.clone();
+                let owned = action.to_string();
+                reads.get_or_run(action, move || configd.configd_run(&owned))
+            }
+            _ => self.configd.configd_run(action),
+        }
+    }
 }
 
 /// A backend that asks configd at most once per action within one request; the model's list

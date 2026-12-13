@@ -180,7 +180,7 @@ async fn get_subnet(call: Call, family: Family, uuid: Option<String>) -> Reply {
         let found = !php::empty(result.get(key));
         if copy && found {
             let doc = Config::open(&state.config_path)?.document;
-            let largest = with_context(state, &doc, &call.catalog, |ctx| {
+            let largest = with_context(call, &doc, |ctx| {
                 let model = mdl.load(state, ctx)?;
                 Ok::<_, ferrowall_model::Error>(
                     model
@@ -217,7 +217,7 @@ async fn download_reservations(call: Call, family: Family) -> Reply {
     let reply = ModelController::run(call, move |state, call| {
         let mdl = family.controller();
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = mdl.load(state, ctx)?;
             let records: Vec<Record> = model
                 .get_node_by_reference(RESERVATIONS)

@@ -104,9 +104,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
 ];
 
 /// configd's answer as JSON, `null` when it isn't (`json_decode()`).
-fn decoded(state: &AppState, action: &str) -> Value {
-    state
-        .configd
+fn decoded(call: &Call, action: &str) -> Value {
+    call.configd()
         .configd_run(action)
         .ok()
         .and_then(|answer| serde_json::from_str(&answer).ok())
@@ -129,14 +128,14 @@ fn parse_if_info(
     detailed: bool,
 ) -> Result<Vec<Value>, Failure> {
     let param = interface.unwrap_or_default();
-    let mut ifinfo = match decoded(state, &configdp("interface list ifconfig", &[param])) {
+    let mut ifinfo = match decoded(call, &configdp("interface list ifconfig", &[param])) {
         Value::Object(devices) => devices,
         _ => Map::new(),
     };
-    let routes = decoded(state, "interface routes list -n json");
-    let ifaddr = decoded(state, "interface address");
+    let routes = decoded(call, "interface routes list -n json");
+    let ifaddr = decoded(call, "interface address");
     if detailed {
-        let stats = decoded(state, &configdp("interface list stats", &[param]));
+        let stats = decoded(call, &configdp("interface list stats", &[param]));
         for (device, details) in &mut ifinfo {
             if interface.is_some_and(|wanted| wanted != device) {
                 continue;
@@ -162,7 +161,7 @@ fn parse_if_info(
     }
     let doc = ferrowall_model::Config::open(&state.config_path)?.document;
     combine_config(&mut ifinfo, &doc);
-    with_context(state, &doc, &call.catalog, |ctx| -> Result<_, Failure> {
+    with_context(call, &doc, |ctx| -> Result<_, Failure> {
         Ok(ifinfo
             .iter()
             .filter(|(device, _)| device.as_str() != "pfsync0")
@@ -363,7 +362,7 @@ async fn get_interface(call: Call) -> Reply {
             Some(Value::Object(info)) if !info.is_empty() => info,
             _ => return Ok(json!({ "message": "failed" })),
         };
-        vendor(state, &mut info);
+        vendor(call, &mut info);
         // "move statistics one level up"
         if let Some(Value::Object(mut stats)) = info.shift_remove("statistics") {
             stats.shift_remove("flags");
@@ -389,12 +388,12 @@ async fn get_interface(call: Call) -> Reply {
 }
 
 /// The MAC address with its vendor from `interface list macdb`, by its first three octets.
-fn vendor(state: &AppState, info: &mut Map<String, Value>) {
+fn vendor(call: &Call, info: &mut Map<String, Value>) {
     let mac = text(info.get("macaddr"));
     if crate::php::empty_text(&mac) {
         return;
     }
-    let macs = decoded(state, "interface list macdb");
+    let macs = decoded(call, "interface list macdb");
     let prefix: String = mac
         .replace(':', "")
         .chars()

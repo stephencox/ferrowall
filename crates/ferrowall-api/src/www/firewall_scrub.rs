@@ -111,7 +111,7 @@ fn get(visit: &Visit) -> Result<Value, Error> {
     let system = config_section(doc, "system");
     let gettext = |msgid| visit.catalog.gettext(msgid).to_string();
     let dirty = is_subsystem_dirty(visit.state.system.php_tmp_dir(), "filter");
-    let rules = crate::base::api_mutable_model_controller_base::with_context(
+    let rules = crate::base::api_mutable_model_controller_base::with_fresh_context(
         visit.state,
         doc,
         visit.catalog,

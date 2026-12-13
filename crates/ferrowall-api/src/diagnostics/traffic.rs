@@ -102,8 +102,8 @@ fn top(state: &AppState, call: &Call) -> Outcome {
     }
     let mut response = Map::new();
     if !devices.is_empty() {
-        let answer = state
-            .configd
+        let answer = call
+            .configd()
             .configd_run(&configdp("interface show top", &[&devices.join(",")]))
             .unwrap_or_default();
         if let Value::Object(data) = decoded(&answer) {

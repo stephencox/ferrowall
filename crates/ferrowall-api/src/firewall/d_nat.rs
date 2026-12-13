@@ -230,7 +230,7 @@ async fn search(call: Call) -> Reply {
             .configd
             .configd_run("filter list automatic_destination_nat")
             .unwrap_or_default();
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = DNAT.load(state, ctx)?;
             let mut records: Vec<Value> = Vec::new();
             for (uuid, rule) in model

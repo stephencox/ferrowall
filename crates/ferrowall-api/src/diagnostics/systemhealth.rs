@@ -7,7 +7,7 @@
 use hyper::Method;
 use serde_json::{json, Map, Value};
 
-use crate::backend::configdp;
+use crate::backend::{configdp, RequestConfigd};
 use crate::base::api_mutable_model_controller_base::{Failure, ModelController, Outcome};
 use crate::diagnostics::firewall::{decoded, or_nothing};
 use crate::mvc::router::{Call, Endpoints, Reply};
@@ -48,9 +48,9 @@ pub(super) fn routes(api: &mut Endpoints) {
         Box::pin(ModelController::run(call, get_rrd_list))
     });
     api.route("diagnostics", "systemhealth", "get_system_health", |call| {
-        Box::pin(ModelController::run(call, |state, call| {
+        Box::pin(ModelController::run(call, |_, call| {
             let (rrd, detail) = rrd_and_detail(call);
-            Ok(system_health(state, &rrd, &detail))
+            Ok(system_health(&call.configd(), &rrd, &detail))
         }))
     });
     api.route("diagnostics", "systemhealth", "get_interfaces", |call| {
@@ -132,8 +132,8 @@ fn interfaces(state: &AppState) -> Result<Map<String, Value>, Failure> {
 }
 
 /// `health list` as `ksort()` leaves it: listReports.py's reports by file name.
-fn health_list(state: &AppState) -> Result<Vec<(String, Value)>, Failure> {
-    let mut list: Vec<(String, Value)> = match decoded(&state.configd.php_answer("health list")) {
+fn health_list(configd: &RequestConfigd) -> Result<Vec<(String, Value)>, Failure> {
+    let mut list: Vec<(String, Value)> = match decoded(&configd.php_answer("health list")) {
         Value::Object(map) => map.into_iter().collect(),
         Value::Array(items) => items
             .into_iter()
@@ -159,8 +159,8 @@ fn text(entry: &Value, field: &str) -> String {
 
 /// `getRrdListAction()`: the reports' items by topic (packets and traffic by their
 /// interfaces' descriptions, in natural order), the files, and the interfaces.
-fn get_rrd_list(state: &AppState, _call: &Call) -> Outcome {
-    let list = health_list(state)?;
+fn get_rrd_list(state: &AppState, call: &Call) -> Outcome {
+    let list = health_list(&call.configd())?;
     let interfaces = interfaces(state)?;
     let mut files = Vec::new();
     // Each topic's items, as (item, description) pairs.
@@ -255,16 +255,12 @@ fn ucfirst(text: &str) -> String {
 
 /// `getSystemHealthAction($rrd, $detail)`: the report's archive `detail` as `set`, its
 /// title and axes from the listing; the error set when configd has nothing.
-fn system_health(state: &AppState, rrd: &str, detail: &str) -> Value {
+fn system_health(configd: &RequestConfigd, rrd: &str, detail: &str) -> Value {
     // An unreadable list leaves getRRDdetails() with the empty details.
-    let list = health_list(state).unwrap_or_default();
+    let list = health_list(configd).unwrap_or_default();
     let details = rrd_details(&list, rrd);
     let filename = text(&details, "filename");
-    let answer = decoded(
-        &state
-            .configd
-            .php_answer(&configdp("health fetch", &[&filename])),
-    );
+    let answer = decoded(&configd.php_answer(&configdp("health fetch", &[&filename])));
     let Value::Object(mut response) = answer.clone() else {
         return error_set();
     };
@@ -367,9 +363,10 @@ fn cell(value: &Value) -> String {
 /// `exportAsCSVAction()`: the chosen archive as CSV, nothing when it has no data.
 async fn export_as_csv(call: Call) -> Reply {
     let state = std::sync::Arc::clone(&call.state);
+    let configd = call.configd();
     let (rrd, detail) = rrd_and_detail(&call);
     let records = tokio::task::spawn_blocking(move || {
-        let health = system_health(&state, &rrd, &detail);
+        let health = system_health(&configd, &rrd, &detail);
         match health.get("set").and_then(|set| set.get("data")) {
             Some(Value::Array(data)) if !data.is_empty() => csv_records(data, &state.zone),
             _ => Vec::new(),

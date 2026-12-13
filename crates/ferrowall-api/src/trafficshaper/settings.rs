@@ -138,7 +138,7 @@ async fn get_rule(call: Call) -> Reply {
                 .map(|value| crate::php::string(&value));
             if uuid.is_none() || fetchmode.as_deref() == Some("copy") {
                 let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-                let highest = with_context(state, &doc, &call.catalog, |ctx| {
+                let highest = with_context(call, &doc, |ctx| {
                     let model = SHAPER.load(state, ctx)?;
                     let sequences: Vec<String> = model
                         .get_node_by_reference("rules.rule")
@@ -174,7 +174,7 @@ async fn download(call: Call, path: &'static str) -> Reply {
         call,
         move |state, call| {
             let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-            with_context(state, &doc, &call.catalog, |ctx| {
+            with_context(call, &doc, |ctx| {
                 let model = SHAPER.load(state, ctx)?;
                 let records: Vec<Vec<(String, String)>> =
                     model

@@ -172,18 +172,13 @@ fn connections(api: &mut Endpoints) {
         Box::pin(ModelController::run(call, |state, call| {
             let uuid = param(call, 0).unwrap_or_default();
             let doc = Config::open(&state.config_path)?.document;
-            crate::base::api_mutable_model_controller_base::with_context(
-                state,
-                &doc,
-                &call.catalog,
-                |ctx| {
-                    let model = SWANCTL.load(state, ctx)?;
-                    let exists = model
-                        .get_node_by_reference(CONNECTIONS)
-                        .is_some_and(|array| array.items().any(|(key, _)| key == uuid));
-                    Ok(json!({ "exists": exists }))
-                },
-            )
+            crate::base::api_mutable_model_controller_base::with_context(call, &doc, |ctx| {
+                let model = SWANCTL.load(state, ctx)?;
+                let exists = model
+                    .get_node_by_reference(CONNECTIONS)
+                    .is_some_and(|array| array.items().any(|(key, _)| key == uuid));
+                Ok(json!({ "exists": exists }))
+            })
         }))
     });
     api.route("ipsec", "connections", "del_connection", |call| {

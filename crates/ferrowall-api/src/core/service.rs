@@ -30,8 +30,7 @@ pub fn routes(api: &mut Endpoints) {
 fn search(call: Call) -> Action {
     Box::pin(async move {
         let answer = call
-            .state
-            .configd
+            .configd()
             .run_async("service list")
             .await
             .unwrap_or_default();

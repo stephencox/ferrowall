@@ -224,7 +224,7 @@ impl Listing<'_> {
 fn search_gateway(call: Call) -> Action {
     Box::pin(ModelController::run(call, |state, call| {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let ifconfig = decoded(ctx, "interface list ifconfig");
             let statuses = decoded(ctx, "interface gateways status");
             let switching = doc
@@ -286,7 +286,7 @@ fn get_gateway(call: Call) -> Action {
     }
     Box::pin(ModelController::run(call, move |state, call| {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let found = gateways_indexed_by_name(ctx, LISTED).get(&uuid).cloned();
             match found.filter(|gateway| !empty(Some(gateway))) {
                 Some(mut gateway) => {

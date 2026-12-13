@@ -11,7 +11,6 @@ use serde_json::{json, Map, Value};
 use crate::backend::configdp;
 use crate::mvc::router::{Call, Endpoints, Reply};
 use crate::php;
-use crate::AppState;
 
 type Action = Pin<Box<dyn Future<Output = Reply> + Send>>;
 
@@ -42,16 +41,16 @@ pub fn routes(api: &mut Endpoints) {
     });
 }
 
-async fn configd(state: &AppState, event: &str) -> String {
-    state.configd.run_async(event).await.unwrap_or_default()
+async fn configd(call: &Call, event: &str) -> String {
+    call.configd().run_async(event).await.unwrap_or_default()
 }
 
-async fn decoded(state: &AppState, event: &str) -> Option<Value> {
-    serde_json::from_str(&configd(state, event).await).ok()
+async fn decoded(call: &Call, event: &str) -> Option<Value> {
+    serde_json::from_str(&configd(call, event).await).ok()
 }
 
 fn passthrough(call: Call, event: &'static str) -> Action {
-    Box::pin(async move { Reply::from_php(decoded(&call.state, event).await) })
+    Box::pin(async move { Reply::from_php(decoded(&call, event).await) })
 }
 
 /// `formatUptime()`.
@@ -81,7 +80,7 @@ fn totals(list: &[Value], field: &str) -> Value {
 /// `memoryAction()`. The totals are looked for at the top of the answer, where configd's
 /// current answer (under `vmstat`) doesn't put them.
 async fn memory(call: Call) -> Reply {
-    let Some(Value::Object(mut data)) = decoded(&call.state, "system show vmstat_mem").await else {
+    let Some(Value::Object(mut data)) = decoded(&call, "system show vmstat_mem").await else {
         return Reply::from_php(Some(json!([])));
     };
     if data.is_empty() {
@@ -133,7 +132,7 @@ fn current_release(version: &str) -> &str {
 /// and whether updates are known to be pending.
 async fn system_information(call: Call) -> Reply {
     let state = &call.state;
-    let product = decoded(state, "firmware product")
+    let product = decoded(&call, "firmware product")
         .await
         .unwrap_or(Value::Null);
     let field = |name: &str| php::string(product.get(name).unwrap_or(&Value::Null));
@@ -154,7 +153,7 @@ async fn system_information(call: Call) -> Reply {
     ]
     .iter()
     .any(|name| !php::empty(check.and_then(|check| check.get(name))));
-    let openssl = configd(state, "system openssl version").await;
+    let openssl = configd(&call, "system openssl version").await;
     let mut versions = vec![
         format!(
             "{} {}-{}",
@@ -202,7 +201,7 @@ async fn system_information(call: Call) -> Reply {
 /// `systemTimeAction()`: uptime, now, boot time, the last config change and the load.
 async fn system_time(call: Call) -> Reply {
     let state = &call.state;
-    let values = decoded(state, "system sysctl values kern.boottime,vm.loadavg")
+    let values = decoded(&call, "system sysctl values kern.boottime,vm.loadavg")
         .await
         .unwrap_or(Value::Null);
     let boottime = php::string(values.get("kern.boottime").unwrap_or(&Value::Null));
@@ -251,7 +250,7 @@ kstat.zfs.misc.arcstats.size";
 
 /// `systemResourcesAction()`: memory in use, as pages not inactive, cached, laundry or free.
 async fn system_resources(call: Call) -> Reply {
-    let mem = decoded(&call.state, &configdp("system sysctl values", &[RESOURCES]))
+    let mem = decoded(&call, &configdp("system sysctl values", &[RESOURCES]))
         .await
         .unwrap_or(Value::Null);
     let mut memory = Map::new();
@@ -299,7 +298,7 @@ async fn system_resources(call: Call) -> Reply {
 /// `systemDiskAction()`: `system diag disk`'s answer as it is (`json_decode() ?? []`: an
 /// empty list when it isn't JSON or is `null`).
 async fn system_disk(call: Call) -> Reply {
-    let info = decoded(&call.state, "system diag disk")
+    let info = decoded(&call, "system diag disk")
         .await
         .filter(|found| !found.is_null());
     Reply::from_php(Some(info.unwrap_or_else(|| json!([]))))
@@ -307,10 +306,9 @@ async fn system_disk(call: Call) -> Reply {
 
 /// `systemTemperatureAction()`: each sensor `system sensors` names, read and labelled.
 async fn system_temperature(call: Call) -> Reply {
-    let state = &call.state;
-    let sensors = configd(state, "system sensors").await;
+    let sensors = configd(&call, "system sensors").await;
     let names = sensors.split('\n').collect::<Vec<_>>().join(",");
-    let temps = decoded(state, &configdp("system sysctl values", &[&names]))
+    let temps = decoded(&call, &configdp("system sysctl values", &[&names]))
         .await
         .unwrap_or(Value::Null);
     let mut result = Vec::new();

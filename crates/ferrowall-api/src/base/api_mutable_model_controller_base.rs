@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use ferrowall_model::gettext::Catalog;
 use ferrowall_model::{
-    Config, Context, Document, Error, Field, InstalledModels, Model, ModelDefinition,
+    Backend, Config, Context, Document, Error, Field, InstalledModels, Model, ModelDefinition,
 };
 use hyper::{Method, StatusCode};
 use serde_json::{json, Map, Value};
@@ -661,15 +661,32 @@ fn has_post(call: &Call, name: &str) -> bool {
     call.method == Method::POST && call.post.get(name).is_some()
 }
 
-/// Runs `work` with a model context over `doc` in `catalog`'s language, off the request
-/// workers' path.
-pub(crate) fn with_context<T>(
+/// Runs `work` with a model context over `doc` in the call's language, off the request
+/// workers' path. A read call's models take their options' configd answers from the read
+/// cache (`Call::configd`).
+pub(crate) fn with_context<T>(call: &Call, doc: &Document, work: impl FnOnce(&Context) -> T) -> T {
+    context_over(&call.state, &call.configd(), doc, &call.catalog, work)
+}
+
+/// [`with_context`] for code outside an API call (a legacy page, a download): configd is
+/// asked every time.
+pub(crate) fn with_fresh_context<T>(
     state: &AppState,
     doc: &Document,
     catalog: &Catalog,
     work: impl FnOnce(&Context) -> T,
 ) -> T {
-    let configd = PerRequest::new(&state.configd);
+    context_over(state, &state.configd, doc, catalog, work)
+}
+
+fn context_over<T>(
+    state: &AppState,
+    backend: &dyn Backend,
+    doc: &Document,
+    catalog: &Catalog,
+    work: impl FnOnce(&Context) -> T,
+) -> T {
+    let configd = PerRequest::new(backend);
     let models = InstalledModels::new(state.app_dir.join("models"));
     let ctx = Context {
         document: doc,
@@ -858,7 +875,7 @@ impl ModelController {
         Self::run(call, move |state, call| {
             let mut config = Self::locked(state)?;
             let doc = config.document.clone();
-            with_context(state, &doc, &call.catalog, |ctx| {
+            with_context(call, &doc, |ctx| {
                 let model = self.load(state, ctx)?;
                 let mut edit = Edit {
                     model,
@@ -889,8 +906,8 @@ impl ModelController {
             let mut config = Self::locked(state)?;
             let doc = config.document.clone();
             let seen = view(&doc, call).unwrap_or_else(|| doc.clone());
-            let model = with_context(state, &doc, &call.catalog, |ctx| self.load(state, ctx))?;
-            with_context(state, &seen, &call.catalog, |ctx| {
+            let model = with_context(call, &doc, |ctx| self.load(state, ctx))?;
+            with_context(call, &seen, |ctx| {
                 let mut edit = Edit {
                     model,
                     ctx,
@@ -917,7 +934,7 @@ impl ModelController {
             return Ok(json!([]));
         }
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = self.load(state, ctx)?;
             Ok(json!({ self.name: model.get_nodes(ctx) }))
         })
@@ -979,7 +996,7 @@ impl ModelController {
         filter: Option<&(dyn Fn(&ferrowall_model::fields::Field) -> bool + Send + Sync)>,
     ) -> Outcome {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = self.load(state, ctx)?;
             Self::search_loaded(&model, ctx, call, path, fields, default_sort, filter)
         })
@@ -1078,7 +1095,7 @@ impl ModelController {
     ) -> Outcome {
         {
             let doc = Config::open(&state.config_path)?.document;
-            with_context(state, &doc, &call.catalog, |ctx| {
+            with_context(call, &doc, |ctx| {
                 let mut model = self.load(state, ctx)?;
                 match uuid.filter(|uuid| !uuid.is_empty()) {
                     Some(uuid) => Ok(model
@@ -1178,7 +1195,7 @@ impl ModelController {
                 });
             }
             let doc = config.document.clone();
-            with_context(state, &doc, &call.catalog, |ctx| {
+            with_context(call, &doc, |ctx| {
                 let mut model = self.load(state, ctx)?;
                 let Some(array) = model.get_node_by_reference_mut(path) else {
                     return Ok(failed());

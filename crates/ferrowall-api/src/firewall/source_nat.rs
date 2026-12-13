@@ -96,7 +96,7 @@ pub(super) fn routes(api: &mut Endpoints) {
 async fn get(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = FILTER.load(state, ctx)?;
             let general = model
                 .get_node_by_reference("general")
@@ -212,7 +212,7 @@ pub fn automatic_rules(
 async fn search(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = FILTER.load(state, ctx)?;
             let mode = model
                 .get_node_by_reference("general.snat_mode")

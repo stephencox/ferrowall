@@ -56,7 +56,7 @@ impl MutableServiceController {
             Enabled::Own(check) => return check(state, call),
         };
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let model = self.model.load(state, ctx)?;
             Ok(model
                 .get_node_by_reference(field)
@@ -66,8 +66,8 @@ impl MutableServiceController {
 
     /// `statusAction()`'s status.
     pub(crate) fn status_of(&self, state: &AppState, call: &Call) -> Result<&'static str, Error> {
-        let response = state
-            .configd
+        let response = call
+            .configd()
             .configd_run(&self.command("status"))
             .unwrap_or_default();
         // strpos() > 0: a match at the very start doesn't count.

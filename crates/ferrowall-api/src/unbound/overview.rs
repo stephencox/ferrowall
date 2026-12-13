@@ -47,7 +47,7 @@ fn with_model<T>(
     work: impl FnOnce(&Model, &Context) -> T,
 ) -> Result<T, crate::base::api_mutable_model_controller_base::Failure> {
     let doc = Config::open(&state.config_path)?.document;
-    Ok(with_context(state, &doc, &call.catalog, |ctx| {
+    Ok(with_context(call, &doc, |ctx| {
         let model = UNBOUND.load(state, ctx)?;
         Ok::<_, ferrowall_model::Error>(work(&model, ctx))
     })?)
@@ -112,7 +112,7 @@ async fn rolling(call: Call) -> Reply {
         return missing_parameter();
     };
     let clients = param(&call, 1).unwrap_or_else(|| "0".into());
-    ModelController::run(call, move |state, _| {
+    ModelController::run(call, move |_, call| {
         let interval = if php::loose_eq(&sanitize_number_int(&period), "1") {
             "60"
         } else {
@@ -123,8 +123,8 @@ async fn rolling(call: Call) -> Reply {
         } else {
             "clients"
         };
-        let answer = state
-            .configd
+        let answer = call
+            .configd()
             .configd_run(&configdp(
                 &format!("unbound qstats {kind}"),
                 &[interval, &period],
@@ -174,8 +174,8 @@ async fn totals(call: Call) -> Reply {
         return missing_parameter();
     };
     ModelController::run(call, move |state, call| {
-        let answer = state
-            .configd
+        let answer = call
+            .configd()
             .configd_run(&configdp("unbound qstats totals", &[&maximum]))
             .unwrap_or_default();
         let mut parsed = match serde_json::from_str::<Value>(&answer).map(php::assoc) {
@@ -217,7 +217,7 @@ async fn search_queries(call: Call) -> Reply {
             }
             _ => configdp("unbound qstats details", &["1000"]),
         };
-        let answer = state.configd.configd_run(&action).unwrap_or_default();
+        let answer = call.configd().configd_run(&action).unwrap_or_default();
         let mut parsed = decoded_or_empty(&answer);
         let (types, policies) = with_model(state, call, types_and_policies)?;
         let entries: Vec<&mut Map<String, Value>> = match &mut parsed {

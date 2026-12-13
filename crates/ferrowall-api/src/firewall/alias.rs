@@ -116,7 +116,7 @@ fn loaded(
     action: impl FnOnce(&Model, &ferrowall_model::Context) -> Outcome,
 ) -> Outcome {
     let doc = Config::open(&state.config_path)?.document;
-    with_context(state, &doc, &call.catalog, |ctx| {
+    with_context(call, &doc, |ctx| {
         let model = ALIAS.load(state, ctx)?;
         action(&model, ctx)
     })
@@ -750,7 +750,7 @@ async fn import(call: Call) -> Reply {
     ALIAS
         .edit(call, move |edit| {
             let mut mapping: Vec<(String, String)> = Vec::new();
-            let (model, _, state, call, ctx) = edit.parts();
+            let (model, _, _, call, ctx) = edit.parts();
             for (file_key, content) in &entries {
                 let Value::Object(content) = content else {
                     continue;
@@ -794,9 +794,7 @@ async fn import(call: Call) -> Reply {
             // imported.
             let mut view = ctx.document.clone();
             model.serialize_to_config(&mut view, ctx, false, true)?;
-            let messages = with_context(state, &view, &call.catalog, |seen| {
-                model.perform_validation(seen, false)
-            });
+            let messages = with_context(call, &view, |seen| model.perform_validation(seen, false));
             let mut validations = Map::new();
             for message in messages {
                 let parts: Vec<&str> = message.field.split('.').collect();

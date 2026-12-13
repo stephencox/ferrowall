@@ -21,7 +21,7 @@ const SERVICE: MutableServiceController = MutableServiceController {
 /// `serviceEnabled()`.
 fn enabled(state: &AppState, call: &Call) -> Result<bool, Error> {
     let doc = Config::open(&state.config_path)?.document;
-    with_context(state, &doc, &call.catalog, |ctx| {
+    with_context(call, &doc, |ctx| {
         for family in [Family::V4, Family::V6] {
             let model = family.controller().load(state, ctx)?;
             if model

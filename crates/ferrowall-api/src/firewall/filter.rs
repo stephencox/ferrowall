@@ -254,14 +254,14 @@ fn mvc_records(model: &ferrowall_model::Model, ctx: &ferrowall_model::Context) -
 }
 
 /// configd's answer as JSON, or `null` (configdRun() answers '' when it fails).
-fn configd_json(state: &crate::AppState, event: &str) -> Value {
-    let answer = state.configd.configd_run(event).unwrap_or_default();
+fn configd_json(call: &Call, event: &str) -> Value {
+    let answer = call.configd().configd_run(event).unwrap_or_default();
     serde_json::from_str(&answer).unwrap_or(Value::Null)
 }
 
 /// The search's clauses: each word of the phrase; with Inspect, an address also as each
 /// alias whose table holds it (`filter find_table_references`).
-fn clauses(state: &crate::AppState, call: &Call, show_all: bool) -> Vec<Vec<String>> {
+fn clauses(call: &Call, show_all: bool) -> Vec<Vec<String>> {
     let phrase = call
         .post
         .get("searchPhrase")
@@ -273,7 +273,7 @@ fn clauses(state: &crate::AppState, call: &Call, show_all: bool) -> Vec<Vec<Stri
             if !(show_all && ferrowall_model::firewall::util::is_ip_address(&token)) {
                 return vec![token];
             }
-            let found = configd_json(state, &configdp("filter find_table_references", &[&token]));
+            let found = configd_json(call, &configdp("filter find_table_references", &[&token]));
             let mut aliases = vec![token];
             if let Some(Value::Array(matches)) = found.get("matches") {
                 aliases.extend(matches.iter().map(crate::php::string));
@@ -396,19 +396,19 @@ fn requested(categories: Option<Value>, records: &[Value]) -> Result<Option<Vec<
 async fn search(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let show_all = !crate::php::empty(parameter(call, "show_all").as_ref());
             let model = FILTER.load(state, ctx)?;
             let mut records = mvc_records(&model, ctx);
             let stats = if show_all {
-                match configd_json(state, "filter rule stats") {
+                match configd_json(call, "filter rule stats") {
                     Value::Object(stats) => stats,
                     _ => Map::new(),
                 }
             } else {
                 Map::new()
             };
-            if let Value::Array(more) = configd_json(state, "filter list non_mvc_rules") {
+            if let Value::Array(more) = configd_json(call, "filter list non_mvc_rules") {
                 records.extend(more);
             }
             let rules = RuleFilter {
@@ -419,7 +419,7 @@ async fn search(call: Call) -> Reply {
                 networks: Networks::new(ctx, &call.catalog),
             };
             let mut filter = |record: &mut Map<String, Value>| rules.keep(record);
-            let clauses = clauses(state, call, show_all);
+            let clauses = clauses(call, show_all);
             let mut result = search_recordset_clauses(
                 &call.post,
                 &Value::Array(records),

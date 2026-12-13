@@ -159,7 +159,7 @@ fn descriptions(
     call: &Call,
     doc: &ferrowall_model::Document,
 ) -> Result<(Names, Names), Failure> {
-    with_context(state, doc, &call.catalog, |ctx| {
+    with_context(call, doc, |ctx| {
         let clients = CLIENT.load(state, ctx)?;
         let servers = SERVER.load(state, ctx)?;
         let value = |node: &ferrowall_model::Field, name: &str| {

@@ -100,6 +100,13 @@ pub struct Call {
 }
 
 impl Call {
+    /// configd for this call: a read takes the listed actions' answers from the read cache,
+    /// decided as the router decided whether to empty it.
+    pub fn configd(&self) -> crate::backend::RequestConfigd {
+        let read = crate::read_cache::is_read_request(&self.method, &self.uri);
+        crate::backend::RequestConfigd::new(&self.state.configd, read.then_some(&self.state.reads))
+    }
+
     /// `Config::getRevisionContext()` for this call: `user@address`, the request URI, the
     /// API key for a key client, and `description` when the caller gives one.
     pub fn revision(&self, description: Option<String>) -> ferrowall_model::Revision {

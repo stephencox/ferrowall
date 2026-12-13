@@ -304,9 +304,9 @@ async fn restore_defaults(call: Call) -> crate::mvc::router::Reply {
 
 /// `productInfoFeedAction()`: configd's `firmware feed` (opnsense.org's RSS) read as
 /// SimpleXML does: each `item` of the first `channel`, five fields as text.
-fn product_info_feed(state: &AppState, _call: &Call) -> Outcome {
-    let output = state
-        .configd
+fn product_info_feed(_: &AppState, call: &Call) -> Outcome {
+    let output = call
+        .configd()
         .configd_run("firmware feed")
         .unwrap_or_default();
     Ok(json!({"items": feed_items(&output)}))

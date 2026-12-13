@@ -291,7 +291,7 @@ fn configured(
 async fn providers(call: Call) -> Reply {
     ModelController::run(call, |state, call| {
         let doc = Config::open(&state.config_path)?.document;
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let openvpn = OPENVPN.load(state, ctx)?;
             let mut export = EXPORT.load(state, ctx)?;
             let mut result = Map::new();
@@ -325,7 +325,7 @@ async fn accounts(call: Call) -> Reply {
                 "users": [],
             }),
         );
-        with_context(state, &doc, &call.catalog, |ctx| {
+        with_context(call, &doc, |ctx| {
             let openvpn = OPENVPN.load(state, ctx)?;
             let Some(server) = vpnid.as_deref().and_then(|vpnid| {
                 ferrowall_model::openvpn::instance_by_id(&openvpn, ctx, vpnid, None)

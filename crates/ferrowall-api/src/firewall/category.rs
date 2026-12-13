@@ -135,27 +135,22 @@ async fn download(call: Call) -> Reply {
     }
     let text = ModelController::run(call, |state, call| {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
-        crate::base::api_mutable_model_controller_base::with_context(
-            state,
-            &doc,
-            &call.catalog,
-            |ctx| {
-                let model = CATEGORY.load(state, ctx)?;
-                let records: Vec<Vec<(String, String)>> = model
-                    .get_node_by_reference(ITEMS)
-                    .into_iter()
-                    .flat_map(|array| array.items())
-                    .filter(|(_, item)| !item.state.is_static)
-                    .map(|(_, item)| {
-                        item.items()
-                            .filter(|(tag, _)| *tag != "auto")
-                            .map(|(tag, field)| (tag.to_string(), field.value().to_string()))
-                            .collect()
-                    })
-                    .collect();
-                Ok(json!(csv::export(&records)))
-            },
-        )
+        crate::base::api_mutable_model_controller_base::with_context(call, &doc, |ctx| {
+            let model = CATEGORY.load(state, ctx)?;
+            let records: Vec<Vec<(String, String)>> = model
+                .get_node_by_reference(ITEMS)
+                .into_iter()
+                .flat_map(|array| array.items())
+                .filter(|(_, item)| !item.state.is_static)
+                .map(|(_, item)| {
+                    item.items()
+                        .filter(|(tag, _)| *tag != "auto")
+                        .map(|(tag, field)| (tag.to_string(), field.value().to_string()))
+                        .collect()
+                })
+                .collect();
+            Ok(json!(csv::export(&records)))
+        })
     })
     .await;
     match text {

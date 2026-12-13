@@ -237,8 +237,11 @@ async fn the_feed_reads_rss_items_as_php() {
              "pubDate": "Tue, 02 Jun 2026 10:00:00 +0000", "guid": "https://example.com/?p=2"},
         ]})
     );
+    // Each answer read once the one before is 5 s old, past the read cache.
     lab.configd.answer("firmware feed", "not xml");
+    lab.advance(5000);
     assert_eq!(feed(&lab, session).await, json!({"items": []}));
     lab.configd.answer("firmware feed", "");
+    lab.advance(5000);
     assert_eq!(feed(&lab, session).await, json!({"items": []}));
 }

@@ -44,3 +44,8 @@ export function stackedLabel(width?: string) {
     [BELOW_MD]: { borderBottom: "none" },
   } satisfies SxProps<Theme>;
 }
+
+/** Help text wraps anywhere below `md` so an unbroken example (a DN, a URL) fits a phone. */
+export const WRAP_HELP = {
+  overflowWrap: { xs: "anywhere", md: "normal" },
+} satisfies SxProps<Theme>;

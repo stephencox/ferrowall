@@ -26,6 +26,7 @@ import { useTranslations } from "../i18n";
 import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
 import { Select, text, ticked, type Form } from "./interfaces/common";
+import { WRAP_HELP } from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_advanced_firewall.php";
 
@@ -224,7 +225,7 @@ export function SystemAdvancedFirewall() {
           }
           label={label}
         />
-        {help && <div>{help}</div>}
+        {help && <Box sx={WRAP_HELP}>{help}</Box>}
       </>,
     );
   const field = (name: string, title: string, help?: ReactNode) =>
@@ -238,7 +239,7 @@ export function SystemAdvancedFirewall() {
           value={text(form[name])}
           onChange={(event) => onChange(name, event.target.value)}
         />
-        {help && <div>{help}</div>}
+        {help && <Box sx={WRAP_HELP}>{help}</Box>}
       </>,
     );
   const select = (name: string, title: string, options: [string, string][]) =>

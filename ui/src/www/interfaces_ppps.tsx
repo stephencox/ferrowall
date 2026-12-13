@@ -48,6 +48,7 @@ import {
   STACKED_HEAD,
   STACKED_ROW,
   STACKED_TABLE,
+  WRAP_HELP,
   stackedLabel,
 } from "../table/stack";
 
@@ -433,6 +434,7 @@ export function InterfacesPppsEdit() {
         value={text(values[key])}
         onChange={(event) => set(key, event.target.value)}
         helperText={help}
+        slotProps={{ formHelperText: { sx: WRAP_HELP } }}
         autoComplete={kind === "password" ? "new-password" : undefined}
       />
     </Row>

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { Row, Section } from "./common";
+import { Row as LegacyRow } from "../legacy_page";
+import { CheckRow, Row, Section, TextRow } from "./common";
 
 /** The declarations the document gives `selector` inside a media rule whose text has `query`. */
 function inMedia(query: string, selector: string): string[] {
@@ -73,5 +74,44 @@ describe("interfaces Row", () => {
     expect(inMedia("(max-width:899.95px)", `.${titleClass}`).join(" ")).toMatch(
       /border-bottom: (none|medium)/,
     );
+  });
+
+  test("help text wraps anywhere below md and normally from md", () => {
+    const example = "OU=Freelancers,O=Company,DC=example,DC=com;CN=Users";
+    render(
+      <table>
+        <tbody>
+          <TextRow
+            form={{}}
+            onChange={() => undefined}
+            name="a"
+            label="Field"
+            help={`Text ${example}`}
+          />
+          <CheckRow
+            form={{}}
+            onChange={() => undefined}
+            name="b"
+            title="Box"
+            label="Tick"
+            help={`Check ${example}`}
+          />
+          <LegacyRow title="Legacy" showHelp help={`Legacy ${example}`}>
+            <span>control</span>
+          </LegacyRow>
+        </tbody>
+      </table>,
+    );
+    for (const prefix of ["Text ", "Check ", "Legacy "]) {
+      const help = screen.getByText(`${prefix}${example}`);
+      const cls = [...help.classList].find((name) => name.startsWith("css-"));
+      expect(cls).toBeDefined();
+      expect(inMedia("(min-width:0px)", `.${cls}`).join(" ")).toContain(
+        "overflow-wrap: anywhere",
+      );
+      expect(inMedia("(min-width:900px)", `.${cls}`).join(" ")).toContain(
+        "overflow-wrap: normal",
+      );
+    }
   });
 });

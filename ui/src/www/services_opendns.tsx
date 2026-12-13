@@ -36,6 +36,7 @@ import {
   STACKED_HEAD,
   STACKED_ROW,
   STACKED_TABLE,
+  WRAP_HELP,
   stackedLabel,
 } from "../table/stack";
 
@@ -132,7 +133,7 @@ function Row({
       <TableCell sx={STACKED_CELL}>
         {children}
         {help && showHelp && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" sx={WRAP_HELP}>
             {help}
           </Typography>
         )}

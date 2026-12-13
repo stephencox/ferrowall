@@ -1,6 +1,7 @@
 // What the sections of www/interfaces.php share: the page's `$pconfig` as the form holds it
 // (a text, a ticked box, nothing), and a section's rows drawn as the stock form's: a table
 // with its heading, a title cell and the control.
+import Box from "@mui/material/Box";
 import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -23,6 +24,7 @@ import {
   STACKED_HEAD,
   STACKED_ROW,
   STACKED_TABLE,
+  WRAP_HELP,
   stackedLabel,
 } from "../../table/stack";
 
@@ -110,6 +112,7 @@ export function TextRow({
         value={text(form[name])}
         onChange={(event) => onChange(name, event.target.value)}
         helperText={help}
+        slotProps={{ formHelperText: { sx: WRAP_HELP } }}
       />
     </Row>
   );
@@ -141,7 +144,7 @@ export function CheckRow({
         }
         label={label}
       />
-      {help && <div>{help}</div>}
+      {help && <Box sx={WRAP_HELP}>{help}</Box>}
     </Row>
   );
 }

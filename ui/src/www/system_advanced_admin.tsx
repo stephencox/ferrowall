@@ -49,6 +49,7 @@ import {
   STACKED_HEAD,
   STACKED_ROW,
   STACKED_TABLE,
+  WRAP_HELP,
   stackedLabel,
 } from "../table/stack";
 
@@ -243,6 +244,7 @@ export function SystemAdvancedAdmin() {
       value={current.text[name] ?? ""}
       onChange={(event) => setText(name, event.target.value)}
       helperText={help}
+      slotProps={{ formHelperText: { sx: WRAP_HELP } }}
     />
   );
   const flag = (name: string, label: string) => (

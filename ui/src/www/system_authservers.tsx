@@ -52,6 +52,7 @@ import {
   STACKED_CELL,
   STACKED_ROW,
   STACKED_TABLE,
+  WRAP_HELP,
   stackedLabel,
 } from "../table/stack";
 
@@ -322,7 +323,11 @@ function Row({
       </TableCell>
       <TableCell sx={STACKED_CELL}>
         {children}
-        {help && <FormHelperText component="div">{help}</FormHelperText>}
+        {help && (
+          <FormHelperText component="div" sx={WRAP_HELP}>
+            {help}
+          </FormHelperText>
+        )}
       </TableCell>
     </TableRow>
   );
@@ -615,6 +620,7 @@ export function SystemAuthservers() {
       value={text(values[name])}
       onChange={(event) => set(name, event.target.value)}
       helperText={help}
+      slotProps={{ formHelperText: { sx: WRAP_HELP } }}
       disabled={name === "ldap_attr_memberof" && !groupsOn}
       sx={{
         minWidth: { xs: 0, md: 320 },

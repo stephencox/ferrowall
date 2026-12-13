@@ -482,8 +482,8 @@ export function InterfacesPppsEdit() {
       <Paper variant="outlined">
         <Table sx={STACKED_TABLE} size="small">
           <TableHead sx={STACKED_HEAD}>
-            <TableRow>
-              <TableCell colSpan={2}>
+            <TableRow sx={STACKED_ROW}>
+              <TableCell sx={STACKED_CELL} colSpan={2}>
                 <strong>{t("PPPs configuration")}</strong>
               </TableCell>
             </TableRow>
@@ -643,13 +643,15 @@ export function InterfacesPppsEdit() {
           </Box>
         )}
         {advanced && (
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell colSpan={2}>{t("Advanced Options")}</TableCell>
+          <Table size="small" sx={STACKED_TABLE}>
+            <TableHead sx={STACKED_HEAD}>
+              <TableRow sx={STACKED_ROW}>
+                <TableCell sx={STACKED_CELL} colSpan={2}>
+                  {t("Advanced Options")}
+                </TableCell>
               </TableRow>
             </TableHead>
-            <TableBody>
+            <TableBody sx={STACKED_BODY}>
               {type === "ppp" && (
                 <>
                   {field("apnum", t("APN number (optional)"))}

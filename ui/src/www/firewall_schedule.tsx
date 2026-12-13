@@ -47,7 +47,12 @@ import {
   type Range,
 } from "./schedule_calendar";
 import { type ListColumn, ListTable } from "../table/ListTable";
-import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+} from "../table/stack";
 
 const LIST = "/ferrowall/www/firewall_schedule.php";
 const EDIT = "/ferrowall/www/firewall_schedule_edit.php";
@@ -501,8 +506,8 @@ export function FirewallScheduleEdit() {
       <Paper variant="outlined">
         <Table sx={STACKED_TABLE} size="small">
           <TableBody sx={STACKED_BODY}>
-            <TableRow>
-              <TableCell colSpan={2}>
+            <TableRow sx={STACKED_ROW}>
+              <TableCell sx={STACKED_CELL} colSpan={2}>
                 <strong>{t("Schedule information")}</strong>
               </TableCell>
             </TableRow>
@@ -652,8 +657,8 @@ export function FirewallScheduleEdit() {
                 </Button>
               </Box>
             </Row>
-            <TableRow>
-              <TableCell component="th" colSpan={2}>
+            <TableRow sx={STACKED_ROW}>
+              <TableCell sx={STACKED_CELL} component="th" colSpan={2}>
                 {t("Schedule repeat")}
               </TableCell>
             </TableRow>

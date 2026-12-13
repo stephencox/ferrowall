@@ -47,4 +47,11 @@ describe("stack", () => {
       display: { xs: "block", md: "table-row-group" },
     });
   });
+
+  test("a stacked cell takes its content's height below md, the theme's 36 from md", () => {
+    expect(STACKED_CELL).toMatchObject({ height: { xs: "auto", md: 36 } });
+    expect(stackedLabel("22%")).toMatchObject({
+      height: { xs: "auto", md: 36 },
+    });
+  });
 });

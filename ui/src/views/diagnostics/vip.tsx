@@ -199,6 +199,7 @@ export function DiagnosticsVip() {
                 <TableCell
                   sx={{
                     display: { xs: "block", md: "table-cell" },
+                    height: { xs: "auto", md: 36 },
                     width: { xs: "auto", md: 50 },
                   }}
                 >

@@ -67,6 +67,29 @@ describe("interfaces Row", () => {
       "display: table",
     );
 
+    // a heading row and its cell are blocks, and no cell keeps the theme's fixed height
+    const headRow = screen.getByText("Basic").closest("tr");
+    const headRowClass = [...(headRow?.classList ?? [])].find((name) =>
+      name.startsWith("css-"),
+    );
+    expect(inMedia("(min-width:0px)", `.${headRowClass}`).join(" ")).toContain(
+      "display: block",
+    );
+    for (const cell of [
+      screen.getByText("Basic").closest("th,td"),
+      screen.getByText("Name").closest("td"),
+    ]) {
+      const cls = [...(cell?.classList ?? [])].find((name) =>
+        name.startsWith("css-"),
+      );
+      expect(inMedia("(min-width:0px)", `.${cls}`).join(" ")).toContain(
+        "height: auto",
+      );
+      expect(inMedia("(min-width:900px)", `.${cls}`).join(" ")).toContain(
+        "height: 36px",
+      );
+    }
+
     const title = screen.getByText("Name").closest("td");
     const titleClass = [...(title?.classList ?? [])].find((name) =>
       name.startsWith("css-"),

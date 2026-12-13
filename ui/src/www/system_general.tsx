@@ -279,8 +279,8 @@ export function SystemGeneral() {
       <Paper variant="outlined">
         <Table sx={STACKED_TABLE} size="small">
           <TableHead sx={STACKED_HEAD}>
-            <TableRow>
-              <TableCell colSpan={2}>
+            <TableRow sx={STACKED_ROW}>
+              <TableCell sx={STACKED_CELL} colSpan={2}>
                 <Typography sx={{ fontWeight: 600 }}>{t("System")}</Typography>
               </TableCell>
             </TableRow>
@@ -361,8 +361,8 @@ export function SystemGeneral() {
       <Paper variant="outlined">
         <Table sx={STACKED_TABLE} size="small">
           <TableHead sx={STACKED_HEAD}>
-            <TableRow>
-              <TableCell colSpan={2}>
+            <TableRow sx={STACKED_ROW}>
+              <TableCell sx={STACKED_CELL} colSpan={2}>
                 <Typography sx={{ fontWeight: 600 }}>
                   {t("Networking")}
                 </Typography>

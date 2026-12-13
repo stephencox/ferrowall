@@ -1068,13 +1068,13 @@ function AlertInfo({
             )}
             {payload !== undefined && payload !== null && (
               <>
-                <TableRow>
-                  <TableCell colSpan={2}>
+                <TableRow sx={STACKED_ROW}>
+                  <TableCell sx={STACKED_CELL} colSpan={2}>
                     <strong>{t("Payload")}</strong>
                   </TableCell>
                 </TableRow>
-                <TableRow>
-                  <TableCell colSpan={2}>
+                <TableRow sx={STACKED_ROW}>
+                  <TableCell sx={STACKED_CELL} colSpan={2}>
                     <pre>
                       <code>{text(payload)}</code>
                     </pre>

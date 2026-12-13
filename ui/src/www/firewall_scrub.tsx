@@ -58,7 +58,12 @@ import {
 } from "./interfaces/common";
 import { Confirm, PageLink } from "./links";
 import { type ListColumn, ListTable } from "../table/ListTable";
-import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+} from "../table/stack";
 
 const LIST = "/ferrowall/www/firewall_scrub.php";
 const EDIT = "/ferrowall/www/firewall_scrub_edit.php";
@@ -1084,8 +1089,8 @@ export function FirewallScrubEdit() {
         <Table sx={STACKED_TABLE} size="small">
           <TableBody sx={STACKED_BODY}>
             {(data.created ?? data.updated) && (
-              <TableRow>
-                <TableCell colSpan={2}>
+              <TableRow sx={STACKED_ROW}>
+                <TableCell sx={STACKED_CELL} colSpan={2}>
                   <strong>{t("Rule Information")}</strong>
                 </TableCell>
               </TableRow>

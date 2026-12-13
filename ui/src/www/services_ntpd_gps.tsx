@@ -30,7 +30,13 @@ import {
   SaveRow,
   useLegacyPage,
 } from "./legacy_page";
-import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_FOOT,
+  STACKED_ROW,
+  STACKED_TABLE,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/services_ntpd_gps.php";
 
@@ -533,9 +539,9 @@ export function ServicesNtpdGps() {
               onSave={() => void save(form(current, ports))}
             />
           </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell colSpan={2}>
+          <TableFooter sx={STACKED_FOOT}>
+            <TableRow sx={STACKED_ROW}>
+              <TableCell sx={STACKED_CELL} colSpan={2}>
                 {t(
                   "A GPS connected via a serial port may be used as a reference clock for NTP. If the GPS also supports PPS and is properly configured, and connected, that GPS may also be used as a Pulse Per Second clock reference. NOTE: a USB GPS may work, but is not recommended due to USB bus timing issues.",
                 )}

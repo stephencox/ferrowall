@@ -18,7 +18,13 @@ import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import { useTranslations } from "../i18n";
 import { FormHead, Messages, Row, SaveRow, useLegacyPage } from "./legacy_page";
-import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_FOOT,
+  STACKED_ROW,
+  STACKED_TABLE,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/services_ntpd_pps.php";
 
@@ -205,9 +211,9 @@ export function ServicesNtpdPps() {
               onSave={() => void save(form(current, ports))}
             />
           </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell colSpan={2}>
+          <TableFooter sx={STACKED_FOOT}>
+            <TableRow sx={STACKED_ROW}>
+              <TableCell sx={STACKED_CELL} colSpan={2}>
                 {t(
                   "Devices with a Pulse Per Second output such as radios that receive a time signal from DCF77 (DE), JJY (JP), MSF (GB) or WWVB (US) may be used as a PPS reference for NTP.",
                 )}{" "}

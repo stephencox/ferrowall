@@ -22,6 +22,16 @@ export const STACKED_BODY = {
   display: { xs: "block", md: "table-row-group" },
 } satisfies SxProps<Theme>;
 
+export const STACKED_FOOT = {
+  display: { xs: "block", md: "table-footer-group" },
+} satisfies SxProps<Theme>;
+
+/**
+ * The theme's `MuiTableCell` root `height` (theme.tsx). It is a minimum on a table cell but a
+ * fixed height on a block, so a stacked cell takes its content's height instead.
+ */
+const CELL_HEIGHT = { xs: "auto", md: 36 } as const;
+
 /** The row: a block below `md`, a table row from `md`. */
 export const STACKED_ROW = {
   display: { xs: "block", md: "table-row" },
@@ -31,6 +41,7 @@ export const STACKED_ROW = {
 export const STACKED_CELL = {
   display: { xs: "block", md: "table-cell" },
   width: { xs: "auto" },
+  height: CELL_HEIGHT,
 } satisfies SxProps<Theme>;
 
 /**
@@ -40,6 +51,7 @@ export const STACKED_CELL = {
 export function stackedLabel(width?: string) {
   return {
     display: { xs: "block", md: "table-cell" },
+    height: CELL_HEIGHT,
     width: { xs: "auto", ...(width === undefined ? {} : { md: width }) },
     [BELOW_MD]: { borderBottom: "none" },
   } satisfies SxProps<Theme>;

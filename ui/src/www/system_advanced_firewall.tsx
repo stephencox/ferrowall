@@ -26,7 +26,14 @@ import { useTranslations } from "../i18n";
 import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
 import { Select, text, ticked, type Form } from "./interfaces/common";
-import { WRAP_HELP } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  STACKED_TABLE,
+  WRAP_HELP,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_advanced_firewall.php";
 
@@ -255,15 +262,15 @@ export function SystemAdvancedFirewall() {
     );
   const section = (title: string, rows: ReactNode[]) => (
     <Paper variant="outlined" key={title}>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell colSpan={2}>
+      <Table size="small" sx={STACKED_TABLE}>
+        <TableHead sx={STACKED_HEAD}>
+          <TableRow sx={STACKED_ROW}>
+            <TableCell sx={STACKED_CELL} colSpan={2}>
               <strong>{title}</strong>
             </TableCell>
           </TableRow>
         </TableHead>
-        <TableBody>{rows}</TableBody>
+        <TableBody sx={STACKED_BODY}>{rows}</TableBody>
       </Table>
     </Paper>
   );

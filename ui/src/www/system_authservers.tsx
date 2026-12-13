@@ -47,7 +47,13 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_authservers.php";
 const PICKER = "/ferrowall/www/system_usermanager_settings_ldapacpicker.php";
@@ -342,7 +348,10 @@ function Select({
   return (
     <FormControl
       size="small"
-      sx={{ minWidth: { xs: 0, md: 240 } }}
+      sx={{
+        minWidth: { xs: 0, md: 240 },
+        maxWidth: { xs: "100%", md: "none" },
+      }}
       disabled={disabled}
     >
       <InputLabel shrink htmlFor={id}>
@@ -607,7 +616,10 @@ export function SystemAuthservers() {
       onChange={(event) => set(name, event.target.value)}
       helperText={help}
       disabled={name === "ldap_attr_memberof" && !groupsOn}
-      sx={{ minWidth: { xs: 0, md: 320 } }}
+      sx={{
+        minWidth: { xs: 0, md: 320 },
+        maxWidth: { xs: "100%", md: "none" },
+      }}
     />
   );
   const flag = (name: string, label: string, disabled = false) => (
@@ -625,8 +637,8 @@ export function SystemAuthservers() {
     <Stack spacing={2}>
       {failed}
       <Paper variant="outlined">
-        <Table size="small">
-          <TableBody>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableBody sx={STACKED_BODY}>
             <Row title={t("Descriptive name")}>
               {editing ? (
                 <strong>{text(values.name)}</strong>

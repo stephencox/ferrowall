@@ -35,7 +35,14 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_advanced_misc.php";
 
@@ -98,17 +105,17 @@ function form(current: Values): Record<string, unknown> {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Paper variant="outlined">
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell colSpan={2}>
+      <Table size="small" sx={STACKED_TABLE}>
+        <TableHead sx={STACKED_HEAD}>
+          <TableRow sx={STACKED_ROW}>
+            <TableCell sx={STACKED_CELL} colSpan={2}>
               <Typography component="h2" sx={{ fontWeight: 600 }}>
                 {title}
               </Typography>
             </TableCell>
           </TableRow>
         </TableHead>
-        <TableBody>{children}</TableBody>
+        <TableBody sx={STACKED_BODY}>{children}</TableBody>
       </Table>
     </Paper>
   );

@@ -54,7 +54,13 @@ import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { keyer } from "../../unique";
 import { ServiceControl } from "../../service/ServiceControl";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../../table/stack";
 
 const S = "/api/ids/settings/";
 const V = "/api/ids/service/";
@@ -403,8 +409,8 @@ function Download({ dialog }: { dialog: FormDefinition }) {
             <Typography component="b" sx={{ fontWeight: 700 }}>
               {t("Settings")}
             </Typography>
-            <Table size="small">
-              <TableBody>
+            <Table sx={STACKED_TABLE} size="small">
+              <TableBody sx={STACKED_BODY}>
                 {entries.map(([key, value]) => (
                   <TableRow key={key} sx={STACKED_ROW}>
                     <TableCell sx={stackedLabel()}>{key}</TableCell>
@@ -479,8 +485,8 @@ const ruleMetadata: FieldRenderer = ({ model }) => {
     ([key, value]) => !fixed.includes(key) && value !== null,
   );
   return (
-    <Table size="small">
-      <TableBody>
+    <Table sx={STACKED_TABLE} size="small">
+      <TableBody sx={STACKED_BODY}>
         {rows.map(([key, value]) => (
           <TableRow key={key} sx={STACKED_ROW}>
             <TableCell sx={stackedLabel()}>{key}</TableCell>
@@ -999,8 +1005,8 @@ function AlertInfo({
     >
       <DialogTitle id="ids-alert-info">{t("Alert info")}</DialogTitle>
       <DialogContent>
-        <Table size="small">
-          <TableBody>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableBody sx={STACKED_BODY}>
             {ALERT_FIELDS.map(([path, label]) => {
               const value = fieldAt(path);
               if (value === undefined || value === null) return null;

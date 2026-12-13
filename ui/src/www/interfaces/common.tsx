@@ -17,7 +17,14 @@ import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import { useEffect, useId, type ChangeEvent, type ReactNode } from "react";
 import { useTranslations } from "../../i18n";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../../table/stack";
 
 export type Form = Record<string, unknown>;
 
@@ -47,16 +54,20 @@ export function Section({
 }) {
   return (
     <Paper variant="outlined">
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell colSpan={aside ? 1 : 2}>
+      <Table size="small" sx={STACKED_TABLE}>
+        <TableHead sx={STACKED_HEAD}>
+          <TableRow sx={STACKED_ROW}>
+            <TableCell sx={STACKED_CELL} colSpan={aside ? 1 : 2}>
               <strong>{title}</strong>
             </TableCell>
-            {aside && <TableCell align="right">{aside}</TableCell>}
+            {aside && (
+              <TableCell align="right" sx={STACKED_CELL}>
+                {aside}
+              </TableCell>
+            )}
           </TableRow>
         </TableHead>
-        <TableBody>{children}</TableBody>
+        <TableBody sx={STACKED_BODY}>{children}</TableBody>
       </Table>
     </Paper>
   );

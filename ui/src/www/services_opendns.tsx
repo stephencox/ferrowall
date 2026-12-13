@@ -30,7 +30,14 @@ import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { keyer } from "../unique";
 import { InputErrors } from "./InputErrors";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/services_opendns.php";
 
@@ -203,8 +210,8 @@ export function ServicesOpendns() {
       )}
       {failure && <Alert severity="error">{failure}</Alert>}
       <Paper variant="outlined">
-        <Table size="small">
-          <TableHead>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableHead sx={STACKED_HEAD}>
             <TableRow sx={STACKED_ROW}>
               <TableCell sx={stackedLabel("22%")}>
                 <Typography component="strong" sx={{ fontWeight: 600 }}>
@@ -226,7 +233,7 @@ export function ServicesOpendns() {
               </TableCell>
             </TableRow>
           </TableHead>
-          <TableBody>
+          <TableBody sx={STACKED_BODY}>
             <Row
               title={t("Enable")}
               showHelp={showHelp}

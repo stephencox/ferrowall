@@ -15,7 +15,13 @@ import { useEffect, useState } from "react";
 import { call } from "../../api";
 import { useTranslations } from "../../i18n";
 import { UnboundService } from "./shared";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../../table/stack";
 
 /** A description, or the descriptions of a nested part, by the stats' own keys. */
 type Descriptions = { [key: string]: string | Descriptions };
@@ -90,8 +96,11 @@ function Part({ title, rows }: { title: string; rows: [string, string][] }) {
       <Typography variant="h5" component="h2">
         {title}
       </Typography>
-      <Table size="small" sx={{ width: "auto" }}>
-        <TableBody>
+      <Table
+        size="small"
+        sx={{ ...STACKED_TABLE, width: { xs: "100%", md: "auto" } }}
+      >
+        <TableBody sx={STACKED_BODY}>
           {rows.map(([label, value]) => (
             <TableRow key={label} sx={STACKED_ROW}>
               <TableCell component="th" sx={stackedLabel()}>

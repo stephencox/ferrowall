@@ -42,7 +42,14 @@ import { navigate } from "../navigation";
 import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
 import { Confirm, PageLink } from "./links";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../table/stack";
 
 const LIST = "/ferrowall/www/interfaces_ppps.php";
 const EDIT = "/ferrowall/www/interfaces_ppps_edit.php";
@@ -451,15 +458,15 @@ export function InterfacesPppsEdit() {
       {failure && <Alert severity="error">{failure}</Alert>}
       {busy && <LinearProgress />}
       <Paper variant="outlined">
-        <Table size="small">
-          <TableHead>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableHead sx={STACKED_HEAD}>
             <TableRow>
               <TableCell colSpan={2}>
                 <strong>{t("PPPs configuration")}</strong>
               </TableCell>
             </TableRow>
           </TableHead>
-          <TableBody>
+          <TableBody sx={STACKED_BODY}>
             <Row title={t("Link Type")}>
               <Select
                 label={t("Link Type")}

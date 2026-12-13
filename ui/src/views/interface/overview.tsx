@@ -37,7 +37,13 @@ import {
   text,
   vlan,
 } from "./overview_cells";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../../table/stack";
 
 const API = "/api/interfaces/overview/";
 
@@ -222,8 +228,8 @@ export function InterfaceOverview() {
       >
         <DialogTitle>{text(details?.description?.value)}</DialogTitle>
         <DialogContent sx={{ maxHeight: "60vh" }}>
-          <Table size="small">
-            <TableBody>
+          <Table sx={STACKED_TABLE} size="small">
+            <TableBody sx={STACKED_BODY}>
               {rows.map(({ key, label, shown }) => (
                 <TableRow key={key} sx={STACKED_ROW}>
                   <TableCell sx={stackedLabel()}>{label}</TableCell>

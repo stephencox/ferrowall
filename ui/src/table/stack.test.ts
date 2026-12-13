@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "./stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "./stack";
 
 describe("stack", () => {
   test("a row is a block below md and a table row from md", () => {
@@ -25,6 +32,19 @@ describe("stack", () => {
   test("a label has no bottom border below md", () => {
     expect(stackedLabel("22%")).toMatchObject({
       "@media (max-width:899.95px)": { borderBottom: "none" },
+    });
+  });
+
+  test("a table and its groups are blocks below md, full width", () => {
+    expect(STACKED_TABLE).toMatchObject({
+      display: { xs: "block", md: "table" },
+      width: "100%",
+    });
+    expect(STACKED_HEAD).toMatchObject({
+      display: { xs: "block", md: "table-header-group" },
+    });
+    expect(STACKED_BODY).toMatchObject({
+      display: { xs: "block", md: "table-row-group" },
     });
   });
 });

@@ -18,7 +18,12 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
+import {
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  stackedLabel,
+} from "../table/stack";
 
 export interface Answer {
   result: "saved" | "failed";
@@ -104,7 +109,7 @@ export function FormHead({
 }) {
   const t = useTranslations();
   return (
-    <TableHead>
+    <TableHead sx={STACKED_HEAD}>
       <TableRow sx={STACKED_ROW}>
         <TableCell sx={stackedLabel("22%")}>
           <Typography component="strong" sx={{ fontWeight: 600 }}>

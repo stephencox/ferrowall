@@ -44,6 +44,7 @@ import {
   type Calendar,
   type Range,
 } from "./schedule_calendar";
+import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
 
 const LIST = "/ferrowall/www/firewall_schedule.php";
 const EDIT = "/ferrowall/www/firewall_schedule_edit.php";
@@ -435,8 +436,8 @@ export function FirewallScheduleEdit() {
         </Alert>
       )}
       <Paper variant="outlined">
-        <Table size="small">
-          <TableBody>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableBody sx={STACKED_BODY}>
             <TableRow>
               <TableCell colSpan={2}>
                 <strong>{t("Schedule information")}</strong>
@@ -480,7 +481,7 @@ export function FirewallScheduleEdit() {
                 onChange={setMonth}
               />
               {shown && (
-                <Box sx={{ overflowX: "auto" }}>
+                <Box sx={{ overflowX: "auto", maxWidth: "100%" }}>
                   <Table size="small" sx={{ width: "auto", mt: 2 }}>
                     <TableHead>
                       <TableRow>
@@ -529,7 +530,7 @@ export function FirewallScheduleEdit() {
               )}
             </Row>
             <Row title={t("Time")}>
-              <Box sx={{ overflowX: "auto" }}>
+              <Box sx={{ overflowX: "auto", maxWidth: "100%" }}>
                 <Table size="small" sx={{ width: "auto" }}>
                   <TableBody>
                     <TableRow>
@@ -594,7 +595,7 @@ export function FirewallScheduleEdit() {
               </TableCell>
             </TableRow>
             <Row title={t("Configured Ranges")}>
-              <Box sx={{ overflowX: "auto" }}>
+              <Box sx={{ overflowX: "auto", maxWidth: "100%" }}>
                 <Table size="small">
                   <TableBody>
                     <TableRow>

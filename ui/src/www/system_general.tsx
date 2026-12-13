@@ -36,7 +36,14 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_general.php";
 const SERVERS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -270,15 +277,15 @@ export function SystemGeneral() {
       )}
       {failure && <Alert severity="error">{failure}</Alert>}
       <Paper variant="outlined">
-        <Table size="small">
-          <TableHead>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableHead sx={STACKED_HEAD}>
             <TableRow>
               <TableCell colSpan={2}>
                 <Typography sx={{ fontWeight: 600 }}>{t("System")}</Typography>
               </TableCell>
             </TableRow>
           </TableHead>
-          <TableBody>
+          <TableBody sx={STACKED_BODY}>
             <Row title={t("Hostname")}>
               <TextField
                 size="small"
@@ -352,8 +359,8 @@ export function SystemGeneral() {
         </Table>
       </Paper>
       <Paper variant="outlined">
-        <Table size="small">
-          <TableHead>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableHead sx={STACKED_HEAD}>
             <TableRow>
               <TableCell colSpan={2}>
                 <Typography sx={{ fontWeight: 600 }}>
@@ -362,7 +369,7 @@ export function SystemGeneral() {
               </TableCell>
             </TableRow>
           </TableHead>
-          <TableBody>
+          <TableBody sx={STACKED_BODY}>
             <Row title={t("Prefer IPv4 over IPv6")}>
               {flag(
                 "prefer_ipv4",
@@ -370,7 +377,7 @@ export function SystemGeneral() {
               )}
             </Row>
             <Row title={t("DNS servers")}>
-              <Box sx={{ overflowX: "auto" }}>
+              <Box sx={{ overflowX: "auto", maxWidth: "100%" }}>
                 <Table size="small">
                   <TableHead>
                     <TableRow>

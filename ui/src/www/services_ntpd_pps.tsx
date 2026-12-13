@@ -18,6 +18,7 @@ import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import { useTranslations } from "../i18n";
 import { FormHead, Messages, Row, SaveRow, useLegacyPage } from "./legacy_page";
+import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
 
 const PAGE = "/ferrowall/www/services_ntpd_pps.php";
 
@@ -113,13 +114,13 @@ export function ServicesNtpdPps() {
     <Stack spacing={2} key={reads}>
       <Messages answer={answer} failure={failure} />
       <Paper variant="outlined">
-        <Table size="small">
+        <Table sx={STACKED_TABLE} size="small">
           <FormHead
             title={t("NTP PPS Configuration")}
             showHelp={showHelp}
             onShowHelp={setShowHelp}
           />
-          <TableBody>
+          <TableBody sx={STACKED_BODY}>
             {ports && (
               <Row
                 title={t("Serial port")}

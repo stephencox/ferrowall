@@ -48,6 +48,24 @@ describe("interfaces Row", () => {
       "display: table-row",
     );
 
+    // the Section's table and its groups are blocks too, or they size to their content
+    for (const tag of ["table", "thead", "tbody"]) {
+      const table = screen.getByText("Basic").closest("table");
+      const element = tag === "table" ? table : table?.querySelector(tag);
+      const cls = [...(element?.classList ?? [])].find((name) =>
+        name.startsWith("css-"),
+      );
+      expect(inMedia("(min-width:0px)", `.${cls}`).join(" ")).toContain(
+        "display: block",
+      );
+    }
+    const tableClass = [
+      ...(screen.getByText("Basic").closest("table")?.classList ?? []),
+    ].find((name) => name.startsWith("css-"));
+    expect(inMedia("(min-width:900px)", `.${tableClass}`).join(" ")).toContain(
+      "display: table",
+    );
+
     const title = screen.getByText("Name").closest("td");
     const titleClass = [...(title?.classList ?? [])].find((name) =>
       name.startsWith("css-"),

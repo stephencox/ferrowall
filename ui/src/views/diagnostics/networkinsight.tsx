@@ -33,7 +33,13 @@ import { byteFormat } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
 import { useRequest } from "../../request";
 import { keyer } from "../../unique";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../../table/stack";
 
 const API = "/api/diagnostics/networkinsight/";
 
@@ -718,14 +724,14 @@ function Export({
   const [from, setFrom] = useState(String(days[0]?.from ?? ""));
   const [to, setTo] = useState(String(days[0]?.to ?? ""));
   return (
-    <Table size="small" sx={{ maxWidth: 600 }}>
+    <Table size="small" sx={{ ...STACKED_TABLE, maxWidth: 600 }}>
       <TableHead sx={{ display: { xs: "none", md: "table-header-group" } }}>
         <TableRow>
           <TableCell>{t("Attribute")}</TableCell>
           <TableCell>{t("Value")}</TableCell>
         </TableRow>
       </TableHead>
-      <TableBody>
+      <TableBody sx={STACKED_BODY}>
         <TableRow sx={STACKED_ROW}>
           <TableCell sx={stackedLabel()}>{t("Collection")}</TableCell>
           <TableCell sx={STACKED_CELL}>

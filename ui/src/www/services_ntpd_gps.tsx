@@ -30,6 +30,7 @@ import {
   SaveRow,
   useLegacyPage,
 } from "./legacy_page";
+import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
 
 const PAGE = "/ferrowall/www/services_ntpd_gps.php";
 
@@ -285,13 +286,13 @@ export function ServicesNtpdGps() {
     <Stack spacing={2} key={reads}>
       <Messages answer={answer} failure={failure} />
       <Paper variant="outlined">
-        <Table size="small">
+        <Table sx={STACKED_TABLE} size="small">
           <FormHead
             title={t("NTP Serial GPS Configuration")}
             showHelp={showHelp}
             onShowHelp={setShowHelp}
           />
-          <TableBody>
+          <TableBody sx={STACKED_BODY}>
             <Row
               title={t("GPS")}
               showHelp={showHelp}

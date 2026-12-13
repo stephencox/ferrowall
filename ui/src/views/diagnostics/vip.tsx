@@ -28,7 +28,13 @@ import type { FormGrid } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../../table/stack";
 
 const API = "/api/diagnostics/interface/";
 
@@ -184,8 +190,8 @@ export function DiagnosticsVip() {
             formatters={{ vhid: (row) => text(row.vhid_txt), status }}
             endpoints={{ search: `${API}get_vip_status`, get: "" }}
           />
-          <Table size="small">
-            <TableBody>
+          <Table sx={STACKED_TABLE} size="small">
+            <TableBody sx={STACKED_BODY}>
               <TableRow sx={STACKED_ROW}>
                 <TableCell sx={stackedLabel("200px")}>
                   {t("Carp allowed")}

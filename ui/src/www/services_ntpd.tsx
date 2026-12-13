@@ -33,6 +33,7 @@ import {
   SaveRow,
   useLegacyPage,
 } from "./legacy_page";
+import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
 
 const PAGE = "/ferrowall/www/services_ntpd.php";
 
@@ -253,13 +254,13 @@ export function ServicesNtpd() {
     <Stack spacing={2} key={reads}>
       <Messages answer={answer} failure={failure} />
       <Paper variant="outlined">
-        <Table size="small">
+        <Table sx={STACKED_TABLE} size="small">
           <FormHead
             title={t("NTP Server Configuration")}
             showHelp={showHelp}
             onShowHelp={setShowHelp}
           />
-          <TableBody>
+          <TableBody sx={STACKED_BODY}>
             <Row
               title={t("Time servers")}
               showHelp={showHelp}
@@ -290,7 +291,7 @@ export function ServicesNtpd() {
                 </>
               }
             >
-              <Box sx={{ overflowX: "auto" }}>
+              <Box sx={{ overflowX: "auto", maxWidth: "100%" }}>
                 <Table size="small">
                   <TableHead>
                     <TableRow>

@@ -19,7 +19,13 @@ import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { plugColour } from "./configuration";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../../table/stack";
 
 const API = "/api/routing/group_settings/";
 
@@ -39,8 +45,8 @@ function Tiers({ row }: { row: Row }) {
       ? Object.entries(row.gateways as Record<string, TierGateway[]>)
       : [];
   return (
-    <Table size="small">
-      <TableBody>
+    <Table sx={STACKED_TABLE} size="small">
+      <TableBody sx={STACKED_BODY}>
         {tiers
           .filter(([, gateways]) => gateways.length > 0)
           .map(([tier, gateways]) => (

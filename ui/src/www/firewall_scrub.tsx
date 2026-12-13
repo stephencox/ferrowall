@@ -59,6 +59,7 @@ import {
   type Form,
 } from "./interfaces/common";
 import { Confirm, PageLink } from "./links";
+import { STACKED_BODY, STACKED_TABLE } from "../table/stack";
 
 const LIST = "/ferrowall/www/firewall_scrub.php";
 const EDIT = "/ferrowall/www/firewall_scrub_edit.php";
@@ -1012,8 +1013,8 @@ export function FirewallScrubEdit() {
         )}
       </Section>
       <Paper variant="outlined">
-        <Table size="small">
-          <TableBody>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableBody sx={STACKED_BODY}>
             {(data.created ?? data.updated) && (
               <TableRow>
                 <TableCell colSpan={2}>

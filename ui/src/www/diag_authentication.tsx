@@ -29,7 +29,13 @@ import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { InputErrors } from "./InputErrors";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/diag_authentication.php";
 
@@ -164,8 +170,8 @@ export function DiagAuthentication() {
       {failure && <Alert severity="error">{failure}</Alert>}
       {busy && <LinearProgress />}
       <Paper variant="outlined">
-        <Table size="small">
-          <TableBody>
+        <Table sx={STACKED_TABLE} size="small">
+          <TableBody sx={STACKED_BODY}>
             <Row title={t("Authentication Server")}>
               <FormControl size="small" sx={{ minWidth: { xs: 0, md: 240 } }}>
                 <InputLabel shrink htmlFor={id}>

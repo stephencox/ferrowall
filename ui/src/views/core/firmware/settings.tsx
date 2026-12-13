@@ -20,7 +20,13 @@ import { describe } from "../../../forms/describe";
 import { decodeEntities } from "../../../html";
 import { useTranslations } from "../../../i18n";
 import { useRequest } from "../../../request";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../../../table/stack";
 
 interface Options {
   mirrors: Record<string, string> | unknown[];
@@ -221,8 +227,8 @@ export function SettingsTab({
     }
   };
   return (
-    <Table size="small">
-      <TableBody>
+    <Table sx={STACKED_TABLE} size="small">
+      <TableBody sx={STACKED_BODY}>
         <TableRow sx={STACKED_ROW}>
           <TableCell sx={STACKED_CELL}>
             <FormControlLabel

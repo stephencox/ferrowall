@@ -31,7 +31,14 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { QrCode } from "../QrCode";
 import { FormHead, Messages, Row, SaveRow, useLegacyPage } from "./legacy_page";
-import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
+import {
+  STACKED_BODY,
+  STACKED_CELL,
+  STACKED_HEAD,
+  STACKED_ROW,
+  STACKED_TABLE,
+  stackedLabel,
+} from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_usermanager_passwordmg.php";
 
@@ -80,8 +87,8 @@ function OtpSeed() {
   };
   return (
     <Paper sx={{ mt: 2 }}>
-      <Table size="small">
-        <TableHead>
+      <Table sx={STACKED_TABLE} size="small">
+        <TableHead sx={STACKED_HEAD}>
           <TableRow sx={STACKED_ROW}>
             <TableCell sx={stackedLabel("22%")}>
               <Typography component="strong" sx={{ fontWeight: 600 }}>
@@ -91,7 +98,7 @@ function OtpSeed() {
             <TableCell sx={{ display: { xs: "none", md: "table-cell" } }} />
           </TableRow>
         </TableHead>
-        <TableBody>
+        <TableBody sx={STACKED_BODY}>
           <TableRow sx={STACKED_ROW}>
             <TableCell sx={stackedLabel()}>
               {t("Request new OTP seed")}
@@ -169,13 +176,13 @@ export function SystemUsermanagerPasswordmg() {
         {message && <Alert severity="info">{message}</Alert>}
       </Stack>
       <Paper>
-        <Table size="small">
+        <Table sx={STACKED_TABLE} size="small">
           <FormHead
             title={t("User Settings")}
             showHelp={showHelp}
             onShowHelp={setShowHelp}
           />
-          <TableBody>
+          <TableBody sx={STACKED_BODY}>
             {password("passwordfld0", t("Old password"))}
             {password("passwordfld1", t("New password"))}
             {password("passwordfld2", t("Confirmation"))}

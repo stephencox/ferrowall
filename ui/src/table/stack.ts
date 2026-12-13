@@ -7,6 +7,21 @@ import type { SxProps, Theme } from "@mui/material/styles";
 /** MUI's `theme.breakpoints.down("md")`, for a rule that has no desktop value to restore. */
 const BELOW_MD = "@media (max-width:899.95px)";
 
+/**
+ * The table and its groups: blocks below `md`, so the rows' blocks get the page's width to
+ * fit into instead of the table sizing itself to its widest content.
+ */
+export const STACKED_TABLE = {
+  display: { xs: "block", md: "table" },
+  width: "100%",
+} satisfies SxProps<Theme>;
+export const STACKED_HEAD = {
+  display: { xs: "block", md: "table-header-group" },
+} satisfies SxProps<Theme>;
+export const STACKED_BODY = {
+  display: { xs: "block", md: "table-row-group" },
+} satisfies SxProps<Theme>;
+
 /** The row: a block below `md`, a table row from `md`. */
 export const STACKED_ROW = {
   display: { xs: "block", md: "table-row" },

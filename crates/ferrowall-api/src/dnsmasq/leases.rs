@@ -8,6 +8,7 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::{json, Map, Value};
 
+use crate::backend::PerRequest;
 use crate::base::api_mutable_model_controller_base::{
     parameter, with_context, Failure, ModelController,
 };
@@ -176,6 +177,13 @@ async fn search(call: Call) -> Reply {
             .cloned()
             .unwrap_or(json!(""));
         let configd = call.configd();
+        let configd = PerRequest::new(&configd);
+        // Independent reads, asked together.
+        configd.prefetch(&[
+            "dnsmasq list leases",
+            "interface list ifconfig",
+            "interface list macdb",
+        ]);
         let leases: Value = serde_json::from_str(
             &configd
                 .configd_run("dnsmasq list leases")

@@ -78,6 +78,9 @@ fn path(case: &Value) -> String {
     path
 }
 
+/// The actions whose configd reads are asked together, so in any order.
+const TOGETHER: [&str; 1] = ["systemInformationAction"];
+
 /// Each golden case of `action`s: ferrowall's answer and configd events against PHP's.
 pub async fn check(actions: &[&str]) -> usize {
     let mut checked = 0;
@@ -105,13 +108,13 @@ pub async fn check(actions: &[&str]) -> usize {
         let ours: Value = serde_json::from_str(&answer.body)
             .unwrap_or_else(|_| panic!("{}: not JSON: {:?}", path(case), answer.body));
         assert_eq!(ours, entry["answer"], "{} {}", method, path(case));
-        assert_eq!(
-            Value::from(lab.configd.sent()),
-            entry["sent"],
-            "{} {}",
-            method,
-            path(case)
-        );
+        let mut sent = lab.configd.sent();
+        let mut expected: Vec<String> = serde_json::from_value(entry["sent"].clone()).unwrap();
+        if TOGETHER.contains(&case["action"].as_str().unwrap()) {
+            sent.sort();
+            expected.sort();
+        }
+        assert_eq!(sent, expected, "{} {}", method, path(case));
         checked += 1;
     }
     checked
@@ -135,6 +138,35 @@ async fn each_system_statistic_answers_like_php() {
     ])
     .await;
     assert_eq!(checked, 7);
+}
+
+/// The product and the OpenSSL version are asked together.
+#[tokio::test]
+async fn the_system_information_asks_its_reads_together() {
+    let entry = golden()["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["case"]["action"] == "systemInformationAction")
+        .unwrap()
+        .clone();
+    let lab = lab();
+    let (session, _) = sign_in(&lab.router, "root", ROOT_PASSWORD).await;
+    let answer = crate::lab::together(
+        &lab,
+        send(
+            &lab.router,
+            "GET",
+            "/api/diagnostics/system/system_information",
+            &[("cookie", format!("ferrowall_session={session}"))],
+            "",
+        ),
+    )
+    .await;
+    assert_eq!(
+        serde_json::from_str::<Value>(&answer.body).unwrap(),
+        entry["answer"]
+    );
 }
 
 #[tokio::test]

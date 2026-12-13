@@ -101,8 +101,14 @@ async fn replay(pick: impl Fn(&str) -> bool) -> usize {
         assert_eq!(answer.status, 200, "{what}: {}", answer.body);
         let ours: Value = serde_json::from_str(&answer.body).unwrap();
         assert_eq!(ours, entry["answer"], "{what}");
-        let sent = lab.configd.sent()[before..].to_vec();
-        assert_eq!(Value::from(sent), entry["sent"], "{what}");
+        let mut sent = lab.configd.sent()[before..].to_vec();
+        let mut expected: Vec<String> = serde_json::from_value(entry["sent"].clone()).unwrap();
+        if case["action"] == "infoAction" {
+            // Its five reads are asked together, so in any order.
+            sent.sort();
+            expected.sort();
+        }
+        assert_eq!(sent, expected, "{what}");
         checked += 1;
     }
     checked
@@ -127,6 +133,35 @@ async fn firmware_reads_answer_like_php() {
     let reads =
         |name: &str| READS.iter().any(|prefix| name.starts_with(prefix)) && !name.ends_with("_get");
     assert_eq!(replay(reads).await, 38);
+}
+
+/// `info`'s five reads are asked together.
+#[tokio::test]
+async fn the_information_asks_its_five_reads_together() {
+    let golden = testdata("golden.json");
+    let entry = golden
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["case"]["name"] == "info_recorded")
+        .unwrap();
+    let lab = lab(entry);
+    let key = base64::engine::general_purpose::STANDARD.encode(&lab.root_key);
+    let answer = crate::lab::together(
+        &lab,
+        send(
+            &lab.router,
+            "GET",
+            "/api/core/firmware/info",
+            &[("authorization", format!("Basic {key}"))],
+            "",
+        ),
+    )
+    .await;
+    assert_eq!(
+        serde_json::from_str::<Value>(&answer.body).unwrap(),
+        entry["answer"]
+    );
 }
 
 #[tokio::test]

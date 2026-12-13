@@ -2,6 +2,8 @@
 
 mod tunable_field;
 
+pub(crate) use tunable_field::ACTIONS as TUNABLE_ACTIONS;
+
 use super::FieldType;
 
 /// The field type for one of Core's own classes.

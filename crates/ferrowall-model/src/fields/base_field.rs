@@ -317,6 +317,24 @@ impl Field {
         self.kind.apply_default(&mut self.state, siblings);
     }
 
+    /// The configd actions this field and every field below it ask while loading, each once,
+    /// in the order loading asks them.
+    pub(crate) fn populate_actions(&self) -> Vec<&str> {
+        fn walk<'a>(field: &'a Field, out: &mut Vec<&'a str>) {
+            for (_, child) in &field.children {
+                walk(child, out);
+            }
+            for action in field.kind.populate_actions() {
+                if !out.contains(&action) {
+                    out.push(action);
+                }
+            }
+        }
+        let mut actions = Vec::new();
+        walk(self, &mut actions);
+        actions
+    }
+
     /// `eventPostLoading()`: children first, then this field, then loading is over.
     /// `model` is the class of the model being loaded.
     pub fn post_load(&mut self, ctx: &Context, model: &str) -> Result<(), Error> {

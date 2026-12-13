@@ -160,3 +160,11 @@ async fn the_wizard_answers_like_php() {
     let checked = crate::lab::replay(&lab, |name| name.starts_with("initial_setup_")).await;
     assert_eq!(checked, 5);
 }
+
+/// The wizard's lists (languages and time zones) and the tunables' system values and
+/// defaults are asked together.
+#[tokio::test]
+async fn the_wizards_lists_and_the_tunables_are_asked_together() {
+    let lab = crate::lab::lab_with(&[]);
+    crate::lab::replay_together(&lab, "initial_setup_get", str::to_string).await;
+}

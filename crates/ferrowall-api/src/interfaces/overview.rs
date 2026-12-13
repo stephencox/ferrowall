@@ -9,7 +9,7 @@ use hyper::{Method, StatusCode};
 use serde_json::{json, Map, Value};
 
 use super::param;
-use crate::backend::configdp;
+use crate::backend::{configdp, PerRequest};
 use crate::base::api_mutable_model_controller_base::{with_context, Failure, ModelController};
 use crate::base::search_recordset_base::search_recordset_base;
 use crate::mvc::response::php_json_encode;
@@ -104,8 +104,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
 ];
 
 /// configd's answer as JSON, `null` when it isn't (`json_decode()`).
-fn decoded(call: &Call, action: &str) -> Value {
-    call.configd()
+fn decoded(configd: &dyn Backend, action: &str) -> Value {
+    configd
         .configd_run(action)
         .ok()
         .and_then(|answer| serde_json::from_str(&answer).ok())
@@ -128,14 +128,30 @@ fn parse_if_info(
     detailed: bool,
 ) -> Result<Vec<Value>, Failure> {
     let param = interface.unwrap_or_default();
-    let mut ifinfo = match decoded(call, &configdp("interface list ifconfig", &[param])) {
+    let (ifconfig, stats) = (
+        configdp("interface list ifconfig", &[param]),
+        configdp("interface list stats", &[param]),
+    );
+    let configd = call.configd();
+    let configd = PerRequest::new(&configd);
+    // Independent reads, asked together.
+    let mut actions = vec![
+        ifconfig.as_str(),
+        "interface routes list -n json",
+        "interface address",
+    ];
+    if detailed {
+        actions.push(&stats);
+    }
+    configd.prefetch(&actions);
+    let mut ifinfo = match decoded(&configd, &ifconfig) {
         Value::Object(devices) => devices,
         _ => Map::new(),
     };
-    let routes = decoded(call, "interface routes list -n json");
-    let ifaddr = decoded(call, "interface address");
+    let routes = decoded(&configd, "interface routes list -n json");
+    let ifaddr = decoded(&configd, "interface address");
     if detailed {
-        let stats = decoded(call, &configdp("interface list stats", &[param]));
+        let stats = decoded(&configd, &stats);
         for (device, details) in &mut ifinfo {
             if interface.is_some_and(|wanted| wanted != device) {
                 continue;
@@ -393,7 +409,7 @@ fn vendor(call: &Call, info: &mut Map<String, Value>) {
     if crate::php::empty_text(&mac) {
         return;
     }
-    let macs = decoded(call, "interface list macdb");
+    let macs = decoded(&call.configd(), "interface list macdb");
     let prefix: String = mac
         .replace(':', "")
         .chars()

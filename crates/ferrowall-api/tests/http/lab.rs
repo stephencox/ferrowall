@@ -67,6 +67,10 @@ pub struct FakeConfigd {
     sent: Arc<Mutex<Vec<String>>>,
     answers: Arc<Mutex<HashMap<String, String>>>,
     handlers: Arc<Mutex<Vec<Handler>>>,
+    /// How long configd takes over each answer, in milliseconds.
+    delay: Arc<AtomicU64>,
+    /// The actions being answered now, and the most there were at once.
+    answering: Arc<Mutex<(usize, usize)>>,
 }
 
 impl FakeConfigd {
@@ -88,6 +92,42 @@ impl FakeConfigd {
     pub fn handle(&self, handler: impl Fn(&str) -> Option<String> + Send + Sync + 'static) {
         self.handlers.lock().unwrap().push(Arc::new(handler));
     }
+
+    /// Takes `millis` over every answer from now on, each action on its own.
+    pub fn delay(&self, millis: u64) {
+        self.delay.store(millis, Ordering::SeqCst);
+    }
+
+    /// The most actions answered at once so far.
+    pub fn most_at_once(&self) -> usize {
+        self.answering.lock().unwrap().1
+    }
+
+    /// The answer to `action`: the test's own, else the recording's, else what configd
+    /// answers to a script or to an action it doesn't know.
+    fn answer_to(&self, action: &str, recorded: &Path, scripts: &[String]) -> String {
+        // An answer given for the action as configctl takes it (no quotes) fits the
+        // quoted one configdpRun() sends too.
+        let given = {
+            let answers = self.answers.lock().unwrap();
+            answers
+                .get(action)
+                .or_else(|| answers.get(&action.replace('\'', "")))
+                .cloned()
+        };
+        let handlers: Vec<Handler> = self.handlers.lock().unwrap().clone();
+        let given = given.or_else(|| handlers.iter().find_map(|handler| handler(action)));
+        given.unwrap_or_else(|| {
+            std::fs::read_to_string(recorded.join(format!("{}.json", action.replace(' ', "_"))))
+                .unwrap_or_else(|_| {
+                    if is_script_action(scripts, action) {
+                        "OK\n".to_string()
+                    } else {
+                        "Action not allowed or missing\n".to_string()
+                    }
+                })
+        })
+    }
 }
 
 /// configd answering a test's own answers first, else from the model crate's recordings of
@@ -104,35 +144,27 @@ fn fake_configd(socket: &Path) -> FakeConfigd {
     .unwrap();
     let fake = FakeConfigd::default();
     let seen = fake.clone();
+    let scripts = Arc::new(scripts);
     std::thread::spawn(move || {
+        // Each connection on its own thread, as configd serves them.
         for stream in listener.incoming().flatten() {
-            let mut stream = stream;
-            let mut buffer = [0u8; 4096];
-            let length = stream.read(&mut buffer).unwrap_or(0);
-            let action = String::from_utf8_lossy(&buffer[..length]).into_owned();
-            seen.sent.lock().unwrap().push(action.clone());
-            // An answer given for the action as configctl takes it (no quotes) fits the
-            // quoted one configdpRun() sends too.
-            let given = {
-                let answers = seen.answers.lock().unwrap();
-                answers
-                    .get(&action)
-                    .or_else(|| answers.get(&action.replace('\'', "")))
-                    .cloned()
-            };
-            let handlers: Vec<Handler> = seen.handlers.lock().unwrap().clone();
-            let given = given.or_else(|| handlers.iter().find_map(|handler| handler(&action)));
-            let answer = given.unwrap_or_else(|| {
-                std::fs::read_to_string(recorded.join(format!("{}.json", action.replace(' ', "_"))))
-                    .unwrap_or_else(|_| {
-                        if is_script_action(&scripts, &action) {
-                            "OK\n".to_string()
-                        } else {
-                            "Action not allowed or missing\n".to_string()
-                        }
-                    })
+            let (seen, recorded, scripts) = (seen.clone(), recorded.clone(), Arc::clone(&scripts));
+            std::thread::spawn(move || {
+                let mut stream = stream;
+                let mut buffer = [0u8; 4096];
+                let length = stream.read(&mut buffer).unwrap_or(0);
+                let action = String::from_utf8_lossy(&buffer[..length]).into_owned();
+                seen.sent.lock().unwrap().push(action.clone());
+                let answer = seen.answer_to(&action, &recorded, &scripts);
+                {
+                    let mut answering = seen.answering.lock().unwrap();
+                    answering.0 += 1;
+                    answering.1 = answering.1.max(answering.0);
+                }
+                std::thread::sleep(Duration::from_millis(seen.delay.load(Ordering::SeqCst)));
+                let _ = stream.write_all(format!("{answer}\0\0\0").as_bytes());
+                seen.answering.lock().unwrap().0 -= 1;
             });
-            let _ = stream.write_all(format!("{answer}\0\0\0").as_bytes());
         }
     });
     fake
@@ -663,6 +695,75 @@ fn set_answer(lab: &Lab, case: &Value, action: &str, php: &Value, made: &[String
     lab.advance(5000);
 }
 
+/// Sends the recorded request `case` as its client (`session` and CSRF token), with the uuids
+/// the adds answered (`made`) put into its path and body as http.sh does.
+async fn send_case(lab: &Lab, case: &Value, session: &(String, String), made: &[String]) -> Answer {
+    let (session, token) = session;
+    let mut headers = vec![
+        ("cookie", format!("ferrowall_session={session}")),
+        ("x-csrftoken", token.clone()),
+    ];
+    let method = case["method"].as_str().unwrap();
+    let mut body = case["body"].as_str().unwrap_or("{}").to_string();
+    for (index, uuid) in made.iter().enumerate() {
+        body = body.replace(&format!("{{uuid{index}}}"), uuid);
+    }
+    let sends_body = case.get("body").is_some() || method == "POST";
+    if sends_body {
+        // The case's own content type, as http.sh sends it.
+        let content_type = case["content_type"].as_str().unwrap_or("application/json");
+        headers.push(("content-type", content_type.into()));
+    }
+    let mut path = case["path"].as_str().unwrap().to_string();
+    for (index, uuid) in made.iter().enumerate() {
+        path = path.replace(&format!("{{uuid{index}}}"), uuid);
+    }
+    send(
+        &lab.router,
+        method,
+        &path,
+        &headers,
+        if sends_body { &body } else { "" },
+    )
+    .await
+}
+
+/// Checks `ours`, the answer to the recorded request `case`, against the stock GUI's,
+/// `extra` applied to both.
+fn check_case(case: &Value, ours: &Answer, extra: impl Fn(&str) -> String) {
+    let name = case["name"].as_str().unwrap();
+    let php = recording(name);
+    assert_eq!(
+        serde_json::json!(ours.status),
+        php["status"],
+        "{name}: status"
+    );
+    assert_eq!(
+        ours.content_type.as_deref(),
+        php["content_type"].as_str(),
+        "{name}: content type"
+    );
+    if case["zip"] == true {
+        // A zip download, as http.sh records it: its members' names.
+        assert_eq!(
+            serde_json::json!(zip_names(&ours.raw)),
+            php["body"],
+            "{name}: zip members"
+        );
+        return;
+    }
+    assert_eq!(
+        audit_masked(&extra(&mask(&ours.body))),
+        audit_masked(&extra(php["body"].as_str().unwrap())),
+        "{name}: body"
+    );
+}
+
+/// The recorded cases, in recording order.
+fn cases() -> Vec<Value> {
+    serde_json::from_str(&std::fs::read_to_string(testdata("http/cases.json")).unwrap()).unwrap()
+}
+
 /// `replay_masked()` and `replay_with_guests()` together.
 pub async fn replay_guided(
     lab: &Lab,
@@ -679,12 +780,9 @@ pub async fn replay_guided(
     ] {
         sessions.insert(client, sign_in(&lab.router, user, password).await);
     }
-    let cases: Vec<Value> =
-        serde_json::from_str(&std::fs::read_to_string(testdata("http/cases.json")).unwrap())
-            .unwrap();
     let mut made: Vec<String> = Vec::new();
     let mut checked = 0;
-    for case in cases
+    for case in cases()
         .iter()
         .filter(|case| wanted(case["name"].as_str().unwrap()))
     {
@@ -694,72 +792,84 @@ pub async fn replay_guided(
             on_guest(name);
             continue;
         }
-        let php = recording(name);
         if let Some(action) = case["configd"].as_str() {
-            set_answer(lab, case, action, &php, &made);
+            set_answer(lab, case, action, &recording(name), &made);
             continue;
         }
-        let (session, token) = &sessions[case["client"].as_str().unwrap_or("root")];
-        let mut headers = vec![
-            ("cookie", format!("ferrowall_session={session}")),
-            ("x-csrftoken", token.clone()),
-        ];
-        let method = case["method"].as_str().unwrap();
-        let mut body = case["body"].as_str().unwrap_or("{}").to_string();
-        for (index, uuid) in made.iter().enumerate() {
-            body = body.replace(&format!("{{uuid{index}}}"), uuid);
-        }
-        let sends_body = case.get("body").is_some() || method == "POST";
-        if sends_body {
-            // The case's own content type, as http.sh sends it.
-            let content_type = case["content_type"].as_str().unwrap_or("application/json");
-            headers.push(("content-type", content_type.into()));
-        }
-        let mut path = case["path"].as_str().unwrap().to_string();
-        for (index, uuid) in made.iter().enumerate() {
-            path = path.replace(&format!("{{uuid{index}}}"), uuid);
-        }
-        let ours = send(
-            &lab.router,
-            method,
-            &path,
-            &headers,
-            if sends_body { &body } else { "" },
-        )
-        .await;
+        let session = &sessions[case["client"].as_str().unwrap_or("root")];
+        let ours = send_case(lab, case, session, &made).await;
         if let Ok(Value::Object(answer)) = serde_json::from_str::<Value>(&ours.body) {
             if let Some(Value::String(uuid)) = answer.get("uuid") {
                 made.push(uuid.clone());
             }
         }
-        assert_eq!(
-            serde_json::json!(ours.status),
-            php["status"],
-            "{name}: status"
-        );
-        assert_eq!(
-            ours.content_type.as_deref(),
-            php["content_type"].as_str(),
-            "{name}: content type"
-        );
-        if case["zip"] == true {
-            // A zip download, as http.sh records it: its members' names.
-            assert_eq!(
-                serde_json::json!(zip_names(&ours.raw)),
-                php["body"],
-                "{name}: zip members"
-            );
-            checked += 1;
-            continue;
-        }
-        assert_eq!(
-            audit_masked(&extra(&mask(&ours.body))),
-            audit_masked(&extra(php["body"].as_str().unwrap())),
-            "{name}: body"
-        );
+        check_case(case, &ours, &extra);
         checked += 1;
     }
     checked
+}
+
+/// configd's recorded MAC vendor list cut to the vendors of the MAC addresses in `leases`:
+/// the same lookups, without the 1.4 MB a debug build takes longer than [`together`]'s
+/// margin to decode.
+pub fn vendors_of(leases: &str) -> String {
+    let mac =
+        regex::Regex::new(r"(?i)\b([0-9a-f]{2}):([0-9a-f]{2}):([0-9a-f]{2})(:[0-9a-f]{2}){3}\b")
+            .unwrap();
+    let prefixes: Vec<String> = mac
+        .captures_iter(leases)
+        .map(|found| format!("{}{}{}", &found[1], &found[2], &found[3]).to_ascii_uppercase())
+        .collect();
+    let vendors: serde_json::Map<String, Value> = serde_json::from_str(
+        recording("interfaces_overview_macdb")["body"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    Value::Object(
+        vendors
+            .into_iter()
+            .filter(|(prefix, _)| prefixes.contains(prefix))
+            .collect(),
+    )
+    .to_string()
+}
+
+/// `work` with configd taking 200 ms over each answer: its actions ran together if it is
+/// done in under `200 × n − 100` ms for the n actions it sent. The read cache is emptied by
+/// the clock first, so every action is asked.
+pub async fn together<T>(lab: &Lab, work: impl std::future::Future<Output = T>) -> T {
+    lab.advance(5000);
+    lab.configd.delay(200);
+    let before = lab.configd.sent().len();
+    let started = Instant::now();
+    let done = work.await;
+    let took = started.elapsed();
+    lab.configd.delay(0);
+    let sent = lab.configd.sent()[before..].to_vec();
+    let count = u64::try_from(sent.len()).unwrap();
+    assert!(count >= 2, "{count} actions sent: {sent:?}");
+    assert!(
+        took < Duration::from_millis(200 * count - 100),
+        "{count} actions took {took:?}: {sent:?}"
+    );
+    done
+}
+
+/// The recorded case `name` sent as its client, its actions run [`together`], and its answer
+/// still the stock GUI's (`extra` applied to both). configd's answers are the test's.
+pub async fn replay_together(lab: &Lab, name: &str, extra: impl Fn(&str) -> String) {
+    let case = cases()
+        .into_iter()
+        .find(|case| case["name"] == name)
+        .unwrap();
+    let (user, password) = match case["client"].as_str().unwrap_or("root") {
+        "root" => ("root", ROOT_PASSWORD),
+        other => (other, LIMITED_PASSWORD),
+    };
+    let session = sign_in(&lab.router, user, password).await;
+    let ours = together(lab, send_case(lab, &case, &session, &[])).await;
+    check_case(&case, &ours, extra);
 }
 
 /// The lab's config with the model crate's `firewall_lab.xml` sections in their places

@@ -64,6 +64,7 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
+pub(crate) use self::core::TUNABLE_ACTIONS;
 pub use base_field::{Case, Field, FieldState};
 
 use crate::gettext::Catalog;
@@ -325,6 +326,12 @@ pub trait FieldType: Debug + Send + Sync {
         _ctx: &Context,
         _parent: &Field,
     ) -> Vec<Validator> {
+        Vec::new()
+    }
+
+    /// The configd actions this field asks while loading, whatever its value, for
+    /// [`crate::Backend::prefetch`].
+    fn populate_actions(&self) -> Vec<&str> {
         Vec::new()
     }
 

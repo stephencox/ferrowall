@@ -25,6 +25,12 @@ fn load_fields(
     let mut root = Field::new(CONTAINER, "", "")?;
     let mut missing_uuids = false;
     parse_xml(items, section, &mut root, &mut missing_uuids, ctx)?;
+    let mut actions = root.populate_actions();
+    // InitialSetup's init() loads Tunables once its own fields have loaded.
+    if model == r"OPNsense\Core\InitialSetup" {
+        actions.extend(crate::fields::TUNABLE_ACTIONS);
+    }
+    ctx.backend.prefetch(&actions);
     root.post_load(ctx, model)?;
     Ok((root, missing_uuids))
 }

@@ -343,3 +343,26 @@ async fn the_source_nat_list_follows_the_mode() {
         assert_eq!(manual, matches!(mode, "hybrid" | "advanced"), "{mode}");
     }
 }
+
+/// The Filter model's three option lists (diverts and both gateway lists) are asked
+/// together when it loads, and the answer is still the stock GUI's. Loading the model takes
+/// longer than `together`'s margin in a debug build, so this counts the actions configd
+/// answered at once rather than timing them.
+#[tokio::test]
+async fn the_filter_models_options_are_asked_together() {
+    let lab = rules_lab();
+    replay(&lab, |name| name == "firewall_snat_configd_automatic").await;
+    lab.advance(5000);
+    lab.configd.delay(200);
+    let before = lab.configd.sent().len();
+    assert_eq!(replay(&lab, |name| name == "firewall_snat_get").await, 1);
+    let sent = lab.configd.sent()[before..].to_vec();
+    for action in [
+        "filter list diverts",
+        "interface gateways list -g",
+        "interface gateways list",
+    ] {
+        assert!(sent.iter().any(|sent| sent == action), "{action}: {sent:?}");
+    }
+    assert_eq!(lab.configd.most_at_once(), 3, "{sent:?}");
+}

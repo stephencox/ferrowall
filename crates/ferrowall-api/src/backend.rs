@@ -432,11 +432,34 @@ impl Backend for RequestConfigd {
     }
 }
 
+/// `actions` asked of `backend` together, each on its own thread; their answers in the
+/// same order.
+fn run_together(backend: &dyn Backend, actions: &[&str]) -> Vec<Result<String, Error>> {
+    thread::scope(|scope| {
+        let running: Vec<_> = actions
+            .iter()
+            .map(|action| (action, scope.spawn(move || backend.configd_run(action))))
+            .collect();
+        running
+            .into_iter()
+            .map(|(action, thread)| {
+                thread.join().unwrap_or_else(|_| {
+                    Err(Error::Model(format!(
+                        "configd call {action} did not finish"
+                    )))
+                })
+            })
+            .collect()
+    })
+}
+
 /// A backend that asks configd at most once per action within one request; the model's list
 /// fields may ask the same action for every item.
 pub struct PerRequest<'a> {
     configd: &'a dyn Backend,
     answers: Mutex<HashMap<String, String>>,
+    /// Prefetched actions that failed, each handed to the first ask as asking it would have.
+    failed: Mutex<HashMap<String, Error>>,
 }
 
 impl<'a> PerRequest<'a> {
@@ -444,7 +467,20 @@ impl<'a> PerRequest<'a> {
         PerRequest {
             configd,
             answers: Mutex::new(HashMap::new()),
+            failed: Mutex::new(HashMap::new()),
         }
+    }
+
+    fn answers(&self) -> std::sync::MutexGuard<'_, HashMap<String, String>> {
+        self.answers
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    fn failed(&self) -> std::sync::MutexGuard<'_, HashMap<String, Error>> {
+        self.failed
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 }
 
@@ -456,17 +492,45 @@ impl std::fmt::Debug for PerRequest<'_> {
 
 impl Backend for PerRequest<'_> {
     fn configd_run(&self, action: &str) -> Result<String, Error> {
-        let answers = || {
-            self.answers
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-        };
-        if let Some(answer) = answers().get(action) {
+        if let Some(answer) = self.answers().get(action) {
             return Ok(answer.clone());
         }
+        if let Some(error) = self.failed().remove(action) {
+            return Err(error);
+        }
         let answer = self.configd.configd_run(action)?;
-        answers().insert(action.to_string(), answer.clone());
+        self.answers().insert(action.to_string(), answer.clone());
         Ok(answer)
+    }
+
+    /// The actions not answered yet, asked together when there are two or more.
+    fn prefetch(&self, actions: &[&str]) {
+        let wanted: Vec<&str> = {
+            let (answers, failed) = (self.answers(), self.failed());
+            let mut wanted: Vec<&str> = Vec::new();
+            for action in actions {
+                if !answers.contains_key(*action)
+                    && !failed.contains_key(*action)
+                    && !wanted.contains(action)
+                {
+                    wanted.push(action);
+                }
+            }
+            wanted
+        };
+        if wanted.len() < 2 {
+            return;
+        }
+        for (action, answer) in wanted.iter().zip(run_together(self.configd, &wanted)) {
+            match answer {
+                Ok(answer) => {
+                    self.answers().insert((*action).to_string(), answer);
+                }
+                Err(error) => {
+                    self.failed().insert((*action).to_string(), error);
+                }
+            }
+        }
     }
 }
 

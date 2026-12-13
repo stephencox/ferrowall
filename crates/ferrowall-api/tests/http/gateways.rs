@@ -18,3 +18,14 @@ async fn the_gateway_controllers_answer_like_php_in_sequence() {
         .count();
     assert_eq!(reconfigured, 1, "the POST only");
 }
+
+/// The interfaces and the gateways' status are asked together.
+#[tokio::test]
+async fn the_interfaces_and_the_gateway_status_are_asked_together() {
+    let lab = lab_with(&[]);
+    crate::lab::replay(&lab, |name| {
+        ["routing_ifconfig", "routing_status_none"].contains(&name)
+    })
+    .await;
+    crate::lab::replay_together(&lab, "routing_search_none", str::to_string).await;
+}

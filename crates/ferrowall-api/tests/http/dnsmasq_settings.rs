@@ -35,14 +35,17 @@ async fn the_dnsmasq_service_sends_phps_configd_calls() {
         post_body(&lab, "/api/dnsmasq/service/reconfigure", "{}").await,
         json!({"status": "ok"})
     );
-    let sent: Vec<String> = lab.configd.sent().into_iter().skip(from).collect();
+    let mut sent: Vec<String> = lab.configd.sent().into_iter().skip(from).collect();
+    // The model loading asks its two option lists together, ahead of the firewall's
+    // table size, so these three in any order.
+    sent[..3].sort();
     assert_eq!(
         sent,
         [
-            // The model loading: the firewall's table size and the option lists.
-            "filter diag table_size",
+            // The model loading: the option lists and the firewall's table size.
             "dnsmasq list dhcp_options",
             "dnsmasq list dhcp_options6",
+            "filter diag table_size",
             // reconfigureForceRestart() is the base's own: true.
             "'dnsmasq' stop",
             // invokeFirewallReload(): true.

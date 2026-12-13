@@ -18,3 +18,19 @@ async fn the_dnsmasq_leases_answer_like_php() {
         5
     );
 }
+
+/// The leases, the interfaces and the vendors' list are asked together, the list cut to the
+/// leases' own vendors (`vendors_of`).
+#[tokio::test]
+async fn the_leases_interfaces_and_vendors_are_asked_together() {
+    let lab = lab_with(&[]);
+    with_dnsmasq_lab(&lab);
+    let leases = recording("dnsmasq_leases_answer")["body"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    lab.configd
+        .answer("interface list macdb", &crate::lab::vendors_of(&leases));
+    replay(&lab, |name| name == "dnsmasq_leases_answer").await;
+    crate::lab::replay_together(&lab, "dnsmasq_leases_search", str::to_string).await;
+}

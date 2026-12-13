@@ -111,3 +111,18 @@ async fn deleting_leases_answers_configds_failures_as_php_does() {
         .answer(delete, r#"{"removed": ["192.0.2.100"]}"#);
     assert_eq!(post_body(&lab, path, "{}").await, json!({"status": "ok"}));
 }
+
+/// The leases and the vendors' list are asked together (leases6 shares the code), the list
+/// cut to the leases' own vendors (`vendors_of`).
+#[tokio::test]
+async fn the_leases_and_the_vendors_are_asked_together() {
+    let lab = leases_lab();
+    replay(&lab, |name| name == "kea_leases_v4_answer").await;
+    let leases = recording("kea_leases_v4_answer")["body"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    lab.configd
+        .answer("interface list macdb", &crate::lab::vendors_of(&leases));
+    crate::lab::replay_together(&lab, "kea_leases_v4_search", str::to_string).await;
+}

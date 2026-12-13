@@ -225,6 +225,9 @@ fn search_gateway(call: Call) -> Action {
     Box::pin(ModelController::run(call, |state, call| {
         let doc = ferrowall_model::Config::open(&state.config_path)?.document;
         with_context(call, &doc, |ctx| {
+            // Independent reads, asked together.
+            ctx.backend
+                .prefetch(&["interface list ifconfig", "interface gateways status"]);
             let ifconfig = decoded(ctx, "interface list ifconfig");
             let statuses = decoded(ctx, "interface gateways status");
             let switching = doc

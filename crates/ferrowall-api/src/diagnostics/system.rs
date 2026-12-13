@@ -132,9 +132,11 @@ fn current_release(version: &str) -> &str {
 /// and whether updates are known to be pending.
 async fn system_information(call: Call) -> Reply {
     let state = &call.state;
-    let product = decoded(&call, "firmware product")
-        .await
-        .unwrap_or(Value::Null);
+    let (product, openssl) = tokio::join!(
+        decoded(&call, "firmware product"),
+        configd(&call, "system openssl version"),
+    );
+    let product = product.unwrap_or(Value::Null);
     let field = |name: &str| php::string(product.get(name).unwrap_or(&Value::Null));
     let version = field("product_version");
     let current = current_release(&version).to_string();
@@ -153,7 +155,6 @@ async fn system_information(call: Call) -> Reply {
     ]
     .iter()
     .any(|name| !php::empty(check.and_then(|check| check.get(name))));
-    let openssl = configd(&call, "system openssl version").await;
     let mut versions = vec![
         format!(
             "{} {}-{}",

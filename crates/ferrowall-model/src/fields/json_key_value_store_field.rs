@@ -196,6 +196,14 @@ impl FieldType for JsonKeyValueStoreField {
         Ok(true)
     }
 
+    /// The action alone; with a `SourceFile` it is asked only when the file is stale.
+    fn populate_actions(&self) -> Vec<&str> {
+        if self.populate_act.is_empty() || !self.source_file.is_empty() {
+            return Vec::new();
+        }
+        vec![self.populate_act.as_str()]
+    }
+
     fn post_load(
         &mut self,
         state: &mut FieldState,

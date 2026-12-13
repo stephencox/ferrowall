@@ -11,6 +11,9 @@ use serde_json::{Map, Value};
 use super::super::{Context, Field, FieldType};
 use crate::Error;
 
+/// What the system reports and OPNsense's defaults, which every load asks.
+pub(crate) const ACTIONS: [&str; 2] = ["system sysctl gather", "system sysctl defaults"];
+
 #[derive(Debug, Clone, Default)]
 pub(super) struct TunableField {
     /// `$static_entries`, by tunable, once loading has filled them in.
@@ -74,27 +77,25 @@ impl FieldType for TunableField {
         true
     }
 
+    fn populate_actions(&self) -> Vec<&str> {
+        ACTIONS.to_vec()
+    }
+
     fn post_load_items(
         &mut self,
         items: &mut Vec<(String, Field)>,
         ctx: &Context,
     ) -> Result<(), Error> {
-        let current = decode(
-            &ctx.backend
-                .configd_run("system sysctl gather")
-                .unwrap_or_default(),
-        );
-        let mut statics: Vec<(String, Map<String, Value>)> = decode(
-            &ctx.backend
-                .configd_run("system sysctl defaults")
-                .unwrap_or_default(),
-        )
-        .into_iter()
-        .map(|(key, item)| match item {
-            Value::Object(item) => (key, item),
-            _ => (key, Map::new()),
-        })
-        .collect();
+        let [gather, defaults] = ACTIONS;
+        let current = decode(&ctx.backend.configd_run(gather).unwrap_or_default());
+        let mut statics: Vec<(String, Map<String, Value>)> =
+            decode(&ctx.backend.configd_run(defaults).unwrap_or_default())
+                .into_iter()
+                .map(|(key, item)| match item {
+                    Value::Object(item) => (key, item),
+                    _ => (key, Map::new()),
+                })
+                .collect();
         for (key, item) in &mut statics {
             if is_empty(current.get(key.as_str())) {
                 continue;

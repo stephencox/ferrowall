@@ -43,21 +43,25 @@ fn stored(lab: &Lab) -> String {
     config[start..end].to_string()
 }
 
+/// kern.randompid masked: it is drawn again at every boot of the box.
+fn random_pid(text: &str) -> String {
+    regex::Regex::new(r#""tunable":"kern\.randompid","value":"[0-9]+""#)
+        .unwrap()
+        .replace_all(text, r#""tunable":"kern.randompid","value":"N""#)
+        .into_owned()
+}
+
 #[tokio::test]
 async fn the_tunables_controller_answers_like_php_in_sequence() {
     let lab = lab();
-    // kern.randompid is drawn again at every boot of the box.
-    let pid = regex::Regex::new(r#""tunable":"kern\.randompid","value":"[0-9]+""#).unwrap();
-    let checked = replay_masked(
-        &lab,
-        |name| name.starts_with("tunables_"),
-        |text| {
-            pid.replace_all(text, r#""tunable":"kern.randompid","value":"N""#)
-                .into_owned()
-        },
-    )
-    .await;
+    let checked = replay_masked(&lab, |name| name.starts_with("tunables_"), random_pid).await;
     assert_eq!(checked, 18);
+}
+
+/// What the system reports and OPNsense's defaults are asked together.
+#[tokio::test]
+async fn the_system_values_and_the_defaults_are_asked_together() {
+    crate::lab::replay_together(&lab(), "tunables_search", random_pid).await;
 }
 
 #[tokio::test]

@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use hyper::Method;
 use serde_json::{json, Map, Value};
 
-use crate::backend::configdp;
+use crate::backend::{configdp, PerRequest};
 use crate::base::api_mutable_model_controller_base::{parameter, Failure, ModelController};
 use crate::base::search_recordset_base::search_recordset_base;
 use crate::mvc::router::{Call, Endpoints, Reply};
@@ -189,6 +189,9 @@ fn selected(call: &Call, any_records: bool) -> Result<Vec<String>, Failure> {
 async fn search(call: Call, fetch: &'static str) -> Reply {
     ModelController::run(call, move |state, call| {
         let configd = call.configd();
+        let configd = PerRequest::new(&configd);
+        // Independent reads, asked together.
+        configd.prefetch(&[fetch, "interface list macdb"]);
         let answer = configd.configd_run(fetch).unwrap_or_default();
         // json_decode(...) ?? [], then $leases['records'] ?? [].
         let records = serde_json::from_str::<Value>(&answer)

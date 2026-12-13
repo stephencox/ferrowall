@@ -158,3 +158,19 @@ async fn a_mac_address_is_shown_with_its_vendor() {
         format!("{mac} - {}", vendor.as_str().unwrap())
     );
 }
+
+/// The devices, the routes and the addresses are asked together.
+#[tokio::test]
+async fn the_devices_routes_and_addresses_are_asked_together() {
+    let lab = lab_with(&[]);
+    overview(&lab, |name| {
+        [
+            "interfaces_overview_ifconfig",
+            "interfaces_overview_routes",
+            "interfaces_overview_address",
+        ]
+        .contains(&name)
+    })
+    .await;
+    crate::lab::replay_together(&lab, "interfaces_overview_info", counters).await;
+}

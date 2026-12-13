@@ -331,21 +331,17 @@ pub(super) async fn info(call: Call) -> Reply {
         let parts: Vec<&str> = product_id.split('-').collect();
         parts.len() == 2 && parts[1] == "devel"
     };
-    let configd = &state.configd;
-    let tiers = tiers(
-        &configd
-            .run_async("firmware tiers")
-            .await
-            .unwrap_or_default(),
+    let configd = call.configd();
+    // Each a read of its own (`launcher.sh -u`), so they are asked together.
+    let (tiered, remote, local, changelog, product) = tokio::join!(
+        configd.run_async("firmware tiers"),
+        configd.run_async("firmware remote"),
+        configd.run_async("firmware local"),
+        configd.run_async("firmware changelog list"),
+        configd.run_async("firmware product"),
     );
-    let remote = configd
-        .run_async("firmware remote")
-        .await
-        .unwrap_or_default();
-    let local = configd
-        .run_async("firmware local")
-        .await
-        .unwrap_or_default();
+    let tiers = tiers(&tiered.unwrap_or_default());
+    let (remote, local) = (remote.unwrap_or_default(), local.unwrap_or_default());
     let na = call.catalog.gettext("N/A");
     let lists = packages(&remote, &local, &configured, devel, na);
     let package: Vec<Value> = sort_by_key(lists.packages, |name, _| name.to_string())
@@ -353,23 +349,11 @@ pub(super) async fn info(call: Call) -> Reply {
         .map(|(_, record)| record)
         .collect();
     let plugin = plugins(lists.plugins, &configured, &tiers, na);
-    let changelog = changelogs(
-        &configd
-            .run_async("firmware changelog list")
-            .await
-            .unwrap_or_default(),
-        &product_version,
-    );
-    let product: Value = serde_json::from_str(
-        configd
-            .run_async("firmware product")
-            .await
-            .unwrap_or_default()
-            .trim(),
-    )
-    .ok()
-    .filter(|product: &Value| !product.is_null() && product != &json!([]))
-    .unwrap_or_else(|| json!([]));
+    let changelog = changelogs(&changelog.unwrap_or_default(), &product_version);
+    let product: Value = serde_json::from_str(product.unwrap_or_default().trim())
+        .ok()
+        .filter(|product: &Value| !product.is_null() && product != &json!([]))
+        .unwrap_or_else(|| json!([]));
     answer(json!({
         "product_id": product_id,
         "product_version": product_version,

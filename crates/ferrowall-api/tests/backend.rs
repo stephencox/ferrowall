@@ -194,6 +194,37 @@ fn per_request_asks_once() {
     assert!(requests.recv_timeout(Duration::from_millis(300)).is_err());
 }
 
+/// Prefetched answers serve the asks that follow; a failed one is handed to the first ask
+/// alone, so the next asks configd again, as without the prefetch.
+#[test]
+fn a_prefetch_answers_as_asking_would() {
+    let dir = tempfile::tempdir().unwrap();
+    let socket = dir.path().join("configd.socket");
+    let requests = fake_configd(&socket, Some(b"x\n\n\0\0\0"));
+    let configd = Configd::new(&socket);
+    let per_request = PerRequest::new(&configd);
+    per_request.prefetch(&["a b", "c d", "a b"]);
+    let mut asked = vec![requests.recv().unwrap(), requests.recv().unwrap()];
+    asked.sort();
+    assert_eq!(asked, ["a b", "c d"]);
+    assert_eq!(per_request.configd_run("a b").unwrap(), "x\n\n");
+    assert_eq!(per_request.configd_run("c d").unwrap(), "x\n\n");
+    assert!(requests.recv_timeout(Duration::from_millis(300)).is_err());
+
+    let dir = tempfile::tempdir().unwrap();
+    let socket = dir.path().join("configd.socket");
+    let requests = fake_configd(&socket, Some(b"Execute error\n\n\0\0\0"));
+    let configd = Configd::new(&socket);
+    let per_request = PerRequest::new(&configd);
+    per_request.prefetch(&["a b", "c d"]);
+    requests.recv().unwrap();
+    requests.recv().unwrap();
+    assert!(per_request.configd_run("a b").is_err());
+    assert!(requests.recv_timeout(Duration::from_millis(300)).is_err());
+    assert!(per_request.configd_run("a b").is_err());
+    assert_eq!(requests.recv().unwrap(), "a b");
+}
+
 fn slow_action(call: Call) -> std::pin::Pin<Box<dyn std::future::Future<Output = Reply> + Send>> {
     Box::pin(async move {
         let _ = call.state.configd.run_async("firmware probe").await;

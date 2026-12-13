@@ -8,4 +8,9 @@ use crate::Error;
 /// to configd's socket; a failure is an error, never an empty answer.
 pub trait Backend: Debug + Send + Sync {
     fn configd_run(&self, action: &str) -> Result<String, Error>;
+
+    /// Told the actions about to be asked one after another, a backend that keeps its
+    /// answers may ask them together first; each then answers as it would have. Others
+    /// ignore it.
+    fn prefetch(&self, _actions: &[&str]) {}
 }

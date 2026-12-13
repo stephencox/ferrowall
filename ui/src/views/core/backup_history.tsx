@@ -17,11 +17,6 @@ import NativeSelect from "@mui/material/NativeSelect";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import DeleteIcon from "@mui/icons-material/Delete";
 import DownloadIcon from "@mui/icons-material/Download";
 import LoginIcon from "@mui/icons-material/Login";
@@ -36,6 +31,7 @@ import { call } from "../../api";
 import { describe } from "../../forms/describe";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
+import { ListTable } from "../../table/ListTable";
 import { keyer } from "../../unique";
 import { useLocation } from "../../navigation";
 
@@ -284,44 +280,37 @@ export function CoreBackupHistory() {
         </Stack>
       </Paper>
       <Paper>
-        <Table size="small" aria-labelledby={changesId}>
-          <TableHead>
-            <TableRow>
-              <TableCell id={changesId}>
-                {t("Changes between selected versions")}
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {lines.map((line) => {
-              const kind = kindOf(line);
-              return (
-                <TableRow key={lineKey(line)}>
-                  <TableCell
-                    data-kind={kind}
-                    sx={{
-                      color: COLOURS[kind],
-                      whiteSpace: "pre-wrap",
-                      fontFamily: "monospace",
-                      wordBreak: "break-all",
-                      border: "none",
-                      py: 0,
-                    }}
-                  >
-                    {/* The API's escaping undone, then the controller's own
-                        (htmlspecialchars), as the view's `.html(item).text()` does. */}
-                    {decodeEntities(decodeEntities(line))}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-            {backups?.length === 0 && (
-              <TableRow>
-                <TableCell>{t("No backups available")}</TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+        <ListTable
+          size="small"
+          tableProps={{ "aria-labelledby": changesId }}
+          rows={lines}
+          rowKey={(line) => lineKey(line)}
+          empty={backups?.length === 0 ? t("No backups available") : undefined}
+          columns={[
+            {
+              id: "changes",
+              header: t("Changes between selected versions"),
+              headerProps: { id: changesId },
+              // The API's escaping undone, then the controller's own
+              // (htmlspecialchars), as the view's `.html(item).text()` does.
+              cell: (line) => decodeEntities(decodeEntities(line)),
+              cellProps: (line) => {
+                const kind = kindOf(line);
+                return {
+                  "data-kind": kind,
+                  sx: {
+                    color: COLOURS[kind],
+                    whiteSpace: "pre-wrap",
+                    fontFamily: "monospace",
+                    wordBreak: "break-all",
+                    border: "none",
+                    py: 0,
+                  },
+                };
+              },
+            },
+          ]}
+        />
       </Paper>
       {asking && (
         <Dialog open onClose={() => setAsking(undefined)}>

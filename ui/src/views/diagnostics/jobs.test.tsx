@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import {
   recordedForm,
   recording,
@@ -95,4 +96,26 @@ test("the capture page starts, views and downloads", async () => {
   );
   expect(assign).toHaveBeenCalledWith(`${api}download/<uuid>`);
   vi.unstubAllGlobals();
+});
+
+test("on a phone the captured packets are cards", async () => {
+  const api = "/api/diagnostics/packet_capture/";
+  phone();
+  stub("packetcapture", api, "capture", "stopped");
+  render(<DiagnosticsPacketCapture />);
+  await userEvent.click(await screen.findByRole("button", { name: "Start" }));
+  const job = (await screen.findByText("lab capture")).closest<HTMLElement>(
+    "[data-card]",
+  );
+  if (!job) throw new Error("no job");
+  await userEvent.click(
+    within(job).getByRole("button", { name: "view capture" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findAllByText("LAN");
+  const [list] = grids(dialog);
+  expect(list?.querySelector("table")).toBeNull();
+  const cards = cardsOf(list);
+  expect(cards.length).toBeGreaterThan(0);
+  expect(cards[0]?.textContent).toContain("52:54:00:12:34:56");
 });

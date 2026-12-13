@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { recording, stubFetch, type Sent } from "../../test/recorded";
 import { CoreBackupHistory } from "./backup_history";
 import { CoreDefaults } from "./defaults";
@@ -88,4 +89,15 @@ test("the history and defaults pages load", async () => {
   expect(JSON.parse(posted(sent, `${D}reset`)[0]?.body ?? "{}")).toEqual({
     items: ["OPNsense.cron"],
   });
+});
+
+test("on a phone the changed lines are cards", async () => {
+  phone();
+  serve();
+  render(<CoreBackupHistory />);
+  await screen.findByText(/^@@ -895,9 \+895,9 @@$/);
+  const [list] = grids();
+  expect(list?.querySelector("table")).toBeNull();
+  expect(cardsOf(list).length).toBeGreaterThan(1);
+  expect(list).toHaveTextContent("@@ -895,9 +895,9 @@");
 });

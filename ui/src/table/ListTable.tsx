@@ -8,7 +8,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import Table, { type TableProps } from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
+import TableBody, { type TableBodyProps } from "@mui/material/TableBody";
 import TableCell, { type TableCellProps } from "@mui/material/TableCell";
 import TableFooter from "@mui/material/TableFooter";
 import TableHead from "@mui/material/TableHead";
@@ -21,8 +21,9 @@ export interface ListColumn<T> {
   id: string;
   header: ReactNode;
   cell: (row: T, index: number) => ReactNode;
-  /** The desktop cells' props as the page drew them (align, sx, width). */
-  cellProps?: TableCellProps;
+  /** The desktop cells' props as the page drew them (align, sx, width); a function for
+   * props that follow the row (a diff line's colour). */
+  cellProps?: TableCellProps | ((row: T, index: number) => TableCellProps);
   headerProps?: TableCellProps;
   /** Its place on a phone's card. Default: the first column is the title, the rest go on
    * line two. "hide" is for a column whose actions `commands` gives. */
@@ -73,9 +74,13 @@ export interface ListTableProps<T> {
   /** Footer rows. Desktop: one TableFooter row each; phone: one line each in an outlined
    * box under the cards. */
   footer?: ListCell[][];
+  /** A table drawn without a header row (TreeView's name and value table). Desktop only. */
+  bare?: boolean;
   /** Shown instead of rows when there are none (the page's own empty text). */
   empty?: ReactNode;
   size?: "small" | "medium";
+  /** What the page's own `<TableBody>` carried (a monospace body), kept on the desktop. */
+  bodyProps?: TableBodyProps;
   /** What the page's own `<Table>` carried (aria-label, sx), kept on the desktop. */
   tableProps?: TableProps;
 }
@@ -134,35 +139,50 @@ function DesktopTable<T>({
   detail,
   detailCells,
   head,
+  bare,
   tail,
   footer,
   empty,
   size,
   tableProps,
+  bodyProps,
 }: ListTableProps<T>) {
   return (
     <Table {...tableProps} size={size ?? tableProps?.size}>
-      <TableHead>
-        {head}
-        <TableRow>
-          {columns.map((column) => (
-            <TableCell key={column.id} {...column.headerProps}>
-              {column.header}
-            </TableCell>
-          ))}
-        </TableRow>
-      </TableHead>
-      <TableBody>
+      {(!bare || head) && (
+        <TableHead>
+          {head}
+          {!bare && (
+            <TableRow>
+              {columns.map((column) => (
+                <TableCell key={column.id} {...column.headerProps}>
+                  {column.header}
+                </TableCell>
+              ))}
+            </TableRow>
+          )}
+        </TableHead>
+      )}
+      <TableBody {...bodyProps}>
         {rows.length === 0 && drawn(empty) && (
           <TableRow>
-            <TableCell colSpan={columns.length}>{empty}</TableCell>
+            <TableCell
+              colSpan={columns.length > 1 ? columns.length : undefined}
+            >
+              {empty}
+            </TableCell>
           </TableRow>
         )}
         {rows.map((row, index) => (
           <Fragment key={rowKey(row, index)}>
             <TableRow {...rowProps?.(row, index)}>
               {columns.map((column) => (
-                <TableCell key={column.id} {...column.cellProps}>
+                <TableCell
+                  key={column.id}
+                  {...(typeof column.cellProps === "function"
+                    ? column.cellProps(row, index)
+                    : column.cellProps)}
+                >
                   {column.cell(row, index)}
                 </TableCell>
               ))}

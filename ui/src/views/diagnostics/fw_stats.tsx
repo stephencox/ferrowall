@@ -6,16 +6,12 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 import { call } from "../../api";
 import { useTranslations } from "../../i18n";
+import { ListTable } from "../../table/ListTable";
 
 const API = "/api/diagnostics/firewall/";
 
@@ -170,22 +166,19 @@ export function DiagnosticsFwStats() {
       </Tabs>
       <Paper sx={{ p: 2 }}>
         <Donut counts={counts} />
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>{heading}</TableCell>
-              <TableCell>#</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {counts.map((count) => (
-              <TableRow key={String(count.label)}>
-                <TableCell>{String(count.label)}</TableCell>
-                <TableCell>{count.value}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ListTable
+          size="small"
+          rows={counts}
+          rowKey={(count) => String(count.label)}
+          columns={[
+            {
+              id: "label",
+              header: heading,
+              cell: (count) => String(count.label),
+            },
+            { id: "value", header: "#", cell: (count) => count.value },
+          ]}
+        />
       </Paper>
     </Stack>
   );

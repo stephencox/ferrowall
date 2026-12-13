@@ -269,6 +269,53 @@ describe("on a desktop", () => {
     expect(screen.getByText("search heading").closest("thead")).not.toBeNull();
     expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
   });
+
+  test("cellProps can follow the row", () => {
+    render(
+      <ListTable
+        columns={[
+          {
+            id: "name",
+            header: "Name",
+            cell: (row: Item) => row.name,
+            cellProps: (row) => ({ title: row.state }),
+          },
+        ]}
+        rows={items}
+        rowKey={(row) => row.name}
+      />,
+    );
+    expect(screen.getByText("alpha")).toHaveAttribute("title", "up");
+    expect(screen.getByText("beta")).toHaveAttribute("title", "down");
+  });
+
+  test("bare draws no header row, and bodyProps reaches the body", () => {
+    render(
+      <ListTable
+        bare
+        bodyProps={{ title: "mono" }}
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.name}
+      />,
+    );
+    expect(document.querySelector("thead")).toBeNull();
+    expect(document.querySelector("tbody")).toHaveAttribute("title", "mono");
+  });
+
+  test("a one-column empty row has no colspan, as the page drew it", () => {
+    render(
+      <ListTable
+        columns={[
+          { id: "name", header: "Name", cell: (row: Item) => row.name },
+        ]}
+        rows={[]}
+        rowKey={(row) => row.name}
+        empty="Nothing"
+      />,
+    );
+    expect(screen.getByText("Nothing")).not.toHaveAttribute("colspan");
+  });
 });
 
 describe("on a phone", () => {

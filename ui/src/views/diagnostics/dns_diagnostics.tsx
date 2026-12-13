@@ -7,13 +7,12 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Paper from "@mui/material/Paper";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
 import { Fragment, useState } from "react";
 import { useTranslations } from "../../i18n";
+import { ListTable } from "../../table/ListTable";
 import { keyer } from "../../unique";
 import { Tool } from "./tool";
 
@@ -25,6 +24,22 @@ interface Answer {
   server?: unknown;
   query_time?: unknown;
 }
+
+/** An answer's lines, a line break between them. */
+function Lines({ lines }: { lines: string[] }) {
+  const lineKey = keyer();
+  return lines.map((line, at) => (
+    <Fragment key={lineKey(line)}>
+      {at > 0 && <br />}
+      {line}
+    </Fragment>
+  ));
+}
+
+const answers = (entry: unknown) => {
+  const { answers: found } = (entry ?? {}) as Answer;
+  return Array.isArray(found) ? found.map(text) : [];
+};
 
 function Results({ response }: { response: unknown }) {
   const t = useTranslations();
@@ -49,43 +64,39 @@ function Results({ response }: { response: unknown }) {
     );
   return (
     <Paper variant="outlined">
-      <Table size="small">
-        <TableHead>
+      <ListTable
+        size="small"
+        rows={Object.entries(found)}
+        rowKey={([type]) => type}
+        head={
           <TableRow>
             <TableCell colSpan={4}>{t("Response")}</TableCell>
           </TableRow>
-          <TableRow>
-            <TableCell>{t("Type")}</TableCell>
-            <TableCell>{t("Answer")}</TableCell>
-            <TableCell>{t("Server")}</TableCell>
-            <TableCell>{t("Query time")}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {Object.entries(found).map(([type, entry]) => {
-            const answer = (entry ?? {}) as Answer;
-            const lines = Array.isArray(answer.answers)
-              ? answer.answers.map(text)
-              : [];
-            const lineKey = keyer();
-            return (
-              <TableRow key={type}>
-                <TableCell>{type}</TableCell>
-                <TableCell>
-                  {lines.map((line, at) => (
-                    <Fragment key={lineKey(line)}>
-                      {at > 0 && <br />}
-                      {line}
-                    </Fragment>
-                  ))}
-                </TableCell>
-                <TableCell>{text(answer.server)}</TableCell>
-                <TableCell>{text(answer.query_time)}</TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+        }
+        phoneHead={
+          <Typography variant="subtitle2" sx={{ px: 1, pt: 1 }}>
+            {t("Response")}
+          </Typography>
+        }
+        columns={[
+          { id: "type", header: t("Type"), cell: ([type]) => type },
+          {
+            id: "answer",
+            header: t("Answer"),
+            cell: ([, entry]) => <Lines lines={answers(entry)} />,
+          },
+          {
+            id: "server",
+            header: t("Server"),
+            cell: ([, entry]) => text(((entry ?? {}) as Answer).server),
+          },
+          {
+            id: "time",
+            header: t("Query time"),
+            cell: ([, entry]) => text(((entry ?? {}) as Answer).query_time),
+          },
+        ]}
+      />
     </Paper>
   );
 }

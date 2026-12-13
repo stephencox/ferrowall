@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { recording, type Sent } from "../../test/recorded";
 import { serveRecorded } from "../../test/serve";
 import { detailDays, DiagnosticsInsight, timeRange } from "./networkinsight";
@@ -344,4 +345,17 @@ test("the choices stay across tabs, Totals is asked again and Details isn't", as
   );
   await user.click(screen.getByRole("tab", { name: "Details" }));
   expect(urls(sent, "top/FlowSourceAddrDetails/")).toHaveLength(1);
+});
+
+test("on a phone the details are cards under a total", async () => {
+  phone();
+  serve();
+  render(<DiagnosticsInsight />);
+  await userEvent.click(await screen.findByRole("tab", { name: "Details" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Refresh" }));
+  await screen.findByText("Total (selection)");
+  const [list] = grids();
+  expect(list?.querySelector("table")).toBeNull();
+  expect(cardsOf(list).length).toBeGreaterThan(0);
+  expect(list).toHaveTextContent("Total (selection)");
 });

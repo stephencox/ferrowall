@@ -12,16 +12,12 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import { useState } from "react";
 import { call } from "../../api";
 import { decodeEntities } from "../../html";
 import { useTranslations } from "../../i18n";
+import { ListTable } from "../../table/ListTable";
 import { keyer } from "../../unique";
 import { column, JobCommand, JobsPage, text } from "./jobs";
 
@@ -108,52 +104,68 @@ function Capture({ captured }: { captured: Captured }) {
   );
   // A packet is its interface, its time and its contents.
   const packetKey = keyer();
+  // Stock's body is monospace and keeps the output's spaces; the output breaks anywhere.
+  const body = { whiteSpace: "pre-wrap", fontFamily: "monospace" } as const;
+  const packets = Object.entries(captured).flatMap(([device, data]) =>
+    (data.rows ?? []).map((line) => ({ device, name: data.name, line })),
+  );
   return (
-    <Table size="small">
-      <TableHead>
-        <TableRow>
-          <TableCell>{t("Interface")}</TableCell>
-          <TableCell>{t("Timestamp")}</TableCell>
-          <TableCell>{t("SRC")}</TableCell>
-          <TableCell>{t("DST")}</TableCell>
-          <TableCell>{t("output")}</TableCell>
-        </TableRow>
-      </TableHead>
-      <TableBody sx={{ whiteSpace: "pre-wrap", fontFamily: "monospace" }}>
-        {Object.entries(captured).flatMap(([device, data]) =>
-          (data.rows ?? []).map((line) => {
+    <ListTable
+      size="small"
+      bodyProps={{ sx: body }}
+      rows={packets}
+      rowKey={({ device, line }) =>
+        packetKey(`${device} ${text(line.timestamp)} ${text(line.raw)}`)
+      }
+      columns={[
+        {
+          id: "interface",
+          header: t("Interface"),
+          cell: ({ device, name }) => (
+            <>
+              <span>{text(name)}</span>
+              <br />
+              <small>{device}</small>
+            </>
+          ),
+        },
+        {
+          id: "timestamp",
+          header: t("Timestamp"),
+          cell: ({ line }) => {
             const [date, time] = text(line.timestamp).split("T");
             return (
-              <TableRow
-                key={packetKey(
-                  `${device} ${text(line.timestamp)} ${text(line.raw)}`,
+              <>
+                {date}
+                {time !== undefined && (
+                  <>
+                    <br />
+                    {time}
+                  </>
                 )}
-              >
-                <TableCell>
-                  <span>{text(data.name)}</span>
-                  <br />
-                  <small>{device}</small>
-                </TableCell>
-                <TableCell>
-                  {date}
-                  {time !== undefined && (
-                    <>
-                      <br />
-                      {time}
-                    </>
-                  )}
-                </TableCell>
-                <TableCell>{mac(line.esrc, text(line.fam))}</TableCell>
-                <TableCell>{mac(line.edst, text(line.fam))}</TableCell>
-                <TableCell sx={{ wordBreak: "break-word" }}>
-                  <code>{decodeEntities(text(line.raw))}</code>
-                </TableCell>
-              </TableRow>
+              </>
             );
-          }),
-        )}
-      </TableBody>
-    </Table>
+          },
+        },
+        {
+          id: "src",
+          header: t("SRC"),
+          cell: ({ line }) => mac(line.esrc, text(line.fam)),
+        },
+        {
+          id: "dst",
+          header: t("DST"),
+          cell: ({ line }) => mac(line.edst, text(line.fam)),
+        },
+        {
+          id: "output",
+          header: t("output"),
+          cellProps: { sx: { wordBreak: "break-word" } },
+          card: "title",
+          cell: ({ line }) => <code>{decodeEntities(text(line.raw))}</code>,
+        },
+      ]}
+    />
   );
 }
 

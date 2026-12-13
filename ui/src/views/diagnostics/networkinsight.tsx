@@ -18,7 +18,6 @@ import Tab from "@mui/material/Tab";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
-import TableFooter from "@mui/material/TableFooter";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tabs from "@mui/material/Tabs";
@@ -30,6 +29,7 @@ import { PieChart, type Slice } from "../../charts/PieChart";
 import { TimeChart, type Series } from "../../charts/TimeChart";
 import { Choice } from "../../forms/Choice";
 import { byteFormat } from "../../grid/ModelGrid";
+import { ListTable } from "../../table/ListTable";
 import { useTranslations } from "../../i18n";
 import { useRequest } from "../../request";
 import { keyer } from "../../unique";
@@ -651,55 +651,68 @@ function Details({
           {t("Refresh")}
         </Button>
       </Stack>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>{t("Service")}</TableCell>
-            <TableCell>{t("Source")}</TableCell>
-            <TableCell>{t("Destination")}</TableCell>
-            <TableCell>{t("Bytes")}</TableCell>
-            <TableCell>{t("Last seen")}</TableCell>
-            <TableCell>%</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((item) => {
-            const share =
-              total > 0 ? (Number(item.total ?? 0) / total) * 100 : 0;
-            return (
-              <TableRow
-                key={rowKey(
-                  `${String(item.label ?? "")} ${String(item.src_addr ?? "")} ${String(item.dst_addr ?? "")}`,
-                )}
-              >
-                <TableCell>{String(item.label ?? "")}</TableCell>
-                <TableCell>{String(item.src_addr ?? "")}</TableCell>
-                <TableCell>{String(item.dst_addr ?? "")}</TableCell>
-                <TableCell>{byteFormat(Number(item.total ?? 0), 0)}</TableCell>
-                <TableCell>{String(item.last_seen_str ?? "")}</TableCell>
-                <TableCell>
-                  <Box
-                    sx={{
-                      bgcolor: "warning.light",
-                      minWidth: "2em",
-                      width: `${Math.trunc(share)}%`,
-                      px: 0.5,
-                    }}
-                  >
-                    {`${share.toFixed(2)} %`}
-                  </Box>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-        <TableFooter>
-          <TableRow>
-            <TableCell colSpan={3}>{t("Total (selection)")}</TableCell>
-            <TableCell>{byteFormat(total, 0)}</TableCell>
-          </TableRow>
-        </TableFooter>
-      </Table>
+      <ListTable
+        size="small"
+        rows={rows}
+        rowKey={(item) =>
+          rowKey(
+            `${String(item.label ?? "")} ${String(item.src_addr ?? "")} ${String(item.dst_addr ?? "")}`,
+          )
+        }
+        columns={[
+          {
+            id: "service",
+            header: t("Service"),
+            cell: (item) => String(item.label ?? ""),
+          },
+          {
+            id: "source",
+            header: t("Source"),
+            cell: (item) => String(item.src_addr ?? ""),
+          },
+          {
+            id: "destination",
+            header: t("Destination"),
+            cell: (item) => String(item.dst_addr ?? ""),
+          },
+          {
+            id: "bytes",
+            header: t("Bytes"),
+            cell: (item) => byteFormat(Number(item.total ?? 0), 0),
+          },
+          {
+            id: "last",
+            header: t("Last seen"),
+            cell: (item) => String(item.last_seen_str ?? ""),
+          },
+          {
+            id: "share",
+            header: "%",
+            cell: (item) => {
+              const share =
+                total > 0 ? (Number(item.total ?? 0) / total) * 100 : 0;
+              return (
+                <Box
+                  sx={{
+                    bgcolor: "warning.light",
+                    minWidth: "2em",
+                    width: `${Math.trunc(share)}%`,
+                    px: 0.5,
+                  }}
+                >
+                  {`${share.toFixed(2)} %`}
+                </Box>
+              );
+            },
+          },
+        ]}
+        footer={[
+          [
+            { node: t("Total (selection)"), props: { colSpan: 3 } },
+            { node: byteFormat(total, 0) },
+          ],
+        ]}
+      />
     </Stack>
   );
 }

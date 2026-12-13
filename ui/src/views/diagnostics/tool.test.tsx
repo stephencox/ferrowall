@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { recordedForm, recording, stubFetch } from "../../test/recorded";
 import { DiagnosticsDnsDiagnostics } from "./dns_diagnostics";
 import { DiagnosticsPortprobe } from "./portprobe";
@@ -59,5 +60,32 @@ test("trace route lists the hops under the notice", async () => {
   render(<DiagnosticsTraceroute />);
   await userEvent.click(await screen.findByRole("button", { name: "Start" }));
   expect(await screen.findByText("(127.0.0.1)")).toBeVisible();
+  expect(screen.getByText(/whois.radb.net/)).toBeVisible();
+});
+
+test("on a phone the dns answers are cards", async () => {
+  phone();
+  stub("dns_diagnostics", "/api/diagnostics/dns_diagnostics/", "dns");
+  render(<DiagnosticsDnsDiagnostics />);
+  await userEvent.click(await screen.findByRole("button", { name: "Start" }));
+  await screen.findByText("AAAA");
+  const [list] = grids();
+  expect(list?.querySelector("table")).toBeNull();
+  const cards = cardsOf(list);
+  expect(cards).toHaveLength(2);
+  expect(cards[1]?.textContent).toContain("::1");
+  expect(cards[1]?.textContent).toContain("127.0.0.1");
+});
+
+test("on a phone the trace route hops are cards", async () => {
+  phone();
+  stub("traceroute", "/api/diagnostics/traceroute/", "traceroute");
+  render(<DiagnosticsTraceroute />);
+  await userEvent.click(await screen.findByRole("button", { name: "Start" }));
+  await screen.findByText(/0\.012 ms/);
+  const [list] = grids();
+  expect(list?.querySelector("table")).toBeNull();
+  expect(cardsOf(list)).toHaveLength(1);
+  // The notice is above the cards, not lost with the table's head.
   expect(screen.getByText(/whois.radb.net/)).toBeVisible();
 });

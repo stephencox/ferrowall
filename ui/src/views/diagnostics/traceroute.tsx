@@ -1,13 +1,14 @@
 // views/OPNsense/Diagnostics/traceroute.volt: Interfaces: Diagnostics: Trace Route. Each hop
 // with its AS, host, address and probes, under the tool's notice; its error after them.
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
+import Stack from "@mui/material/Stack";
 import TableCell from "@mui/material/TableCell";
-import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
 import { useTranslations } from "../../i18n";
+import { ListTable } from "../../table/ListTable";
 import { keyer } from "../../unique";
 import { Tool } from "./tool";
 
@@ -31,53 +32,70 @@ function Results({ response }: { response: unknown }) {
   };
   // A hop is its TTL and the address that answered it.
   const hopKey = keyer();
+  const notice = (
+    <>
+      <ChevronRightIcon fontSize="small" sx={{ verticalAlign: "middle" }} />{" "}
+      <span>{text(found.notice)}</span>
+    </>
+  );
   return (
     <Paper variant="outlined">
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell colSpan={4}>{t("Response")}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell colSpan={4}>
-              <ChevronRightIcon
-                fontSize="small"
-                sx={{ verticalAlign: "middle" }}
-              />{" "}
-              <span>{text(found.notice)}</span>
-            </TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell>{t("TTL")}</TableCell>
-            <TableCell>{t("AS#")}</TableCell>
-            <TableCell>{t("Host")}</TableCell>
-            <TableCell>{t("Address")}</TableCell>
-            <TableCell>{t("Probes")}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {(Array.isArray(found.rows) ? found.rows : []).map((hop) => (
-            <TableRow key={hopKey(`${text(hop.ttl)} ${text(hop.address)}`)}>
-              <TableCell>{text(hop.ttl)}</TableCell>
-              <TableCell>{text(hop.AS)}</TableCell>
-              <TableCell>{text(hop.host)}</TableCell>
-              <TableCell>{text(hop.address)}</TableCell>
-              <TableCell>{text(hop.probes)}</TableCell>
-            </TableRow>
-          ))}
-          {found.error ? (
+      <ListTable
+        size="small"
+        rows={Array.isArray(found.rows) ? found.rows : []}
+        rowKey={(hop) => hopKey(`${text(hop.ttl)} ${text(hop.address)}`)}
+        head={
+          <>
             <TableRow>
-              <TableCell colSpan={5}>
-                <ChevronRightIcon
-                  fontSize="small"
-                  sx={{ verticalAlign: "middle" }}
-                />{" "}
-                <span>{text(found.error)}</span>
-              </TableCell>
+              <TableCell colSpan={4}>{t("Response")}</TableCell>
             </TableRow>
-          ) : null}
-        </TableBody>
-      </Table>
+            <TableRow>
+              <TableCell colSpan={4}>{notice}</TableCell>
+            </TableRow>
+          </>
+        }
+        phoneHead={
+          <Stack spacing={0.5} useFlexGap sx={{ px: 1, pt: 1 }}>
+            <Typography variant="subtitle2">{t("Response")}</Typography>
+            <Box sx={{ overflowWrap: "anywhere" }}>{notice}</Box>
+          </Stack>
+        }
+        columns={[
+          { id: "ttl", header: t("TTL"), cell: (hop) => text(hop.ttl) },
+          { id: "as", header: t("AS#"), cell: (hop) => text(hop.AS) },
+          { id: "host", header: t("Host"), cell: (hop) => text(hop.host) },
+          {
+            id: "address",
+            header: t("Address"),
+            cell: (hop) => text(hop.address),
+          },
+          {
+            id: "probes",
+            header: t("Probes"),
+            cell: (hop) => text(hop.probes),
+          },
+        ]}
+        tail={
+          found.error
+            ? [
+                [
+                  {
+                    props: { colSpan: 5 },
+                    node: (
+                      <>
+                        <ChevronRightIcon
+                          fontSize="small"
+                          sx={{ verticalAlign: "middle" }}
+                        />{" "}
+                        <span>{text(found.error)}</span>
+                      </>
+                    ),
+                  },
+                ],
+              ]
+            : undefined
+        }
+      />
     </Paper>
   );
 }

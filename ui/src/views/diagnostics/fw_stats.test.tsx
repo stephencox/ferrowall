@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test } from "vitest";
+import { cardsOf, grids, phone } from "../../test/phone";
 import { stubFetch } from "../../test/recorded";
 import { DiagnosticsFwStatistics } from "./treeview";
 import { DiagnosticsFwStats } from "./fw_stats";
@@ -67,4 +68,29 @@ test("the statistics tabs show each section", async () => {
   expect(sent.map((request) => request.url)).toContain(
     `${API}pf_statistics/memory`,
   );
+});
+
+test("on a phone the counts are cards", async () => {
+  phone();
+  stubFetch(
+    ({ url }) =>
+      new Response(
+        JSON.stringify(
+          url.startsWith(`${API}stats?group_by=action`)
+            ? [
+                { label: "pass", value: 1607 },
+                { label: "block", value: 3 },
+              ]
+            : [],
+        ),
+        { status: 200 },
+      ),
+  );
+  render(<DiagnosticsFwStats />);
+  await screen.findByText("pass", { selector: "[data-card] *" });
+  const [list] = grids();
+  expect(list?.querySelector("table")).toBeNull();
+  const cards = cardsOf(list);
+  expect(cards).toHaveLength(2);
+  expect(cards[0]?.textContent).toContain("1607");
 });

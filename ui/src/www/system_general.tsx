@@ -36,6 +36,7 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_general.php";
 const SERVERS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -130,9 +131,11 @@ function form(current: Values): Record<string, unknown> {
 
 function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <TableRow>
-      <TableCell sx={{ width: "22%", verticalAlign: "top" }}>{title}</TableCell>
-      <TableCell>{children}</TableCell>
+    <TableRow sx={STACKED_ROW}>
+      <TableCell sx={{ ...stackedLabel("22%"), verticalAlign: "top" }}>
+        {title}
+      </TableCell>
+      <TableCell sx={STACKED_CELL}>{children}</TableCell>
     </TableRow>
   );
 }
@@ -150,7 +153,7 @@ function Select({
 }) {
   const id = useId();
   return (
-    <FormControl size="small" sx={{ minWidth: 240 }}>
+    <FormControl size="small" sx={{ minWidth: { xs: 0, md: 240 } }}>
       <InputLabel shrink htmlFor={id}>
         {label}
       </InputLabel>
@@ -367,44 +370,46 @@ export function SystemGeneral() {
               )}
             </Row>
             <Row title={t("DNS servers")}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>{t("DNS Server")}</TableCell>
-                    <TableCell>{t("Use gateway")}</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {SERVERS.map((n) => (
-                    <TableRow key={n}>
-                      <TableCell>
-                        <TextField
-                          size="small"
-                          slotProps={{
-                            htmlInput: {
-                              "aria-label": `${t("DNS server")} ${String(n)}`,
-                            },
-                          }}
-                          value={text(`dns${String(n)}`)}
-                          onChange={(event) =>
-                            setText(`dns${String(n)}`, event.target.value)
-                          }
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Select
-                          label={`${t("Use gateway")} ${String(n)}`}
-                          value={text(`dns${String(n)}gw`)}
-                          options={gatewayOptions}
-                          onChange={(value) =>
-                            setText(`dns${String(n)}gw`, value)
-                          }
-                        />
-                      </TableCell>
+              <Box sx={{ overflowX: "auto" }}>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>{t("DNS Server")}</TableCell>
+                      <TableCell>{t("Use gateway")}</TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHead>
+                  <TableBody>
+                    {SERVERS.map((n) => (
+                      <TableRow key={n}>
+                        <TableCell>
+                          <TextField
+                            size="small"
+                            slotProps={{
+                              htmlInput: {
+                                "aria-label": `${t("DNS server")} ${String(n)}`,
+                              },
+                            }}
+                            value={text(`dns${String(n)}`)}
+                            onChange={(event) =>
+                              setText(`dns${String(n)}`, event.target.value)
+                            }
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Select
+                            label={`${t("Use gateway")} ${String(n)}`}
+                            value={text(`dns${String(n)}gw`)}
+                            options={gatewayOptions}
+                            onChange={(value) =>
+                              setText(`dns${String(n)}gw`, value)
+                            }
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Box>
             </Row>
             <Row title={t("DNS search domain")}>
               <Stack spacing={1}>

@@ -17,6 +17,7 @@ import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import { useEffect, useId, type ChangeEvent, type ReactNode } from "react";
 import { useTranslations } from "../../i18n";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
 
 export type Form = Record<string, unknown>;
 
@@ -69,9 +70,9 @@ export function Row({
   children: ReactNode;
 }) {
   return (
-    <TableRow>
-      <TableCell sx={{ width: "22%" }}>{title}</TableCell>
-      <TableCell>{children}</TableCell>
+    <TableRow sx={STACKED_ROW}>
+      <TableCell sx={stackedLabel("22%")}>{title}</TableCell>
+      <TableCell sx={STACKED_CELL}>{children}</TableCell>
     </TableRow>
   );
 }

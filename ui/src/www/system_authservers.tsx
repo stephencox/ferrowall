@@ -47,6 +47,7 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_authservers.php";
 const PICKER = "/ferrowall/www/system_usermanager_settings_ldapacpicker.php";
@@ -309,9 +310,11 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <TableRow>
-      <TableCell sx={{ width: "22%", verticalAlign: "top" }}>{title}</TableCell>
-      <TableCell>
+    <TableRow sx={STACKED_ROW}>
+      <TableCell sx={{ ...stackedLabel("22%"), verticalAlign: "top" }}>
+        {title}
+      </TableCell>
+      <TableCell sx={STACKED_CELL}>
         {children}
         {help && <FormHelperText component="div">{help}</FormHelperText>}
       </TableCell>
@@ -337,7 +340,11 @@ function Select({
   const t = useTranslations();
   const id = useId();
   return (
-    <FormControl size="small" sx={{ minWidth: 240 }} disabled={disabled}>
+    <FormControl
+      size="small"
+      sx={{ minWidth: { xs: 0, md: 240 } }}
+      disabled={disabled}
+    >
       <InputLabel shrink htmlFor={id}>
         {label}
       </InputLabel>
@@ -600,7 +607,7 @@ export function SystemAuthservers() {
       onChange={(event) => set(name, event.target.value)}
       helperText={help}
       disabled={name === "ldap_attr_memberof" && !groupsOn}
-      sx={{ minWidth: 320 }}
+      sx={{ minWidth: { xs: 0, md: 320 } }}
     />
   );
   const flag = (name: string, label: string, disabled = false) => (

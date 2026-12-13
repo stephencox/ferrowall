@@ -31,6 +31,7 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { QrCode } from "../QrCode";
 import { FormHead, Messages, Row, SaveRow, useLegacyPage } from "./legacy_page";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_usermanager_passwordmg.php";
 
@@ -81,19 +82,21 @@ function OtpSeed() {
     <Paper sx={{ mt: 2 }}>
       <Table size="small">
         <TableHead>
-          <TableRow>
-            <TableCell sx={{ width: "22%" }}>
+          <TableRow sx={STACKED_ROW}>
+            <TableCell sx={stackedLabel("22%")}>
               <Typography component="strong" sx={{ fontWeight: 600 }}>
                 {t("OTP")}
               </Typography>
             </TableCell>
-            <TableCell />
+            <TableCell sx={{ display: { xs: "none", md: "table-cell" } }} />
           </TableRow>
         </TableHead>
         <TableBody>
-          <TableRow>
-            <TableCell>{t("Request new OTP seed")}</TableCell>
-            <TableCell>
+          <TableRow sx={STACKED_ROW}>
+            <TableCell sx={stackedLabel()}>
+              {t("Request new OTP seed")}
+            </TableCell>
+            <TableCell sx={STACKED_CELL}>
               {!seed && (
                 <IconButton
                   color="primary"

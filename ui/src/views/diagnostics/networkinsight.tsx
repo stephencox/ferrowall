@@ -33,6 +33,7 @@ import { byteFormat } from "../../grid/ModelGrid";
 import { useTranslations } from "../../i18n";
 import { useRequest } from "../../request";
 import { keyer } from "../../unique";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
 
 const API = "/api/diagnostics/networkinsight/";
 
@@ -718,16 +719,16 @@ function Export({
   const [to, setTo] = useState(String(days[0]?.to ?? ""));
   return (
     <Table size="small" sx={{ maxWidth: 600 }}>
-      <TableHead>
+      <TableHead sx={{ display: { xs: "none", md: "table-header-group" } }}>
         <TableRow>
           <TableCell>{t("Attribute")}</TableCell>
           <TableCell>{t("Value")}</TableCell>
         </TableRow>
       </TableHead>
       <TableBody>
-        <TableRow>
-          <TableCell>{t("Collection")}</TableCell>
-          <TableCell>
+        <TableRow sx={STACKED_ROW}>
+          <TableCell sx={stackedLabel()}>{t("Collection")}</TableCell>
+          <TableCell sx={STACKED_CELL}>
             <Choice
               label={t("Collection")}
               value={chosen}
@@ -739,9 +740,9 @@ function Export({
             />
           </TableCell>
         </TableRow>
-        <TableRow>
-          <TableCell>{t("Resolution (seconds)")}</TableCell>
-          <TableCell>
+        <TableRow sx={STACKED_ROW}>
+          <TableCell sx={stackedLabel()}>{t("Resolution (seconds)")}</TableCell>
+          <TableCell sx={STACKED_CELL}>
             <Choice
               label={t("Resolution (seconds)")}
               value={shown}
@@ -750,9 +751,9 @@ function Export({
             />
           </TableCell>
         </TableRow>
-        <TableRow>
-          <TableCell>{t("From date")}</TableCell>
-          <TableCell>
+        <TableRow sx={STACKED_ROW}>
+          <TableCell sx={stackedLabel()}>{t("From date")}</TableCell>
+          <TableCell sx={STACKED_CELL}>
             <Choice
               label={t("From date")}
               value={from}
@@ -761,9 +762,9 @@ function Export({
             />
           </TableCell>
         </TableRow>
-        <TableRow>
-          <TableCell>{t("To date")}</TableCell>
-          <TableCell>
+        <TableRow sx={STACKED_ROW}>
+          <TableCell sx={stackedLabel()}>{t("To date")}</TableCell>
+          <TableCell sx={STACKED_CELL}>
             <Choice
               label={t("To date")}
               value={to}
@@ -772,8 +773,8 @@ function Export({
             />
           </TableCell>
         </TableRow>
-        <TableRow>
-          <TableCell />
+        <TableRow sx={STACKED_ROW}>
+          <TableCell sx={{ display: { xs: "none", md: "table-cell" } }} />
           <TableCell>
             <Button
               size="small"

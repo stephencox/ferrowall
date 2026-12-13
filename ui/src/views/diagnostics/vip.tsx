@@ -28,6 +28,7 @@ import type { FormGrid } from "../../forms/types";
 import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row, SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
 
 const API = "/api/diagnostics/interface/";
 
@@ -185,9 +186,16 @@ export function DiagnosticsVip() {
           />
           <Table size="small">
             <TableBody>
-              <TableRow>
-                <TableCell sx={{ width: 200 }}>{t("Carp allowed")}</TableCell>
-                <TableCell sx={{ width: 50 }}>
+              <TableRow sx={STACKED_ROW}>
+                <TableCell sx={stackedLabel("200px")}>
+                  {t("Carp allowed")}
+                </TableCell>
+                <TableCell
+                  sx={{
+                    display: { xs: "block", md: "table-cell" },
+                    width: { xs: "auto", md: 50 },
+                  }}
+                >
                   {!carp ? (
                     "-"
                   ) : carp.allow === "0" ? (
@@ -196,7 +204,7 @@ export function DiagnosticsVip() {
                     <CheckIcon fontSize="small" />
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell sx={STACKED_CELL}>
                   {carp &&
                     (carp.allow === "0" ? (
                       <Action
@@ -213,9 +221,11 @@ export function DiagnosticsVip() {
                     ))}
                 </TableCell>
               </TableRow>
-              <TableRow>
-                <TableCell>{t("Persistent maintenance mode")}</TableCell>
-                <TableCell>
+              <TableRow sx={STACKED_ROW}>
+                <TableCell sx={stackedLabel()}>
+                  {t("Persistent maintenance mode")}
+                </TableCell>
+                <TableCell sx={STACKED_CELL}>
                   {!carp ? (
                     "-"
                   ) : maintenance ? (
@@ -224,7 +234,7 @@ export function DiagnosticsVip() {
                     ""
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell sx={STACKED_CELL}>
                   {carp && (
                     <Action
                       endpoint="carp_status/maintenance"
@@ -238,9 +248,13 @@ export function DiagnosticsVip() {
                   )}
                 </TableCell>
               </TableRow>
-              <TableRow>
-                <TableCell>{t("Current CARP demotion level")}</TableCell>
-                <TableCell>{carp ? text(carp.demotion) : "-"}</TableCell>
+              <TableRow sx={STACKED_ROW}>
+                <TableCell sx={stackedLabel()}>
+                  {t("Current CARP demotion level")}
+                </TableCell>
+                <TableCell sx={STACKED_CELL}>
+                  {carp ? text(carp.demotion) : "-"}
+                </TableCell>
               </TableRow>
             </TableBody>
           </Table>

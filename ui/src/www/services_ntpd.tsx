@@ -290,47 +290,51 @@ export function ServicesNtpd() {
                 </>
               }
             >
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell />
-                    <TableCell>{t("Network")}</TableCell>
-                    <TableCell>{t("Prefer")}</TableCell>
-                    <TableCell>{t("Pool")}</TableCell>
-                    <TableCell>{t("Iburst")}</TableCell>
-                    <TableCell>{t("Do not use")}</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {current.servers.map((row, at) => (
-                    <TableRow key={row.id}>
-                      <TableCell>
-                        <IconButton
-                          size="small"
-                          aria-label="Remove server"
-                          onClick={() => remove(at)}
-                        >
-                          <RemoveIcon fontSize="small" />
-                        </IconButton>
-                      </TableCell>
-                      <TableCell>
-                        <TextField
-                          size="small"
-                          value={row.host}
-                          slotProps={{ htmlInput: { "aria-label": "Network" } }}
-                          onChange={(event) =>
-                            server(at, { host: event.target.value })
-                          }
-                        />
-                      </TableCell>
-                      {box(at, "prefer", "Prefer")}
-                      {box(at, "ispool", "Pool")}
-                      {box(at, "iburst", "Iburst")}
-                      {box(at, "noselect", "Do not use")}
+              <Box sx={{ overflowX: "auto" }}>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell />
+                      <TableCell>{t("Network")}</TableCell>
+                      <TableCell>{t("Prefer")}</TableCell>
+                      <TableCell>{t("Pool")}</TableCell>
+                      <TableCell>{t("Iburst")}</TableCell>
+                      <TableCell>{t("Do not use")}</TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHead>
+                  <TableBody>
+                    {current.servers.map((row, at) => (
+                      <TableRow key={row.id}>
+                        <TableCell>
+                          <IconButton
+                            size="small"
+                            aria-label="Remove server"
+                            onClick={() => remove(at)}
+                          >
+                            <RemoveIcon fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            size="small"
+                            value={row.host}
+                            slotProps={{
+                              htmlInput: { "aria-label": "Network" },
+                            }}
+                            onChange={(event) =>
+                              server(at, { host: event.target.value })
+                            }
+                          />
+                        </TableCell>
+                        {box(at, "prefer", "Prefer")}
+                        {box(at, "ispool", "Pool")}
+                        {box(at, "iburst", "Iburst")}
+                        {box(at, "noselect", "Do not use")}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Box>
               <IconButton
                 size="small"
                 aria-label="Add server"

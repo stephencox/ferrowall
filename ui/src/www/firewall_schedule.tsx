@@ -480,91 +480,95 @@ export function FirewallScheduleEdit() {
                 onChange={setMonth}
               />
               {shown && (
-                <Table size="small" sx={{ width: "auto", mt: 2 }}>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell colSpan={7} align="center">
-                        {shown.title}
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
-                      {HEADERS.map((header, at) => (
-                        <TableCell key={header} align="center">
-                          <ButtonBase
-                            onClick={() => toggle(`w1p${String(at + 1)}`)}
-                          >
-                            <u>{t(header)}</u>
-                          </ButtonBase>
+                <Box sx={{ overflowX: "auto" }}>
+                  <Table size="small" sx={{ width: "auto", mt: 2 }}>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell colSpan={7} align="center">
+                          {shown.title}
                         </TableCell>
-                      ))}
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {shown.weeks.map((week, row) => (
-                      <TableRow key={`${shown.value}:${String(row)}`}>
-                        {week.map((cell, at) =>
-                          cell ? (
-                            <TableCell
-                              key={cell.id}
-                              align="center"
-                              sx={{
-                                backgroundColor:
-                                  SHADES[calendar.cells.get(cell.id) ?? ""],
-                              }}
-                            >
-                              <ButtonBase onClick={() => toggle(cell.toggle)}>
-                                {cell.day}
-                              </ButtonBase>
-                            </TableCell>
-                          ) : (
-                            <TableCell key={`blank${String(at)}`} />
-                          ),
-                        )}
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                      <TableRow>
+                        {HEADERS.map((header, at) => (
+                          <TableCell key={header} align="center">
+                            <ButtonBase
+                              onClick={() => toggle(`w1p${String(at + 1)}`)}
+                            >
+                              <u>{t(header)}</u>
+                            </ButtonBase>
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {shown.weeks.map((week, row) => (
+                        <TableRow key={`${shown.value}:${String(row)}`}>
+                          {week.map((cell, at) =>
+                            cell ? (
+                              <TableCell
+                                key={cell.id}
+                                align="center"
+                                sx={{
+                                  backgroundColor:
+                                    SHADES[calendar.cells.get(cell.id) ?? ""],
+                                }}
+                              >
+                                <ButtonBase onClick={() => toggle(cell.toggle)}>
+                                  {cell.day}
+                                </ButtonBase>
+                              </TableCell>
+                            ) : (
+                              <TableCell key={`blank${String(at)}`} />
+                            ),
+                          )}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Box>
               )}
             </Row>
             <Row title={t("Time")}>
-              <Table size="small" sx={{ width: "auto" }}>
-                <TableBody>
-                  <TableRow>
-                    <TableCell>{t("Start Time")}</TableCell>
-                    <TableCell>{t("Stop Time")}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <Plain
-                        label={t("Start Time")}
-                        value={time.startHour}
-                        options={HOURS}
-                        onChange={(value) => setTime("startHour", value)}
-                      />
-                      <Plain
-                        label={`${t("Start Time")} minutes`}
-                        value={time.startMin}
-                        options={MINUTES}
-                        onChange={(value) => setTime("startMin", value)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Plain
-                        label={t("Stop Time")}
-                        value={time.stopHour}
-                        options={HOURS}
-                        onChange={(value) => setTime("stopHour", value)}
-                      />
-                      <Plain
-                        label={`${t("Stop Time")} minutes`}
-                        value={time.stopMin}
-                        options={MINUTES}
-                        onChange={(value) => setTime("stopMin", value)}
-                      />
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
+              <Box sx={{ overflowX: "auto" }}>
+                <Table size="small" sx={{ width: "auto" }}>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell>{t("Start Time")}</TableCell>
+                      <TableCell>{t("Stop Time")}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>
+                        <Plain
+                          label={t("Start Time")}
+                          value={time.startHour}
+                          options={HOURS}
+                          onChange={(value) => setTime("startHour", value)}
+                        />
+                        <Plain
+                          label={`${t("Start Time")} minutes`}
+                          value={time.startMin}
+                          options={MINUTES}
+                          onChange={(value) => setTime("startMin", value)}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Plain
+                          label={t("Stop Time")}
+                          value={time.stopHour}
+                          options={HOURS}
+                          onChange={(value) => setTime("stopHour", value)}
+                        />
+                        <Plain
+                          label={`${t("Stop Time")} minutes`}
+                          value={time.stopMin}
+                          options={MINUTES}
+                          onChange={(value) => setTime("stopMin", value)}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </Box>
             </Row>
             <Row title={t("Time Range Description")}>
               <TextField
@@ -590,57 +594,59 @@ export function FirewallScheduleEdit() {
               </TableCell>
             </TableRow>
             <Row title={t("Configured Ranges")}>
-              <Table size="small">
-                <TableBody>
-                  <TableRow>
-                    <TableCell sx={{ width: "35%" }}>{t("Day(s)")}</TableCell>
-                    <TableCell sx={{ width: "12%" }}>
-                      {t("Start Time")}
-                    </TableCell>
-                    <TableCell sx={{ width: "11%" }}>
-                      {t("Stop Time")}
-                    </TableCell>
-                    <TableCell sx={{ width: "42%" }}>
-                      {t("Description")}
-                    </TableCell>
-                  </TableRow>
-                  {rows.map((row) => (
-                    <TableRow key={`${String(row.counter)}:${row.days}`}>
-                      <TableCell>
-                        <span>{row.label}</span>
+              <Box sx={{ overflowX: "auto" }}>
+                <Table size="small">
+                  <TableBody>
+                    <TableRow>
+                      <TableCell sx={{ width: "35%" }}>{t("Day(s)")}</TableCell>
+                      <TableCell sx={{ width: "12%" }}>
+                        {t("Start Time")}
                       </TableCell>
-                      {[row.start, row.stop, row.descr].map((value, at) => (
-                        <TableCell key={String(at)}>
-                          <TextField
-                            size="small"
-                            variant="standard"
-                            value={value}
-                            slotProps={{ htmlInput: { readOnly: true } }}
-                          />
-                        </TableCell>
-                      ))}
-                      <TableCell>
-                        <IconButton
-                          size="small"
-                          aria-label={t("Edit")}
-                          onClick={() => edit(row)}
-                        >
-                          <EditIcon fontSize="small" />
-                        </IconButton>
+                      <TableCell sx={{ width: "11%" }}>
+                        {t("Stop Time")}
                       </TableCell>
-                      <TableCell>
-                        <IconButton
-                          size="small"
-                          aria-label={t("Delete")}
-                          onClick={() => setRemoving(rows.indexOf(row))}
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
+                      <TableCell sx={{ width: "42%" }}>
+                        {t("Description")}
                       </TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                    {rows.map((row) => (
+                      <TableRow key={`${String(row.counter)}:${row.days}`}>
+                        <TableCell>
+                          <span>{row.label}</span>
+                        </TableCell>
+                        {[row.start, row.stop, row.descr].map((value, at) => (
+                          <TableCell key={String(at)}>
+                            <TextField
+                              size="small"
+                              variant="standard"
+                              value={value}
+                              slotProps={{ htmlInput: { readOnly: true } }}
+                            />
+                          </TableCell>
+                        ))}
+                        <TableCell>
+                          <IconButton
+                            size="small"
+                            aria-label={t("Edit")}
+                            onClick={() => edit(row)}
+                          >
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                        <TableCell>
+                          <IconButton
+                            size="small"
+                            aria-label={t("Delete")}
+                            onClick={() => setRemoving(rows.indexOf(row))}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Box>
             </Row>
             <Row title="">
               <Box sx={{ display: "flex", gap: 1 }}>

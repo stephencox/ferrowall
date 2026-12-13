@@ -37,6 +37,7 @@ import {
   text,
   vlan,
 } from "./overview_cells";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
 
 const API = "/api/interfaces/overview/";
 
@@ -224,9 +225,9 @@ export function InterfaceOverview() {
           <Table size="small">
             <TableBody>
               {rows.map(({ key, label, shown }) => (
-                <TableRow key={key}>
-                  <TableCell>{label}</TableCell>
-                  <TableCell>{shown}</TableCell>
+                <TableRow key={key} sx={STACKED_ROW}>
+                  <TableCell sx={stackedLabel()}>{label}</TableCell>
+                  <TableCell sx={STACKED_CELL}>{shown}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

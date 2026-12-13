@@ -43,6 +43,7 @@ import { Markup } from "../forms/markup";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
 
 const PAGE = "/ferrowall/www/system_advanced_admin.php";
 
@@ -189,9 +190,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <TableRow>
-      <TableCell sx={{ width: "22%", verticalAlign: "top" }}>{title}</TableCell>
-      <TableCell>{children}</TableCell>
+    <TableRow sx={STACKED_ROW}>
+      <TableCell sx={{ ...stackedLabel("22%"), verticalAlign: "top" }}>
+        {title}
+      </TableCell>
+      <TableCell sx={STACKED_CELL}>{children}</TableCell>
     </TableRow>
   );
 }
@@ -616,7 +619,7 @@ function Select({
 }) {
   const id = useId();
   return (
-    <FormControl size="small" sx={{ minWidth: 240 }}>
+    <FormControl size="small" sx={{ minWidth: { xs: 0, md: 240 } }}>
       <InputLabel shrink htmlFor={id}>
         {label}
       </InputLabel>
@@ -652,7 +655,7 @@ function Multiple({
   onChange: (value: string[]) => void;
 }) {
   return (
-    <FormControl size="small" sx={{ minWidth: 240 }}>
+    <FormControl size="small" sx={{ minWidth: { xs: 0, md: 240 } }}>
       <NativeSelect
         value={value}
         onChange={(event: ChangeEvent<HTMLSelectElement>) =>

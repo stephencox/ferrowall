@@ -1,0 +1,59 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
+import { Row, Section } from "./common";
+
+/** The declarations the document gives `selector` inside a media rule whose text has `query`. */
+function inMedia(query: string, selector: string): string[] {
+  const found: string[] = [];
+  for (const tag of document.querySelectorAll("style")) {
+    for (const rule of tag.sheet?.cssRules ?? []) {
+      if (!(rule instanceof CSSMediaRule)) continue;
+      if (!rule.conditionText.replace(/\s/g, "").includes(query)) continue;
+      for (const inner of rule.cssRules) {
+        if (inner instanceof CSSStyleRule && inner.selectorText === selector) {
+          found.push(inner.style.cssText);
+        }
+      }
+    }
+  }
+  return found;
+}
+
+describe("interfaces Row", () => {
+  test("keeps its help, its error and its button, and stacks below md", () => {
+    render(
+      <Section title="Basic">
+        <Row title="Name">
+          <input aria-label="name" aria-invalid="true" />
+          <p>Name is required</p>
+          <button type="button">Generate</button>
+          <p>The full help text</p>
+        </Row>
+      </Section>,
+    );
+    expect(screen.getByText("The full help text")).toBeVisible();
+    expect(screen.getByText("Name is required")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Generate" })).toBeVisible();
+
+    // (jsdom serializes `border-bottom: none` as `medium`.) emotion writes the row's `sx` as media rules in the document; jsdom reads them back.
+    const row = screen.getByText("Name").closest("tr");
+    const rowClass = [...(row?.classList ?? [])].find((name) =>
+      name.startsWith("css-"),
+    );
+    expect(rowClass).toBeDefined();
+    expect(inMedia("(min-width:0px)", `.${rowClass}`).join(" ")).toContain(
+      "display: block",
+    );
+    expect(inMedia("(min-width:900px)", `.${rowClass}`).join(" ")).toContain(
+      "display: table-row",
+    );
+
+    const title = screen.getByText("Name").closest("td");
+    const titleClass = [...(title?.classList ?? [])].find((name) =>
+      name.startsWith("css-"),
+    );
+    expect(inMedia("(max-width:899.95px)", `.${titleClass}`).join(" ")).toMatch(
+      /border-bottom: (none|medium)/,
+    );
+  });
+});

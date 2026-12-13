@@ -54,6 +54,7 @@ import { shownValue, type Row, type SearchRequest } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { keyer } from "../../unique";
 import { ServiceControl } from "../../service/ServiceControl";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
 
 const S = "/api/ids/settings/";
 const V = "/api/ids/service/";
@@ -405,9 +406,9 @@ function Download({ dialog }: { dialog: FormDefinition }) {
             <Table size="small">
               <TableBody>
                 {entries.map(([key, value]) => (
-                  <TableRow key={key}>
-                    <TableCell>{key}</TableCell>
-                    <TableCell>
+                  <TableRow key={key} sx={STACKED_ROW}>
+                    <TableCell sx={stackedLabel()}>{key}</TableCell>
+                    <TableCell sx={STACKED_CELL}>
                       <TextField
                         size="small"
                         value={value}
@@ -481,9 +482,9 @@ const ruleMetadata: FieldRenderer = ({ model }) => {
     <Table size="small">
       <TableBody>
         {rows.map(([key, value]) => (
-          <TableRow key={key}>
-            <TableCell>{key}</TableCell>
-            <TableCell>
+          <TableRow key={key} sx={STACKED_ROW}>
+            <TableCell sx={stackedLabel()}>{key}</TableCell>
+            <TableCell sx={STACKED_CELL}>
               {key === "reference_html" ? (
                 <References html={String(value)} />
               ) : (
@@ -1004,9 +1005,9 @@ function AlertInfo({
               const value = fieldAt(path);
               if (value === undefined || value === null) return null;
               return (
-                <TableRow key={path}>
-                  <TableCell sx={{ width: 150 }}>{t(label)}</TableCell>
-                  <TableCell>
+                <TableRow key={path} sx={STACKED_ROW}>
+                  <TableCell sx={stackedLabel("150px")}>{t(label)}</TableCell>
+                  <TableCell sx={STACKED_CELL}>
                     {path === "in_iface" ? interfaceName(value) : text(value)}
                   </TableCell>
                 </TableRow>

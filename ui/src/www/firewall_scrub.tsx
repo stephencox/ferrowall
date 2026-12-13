@@ -470,7 +470,7 @@ export function GroupSelect({
 }) {
   const id = useId();
   return (
-    <FormControl size="small" sx={{ minWidth: 200 }}>
+    <FormControl size="small" sx={{ minWidth: { xs: 0, md: 200 } }}>
       <InputLabel shrink htmlFor={id}>
         {label}
       </InputLabel>
@@ -802,7 +802,7 @@ export function FirewallScrubEdit() {
           )}
         />
         <Row title={t("Interface")}>
-          <FormControl size="small" sx={{ minWidth: 240 }}>
+          <FormControl size="small" sx={{ minWidth: { xs: 0, md: 240 } }}>
             <InputLabel shrink htmlFor={interfacesId}>
               {t("Interface")}
             </InputLabel>

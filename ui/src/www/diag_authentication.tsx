@@ -29,6 +29,7 @@ import { call } from "../api";
 import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { InputErrors } from "./InputErrors";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
 
 const PAGE = "/ferrowall/www/diag_authentication.php";
 
@@ -47,9 +48,9 @@ interface Failed {
 
 function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <TableRow>
-      <TableCell sx={{ width: "22%" }}>{title}</TableCell>
-      <TableCell>{children}</TableCell>
+    <TableRow sx={STACKED_ROW}>
+      <TableCell sx={stackedLabel("22%")}>{title}</TableCell>
+      <TableCell sx={STACKED_CELL}>{children}</TableCell>
     </TableRow>
   );
 }
@@ -69,7 +70,7 @@ function Passed({ tested }: { tested: Tested }) {
           {`${t("May access the following locations, depending on source address")}:`}
         </strong>
       </Box>
-      <Table size="small" sx={{ width: 700 }}>
+      <Table size="small" sx={{ width: { xs: "100%", md: 700 } }}>
         <TableBody>
           <TableRow>
             <TableCell>{t("Uri")}</TableCell>
@@ -166,7 +167,7 @@ export function DiagAuthentication() {
         <Table size="small">
           <TableBody>
             <Row title={t("Authentication Server")}>
-              <FormControl size="small" sx={{ minWidth: 240 }}>
+              <FormControl size="small" sx={{ minWidth: { xs: 0, md: 240 } }}>
                 <InputLabel shrink htmlFor={id}>
                   {t("Authentication Server")}
                 </InputLabel>

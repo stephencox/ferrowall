@@ -19,6 +19,7 @@ import { ModelGrid } from "../../grid/ModelGrid";
 import type { Row } from "../../grid/search";
 import { useTranslations } from "../../i18n";
 import { plugColour } from "./configuration";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../table/stack";
 
 const API = "/api/routing/group_settings/";
 
@@ -43,11 +44,14 @@ function Tiers({ row }: { row: Row }) {
         {tiers
           .filter(([, gateways]) => gateways.length > 0)
           .map(([tier, gateways]) => (
-            <TableRow key={tier}>
-              <TableCell component="th" sx={{ verticalAlign: "top" }}>
+            <TableRow key={tier} sx={STACKED_ROW}>
+              <TableCell
+                component="th"
+                sx={{ ...stackedLabel(), verticalAlign: "top" }}
+              >
                 {`Tier ${tier}`}
               </TableCell>
-              <TableCell>
+              <TableCell sx={STACKED_CELL}>
                 {gateways.map((gateway, at) => (
                   <Fragment key={gateway.name ?? at}>
                     {at > 0 && <Divider sx={{ my: 0.5 }} />}

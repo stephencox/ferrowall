@@ -18,6 +18,7 @@ import { describe } from "../forms/describe";
 import { useTranslations } from "../i18n";
 import { useRequest } from "../request";
 import { InputErrors } from "./InputErrors";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
 
 export interface Answer {
   result: "saved" | "failed";
@@ -104,13 +105,13 @@ export function FormHead({
   const t = useTranslations();
   return (
     <TableHead>
-      <TableRow>
-        <TableCell sx={{ width: "22%" }}>
+      <TableRow sx={STACKED_ROW}>
+        <TableCell sx={stackedLabel("22%")}>
           <Typography component="strong" sx={{ fontWeight: 600 }}>
             {title}
           </Typography>
         </TableCell>
-        <TableCell align="right">
+        <TableCell align="right" sx={STACKED_CELL}>
           <FormControlLabel
             label={t("full help")}
             labelPlacement="start"
@@ -141,9 +142,11 @@ export function Row({
   children: ReactNode;
 }) {
   return (
-    <TableRow>
-      <TableCell sx={{ width: "22%", verticalAlign: "top" }}>{title}</TableCell>
-      <TableCell>
+    <TableRow sx={STACKED_ROW}>
+      <TableCell sx={{ ...stackedLabel("22%"), verticalAlign: "top" }}>
+        {title}
+      </TableCell>
+      <TableCell sx={STACKED_CELL}>
         {children}
         {help && showHelp && (
           <Typography variant="body2" color="text.secondary" component="div">
@@ -188,9 +191,14 @@ export function SaveRow({
 }) {
   const t = useTranslations();
   return (
-    <TableRow>
-      <TableCell sx={{ width: "22%" }}>&nbsp;</TableCell>
-      <TableCell>
+    <TableRow sx={STACKED_ROW}>
+      {/* Nothing to put above the button on a phone, so the empty title goes. */}
+      <TableCell
+        sx={{ display: { xs: "none", md: "table-cell" }, width: "22%" }}
+      >
+        &nbsp;
+      </TableCell>
+      <TableCell sx={STACKED_CELL}>
         <Button
           variant="contained"
           disabled={busy}

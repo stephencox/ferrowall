@@ -42,6 +42,7 @@ import { navigate } from "../navigation";
 import { FailedSteps } from "./FailedSteps";
 import { InputErrors } from "./InputErrors";
 import { Confirm, PageLink } from "./links";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../table/stack";
 
 const LIST = "/ferrowall/www/interfaces_ppps.php";
 const EDIT = "/ferrowall/www/interfaces_ppps_edit.php";
@@ -226,7 +227,7 @@ function Select({
   const t = useTranslations();
   const id = useId();
   return (
-    <FormControl size="small" sx={{ minWidth: 240 }}>
+    <FormControl size="small" sx={{ minWidth: { xs: 0, md: 240 } }}>
       <InputLabel shrink htmlFor={id}>
         {label}
       </InputLabel>
@@ -256,9 +257,9 @@ function Select({
 
 function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <TableRow>
-      <TableCell sx={{ width: "22%" }}>{title}</TableCell>
-      <TableCell>{children}</TableCell>
+    <TableRow sx={STACKED_ROW}>
+      <TableCell sx={stackedLabel("22%")}>{title}</TableCell>
+      <TableCell sx={STACKED_CELL}>{children}</TableCell>
     </TableRow>
   );
 }

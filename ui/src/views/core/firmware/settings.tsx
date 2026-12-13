@@ -20,6 +20,7 @@ import { describe } from "../../../forms/describe";
 import { decodeEntities } from "../../../html";
 import { useTranslations } from "../../../i18n";
 import { useRequest } from "../../../request";
+import { STACKED_CELL, STACKED_ROW, stackedLabel } from "../../../table/stack";
 
 interface Options {
   mirrors: Record<string, string> | unknown[];
@@ -189,9 +190,9 @@ export function SettingsTab({
     </NativeSelect>
   );
   const row = (title: ReactNode, body: ReactNode, key: string) => (
-    <TableRow key={key}>
-      <TableCell sx={{ width: 150 }}>{title}</TableCell>
-      <TableCell>{body}</TableCell>
+    <TableRow key={key} sx={STACKED_ROW}>
+      <TableCell sx={stackedLabel("150px")}>{title}</TableCell>
+      <TableCell sx={STACKED_CELL}>{body}</TableCell>
     </TableRow>
   );
   const save = async () => {
@@ -222,8 +223,8 @@ export function SettingsTab({
   return (
     <Table size="small">
       <TableBody>
-        <TableRow>
-          <TableCell>
+        <TableRow sx={STACKED_ROW}>
+          <TableCell sx={STACKED_CELL}>
             <FormControlLabel
               label={t("advanced mode")}
               control={
@@ -234,7 +235,7 @@ export function SettingsTab({
               }
             />
           </TableCell>
-          <TableCell sx={{ textAlign: "right" }}>
+          <TableCell sx={[STACKED_CELL, { textAlign: "right" }]}>
             <FormControlLabel
               label={t("full help")}
               control={

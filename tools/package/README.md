@@ -18,7 +18,7 @@ OPNsense VM (`~/vm/opn-26.7/scratch.sh`) is where the package is installed and t
 | `make-key.sh` | Once, by Stephen: the repository's signing key (RSA 4096) made in the build VM, which it never leaves. Its public half is `ferrowall.pub`. |
 | `repo.sh` | `build/pkg/` signed into a repository in the build VM (`pkg repo` with that key), copied back to `build/repo/`. |
 | `test_repo.sh` | The signed repository on the throwaway, from a `file://` copy with `ferrowall.conf`: pkg installs from it, and refuses each catalog with a byte changed and a copy signed with another key. pkg exits 0 even when it refuses a signature, so the test looks at what it imported. |
-| `publish.sh` | `build/repo/`, `ferrowall.pub`, `ferrowall.conf` and an index page force-pushed as the one commit of `stephencox/ferrowall-pkg`'s `gh-pages`. Stephen approves each publish. |
+| `publish.sh` | `build/repo/`, `ferrowall.pub`, `ferrowall.conf` and an index page (the changelog, built from `CHANGELOG.md` by `site.mjs`) force-pushed as the one commit of `stephencox/ferrowall-pkg`'s `gh-pages`. Stephen approves each publish. |
 | `test_history.sh` | No token, private key or lab secret anywhere in the repository's history, except the test keys `known-test-keys.txt` lists. It never prints a value. Runs in `ci-local.sh`. |
 | `notes.sh <version>` | That release's notes from `CHANGELOG.md` on stdout: the summary and body of its `## <version> (date)` section, without the heading. Exit 2 for an unknown version. |
 | `test_notes.sh` | `notes.sh` prints one section only, the last section through the end, exits 2 for an unknown version or no argument, and (where `gh` has a `stephencox` token) 0.4.0's notes match the GitHub release. Runs in `ci-local.sh`. |

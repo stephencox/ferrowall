@@ -5,7 +5,8 @@ import { expect, test, vi } from "vitest";
 import { firmwareAnswer } from "../../../test/recorded";
 import { posted, serveRecorded } from "../../../test/serve";
 import { CoreFirmware } from "../firmware";
-import type { Info, Package } from "./controller";
+import { Controller, type Info, type Package } from "./controller";
+import { PackagesTab } from "./tabs";
 
 const API = "/api/core/firmware/";
 const json = (value: unknown) => () => JSON.stringify(value);
@@ -177,4 +178,78 @@ test("the packages tab draws its frame before its rows", async () => {
   expect(commits.find(({ frame }) => frame)).toEqual({ frame: true, rows: 0 });
   // The header row and the 500 packages follow.
   expect(await screen.findAllByRole("row")).toHaveLength(501);
+});
+
+test("a refreshed package list draws its new state at once", async () => {
+  const before = firmwareAnswer("info_configured") as Info;
+  const after = structuredClone(before);
+  for (const row of after.package) if (row.name === "base") row.locked = "1";
+  const control = new Controller(() => undefined);
+  // The base row's lock command as each commit drew it.
+  const commits: (string | undefined)[] = [];
+  const record = () => {
+    const cell = screen.queryByText("base", { selector: "td" });
+    commits.push(
+      cell
+        ?.closest("tr")
+        ?.querySelector("[aria-label=Lock], [aria-label=Unlock]")
+        ?.getAttribute("aria-label") ?? undefined,
+    );
+  };
+  const tab = (info: Info) => (
+    <Profiler id="packages" onRender={record}>
+      <PackagesTab
+        info={info}
+        control={control}
+        search=""
+        onSearch={() => undefined}
+      />
+    </Profiler>
+  );
+  const { rerender } = render(tab(before));
+  await screen.findByText("base", { selector: "td" });
+  commits.length = 0;
+  rerender(tab(after));
+  // The first commit after the refresh: a second click must not lock it again.
+  expect(commits[0]).toBe("Unlock");
+});
+
+test("the package search keeps the matching rows, as rows and as cards", async () => {
+  serve();
+  const desktop = render(<CoreFirmware tab="packages" />);
+  await within(panel()).findByText("base");
+  await userEvent.type(within(panel()).getByPlaceholderText("Name"), "php85-c");
+  await waitFor(() =>
+    expect(
+      within(panel())
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => row.querySelector("td")?.textContent),
+    ).toEqual(["php85-ctype", "php85-curl"]),
+  );
+  desktop.unmount();
+
+  phone();
+  serve();
+  render(<CoreFirmware tab="packages" />);
+  await within(panel()).findByText("base");
+  await userEvent.type(within(panel()).getByPlaceholderText("Name"), "php85-c");
+  await waitFor(() => expect(cards()).toHaveLength(2));
+  expect(cardOf("php85-ctype")).toBeVisible();
+  expect(cardOf("php85-curl")).toBeVisible();
+});
+
+test("a plugin search matching no plugin keeps the community link", async () => {
+  serve();
+  render(<CoreFirmware tab="plugins" />);
+  await within(panel()).findByText("os-acme-client (missing)");
+  await userEvent.type(within(panel()).getByPlaceholderText("Name"), "Click");
+  await waitFor(() =>
+    expect(within(panel()).queryByText("os-acme-client (missing)")).toBeNull(),
+  );
+  expect(
+    within(panel()).getByRole("link", {
+      name: "Click to view the community plugins.",
+    }),
+  ).toBeVisible();
 });

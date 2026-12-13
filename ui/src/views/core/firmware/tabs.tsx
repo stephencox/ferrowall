@@ -571,12 +571,16 @@ export function PackagesTab({
   onSearch: (search: string) => void;
 }) {
   const t = useTranslations();
-  const installed = useMemo(
-    () => (info?.package ?? []).filter((row) => row.installed === "1"),
-    [info],
-  );
-  // A box has hundreds of packages: the tab's frame shows first, its rows after.
-  const drawn = useDeferredValue(installed, NO_PACKAGES);
+  const installed = useMemo(() => {
+    const found = (info?.package ?? []).filter((row) => row.installed === "1");
+    return found.length > 0 ? found : NO_PACKAGES;
+  }, [info]);
+  // A box has hundreds of packages: the tab's frame shows first, its rows after. Only that
+  // first draw waits; once drawn, a refreshed list shows at once, so no row's command is
+  // drawn from the list before it (a Lock that should be Unlock). No packages is NO_PACKAGES,
+  // so rows that arrive after the tab opened are a first draw too.
+  const deferred = useDeferredValue(installed, NO_PACKAGES);
+  const drawn = deferred === NO_PACKAGES ? deferred : installed;
   const shown = drawn
     .map((row) => ({
       row,

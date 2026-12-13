@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { contextOptions } from "../src/context.js";
 import { DESKTOP, quiet } from "../src/phone.js";
+import { guardReads } from "../src/reads.js";
 import { selectPages } from "../src/select.js";
 import { login } from "../src/session.js";
 import {
@@ -147,6 +148,7 @@ async function run() {
       console.error(error.message);
       return 1;
     }
+    const guard = guardReads(page);
     const urls = selectPages(
       PAGES,
       args.only ?? [],
@@ -172,7 +174,7 @@ async function run() {
       }
       outcomes.push({ sample });
     }
-    report(tally(outcomes));
+    report(tally(outcomes), guard.blocked);
     return 0;
   } finally {
     await browser.close();
@@ -206,7 +208,7 @@ async function measurePage(page, api, urls, index, sample) {
   return true;
 }
 
-function report({ samples, skipped }) {
+function report({ samples, skipped }, blocked) {
   const summary = summarize(samples);
   writeFileSync(
     args.out,
@@ -219,4 +221,6 @@ function report({ samples, skipped }) {
   for (const { url, what, ms: took } of summary.over)
     console.log(`over: ${url} ${what} ${ms(took)} ms`);
   console.log(`skipped (PHP GUI): ${skipped}`);
+  console.log(`blocked: ${blocked.length}`);
+  for (const request of blocked) console.log(`blocked: ${request}`);
 }

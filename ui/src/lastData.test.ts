@@ -8,6 +8,7 @@ import {
   peek,
   READ_POSTS,
 } from "./lastData";
+import readPosts from "./readPosts.json";
 
 function keep(
   method: "GET" | "POST",
@@ -84,6 +85,10 @@ describe("lastData", () => {
       expect([url, isRead("POST", url)]).toEqual([url, true]);
     // Each entry is covered above.
     expect(READ_POSTS).toHaveLength(28);
+  });
+
+  test("READ_POSTS is the keys of readPosts.json", () => {
+    expect([...READ_POSTS]).toEqual(Object.keys(readPosts));
   });
 
   test("writes that look like them stay writes", () => {

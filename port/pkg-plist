@@ -10,6 +10,6 @@ ferrowall/libexec/ferrowall-openvpn.php
 ferrowall/libexec/ferrowall-trust.php
 ferrowall/libexec/ferrowall-vouchers.php
 opnsense/service/conf/actions.d/actions_ferrowall.conf
-@postexec /usr/sbin/service configd restart >/dev/null 2>&1; true
+@postexec /usr/sbin/service configd restart >/dev/null 2>&1; i=0; while [ "$i" -lt 30 ] && [ ! -s /var/run/configd.pid ]; do sleep 1; i=$((i + 1)); done; true
 @postexec if [ -f /var/run/ferrowall.upgrade ]; then rm -f /var/run/ferrowall.upgrade; if [ -n "$PKG_UPGRADE" ]; then %%PREFIX%%/etc/rc.d/ferrowall onestart >/dev/null 2>&1; fi; elif %%PREFIX%%/etc/rc.d/ferrowall onestatus >/dev/null 2>&1; then %%PREFIX%%/etc/rc.d/ferrowall onerestart >/dev/null 2>&1; fi; true
-@postunexec if [ -z "$PKG_UPGRADE" ]; then /usr/sbin/service configd restart >/dev/null 2>&1; fi; true
+@postunexec /usr/sbin/service configd restart >/dev/null 2>&1; i=0; while [ "$i" -lt 30 ] && [ ! -s /var/run/configd.pid ]; do sleep 1; i=$((i + 1)); done; true

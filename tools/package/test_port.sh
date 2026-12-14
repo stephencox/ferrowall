@@ -1,8 +1,8 @@
 #!/bin/sh
 # test_port.sh: the www/ferrowall port checked without FreeBSD: its version is Cargo's, every
 # helper is installed and listed, the rc script parses and names its settings, configd's
-# actions run it, distinfo names the version's distfiles, an upgrade restarts configd once,
-# and the repository's public key is one while no private key is tracked. One `ok:` or `not ok:` line per check; exit 1 when any failed.
+# actions run it, distinfo names the version's distfiles, a configd restart waits for
+# configd's pid, and the repository's public key is one while no private key is tracked. One `ok:` or `not ok:` line per check; exit 1 when any failed.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PORT=$ROOT/port
@@ -70,15 +70,23 @@ for file in "ferrowall-$port.tar.gz" "ferrowall-ui-$port.tar.gz"; do
 done
 check "distinfo names the version's distfiles" $r
 
-# "an upgrade restarts configd once": pkg-plist's scripts run as pkg runs them (an upgrade:
-# the old package's @preunexec and @postunexec, then the new one's @postexec, with
-# PKG_UPGRADE set; a removal; an install), with configd, the rc script and /var/run as stubs.
-# Stock plugins restart configd once, after an install. On the gateway (2026-12-14) OPNsense's
-# own configd stop and start failed seconds after ferrowall's two restarts in one update.
+# "a configd restart waits for configd's pid": pkg-plist's scripts run as pkg runs them, each
+# phase's lines as one sh script with PKG_UPGRADE set in an upgrade (`pkg -o DEBUG_SCRIPTS=true
+# upgrade` from 0.4.0 to 0.4.1, 2026-12-14: the old package's @preunexec, then the new one's
+# @postexec; a removal runs @preunexec and @postunexec; an install @postexec), with configd,
+# the rc script and /var/run as stubs. configd empties its pidfile as it starts and writes its
+# pid only later; rc.d/configd's start waits at most 5 s for its socket, so on a slow box a
+# restart returns before the pid is there, and a `configd stop` then (OPNsense's own update,
+# next in the same pkg run on the gateway) finds no pid, leaves it running, and the start after
+# fails to lock the pidfile. The stub configd writes its pid 2 s after a restart returns.
 mkdir -p "$WORK/hook/run"
 cat > "$WORK/hook/service" <<STUB
 #!/bin/sh
 echo "\$*" >> "$WORK/hook/calls"
+if [ "\$*" = "configd restart" ]; then
+	: > "$WORK/hook/run/configd.pid"
+	(sleep 2 && echo 4242 > "$WORK/hook/run/configd.pid") > /dev/null 2>&1 &
+fi
 STUB
 cat > "$WORK/hook/ferrowall" <<STUB
 #!/bin/sh
@@ -89,36 +97,39 @@ onestart | onerestart) touch "$WORK/hook/running" ;;
 esac
 STUB
 chmod +x "$WORK/hook/service" "$WORK/hook/ferrowall"
-# The `@<phase>` lines of pkg-plist, with the stubs' paths.
-hooks() {
-	sed -n "s/^@$1 //p" "$PORT/pkg-plist" | sed -e "s|/usr/sbin/service|$WORK/hook/service|g" \
-		-e "s|%%PREFIX%%/etc/rc.d/ferrowall|$WORK/hook/ferrowall|g" -e "s|/var/run/|$WORK/hook/run/|g"
-}
-# `run_hooks <PKG_UPGRADE> <phase>…`: each phase's lines, in order.
+# `run_hooks <PKG_UPGRADE> <phase>`: the phase's `@<phase>` lines of pkg-plist, with the stubs'
+# paths, as one script.
 run_hooks() {
-	pkg_upgrade=$1
-	shift
-	for phase in "$@"; do
-		hooks "$phase" > "$WORK/hook/lines"
-		while IFS= read -r line; do PKG_UPGRADE=$pkg_upgrade sh -c "$line"; done < "$WORK/hook/lines"
-	done
+	{
+		echo "set -- ferrowall"
+		sed -n "s/^@$2 //p" "$PORT/pkg-plist" | sed -e "s|/usr/sbin/service|$WORK/hook/service|g" \
+			-e "s|%%PREFIX%%/etc/rc.d/ferrowall|$WORK/hook/ferrowall|g" -e "s|/var/run/|$WORK/hook/run/|g"
+	} > "$WORK/hook/script"
+	if [ -n "$1" ]; then PKG_UPGRADE=$1 sh "$WORK/hook/script"; else sh "$WORK/hook/script"; fi
 }
-restarts() { grep -c -x 'configd restart' "$WORK/hook/calls" 2>/dev/null || true; }
+# After a phase: how many configd restarts it made, and whether configd's pid is written.
+after() {
+	printf '%s restarts, pid %s' "$(grep -c -x 'configd restart' "$WORK/hook/calls" 2>/dev/null || true)" \
+		"$([ -s "$WORK/hook/run/configd.pid" ] && echo written || echo missing)"
+}
 r=1
+echo 1 > "$WORK/hook/run/configd.pid"
 touch "$WORK/hook/running"
 : > "$WORK/hook/calls"
-run_hooks true preunexec postunexec postexec
-upgrade=$(restarts)
-[ "$upgrade" = 1 ] && [ -e "$WORK/hook/running" ] || r=0
+run_hooks true preunexec
+run_hooks true postexec
+upgrade=$(after)
+[ "$upgrade" = "1 restarts, pid written" ] && [ -e "$WORK/hook/running" ] || r=0
 : > "$WORK/hook/calls"
-run_hooks "" preunexec postunexec
-removal=$(restarts)
-[ "$removal" = 1 ] && [ ! -e "$WORK/hook/running" ] || r=0
+run_hooks "" preunexec
+run_hooks "" postunexec
+removal=$(after)
+[ "$removal" = "1 restarts, pid written" ] && [ ! -e "$WORK/hook/running" ] || r=0
 : > "$WORK/hook/calls"
 run_hooks "" postexec
-install=$(restarts)
-[ "$install" = 1 ] && [ ! -e "$WORK/hook/running" ] || r=0
-check "an upgrade restarts configd once, and ferrowall (restarts: upgrade $upgrade, removal $removal, install $install)" $r
+install=$(after)
+[ "$install" = "1 restarts, pid written" ] && [ ! -e "$WORK/hook/running" ] || r=0
+check "a configd restart waits for configd's pid (upgrade: $upgrade; removal: $removal; install: $install)" $r
 
 # "ferrowall.pub is a public key, and no private key is tracked anywhere in the tree": the
 # repository's signing key stays in the build VM; known-test-keys.txt lists the placeholders

@@ -1,5 +1,27 @@
 What changed in each ferrowall release, newest first. The same notes are on each GitHub release.
 
+## 0.4.2 (2026-12-14)
+
+_Verified against OPNsense 26.7.11p1, and safer to update together with OPNsense._
+
+ferrowall 0.4.2 is verified against OPNsense 26.7.11p1 and 26.7.11. On 26.7.11p1, 0.4.1 made
+the password page and Source NAT read-only, as p1 changed their files; 0.4.2 knows p1's
+files, so no page is read-only on either release. The pages, fields, menus and wording are
+stock's, as before. Desktop parity with the stock GUI is unchanged: over 246 pages, the same
+known differences.
+
+- The password page draws its OTP code as p1 does: the same code, three pixels a module.
+- Source NAT shows p1's new help text for Interface, Translate Source IP and Translate Source
+  Port (read from the box, so in English until OPNsense translates it).
+- Updating ferrowall and OPNsense in one firmware update could leave configd half-started:
+  OPNsense's own configd stop found no pid ("configd not running?") and its start then
+  failed ("Unable to lock on the pidfile"). ferrowall's package now waits for configd to
+  finish starting after it restarts it. If an update already showed those lines, run
+  `service configd restart` once.
+
+Update OPNsense to 26.7.11 or 26.7.11p1 first, then ferrowall: on 26.7.10p1, 0.2.x to 0.4.x
+are mostly read-only (see 0.2.0's notes).
+
 ## 0.4.1 (2026-12-14)
 
 _Design pass step 4: slow server calls are faster, and dialogs and Save work on a phone._

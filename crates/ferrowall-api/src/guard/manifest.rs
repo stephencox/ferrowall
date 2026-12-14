@@ -22,7 +22,10 @@ pub struct Manifest {
 }
 
 /// The embedded manifests, one per verified version (`guard/<version>.json`).
-const EMBEDDED: &[&str] = &[include_str!("../../guard/26.7.11.json")];
+const EMBEDDED: &[&str] = &[
+    include_str!("../../guard/26.7.11.json"),
+    include_str!("../../guard/26.7.11p1.json"),
+];
 
 /// `{"version": "<v>", "files": {"<path>": "<sha256>", …}}`.
 fn parse(text: &str) -> Option<Manifest> {
@@ -52,9 +55,9 @@ mod tests {
     #[test]
     fn the_embedded_manifests_parse() {
         let manifests = verified();
-        // 26.7.11 alone: no earlier release's files are kept beside it.
+        // 26.7.11 and its patch release 26.7.11p1: no earlier release's files are kept.
         let versions: Vec<&str> = manifests.iter().map(|m| m.version.as_str()).collect();
-        assert_eq!(versions, ["26.7.11"]);
+        assert_eq!(versions, ["26.7.11", "26.7.11p1"]);
         let stock = &manifests[0];
         for path in [
             "opnsense/mvc/app/controllers/OPNsense/Cron/Api/SettingsController.php",
@@ -67,6 +70,26 @@ mod tests {
             assert_eq!(sum.len(), 64, "{path}");
             assert!(sum.chars().all(|c| c.is_ascii_hexdigit()), "{path}");
         }
+    }
+
+    #[test]
+    fn the_patch_release_changes_the_password_page_and_the_source_nat_dialog_alone() {
+        let manifests = verified();
+        let (release, patch) = (&manifests[0], &manifests[1]);
+        let paths: std::collections::BTreeSet<&String> =
+            release.files.keys().chain(patch.files.keys()).collect();
+        let changed: Vec<&str> = paths
+            .into_iter()
+            .filter(|path| release.files.get(*path) != patch.files.get(*path))
+            .map(String::as_str)
+            .collect();
+        assert_eq!(
+            changed,
+            [
+                "opnsense/mvc/app/controllers/OPNsense/Firewall/forms/dialogSNatRule.xml",
+                "www/system_usermanager_passwordmg.php",
+            ]
+        );
     }
 
     /// Whether the guard tracks `path` (under `/usr/local`).

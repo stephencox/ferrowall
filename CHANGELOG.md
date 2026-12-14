@@ -1,5 +1,44 @@
 What changed in each ferrowall release, newest first. The same notes are on each GitHub release.
 
+## 0.4.1 (2026-12-14)
+
+_Design pass step 4: slow server calls are faster, and dialogs and Save work on a phone._
+
+ferrowall 0.4.1 is verified against OPNsense 26.7.11, as 0.2.x to 0.4.0 are. It is the
+fourth step of the design pass: the server calls a real gateway showed were slow, and the
+phone items left from step 3. The pages, fields, menus and wording are stock's, as before.
+Desktop parity with the stock GUI is unchanged: over 246 pages, the same 12 known
+differences.
+
+**Faster**
+
+- Status reads that keep configd busy (service status, interface and gateway status, DHCP
+  leases, firewall states and rules, IPsec, Unbound statistics, system health and others)
+  are kept for at most 5 seconds and refreshed in the background. Any change or action
+  through ferrowall drops them, so the next read shows it; a change made outside ferrowall
+  shows within 5 seconds.
+- Calls that ran several configd actions one after another now run them together, among
+  them firmware information, system information and the Dnsmasq leases.
+- On the test VM, calls slower than 300 ms went from 15 to 7, and the traffic graph's top
+  talkers take 1.7 s, were 3.5 s.
+- Going back to Firmware Packages, the firewall's live log or the firewall statistics shows
+  the last answer at once while the fresh one loads (0.4.0's known gap). The live log's new
+  lines still come straight from the firewall.
+
+**On a phone**
+
+- Dialogs fill the screen, and a form's Save stays in reach at the bottom while you scroll.
+- The live log's cards show the action as a coloured chip, and the firmware updates' cards
+  name the current and new versions.
+- Lists with no rows no longer show a select-all box, fields with no label no longer show
+  an empty one, and the DNS and traceroute diagnostics no longer draw a box in a box.
+
+Known gap: going back to Firmware Packages or Privileges takes 0.2-0.4 s, the time to draw
+their long lists.
+
+Update OPNsense to 26.7.11 first, then ferrowall: on 26.7.10p1, 0.2.x to 0.4.x are mostly
+read-only (see 0.2.0's notes).
+
 ## 0.4.0 (2026-12-13)
 
 _Design pass step 3: every page works on a phone._

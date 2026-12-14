@@ -8,7 +8,7 @@ system it runs on.
 
 ## Status
 
-0.4.0, verified against OPNsense 26.7.11 (0.1.1 is 26.7.10p1's).
+0.4.1, verified against OPNsense 26.7.11 (0.1.1 is 26.7.10p1's).
 
 This branch targets OPNsense 26.7.11: its recordings, form and model copies and parity runs are
 from that release (`docs/releases/26.7.11.md` lists what it changed and where ferrowall carried
@@ -183,7 +183,7 @@ updates `main` with it.
 
 ferrowall is a FreeBSD package in a signed repository on GitHub Pages
 (`https://stephencox.github.io/ferrowall-pkg/`). On the OPNsense box (26.7.10p1 for 0.1.1,
-26.7.11 for 0.2.0 to 0.4.0), as root, add the repository and its public key, then install:
+26.7.11 for 0.2.0 to 0.4.1), as root, add the repository and its public key, then install:
 
 ```
 mkdir -p /usr/local/etc/pkg/keys

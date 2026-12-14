@@ -132,7 +132,12 @@ test("Request new OTP seed asks first, then shows the code", async () => {
   await userEvent.click(
     within(screen.getByRole("dialog")).getByRole("button", { name: "Yes" }),
   );
-  expect(await screen.findByRole("img", { name: "OTP" })).toBeVisible();
+  const code = await screen.findByRole("img", { name: "OTP" });
+  expect(code).toBeVisible();
+  // As 26.7.11p1 draws it (qrcode.js's createSvgTag(3)): 49 modules and a margin of four,
+  // three pixels each.
+  expect(code).toHaveAttribute("width", "171");
+  expect(code).toHaveAttribute("height", "171");
   expect(posted(sent)).toEqual([{ request_otp_seed: "1" }]);
   expect(
     screen.queryByRole("button", { name: "Request new OTP seed" }),

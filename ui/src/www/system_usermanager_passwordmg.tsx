@@ -114,7 +114,7 @@ function OtpSeed() {
                 </IconButton>
               )}
               {seed?.status === "ok" && seed.otp_seed_url && (
-                <QrCode text={seed.otp_seed_url} label={t("OTP")} />
+                <QrCode text={seed.otp_seed_url} label={t("OTP")} cell={3} />
               )}
               {seed && seed.status !== "ok" && (
                 <CloseIcon data-testid="otp-failed" sx={{ fontSize: 56 }} />

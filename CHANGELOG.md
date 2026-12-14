@@ -43,6 +43,10 @@ differences.
   them firmware information, system information and the Dnsmasq leases.
 - On the test VM, calls slower than 300 ms went from 15 to 7, and the traffic graph's top
   talkers take 1.7 s, were 3.5 s.
+- On a real gateway (measured after release, every page loaded once): calls slower than
+  300 ms went from 51 to 38 and slower than 1 s from 13 to 9. Firmware information takes
+  5.6 s, was 9.4 s, and a service's status on the second and later pages of an area 20-35
+  ms, was 0.5 s.
 - Going back to Firmware Packages, the firewall's live log or the firewall statistics shows
   the last answer at once while the fresh one loads (0.4.0's known gap). The live log's new
   lines still come straight from the firewall.

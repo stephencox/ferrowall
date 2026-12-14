@@ -329,3 +329,7 @@ The slow list is the gateway run (Stephen, 2026-12-13): `slow-gateway.md` (51 en
 ## Keep (no change)
 
 - `dnsmasq/settings/get` and `ids/settings/get`: the cost is the config parse and model build, and the answer is language-dependent.
+
+## After release (Task 9 step 8)
+
+Task 9: step 8 done 2026-12-14 — Stephen's gateway run with 0.4.2 (the step 4 server code; 0.4.1 to 0.4.2 changed no speed path), `tools/parity/out/calls-gateway-042.json` against the 0.4.0 baseline `out/calls-gateway.json`: 216 pages both, 652 records (665), blocked 1 both (POST /api/core/firmware/check, the guard). Endpoints with median ≥300 ms 51 → 38, ≥1 s 13 → 9. firmware/info 9384 → 5621 ms (the pkg queries run together; 3 samples 5.6–6.2 s); the services' status 530 → 20–35 ms median (first page of an area ~550 ms, the next pages within 5 s from the read cache: ipsec 11 calls, kea 8, unbound, …); interfaces_info 504 → 164, search_gateway 415 → 183, system_mbuf 395 → 188, backups/this 329 → 64. Unchanged (configd's own work on a first load, cached only for polls and revisits within 5 s): traffic/top 3255 → 4056 (3 samples 3.3–5.1 s, iftop's sampling; the call's only change is the cache routing), activity ~2.3 s, firewall/log ~1.8 s, initial_setup ~1.5 s, tunables ~1.5 s, unbound overview ~1.3–1.4 s. Not credited to step 4: log/core/configd 3072 → 491 and log/core/audit 2930 → 427 (one read each, no step 4 change on that path: the logs' size), product_info_feed 1374 → 667.
